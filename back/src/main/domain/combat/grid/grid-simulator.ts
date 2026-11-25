@@ -1,5 +1,6 @@
 import type { CardArchetype } from '../../../types/domain/combat/archetype.types'
 import type { Board } from './board'
+import { runGridBattle } from './grid-loop'
 import { DEFAULT_GRID_RULES, type GridRules } from './grid-rules'
 import { type Cell, cellKey } from './hex'
 
@@ -160,5 +161,5 @@ export function simulateGridBattle(input: GridBattleInput): GridBattleResult {
     return { won: side, durationMs: 0, log: [{ t: 0, type: 'WIN', side }] }
   }
 
-  throw new Error('non implémenté')
+  return runGridBattle(input, rules)
 }
