@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals'
 import {
   type Cell,
   cellKey,
-  firstStepToward,
+  firstStepsToward,
   hexDistance,
   hexNeighbors,
   sameCell,
@@ -39,49 +39,34 @@ describe('géométrie hexagonale', () => {
     expect(sameCell(c(1, 2), c(2, 1))).toBe(false)
   })
 
-  it('avance d’une case sur un plus court chemin', () => {
-    const step = firstStepToward(
-      c(0, 0),
-      (x) => sameCell(x, c(3, 0)),
-      () => true,
-    )
-    expect(step).not.toBeNull()
-    expect(hexDistance(step as Cell, c(3, 0))).toBe(2)
+  it('rend tous les premiers pas des plus courts chemins', () => {
+    const open = () => true
+    const steps = (goal: Cell) =>
+      firstStepsToward(c(0, 0), (x) => sameCell(x, goal), open)
+    expect(steps(c(3, 0))).toEqual([c(1, 0)])
+    expect(steps(c(2, 1))).toEqual([c(1, 0), c(0, 1)])
+    expect(steps(c(-2, -1))).toEqual([c(0, -1), c(-1, 0)])
   })
 
   it('contourne un obstacle', () => {
     // Couloir q ∈ [0,4], r = 0, plus un détour par r = -1 autour de (2,0).
     const open = new Set(['0,0', '1,0', '3,0', '4,0', '2,-1', '3,-1'])
-    const step = firstStepToward(
+    const steps = firstStepsToward(
       c(1, 0),
       (x) => sameCell(x, c(4, 0)),
       (x) => open.has(cellKey(x)),
     )
-    expect(step).toEqual(c(2, -1))
+    expect(steps).toEqual([c(2, -1)])
   })
 
-  it('en miroir, choisit le pas symétrique', () => {
-    const open = () => true
-    for (const goal of [c(2, 1), c(3, -1), c(1, 2), c(-2, 3)]) {
-      const step = firstStepToward(c(0, 0), (x) => sameCell(x, goal), open)
-      const mirrored = firstStepToward(
-        c(0, 0),
-        (x) => sameCell(x, c(-goal.q, -goal.r)),
-        open,
-        true,
-      )
-      expect(mirrored).toEqual(c(0 - (step as Cell).q, 0 - (step as Cell).r))
-    }
-  })
-
-  it('rend null si le but est inatteignable ou déjà atteint', () => {
+  it('ne rend rien si le but est inatteignable ou déjà atteint', () => {
     const open = new Set(['0,0', '1,0'])
     const walk = (x: Cell) => open.has(cellKey(x))
     expect(
-      firstStepToward(c(0, 0), (x) => sameCell(x, c(5, 0)), walk),
-    ).toBeNull()
+      firstStepsToward(c(0, 0), (x) => sameCell(x, c(5, 0)), walk),
+    ).toEqual([])
     expect(
-      firstStepToward(c(0, 0), (x) => sameCell(x, c(0, 0)), walk),
-    ).toBeNull()
+      firstStepsToward(c(0, 0), (x) => sameCell(x, c(0, 0)), walk),
+    ).toEqual([])
   })
 })

@@ -26,49 +26,81 @@ const NEIGHBOR_OFFSETS: readonly Cell[] = [
   { q: 0, r: 1 },
 ]
 
-/**
- * `mirrored` parcourt les voisins dans l'ordre symétrique (par rapport au
- * centre) : deux camps qui se font face départagent alors leurs chemins de
- * la même façon, aucun n'est avantagé par l'ordre de parcours.
- */
-export function hexNeighbors(c: Cell, mirrored = false): Cell[] {
-  const sign = mirrored ? -1 : 1
-  return NEIGHBOR_OFFSETS.map((o) => ({
-    q: c.q + sign * o.q,
-    r: c.r + sign * o.r,
-  }))
+export const hexNeighbors = (c: Cell): Cell[] =>
+  NEIGHBOR_OFFSETS.map((o) => ({ q: c.q + o.q, r: c.r + o.r }))
+
+/** Case visitée : sa distance au départ et les premiers pas qui y mènent. */
+type Visit = { at: Cell; dist: number; firsts: Set<number> }
+
+function expand(
+  node: Visit,
+  visits: Map<string, Visit>,
+  queue: Visit[],
+  isWalkable: (c: Cell) => boolean,
+): void {
+  for (const n of hexNeighbors(node.at)) {
+    const key = cellKey(n)
+    const known = visits.get(key)
+    if (known) {
+      // Autre plus court chemin vers la même case : on cumule ses premiers pas.
+      if (known.dist === node.dist + 1) {
+        for (const first of node.firsts) {
+          known.firsts.add(first)
+        }
+      }
+    } else if (isWalkable(n)) {
+      const next = { at: n, dist: node.dist + 1, firsts: new Set(node.firsts) }
+      visits.set(key, next)
+      queue.push(next)
+    }
+  }
 }
 
 /**
- * Première case d'un plus court chemin de `from` vers la case-but la plus
- * proche. `null` si `from` est déjà un but ou si aucun but n'est atteignable.
- * `from` n'a pas à être praticable ; toutes les autres cases traversées, but
- * compris, doivent l'être. `mirrored` : voir `hexNeighbors`.
+ * Tous les premiers pas possibles depuis `from` sur un plus court chemin vers
+ * une case-but la plus proche, dans l'ordre de `hexNeighbors`. Vide si `from`
+ * est déjà un but ou si aucun but n'est atteignable. `from` n'a pas à être
+ * praticable ; toutes les autres cases traversées, but compris, doivent l'être.
+ *
+ * C'est à l'appelant de départager : choisir toujours le premier favoriserait
+ * une direction du plateau.
  */
-export function firstStepToward(
+export function firstStepsToward(
   from: Cell,
   isGoal: (c: Cell) => boolean,
   isWalkable: (c: Cell) => boolean,
-  mirrored = false,
-): Cell | null {
+): Cell[] {
   if (isGoal(from)) {
-    return null
+    return []
   }
-  const seen = new Set([cellKey(from)])
-  // File du parcours en largeur ; chaque case porte le premier pas qui y a
-  // mené (`null` pour la case de départ).
-  const queue: { at: Cell; first: Cell | null }[] = [{ at: from, first: null }]
-  for (const { at, first } of queue) {
-    if (first && isGoal(at)) {
-      return first
+  const neighbors = hexNeighbors(from)
+  const visits = new Map<string, Visit>([
+    [cellKey(from), { at: from, dist: 0, firsts: new Set() }],
+  ])
+  const queue: Visit[] = []
+  neighbors.forEach((n, i) => {
+    if (isWalkable(n)) {
+      const visit = { at: n, dist: 1, firsts: new Set([i]) }
+      visits.set(cellKey(n), visit)
+      queue.push(visit)
     }
-    const open = hexNeighbors(at, mirrored).filter(
-      (n) => !seen.has(cellKey(n)) && isWalkable(n),
-    )
-    for (const n of open) {
-      seen.add(cellKey(n))
-      queue.push({ at: n, first: first ?? n })
+  })
+  // Parcours en largeur ; dès qu'un but est trouvé, on finit son niveau sans
+  // aller plus loin.
+  let goalDist = Number.POSITIVE_INFINITY
+  const firsts = new Set<number>()
+  for (const node of queue) {
+    if (node.dist > goalDist) {
+      break
+    }
+    if (isGoal(node.at)) {
+      goalDist = node.dist
+      for (const first of node.firsts) {
+        firsts.add(first)
+      }
+    } else if (goalDist === Number.POSITIVE_INFINITY) {
+      expand(node, visits, queue, isWalkable)
     }
   }
-  return null
+  return neighbors.filter((_, i) => firsts.has(i))
 }

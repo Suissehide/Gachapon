@@ -106,6 +106,38 @@ describe('propriétés du moteur sur grille', () => {
     expect(a / decided).toBeLessThan(0.55)
   })
 
+  it('ne dépend pas de l’orientation d’une formation en miroir gauche-droite', () => {
+    const cellsA = [
+      { q: -3, r: 0 },
+      { q: -3, r: 2 },
+      { q: -2, r: -1 },
+    ]
+    // Miroir gauche-droite, puis la même paire retournée haut-bas.
+    const leftRight = (c: Cell) => ({ q: -c.q, r: c.r + c.q })
+    const upDown = (c: Cell) => ({ q: c.q, r: -c.r - c.q })
+    const rate = (flip: (c: Cell) => Cell, tag: string) => {
+      let a = 0
+      for (let i = 0; i < 1000; i++) {
+        const { won } = simulateGridBattle(
+          battle(
+            cellsA.map((c, n) => unit(`A${n}`, flip(c).q, flip(c).r)),
+            cellsA.map((c, n) => {
+              const at = flip(leftRight(c))
+              return unit(`B${n}`, at.q, at.r)
+            }),
+            { seed: `${tag}-${i}` },
+          ),
+        )
+        a += won === 'A' ? 1 : 0
+      }
+      return a / 1000
+    }
+    for (const r of [rate((c) => c, 'lr'), rate(upDown, 'ud')]) {
+      expect(r).toBeGreaterThan(0.45)
+      expect(r).toBeLessThan(0.55)
+    }
+  })
+
   it('un tireur derrière son tank n’est pas visé tant que le tank tient', () => {
     for (let i = 0; i < 50; i++) {
       const { log } = simulateGridBattle(
