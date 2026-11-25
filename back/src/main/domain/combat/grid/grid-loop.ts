@@ -105,6 +105,8 @@ function stepToward(sim: Sim, actor: Fighter, target: Fighter): Cell | null {
     actor.cell,
     (c) => hexDistance(c, target.cell) <= actor.unit.range,
     (c) => sim.cells.has(cellKey(c)) && !taken.has(cellKey(c)),
+    // Le camp B lit le plateau en miroir du camp A.
+    actor.side === 'B',
   )
 }
 
