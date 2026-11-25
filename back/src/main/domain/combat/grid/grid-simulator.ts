@@ -1,0 +1,164 @@
+import type { CardArchetype } from '../../../types/domain/combat/archetype.types'
+import type { Board } from './board'
+import { DEFAULT_GRID_RULES, type GridRules } from './grid-rules'
+import { type Cell, cellKey } from './hex'
+
+export type GridSide = 'A' | 'B'
+
+export type GridUnit = {
+  /** Unique dans le combat, ex. "A0", "B3". */
+  id: string
+  cell: Cell
+  /** PV de départ, qui sont aussi les PV max. */
+  hp: number
+  atk: number
+  def: number
+  spd: number
+  /** Chance de coup critique, en points de pourcentage. */
+  critRate: number
+  /** Multiplicateur de critique, en points de pourcentage (150 = ×1,5). */
+  critDmg: number
+  /** Part de la DEF de la cible ignorée, en points de pourcentage. */
+  armorPen: number
+  /** Part des dégâts infligés rendue en soin, en points de pourcentage. */
+  lifesteal: number
+  /** Portée d'attaque en cases, au moins 1. */
+  range: number
+  /** `false` : ne se déplace jamais (tourelle). */
+  mobile: boolean
+  element: string | null
+  // Affichage seulement : recopiés par les appelants pour l'écran.
+  name?: string
+  imageUrl?: string | null
+  rarity?: string | null
+  level?: number | null
+  archetype?: CardArchetype | null
+  boss?: boolean
+}
+
+export type GridBattleInput = {
+  board: Board
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+  seed: string
+  rules?: Partial<GridRules>
+}
+
+export type GridLogEntry =
+  | {
+      t: number
+      type: 'MOVE'
+      unitId: string
+      from: Cell
+      to: Cell
+      durationMs: number
+    }
+  | {
+      t: number
+      type: 'ATTACK'
+      attackerId: string
+      targetId: string
+      damage: number
+      crit: boolean
+      /** Présent seulement s'il diffère de 1. */
+      elementMult?: number
+      /** Soin du vol de vie réellement reçu, présent seulement s'il est non nul. */
+      healed?: number
+      /** PV de la cible après le coup. */
+      targetHp: number
+    }
+  | { t: number; type: 'DEATH'; unitId: string }
+  | { t: number; type: 'TIMEOUT' }
+  | { t: number; type: 'WIN'; side: GridSide }
+
+export type GridBattleResult = {
+  won: GridSide | null
+  durationMs: number
+  log: GridLogEntry[]
+}
+
+export const MAX_GRID_TEAM_SIZE = 5
+
+// ---------------------------------------------------------------------------
+// Validation : erreurs de programmation des appelants, qui valident eux-mêmes
+// les requêtes des joueurs.
+// ---------------------------------------------------------------------------
+
+const TIMINGS = [
+  'attackIntervalMs',
+  'minAttackIntervalMs',
+  'spdRef',
+  'moveMs',
+  'waitMs',
+  'timeoutMs',
+] as const
+
+function validateRules(rules: GridRules): void {
+  for (const key of TIMINGS) {
+    if (!(rules[key] > 0 && Number.isFinite(rules[key]))) {
+      throw new Error(`Règle ${key} invalide : ${rules[key]}`)
+    }
+  }
+}
+
+function validateBoard(board: Board): Set<string> {
+  const cells = new Set(board.cells.map(cellKey))
+  for (const c of [...board.deployA, ...board.deployB]) {
+    if (!cells.has(cellKey(c))) {
+      throw new Error(`Case de déploiement hors plateau : ${cellKey(c)}`)
+    }
+  }
+  for (const c of board.obstacles ?? []) {
+    if (cells.has(cellKey(c))) {
+      throw new Error(`Obstacle sur une case praticable : ${cellKey(c)}`)
+    }
+  }
+  return cells
+}
+
+function validateUnit(unit: GridUnit): void {
+  if (!(unit.range >= 1 && unit.hp > 0 && unit.spd > 0)) {
+    throw new Error(`Unité ${unit.id} : portée, PV ou vitesse invalide`)
+  }
+}
+
+function validateTeam(
+  team: GridUnit[],
+  deploy: Cell[],
+  ids: Set<string>,
+): void {
+  if (team.length > MAX_GRID_TEAM_SIZE) {
+    throw new Error(`Équipe de plus de ${MAX_GRID_TEAM_SIZE} unités`)
+  }
+  const free = new Set(deploy.map(cellKey))
+  for (const unit of team) {
+    validateUnit(unit)
+    if (ids.has(unit.id)) {
+      throw new Error(`Identifiant en double : ${unit.id}`)
+    }
+    ids.add(unit.id)
+    // Une case prise est retirée : deux unités ne peuvent pas la partager.
+    if (!free.delete(cellKey(unit.cell))) {
+      throw new Error(`Unité ${unit.id} : case de départ invalide ou occupée`)
+    }
+  }
+}
+
+export function simulateGridBattle(input: GridBattleInput): GridBattleResult {
+  const rules: GridRules = { ...DEFAULT_GRID_RULES, ...input.rules }
+  validateRules(rules)
+  validateBoard(input.board)
+  const ids = new Set<string>()
+  validateTeam(input.teamA, input.board.deployA, ids)
+  validateTeam(input.teamB, input.board.deployB, ids)
+
+  if (input.teamA.length === 0 || input.teamB.length === 0) {
+    if (input.teamA.length === input.teamB.length) {
+      return { won: null, durationMs: 0, log: [] }
+    }
+    const side: GridSide = input.teamA.length > 0 ? 'A' : 'B'
+    return { won: side, durationMs: 0, log: [{ t: 0, type: 'WIN', side }] }
+  }
+
+  throw new Error('non implémenté')
+}
