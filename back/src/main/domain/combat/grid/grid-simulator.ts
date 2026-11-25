@@ -94,9 +94,20 @@ const TIMINGS = [
   'timeoutMs',
 ] as const
 
+const FINITE_RULES = [
+  'defenseK',
+  'elementAdvantageMult',
+  'elementDisadvantageMult',
+] as const
+
 function validateRules(rules: GridRules): void {
   for (const key of TIMINGS) {
     if (!(rules[key] > 0 && Number.isFinite(rules[key]))) {
+      throw new Error(`Règle ${key} invalide : ${rules[key]}`)
+    }
+  }
+  for (const key of FINITE_RULES) {
+    if (!Number.isFinite(rules[key])) {
       throw new Error(`Règle ${key} invalide : ${rules[key]}`)
     }
   }
@@ -117,7 +128,25 @@ function validateBoard(board: Board): Set<string> {
   return cells
 }
 
+const UNIT_STATS = [
+  'hp',
+  'atk',
+  'def',
+  'spd',
+  'critRate',
+  'critDmg',
+  'armorPen',
+  'lifesteal',
+  'range',
+] as const
+
 function validateUnit(unit: GridUnit): void {
+  // Une stat non finie rendrait l'unité intuable ou ferait planter le ciblage.
+  for (const key of UNIT_STATS) {
+    if (!Number.isFinite(unit[key])) {
+      throw new Error(`Unité ${unit.id} : ${key} invalide (${unit[key]})`)
+    }
+  }
   if (!(unit.range >= 1 && unit.hp > 0 && unit.spd > 0)) {
     throw new Error(`Unité ${unit.id} : portée, PV ou vitesse invalide`)
   }

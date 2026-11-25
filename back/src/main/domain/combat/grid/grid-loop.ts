@@ -8,7 +8,7 @@ import type {
   GridSide,
   GridUnit,
 } from './grid-simulator'
-import { type Cell, cellKey, firstStepToward, hexDistance } from './hex'
+import { type Cell, cellKey, firstStepsToward, hexDistance } from './hex'
 
 /** État d'une unité pendant le combat, distinct de sa fiche d'entrée. */
 type Fighter = {
@@ -96,18 +96,24 @@ function nearestTarget(sim: Sim, actor: Fighter, enemies: Fighter[]): Fighter {
   return weakest.length === 1 ? (weakest[0] as Fighter) : pick(weakest, sim.rng)
 }
 
-/** Premier pas vers une case d'où `target` est à portée, s'il existe un chemin. */
+/**
+ * Premier pas vers une case d'où `target` est à portée, s'il existe un chemin.
+ * Entre plusieurs plus courts chemins, la graine choisit : un ordre fixe
+ * ferait dépendre l'issue de l'orientation de la formation.
+ */
 function stepToward(sim: Sim, actor: Fighter, target: Fighter): Cell | null {
   const taken = new Set(
     sim.fighters.filter((f) => f.alive).map((f) => cellKey(f.cell)),
   )
-  return firstStepToward(
+  const steps = firstStepsToward(
     actor.cell,
     (c) => hexDistance(c, target.cell) <= actor.unit.range,
     (c) => sim.cells.has(cellKey(c)) && !taken.has(cellKey(c)),
-    // Le camp B lit le plateau en miroir du camp A.
-    actor.side === 'B',
   )
+  if (steps.length <= 1) {
+    return steps[0] ?? null
+  }
+  return pick(steps, sim.rng)
 }
 
 function chooseMove(

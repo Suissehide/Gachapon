@@ -25,6 +25,21 @@ describe('validation de l’entrée', () => {
     ['portée nulle', battle([unit('A0', -1, 0, { range: 0 })], [B])],
     ['PV nuls', battle([unit('A0', -1, 0, { hp: 0 })], [B])],
     ['vitesse nulle', battle([unit('A0', -1, 0, { spd: 0 })], [B])],
+    ['attaque non finie', battle([unit('A0', -1, 0, { atk: Number.NaN })], [B])],
+    ['défense non finie', battle([unit('A0', -1, 0, { def: Number.NaN })], [B])],
+    [
+      'PV infinis',
+      battle([unit('A0', -1, 0, { hp: Number.POSITIVE_INFINITY })], [B]),
+    ],
+    [
+      'critique non fini',
+      battle([unit('A0', -1, 0, { critRate: Number.NaN })], [B]),
+    ],
+    ['defenseK non fini', battle([A], [B], { rules: { defenseK: Number.NaN } })],
+    [
+      'multiplicateur élémentaire non fini',
+      battle([A], [B], { rules: { elementAdvantageMult: Number.NaN } }),
+    ],
     ['moveMs nul', battle([A], [B], { rules: { moveMs: 0 } })],
     ['waitMs nul', battle([A], [B], { rules: { waitMs: 0 } })],
     [
