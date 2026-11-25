@@ -60,6 +60,20 @@ describe('géométrie hexagonale', () => {
     expect(step).toEqual(c(2, -1))
   })
 
+  it('en miroir, choisit le pas symétrique', () => {
+    const open = () => true
+    for (const goal of [c(2, 1), c(3, -1), c(1, 2), c(-2, 3)]) {
+      const step = firstStepToward(c(0, 0), (x) => sameCell(x, goal), open)
+      const mirrored = firstStepToward(
+        c(0, 0),
+        (x) => sameCell(x, c(-goal.q, -goal.r)),
+        open,
+        true,
+      )
+      expect(mirrored).toEqual(c(0 - (step as Cell).q, 0 - (step as Cell).r))
+    }
+  })
+
   it('rend null si le but est inatteignable ou déjà atteint', () => {
     const open = new Set(['0,0', '1,0'])
     const walk = (x: Cell) => open.has(cellKey(x))
