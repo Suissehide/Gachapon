@@ -5,7 +5,6 @@
     "title": "Prestige",
     "rank": "Rang de prestige",
     "points": "Points de prestige",
-    "description": "Remets ton compte à zéro pour repartir avec plus de points de compétence.",
     "button": "Lancer un prestige"
   },
   "blocker": {
@@ -19,7 +18,6 @@
     "title": "Lancer un prestige",
     "lose": "Tu perds",
     "keep": "Tu gardes",
-    "gainTitle": "Tu gagnes",
     "gain": "+{{extra}} points de compétence dès le niveau 1 (total {{total}})",
     "irreversible": "Cette action est définitive.",
     "usernameLabel": "Tape ton pseudo « {{username}} » pour confirmer",
