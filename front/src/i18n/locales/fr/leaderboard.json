@@ -52,7 +52,7 @@
     "viewThisLeaderboard": "VOIR CE CLASSEMENT ›"
   },
   "leaderRow": {
-    "prestigeRankLabel": "RANG PRESTIGE",
+    "prestigeRankLabel": "RANG DE PRESTIGE",
     "me": "moi",
     "memberCount_one": "{{count}} membre",
     "memberCount_other": "{{count}} membres",
