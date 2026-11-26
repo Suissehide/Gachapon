@@ -111,6 +111,15 @@ export type GridLogEntry =
     }
   | {
       t: number
+      type: 'ENERGY'
+      sourceId: string
+      targetId: string
+      /** Variation réelle de la jauge, jamais nulle. */
+      delta: number
+      targetEnergy: number
+    }
+  | {
+      t: number
       type: 'HEAL'
       sourceId: string
       targetId: string
@@ -177,6 +186,7 @@ const TIMINGS = [
   'controlImmunityMs',
   'maxHpDamageCapAtkPct',
   'minStatusMs',
+  'spellCost',
 ] as const
 
 const FINITE_RULES = [

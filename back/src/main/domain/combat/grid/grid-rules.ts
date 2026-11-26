@@ -34,6 +34,8 @@ export type GridRules = {
   /** Plafond des dégâts en % des PV max, en % de l'ATQ du lanceur. */
   maxHpDamageCapAtkPct: number
   minStatusMs: number
+  /** Coût standard d'un sort, repère des coûts du catalogue. */
+  spellCost: number
 }
 
 export const DEFAULT_GRID_RULES: GridRules = {
@@ -55,4 +57,5 @@ export const DEFAULT_GRID_RULES: GridRules = {
   controlImmunityMs: 3000,
   maxHpDamageCapAtkPct: 300,
   minStatusMs: 100,
+  spellCost: 100,
 }
