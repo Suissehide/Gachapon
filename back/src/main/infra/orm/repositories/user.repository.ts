@@ -346,6 +346,7 @@ export class UserRepository implements UserRepositoryInterface {
       id: string
       username: string
       level: number
+      prestigeRank: number
       avatar: string | null
       lastLoginAt: Date | null
     }[]
@@ -356,6 +357,7 @@ export class UserRepository implements UserRepositoryInterface {
         id: true,
         username: true,
         level: true,
+        prestigeRank: true,
         avatar: true,
         lastLoginAt: true,
       },

@@ -131,6 +131,7 @@ export interface UserRepositoryInterface {
       id: string
       username: string
       level: number
+      prestigeRank: number
       avatar: string | null
       lastLoginAt: Date | null
     }[]

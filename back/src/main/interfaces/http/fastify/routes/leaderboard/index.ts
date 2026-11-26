@@ -4,6 +4,7 @@ import {
   collectorsLeaderboardResponseSchema,
   combatLeaderboardResponseSchema,
   leaderboardQuerySchema,
+  prestigeLeaderboardResponseSchema,
   teamsLeaderboardResponseSchema,
 } from '../../schemas/leaderboard.schema'
 
@@ -58,6 +59,24 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
     },
     async (request) => {
       return await leaderboardDomain.getCombatLeaderboard(
+        request.user.userID,
+        request.query.page,
+      )
+    },
+  )
+
+  fastify.get(
+    '/leaderboard/prestige',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        querystring: leaderboardQuerySchema,
+        summary: 'Get the prestige leaderboard',
+        response: { 200: prestigeLeaderboardResponseSchema },
+      },
+    },
+    async (request) => {
+      return await leaderboardDomain.getPrestigeLeaderboard(
         request.user.userID,
         request.query.page,
       )
