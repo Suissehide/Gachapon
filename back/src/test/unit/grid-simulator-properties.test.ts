@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import { hexBoard } from '../../main/domain/combat/grid/board'
+import type { Spell } from '../../main/domain/combat/grid/spell'
 import {
   type GridBattleInput,
   type GridLogEntry,
@@ -13,7 +14,8 @@ import {
   hexDistance,
   sameCell,
 } from '../../main/domain/combat/grid/hex'
-import { battle, unit } from './grid-fixtures'
+import { battle, dummy, ofType, unit } from './grid-fixtures'
+import { EXAMPLE_SPELLS as S } from './grid-spell-examples'
 
 const TEAM_A: GridUnit[] = [
   unit('A0', -1, 0, { hp: 1700, atk: 70 }),
@@ -32,46 +34,112 @@ const TEAM_B: GridUnit[] = TEAM_A.map((u) => ({
 
 const mirror = (seed: string) => battle(TEAM_A, TEAM_B, { seed })
 
-/** Rejoue un journal et vérifie qu'aucune règle du plateau n'est violée. */
+type Entry<T extends GridLogEntry['type']> = Extract<GridLogEntry, { type: T }>
+
+/** Rejoue un journal et vérifie qu'aucune règle du combat n'est violée. */
 function checkInvariants(input: GridBattleInput): void {
   const result = simulateGridBattle(input)
   const cells = new Set(input.board.cells.map(cellKey))
   const units = [...input.teamA, ...input.teamB]
+  const byId = new Map(units.map((u) => [u.id, u]))
   const at = new Map<string, Cell>(units.map((u) => [u.id, u.cell]))
-  const range = new Map(units.map((u) => [u.id, u.range]))
   const dead = new Set<string>()
+  /** Fin du contrôle en cours de chaque unité. */
+  const controlled = new Map<string, number>()
   let last = 0
 
-  const onMove = (e: Extract<GridLogEntry, { type: 'MOVE' }>) => {
-    expect(dead.has(e.unitId)).toBe(false)
-    expect(sameCell(at.get(e.unitId) as Cell, e.from)).toBe(true)
-    expect(hexDistance(e.from, e.to)).toBe(1)
-    expect(cells.has(cellKey(e.to))).toBe(true)
-    const occupied = [...at.entries()].some(
-      ([id, c]) => id !== e.unitId && !dead.has(id) && sameCell(c, e.to),
-    )
-    expect(occupied).toBe(false)
-    at.set(e.unitId, e.to)
+  const acts = (id: string, t: number) => {
+    expect(dead.has(id)).toBe(false)
+    expect(t).toBeGreaterThanOrEqual(controlled.get(id) ?? 0)
   }
-  const onAttack = (e: Extract<GridLogEntry, { type: 'ATTACK' }>) => {
-    expect(dead.has(e.attackerId)).toBe(false)
-    expect(dead.has(e.targetId)).toBe(false)
+  const relocate = (id: string, from: Cell, to: Cell) => {
+    expect(sameCell(at.get(id) as Cell, from)).toBe(true)
+    expect(cells.has(cellKey(to))).toBe(true)
+    at.set(id, to)
+  }
+  const hp = (id: string, value: number) => {
+    expect(dead.has(id)).toBe(false)
+    expect(value).toBeGreaterThanOrEqual(0)
+    expect(value).toBeLessThanOrEqual(byId.get(id)?.hp ?? 0)
+  }
+  const energy = (id: string, value: number | undefined) => {
+    if (value !== undefined) {
+      expect(value).toBeGreaterThanOrEqual(0)
+      expect(value).toBeLessThanOrEqual(byId.get(id)?.spell?.cost ?? -1)
+    }
+  }
+  const onAttack = (e: Entry<'ATTACK'>) => {
+    acts(e.attackerId, e.t)
     const distance = hexDistance(
       at.get(e.attackerId) as Cell,
       at.get(e.targetId) as Cell,
     )
-    expect(distance).toBeLessThanOrEqual(range.get(e.attackerId) as number)
+    expect(distance).toBeLessThanOrEqual(byId.get(e.attackerId)?.range ?? 0)
+    hp(e.targetId, e.targetHp)
+    energy(e.attackerId, e.attackerEnergy)
+    energy(e.targetId, e.targetEnergy)
+  }
+  const onStatus = (e: Entry<'STATUS'>) => {
+    expect(dead.has(e.targetId)).toBe(false)
+    if (e.resisted) {
+      return
+    }
+    expect(e.durationMs).toBeGreaterThanOrEqual(100)
+    if (e.status === 'STUN' || e.status === 'FREEZE') {
+      controlled.set(e.targetId, e.t + e.durationMs)
+    }
+  }
+  const handlers: {
+    [T in GridLogEntry['type']]?: (e: Entry<T>) => void
+  } = {
+    MOVE: (e) => {
+      acts(e.unitId, e.t)
+      expect(hexDistance(e.from, e.to)).toBe(1)
+      relocate(e.unitId, e.from, e.to)
+    },
+    ATTACK: onAttack,
+    CAST: (e) => acts(e.casterId, e.t),
+    DAMAGE: (e) => {
+      hp(e.targetId, e.targetHp)
+      energy(e.targetId, e.targetEnergy)
+    },
+    HEAL: (e) => hp(e.targetId, e.targetHp),
+    STATUS: onStatus,
+    STATUS_END: (e) => {
+      if (e.status === 'STUN' || e.status === 'FREEZE') {
+        controlled.set(e.targetId, e.t)
+      }
+    },
+    DISPLACE: (e) => {
+      expect(dead.has(e.unitId)).toBe(false)
+      relocate(e.unitId, e.from, e.to)
+    },
+    DEATH: (e) => {
+      dead.add(e.unitId)
+    },
+  }
+  /** Jamais deux unités vivantes sur une case. */
+  const noOverlap = () => {
+    const alive = units.filter((u) => !dead.has(u.id))
+    const taken = new Set(alive.map((u) => cellKey(at.get(u.id) as Cell)))
+    expect(taken.size).toBe(alive.length)
   }
 
-  for (const e of result.log) {
+  for (const [index, e] of result.log.entries()) {
     expect(e.t).toBeGreaterThanOrEqual(last)
     last = e.t
-    if (e.type === 'MOVE') {
-      onMove(e)
-    } else if (e.type === 'ATTACK') {
-      onAttack(e)
-    } else if (e.type === 'DEATH') {
-      dead.add(e.unitId)
+    const handle = handlers[e.type] as ((e: GridLogEntry) => void) | undefined
+    handle?.(e)
+    // Un échange tient en deux entrées : on ne regarde qu'après la seconde.
+    const next = result.log[index + 1]
+    const midSwap =
+      e.type === 'DISPLACE' &&
+      e.kind === 'SWAP' &&
+      next?.type === 'DISPLACE' &&
+      next.kind === 'SWAP' &&
+      !sameCell(at.get(next.unitId) as Cell, next.to)
+    if (!midSwap) {
+      noOverlap()
     }
   }
   const end = result.log.at(-1)
@@ -210,5 +278,101 @@ describe('propriétés du moteur sur grille', () => {
       expect(ranged.log.some((e) => e.type === 'MOVE')).toBe(false)
       expect(ranged.won).toBe('A')
     }
+  })
+})
+
+/** Les deux équipes miroir, chaque poste portant le sort donné. */
+function spellMirror(
+  spells: Spell[],
+  seed: string,
+  flip: (c: Cell) => Cell = (c) => c,
+): GridBattleInput {
+  const place = (team: GridUnit[]) =>
+    team.map((u, i) => ({ ...u, cell: flip(u.cell), spell: spells[i] }))
+  return battle(place(TEAM_A), place(TEAM_B), { seed })
+}
+
+const upDown = (c: Cell): Cell => ({ q: c.q, r: 0 - c.r - c.q })
+
+// Postes : deux corps-à-corps, puis portées 3, 4 et 3.
+const KIT_1 = [S.provocation, S.sautAssassin, S.coneGel, S.lignePoussee, S.soinNettoyage]
+const KIT_2 = [S.rage, S.echange, S.grappin, S.poison, S.execution]
+
+/** Quatre unités et une tourelle par camp. */
+function turretBattle(seed: string): GridBattleInput {
+  const turret = (id: string, q: number, r: number, spell: Spell) =>
+    dummy(id, q, r, {
+      atk: 100,
+      basicAttack: false,
+      energyPerSec: 25,
+      spell,
+    })
+  return battle(
+    [...TEAM_A.slice(0, 4), turret('A4', -2, 2, S.tourelleBouclier)],
+    [...TEAM_B.slice(0, 4), turret('B4', 2, -2, S.tourelleMalus)],
+    { seed },
+  )
+}
+
+const winRate = (inputs: GridBattleInput[]) => {
+  const won = inputs.map((input) => simulateGridBattle(input).won)
+  const decided = won.filter((side) => side !== null)
+  return decided.filter((side) => side === 'A').length / decided.length
+}
+
+const seeds = (count: number, tag: string) =>
+  Array.from({ length: count }, (_, i) => `${tag}-${i}`)
+
+describe('propriétés du moteur avec sorts', () => {
+  it('respecte les invariants sur 300 graines par jeu de sorts', () => {
+    for (const seed of seeds(300, 'inv-sorts')) {
+      checkInvariants(spellMirror(KIT_1, seed))
+      checkInvariants(spellMirror(KIT_2, seed))
+    }
+    for (const seed of seeds(100, 'inv-tourelles')) {
+      checkInvariants(turretBattle(seed))
+    }
+  })
+
+  it.each([
+    ['premier jeu', KIT_1],
+    ['second jeu', KIT_2],
+  ])('ne favorise aucun camp en miroir : %s', (_nom, kit) => {
+    for (const flip of [undefined, upDown]) {
+      const rate = winRate(
+        seeds(1000, 'eq-sorts').map((seed) => spellMirror(kit, seed, flip)),
+      )
+      expect(rate).toBeGreaterThan(0.45)
+      expect(rate).toBeLessThan(0.55)
+    }
+  })
+
+  it('chaque sort d’exemple est lancé au moins une fois', () => {
+    const cast = new Set<string>()
+    for (const seed of seeds(50, 'lance')) {
+      for (const input of [
+        spellMirror(KIT_1, seed),
+        spellMirror(KIT_2, seed),
+        turretBattle(seed),
+      ]) {
+        for (const e of ofType(simulateGridBattle(input).log, 'CAST')) {
+          cast.add(e.spellId)
+        }
+      }
+    }
+    expect([...cast].sort()).toEqual(
+      Object.values(S)
+        .map((spell) => spell.id)
+        .sort(),
+    )
+  })
+
+  it('un combat avec sorts reste court à calculer', () => {
+    const started = Date.now()
+    for (const seed of seeds(200, 'perf')) {
+      const { log } = simulateGridBattle(spellMirror(KIT_1, seed))
+      expect(log.length).toBeLessThan(2000)
+    }
+    expect(Date.now() - started).toBeLessThan(2000)
   })
 })
