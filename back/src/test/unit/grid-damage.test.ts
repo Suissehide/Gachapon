@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals'
 
-import { basicHit } from '../../main/domain/combat/grid/grid-damage'
+import { basicHit, lifestealOf } from '../../main/domain/combat/grid/grid-damage'
 import { DEFAULT_GRID_RULES as R } from '../../main/domain/combat/grid/grid-rules'
 
 const atk = (over = {}) => ({
@@ -8,7 +8,6 @@ const atk = (over = {}) => ({
   critRate: 0,
   critDmg: 150,
   armorPen: 0,
-  lifesteal: 0,
   element: null,
   ...over,
 })
@@ -20,7 +19,6 @@ describe('dégâts d’une attaque de base', () => {
       damage: 100,
       crit: false,
       elementMult: 1,
-      lifesteal: 0,
     })
   })
   it('critique selon le tirage', () => {
@@ -45,7 +43,7 @@ describe('dégâts d’une attaque de base', () => {
     ).toBe(67)
   })
   it('rend le vol de vie sur les dégâts infligés', () => {
-    expect(basicHit(atk({ lifesteal: 20 }), def(), R, 0.9).lifesteal).toBe(20)
+    expect(lifestealOf(100, 20)).toBe(20)
   })
   it('inflige au moins 1', () => {
     expect(
@@ -60,7 +58,7 @@ describe('dégâts d’une attaque de base', () => {
       basicHit(atk({ armorPen: -50 }), def({ def: 1000 }), R, 0.9).damage,
     ).toBe(50)
     expect(basicHit(atk({ critRate: 250 }), def(), R, 0.999).crit).toBe(true)
-    expect(basicHit(atk({ lifesteal: 300 }), def(), R, 0.9).lifesteal).toBe(100)
-    expect(basicHit(atk({ lifesteal: -10 }), def(), R, 0.9).lifesteal).toBe(0)
+    expect(lifestealOf(100, 300)).toBe(100)
+    expect(lifestealOf(100, -10)).toBe(0)
   })
 })

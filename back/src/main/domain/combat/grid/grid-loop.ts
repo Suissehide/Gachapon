@@ -1,76 +1,27 @@
 import { _internals } from '../battle-simulator.domain'
-import { basicHit } from './grid-damage'
+import { castSpell } from './effects'
+import {
+  attackInterval,
+  type Fighter,
+  lowest,
+  newFighter,
+  pick,
+  type Sim,
+  stat,
+  strike,
+} from './fighter'
 import type { GridRules } from './grid-rules'
 import type {
   GridBattleInput,
   GridBattleResult,
-  GridLogEntry,
   GridSide,
-  GridUnit,
 } from './grid-simulator'
 import { type Cell, cellKey, firstStepsToward, hexDistance } from './hex'
-
-/** État d'une unité pendant le combat, distinct de sa fiche d'entrée. */
-type Fighter = {
-  unit: GridUnit
-  side: GridSide
-  hp: number
-  cell: Cell
-  alive: boolean
-  /** Instant de sa prochaine action, en ms simulées. */
-  nextAt: number
-  /** Instant à partir duquel elle peut frapper. */
-  attackReadyAt: number
-  attackIntervalMs: number
-  targetId: string | null
-}
-
-type Sim = {
-  fighters: Fighter[]
-  cells: Set<string>
-  rules: GridRules
-  rng: () => number
-  log: GridLogEntry[]
-}
 
 type Action =
   | { kind: 'attack'; target: Fighter }
   | { kind: 'move'; to: Cell; target: Fighter }
   | { kind: 'hold'; until: number }
-
-function toFighter(
-  unit: GridUnit,
-  side: GridSide,
-  rules: GridRules,
-  rng: () => number,
-): Fighter {
-  const attackIntervalMs = Math.max(
-    rules.minAttackIntervalMs,
-    (rules.attackIntervalMs * rules.spdRef) / unit.spd,
-  )
-  return {
-    unit,
-    side,
-    hp: unit.hp,
-    cell: unit.cell,
-    alive: true,
-    // Tout le monde se met en marche ensemble ; seule la première attaque
-    // est décalée, pour que les équipes ne frappent pas au même instant.
-    nextAt: 0,
-    attackReadyAt: Math.floor(rng() * attackIntervalMs),
-    attackIntervalMs,
-    targetId: null,
-  }
-}
-
-const pick = <T>(pool: T[], rng: () => number): T =>
-  pool[Math.floor(rng() * pool.length)] as T
-
-/** Garde les éléments de plus petite valeur. */
-function lowest<T>(pool: T[], value: (item: T) => number): T[] {
-  const min = Math.min(...pool.map(value))
-  return pool.filter((item) => value(item) === min)
-}
 
 /** L'unité vivante qui agit le plus tôt ; la graine départage les égalités. */
 function nextActor(sim: Sim): Fighter {
@@ -140,13 +91,17 @@ function chooseMove(
 }
 
 /** Décide de l'action sans rien modifier. */
-function chooseAction(sim: Sim, actor: Fighter): Action {
-  const now = actor.nextAt
+function chooseAction(
+  sim: Sim,
+  actor: Fighter,
+  target: Fighter,
+  enemies: Fighter[],
+): Action {
+  const { now } = sim
   const wait: Action = { kind: 'hold', until: now + sim.rules.waitMs }
-  const enemies = enemiesOf(sim, actor)
-  const target = nearestTarget(sim, actor, enemies)
+  const canHit = actor.unit.basicAttack !== false && actor.unit.atk > 0
   if (hexDistance(actor.cell, target.cell) <= actor.unit.range) {
-    if (actor.unit.atk <= 0) {
+    if (!canHit) {
       return wait
     }
     return now >= actor.attackReadyAt
@@ -160,28 +115,9 @@ function chooseAction(sim: Sim, actor: Fighter): Action {
 }
 
 function attack(sim: Sim, actor: Fighter, target: Fighter): void {
-  const t = actor.nextAt
-  const hit = basicHit(actor.unit, target.unit, sim.rules, sim.rng())
-  target.hp = Math.max(0, target.hp - hit.damage)
-  const healed = Math.min(hit.lifesteal, actor.unit.hp - actor.hp)
-  actor.hp += healed
-  sim.log.push({
-    t,
-    type: 'ATTACK',
-    attackerId: actor.unit.id,
-    targetId: target.unit.id,
-    damage: hit.damage,
-    crit: hit.crit,
-    ...(hit.elementMult !== 1 && { elementMult: hit.elementMult }),
-    ...(healed > 0 && { healed }),
-    targetHp: target.hp,
-  })
-  if (target.hp === 0) {
-    target.alive = false
-    sim.log.push({ t, type: 'DEATH', unitId: target.unit.id })
-  }
+  strike(sim, actor, target, stat(actor, 'atk', sim.now), { kind: 'ATTACK' })
   actor.targetId = target.unit.id
-  actor.attackReadyAt = t + actor.attackIntervalMs
+  actor.attackReadyAt = sim.now + attackInterval(actor, sim)
   actor.nextAt = actor.attackReadyAt
 }
 
@@ -196,7 +132,7 @@ function execute(sim: Sim, actor: Fighter, action: Action): void {
   }
   // La case d'arrivée est occupée dès le début du pas.
   sim.log.push({
-    t: actor.nextAt,
+    t: sim.now,
     type: 'MOVE',
     unitId: actor.unit.id,
     from: actor.cell,
@@ -205,7 +141,27 @@ function execute(sim: Sim, actor: Fighter, action: Action): void {
   })
   actor.cell = action.to
   actor.targetId = action.target.unit.id
-  actor.nextAt += sim.rules.moveMs
+  actor.busyUntil = sim.now + sim.rules.moveMs
+  actor.nextAt = actor.busyUntil
+}
+
+/** Le tour d'une unité : son sort s'il est prêt, sinon attaque ou déplacement. */
+function act(sim: Sim, actor: Fighter): void {
+  const enemies = enemiesOf(sim, actor)
+  const target = nearestTarget(sim, actor, enemies)
+  const inRange = hexDistance(actor.cell, target.cell) <= actor.unit.range
+  if (castSpell(sim, actor, inRange ? target : null)) {
+    actor.busyUntil = sim.now + sim.rules.castMs
+    actor.nextAt = actor.busyUntil
+    return
+  }
+  execute(sim, actor, chooseAction(sim, actor, target, enemies))
+}
+
+/** Le camp qui reste seul en vie, s'il y en a un. */
+function winnerOf(sim: Sim): GridSide | null {
+  const sides = new Set(sim.fighters.filter((f) => f.alive).map((f) => f.side))
+  return sides.size === 1 ? ([...sides][0] as GridSide) : null
 }
 
 /** Déroule un combat dont l'entrée est déjà validée et les équipes non vides. */
@@ -216,13 +172,20 @@ export function runGridBattle(
   const rng = _internals.mulberry32(_internals.hashSeed(input.seed))
   const sim: Sim = {
     fighters: [
-      ...input.teamA.map((u) => toFighter(u, 'A', rules, rng)),
-      ...input.teamB.map((u) => toFighter(u, 'B', rules, rng)),
+      ...input.teamA.map((u) => newFighter(u, 'A')),
+      ...input.teamB.map((u) => newFighter(u, 'B')),
     ],
+    board: input.board.cells,
     cells: new Set(input.board.cells.map(cellKey)),
     rules,
     rng,
     log: [],
+    now: 0,
+  }
+  // Tout le monde se met en marche ensemble ; seule la première attaque est
+  // décalée, pour que les équipes ne frappent pas au même instant.
+  for (const f of sim.fighters) {
+    f.attackReadyAt = Math.floor(rng() * attackInterval(f, sim))
   }
 
   while (true) {
@@ -232,10 +195,12 @@ export function runGridBattle(
       sim.log.push({ t: rules.timeoutMs, type: 'TIMEOUT' })
       return { won: null, durationMs: rules.timeoutMs, log: sim.log }
     }
-    execute(sim, actor, chooseAction(sim, actor))
-    if (enemiesOf(sim, actor).length === 0) {
-      sim.log.push({ t, type: 'WIN', side: actor.side })
-      return { won: actor.side, durationMs: t, log: sim.log }
+    sim.now = t
+    act(sim, actor)
+    const won = winnerOf(sim)
+    if (won) {
+      sim.log.push({ t, type: 'WIN', side: won })
+      return { won, durationMs: t, log: sim.log }
     }
   }
 }
