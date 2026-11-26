@@ -5,6 +5,7 @@ import type {
   CombatEntry,
   ILeaderboardDomain,
   LeaderboardResponse,
+  PrestigeEntry,
   TeamEntry,
 } from '../../types/domain/leaderboard/leaderboard.domain.interface'
 import { LEADERBOARD_PAGE_SIZE } from '../../types/domain/leaderboard/leaderboard.domain.interface'
@@ -12,6 +13,7 @@ import type { ConfigServiceInterface } from '../../types/infra/config/config.ser
 import type {
   CollectorRankingRowWithLevel,
   ILeaderboardRepository,
+  PrestigeRankingRow,
   TeamForRanking,
 } from '../../types/infra/orm/repositories/leaderboard.repository.interface'
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
@@ -95,6 +97,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
           username: u?.username ?? errorMessage('user.unknownUsernameFallback'),
           level: row.level,
           avatar: u?.avatar ?? null,
+          prestigeRank: u?.prestigeRank ?? 0,
         },
         cardPercentage:
           total > 0 ? Math.round((distinctCards / total) * 100) : 0,
@@ -314,6 +317,48 @@ export class LeaderboardDomain implements ILeaderboardDomain {
     }
   }
 
+  /** Un rang de prestige est permanent : aucun filtre d'activité. */
+  async getPrestigeLeaderboard(
+    currentUserId: string,
+    page: number,
+  ): Promise<LeaderboardResponse<PrestigeEntry>> {
+    const offset = (page - 1) * LEADERBOARD_PAGE_SIZE
+    const [rows, totalCount, myRow] = await Promise.all([
+      this.#leaderboardRepository.getPrestigeRanking(
+        LEADERBOARD_PAGE_SIZE,
+        offset,
+      ),
+      this.#leaderboardRepository.countPrestiged(),
+      this.#leaderboardRepository.getPrestigeRow(currentUserId),
+    ])
+    const toEntry = (row: PrestigeRankingRow, rank: number): PrestigeEntry => ({
+      rank,
+      prestigeRank: row.prestigeRank,
+      user: {
+        id: row.id,
+        username: row.username,
+        level: row.level,
+        avatar: row.avatar,
+        prestigeRank: row.prestigeRank,
+      },
+    })
+    const entries = rows.map((r, i) => toEntry(r, offset + i + 1))
+
+    let currentUserEntry: PrestigeEntry | null = null
+    if (myRow && !entries.some((e) => e.user.id === currentUserId)) {
+      const ahead = await this.#leaderboardRepository.countPrestigedAhead(myRow)
+      currentUserEntry = toEntry(myRow, ahead + 1)
+    }
+
+    return {
+      entries,
+      currentUserEntry,
+      totalCount,
+      page,
+      pageSize: LEADERBOARD_PAGE_SIZE,
+    }
+  }
+
   async getCombatLeaderboard(
     currentUserId: string,
     page: number,
@@ -428,6 +473,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
           username: u?.username ?? errorMessage('user.unknownUsernameFallback'),
           level: u?.level ?? 1,
           avatar: u?.avatar ?? null,
+          prestigeRank: u?.prestigeRank ?? 0,
         },
         palier: s.palier,
         stage: s.stage,
