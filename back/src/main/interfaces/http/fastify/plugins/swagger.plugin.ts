@@ -36,7 +36,7 @@ const swaggerPlugin = fastifyPlugin(async (fastify: FastifyInstance) => {
         {
           name: 'Progression',
           description:
-            'Daily streak, welcome-back chest, quests, achievements, rewards, skills.',
+            'Daily streak, welcome-back chest, quests, achievements, rewards, skills, prestige.',
         },
         {
           name: 'Shop',

@@ -55,6 +55,7 @@ const TAG_BY_PATH_PREFIX: [prefix: string, tag: string][] = [
   ['/rewards', 'Progression'],
   ['/skills', 'Progression'],
   ['/return-bonus', 'Progression'],
+  ['/prestige', 'Progression'],
   ['/shop', 'Shop'],
   ['/daily-shop', 'Shop'],
   ['/orders', 'Shop'],
