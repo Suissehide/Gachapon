@@ -154,6 +154,35 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     shiftEnergy(sim, caster, target, effect.pct),
   ENERGY_DRAIN: (sim, caster, effect, target) =>
     shiftEnergy(sim, caster, target, -effect.pct),
+  BOMB: (sim, caster, effect, target) => {
+    const { now } = sim
+    const book = target.book
+    // Une seule bombe par porteur : une nouvelle pose ne repousse rien.
+    if (book.bomb) {
+      return
+    }
+    const entry = {
+      t: now,
+      type: 'STATUS' as const,
+      sourceId: caster.unit.id,
+      targetId: target.unit.id,
+      status: 'BOMB' as const,
+      durationMs: effect.delayMs,
+    }
+    if (getStatus(book, 'IMMUNITY', now)) {
+      sim.log.push({ ...entry, resisted: 'IMMUNITY' })
+      return
+    }
+    const raw = scaled(sim, caster, effect)
+    book.bomb = {
+      raw,
+      at: now + effect.delayMs,
+      sourceId: caster.unit.id,
+      element: caster.unit.element,
+      armorPen: caster.unit.armorPen,
+    }
+    sim.log.push({ ...entry, amount: Math.round(raw) })
+  },
   STEAL_BUFFS: (sim, caster, _effect, target) => {
     const { now } = sim
     const buffs = target.book.list.filter(
@@ -328,6 +357,8 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     for (const status of activeIds(target.book, 'DEBUFF', sim.now)) {
       if (status === 'DOT') {
         target.book.dots = []
+      } else if (status === 'BOMB') {
+        target.book.bomb = null
       } else if (status !== 'SHIELD') {
         removeStatus(target.book, status, sim.now)
       }
@@ -341,7 +372,7 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     for (const status of activeIds(target.book, 'BUFF', sim.now)) {
       if (status === 'SHIELD') {
         target.book.shield = null
-      } else if (status !== 'DOT') {
+      } else if (status !== 'DOT' && status !== 'BOMB') {
         removeStatus(target.book, status, sim.now)
       }
       logStatusEnd(sim, target, status)
@@ -410,6 +441,9 @@ function hasStatus(
   }
   if (status === 'DOT') {
     return target.book.dots.length > 0
+  }
+  if (status === 'BOMB') {
+    return target.book.bomb !== null
   }
   return getStatus(target.book, status, sim.now) !== undefined
 }

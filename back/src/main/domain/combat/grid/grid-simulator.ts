@@ -101,7 +101,7 @@ export type GridLogEntry =
       type: 'DAMAGE'
       sourceId: string
       targetId: string
-      kind: 'SPELL' | 'DOT' | 'REFLECT' | 'EXECUTE'
+      kind: 'SPELL' | 'DOT' | 'REFLECT' | 'EXECUTE' | 'BOMB'
       damage: number
       crit?: true
       elementMult?: number

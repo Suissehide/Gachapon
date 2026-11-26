@@ -1,4 +1,5 @@
 import { _internals } from '../battle-simulator.domain'
+import { elementMultiplier } from '../element'
 import { castSpell } from './effects'
 import {
   attackInterval,
@@ -14,6 +15,7 @@ import {
   stat,
   strike,
 } from './fighter'
+import { defenseFactor } from './grid-damage'
 import type { GridRules } from './grid-rules'
 import type {
   GridBattleInput,
@@ -23,6 +25,7 @@ import type {
 import { type Cell, cellKey, firstStepsToward, hexDistance } from './hex'
 import {
   type ActiveStatus,
+  type Bomb,
   controlledUntil,
   type Dot,
   getStatus,
@@ -40,6 +43,7 @@ type Upcoming = {
   fighter: Fighter
   dot?: Dot
   regen?: ActiveStatus
+  bomb?: Bomb
 }
 
 function upcomingOf(fighter: Fighter): Upcoming[] {
@@ -53,6 +57,10 @@ function upcomingOf(fighter: Fighter): Upcoming[] {
   )
   if (regen?.nextAt !== undefined) {
     list.push({ at: regen.nextAt, fighter, regen })
+  }
+  const bomb = fighter.book.bomb
+  if (bomb) {
+    list.push({ at: bomb.at, fighter, bomb })
   }
   return list
 }
@@ -97,6 +105,47 @@ function tickRegen(sim: Sim, target: Fighter, regen: ActiveStatus): void {
     })
   }
   regen.nextAt = sim.now + sim.rules.tickMs
+}
+
+/** La bombe frappe son porteur et ses voisins de camp : défense et élément. */
+function explode(sim: Sim, bearer: Fighter, bomb: Bomb): void {
+  const { now, rules } = sim
+  bearer.book.bomb = null
+  const around = sim.fighters.filter(
+    (f) =>
+      f !== bearer &&
+      f.alive &&
+      f.side === bearer.side &&
+      hexDistance(f.cell, bearer.cell) === 1,
+  )
+  for (const target of [bearer, ...around]) {
+    const elementMult = elementMultiplier(
+      bomb.element,
+      target.unit.element,
+      rules.elementAdvantageMult,
+      rules.elementDisadvantageMult,
+    )
+    const amount =
+      bomb.raw *
+      elementMult *
+      defenseFactor(stat(target, 'def', now), bomb.armorPen, rules)
+    const res = hurt(sim, target, Math.max(1, Math.round(amount)), {
+      direct: true,
+    })
+    sim.log.push({
+      t: now,
+      type: 'DAMAGE',
+      sourceId: bomb.sourceId,
+      targetId: target.unit.id,
+      kind: 'BOMB',
+      damage: res.damage,
+      ...(elementMult !== 1 && { elementMult }),
+      ...(res.absorbed > 0 && { absorbed: res.absorbed }),
+      targetHp: target.hp,
+      ...energyField('targetEnergy', target, now),
+    })
+    finishHit(sim, target, res.ended)
+  }
 }
 
 const enemiesOf = (sim: Sim, actor: Fighter): Fighter[] =>
@@ -300,6 +349,8 @@ export function runGridBattle(
       tickDot(sim, next.fighter, next.dot)
     } else if (next.regen) {
       tickRegen(sim, next.fighter, next.regen)
+    } else if (next.bomb) {
+      explode(sim, next.fighter, next.bomb)
     } else {
       act(sim, next.fighter)
     }

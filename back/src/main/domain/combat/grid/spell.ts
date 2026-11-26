@@ -21,7 +21,7 @@ export type StatusId =
   | 'REFLECT'
 
 /** Le bouclier et les dégâts sur la durée se journalisent comme des statuts. */
-export type LoggedStatusId = StatusId | 'SHIELD' | 'DOT'
+export type LoggedStatusId = StatusId | 'SHIELD' | 'DOT' | 'BOMB'
 
 export type Shape =
   | {
@@ -74,6 +74,8 @@ export type Effect = {
   | { type: 'EXECUTE'; belowPct: number }
   /** Retire les statuts bonus de la cible et les pose sur le lanceur. */
   | { type: 'STEAL_BUFFS' }
+  /** Explose après `delayMs` sur le porteur et ses voisins de camp. */
+  | ({ type: 'BOMB'; delayMs: number } & Scaling)
 )
 
 export type Spell = {
@@ -108,6 +110,7 @@ export const STATUS_KIND: Record<LoggedStatusId, 'BUFF' | 'DEBUFF'> = {
   REFLECT: 'BUFF',
   SHIELD: 'BUFF',
   DOT: 'DEBUFF',
+  BOMB: 'DEBUFF',
 }
 
 export const STATUS_WITH_PCT: ReadonlySet<StatusId> = new Set<StatusId>([
@@ -147,6 +150,7 @@ const MAX_REACH = 6
 const MAX_HITS = 10
 const MAX_ENERGY_PCT = 50
 const MAX_EXECUTE_PCT = 20
+const BOMB_DELAY_MS = { min: 1500, max: 5000 }
 
 const positive = (value: number | undefined): boolean =>
   value !== undefined && Number.isFinite(value) && value > 0
@@ -187,6 +191,7 @@ const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
   'ENERGY_DRAIN',
   'EXECUTE',
   'STEAL_BUFFS',
+  'BOMB',
 ])
 
 const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
@@ -204,7 +209,7 @@ const isLoggedStatus = (status: string): boolean => status in STATUS_KIND
 
 /** Un statut qu'une ligne `STATUS` peut poser. */
 const isStatus = (status: string): boolean =>
-  isLoggedStatus(status) && status !== 'SHIELD' && status !== 'DOT'
+  isLoggedStatus(status) && !['SHIELD', 'DOT', 'BOMB'].includes(status)
 
 function shapeProblem(shape: Shape, range: number): string | null {
   if (!SHAPE_TYPES.has(shape.type)) {
@@ -311,6 +316,14 @@ function extraMagnitudeProblem(effect: Effect): string | null {
       return positive(effect.belowPct) && effect.belowPct <= MAX_EXECUTE_PCT
         ? null
         : 'seuil d’exécution invalide'
+    case 'BOMB':
+      return (
+        partsProblem(scaling(effect)) ??
+        (effect.delayMs >= BOMB_DELAY_MS.min &&
+        effect.delayMs <= BOMB_DELAY_MS.max
+          ? null
+          : 'délai de bombe invalide')
+      )
     default:
       return null
   }
