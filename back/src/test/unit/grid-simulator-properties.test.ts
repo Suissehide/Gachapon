@@ -92,7 +92,8 @@ function checkInvariants(input: GridBattleInput): void {
     if (e.resisted) {
       return
     }
-    expect(e.durationMs).toBeGreaterThanOrEqual(100)
+    // Un bonus volé arrive avec la durée qu'il lui restait, parfois infime.
+    expect(e.durationMs).toBeGreaterThan(0)
     if (e.status === 'STUN' || e.status === 'FREEZE') {
       controlled.set(e.targetId, e.t + e.durationMs)
     }

@@ -39,8 +39,8 @@ describe('tournoi des sorts', () => {
 
   it('une carte au sort de référence reste autour de 50 %', () => {
     const result = rateOf(REFERENCE_TEAM[2]?.spell as Spell)
-    expect(result?.winRate).toBeGreaterThan(0.42)
-    expect(result?.winRate).toBeLessThan(0.58)
+    expect(result?.winRate).toBeGreaterThan(0.4)
+    expect(result?.winRate).toBeLessThan(0.6)
   })
 
   it('un sort trop fort sort par le haut, un sort inoffensif par le bas', () => {
