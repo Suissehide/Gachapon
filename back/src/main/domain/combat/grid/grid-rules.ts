@@ -36,6 +36,8 @@ export type GridRules = {
   minStatusMs: number
   /** Coût standard d'un sort, repère des coûts du catalogue. */
   spellCost: number
+  /** Ce que chaque palier ajoute aux chiffres d'un sort, en %. */
+  spellPalierPct: number
 }
 
 export const DEFAULT_GRID_RULES: GridRules = {
@@ -58,4 +60,5 @@ export const DEFAULT_GRID_RULES: GridRules = {
   maxHpDamageCapAtkPct: 300,
   minStatusMs: 100,
   spellCost: 100,
+  spellPalierPct: 8,
 }
