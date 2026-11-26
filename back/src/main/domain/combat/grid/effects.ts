@@ -23,7 +23,13 @@ import {
   sameCell,
 } from './hex'
 import { resolveShape } from './shapes'
-import type { Condition, Effect, Scaling } from './spell'
+import {
+  type Condition,
+  type Effect,
+  type Scaling,
+  STATUS_KIND,
+  STATUS_WITH_PCT,
+} from './spell'
 import {
   activeIds,
   activeShield,
@@ -148,6 +154,34 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     shiftEnergy(sim, caster, target, effect.pct),
   ENERGY_DRAIN: (sim, caster, effect, target) =>
     shiftEnergy(sim, caster, target, -effect.pct),
+  STEAL_BUFFS: (sim, caster, _effect, target) => {
+    const { now } = sim
+    const buffs = target.book.list.filter(
+      (s) => STATUS_KIND[s.status] === 'BUFF' && now < s.until,
+    )
+    for (const buff of buffs) {
+      removeStatus(target.book, buff.status, now)
+      logStatusEnd(sim, target, buff.status)
+      // Refusé chez le voleur (il a déjà mieux), le bonus est perdu.
+      const outcome = applyStatus(
+        caster.book,
+        { ...buff, sourceId: caster.unit.id },
+        now,
+        sim.rules,
+      )
+      if (outcome === 'APPLIED') {
+        sim.log.push({
+          t: now,
+          type: 'STATUS',
+          sourceId: caster.unit.id,
+          targetId: caster.unit.id,
+          status: buff.status,
+          ...(STATUS_WITH_PCT.has(buff.status) && { pct: buff.pct }),
+          durationMs: buff.until - now,
+        })
+      }
+    }
+  },
   EXECUTE: (sim, caster, effect, target) => {
     const spared =
       target.unit.boss ||
