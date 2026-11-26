@@ -33,7 +33,11 @@ import {
   effectiveRegenInterval,
   overflowDust,
 } from '../economy/economy.domain'
-import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
+import {
+  milestoneSourceId,
+  milestonesCrossed,
+  skillPointsGained,
+} from '../shared/level-rewards'
 import { levelAfterXpGain } from '../shared/xp'
 
 export class RewardsDomain implements RewardsDomainInterface {
@@ -156,6 +160,10 @@ export class RewardsDomain implements RewardsDomainInterface {
       return 0
     }
     let created = 0
+    const { prestigeRank } = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { prestigeRank: true },
+    })
     for (const pack of milestonesCrossed(fromLevel, toLevel)) {
       const milestoneReward = await tx.reward.create({
         data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
@@ -164,7 +172,7 @@ export class RewardsDomain implements RewardsDomainInterface {
         userId,
         rewardId: milestoneReward.id,
         source: 'LEVEL_UP',
-        sourceId: `level-${pack.level}`,
+        sourceId: milestoneSourceId(pack.level, prestigeRank),
       })
       created++
     }

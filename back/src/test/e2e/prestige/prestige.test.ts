@@ -4,6 +4,7 @@ import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import { EN_MESSAGES } from '../../../main/infra/i18n/error-messages'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
+import { xpThresholds } from '../../helpers/xp-thresholds'
 
 const START_FIELDS = [
   'level',
@@ -311,6 +312,36 @@ describe('Prestige', () => {
     const res = await post(u.cookie, u.username)
     expectBlocked(res, 'prestige.blocked.pendingRewards')
     await expectUntouched(u.id)
+  })
+
+  it('après un prestige, le palier du niveau 10 est repayé', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    // Palier déjà touché pendant la partie précédente.
+    const old = await prisma.reward.create({ data: { tokens: 5, dust: 100 } })
+    await prisma.userReward.create({
+      data: { userId: u.id, rewardId: old.id, source: 'LEVEL_UP', sourceId: 'level-10', claimedAt: new Date() },
+    })
+    expect((await post(u.cookie, u.username)).statusCode).toBe(200)
+
+    const xp = await xpThresholds((app as any).iocContainer.configService)
+    const boost = await prisma.reward.create({ data: { xp: xp.forLevel(10) } })
+    const ur = await prisma.userReward.create({
+      data: { userId: u.id, rewardId: boost.id, source: 'ADMIN', sourceId: `xp${suffix}` },
+    })
+    const res = await app.inject({ method: 'POST', url: `/rewards/${ur.id}/claim`, headers: { cookie: u.cookie } })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().level).toBe(10)
+
+    const milestone = await prisma.userReward.findFirst({
+      where: { userId: u.id, source: 'LEVEL_UP', sourceId: 'p1:level-10', claimedAt: null },
+      include: { reward: true },
+    })
+    expect(milestone).not.toBeNull()
+    expect(milestone.reward.tokens).toBe(5)
+    expect(milestone.reward.dust).toBe(100)
+    // L'ancien palier et le nouveau coexistent : le nouveau n'a pas été avalé par l'upsert.
+    expect(await prisma.userReward.count({ where: { userId: u.id, source: 'LEVEL_UP' } })).toBe(2)
   })
 
   it('duel ACTIVE → 409 prestige.blocked.duel', async () => {
