@@ -104,7 +104,49 @@ function slide(
   }
 }
 
+/**
+ * Déplace la jauge de `target` de `pct` % de son coût, dans ses bornes. Un don
+ * n'est reçu qu'une fois entre deux lancements du receveur : sans cela des
+ * donneurs se rechargeraient l'un l'autre sans fin.
+ */
+function shiftEnergy(
+  sim: Sim,
+  caster: Fighter,
+  target: Fighter,
+  pct: number,
+): void {
+  const spell = target.unit.spell
+  if (!spell || target === caster || (pct > 0 && target.energyGiven)) {
+    return
+  }
+  settleEnergy(target, sim.now)
+  const before = target.energy
+  target.energy = Math.max(
+    0,
+    Math.min(spell.cost, before + (spell.cost * pct) / 100),
+  )
+  const delta = Math.round((target.energy - before) * 100) / 100
+  if (delta === 0) {
+    return
+  }
+  if (pct > 0) {
+    target.energyGiven = true
+  }
+  sim.log.push({
+    t: sim.now,
+    type: 'ENERGY',
+    sourceId: caster.unit.id,
+    targetId: target.unit.id,
+    delta,
+    targetEnergy: Math.round(target.energy * 100) / 100,
+  })
+}
+
 const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
+  ENERGY_GIVE: (sim, caster, effect, target) =>
+    shiftEnergy(sim, caster, target, effect.pct),
+  ENERGY_DRAIN: (sim, caster, effect, target) =>
+    shiftEnergy(sim, caster, target, -effect.pct),
   DAMAGE: (sim, caster, effect, target) => {
     for (let hit = 0; hit < (effect.hits ?? 1) && target.alive; hit++) {
       strike(sim, caster, target, scaled(sim, caster, effect), {
@@ -420,6 +462,7 @@ export function castSpell(
     return false
   }
   caster.energy = 0
+  caster.energyGiven = false
   sim.log.push({
     t: sim.now,
     type: 'CAST',

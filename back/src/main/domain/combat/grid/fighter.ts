@@ -32,6 +32,8 @@ export type Fighter = {
   energy: number
   /** Instant jusqu'auquel l'énergie gagnée avec le temps est comptée. */
   energyAt: number
+  /** A déjà reçu un don d'énergie depuis son dernier lancement. */
+  energyGiven: boolean
 }
 
 export type Sim = {
@@ -70,6 +72,7 @@ export function newFighter(unit: GridUnit, side: GridSide): Fighter {
     book: emptyBook(),
     energy: unit.spell?.startEnergy ?? 0,
     energyAt: 0,
+    energyGiven: false,
   }
 }
 

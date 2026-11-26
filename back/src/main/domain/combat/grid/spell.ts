@@ -66,6 +66,9 @@ export type Effect = {
   | { type: 'CLEANSE' | 'DISPEL' | 'LEAP' | 'SWAP' }
   | { type: 'PUSH'; cells: number }
   | { type: 'PULL'; cells: number }
+  /** Part de la jauge de la cible, en points de pourcentage. */
+  | { type: 'ENERGY_GIVE'; pct: number }
+  | { type: 'ENERGY_DRAIN'; pct: number }
 )
 
 export type Spell = {
@@ -136,6 +139,7 @@ export const isEnemyShape = (shape: Shape): boolean =>
 const MAX_EFFECTS = 4
 const MAX_REACH = 6
 const MAX_HITS = 10
+const MAX_ENERGY_PCT = 50
 
 const positive = (value: number | undefined): boolean =>
   value !== undefined && Number.isFinite(value) && value > 0
@@ -172,6 +176,8 @@ const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
   'PULL',
   'LEAP',
   'SWAP',
+  'ENERGY_GIVE',
+  'ENERGY_DRAIN',
 ])
 
 const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
@@ -279,6 +285,11 @@ function magnitudeProblem(effect: Effect, rules: GridRules): string | null {
     case 'PUSH':
     case 'PULL':
       return intIn(effect.cells, 1, MAX_REACH) ? null : 'distance invalide'
+    case 'ENERGY_GIVE':
+    case 'ENERGY_DRAIN':
+      return positive(effect.pct) && effect.pct <= MAX_ENERGY_PCT
+        ? null
+        : 'part d’énergie invalide'
     default:
       return null
   }
@@ -288,6 +299,7 @@ const FRIENDLY: ReadonlySet<Effect['type']> = new Set<Effect['type']>([
   'HEAL',
   'SHIELD',
   'CLEANSE',
+  'ENERGY_GIVE',
 ])
 
 export const isFriendly = (effect: Effect): boolean =>
@@ -305,6 +317,10 @@ const RECIPIENTS: ReadonlySet<string> = new Set<NonNullable<Effect['to']>>([
 function sideProblem(effect: Effect, shape: Shape): string | null {
   if (effect.to !== undefined && !RECIPIENTS.has(effect.to)) {
     return 'destinataire inconnu'
+  }
+  // Sinon un sort se rechargerait tout seul.
+  if (effect.type === 'ENERGY_GIVE' && effect.to === 'SELF') {
+    return 'don d’énergie à soi-même'
   }
   const onAllies = effect.to !== undefined || !isEnemyShape(shape)
   if (isFriendly(effect)) {
