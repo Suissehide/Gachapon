@@ -1,4 +1,4 @@
-import { type Fighter, lowest, pick, type Sim } from './fighter'
+import { type Fighter, isFree, lowest, pick, type Sim } from './fighter'
 import {
   type Cell,
   cellKey,
@@ -92,6 +92,19 @@ const RESOLVERS: {
   LOWEST_ALLY: ({ sim, allies }) => single(lowest(allies, hpShare), sim.rng),
   ALL_ALLIES: ({ allies }) => ({ targets: allies, aimed: false }),
   SELF: ({ caster }) => ({ targets: [caster], aimed: false }),
+  DEAD_ALLY: ({ sim, caster }) => {
+    const dead = sim.fighters.filter(
+      (f) => !f.alive && f.side === caster.side && !f.summonerId && !f.revived,
+    )
+    // Sans mort à relever ni case où le poser, le sort attend.
+    if (dead.length === 0 || !sim.board.some((cell) => isFree(sim, cell))) {
+      return null
+    }
+    return single(
+      lowest(dead, (f) => -(f.diedAt ?? 0)),
+      sim.rng,
+    )
+  },
 }
 
 /** Trie par distance au lanceur ; la graine départage les égalités. */

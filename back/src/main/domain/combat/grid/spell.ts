@@ -34,6 +34,8 @@ export type Shape =
         | 'LOWEST_ALLY'
         | 'ALL_ALLIES'
         | 'SELF'
+        /** L'allié mort le plus récemment : la forme des résurrections. */
+        | 'DEAD_ALLY'
     }
   | { type: 'LINE'; length: number }
   | { type: 'CONE'; length: number }
@@ -78,6 +80,8 @@ export type Effect = {
   | ({ type: 'BOMB'; delayMs: number } & Scaling)
   /** Une fois par lancement, quel que soit le nombre d'unités touchées. */
   | { type: 'SUMMON'; summon: SummonTemplate }
+  /** Relève l'unité touchée avec `hpPct` % de ses PV max. */
+  | { type: 'REVIVE'; hpPct: number }
 )
 
 /**
@@ -153,6 +157,7 @@ const ALLY_SHAPES: ReadonlySet<Shape['type']> = new Set<Shape['type']>([
   'LOWEST_ALLY',
   'ALL_ALLIES',
   'SELF',
+  'DEAD_ALLY',
 ])
 
 export const isEnemyShape = (shape: Shape): boolean =>
@@ -168,6 +173,7 @@ const MAX_HITS = 10
 const MAX_ENERGY_PCT = 50
 const MAX_EXECUTE_PCT = 20
 const BOMB_DELAY_MS = { min: 1500, max: 5000 }
+const MAX_REVIVE_PCT = 50
 
 const positive = (value: number | undefined): boolean =>
   value !== undefined && Number.isFinite(value) && value > 0
@@ -189,6 +195,7 @@ const SHAPE_TYPES: ReadonlySet<string> = new Set<Shape['type']>([
   'LOWEST_ALLY',
   'ALL_ALLIES',
   'SELF',
+  'DEAD_ALLY',
 ])
 
 const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
@@ -210,6 +217,7 @@ const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
   'STEAL_BUFFS',
   'BOMB',
   'SUMMON',
+  'REVIVE',
 ])
 
 const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
@@ -334,6 +342,10 @@ function extraMagnitudeProblem(effect: Effect): string | null {
       return positive(effect.belowPct) && effect.belowPct <= MAX_EXECUTE_PCT
         ? null
         : 'seuil d’exécution invalide'
+    case 'REVIVE':
+      return positive(effect.hpPct) && effect.hpPct <= MAX_REVIVE_PCT
+        ? null
+        : 'part de résurrection invalide'
     case 'BOMB':
       return (
         partsProblem(scaling(effect)) ??
@@ -352,6 +364,7 @@ const FRIENDLY: ReadonlySet<Effect['type']> = new Set<Effect['type']>([
   'SHIELD',
   'CLEANSE',
   'ENERGY_GIVE',
+  'REVIVE',
 ])
 
 export const isFriendly = (effect: Effect): boolean =>
@@ -429,8 +442,12 @@ function summonProblem(
   if (!summon.spell) {
     return null
   }
-  if (summon.spell.effects?.some((e) => e.type === 'SUMMON')) {
-    return 'invocation qui invoque'
+  if (
+    summon.spell.effects?.some(
+      (e) => e.type === 'SUMMON' || e.type === 'REVIVE',
+    )
+  ) {
+    return 'invocation qui invoque ou relève'
   }
   const problem = spellProblem(summon.spell, summon, rules)
   return problem && `sort d’invocation : ${problem}`
@@ -454,6 +471,24 @@ function effectProblem(
     sideProblem(effect, spell.shape) ??
     conditionProblem(effect.when)
   )
+}
+
+/** Une résurrection va avec sa forme, en première ligne, et coûte cher. */
+function reviveProblem(spell: Spell, rules: GridRules): string | null {
+  const index = spell.effects.findIndex((e) => e.type === 'REVIVE')
+  const onDead = spell.shape.type === 'DEAD_ALLY'
+  if (index === -1) {
+    return onDead ? 'forme sans résurrection' : null
+  }
+  if (!onDead) {
+    return 'résurrection sans sa forme'
+  }
+  if (index !== 0) {
+    return 'résurrection hors première ligne'
+  }
+  return spell.cost >= 2 * rules.spellCost
+    ? null
+    : 'résurrection trop peu chère'
 }
 
 function spellProblem(
@@ -481,7 +516,7 @@ function spellProblem(
       return `ligne ${index + 1}, ${problem}`
     }
   }
-  return null
+  return reviveProblem(spell, rules)
 }
 
 /** Lève une erreur si la fiche ne peut pas être exécutée par `caster`. */
