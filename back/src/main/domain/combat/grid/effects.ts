@@ -1,7 +1,24 @@
-import { type Fighter, type Sim, settleEnergy, stat, strike } from './fighter'
+import {
+  directDamage,
+  type Fighter,
+  heal,
+  logStatusEnd,
+  type Sim,
+  settleEnergy,
+  stat,
+  strike,
+  wake,
+} from './fighter'
 import { resolveShape } from './shapes'
 import type { Condition, Effect, Scaling } from './spell'
-import { activeIds, activeShield, getStatus } from './statuses'
+import {
+  activeIds,
+  activeShield,
+  applyStatus,
+  getStatus,
+  isControlled,
+  removeStatus,
+} from './statuses'
 
 /** Puissance d'un effet : somme des parts des stats du lanceur. */
 export function scaled(sim: Sim, caster: Fighter, effect: Scaling): number {
@@ -13,6 +30,15 @@ export function scaled(sim: Sim, caster: Fighter, effect: Scaling): number {
     100
   )
 }
+
+/** Puissance d'un soin ou d'un bouclier, part des PV max de la cible comprise. */
+const withTargetHp = (
+  sim: Sim,
+  caster: Fighter,
+  effect: Scaling & { maxHpPct?: number },
+  target: Fighter,
+): number =>
+  scaled(sim, caster, effect) + (target.maxHp * (effect.maxHpPct ?? 0)) / 100
 
 type Handler<T extends Effect['type']> = (
   sim: Sim,
@@ -33,13 +59,106 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
       })
     }
   },
-  DAMAGE_MAX_HP: todo,
+  DAMAGE_MAX_HP: (sim, caster, effect, target) => {
+    const cap =
+      (stat(caster, 'atk', sim.now) * sim.rules.maxHpDamageCapAtkPct) / 100
+    const amount = Math.min((target.maxHp * effect.pct) / 100, cap)
+    directDamage(sim, caster, target, Math.max(1, Math.round(amount)), {
+      kind: 'SPELL',
+      crit: false,
+      elementMult: 1,
+      lifesteal: false,
+    })
+  },
   DOT: todo,
-  HEAL: todo,
-  SHIELD: todo,
-  STATUS: todo,
-  CLEANSE: todo,
-  DISPEL: todo,
+  HEAL: (sim, caster, effect, target) => {
+    const healed = heal(sim, target, withTargetHp(sim, caster, effect, target))
+    if (healed > 0) {
+      sim.log.push({
+        t: sim.now,
+        type: 'HEAL',
+        sourceId: caster.unit.id,
+        targetId: target.unit.id,
+        healed,
+        targetHp: target.hp,
+      })
+    }
+  },
+  SHIELD: (sim, caster, effect, target) => {
+    const amount = Math.round(withTargetHp(sim, caster, effect, target))
+    const until = sim.now + effect.durationMs
+    const current = activeShield(target.book, sim.now)
+    // Même règle que les statuts : le plus gros gagne, puis le plus long.
+    if (
+      current &&
+      (amount < current.amount ||
+        (amount === current.amount && until <= current.until))
+    ) {
+      return
+    }
+    target.book.shield = { amount, until }
+    sim.log.push({
+      t: sim.now,
+      type: 'STATUS',
+      sourceId: caster.unit.id,
+      targetId: target.unit.id,
+      status: 'SHIELD',
+      amount,
+      durationMs: effect.durationMs,
+    })
+  },
+  STATUS: (sim, caster, effect, target) => {
+    // L'énergie gagnée avec le temps s'arrête à la pose d'un contrôle.
+    settleEnergy(target, sim.now)
+    const outcome = applyStatus(
+      target.book,
+      {
+        status: effect.status,
+        pct: effect.pct ?? 0,
+        until: sim.now + effect.durationMs,
+        sourceId: caster.unit.id,
+      },
+      sim.now,
+      sim.rules,
+    )
+    if (outcome === 'IGNORED') {
+      return
+    }
+    sim.log.push({
+      t: sim.now,
+      type: 'STATUS',
+      sourceId: caster.unit.id,
+      targetId: target.unit.id,
+      status: effect.status,
+      ...(effect.pct !== undefined && { pct: effect.pct }),
+      durationMs: effect.durationMs,
+      ...(outcome !== 'APPLIED' && { resisted: outcome }),
+    })
+  },
+  CLEANSE: (sim, _caster, _effect, target) => {
+    const wasControlled = isControlled(target.book, sim.now)
+    for (const status of activeIds(target.book, 'DEBUFF', sim.now)) {
+      if (status === 'DOT') {
+        target.book.dots = []
+      } else if (status !== 'SHIELD') {
+        removeStatus(target.book, status, sim.now)
+      }
+      logStatusEnd(sim, target, status)
+    }
+    if (wasControlled) {
+      wake(target, sim.now)
+    }
+  },
+  DISPEL: (sim, _caster, _effect, target) => {
+    for (const status of activeIds(target.book, 'BUFF', sim.now)) {
+      if (status === 'SHIELD') {
+        target.book.shield = null
+      } else if (status !== 'DOT') {
+        removeStatus(target.book, status, sim.now)
+      }
+      logStatusEnd(sim, target, status)
+    }
+  },
   PUSH: todo,
   PULL: todo,
   LEAP: todo,
@@ -134,6 +253,13 @@ export function castSpell(
     effect,
     to: recipients(sim, caster, effect, shape.targets),
   }))
+  // Un soin pur attend qu'il y ait quelqu'un à soigner.
+  if (
+    spell.effects.every((effect) => effect.type === 'HEAL') &&
+    !plan.some(({ to }) => to.some((f) => f.hp < f.maxHp))
+  ) {
+    return false
+  }
   caster.energy = 0
   sim.log.push({
     t: sim.now,
