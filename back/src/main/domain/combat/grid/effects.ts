@@ -3,6 +3,8 @@ import {
   type Fighter,
   heal,
   logStatusEnd,
+  lowest,
+  pick,
   type Sim,
   settleEnergy,
   stat,
@@ -10,6 +12,15 @@ import {
   wake,
 } from './fighter'
 import { defenseFactor } from './grid-damage'
+import type { GridLogEntry } from './grid-simulator'
+import {
+  type Cell,
+  cellKey,
+  hexDistance,
+  hexLine,
+  hexNeighbors,
+  sameCell,
+} from './hex'
 import { resolveShape } from './shapes'
 import type { Condition, Effect, Scaling } from './spell'
 import {
@@ -48,8 +59,49 @@ type Handler<T extends Effect['type']> = (
   target: Fighter,
 ) => void
 
-const todo = (): never => {
-  throw new Error('Effet non implémenté')
+// ---------------------------------------------------------------------------
+// Déplacements forcés
+// ---------------------------------------------------------------------------
+
+const isFree = (sim: Sim, cell: Cell): boolean =>
+  sim.cells.has(cellKey(cell)) &&
+  !sim.fighters.some((f) => f.alive && sameCell(f.cell, cell))
+
+type DisplaceKind = Extract<GridLogEntry, { type: 'DISPLACE' }>['kind']
+
+function displace(sim: Sim, f: Fighter, to: Cell, kind: DisplaceKind): void {
+  sim.log.push({
+    t: sim.now,
+    type: 'DISPLACE',
+    unitId: f.unit.id,
+    from: f.cell,
+    to,
+    kind,
+    durationMs: sim.rules.displaceMs,
+  })
+  f.cell = to
+}
+
+/** Fait suivre `path` à `target` jusqu'à la première case qui n'est pas libre. */
+function slide(
+  sim: Sim,
+  target: Fighter,
+  path: Cell[],
+  kind: DisplaceKind,
+): void {
+  if (!target.unit.mobile) {
+    return
+  }
+  let to = target.cell
+  for (const cell of path) {
+    if (!isFree(sim, cell)) {
+      break
+    }
+    to = cell
+  }
+  if (!sameCell(to, target.cell)) {
+    displace(sim, target, to, kind)
+  }
 }
 
 const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
@@ -195,10 +247,55 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
       logStatusEnd(sim, target, status)
     }
   },
-  PUSH: todo,
-  PULL: todo,
-  LEAP: todo,
-  SWAP: todo,
+  PUSH: (sim, caster, effect, target) => {
+    const distance = hexDistance(caster.cell, target.cell)
+    // La droite du lanceur à la cible, prolongée derrière elle.
+    const line = hexLine(
+      caster.cell,
+      target.cell,
+      distance + effect.cells,
+      sim.rng(),
+    )
+    slide(sim, target, line.slice(distance), 'PUSH')
+  },
+  PULL: (sim, caster, effect, target) => {
+    // Au plus jusqu'au contact : la case du lanceur n'est pas à prendre.
+    const steps = Math.min(
+      effect.cells,
+      hexDistance(caster.cell, target.cell) - 1,
+    )
+    slide(
+      sim,
+      target,
+      hexLine(target.cell, caster.cell, steps, sim.rng()),
+      'PULL',
+    )
+  },
+  LEAP: (sim, caster, _effect, target) => {
+    if (hexDistance(caster.cell, target.cell) <= 1) {
+      return
+    }
+    const landing = lowest(
+      hexNeighbors(target.cell).filter((cell) => isFree(sim, cell)),
+      (cell) => hexDistance(caster.cell, cell),
+    )
+    if (landing.length === 0) {
+      return
+    }
+    const to =
+      landing.length === 1 ? (landing[0] as Cell) : pick(landing, sim.rng)
+    displace(sim, caster, to, 'LEAP')
+    // Il s'accroche à celle sur qui il vient de sauter.
+    caster.targetId = target.unit.id
+  },
+  SWAP: (sim, caster, _effect, target) => {
+    if (!(caster.unit.mobile && target.unit.mobile)) {
+      return
+    }
+    const from = caster.cell
+    displace(sim, caster, target.cell, 'SWAP')
+    displace(sim, target, from, 'SWAP')
+  },
 }
 
 const hpPct = (f: Fighter): number => (f.hp / f.maxHp) * 100
@@ -261,6 +358,18 @@ function recipients(
 }
 
 /**
+ * L'ordre dans lequel une ligne traite ses unités, de la plus proche à la plus
+ * lointaine par défaut. Une poussée commence par le fond pour que les cibles
+ * ne se bloquent pas ; un saut ou un échange ne vise que la première.
+ */
+function ordered(effect: Effect, to: Fighter[]): Fighter[] {
+  if (effect.type === 'PUSH') {
+    return [...to].reverse()
+  }
+  return effect.type === 'LEAP' || effect.type === 'SWAP' ? to.slice(0, 1) : to
+}
+
+/**
  * Lance le sort de `caster` s'il le peut : jauge pleine, pas de silence, forme
  * lançable. `target` est sa cible en cours si elle est à portée. Le sort se
  * résout aussitôt ; à l'appelant de faire passer le temps du lancement.
@@ -309,7 +418,7 @@ export function castSpell(
   })
   for (const { effect, to } of plan) {
     const apply = HANDLERS[effect.type] as Handler<Effect['type']>
-    for (const recipient of to) {
+    for (const recipient of ordered(effect, to)) {
       if (recipient.alive) {
         apply(sim, caster, effect, recipient)
       }
