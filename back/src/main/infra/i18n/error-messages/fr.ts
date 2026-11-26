@@ -273,6 +273,8 @@ export const FR_MESSAGES = {
 
   // --- return bonus ---
   'returnBonus.notFound': 'Aucun coffre de retour à récupérer',
+
+  // --- prestige ---
   'prestige.usernameMismatch': 'Le pseudo saisi ne correspond pas au tien',
   'prestige.blocked.level': 'Atteins le niveau maximum',
   'prestige.blocked.campaign': "Termine l'étape 20-10",

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { EN_MESSAGES } from '../../../main/infra/i18n/error-messages'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
 
@@ -105,10 +106,16 @@ describe('Prestige', () => {
   const post = (cookie: string, username: string) =>
     app.inject({ method: 'POST', url: '/prestige', headers: { cookie }, payload: { username } })
 
-  async function expectUntouched(userId: string) {
+  /** Les requêtes de test n'envoient ni `?lang` ni `Accept-Language` : messages en anglais. */
+  function expectBlocked(res: { statusCode: number; json: () => any }, key: keyof typeof EN_MESSAGES) {
+    expect(res.statusCode).toBe(409)
+    expect(res.json().message).toBe(EN_MESSAGES[key])
+  }
+
+  async function expectUntouched(userId: string, level = 100) {
     const user = await prisma.user.findUnique({ where: { id: userId } })
     expect(user.prestigeRank).toBe(0)
-    expect(user.level).toBe(100)
+    expect(user.level).toBe(level)
     expect(await prisma.userCard.count({ where: { userId } })).toBe(1)
     expect(await prisma.prestigeArchive.count({ where: { userId } })).toBe(0)
   }
@@ -253,8 +260,9 @@ describe('Prestige', () => {
     await makeEligible(u.id)
     await prisma.user.update({ where: { id: u.id }, data: { level: 99 } })
     const res = await post(u.cookie, u.username)
-    expect(res.statusCode).toBe(409)
+    expectBlocked(res, 'prestige.blocked.level')
     expect((await getStatus(u.cookie)).json().blocker).toBe('LEVEL')
+    await expectUntouched(u.id, 99)
   })
 
   it('20-9 → 409 prestige.blocked.campaign', async () => {
@@ -262,7 +270,7 @@ describe('Prestige', () => {
     await makeEligible(u.id)
     await prisma.userCampaignProgress.update({ where: { userId: u.id }, data: { highestIndex: 9 } })
     const res = await post(u.cookie, u.username)
-    expect(res.statusCode).toBe(409)
+    expectBlocked(res, 'prestige.blocked.campaign')
     expect((await getStatus(u.cookie)).json().blocker).toBe('CAMPAIGN')
     await expectUntouched(u.id)
   })
@@ -275,7 +283,7 @@ describe('Prestige', () => {
       data: { userId: u.id, rewardId: reward.id, source: 'ADMIN', sourceId: `p${suffix}` },
     })
     const res = await post(u.cookie, u.username)
-    expect(res.statusCode).toBe(409)
+    expectBlocked(res, 'prestige.blocked.pendingRewards')
     expect((await getStatus(u.cookie)).json().blocker).toBe('PENDING_REWARDS')
     await expectUntouched(u.id)
   })
@@ -297,8 +305,34 @@ describe('Prestige', () => {
       },
     })
     const res = await post(u.cookie, u.username)
-    expect(res.statusCode).toBe(409)
+    expectBlocked(res, 'prestige.blocked.duel')
     expect((await getStatus(u.cookie)).json().blocker).toBe('DUEL')
+    await expectUntouched(u.id)
+  })
+
+  it('mise sur le pari ACTIVE d’un autre → 409 prestige.blocked.bet, rien ne change', async () => {
+    const u = await registerUser()
+    const bettor = await registerUser()
+    const target = await registerUser()
+    await makeEligible(u.id)
+    const team = await prisma.team.create({
+      data: { name: `bteam${suffix}`, slug: `bteam${suffix}`, ownerId: bettor.id },
+    })
+    const bet = await prisma.bet.create({
+      data: {
+        teamId: team.id,
+        bettorId: bettor.id,
+        targetId: target.id,
+        minRarity: 'EPIC',
+        pullWindow: 10,
+        probability: 0.5,
+        deadlineAt: new Date(Date.now() + 3600_000),
+      },
+    })
+    await prisma.betEntry.create({ data: { betId: bet.id, userId: u.id, side: 'YES', stake: 10 } })
+    const res = await post(u.cookie, u.username)
+    expectBlocked(res, 'prestige.blocked.bet')
+    expect((await getStatus(u.cookie)).json().blocker).toBe('BET')
     await expectUntouched(u.id)
   })
 
