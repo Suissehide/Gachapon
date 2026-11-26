@@ -141,6 +141,7 @@ const economyConfigResponseSchema = z.object({
     costRare: z.number(),
     costEpic: z.number(),
   }),
+  prestige: z.object({ pointsPerRank: z.number() }),
 })
 
 export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
@@ -226,6 +227,7 @@ export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
         'alchemy.costUncommon',
         'alchemy.costRare',
         'alchemy.costEpic',
+        'prestige.pointsPerRank',
         ...SUBSTAT_RANGE_CONFIG_KEYS,
       )
       return {
@@ -352,6 +354,7 @@ export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
           costRare: c['alchemy.costRare'],
           costEpic: c['alchemy.costEpic'],
         },
+        prestige: { pointsPerRank: c['prestige.pointsPerRank'] },
       }
     },
   )
