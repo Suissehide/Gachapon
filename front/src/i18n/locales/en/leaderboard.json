@@ -35,7 +35,15 @@
     "entriesCountHeader": "{{count}} {{tabTitle}}",
     "entriesRangeHeader": "{{from}}–{{to}} of {{total}} {{tabTitle}}",
     "loading": "Loading…",
-    "emptyState": "No ranking yet — check back after the first pulls."
+    "emptyState": "No ranking yet — check back after the first pulls.",
+    "headRightPrestige": "PRESTIGE RANK",
+    "rankedPrestigeCount_one": "prestiged player",
+    "rankedPrestigeCount_other": "prestiged players",
+    "tabTitlePrestige": "Prestige",
+    "leaderMetricPrestige": "Prestige {{rank}}",
+    "mineSubPrestige": "Prestige {{rank}}",
+    "noRankYetPrestige": "Start a prestige to enter the leaderboard",
+    "emptyStatePrestige": "Nobody has started a prestige yet."
   },
   "scopeCard": {
     "inTheLead": "IN THE LEAD",

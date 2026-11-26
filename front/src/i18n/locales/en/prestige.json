@@ -1,4 +1,47 @@
 {
   "badge": "Prestige {{rank}}",
-  "apiTitle": "Prestige"
+  "apiTitle": "Prestige",
+  "panel": {
+    "title": "Prestige",
+    "rank": "Prestige rank",
+    "points": "Prestige points",
+    "description": "Reset your account to start over with more skill points.",
+    "button": "Start a prestige"
+  },
+  "blocker": {
+    "LEVEL": "Reach the maximum level",
+    "CAMPAIGN": "Clear stage 20-10",
+    "DUEL": "Finish your ongoing duel",
+    "BET": "Wait for your ongoing bets to end",
+    "PENDING_REWARDS": "Claim your rewards first"
+  },
+  "popup": {
+    "title": "Start a prestige",
+    "lose": "You lose",
+    "keep": "You keep",
+    "gainTitle": "You gain",
+    "gain": "+{{extra}} skill points from level 1 (total {{total}})",
+    "irreversible": "This cannot be undone.",
+    "usernameLabel": "Type your username \"{{username}}\" to confirm",
+    "usernameMismatch": "The username does not match",
+    "confirm": "Start the prestige",
+    "lose0": "Your level",
+    "lose1": "Your cards",
+    "lose2": "Your equipment",
+    "lose3": "Your gold, dust, tokens and energy",
+    "lose4": "Your skill tree",
+    "lose5": "Your campaign and tower progress",
+    "lose6": "Your wishlist",
+    "lose7": "Your ongoing orders",
+    "keep0": "Your team",
+    "keep1": "Your achievements",
+    "keep2": "Your streak",
+    "keep3": "Your machines",
+    "keep4": "Your history"
+  },
+  "toast": {
+    "title": "Prestige",
+    "message": "Prestige {{rank}} reached: you start over."
+  },
+  "balance": "{{count}} from prestige"
 }

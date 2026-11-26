@@ -35,7 +35,15 @@
     "entriesCountHeader": "{{count}} {{tabTitle}}",
     "entriesRangeHeader": "{{from}}–{{to}} sur {{total}} {{tabTitle}}",
     "loading": "Chargement…",
-    "emptyState": "Pas encore de classement — reviens après les premiers tirages."
+    "emptyState": "Pas encore de classement — reviens après les premiers tirages.",
+    "headRightPrestige": "RANG DE PRESTIGE",
+    "rankedPrestigeCount_one": "joueur prestigié",
+    "rankedPrestigeCount_other": "joueurs prestigiés",
+    "tabTitlePrestige": "Prestige",
+    "leaderMetricPrestige": "Prestige {{rank}}",
+    "mineSubPrestige": "Prestige {{rank}}",
+    "noRankYetPrestige": "Lance un prestige pour entrer au classement",
+    "emptyStatePrestige": "Personne n'a encore lancé de prestige."
   },
   "scopeCard": {
     "inTheLead": "EN TÊTE",

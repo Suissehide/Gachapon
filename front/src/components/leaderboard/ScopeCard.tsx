@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { currentLocale } from '../../i18n/index.ts'
 import { cn, ordinal } from '../../libs/utils'
 
-export type ScopeMode = 'collectors' | 'teams' | 'combat'
+export type ScopeMode = 'collectors' | 'teams' | 'combat' | 'prestige'
 
 type Props = {
   mode: ScopeMode
@@ -25,6 +25,7 @@ const ICON: Record<ScopeMode, typeof Trophy> = {
   collectors: Trophy,
   teams: Layers,
   combat: Swords,
+  prestige: Crown,
 }
 
 export function ScopeCard({
