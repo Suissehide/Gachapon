@@ -104,3 +104,84 @@ export function firstStepsToward(
   }
   return neighbors.filter((_, i) => firsts.has(i))
 }
+
+/** Arrondit des coordonnées axiales fractionnaires à la case la plus proche. */
+function roundCell(q: number, r: number): Cell {
+  const y = -q - r
+  let rq = Math.round(q)
+  let rr = Math.round(r)
+  const ry = Math.round(y)
+  const dq = Math.abs(rq - q)
+  const dr = Math.abs(rr - r)
+  // La coordonnée la plus éloignée de son arrondi est recalculée des deux
+  // autres, pour que la somme cube reste nulle.
+  if (dq > dr && dq > Math.abs(ry - y)) {
+    rq = -rr - ry
+  } else if (dr > Math.abs(ry - y)) {
+    rr = -rq - ry
+  }
+  // `+ 0` : jamais de zéro négatif dans une case.
+  return { q: rq + 0, r: rr + 0 }
+}
+
+/**
+ * Les `length` cases de la droite partant de `from` (exclu) vers `toward`,
+ * prolongée au-delà s'il le faut. Quand la droite passe exactement entre deux
+ * cases, `sideRoll` (dans [0, 1[) choisit le côté, le même pour tout le tracé.
+ */
+export function hexLine(
+  from: Cell,
+  toward: Cell,
+  length: number,
+  sideRoll: number,
+): Cell[] {
+  const distance = hexDistance(from, toward)
+  const nudge = sideRoll < 0.5 ? 1e-6 : -1e-6
+  const line: Cell[] = []
+  for (let i = 1; i <= length; i++) {
+    const t = i / distance
+    line.push(
+      roundCell(
+        from.q + (toward.q - from.q) * t + nudge,
+        from.r + (toward.r - from.r) * t + 2 * nudge,
+      ),
+    )
+  }
+  return line
+}
+
+/** Centre d'une case dans le plan. */
+const center = (c: Cell) => ({ x: c.q + c.r / 2, y: (c.r * Math.sqrt(3)) / 2 })
+
+const COS_30 = Math.sqrt(3) / 2
+const ANGLE_TOLERANCE = 1e-9
+
+/**
+ * Les cases à `length` ou moins de `from` dont le centre est à 30° ou moins de
+ * la direction de `toward` : un cône de 60°.
+ */
+export function hexCone(from: Cell, toward: Cell, length: number): Cell[] {
+  const origin = center(from)
+  const aim = center(toward)
+  const ax = aim.x - origin.x
+  const ay = aim.y - origin.y
+  const cone: Cell[] = []
+  for (let dq = -length; dq <= length; dq++) {
+    for (let dr = -length; dr <= length; dr++) {
+      const cell = { q: from.q + dq, r: from.r + dr }
+      const distance = hexDistance(from, cell)
+      if (distance < 1 || distance > length) {
+        continue
+      }
+      const at = center(cell)
+      const cx = at.x - origin.x
+      const cy = at.y - origin.y
+      const cos =
+        (ax * cx + ay * cy) / (Math.hypot(ax, ay) * Math.hypot(cx, cy))
+      if (cos >= COS_30 - ANGLE_TOLERANCE) {
+        cone.push(cell)
+      }
+    }
+  }
+  return cone
+}
