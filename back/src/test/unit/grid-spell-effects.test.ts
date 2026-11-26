@@ -163,7 +163,7 @@ describe('boucliers', () => {
     ])
     // Un coup absorbé ne retire pas de PV : il ne rapporte pas d'énergie.
     expect(hits[1]?.targetEnergy).toBe(0)
-    expect(hits[2]?.targetEnergy).toBe(5)
+    expect(hits[2]?.targetEnergy).toBe(15)
     const end = ofType(log, 'STATUS_END')[0]
     expect(end).toMatchObject({ t: hits[1]?.t, status: 'SHIELD' })
   })

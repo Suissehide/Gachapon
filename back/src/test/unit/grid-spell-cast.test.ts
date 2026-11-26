@@ -41,12 +41,12 @@ describe('énergie', () => {
     const mine = log.filter(
       (e) => e.type === 'ATTACK' || e.type === 'CAST',
     )
-    const tenth = mine.slice(0, 10)
+    const fifth = mine.slice(0, 5)
     expect(
-      tenth.map((e) => (e.type === 'ATTACK' ? e.attackerEnergy : null)),
-    ).toEqual([10, 20, 30, 40, 50, 60, 70, 80, 90, 100])
-    expect(mine[10]?.type).toBe('CAST')
-    expect(mine[11]).toMatchObject({ type: 'ATTACK', attackerEnergy: 10 })
+      fifth.map((e) => (e.type === 'ATTACK' ? e.attackerEnergy : null)),
+    ).toEqual([20, 40, 60, 80, 100])
+    expect(mine[5]?.type).toBe('CAST')
+    expect(mine[6]).toMatchObject({ type: 'ATTACK', attackerEnergy: 20 })
   })
 
   it('perdre des PV rapporte de l’énergie', () => {
@@ -64,8 +64,8 @@ describe('énergie', () => {
       ),
     )
     const hits = ofType(log, 'ATTACK')
-    // 2000 PV sur 100 000 : 2 % des PV max, soit 1 d'énergie par coup.
-    expect(hits.slice(0, 3).map((e) => e.targetEnergy)).toEqual([1, 2, 3])
+    // 2000 PV sur 100 000 : 2 % des PV max, soit 3 d'énergie par coup.
+    expect(hits.slice(0, 3).map((e) => e.targetEnergy)).toEqual([3, 6, 9])
     expect(hits.every((e) => e.attackerEnergy === undefined)).toBe(true)
   })
 
