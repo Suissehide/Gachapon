@@ -214,7 +214,14 @@ export class TeamDomain implements TeamDomainInterface {
         include: {
           members: {
             include: {
-              user: { select: { id: true, username: true, avatar: true } },
+              user: {
+                select: {
+                  id: true,
+                  username: true,
+                  avatar: true,
+                  prestigeRank: true,
+                },
+              },
             },
           },
         },
@@ -898,6 +905,7 @@ export class TeamDomain implements TeamDomainInterface {
             member.user?.username ??
             errorMessage('user.unknownUsernameFallback'),
           avatar: user?.avatar ?? member.user?.avatar ?? null,
+          prestigeRank: user?.prestigeRank ?? member.user?.prestigeRank ?? 0,
         },
         role: member.role,
         roleLabel: roleLabel(

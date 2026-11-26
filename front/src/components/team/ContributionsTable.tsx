@@ -44,6 +44,7 @@ import {
   useRemoveMember,
   useTransferOwnership,
 } from '../../queries/useTeams.ts'
+import { PrestigeBadge } from '../profile/PrestigeBadge.tsx'
 import { MemberAvatar } from '../shared/MemberAvatar.tsx'
 import { Button } from '../ui/button.tsx'
 import {
@@ -416,14 +417,17 @@ function MemberRow({
           index={index}
         />
         <div className="min-w-0">
-          <Link
-            to="/profile/$username"
-            params={{ username: member.user.username }}
-            className="block truncate text-[15px] font-bold text-text hover:text-primary-dark"
-          >
-            {member.user.username}
-            {member.isMe && t('contributions.you')}
-          </Link>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Link
+              to="/profile/$username"
+              params={{ username: member.user.username }}
+              className="block truncate text-[15px] font-bold text-text hover:text-primary-dark"
+            >
+              {member.user.username}
+              {member.isMe && t('contributions.you')}
+            </Link>
+            <PrestigeBadge rank={member.user.prestigeRank} />
+          </div>
           <div
             className={cn(
               'truncate text-[11px]',

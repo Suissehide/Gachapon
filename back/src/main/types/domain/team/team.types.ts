@@ -16,7 +16,12 @@ export type TeamMemberEntity = {
   userId: string
   role: TeamMemberRole
   joinedAt: Date
-  user?: { id: string; username: string; avatar: string | null }
+  user?: {
+    id: string
+    username: string
+    avatar: string | null
+    prestigeRank: number
+  }
 }
 
 export type TeamEntity = {
@@ -158,7 +163,12 @@ export type TeamMemberView = {
   rank: number
   id: string
   userId: string
-  user: { id: string; username: string; avatar: string | null }
+  user: {
+    id: string
+    username: string
+    avatar: string | null
+    prestigeRank: number
+  }
   role: TeamMemberRole
   roleLabel: TeamMemberRoleLabel
   joinedAt: Date

@@ -25,6 +25,40 @@ type Props =
 
 const fmt = (n: number) => formatNumber(n, currentLocale())
 
+/** Barres de progression de la ligne ; le classement Prestige n'en a pas. */
+function LeaderBars({ mode, entry }: Props) {
+  const { t } = useTranslation('leaderboard')
+  if (mode === 'prestige') {
+    return null
+  }
+  if (mode === 'combat') {
+    return (
+      <ProgressBar
+        variant="combat"
+        value={entry.maxPalier > 0 ? (entry.palier / entry.maxPalier) * 100 : 0}
+        label={t('leaderRow.tierReachedLabel')}
+        displayValue={formatCampaignProgress(entry)}
+      />
+    )
+  }
+  return (
+    <div className="grid grid-cols-2 gap-[18px]">
+      <ProgressBar
+        variant="cards"
+        value={entry.cardPercentage}
+        label={t('leaderRow.cardsLabel')}
+        displayValue={`${entry.cardPercentage}%`}
+      />
+      <ProgressBar
+        variant="variants"
+        value={entry.variantPercentage}
+        label={t('leaderRow.variantsLabel')}
+        displayValue={`${entry.variantPercentage}%`}
+      />
+    </div>
+  )
+}
+
 export function LeaderRow(props: Props) {
   const { t } = useTranslation('leaderboard')
   const { mode, entry, isMe } = props
@@ -76,31 +110,7 @@ export function LeaderRow(props: Props) {
 
       {/* Bars — span full width on mobile (col 2), normal on sm+ (col 3) */}
       <div className="col-span-2 sm:col-span-1">
-        {mode === 'combat' ? (
-          <ProgressBar
-            variant="combat"
-            value={
-              entry.maxPalier > 0 ? (entry.palier / entry.maxPalier) * 100 : 0
-            }
-            label={t('leaderRow.tierReachedLabel')}
-            displayValue={formatCampaignProgress(entry)}
-          />
-        ) : mode === 'prestige' ? null : (
-          <div className="grid grid-cols-2 gap-[18px]">
-            <ProgressBar
-              variant="cards"
-              value={entry.cardPercentage}
-              label={t('leaderRow.cardsLabel')}
-              displayValue={`${entry.cardPercentage}%`}
-            />
-            <ProgressBar
-              variant="variants"
-              value={entry.variantPercentage}
-              label={t('leaderRow.variantsLabel')}
-              displayValue={`${entry.variantPercentage}%`}
-            />
-          </div>
-        )}
+        <LeaderBars {...props} />
       </div>
 
       {/* Side metric */}
