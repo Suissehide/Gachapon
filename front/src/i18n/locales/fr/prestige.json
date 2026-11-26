@@ -3,8 +3,8 @@
   "apiTitle": "Prestige",
   "panel": {
     "title": "Prestige",
-    "rank": "Rang de prestige",
-    "points": "Points de prestige",
+    "rank": "Rang de prestige : {{rank}}",
+    "points": "Points de prestige : {{points}}",
     "button": "Lancer un prestige"
   },
   "blocker": {
@@ -31,6 +31,7 @@
     "lose5": "Ta progression en campagne et dans les tours",
     "lose6": "Ta liste de souhaits",
     "lose7": "Tes commandes en cours",
+    "lose8": "Tes capsules, boosts, coffre de retour et ta boutique du jour",
     "keep0": "Ton équipe",
     "keep1": "Tes succès",
     "keep2": "Ta série",
@@ -41,5 +42,5 @@
     "title": "Prestige",
     "message": "Prestige {{rank}} atteint : tu repars de zéro."
   },
-  "balance": "dont {{count}} de prestige"
+  "balance": "+{{count}} de prestige par partie"
 }

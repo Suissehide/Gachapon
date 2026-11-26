@@ -20,7 +20,7 @@ import {
   PopupTitle,
 } from '../../ui/popup.tsx'
 
-const LOSE_KEYS = Array.from({ length: 8 }, (_, i) => `popup.lose${i}` as const)
+const LOSE_KEYS = Array.from({ length: 9 }, (_, i) => `popup.lose${i}` as const)
 const KEEP_KEYS = Array.from({ length: 5 }, (_, i) => `popup.keep${i}` as const)
 
 function ItemList({ title, items }: { title: string; items: string[] }) {
@@ -141,7 +141,8 @@ export function PrestigePanel() {
           <PrestigeBadge rank={data.rank} />
         </div>
         <p className="text-sm text-text-light">
-          {t('panel.rank')} : {data.rank} · {t('panel.points')} : {data.points}
+          {t('panel.rank', { rank: data.rank })} ·{' '}
+          {t('panel.points', { points: data.points })}
         </p>
         {data.blocker && (
           <p className="text-sm font-semibold text-text">

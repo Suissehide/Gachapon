@@ -3,8 +3,8 @@
   "apiTitle": "Prestige",
   "panel": {
     "title": "Prestige",
-    "rank": "Prestige rank",
-    "points": "Prestige points",
+    "rank": "Prestige rank: {{rank}}",
+    "points": "Prestige points: {{points}}",
     "button": "Start a prestige"
   },
   "blocker": {
@@ -31,6 +31,7 @@
     "lose5": "Your campaign and tower progress",
     "lose6": "Your wishlist",
     "lose7": "Your ongoing orders",
+    "lose8": "Your capsules, boosts, return chest and daily shop",
     "keep0": "Your team",
     "keep1": "Your achievements",
     "keep2": "Your streak",
@@ -41,5 +42,5 @@
     "title": "Prestige",
     "message": "Prestige {{rank}} reached: you start over."
   },
-  "balance": "{{count}} from prestige"
+  "balance": "+{{count}} from prestige each run"
 }
