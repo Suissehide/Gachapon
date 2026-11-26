@@ -25,6 +25,7 @@ import machineEn from './locales/en/machine.json'
 import notificationsEn from './locales/en/notifications.json'
 import ordersEn from './locales/en/orders.json'
 import passivesEn from './locales/en/passives.json'
+import prestigeEn from './locales/en/prestige.json'
 import profileEn from './locales/en/profile.json'
 import questsEn from './locales/en/quests.json'
 import returnBonusEn from './locales/en/returnBonus.json'
@@ -63,6 +64,7 @@ import machineFr from './locales/fr/machine.json'
 import notificationsFr from './locales/fr/notifications.json'
 import ordersFr from './locales/fr/orders.json'
 import passivesFr from './locales/fr/passives.json'
+import prestigeFr from './locales/fr/prestige.json'
 import profileFr from './locales/fr/profile.json'
 import questsFr from './locales/fr/quests.json'
 import returnBonusFr from './locales/fr/returnBonus.json'
@@ -372,6 +374,7 @@ void i18next.use(initReactI18next).init({
       wagers: wagersFr,
       collection: collectionFr,
       wishlist: wishlistFr,
+      prestige: prestigeFr,
       profile: profileFr,
       returnBonus: returnBonusFr,
       rewards: rewardsFr,
@@ -412,6 +415,7 @@ void i18next.use(initReactI18next).init({
       wagers: wagersEn,
       collection: collectionEn,
       wishlist: wishlistEn,
+      prestige: prestigeEn,
       profile: profileEn,
       returnBonus: returnBonusEn,
       rewards: rewardsEn,
@@ -455,6 +459,7 @@ void i18next.use(initReactI18next).init({
     'wagers',
     'collection',
     'wishlist',
+    'prestige',
     'profile',
     'returnBonus',
     'rewards',

@@ -7,6 +7,7 @@ export type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  PrestigeEntry,
   TeamEntry,
 } from '../api/leaderboard.api.ts'
 
@@ -62,6 +63,24 @@ export const useCombatLeaderboard = (page = 1) => {
     queryFn: () => LeaderboardApi.getCombat(page),
     // Au changement de page, la page précédente reste affichée jusqu'à
     // l'arrivée de la suivante : pas de liste qui s'effondre puis revient.
+    placeholderData: keepPreviousData,
+    staleTime: STALE,
+    refetchOnMount: REFETCH_ON_MOUNT,
+  })
+
+  useDataFetching({
+    isPending: query.isPending,
+    isError: query.isError,
+    error: query.error,
+  })
+
+  return query
+}
+
+export const usePrestigeLeaderboard = (page = 1) => {
+  const query = useQuery({
+    queryKey: ['leaderboard', 'prestige', page],
+    queryFn: () => LeaderboardApi.getPrestige(page),
     placeholderData: keepPreviousData,
     staleTime: STALE,
     refetchOnMount: REFETCH_ON_MOUNT,

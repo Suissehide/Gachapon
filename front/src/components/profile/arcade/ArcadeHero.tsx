@@ -11,6 +11,7 @@ import { useUpdateUsernameMutation } from '../../../queries/useProfile'
 import { Button } from '../../ui/button'
 import { Card, CardTitle } from '../../ui/card'
 import { Input } from '../../ui/input'
+import { PrestigeBadge } from '../PrestigeBadge.tsx'
 import { FeaturedCardsEditorModal } from './FeaturedCardsEditorModal'
 import { FeaturedCardsFan } from './FeaturedCardsFan'
 import { FoilAvatar } from './FoilAvatar'
@@ -111,6 +112,7 @@ export function ArcadeHero({ profile, featuredCards, isOwnProfile }: Props) {
                 <h1 className="font-display text-[44px] font-extrabold leading-none text-text truncate">
                   {profile.username}
                 </h1>
+                <PrestigeBadge rank={profile.prestigeRank} />
                 {isOwnProfile && (
                   <Button
                     type="button"

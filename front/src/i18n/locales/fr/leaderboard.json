@@ -3,7 +3,8 @@
     "operations": {
       "loadCollectors": "Erreur lors de la récupération du classement Collectionneurs",
       "loadTeams": "Erreur lors de la récupération du classement Équipes",
-      "loadCombat": "Erreur lors de la récupération du classement Combats"
+      "loadCombat": "Erreur lors de la récupération du classement Combats",
+      "loadPrestige": "Erreur lors de la récupération du classement Prestige"
     }
   },
   "page": {
@@ -43,6 +44,7 @@
     "viewThisLeaderboard": "VOIR CE CLASSEMENT ›"
   },
   "leaderRow": {
+    "prestigeRankLabel": "RANG PRESTIGE",
     "me": "moi",
     "memberCount_one": "{{count}} membre",
     "memberCount_other": "{{count}} membres",
