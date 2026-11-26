@@ -350,11 +350,25 @@ function recipients(
   const passing = when
     ? targets.filter((target) => holds(sim, caster, when, target))
     : targets
-  if (effect.to !== 'SELF') {
+  if (effect.to === undefined) {
     return passing
   }
-  // Sur une ligne « sur soi », la condition porte sur la première unité touchée.
-  return passing.includes(targets[0] as Fighter) || !when ? [caster] : []
+  // Sur une ligne pour son camp, la condition porte sur la première unité
+  // touchée par la forme.
+  if (when && !passing.includes(targets[0] as Fighter)) {
+    return []
+  }
+  if (effect.to === 'SELF') {
+    return [caster]
+  }
+  const allies = sim.fighters.filter((f) => f.alive && f.side === caster.side)
+  if (effect.to === 'ALL_ALLIES') {
+    return allies
+  }
+  const weakest = lowest(allies, (f) => f.hp / f.maxHp)
+  return [
+    weakest.length === 1 ? (weakest[0] as Fighter) : pick(weakest, sim.rng),
+  ]
 }
 
 /**
