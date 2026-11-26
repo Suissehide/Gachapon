@@ -130,6 +130,31 @@ describe('boucle de combat', () => {
     ).toBe(true)
   })
 
+  it('le vol de vie se mesure sur les PV réellement retirés', () => {
+    const r = simulateGridBattle(
+      battle(
+        [unit('A0', -1, 0, { lifesteal: 50, hp: 100_000 })],
+        [unit('B0', 1, 0, { hp: 1050, atk: 300 })],
+      ),
+    )
+    const hits = ofType(r.log, 'ATTACK').filter((e) => e.attackerId === 'A0')
+    expect(hits).toHaveLength(11)
+    expect(hits.at(-1)).toMatchObject({ targetHp: 0, healed: 25 })
+    expect(hits.at(-2)?.healed).toBe(50)
+  })
+
+  it('l’intervalle d’attaque est arrondi à la milliseconde', () => {
+    const r = simulateGridBattle(
+      battle(
+        [unit('A0', -1, 0, { spd: 130, range: 2 })],
+        [unit('B0', 1, 0, { mobile: false, atk: 0, hp: 500 })],
+      ),
+    )
+    const hits = ofType(r.log, 'ATTACK').map((e) => e.t)
+    expect(r.log.every((e) => Number.isInteger(e.t))).toBe(true)
+    expect((hits[1] ?? 0) - (hits[0] ?? 0)).toBe(1154)
+  })
+
   it('sans dégâts possibles, le combat finit en TIMEOUT sans vainqueur', () => {
     const r = simulateGridBattle(
       battle([unit('A0', -1, 0, { atk: 0 })], [unit('B0', 1, 0, { atk: 0 })], {

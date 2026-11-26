@@ -3,7 +3,7 @@ import type { Board } from './board'
 import { runGridBattle } from './grid-loop'
 import { DEFAULT_GRID_RULES, type GridRules } from './grid-rules'
 import { type Cell, cellKey } from './hex'
-import { type Spell, validateSpell } from './spell'
+import { type LoggedStatusId, type Spell, validateSpell } from './spell'
 
 export type GridSide = 'A' | 'B'
 
@@ -71,8 +71,78 @@ export type GridLogEntry =
       elementMult?: number
       /** Soin du vol de vie réellement reçu, présent seulement s'il est non nul. */
       healed?: number
+      /** Part du coup prise par un bouclier, présente seulement si non nulle. */
+      absorbed?: number
+      /** Riposte : hors de l'horloge d'attaque de l'attaquant. */
+      counter?: true
       /** PV de la cible après le coup. */
       targetHp: number
+      /** Jauges après le coup, pour les unités qui ont un sort. */
+      attackerEnergy?: number
+      targetEnergy?: number
+    }
+  | {
+      t: number
+      type: 'CAST'
+      casterId: string
+      spellId: string
+      /** Unités touchées par la forme, de la plus proche à la plus lointaine. */
+      targetIds: string[]
+      /** Cible visée, pour les formes qui partent d'elle. */
+      targetId?: string
+      /** Cases couvertes, pour les formes de zone. */
+      cells?: Cell[]
+      /** Temps pendant lequel le lanceur n'agit plus. */
+      durationMs: number
+    }
+  | {
+      t: number
+      type: 'DAMAGE'
+      sourceId: string
+      targetId: string
+      kind: 'SPELL' | 'DOT' | 'REFLECT'
+      damage: number
+      crit?: true
+      elementMult?: number
+      absorbed?: number
+      healed?: number
+      targetHp: number
+      targetEnergy?: number
+    }
+  | {
+      t: number
+      type: 'HEAL'
+      sourceId: string
+      targetId: string
+      healed: number
+      targetHp: number
+    }
+  | {
+      t: number
+      type: 'STATUS'
+      sourceId: string
+      targetId: string
+      status: LoggedStatusId
+      pct?: number
+      /** Montant du bouclier, ou dégât par tick. */
+      amount?: number
+      durationMs: number
+      /** Cette pose de dégâts sur la durée a remplacé la plus ancienne. */
+      replacedOldest?: true
+      /** La pose a été refusée par une immunité. */
+      resisted?: 'IMMUNITY' | 'CONTROL'
+    }
+  /** Fin anticipée ; une fin à l'échéance se déduit de `durationMs`. */
+  | { t: number; type: 'STATUS_END'; targetId: string; status: LoggedStatusId }
+  | {
+      t: number
+      type: 'DISPLACE'
+      unitId: string
+      from: Cell
+      to: Cell
+      kind: 'PUSH' | 'PULL' | 'LEAP' | 'SWAP'
+      /** Indicatif : la case change à l'instant de l'entrée. */
+      durationMs: number
     }
   | { t: number; type: 'DEATH'; unitId: string }
   | { t: number; type: 'TIMEOUT' }

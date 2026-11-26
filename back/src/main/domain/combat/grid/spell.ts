@@ -34,7 +34,8 @@ export type Shape =
         | 'ALL_ALLIES'
         | 'SELF'
     }
-  | { type: 'LINE' | 'CONE'; length: number }
+  | { type: 'LINE'; length: number }
+  | { type: 'CONE'; length: number }
   | { type: 'RING'; radius: number }
 
 export type Condition =
@@ -60,7 +61,8 @@ export type Effect = {
   | ({ type: 'SHIELD'; maxHpPct?: number; durationMs: number } & Scaling)
   | { type: 'STATUS'; status: StatusId; pct?: number; durationMs: number }
   | { type: 'CLEANSE' | 'DISPEL' | 'LEAP' | 'SWAP' }
-  | { type: 'PUSH' | 'PULL'; cells: number }
+  | { type: 'PUSH'; cells: number }
+  | { type: 'PULL'; cells: number }
 )
 
 export type Spell = {
