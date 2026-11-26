@@ -5,6 +5,7 @@ import {
   heal,
   logStatusEnd,
   lowest,
+  newFighter,
   pick,
   type Sim,
   settleEnergy,
@@ -13,7 +14,7 @@ import {
   wake,
 } from './fighter'
 import { defenseFactor } from './grid-damage'
-import type { GridLogEntry } from './grid-simulator'
+import type { GridLogEntry, GridUnit } from './grid-simulator'
 import {
   type Cell,
   cellKey,
@@ -73,6 +74,16 @@ type Handler<T extends Effect['type']> = (
 const isFree = (sim: Sim, cell: Cell): boolean =>
   sim.cells.has(cellKey(cell)) &&
   !sim.fighters.some((f) => f.alive && sameCell(f.cell, cell))
+
+/** La case praticable libre la plus proche de `from` ; la graine départage. */
+export function nearestFreeCell(sim: Sim, from: Cell): Cell | null {
+  const free = sim.board.filter((cell) => isFree(sim, cell))
+  if (free.length === 0) {
+    return null
+  }
+  const closest = lowest(free, (cell) => hexDistance(from, cell))
+  return closest.length === 1 ? (closest[0] as Cell) : pick(closest, sim.rng)
+}
 
 type DisplaceKind = Extract<GridLogEntry, { type: 'DISPLACE' }>['kind']
 
@@ -154,6 +165,52 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     shiftEnergy(sim, caster, target, effect.pct),
   ENERGY_DRAIN: (sim, caster, effect, target) =>
     shiftEnergy(sim, caster, target, -effect.pct),
+  SUMMON: (sim, caster, effect) => {
+    const previous = sim.fighters.find(
+      (f) => f.alive && f.summonerId === caster.unit.id,
+    )
+    if (previous) {
+      previous.hp = 0
+      finishHit(sim, previous, [])
+    }
+    const cell = nearestFreeCell(sim, caster.cell)
+    if (!cell) {
+      return
+    }
+    caster.summoned += 1
+    const { hpPct: hp, atkPct, ...template } = effect.summon
+    const from = caster.unit
+    const unit: GridUnit = {
+      ...template,
+      id: `${from.id}+${caster.summoned}`,
+      cell,
+      hp: Math.max(1, Math.round((caster.maxHp * hp) / 100)),
+      atk: Math.round((from.atk * atkPct) / 100),
+      def: from.def,
+      spd: from.spd,
+      critRate: from.critRate,
+      critDmg: from.critDmg,
+      armorPen: from.armorPen,
+      lifesteal: 0,
+      element: from.element,
+    }
+    const summon = newFighter(unit, caster.side)
+    summon.summonerId = from.id
+    // Elle entre en jeu quand le lancement s'achève.
+    const start = sim.now + sim.rules.castMs
+    summon.nextAt = start
+    summon.busyUntil = start
+    summon.attackReadyAt = start
+    summon.energyAt = start
+    sim.fighters.push(summon)
+    sim.log.push({
+      t: sim.now,
+      type: 'SUMMON',
+      casterId: from.id,
+      unit,
+      cell,
+    })
+  },
   BOMB: (sim, caster, effect, target) => {
     const { now } = sim
     const book = target.book
@@ -466,7 +523,9 @@ function holds(
     case 'CASTER_HP_BELOW':
       return hpPct(caster) < when.pct
     default:
-      return sim.fighters.some((f) => f.side === caster.side && !f.alive)
+      return sim.fighters.some(
+        (f) => f.side === caster.side && !f.alive && !f.summonerId,
+      )
   }
 }
 
@@ -484,7 +543,9 @@ function recipients(
   const passing = when
     ? targets.filter((target) => holds(sim, caster, when, target))
     : targets
-  if (effect.to === undefined) {
+  // Une invocation se pose une fois, comme une ligne sur soi.
+  const to = effect.type === 'SUMMON' ? 'SELF' : effect.to
+  if (to === undefined) {
     return passing
   }
   // Sur une ligne pour son camp, la condition porte sur la première unité
@@ -492,11 +553,11 @@ function recipients(
   if (when && !passing.includes(targets[0] as Fighter)) {
     return []
   }
-  if (effect.to === 'SELF') {
+  if (to === 'SELF') {
     return [caster]
   }
   const allies = sim.fighters.filter((f) => f.alive && f.side === caster.side)
-  if (effect.to === 'ALL_ALLIES') {
+  if (to === 'ALL_ALLIES') {
     return allies
   }
   const weakest = lowest(allies, (f) => f.hp / f.maxHp)

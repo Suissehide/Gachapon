@@ -154,6 +154,14 @@ export type GridLogEntry =
       /** Indicatif : la case change à l'instant de l'entrée. */
       durationMs: number
     }
+  | {
+      t: number
+      type: 'SUMMON'
+      casterId: string
+      /** L'unité posée, telle que le moteur la joue. */
+      unit: GridUnit
+      cell: Cell
+    }
   | { t: number; type: 'DEATH'; unitId: string }
   | { t: number; type: 'TIMEOUT' }
   | { t: number; type: 'WIN'; side: GridSide }

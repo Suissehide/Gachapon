@@ -76,7 +76,24 @@ export type Effect = {
   | { type: 'STEAL_BUFFS' }
   /** Explose après `delayMs` sur le porteur et ses voisins de camp. */
   | ({ type: 'BOMB'; delayMs: number } & Scaling)
+  /** Une fois par lancement, quel que soit le nombre d'unités touchées. */
+  | { type: 'SUMMON'; summon: SummonTemplate }
 )
+
+/**
+ * Gabarit d'une unité invoquée. PV et ATQ sont des parts de ceux du lanceur ;
+ * défense, vitesse, critique, pénétration et élément en sont hérités.
+ */
+export type SummonTemplate = {
+  hpPct: number
+  atkPct: number
+  range: number
+  mobile: boolean
+  basicAttack?: boolean
+  energyPerSec?: number
+  spell?: Spell
+  name?: string
+}
 
 export type Spell = {
   id: string
@@ -192,6 +209,7 @@ const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
   'EXECUTE',
   'STEAL_BUFFS',
   'BOMB',
+  'SUMMON',
 ])
 
 const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
@@ -352,6 +370,10 @@ function sideProblem(effect: Effect, shape: Shape): string | null {
   if (effect.to !== undefined && !RECIPIENTS.has(effect.to)) {
     return 'destinataire inconnu'
   }
+  // Une invocation ne vise personne : elle va avec toutes les formes.
+  if (effect.type === 'SUMMON') {
+    return null
+  }
   // Sinon un sort se rechargerait tout seul.
   if (effect.type === 'ENERGY_GIVE' && effect.to === 'SELF') {
     return 'don d’énergie à soi-même'
@@ -382,6 +404,38 @@ function conditionProblem(when: Condition | undefined): string | null {
   return positive(pct) && (pct as number) <= 100 ? null : 'seuil invalide'
 }
 
+const partOf = (value: number): boolean => positive(value) && value <= 100
+
+function summonProblem(
+  summon: SummonTemplate,
+  rules: GridRules,
+): string | null {
+  if (
+    !(
+      partOf(summon.hpPct) &&
+      partOf(summon.atkPct) &&
+      intIn(summon.range, 1, MAX_REACH)
+    )
+  ) {
+    return 'invocation invalide'
+  }
+  const perSec = summon.energyPerSec ?? 0
+  if (!(perSec >= 0 && Number.isFinite(perSec))) {
+    return 'invocation invalide'
+  }
+  if (summon.basicAttack === false && !(summon.spell && perSec > 0)) {
+    return 'invocation sans attaque ni sort chargé au temps'
+  }
+  if (!summon.spell) {
+    return null
+  }
+  if (summon.spell.effects?.some((e) => e.type === 'SUMMON')) {
+    return 'invocation qui invoque'
+  }
+  const problem = spellProblem(summon.spell, summon, rules)
+  return problem && `sort d’invocation : ${problem}`
+}
+
 function effectProblem(
   effect: Effect,
   spell: Spell,
@@ -396,6 +450,7 @@ function effectProblem(
   }
   return (
     magnitudeProblem(effect, rules) ??
+    (effect.type === 'SUMMON' ? summonProblem(effect.summon, rules) : null) ??
     sideProblem(effect, spell.shape) ??
     conditionProblem(effect.when)
   )

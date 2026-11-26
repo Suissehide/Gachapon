@@ -34,6 +34,10 @@ export type Fighter = {
   energyAt: number
   /** A déjà reçu un don d'énergie depuis son dernier lancement. */
   energyGiven: boolean
+  /** Pour une invocation : l'unité qui l'a posée, et dont elle suit le sort. */
+  summonerId?: string
+  /** Nombre d'invocations déjà posées par cette unité. */
+  summoned: number
 }
 
 export type Sim = {
@@ -73,6 +77,7 @@ export function newFighter(unit: GridUnit, side: GridSide): Fighter {
     energy: unit.spell?.startEnergy ?? 0,
     energyAt: 0,
     energyGiven: false,
+    summoned: 0,
   }
 }
 
@@ -100,6 +105,10 @@ export const attackInterval = (f: Fighter, sim: Sim): number =>
  * contrôle ne rapporte rien : à appeler avant de poser un contrôle.
  */
 export function settleEnergy(f: Fighter, now: number): void {
+  // Une unité posée en cours de combat ne compte rien avant son entrée.
+  if (now < f.energyAt) {
+    return
+  }
   const perSec = f.unit.energyPerSec ?? 0
   const spell = f.unit.spell
   if (spell && perSec > 0) {
@@ -233,6 +242,14 @@ export function finishHit(sim: Sim, target: Fighter, ended: LoggedStatusId[]) {
     target.alive = false
     sim.log.push({ t: sim.now, type: 'DEATH', unitId: target.unit.id })
     releaseTaunts(sim, target)
+    // Ses invocations la suivent dans le même instant : un camp ne tient
+    // jamais sur des invocations seules.
+    for (const f of sim.fighters) {
+      if (f.alive && f.summonerId === target.unit.id) {
+        f.hp = 0
+        finishHit(sim, f, [])
+      }
+    }
   }
 }
 
