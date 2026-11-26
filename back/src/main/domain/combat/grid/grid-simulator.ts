@@ -289,6 +289,9 @@ function validateTeam(
   const free = new Set(deploy.map(cellKey))
   for (const unit of team) {
     validateUnit(unit, rules)
+    if (unit.id.includes('+')) {
+      throw new Error(`Unité ${unit.id} : identifiant réservé aux invocations`)
+    }
     if (ids.has(unit.id)) {
       throw new Error(`Identifiant en double : ${unit.id}`)
     }

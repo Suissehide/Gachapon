@@ -22,6 +22,7 @@ import { resolveShape } from './shapes'
 import {
   type Condition,
   type Effect,
+  isEnemyShape,
   type Scaling,
   STATUS_KIND,
   STATUS_WITH_PCT,
@@ -550,6 +551,7 @@ function recipients(
   caster: Fighter,
   effect: Effect,
   targets: Fighter[],
+  aim: Fighter | undefined,
 ): Fighter[] {
   const when = effect.when
   const passing = when
@@ -560,9 +562,8 @@ function recipients(
   if (to === undefined) {
     return passing
   }
-  // Sur une ligne pour son camp, la condition porte sur la première unité
-  // touchée par la forme.
-  if (when && !passing.includes(targets[0] as Fighter)) {
+  // Sur une ligne pour son camp, la condition porte sur la cible visée.
+  if (when && !(aim && holds(sim, caster, when, aim))) {
     return []
   }
   if (to === 'SELF') {
@@ -615,12 +616,17 @@ export function castSpell(
   if (!shape) {
     return false
   }
+  // La cible visée quand la forme part d'elle, sinon la plus proche touchée.
+  const aim = shape.aimed && target ? target : shape.targets[0]
+  const recipientsOf = (effect: Effect) =>
+    recipients(sim, caster, effect, shape.targets, aim)
   const plan = spell.effects.map((effect) => ({
     effect,
-    to: recipients(sim, caster, effect, shape.targets),
+    to: recipientsOf(effect),
   }))
-  // Un soin pur attend qu'il y ait quelqu'un à soigner.
+  // Un soin pur tourné vers son camp attend qu'il y ait quelqu'un à soigner.
   if (
+    !isEnemyShape(spell.shape) &&
     spell.effects.every((effect) => effect.type === 'HEAL') &&
     !plan.some(({ to }) => to.some((f) => f.hp < f.maxHp))
   ) {
@@ -638,14 +644,31 @@ export function castSpell(
     ...(shape.cells && { cells: shape.cells }),
     durationMs: sim.rules.castMs,
   })
-  for (const { effect, to } of plan) {
-    const apply = HANDLERS[effect.type] as Handler<Effect['type']>
-    for (const recipient of ordered(effect, to)) {
-      // Seule une résurrection s'adresse à un mort.
-      if (recipient.alive || effect.type === 'REVIVE') {
-        apply(sim, caster, effect, recipient)
-      }
-    }
+  // Après une résurrection, l'équipe compte un membre de plus : les lignes
+  // qui suivent choisissent leurs destinataires à ce moment-là.
+  const late = spell.shape.type === 'DEAD_ALLY'
+  for (const [index, { effect, to }] of plan.entries()) {
+    applyLine(
+      sim,
+      caster,
+      effect,
+      late && index > 0 ? recipientsOf(effect) : to,
+    )
   }
   return true
+}
+
+function applyLine(
+  sim: Sim,
+  caster: Fighter,
+  effect: Effect,
+  to: Fighter[],
+): void {
+  const apply = HANDLERS[effect.type] as Handler<Effect['type']>
+  for (const recipient of ordered(effect, to)) {
+    // Seule une résurrection s'adresse à un mort.
+    if (recipient.alive || effect.type === 'REVIVE') {
+      apply(sim, caster, effect, recipient)
+    }
+  }
 }

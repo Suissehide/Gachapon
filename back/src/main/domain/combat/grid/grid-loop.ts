@@ -119,6 +119,10 @@ function explode(sim: Sim, bearer: Fighter, bomb: Bomb): void {
       hexDistance(f.cell, bearer.cell) === 1,
   )
   for (const target of [bearer, ...around]) {
+    // Une invocation est peut-être déjà tombée avec son lanceur.
+    if (!target.alive) {
+      continue
+    }
     const elementMult = elementMultiplier(
       bomb.element,
       target.unit.element,
