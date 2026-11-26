@@ -15,6 +15,7 @@ export type StatusId =
   | 'TAUNT'
   | 'IMMUNITY'
   | 'INVINCIBLE'
+  | 'ENDURE'
   | 'REGEN'
   | 'COUNTER'
   | 'REFLECT'
@@ -69,6 +70,8 @@ export type Effect = {
   /** Part de la jauge de la cible, en points de pourcentage. */
   | { type: 'ENERGY_GIVE'; pct: number }
   | { type: 'ENERGY_DRAIN'; pct: number }
+  /** Tue la cible si ses PV sont sous `belowPct` % de ses PV max. */
+  | { type: 'EXECUTE'; belowPct: number }
 )
 
 export type Spell = {
@@ -97,6 +100,7 @@ export const STATUS_KIND: Record<LoggedStatusId, 'BUFF' | 'DEBUFF'> = {
   TAUNT: 'DEBUFF',
   IMMUNITY: 'BUFF',
   INVINCIBLE: 'BUFF',
+  ENDURE: 'BUFF',
   REGEN: 'BUFF',
   COUNTER: 'BUFF',
   REFLECT: 'BUFF',
@@ -140,6 +144,7 @@ const MAX_EFFECTS = 4
 const MAX_REACH = 6
 const MAX_HITS = 10
 const MAX_ENERGY_PCT = 50
+const MAX_EXECUTE_PCT = 20
 
 const positive = (value: number | undefined): boolean =>
   value !== undefined && Number.isFinite(value) && value > 0
@@ -178,6 +183,7 @@ const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
   'SWAP',
   'ENERGY_GIVE',
   'ENERGY_DRAIN',
+  'EXECUTE',
 ])
 
 const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
@@ -285,11 +291,23 @@ function magnitudeProblem(effect: Effect, rules: GridRules): string | null {
     case 'PUSH':
     case 'PULL':
       return intIn(effect.cells, 1, MAX_REACH) ? null : 'distance invalide'
+    default:
+      return extraMagnitudeProblem(effect)
+  }
+}
+
+/** Suite de `magnitudeProblem` : énergie et briques rares. */
+function extraMagnitudeProblem(effect: Effect): string | null {
+  switch (effect.type) {
     case 'ENERGY_GIVE':
     case 'ENERGY_DRAIN':
       return positive(effect.pct) && effect.pct <= MAX_ENERGY_PCT
         ? null
         : 'part d’énergie invalide'
+    case 'EXECUTE':
+      return positive(effect.belowPct) && effect.belowPct <= MAX_EXECUTE_PCT
+        ? null
+        : 'seuil d’exécution invalide'
     default:
       return null
   }

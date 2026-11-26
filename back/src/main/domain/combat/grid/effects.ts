@@ -1,6 +1,7 @@
 import {
   directDamage,
   type Fighter,
+  finishHit,
   heal,
   logStatusEnd,
   lowest,
@@ -147,6 +148,29 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     shiftEnergy(sim, caster, target, effect.pct),
   ENERGY_DRAIN: (sim, caster, effect, target) =>
     shiftEnergy(sim, caster, target, -effect.pct),
+  EXECUTE: (sim, caster, effect, target) => {
+    const spared =
+      target.unit.boss ||
+      hpPct(target) >= effect.belowPct ||
+      getStatus(target.book, 'ENDURE', sim.now) ||
+      getStatus(target.book, 'INVINCIBLE', sim.now)
+    if (spared) {
+      return
+    }
+    // Ni bouclier, ni renvoi, ni énergie : la cible tombe, c'est tout.
+    const damage = target.hp
+    target.hp = 0
+    sim.log.push({
+      t: sim.now,
+      type: 'DAMAGE',
+      sourceId: caster.unit.id,
+      targetId: target.unit.id,
+      kind: 'EXECUTE',
+      damage,
+      targetHp: 0,
+    })
+    finishHit(sim, target, [])
+  },
   DAMAGE: (sim, caster, effect, target) => {
     for (let hit = 0; hit < (effect.hits ?? 1) && target.alive; hit++) {
       strike(sim, caster, target, scaled(sim, caster, effect), {
