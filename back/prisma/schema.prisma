@@ -244,6 +244,7 @@ model User {
   dustGenerated                   Int        @default(0)
   lastTokenAt                     DateTime?
   xp                              Int        @default(0)
+  prestigeRank                    Int        @default(0)
   level                           Int        @default(1)
   pityCurrent                     Int        @default(0)
   streakDays                      Int        @default(0)
@@ -303,6 +304,7 @@ model User {
   customerOrders    CustomerOrder[]
   returnChest       ReturnChest?
   wanderingMonsters WanderingMonster[]
+  prestigeArchives  PrestigeArchive[]
 
   @@index([role, lastLoginAt])
 }
@@ -1219,4 +1221,16 @@ model ReturnChest {
   tokens     Int
   energy     Int
   createdAt  DateTime @default(now())
+}
+
+/// Instantané de la progression d'un joueur au moment d'un prestige.
+model PrestigeArchive {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rank      Int
+  snapshot  Json
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
