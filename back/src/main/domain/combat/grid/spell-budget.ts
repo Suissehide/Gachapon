@@ -23,15 +23,15 @@ type Ctx = { atk: number; def: number; hp: number }
 /** Unités touchées en moyenne par une forme. */
 export const SHAPE_TARGETS: Record<Shape['type'], number> = {
   TARGET: 1,
-  TARGET_ADJACENT: 2,
-  LINE: 1.6,
+  TARGET_ADJACENT: 1.95,
+  LINE: 1.5,
   CONE: 2.4,
-  RING: 2,
-  FARTHEST_ENEMY: 1,
-  WEAKEST_ENEMY: 1,
+  RING: 1.8,
+  FARTHEST_ENEMY: 0.9,
+  WEAKEST_ENEMY: 1.2,
   ALL_ENEMIES: 5,
   LOWEST_ALLY: 1,
-  ALL_ALLIES: 5,
+  ALL_ALLIES: 3,
   SELF: 1,
   DEAD_ALLY: 1,
 }
@@ -65,24 +65,24 @@ export const STATUS_PRICES: Record<
   StatusId,
   (pct: number, s: number, c: Ctx) => number
 > = {
-  ATK_UP: (pct, s) => (pct / 10) * s * 0.04,
+  ATK_UP: (pct, s) => (pct / 10) * s * 0.045,
   DEF_UP: (pct, s) => (pct / 10) * s * 0.03,
-  SPD_UP: (pct, s) => (pct / 10) * s * 0.05,
-  ATK_DOWN: (pct, s) => (pct / 10) * s * 0.04,
-  DEF_DOWN: (pct, s) => (pct / 10) * s * 0.04,
-  SPD_DOWN: (pct, s) => (pct / 10) * s * 0.05,
-  MARK: (pct, s) => (pct / 10) * s * 0.05,
+  SPD_UP: (pct, s) => (pct / 10) * s * 0.055,
+  ATK_DOWN: (pct, s) => (pct / 10) * s * 0.05,
+  DEF_DOWN: (pct, s) => (pct / 10) * s * 0.03,
+  SPD_DOWN: (pct, s) => (pct / 10) * s * 0.065,
+  MARK: (pct, s) => (pct / 10) * s * 0.06,
   ANTI_HEAL: (pct, s) => (pct / 10) * s * 0.015,
   STUN: (_pct, s) => s * 0.7,
-  FREEZE: (_pct, s) => s * 0.5,
-  SILENCE: (_pct, s) => s * 0.3,
+  FREEZE: (_pct, s) => s * 0.45,
+  SILENCE: (_pct, s) => s * 0.4,
   TAUNT: (_pct, s) => s * 0.3,
-  IMMUNITY: (_pct, s) => s * 0.15,
+  IMMUNITY: (_pct, s) => s * 0.1,
   INVINCIBLE: (_pct, s) => s * 0.8,
   ENDURE: (_pct, s) => s * 0.5,
-  REGEN: (pct, s, c) => hpShare(pct, c) * (s / TICK_S) * 0.8,
+  REGEN: (pct, s, c) => hpShare(pct, c) * (s / TICK_S) * 0.5,
   COUNTER: (_pct, s) => s * 0.2,
-  REFLECT: (pct, s) => (pct / 10) * s * 0.03,
+  REFLECT: (pct, s) => (pct / 10) * s * 0.05,
 }
 
 /** Prix d'une ligne sur une cible, hors forme, condition et coût. */
@@ -95,17 +95,17 @@ export const SPELL_PRICES: {
   DAMAGE: (e, c) => power(e, c) * (e.hits ?? 1),
   DAMAGE_MAX_HP: (e, c) =>
     Math.min(hpShare(e.pct, c), DEFAULT_GRID_RULES.maxHpDamageCapAtkPct / 100),
-  DOT: (e, c) => power(e, c) * (e.durationMs / 1000 / TICK_S) * 0.8,
-  HEAL: (e, c) => power(e, c) * 0.8,
-  SHIELD: (e, c) => power(e, c) * 0.8,
+  DOT: (e, c) => power(e, c) * (e.durationMs / 1000 / TICK_S) * 0.6,
+  HEAL: (e, c) => power(e, c),
+  SHIELD: (e, c) => power(e, c) * 0.85,
   STATUS: (e, c) => STATUS_PRICES[e.status](e.pct ?? 0, e.durationMs / 1000, c),
-  CLEANSE: () => 0.5,
-  DISPEL: () => 0.5,
-  PUSH: () => 0.3,
-  PULL: () => 0.3,
-  LEAP: () => 0.3,
+  CLEANSE: () => 0.2,
+  DISPEL: () => 0.35,
+  PUSH: () => 0.15,
+  PULL: () => 0.15,
+  LEAP: () => 0.6,
   SWAP: () => 0.3,
-  ENERGY_GIVE: (e) => (e.pct / 10) * 0.15,
+  ENERGY_GIVE: (e) => (e.pct / 10) * 0.1,
   ENERGY_DRAIN: (e) => (e.pct / 10) * 0.15,
   EXECUTE: (e) => (e.belowPct / 10) * 0.6,
   STEAL_BUFFS: () => 0.8,
@@ -124,9 +124,27 @@ const LINE_TARGETS: Record<NonNullable<Effect['to']>, number> = {
   ALL_ALLIES: SHAPE_TARGETS.ALL_ALLIES,
 }
 
+/**
+ * Un soin ou un bouclier d'équipe sert peu ceux qui n'ont rien : mesuré, un
+ * soin de toute l'équipe vaut à peine plus que le même sur le plus blessé.
+ */
+const TEAM_CARE_TARGETS = 1.6
+
+const isCare = (effect: Effect): boolean =>
+  effect.type === 'HEAL' ||
+  effect.type === 'SHIELD' ||
+  effect.type === 'CLEANSE' ||
+  (effect.type === 'STATUS' && effect.status === 'REGEN')
+
 function targetsOf(effect: Effect, shape: Shape): number {
   if (effect.type === 'SUMMON') {
     return 1
+  }
+  const team = effect.to
+    ? effect.to === 'ALL_ALLIES'
+    : shape.type === 'ALL_ALLIES'
+  if (team && isCare(effect)) {
+    return TEAM_CARE_TARGETS
   }
   return effect.to ? LINE_TARGETS[effect.to] : SHAPE_TARGETS[shape.type]
 }
@@ -153,5 +171,23 @@ export function spellBudget(spell: Spell, archetype: CardArchetype): number {
 
 export const BUDGET_BAND = { target: 2.5, tolerance: 0.15 }
 
-export const inBudget = (value: number): boolean =>
-  Math.abs(value / BUDGET_BAND.target - 1) <= BUDGET_BAND.tolerance + 1e-9
+/**
+ * Ce qu'un archétype reçoit par lancement, par rapport à la cible commune.
+ * L'arrière lance trois fois plus souvent que l'avant, qui meurt tôt : à
+ * budget égal par lancement, un Tireur vaudrait trois Combattants.
+ */
+export const ARCHETYPE_BUDGET: Record<CardArchetype, number> = {
+  TANK: 0.78,
+  FIGHTER: 1.22,
+  BALANCED: 1.18,
+  ASSASSIN: 1,
+  MAGE: 0.9,
+  RANGER: 0.97,
+  SUPPORT: 1.24,
+}
+
+export const budgetTarget = (archetype: CardArchetype): number =>
+  BUDGET_BAND.target * ARCHETYPE_BUDGET[archetype]
+
+export const inBudget = (value: number, archetype: CardArchetype): boolean =>
+  Math.abs(value / budgetTarget(archetype) - 1) <= BUDGET_BAND.tolerance + 1e-9

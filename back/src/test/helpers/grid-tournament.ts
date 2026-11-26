@@ -37,6 +37,11 @@ export type CardResult = {
   code: string
   /** Part des combats décidés que son équipe gagne. */
   winRate: number
+  /**
+   * Le même taux, recentré sur ce que fait une carte témoin de son archétype
+   * au même poste : 0,5 veut dire « ni mieux ni moins bien que le témoin ».
+   */
+  score: number
   timeouts: number
   /** Lancements de son sort, tous combats confondus. */
   casts: number
@@ -144,6 +149,38 @@ export const REFERENCE_TEAM: Entrant[] = SLOTS.map((slot) => ({
   spell: slot.spell,
 }))
 
+/**
+ * La carte témoin de chaque archétype. Un Assassin ou un Équilibré prend un
+ * poste qui n'est pas le sien et y perd d'office : on compare donc chaque
+ * carte au témoin de son archétype, pas à 50 %.
+ */
+const WITNESSES: Record<CardArchetype, Entrant> = {
+  TANK: REFERENCE_TEAM[0] as Entrant,
+  FIGHTER: REFERENCE_TEAM[1] as Entrant,
+  MAGE: REFERENCE_TEAM[2] as Entrant,
+  RANGER: REFERENCE_TEAM[3] as Entrant,
+  SUPPORT: REFERENCE_TEAM[4] as Entrant,
+  BALANCED: {
+    code: rareOf('BALANCED'),
+    spell: {
+      id: 'ref-balanced',
+      cost: 100,
+      shape: { type: 'TARGET' },
+      effects: [{ type: 'DAMAGE', atkPct: 250 }],
+    },
+  },
+  ASSASSIN: {
+    code: rareOf('ASSASSIN'),
+    spell: {
+      id: 'ref-assassin',
+      cost: 100,
+      startEnergy: 50,
+      shape: { type: 'FARTHEST_ENEMY' },
+      effects: [{ type: 'LEAP' }, { type: 'DAMAGE', atkPct: 200 }],
+    },
+  },
+}
+
 function unitOf(
   entrant: Entrant,
   slot: number,
@@ -169,17 +206,17 @@ function unitOf(
     },
     rules,
   )
-  if (!flat) {
-    return unit
-  }
+  // Sans élément : on mesure un sort, pas un duel d'éléments contre ceux de
+  // l'équipe de référence.
+  const neutral = { ...unit, element: null }
   const card = CARD_ROSTER[entrant.code]
-  if (!card) {
-    return unit
+  if (!(flat && card)) {
+    return neutral
   }
   const own = gridBaseStats(card.rarity, card.archetype)
   const rare = gridBaseStats('RARE', card.archetype)
   return {
-    ...unit,
+    ...neutral,
     hp: Math.round((unit.hp * rare.hp) / own.hp),
     atk: Math.round((unit.atk * rare.atk) / own.atk),
     def: Math.round((unit.def * rare.def) / own.def),
@@ -233,31 +270,59 @@ function fight(
 const median = (values: number[]): number =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0
 
+type Raw = Omit<CardResult, 'score'>
+
+function measure(
+  entrant: Entrant,
+  options: TournamentOptions,
+  tag: string,
+  durations: number[] = [],
+): Raw {
+  let wins = 0
+  let timeouts = 0
+  let casts = 0
+  for (let i = 0; i < options.fights; i++) {
+    const side: GridSide = i % 2 === 0 ? 'A' : 'B'
+    const f = fight(entrant, side, options, `${options.seed}-${tag}-${i}`)
+    durations.push(f.durationMs)
+    casts += f.casts
+    timeouts += f.won === null ? 1 : 0
+    wins += f.won === side ? 1 : 0
+  }
+  const decided = options.fights - timeouts
+  return {
+    code: entrant.code,
+    winRate: decided > 0 ? wins / decided : 0.5,
+    timeouts,
+    casts,
+    fights: options.fights,
+  }
+}
+
+/** Taux de victoire et lancements du témoin de chaque archétype. */
+export function witnessResults(
+  options: TournamentOptions,
+): Record<CardArchetype, Raw> {
+  const precise = { ...options, fights: Math.max(options.fights, 400) }
+  return Object.fromEntries(
+    Object.entries(WITNESSES).map(([archetype, entrant]) => [
+      archetype,
+      measure(entrant, precise, `temoin-${archetype}`),
+    ]),
+  ) as Record<CardArchetype, Raw>
+}
+
 export function runTournament(
   entrants: Entrant[],
   options: TournamentOptions,
 ): { cards: CardResult[]; medianDurationMs: number; mirrorWinRate: number } {
   const durations: number[] = []
+  const witnesses = entrants.length > 0 ? witnessResults(options) : null
   const cards = entrants.map((entrant): CardResult => {
-    let wins = 0
-    let timeouts = 0
-    let casts = 0
-    for (let i = 0; i < options.fights; i++) {
-      const side: GridSide = i % 2 === 0 ? 'A' : 'B'
-      const f = fight(entrant, side, options, `${options.seed}-${entrant.code}-${i}`)
-      durations.push(f.durationMs)
-      casts += f.casts
-      timeouts += f.won === null ? 1 : 0
-      wins += f.won === side ? 1 : 0
-    }
-    const decided = options.fights - timeouts
-    return {
-      code: entrant.code,
-      winRate: decided > 0 ? wins / decided : 0.5,
-      timeouts,
-      casts,
-      fights: options.fights,
-    }
+    const raw = measure(entrant, options, entrant.code, durations)
+    const archetype = CARD_ROSTER[entrant.code]?.archetype
+    const base = (archetype && witnesses?.[archetype]?.winRate) ?? 0.5
+    return { ...raw, score: raw.winRate - base + 0.5 }
   })
   let mirrorWins = 0
   let mirrorDecided = 0
