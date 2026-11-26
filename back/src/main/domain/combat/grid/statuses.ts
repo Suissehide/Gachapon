@@ -22,11 +22,22 @@ export type Dot = {
   sourceId: string
 }
 
+/** Une bombe posée : ses dégâts bruts sont fixés à la pose. */
+export type Bomb = {
+  raw: number
+  /** Instant de l'explosion. */
+  at: number
+  sourceId: string
+  element: string | null
+  armorPen: number
+}
+
 /** Tout ce qu'une unité porte comme bonus et malus. */
 export type StatusBook = {
   list: ActiveStatus[]
   shield: Shield | null
   dots: Dot[]
+  bomb: Bomb | null
   /** Fin du dernier étourdissement ou gel, posé ou retiré. */
   lastControlEnd: number
 }
@@ -35,6 +46,7 @@ export const emptyBook = (): StatusBook => ({
   list: [],
   shield: null,
   dots: [],
+  bomb: null,
   lastControlEnd: Number.NEGATIVE_INFINITY,
 })
 
@@ -165,6 +177,9 @@ export function activeIds(
   }
   if (kind === 'DEBUFF' && book.dots.length > 0) {
     ids.push('DOT')
+  }
+  if (kind === 'DEBUFF' && book.bomb) {
+    ids.push('BOMB')
   }
   return ids
 }
