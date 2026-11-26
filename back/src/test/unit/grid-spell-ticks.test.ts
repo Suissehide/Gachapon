@@ -93,18 +93,39 @@ describe('dégâts sur la durée', () => {
     expect(ticks(log).filter((e) => e.t >= 9000 && e.t < 10_000)).toHaveLength(3)
   })
 
-  it('un tick ne brise pas le gel et n’est pas renvoyé', () => {
+  it('un tick ne brise pas le gel', () => {
     const { log } = run(
       [sniper([status('FREEZE', 4000), dot(50, 3000)])],
+      [dummy('B0', 1, 0)],
+    )
+    expect(ticks(log)).toHaveLength(3)
+    expect(ofType(log, 'STATUS_END')).toHaveLength(0)
+  })
+
+  it('un tick n’est pas renvoyé', () => {
+    // Le poison arrive à t = 2000, bien après le renvoi posé à t = 0.
+    const { log } = run(
       [
-        dummy('B0', 1, 0),
-        dummy('B1', 3, 0, {
-          spell: spell('ALL_ALLIES', [status('REFLECT', LONG, 50)]),
+        sniper([], {
+          energyPerSec: 5,
+          spell: spell('ALL_ENEMIES', [dot(50, 3000)], {
+            cost: 10,
+            startEnergy: 0,
+          }),
         }),
       ],
+      [dummy('B0', 1, 0, { spell: spell('SELF', [status('REFLECT', LONG, 50)]) })],
     )
-    expect(ticks(log).filter((e) => e.targetId === 'B0')).toHaveLength(3)
-    expect(ofType(log, 'STATUS_END')).toHaveLength(0)
+    // Le lanceur relance ensuite : seules les deux premières poses comptent ici.
+    expect(
+      ofType(log, 'STATUS')
+        .slice(0, 2)
+        .map((e) => [e.t, e.status]),
+    ).toEqual([
+      [0, 'REFLECT'],
+      [2000, 'DOT'],
+    ])
+    expect(ticks(log).length).toBeGreaterThanOrEqual(3)
     expect(ofType(log, 'DAMAGE').some((e) => e.kind === 'REFLECT')).toBe(false)
   })
 

@@ -135,6 +135,40 @@ describe('validation des sorts', () => {
       'condition au seuil invalide',
       effects({ ...DAMAGE, when: { if: 'TARGET_HP_BELOW', pct: 0 } }),
     ],
+    // Fiches venues de données non typées.
+    ['effet inconnu', effects({ type: 'RESURRECT' } as unknown as Effect)],
+    ['forme inconnue', shaped({ type: 'BOSS_ALLY' } as unknown as Shape)],
+    [
+      'statut inconnu',
+      effects({
+        type: 'STATUS',
+        status: 'POISON',
+        durationMs: 3000,
+      } as unknown as Effect),
+    ],
+    [
+      'bouclier posé comme un statut',
+      shaped(ALLIES, {
+        type: 'STATUS',
+        status: 'SHIELD',
+        durationMs: 3000,
+      } as unknown as Effect),
+    ],
+    [
+      'condition inconnue',
+      effects({ ...DAMAGE, when: { if: 'TARGET_IS_BOSS' } } as unknown as Effect),
+    ],
+    [
+      'condition à seuil sans seuil',
+      effects({ ...DAMAGE, when: { if: 'TARGET_HP_BELOW' } } as unknown as Effect),
+    ],
+    [
+      'condition sur un statut inconnu',
+      effects({
+        ...DAMAGE,
+        when: { if: 'TARGET_HAS', status: 'NOPE' },
+      } as unknown as Effect),
+    ],
     ['énergie par seconde négative', { unit: { energyPerSec: -1 } }],
     [
       'sans attaque et sans sort',
@@ -150,6 +184,11 @@ describe('validation des sorts', () => {
 
   it.each<[string, Case]>([
     ['le sort de référence', {}],
+    [
+      'condition sur un bouclier',
+      effects({ ...DAMAGE, when: { if: 'TARGET_HAS', status: 'SHIELD' } }),
+    ],
+    ['condition sans paramètre', effects({ ...DAMAGE, when: { if: 'ALLY_DEAD' } })],
     ['soin sur soi après une frappe', effects(DAMAGE, { type: 'HEAL', atkPct: 50, to: 'SELF' })],
     [
       'bouclier sur les alliés',

@@ -263,6 +263,38 @@ describe('conditions', () => {
     ).toBe(1)
   })
 
+  it('voient un allié mort et un lanceur blessé', () => {
+    const tap: Effect = { type: 'DAMAGE', atkPct: 1 }
+    const { log } = simulateGridBattle(
+      battle(
+        [
+          unit('A0', -1, 0, {
+            range: 2,
+            hp: BIG,
+            spell: spell(
+              'TARGET',
+              [
+                tap,
+                { ...tap, when: { if: 'ALLY_DEAD' } },
+                { ...tap, when: { if: 'CASTER_HP_BELOW', pct: 100 } },
+              ],
+              { cost: 10, startEnergy: 0 },
+            ),
+          }),
+          // À distance égale, B0 vise le plus faible : A1 tombe au premier coup.
+          dummy('A1', -1, 1, { hp: 50 }),
+        ],
+        [unit('B0', 1, 0, { mobile: false, range: 2, hp: BIG })],
+        { rules: { timeoutMs: 10_000 } },
+      ),
+    )
+    expect(ofType(log, 'DEATH').map((e) => e.unitId)).toEqual(['A1'])
+    const lastCast = ofType(log, 'CAST').at(-1)
+    expect(
+      ofType(log, 'DAMAGE').filter((e) => e.t === lastCast?.t),
+    ).toHaveLength(3)
+  })
+
   it('deviennent vraies quand la cible faiblit', () => {
     const tap: Effect = { type: 'DAMAGE', atkPct: 1 }
     const { log } = simulateGridBattle(
