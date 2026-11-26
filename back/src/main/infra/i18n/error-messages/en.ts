@@ -238,6 +238,12 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
 
   // --- return bonus ---
   'returnBonus.notFound': 'No return chest to claim',
+  'prestige.usernameMismatch': 'The username you typed does not match yours',
+  'prestige.blocked.level': 'Reach the maximum level',
+  'prestige.blocked.campaign': 'Clear stage 20-10',
+  'prestige.blocked.duel': 'Finish your ongoing duel',
+  'prestige.blocked.bet': 'Wait for your ongoing bets to end',
+  'prestige.blocked.pendingRewards': 'Claim your rewards first',
 
   // --- orders ---
   'orders.notFound': 'Order not found',
