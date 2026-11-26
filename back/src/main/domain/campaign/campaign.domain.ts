@@ -48,7 +48,11 @@ import {
 } from '../equipment/set-bonuses'
 import { NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { pickVariant, pickWeightedRandom } from '../gacha/gacha.domain'
-import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
+import {
+  milestoneSourceId,
+  milestonesCrossed,
+  skillPointsGained,
+} from '../shared/level-rewards'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
 import { CAMPAIGN_EQUIPMENT_SLOTS } from '../tower/tower-slots'
@@ -1435,7 +1439,7 @@ export class CampaignDomain {
   ): Promise<{ xpBefore: number; levelBefore: number }> {
     const userBefore = await tx.user.findUnique({
       where: { id: userId },
-      select: { xp: true, level: true },
+      select: { xp: true, level: true, prestigeRank: true },
     })
     const oldLevel = userBefore?.level ?? 1
     const newXp = (userBefore?.xp ?? 0) + gains.xp
@@ -1471,7 +1475,10 @@ export class CampaignDomain {
           userId,
           rewardId: milestoneReward.id,
           source: 'LEVEL_UP',
-          sourceId: `level-${pack.level}`,
+          sourceId: milestoneSourceId(
+            pack.level,
+            userBefore?.prestigeRank ?? 0,
+          ),
         })
       }
       if (refillEnergy === 1) {

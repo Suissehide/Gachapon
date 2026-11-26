@@ -52,7 +52,11 @@ import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
 } from '../equipment/set-bonuses'
-import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
+import {
+  milestoneSourceId,
+  milestonesCrossed,
+  skillPointsGained,
+} from '../shared/level-rewards'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
 import { rollTowerDrop, rollTowerFirstClearDrop } from './tower-drop'
@@ -958,7 +962,7 @@ export class TowerDomain {
   ): Promise<{ xpBefore: number; levelBefore: number }> {
     const userBefore = await tx.user.findUnique({
       where: { id: userId },
-      select: { xp: true, level: true },
+      select: { xp: true, level: true, prestigeRank: true },
     })
     const oldLevel = userBefore?.level ?? 1
     const newXp = (userBefore?.xp ?? 0) + xp
@@ -994,7 +998,10 @@ export class TowerDomain {
           userId,
           rewardId: milestoneReward.id,
           source: 'LEVEL_UP',
-          sourceId: `level-${pack.level}`,
+          sourceId: milestoneSourceId(
+            pack.level,
+            userBefore?.prestigeRank ?? 0,
+          ),
         })
       }
       if (refillEnergy === 1) {

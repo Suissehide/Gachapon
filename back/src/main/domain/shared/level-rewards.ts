@@ -36,3 +36,12 @@ export function skillPointsGained(oldLevel: number, newLevel: number): number {
   )
   return (newLevel - oldLevel) * SKILL_POINTS_PER_LEVEL + bonus
 }
+
+/**
+ * sourceId d'un palier : unique par (palier, rang de prestige), pour que
+ * chaque partie repaie les paliers. Le rang 0 garde la forme
+ * `level-N`, celle des lignes déjà en base.
+ */
+export function milestoneSourceId(level: number, prestigeRank: number): string {
+  return prestigeRank > 0 ? `p${prestigeRank}:level-${level}` : `level-${level}`
+}
