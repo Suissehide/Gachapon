@@ -174,7 +174,8 @@ export function hurt(
         ended.push('SHIELD')
       }
     }
-    const floor = kind.raw ? 1 : 0
+    // Un dégât renvoyé ne tue pas ; un dernier souffle retient son porteur.
+    const floor = kind.raw || getStatus(book, 'ENDURE', now) ? 1 : 0
     lost = Math.max(0, Math.min(target.hp - floor, damage - absorbed))
     target.hp -= lost
     gainEnergy(

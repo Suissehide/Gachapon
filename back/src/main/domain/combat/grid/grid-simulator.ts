@@ -34,13 +34,14 @@ export type GridUnit = {
   basicAttack?: boolean
   /** Énergie gagnée avec le temps, en plus des attaques et des coups reçus. */
   energyPerSec?: number
+  /** Un boss ne peut pas être exécuté ; l'écran l'affiche en carte géante. */
+  boss?: boolean
   // Affichage seulement : recopiés par les appelants pour l'écran.
   name?: string
   imageUrl?: string | null
   rarity?: string | null
   level?: number | null
   archetype?: CardArchetype | null
-  boss?: boolean
 }
 
 export type GridBattleInput = {
@@ -100,7 +101,7 @@ export type GridLogEntry =
       type: 'DAMAGE'
       sourceId: string
       targetId: string
-      kind: 'SPELL' | 'DOT' | 'REFLECT'
+      kind: 'SPELL' | 'DOT' | 'REFLECT' | 'EXECUTE'
       damage: number
       crit?: true
       elementMult?: number
