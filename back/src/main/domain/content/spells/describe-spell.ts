@@ -1,0 +1,311 @@
+import type {
+  Condition,
+  Effect,
+  LoggedStatusId,
+  Shape,
+  Spell,
+  StatusId,
+} from '../../combat/grid/spell'
+
+export type SpellLocale = 'fr' | 'en'
+type Text = Record<SpellLocale, string>
+const t = (fr: string, en: string): Text => ({ fr, en })
+
+// --- Nombres ---------------------------------------------------------------
+
+const num = (value: number, l: SpellLocale): string =>
+  l === 'fr' ? String(value).replace('.', ',') : String(value)
+const pct = (value: number, l: SpellLocale): string =>
+  l === 'fr' ? `${num(value, l)} %` : `${num(value, l)}%`
+const secs = (ms: number, l: SpellLocale): string =>
+  l === 'fr' ? `${num(ms / 1000, l)} s` : `${num(ms / 1000, l)}s`
+const cells = (n: number, l: SpellLocale): string =>
+  l === 'fr' ? `${n} case${n > 1 ? 's' : ''}` : `${n} cell${n > 1 ? 's' : ''}`
+
+const PARTS: [string, Text][] = [
+  ['atkPct', t('de l’ATQ', 'of ATK')],
+  ['defPct', t('de la DEF', 'of DEF')],
+  ['casterHpPct', t('des PV max du lanceur', 'of the caster’s max HP')],
+  ['maxHpPct', t('des PV max de la cible', 'of the target’s max HP')],
+]
+
+/** « 120 % de l'ATQ + 5 % des PV max du lanceur ». */
+function parts(effect: Effect, l: SpellLocale): string {
+  const given: Partial<Record<string, unknown>> = effect
+  return PARTS.filter(([key]) => typeof given[key] === 'number')
+    .map(([key, label]) => `${pct(given[key] as number, l)} ${label[l]}`)
+    .join(' + ')
+}
+
+// --- Formes ----------------------------------------------------------------
+
+const SHAPES: Record<Shape['type'], (shape: Shape, l: SpellLocale) => string> =
+  {
+    TARGET: () => '',
+    TARGET_ADJACENT: (_s, l) =>
+      t(
+        'Touche la cible et les ennemis autour d’elle.',
+        'Hits the target and the enemies around it.',
+      )[l],
+    LINE: (s, l) =>
+      s.type === 'LINE'
+        ? t(
+            `Touche les ennemis sur une ligne de ${cells(s.length, l)}.`,
+            `Hits enemies in a line of ${cells(s.length, l)}.`,
+          )[l]
+        : '',
+    CONE: (s, l) =>
+      s.type === 'CONE'
+        ? t(
+            `Touche les ennemis dans un cône de ${cells(s.length, l)}.`,
+            `Hits enemies in a cone of ${cells(s.length, l)}.`,
+          )[l]
+        : '',
+    RING: (s, l) =>
+      s.type === 'RING'
+        ? t(
+            `Touche les ennemis à ${cells(s.radius, l)} ou moins du lanceur.`,
+            `Hits enemies within ${cells(s.radius, l)} of the caster.`,
+          )[l]
+        : '',
+    FARTHEST_ENEMY: (_s, l) =>
+      t('Vise l’ennemi le plus éloigné.', 'Targets the farthest enemy.')[l],
+    WEAKEST_ENEMY: (_s, l) =>
+      t('Vise l’ennemi le plus blessé.', 'Targets the most wounded enemy.')[l],
+    ALL_ENEMIES: (_s, l) =>
+      t('Touche tous les ennemis.', 'Hits all enemies.')[l],
+    LOWEST_ALLY: (_s, l) =>
+      t('Vise l’allié le plus blessé.', 'Targets the most wounded ally.')[l],
+    ALL_ALLIES: (_s, l) =>
+      t('S’applique à toute l’équipe.', 'Applies to the whole team.')[l],
+    SELF: (_s, l) => t('S’applique au lanceur.', 'Applies to the caster.')[l],
+    DEAD_ALLY: (_s, l) =>
+      t('Vise le dernier allié tombé.', 'Targets the last fallen ally.')[l],
+  }
+
+// --- Statuts ---------------------------------------------------------------
+
+type StatusText = (p: string, d: string) => Text
+
+const STATUSES: Record<StatusId, StatusText> = {
+  ATK_UP: (p, d) =>
+    t(`Augmente l’ATQ de ${p} pendant ${d}`, `Raises ATK by ${p} for ${d}`),
+  DEF_UP: (p, d) =>
+    t(`Augmente la DEF de ${p} pendant ${d}`, `Raises DEF by ${p} for ${d}`),
+  SPD_UP: (p, d) =>
+    t(
+      `Augmente la vitesse de ${p} pendant ${d}`,
+      `Raises speed by ${p} for ${d}`,
+    ),
+  ATK_DOWN: (p, d) =>
+    t(`Réduit l’ATQ de ${p} pendant ${d}`, `Lowers ATK by ${p} for ${d}`),
+  DEF_DOWN: (p, d) =>
+    t(`Réduit la DEF de ${p} pendant ${d}`, `Lowers DEF by ${p} for ${d}`),
+  SPD_DOWN: (p, d) =>
+    t(
+      `Réduit la vitesse de ${p} pendant ${d}`,
+      `Lowers speed by ${p} for ${d}`,
+    ),
+  MARK: (p, d) =>
+    t(
+      `Marque la cible, qui subit ${p} de dégâts en plus pendant ${d}`,
+      `Marks the target, which takes ${p} more damage for ${d}`,
+    ),
+  ANTI_HEAL: (p, d) =>
+    t(
+      `Réduit les soins reçus de ${p} pendant ${d}`,
+      `Lowers healing received by ${p} for ${d}`,
+    ),
+  STUN: (_p, d) => t(`Étourdit pendant ${d}`, `Stuns for ${d}`),
+  FREEZE: (_p, d) => t(`Gèle pendant ${d}`, `Freezes for ${d}`),
+  SILENCE: (_p, d) => t(`Réduit au silence pendant ${d}`, `Silences for ${d}`),
+  TAUNT: (_p, d) => t(`Provoque pendant ${d}`, `Taunts for ${d}`),
+  IMMUNITY: (_p, d) =>
+    t(
+      `Immunise contre les malus pendant ${d}`,
+      `Grants immunity to debuffs for ${d}`,
+    ),
+  INVINCIBLE: (_p, d) =>
+    t(`Rend invincible pendant ${d}`, `Grants invincibility for ${d}`),
+  ENDURE: (_p, d) =>
+    t(
+      `Empêche de tomber sous 1 PV pendant ${d}`,
+      `Prevents dropping below 1 HP for ${d}`,
+    ),
+  REGEN: (p, d) =>
+    t(
+      `Rend ${p} des PV max par seconde pendant ${d}`,
+      `Restores ${p} of max HP per second for ${d}`,
+    ),
+  COUNTER: (_p, d) =>
+    t(`Fait riposter aux attaques pendant ${d}`, `Counters attacks for ${d}`),
+  REFLECT: (p, d) =>
+    t(
+      `Renvoie ${p} des dégâts subis pendant ${d}`,
+      `Reflects ${p} of damage taken for ${d}`,
+    ),
+}
+
+/** « Si la cible porte … » */
+const CARRIED: Record<LoggedStatusId, Text> = {
+  ATK_UP: t('un bonus d’ATQ', 'an ATK buff'),
+  DEF_UP: t('un bonus de DEF', 'a DEF buff'),
+  SPD_UP: t('un bonus de vitesse', 'a speed buff'),
+  ATK_DOWN: t('un malus d’ATQ', 'an ATK debuff'),
+  DEF_DOWN: t('un malus de DEF', 'a DEF debuff'),
+  SPD_DOWN: t('un malus de vitesse', 'a speed debuff'),
+  MARK: t('une marque', 'a mark'),
+  ANTI_HEAL: t('un malus de soin', 'a healing debuff'),
+  STUN: t('un étourdissement', 'a stun'),
+  FREEZE: t('un gel', 'a freeze'),
+  SILENCE: t('un silence', 'a silence'),
+  TAUNT: t('une provocation', 'a taunt'),
+  IMMUNITY: t('une immunité', 'an immunity'),
+  INVINCIBLE: t('une invincibilité', 'an invincibility'),
+  ENDURE: t('un dernier souffle', 'a last breath'),
+  REGEN: t('une régénération', 'a regeneration'),
+  COUNTER: t('une riposte', 'a counter'),
+  REFLECT: t('un renvoi', 'a reflect'),
+  SHIELD: t('un bouclier', 'a shield'),
+  DOT: t('des dégâts sur la durée', 'damage over time'),
+  BOMB: t('une bombe', 'a bomb'),
+}
+
+// --- Effets ----------------------------------------------------------------
+
+const EFFECTS: {
+  [T in Effect['type']]: (
+    effect: Extract<Effect, { type: T }>,
+    l: SpellLocale,
+  ) => Text
+} = {
+  DAMAGE: (e, l) => {
+    const hits = e.hits ?? 1
+    return t(
+      `Inflige ${parts(e, l)} de dégâts${hits > 1 ? `, ${hits} fois` : ''}`,
+      `Deals ${parts(e, l)} damage${hits > 1 ? `, ${hits} times` : ''}`,
+    )
+  },
+  DAMAGE_MAX_HP: (e, l) =>
+    t(
+      `Inflige ${pct(e.pct, l)} des PV max de la cible`,
+      `Deals ${pct(e.pct, l)} of the target’s max HP`,
+    ),
+  DOT: (e, l) =>
+    t(
+      `Inflige ${parts(e, l)} de dégâts par seconde pendant ${secs(e.durationMs, l)}`,
+      `Deals ${parts(e, l)} damage per second for ${secs(e.durationMs, l)}`,
+    ),
+  HEAL: (e, l) => t(`Soigne de ${parts(e, l)}`, `Heals for ${parts(e, l)}`),
+  SHIELD: (e, l) =>
+    t(
+      `Pose un bouclier de ${parts(e, l)} pendant ${secs(e.durationMs, l)}`,
+      `Grants a shield of ${parts(e, l)} for ${secs(e.durationMs, l)}`,
+    ),
+  STATUS: (e, l) =>
+    STATUSES[e.status](pct(e.pct ?? 0, l), secs(e.durationMs, l)),
+  CLEANSE: () => t('Retire les malus', 'Removes debuffs'),
+  DISPEL: () => t('Retire les bonus', 'Removes buffs'),
+  PUSH: (e, l) =>
+    t(`Repousse de ${cells(e.cells, l)}`, `Pushes back ${cells(e.cells, l)}`),
+  PULL: (e, l) =>
+    t(`Attire de ${cells(e.cells, l)}`, `Pulls ${cells(e.cells, l)}`),
+  LEAP: () => t('Saute au contact de la cible', 'Leaps next to the target'),
+  SWAP: () =>
+    t('Échange sa place avec la cible', 'Swaps places with the target'),
+  ENERGY_GIVE: (e, l) =>
+    t(`Donne ${pct(e.pct, l)} d’énergie`, `Gives ${pct(e.pct, l)} energy`),
+  ENERGY_DRAIN: (e, l) =>
+    t(`Retire ${pct(e.pct, l)} d’énergie`, `Drains ${pct(e.pct, l)} energy`),
+  EXECUTE: (e, l) =>
+    t(
+      `Achève la cible sous ${pct(e.belowPct, l)} de PV`,
+      `Executes the target below ${pct(e.belowPct, l)} HP`,
+    ),
+  STEAL_BUFFS: () =>
+    t('Vole les bonus de la cible', 'Steals the target’s buffs'),
+  BOMB: (e, l) =>
+    t(
+      `Pose une bombe qui explose après ${secs(e.delayMs, l)} : ${parts(e, l)} de dégâts au porteur et à ses voisins`,
+      `Plants a bomb that explodes after ${secs(e.delayMs, l)}: ${parts(e, l)} damage to the bearer and its neighbours`,
+    ),
+  SUMMON: (e, l) => {
+    const s = e.summon
+    const kind =
+      s.basicAttack === false
+        ? t('une tourelle', 'a turret')
+        : t('un familier', 'a familiar')
+    return t(
+      `Invoque ${kind.fr} : ${pct(s.hpPct, l)} des PV et ${pct(s.atkPct, l)} de l’ATQ du lanceur, portée ${s.range}`,
+      `Summons ${kind.en}: ${pct(s.hpPct, l)} of the caster’s HP and ${pct(s.atkPct, l)} of its ATK, range ${s.range}`,
+    )
+  },
+  REVIVE: (e, l) =>
+    t(
+      `Relève l’allié avec ${pct(e.hpPct, l)} de ses PV`,
+      `Revives the ally with ${pct(e.hpPct, l)} of its HP`,
+    ),
+}
+
+// --- Conditions et destinataires -------------------------------------------
+
+function condition(when: Condition, l: SpellLocale): string {
+  switch (when.if) {
+    case 'TARGET_HP_BELOW':
+      return t(
+        `Si la cible a moins de ${pct(when.pct, l)} de PV`,
+        `If the target is below ${pct(when.pct, l)} HP`,
+      )[l]
+    case 'TARGET_HP_ABOVE':
+      return t(
+        `Si la cible a plus de ${pct(when.pct, l)} de PV`,
+        `If the target is above ${pct(when.pct, l)} HP`,
+      )[l]
+    case 'CASTER_HP_BELOW':
+      return t(
+        `Si le lanceur a moins de ${pct(when.pct, l)} de PV`,
+        `If the caster is below ${pct(when.pct, l)} HP`,
+      )[l]
+    case 'TARGET_HAS_DEBUFF':
+      return t('Si la cible porte un malus', 'If the target has a debuff')[l]
+    case 'ALLY_DEAD':
+      return t('Si un allié est tombé', 'If an ally has fallen')[l]
+    default:
+      return t(
+        `Si la cible porte ${CARRIED[when.status].fr}`,
+        `If the target has ${CARRIED[when.status].en}`,
+      )[l]
+  }
+}
+
+const RECIPIENTS: Record<NonNullable<Effect['to']>, Text> = {
+  SELF: t(' (lanceur)', ' (caster)'),
+  LOWEST_ALLY: t(' (allié le plus blessé)', ' (most wounded ally)'),
+  ALL_ALLIES: t(' (toute l’équipe)', ' (whole team)'),
+}
+
+const lowerFirst = (text: string): string =>
+  text.charAt(0).toLowerCase() + text.slice(1)
+
+function line(effect: Effect, l: SpellLocale): string {
+  const describe = EFFECTS[effect.type] as (e: Effect, l: SpellLocale) => Text
+  const body = `${describe(effect, l)[l]}${effect.to ? RECIPIENTS[effect.to][l] : ''}.`
+  if (!effect.when) {
+    return body
+  }
+  const sep = l === 'fr' ? ' : ' : ': '
+  return `${condition(effect.when, l)}${sep}${lowerFirst(body)}`
+}
+
+/**
+ * Ce que fait un sort, phrase par phrase, tiré de sa fiche : le texte ne peut
+ * pas dire autre chose que le moteur. Passer la fiche déjà mise à l'échelle
+ * du palier à afficher.
+ */
+export function describeSpell(spell: Spell, locale: SpellLocale): string[] {
+  const shape = SHAPES[spell.shape.type](spell.shape, locale)
+  return [
+    ...(shape ? [shape] : []),
+    ...spell.effects.map((effect) => line(effect, locale)),
+  ]
+}
