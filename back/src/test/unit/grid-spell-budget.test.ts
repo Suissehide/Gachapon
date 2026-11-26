@@ -6,7 +6,7 @@ import type {
   Spell,
 } from '../../main/domain/combat/grid/spell'
 import {
-  BUDGET_BAND,
+  budgetTarget,
   inBudget,
   spellBudget,
 } from '../../main/domain/combat/grid/spell-budget'
@@ -88,8 +88,9 @@ describe('spellBudget', () => {
   })
 
   it('accepte ±15 % autour de la cible', () => {
-    const t = BUDGET_BAND.target
-    expect([t, t * 1.15, t * 0.85].map(inBudget)).toEqual([true, true, true])
-    expect([t * 1.2, t * 0.8].map(inBudget)).toEqual([false, false])
+    const t = budgetTarget('MAGE')
+    const fits = (value: number) => inBudget(value, 'MAGE')
+    expect([t, t * 1.15, t * 0.85].map(fits)).toEqual([true, true, true])
+    expect([t * 1.2, t * 0.8].map(fits)).toEqual([false, false])
   })
 })
