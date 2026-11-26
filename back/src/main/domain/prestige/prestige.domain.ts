@@ -1,0 +1,255 @@
+import Boom from '@hapi/boom'
+
+import type { Prisma } from '../../../generated/client'
+import { errorMessage } from '../../infra/i18n/error-messages'
+import type { IocContainer } from '../../types/application/ioc'
+import type {
+  IPrestigeDomain,
+  PrestigeStatus,
+} from '../../types/domain/prestige/prestige.domain.interface'
+import type { ConfigServiceInterface } from '../../types/infra/config/config.service.interface'
+import type {
+  PostgresORMInterface,
+  PrimaTransactionClient,
+} from '../../types/infra/orm/client'
+import { retryOnSerialization } from '../shared/retry-serialization'
+import {
+  type PrestigeBlocker,
+  prestigeBlocker,
+  prestigePoints,
+} from './prestige-rules'
+
+const BLOCKER_ERROR = {
+  LEVEL: 'prestige.blocked.level',
+  CAMPAIGN: 'prestige.blocked.campaign',
+  DUEL: 'prestige.blocked.duel',
+  BET: 'prestige.blocked.bet',
+  PENDING_REWARDS: 'prestige.blocked.pendingRewards',
+} as const satisfies Record<PrestigeBlocker, string>
+
+/** Rien de secret dans l'archive : ni mot de passe, ni jetons de vérification ou de reset. */
+const ARCHIVE_USER_OMIT = {
+  passwordHash: true,
+  emailVerificationToken: true,
+  emailVerificationTokenExpiresAt: true,
+  passwordResetToken: true,
+  passwordResetTokenExpiresAt: true,
+} as const
+
+export class PrestigeDomain implements IPrestigeDomain {
+  readonly #postgresOrm: PostgresORMInterface
+  readonly #configService: ConfigServiceInterface
+
+  constructor({
+    postgresOrm,
+    configService,
+  }: Pick<IocContainer, 'postgresOrm' | 'configService'>) {
+    this.#postgresOrm = postgresOrm
+    this.#configService = configService
+  }
+
+  async status(userId: string): Promise<PrestigeStatus> {
+    const cfg = await this.#config()
+    const state = await this.#readState(this.#postgresOrm.prisma, userId, cfg)
+    return this.#toStatus(state.rank, state.blocker, cfg)
+  }
+
+  async prestige(
+    userId: string,
+    confirmUsername: string,
+  ): Promise<PrestigeStatus> {
+    const cfg = await this.#config()
+    await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const state = await this.#readState(tx, userId, cfg)
+          if (confirmUsername.trim() !== state.username) {
+            throw Boom.badRequest(errorMessage('prestige.usernameMismatch'))
+          }
+          if (state.blocker) {
+            throw Boom.conflict(errorMessage(BLOCKER_ERROR[state.blocker]))
+          }
+          const newRank = state.rank + 1
+          await tx.prestigeArchive.create({
+            data: {
+              userId,
+              rank: newRank,
+              snapshot: await this.#snapshot(tx, userId),
+            },
+          })
+          await this.#wipe(tx, userId)
+          // Valeurs d'un compte neuf : les défauts de colonne, que les
+          // migrations tiennent alignés sur le schéma Prisma.
+          await tx.$executeRaw`
+            UPDATE "User" SET
+              "dust" = DEFAULT, "gold" = DEFAULT, "xp" = DEFAULT,
+              "level" = DEFAULT, "pityCurrent" = DEFAULT,
+              "combatPoints" = DEFAULT, "lastTokenAt" = DEFAULT,
+              "lastCombatPointAt" = DEFAULT, "featuredCardIds" = DEFAULT
+            WHERE "id" = ${userId}`
+          await tx.user.update({
+            where: { id: userId },
+            data: {
+              tokens: cfg.tokenMaxStock,
+              skillPoints: prestigePoints(newRank, cfg.pointsPerRank),
+              prestigeRank: { increment: 1 },
+            },
+          })
+        },
+        { isolationLevel: 'Serializable', maxWait: 5000, timeout: 15000 },
+      ),
+    )
+    return this.status(userId)
+  }
+
+  async #config() {
+    const cfg = await this.#configService.getMany(
+      'xp.levelCap',
+      'tokenMaxStock',
+      'prestige.pointsPerRank',
+    )
+    return {
+      levelCap: cfg['xp.levelCap'],
+      tokenMaxStock: cfg.tokenMaxStock,
+      pointsPerRank: cfg['prestige.pointsPerRank'],
+    }
+  }
+
+  #toStatus(
+    rank: number,
+    blocker: PrestigeBlocker | null,
+    cfg: { pointsPerRank: number },
+  ): PrestigeStatus {
+    return {
+      rank,
+      points: prestigePoints(rank, cfg.pointsPerRank),
+      pointsPerRank: cfg.pointsPerRank,
+      blocker,
+    }
+  }
+
+  async #readState(
+    db: PrimaTransactionClient,
+    userId: string,
+    cfg: { levelCap: number },
+  ) {
+    const [user, campaign, activeDuels, activeBets, pendingRewards] =
+      await Promise.all([
+        db.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { username: true, level: true, prestigeRank: true },
+        }),
+        db.userCampaignProgress.findUnique({
+          where: { userId },
+          select: { highestChapter: true, highestIndex: true },
+        }),
+        db.duel.count({
+          where: {
+            status: { in: ['PENDING', 'ACTIVE'] },
+            OR: [{ challengerId: userId }, { opponentId: userId }],
+          },
+        }),
+        db.bet.count({
+          where: {
+            status: 'ACTIVE',
+            OR: [
+              { bettorId: userId },
+              { targetId: userId },
+              { entries: { some: { userId } } },
+            ],
+          },
+        }),
+        db.userReward.count({ where: { userId, claimedAt: null } }),
+      ])
+    return {
+      username: user.username,
+      rank: user.prestigeRank,
+      blocker: prestigeBlocker({
+        level: user.level,
+        levelCap: cfg.levelCap,
+        campaign,
+        activeDuels,
+        activeBets,
+        pendingRewards,
+      }),
+    }
+  }
+
+  async #snapshot(
+    tx: PrimaTransactionClient,
+    userId: string,
+  ): Promise<Prisma.InputJsonObject> {
+    const where = { userId }
+    const [
+      user,
+      userCards,
+      userEquipment,
+      userSkills,
+      campaignProgress,
+      towerProgress,
+      combatTeams,
+      wishlistCards,
+      customerOrders,
+      dailyShops,
+      boosts,
+      capsules,
+      wanderingMonsters,
+      returnChest,
+    ] = await Promise.all([
+      tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        omit: ARCHIVE_USER_OMIT,
+      }),
+      tx.userCard.findMany({ where }),
+      tx.userEquipment.findMany({ where }),
+      tx.userSkill.findMany({ where }),
+      tx.userCampaignProgress.findUnique({ where }),
+      tx.userTowerProgress.findMany({ where }),
+      tx.userCombatTeam.findMany({ where }),
+      tx.userWishlistCard.findMany({ where }),
+      tx.customerOrder.findMany({ where }),
+      tx.dailyShop.findMany({ where, include: { items: true } }),
+      tx.userBoost.findMany({ where }),
+      tx.userCapsule.findMany({ where }),
+      tx.wanderingMonster.findMany({ where }),
+      tx.returnChest.findUnique({ where }),
+    ])
+    // Aller-retour JSON : dates en ISO, champs Json imbriqués en valeurs pures.
+    return JSON.parse(
+      JSON.stringify({
+        user,
+        userCards,
+        userEquipment,
+        userSkills,
+        campaignProgress,
+        towerProgress,
+        combatTeams,
+        wishlistCards,
+        customerOrders,
+        dailyShops,
+        boosts,
+        capsules,
+        wanderingMonsters,
+        returnChest,
+      }),
+    )
+  }
+
+  async #wipe(tx: PrimaTransactionClient, userId: string): Promise<void> {
+    const where = { userId }
+    // Équipes et pièces d'équipement pointent vers les cartes : elles partent d'abord.
+    await tx.userCombatTeam.deleteMany({ where })
+    await tx.userEquipment.deleteMany({ where })
+    await tx.userCard.deleteMany({ where })
+    await tx.userSkill.deleteMany({ where })
+    await tx.userCampaignProgress.deleteMany({ where })
+    await tx.userTowerProgress.deleteMany({ where })
+    await tx.userWishlistCard.deleteMany({ where })
+    await tx.customerOrder.deleteMany({ where })
+    await tx.dailyShop.deleteMany({ where })
+    await tx.userBoost.deleteMany({ where })
+    await tx.userCapsule.deleteMany({ where })
+    await tx.wanderingMonster.deleteMany({ where })
+    await tx.returnChest.deleteMany({ where })
+  }
+}

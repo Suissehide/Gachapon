@@ -1,0 +1,328 @@
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
+
+import { buildTestApp } from '../../helpers/build-test-app'
+import { createGuest, randomTestIpv6 } from '../../helpers/guest'
+
+const START_FIELDS = [
+  'level',
+  'xp',
+  'gold',
+  'dust',
+  'pityCurrent',
+  'combatPoints',
+  'tokens',
+  'featuredCardIds',
+  'lastTokenAt',
+  'lastCombatPointAt',
+] as const
+
+const WIPED_TABLES = [
+  'userCard',
+  'userEquipment',
+  'userSkill',
+  'userCampaignProgress',
+  'userTowerProgress',
+  'userCombatTeam',
+  'userWishlistCard',
+  'customerOrder',
+  'dailyShop',
+  'userBoost',
+  'userCapsule',
+  'wanderingMonster',
+  'returnChest',
+] as const
+
+describe('Prestige', () => {
+  let app: Awaited<ReturnType<typeof buildTestApp>>
+  let prisma: any
+  let fixture: { cardId: string; nodeId: string; equipmentId: string; achievementId: string }
+  const suffix = Date.now()
+  let seq = 0
+
+  async function registerUser() {
+    seq++
+    const name = `pre${seq}x${suffix}`
+    const email = `${name}@test.com`
+    await app.inject({
+      method: 'POST',
+      url: '/auth/register',
+      headers: { 'x-forwarded-for': randomTestIpv6() },
+      payload: { username: name, email, password: 'Password123!' },
+    })
+    const user = await prisma.user.update({ where: { email }, data: { emailVerifiedAt: new Date() } })
+    const login = await app.inject({
+      method: 'POST',
+      url: '/auth/login',
+      headers: { 'x-forwarded-for': randomTestIpv6() },
+      payload: { email, password: 'Password123!' },
+    })
+    return {
+      id: user.id as string,
+      username: name,
+      cookie: login.headers['set-cookie'] as unknown as string,
+    }
+  }
+
+  /** Joueur éligible, avec un peu de progression dans les tables effacées. */
+  async function makeEligible(userId: string) {
+    const { cardId, nodeId, equipmentId } = fixture
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        level: 100,
+        xp: 12345,
+        gold: 5000,
+        dust: 700,
+        pityCurrent: 42,
+        combatPoints: 3,
+        tokens: 2,
+        lastTokenAt: new Date(),
+        lastCombatPointAt: new Date(),
+        featuredCardIds: [cardId],
+        skillPoints: 4,
+        streakDays: 9,
+      },
+    })
+    // La connexion du jour verse une récompense de série : réclamée ici.
+    await prisma.userReward.updateMany({ where: { userId, claimedAt: null }, data: { claimedAt: new Date() } })
+    await prisma.userCampaignProgress.create({
+      data: { userId, highestChapter: 20, highestIndex: 10 },
+    })
+    const userCard = await prisma.userCard.create({ data: { userId, cardId } })
+    await prisma.userEquipment.create({
+      data: { userId, equipmentId, equippedOnId: userCard.id },
+    })
+    await prisma.userSkill.create({ data: { userId, nodeId, level: 1 } })
+    await prisma.userTowerProgress.create({ data: { userId, element: 'FIRE', highestFloor: 5 } })
+    await prisma.userCombatTeam.create({
+      data: { userId, key: 'campaign', userCardIds: [userCard.id] },
+    })
+  }
+
+  const getStatus = (cookie: string) =>
+    app.inject({ method: 'GET', url: '/prestige', headers: { cookie } })
+
+  const post = (cookie: string, username: string) =>
+    app.inject({ method: 'POST', url: '/prestige', headers: { cookie }, payload: { username } })
+
+  async function expectUntouched(userId: string) {
+    const user = await prisma.user.findUnique({ where: { id: userId } })
+    expect(user.prestigeRank).toBe(0)
+    expect(user.level).toBe(100)
+    expect(await prisma.userCard.count({ where: { userId } })).toBe(1)
+    expect(await prisma.prestigeArchive.count({ where: { userId } })).toBe(0)
+  }
+
+  beforeAll(async () => {
+    app = await buildTestApp()
+    prisma = (app as any).iocContainer.postgresOrm.prisma
+    const set = await prisma.cardSet.create({
+      data: { nameFr: `PrestigeSet${suffix}`, nameEn: `PrestigeSet${suffix}`, isActive: true },
+    })
+    const card = await prisma.card.create({
+      data: {
+        nameFr: `PrestigeCard${suffix}`,
+        nameEn: `PrestigeCard${suffix}`,
+        rarity: 'COMMON',
+        dropWeight: 1,
+        setId: set.id,
+      },
+    })
+    const branch = await prisma.skillBranch.create({
+      data: {
+        nameFr: `PrestigeBranch${suffix}`,
+        nameEn: `PrestigeBranch${suffix}`,
+        descriptionFr: 'test',
+        descriptionEn: 'test',
+        icon: 'x',
+        color: 'x',
+        order: 999,
+      },
+    })
+    const node = await prisma.skillNode.create({
+      data: {
+        branchId: branch.id,
+        nameFr: `PrestigeNode${suffix}`,
+        nameEn: `PrestigeNode${suffix}`,
+        descriptionFr: 'test',
+        descriptionEn: 'test',
+        icon: 'x',
+        maxLevel: 1,
+        effectType: 'LUCK',
+        posX: 0,
+        posY: 0,
+      },
+    })
+    const equipment = await prisma.equipment.upsert({
+      where: {
+        slot_setKey_rarity_mainStat: { slot: 'WEAPON', setKey: 'FUREUR', rarity: 'COMMON', mainStat: 'atkFlat' },
+      },
+      create: {
+        nameFr: 'PrestigeEq',
+        nameEn: 'PrestigeEq',
+        slot: 'WEAPON',
+        setKey: 'FUREUR',
+        rarity: 'COMMON',
+        mainStat: 'atkFlat',
+        bonuses: { atkFlat: 5 },
+      },
+      update: {},
+    })
+    const achievement = await prisma.achievement.create({
+      data: {
+        key: `prestige-${suffix}`,
+        nameFr: 'x',
+        nameEn: 'x',
+        descriptionFr: 'x',
+        descriptionEn: 'x',
+        criterion: { type: 'PULL_COUNT', threshold: 999999 },
+        isActive: false,
+      },
+    })
+    fixture = { cardId: card.id, nodeId: node.id, equipmentId: equipment.id, achievementId: achievement.id }
+  })
+
+  afterAll(async () => {
+    await app.close()
+  })
+
+  it('GET /prestige : éligible, rang 0', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const status = await getStatus(u.cookie)
+    expect(status.statusCode).toBe(200)
+    expect(status.json()).toEqual({ rank: 0, points: 0, pointsPerRank: 15, blocker: null })
+  })
+
+  it('POST /prestige : remise à zéro complète', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await prisma.userAchievement.create({ data: { userId: u.id, achievementId: fixture.achievementId } })
+    const team = await prisma.team.create({
+      data: { name: `pteam${suffix}`, slug: `pteam${suffix}`, ownerId: u.id },
+    })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: u.id } })
+
+    const res = await post(u.cookie, `  ${u.username} `)
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ rank: 1, points: 15, pointsPerRank: 15, blocker: 'LEVEL' })
+
+    const fresh = await registerUser()
+    const freshUser = await prisma.user.findUnique({ where: { id: fresh.id } })
+    const user = await prisma.user.findUnique({ where: { id: u.id } })
+    for (const field of START_FIELDS) {
+      expect({ field, value: user[field] }).toEqual({ field, value: freshUser[field] })
+    }
+    expect(user.tokens).toBe(10)
+    expect(user.skillPoints).toBe(15)
+    expect(user.prestigeRank).toBe(1)
+    expect(user.streakDays).toBe(9)
+
+    for (const table of WIPED_TABLES) {
+      expect({ table, count: await prisma[table].count({ where: { userId: u.id } }) }).toEqual({
+        table,
+        count: 0,
+      })
+    }
+
+    const archives = await prisma.prestigeArchive.findMany({ where: { userId: u.id } })
+    expect(archives).toHaveLength(1)
+    expect(archives[0].rank).toBe(1)
+    const snapshot = archives[0].snapshot
+    expect(snapshot.userCards).toHaveLength(1)
+    expect(snapshot.userEquipment).toHaveLength(1)
+    expect(snapshot.user.level).toBe(100)
+    expect(snapshot.user.passwordHash).toBeUndefined()
+    expect(snapshot.user.emailVerificationToken).toBeUndefined()
+    expect(snapshot.user.passwordResetToken).toBeUndefined()
+
+    expect(await prisma.teamMember.count({ where: { userId: u.id } })).toBe(1)
+    expect(await prisma.userAchievement.count({ where: { userId: u.id } })).toBe(1)
+  })
+
+  it('mauvais pseudo → 400, rien ne change', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const res = await post(u.cookie, u.username.toUpperCase())
+    expect(res.statusCode).toBe(400)
+    await expectUntouched(u.id)
+  })
+
+  it('niveau 99 → 409 prestige.blocked.level', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await prisma.user.update({ where: { id: u.id }, data: { level: 99 } })
+    const res = await post(u.cookie, u.username)
+    expect(res.statusCode).toBe(409)
+    expect((await getStatus(u.cookie)).json().blocker).toBe('LEVEL')
+  })
+
+  it('20-9 → 409 prestige.blocked.campaign', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await prisma.userCampaignProgress.update({ where: { userId: u.id }, data: { highestIndex: 9 } })
+    const res = await post(u.cookie, u.username)
+    expect(res.statusCode).toBe(409)
+    expect((await getStatus(u.cookie)).json().blocker).toBe('CAMPAIGN')
+    await expectUntouched(u.id)
+  })
+
+  it('UserReward non réclamée → 409 prestige.blocked.pendingRewards, rien ne change', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const reward = await prisma.reward.create({ data: { tokens: 1 } })
+    await prisma.userReward.create({
+      data: { userId: u.id, rewardId: reward.id, source: 'ADMIN', sourceId: `p${suffix}` },
+    })
+    const res = await post(u.cookie, u.username)
+    expect(res.statusCode).toBe(409)
+    expect((await getStatus(u.cookie)).json().blocker).toBe('PENDING_REWARDS')
+    await expectUntouched(u.id)
+  })
+
+  it('duel ACTIVE → 409 prestige.blocked.duel', async () => {
+    const u = await registerUser()
+    const rival = await registerUser()
+    await makeEligible(u.id)
+    const team = await prisma.team.create({
+      data: { name: `dteam${suffix}`, slug: `dteam${suffix}`, ownerId: rival.id },
+    })
+    await prisma.duel.create({
+      data: {
+        teamId: team.id,
+        challengerId: rival.id,
+        opponentId: u.id,
+        status: 'ACTIVE',
+        pullCount: 10,
+      },
+    })
+    const res = await post(u.cookie, u.username)
+    expect(res.statusCode).toBe(409)
+    expect((await getStatus(u.cookie)).json().blocker).toBe('DUEL')
+    await expectUntouched(u.id)
+  })
+
+  it('deux POST simultanés → un seul prestige', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const [a, b] = await Promise.all([post(u.cookie, u.username), post(u.cookie, u.username)])
+    expect([a.statusCode, b.statusCode].sort()).toEqual([200, 409])
+    const user = await prisma.user.findUnique({ where: { id: u.id } })
+    expect(user.prestigeRank).toBe(1)
+    expect(await prisma.prestigeArchive.count({ where: { userId: u.id } })).toBe(1)
+  })
+
+  it('invité au niveau max → peut prestiger', async () => {
+    const { cookies } = await createGuest(app)
+    const me = (await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: cookies } })).json()
+    await makeEligible(me.id)
+    const res = await post(cookies, me.username)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().rank).toBe(1)
+  })
+
+  it('sans session → 401', async () => {
+    const res = await app.inject({ method: 'GET', url: '/prestige' })
+    expect(res.statusCode).toBe(401)
+  })
+})
