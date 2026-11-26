@@ -15,7 +15,10 @@ import {
   sameCell,
 } from '../../main/domain/combat/grid/hex'
 import { battle, dummy, ofType, unit } from './grid-fixtures'
-import { EXAMPLE_SPELLS as S } from './grid-spell-examples'
+import {
+  CARD_BRICK_SPELLS as C,
+  EXAMPLE_SPELLS as S,
+} from './grid-spell-examples'
 
 const TEAM_A: GridUnit[] = [
   unit('A0', -1, 0, { hp: 1700, atk: 70 }),
@@ -46,6 +49,11 @@ function checkInvariants(input: GridBattleInput): void {
   const dead = new Set<string>()
   /** Fin du contrôle en cours de chaque unité. */
   const controlled = new Map<string, number>()
+  /** Fin du dernier souffle en cours de chaque unité. */
+  const enduring = new Map<string, number>()
+  const revived = new Set<string>()
+  /** L'invocation vivante de chaque lanceur. */
+  const summonOf = new Map<string, string>()
   let last = 0
 
   const acts = (id: string, t: number) => {
@@ -88,6 +96,34 @@ function checkInvariants(input: GridBattleInput): void {
     if (e.status === 'STUN' || e.status === 'FREEZE') {
       controlled.set(e.targetId, e.t + e.durationMs)
     }
+    if (e.status === 'ENDURE') {
+      enduring.set(e.targetId, e.t + e.durationMs)
+    }
+  }
+  const onSummon = (e: Entry<'SUMMON'>) => {
+    acts(e.casterId, e.t)
+    expect(cells.has(cellKey(e.cell))).toBe(true)
+    const previous = summonOf.get(e.casterId)
+    expect(previous === undefined || dead.has(previous)).toBe(true)
+    summonOf.set(e.casterId, e.unit.id)
+    expect(byId.has(e.unit.id)).toBe(false)
+    units.push(e.unit)
+    byId.set(e.unit.id, e.unit)
+    at.set(e.unit.id, e.cell)
+  }
+  const onRevive = (e: Entry<'REVIVE'>) => {
+    acts(e.casterId, e.t)
+    expect(dead.has(e.targetId)).toBe(true)
+    expect(revived.has(e.targetId)).toBe(false)
+    expect(e.targetId.includes('+')).toBe(false)
+    revived.add(e.targetId)
+    dead.delete(e.targetId)
+    controlled.delete(e.targetId)
+    enduring.delete(e.targetId)
+    expect(cells.has(cellKey(e.cell))).toBe(true)
+    at.set(e.targetId, e.cell)
+    expect(e.hp).toBeGreaterThan(0)
+    hp(e.targetId, e.hp)
   }
   const handlers: {
     [T in GridLogEntry['type']]?: (e: Entry<T>) => void
@@ -109,12 +145,26 @@ function checkInvariants(input: GridBattleInput): void {
       if (e.status === 'STUN' || e.status === 'FREEZE') {
         controlled.set(e.targetId, e.t)
       }
+      if (e.status === 'ENDURE') {
+        enduring.set(e.targetId, e.t)
+      }
     },
+    ENERGY: (e) => {
+      expect(dead.has(e.targetId)).toBe(false)
+      expect(e.delta).not.toBe(0)
+      energy(e.targetId, e.targetEnergy)
+    },
+    SUMMON: onSummon,
+    REVIVE: onRevive,
     DISPLACE: (e) => {
       expect(dead.has(e.unitId)).toBe(false)
       relocate(e.unitId, e.from, e.to)
     },
     DEATH: (e) => {
+      // Une invocation suit son lanceur, dernier souffle ou non.
+      if (!e.unitId.includes('+')) {
+        expect(e.t).toBeGreaterThanOrEqual(enduring.get(e.unitId) ?? 0)
+      }
       dead.add(e.unitId)
     },
   }
@@ -374,5 +424,81 @@ describe('propriétés du moteur avec sorts', () => {
       expect(log.length).toBeLessThan(2000)
     }
     expect(Date.now() - started).toBeLessThan(2000)
+  })
+})
+
+// Postes : deux corps-à-corps, puis portées 3, 4 et 3.
+const KIT_3 = [C.frappeSoin, C.executeur, C.bombe, C.drain, C.donEnergie]
+const KIT_4 = [C.dernierSouffle, C.volBonus, C.invocation, C.resurrection, S.rage]
+
+describe('propriétés du moteur avec les briques des cartes', () => {
+  it('respecte les invariants sur 300 graines par jeu de sorts', () => {
+    for (const seed of seeds(300, 'inv-cartes')) {
+      checkInvariants(spellMirror(KIT_3, seed))
+      checkInvariants(spellMirror(KIT_4, seed))
+    }
+  })
+
+  it.each([
+    ['troisième jeu', KIT_3],
+    ['quatrième jeu', KIT_4],
+  ])('ne favorise aucun camp en miroir : %s', (_nom, kit) => {
+    for (const flip of [undefined, upDown]) {
+      const rate = winRate(
+        seeds(1000, 'eq-cartes').map((seed) => spellMirror(kit, seed, flip)),
+      )
+      expect(rate).toBeGreaterThan(0.45)
+      expect(rate).toBeLessThan(0.55)
+    }
+  })
+
+  it('chaque brique est lancée et produit son entrée de journal', () => {
+    const cast = new Set<string>()
+    const seen = new Set<string>()
+    for (const seed of seeds(50, 'lance-cartes')) {
+      for (const kit of [KIT_3, KIT_4]) {
+        for (const e of simulateGridBattle(spellMirror(kit, seed)).log) {
+          if (e.type === 'CAST') {
+            cast.add(e.spellId)
+          }
+          seen.add(e.type === 'DAMAGE' ? `DAMAGE:${e.kind}` : e.type)
+          if (e.type === 'STATUS' && !e.resisted) {
+            seen.add(`STATUS:${e.status}`)
+          }
+        }
+      }
+    }
+    expect([...cast]).toEqual(
+      expect.arrayContaining(Object.values(C).map((spell) => spell.id)),
+    )
+    expect([...seen]).toEqual(
+      expect.arrayContaining([
+        'ENERGY',
+        'SUMMON',
+        'REVIVE',
+        'DAMAGE:EXECUTE',
+        'DAMAGE:BOMB',
+        'STATUS:ENDURE',
+        'STATUS:BOMB',
+      ]),
+    )
+  })
+
+  it('rend le même journal pour la même graine', () => {
+    for (const kit of [KIT_3, KIT_4]) {
+      const input = spellMirror(kit, 'meme-graine')
+      expect(simulateGridBattle(input).log).toEqual(
+        simulateGridBattle(input).log,
+      )
+    }
+  })
+
+  it('finit presque toujours avant la limite de temps', () => {
+    for (const kit of [KIT_3, KIT_4]) {
+      const timeouts = seeds(500, 'temps').filter(
+        (seed) => simulateGridBattle(spellMirror(kit, seed)).won === null,
+      )
+      expect(timeouts.length).toBeLessThan(25)
+    }
   })
 })

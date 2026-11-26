@@ -13,7 +13,6 @@ export type RosterCard = {
 
 type Row = [string, CardRarity, CardArchetype, string, string]
 
-// prettier-ignore
 const ROWS: Row[] = [
   ['ANG-001', 'COMMON', 'TANK', 'EARTH', 'angels'],
   ['ANG-002', 'COMMON', 'TANK', 'FIRE', 'angels'],
