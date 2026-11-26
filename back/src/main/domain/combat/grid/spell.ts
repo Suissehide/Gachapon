@@ -147,7 +147,7 @@ export const STATUS_WITH_PCT: ReadonlySet<StatusId> = new Set<StatusId>([
   'REFLECT',
 ])
 
-const STAT_DOWN: ReadonlySet<StatusId> = new Set<StatusId>([
+export const STAT_DOWN: ReadonlySet<StatusId> = new Set<StatusId>([
   'ATK_DOWN',
   'DEF_DOWN',
   'SPD_DOWN',
@@ -170,10 +170,10 @@ export const isEnemyShape = (shape: Shape): boolean =>
 const MAX_EFFECTS = 4
 const MAX_REACH = 6
 const MAX_HITS = 10
-const MAX_ENERGY_PCT = 50
+export const MAX_ENERGY_PCT = 50
 const MAX_EXECUTE_PCT = 20
 const BOMB_DELAY_MS = { min: 1500, max: 5000 }
-const MAX_REVIVE_PCT = 50
+export const MAX_REVIVE_PCT = 50
 
 const positive = (value: number | undefined): boolean =>
   value !== undefined && Number.isFinite(value) && value > 0
