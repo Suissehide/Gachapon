@@ -80,7 +80,10 @@ function pageWindow(
 }
 
 function prestigeScope(
-  q: ReturnType<typeof usePrestigeLeaderboard>,
+  q: {
+    data: LeaderboardResponse<PrestigeEntry> | undefined
+    isLoading: boolean
+  },
   meId: string | undefined,
   t: TFunction<'leaderboard'>,
 ) {
@@ -233,7 +236,11 @@ function LeaderboardPage() {
             })()
           : null,
       },
-      prestige: prestigeScope(prestigeQ, me?.id, t),
+      prestige: prestigeScope(
+        { data: prestigeQ.data, isLoading: prestigeQ.isLoading },
+        me?.id,
+        t,
+      ),
     }),
     [
       collectorsQ.data,
@@ -242,7 +249,8 @@ function LeaderboardPage() {
       teamsQ.isLoading,
       combatQ.data,
       combatQ.isLoading,
-      prestigeQ,
+      prestigeQ.data,
+      prestigeQ.isLoading,
       me?.id,
       locale,
       t,
