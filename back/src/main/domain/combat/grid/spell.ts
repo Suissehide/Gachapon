@@ -50,8 +50,11 @@ export type Condition =
 export type Scaling = { atkPct?: number; defPct?: number; casterHpPct?: number }
 
 export type Effect = {
-  /** S'applique une fois au lanceur au lieu des unités touchées. */
-  to?: 'SELF'
+  /**
+   * S'applique, une fois par destinataire, au lanceur ou à ses alliés au lieu
+   * des unités touchées. `LOWEST_ALLY` et `ALL_ALLIES` comptent le lanceur.
+   */
+  to?: 'SELF' | 'LOWEST_ALLY' | 'ALL_ALLIES'
   when?: Condition
 } & (
   | ({ type: 'DAMAGE'; hits?: number } & Scaling)
@@ -287,14 +290,23 @@ const FRIENDLY: ReadonlySet<Effect['type']> = new Set<Effect['type']>([
   'CLEANSE',
 ])
 
-const isFriendly = (effect: Effect): boolean =>
+export const isFriendly = (effect: Effect): boolean =>
   effect.type === 'STATUS'
     ? STATUS_KIND[effect.status] === 'BUFF'
     : FRIENDLY.has(effect.type)
 
+const RECIPIENTS: ReadonlySet<string> = new Set<NonNullable<Effect['to']>>([
+  'SELF',
+  'LOWEST_ALLY',
+  'ALL_ALLIES',
+])
+
 /** Un effet offensif ne vise que des ennemis, un effet amical que des alliés. */
 function sideProblem(effect: Effect, shape: Shape): string | null {
-  const onAllies = effect.to === 'SELF' || !isEnemyShape(shape)
+  if (effect.to !== undefined && !RECIPIENTS.has(effect.to)) {
+    return 'destinataire inconnu'
+  }
+  const onAllies = effect.to !== undefined || !isEnemyShape(shape)
   if (isFriendly(effect)) {
     return onAllies ? null : 'effet amical sur des ennemis'
   }
