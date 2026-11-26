@@ -20,6 +20,8 @@ export function usePrestige() {
       await useAuthStore.getState().fetchMe()
     },
     onError: (error: Error) => {
+      // Un refus signale un blocage apparu entre-temps : le panneau doit l'afficher.
+      void qc.invalidateQueries({ queryKey: ['prestige'] })
       toast({
         title: i18n.t('prestige:apiTitle'),
         message: error.message,

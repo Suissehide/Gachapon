@@ -1,6 +1,6 @@
 import { apiUrl } from '../constants/config.constant.ts'
 import i18n from '../i18n/index.ts'
-import { handleHttpError } from '../libs/httpErrorHandler.ts'
+import { handleHttpErrorFromServer } from '../libs/httpErrorHandler.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 import { LeaderboardApi } from './leaderboard.api.ts'
 
@@ -21,7 +21,7 @@ export type PrestigeStatus = {
 export async function getPrestigeStatus(): Promise<PrestigeStatus> {
   const res = await fetchWithAuth(`${apiUrl}/prestige`)
   if (!res.ok) {
-    handleHttpError(res, {}, i18n.t('prestige:apiTitle'))
+    await handleHttpErrorFromServer(res, {}, i18n.t('prestige:apiTitle'))
   }
   return res.json()
 }
@@ -33,7 +33,9 @@ export async function prestige(username: string): Promise<PrestigeStatus> {
     body: JSON.stringify({ username }),
   })
   if (!res.ok) {
-    handleHttpError(res, {}, i18n.t('prestige:apiTitle'))
+    // 400 (pseudo) et 409 (blocage) : messages du catalogue serveur.
+    const title = i18n.t('prestige:apiTitle')
+    await handleHttpErrorFromServer(res, { 400: title, 409: title }, title)
   }
   return res.json()
 }
