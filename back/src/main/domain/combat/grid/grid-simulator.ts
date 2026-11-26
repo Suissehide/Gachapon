@@ -3,6 +3,7 @@ import type { Board } from './board'
 import { runGridBattle } from './grid-loop'
 import { DEFAULT_GRID_RULES, type GridRules } from './grid-rules'
 import { type Cell, cellKey } from './hex'
+import { type Spell, validateSpell } from './spell'
 
 export type GridSide = 'A' | 'B'
 
@@ -28,6 +29,11 @@ export type GridUnit = {
   /** `false` : ne se déplace jamais (tourelle). */
   mobile: boolean
   element: string | null
+  spell?: Spell
+  /** `false` : ne frappe jamais (tourelle) ; son ATQ ne sert qu'à son sort. */
+  basicAttack?: boolean
+  /** Énergie gagnée avec le temps, en plus des attaques et des coups reçus. */
+  energyPerSec?: number
   // Affichage seulement : recopiés par les appelants pour l'écran.
   name?: string
   imageUrl?: string | null
@@ -92,6 +98,15 @@ const TIMINGS = [
   'moveMs',
   'waitMs',
   'timeoutMs',
+  'energyPerAttack',
+  'energyPerHpPctLost',
+  'castMs',
+  'displaceMs',
+  'tickMs',
+  'maxDotStacks',
+  'controlImmunityMs',
+  'maxHpDamageCapAtkPct',
+  'minStatusMs',
 ] as const
 
 const FINITE_RULES = [
@@ -140,7 +155,7 @@ const UNIT_STATS = [
   'range',
 ] as const
 
-function validateUnit(unit: GridUnit): void {
+function validateUnit(unit: GridUnit, rules: GridRules): void {
   // Une stat non finie rendrait l'unité intuable ou ferait planter le ciblage.
   for (const key of UNIT_STATS) {
     if (!Number.isFinite(unit[key])) {
@@ -150,19 +165,31 @@ function validateUnit(unit: GridUnit): void {
   if (!(unit.range >= 1 && unit.hp > 0 && unit.spd > 0)) {
     throw new Error(`Unité ${unit.id} : portée, PV ou vitesse invalide`)
   }
+  const perSec = unit.energyPerSec ?? 0
+  if (!(perSec >= 0 && Number.isFinite(perSec))) {
+    throw new Error(`Unité ${unit.id} : energyPerSec invalide (${perSec})`)
+  }
+  // Sans attaque, une unité n'agit que par un sort chargé avec le temps.
+  if (unit.basicAttack === false && !(unit.spell && perSec > 0)) {
+    throw new Error(`Unité ${unit.id} : sans attaque, ni sort chargé au temps`)
+  }
+  if (unit.spell) {
+    validateSpell(unit.spell, unit, rules)
+  }
 }
 
 function validateTeam(
   team: GridUnit[],
   deploy: Cell[],
   ids: Set<string>,
+  rules: GridRules,
 ): void {
   if (team.length > MAX_GRID_TEAM_SIZE) {
     throw new Error(`Équipe de plus de ${MAX_GRID_TEAM_SIZE} unités`)
   }
   const free = new Set(deploy.map(cellKey))
   for (const unit of team) {
-    validateUnit(unit)
+    validateUnit(unit, rules)
     if (ids.has(unit.id)) {
       throw new Error(`Identifiant en double : ${unit.id}`)
     }
@@ -179,8 +206,8 @@ export function simulateGridBattle(input: GridBattleInput): GridBattleResult {
   validateRules(rules)
   validateBoard(input.board)
   const ids = new Set<string>()
-  validateTeam(input.teamA, input.board.deployA, ids)
-  validateTeam(input.teamB, input.board.deployB, ids)
+  validateTeam(input.teamA, input.board.deployA, ids, rules)
+  validateTeam(input.teamB, input.board.deployB, ids, rules)
 
   if (input.teamA.length === 0 || input.teamB.length === 0) {
     if (input.teamA.length === input.teamB.length) {

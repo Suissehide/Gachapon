@@ -1,0 +1,309 @@
+import type { GridRules } from './grid-rules'
+
+export type StatusId =
+  | 'ATK_UP'
+  | 'DEF_UP'
+  | 'SPD_UP'
+  | 'ATK_DOWN'
+  | 'DEF_DOWN'
+  | 'SPD_DOWN'
+  | 'MARK'
+  | 'ANTI_HEAL'
+  | 'STUN'
+  | 'FREEZE'
+  | 'SILENCE'
+  | 'TAUNT'
+  | 'IMMUNITY'
+  | 'INVINCIBLE'
+  | 'REGEN'
+  | 'COUNTER'
+  | 'REFLECT'
+
+/** Le bouclier et les dégâts sur la durée se journalisent comme des statuts. */
+export type LoggedStatusId = StatusId | 'SHIELD' | 'DOT'
+
+export type Shape =
+  | {
+      type:
+        | 'TARGET'
+        | 'TARGET_ADJACENT'
+        | 'FARTHEST_ENEMY'
+        | 'WEAKEST_ENEMY'
+        | 'ALL_ENEMIES'
+        | 'LOWEST_ALLY'
+        | 'ALL_ALLIES'
+        | 'SELF'
+    }
+  | { type: 'LINE' | 'CONE'; length: number }
+  | { type: 'RING'; radius: number }
+
+export type Condition =
+  | { if: 'TARGET_HAS'; status: LoggedStatusId }
+  | { if: 'TARGET_HAS_DEBUFF' | 'ALLY_DEAD' }
+  | {
+      if: 'TARGET_HP_BELOW' | 'TARGET_HP_ABOVE' | 'CASTER_HP_BELOW'
+      pct: number
+    }
+
+/** Parts d'une stat du lanceur, en points de pourcentage ; elles s'additionnent. */
+export type Scaling = { atkPct?: number; defPct?: number; casterHpPct?: number }
+
+export type Effect = {
+  /** S'applique une fois au lanceur au lieu des unités touchées. */
+  to?: 'SELF'
+  when?: Condition
+} & (
+  | ({ type: 'DAMAGE'; hits?: number } & Scaling)
+  | { type: 'DAMAGE_MAX_HP'; pct: number }
+  | ({ type: 'DOT'; durationMs: number } & Scaling)
+  | ({ type: 'HEAL'; maxHpPct?: number } & Scaling)
+  | ({ type: 'SHIELD'; maxHpPct?: number; durationMs: number } & Scaling)
+  | { type: 'STATUS'; status: StatusId; pct?: number; durationMs: number }
+  | { type: 'CLEANSE' | 'DISPEL' | 'LEAP' | 'SWAP' }
+  | { type: 'PUSH' | 'PULL'; cells: number }
+)
+
+export type Spell = {
+  id: string
+  /** Énergie nécessaire pour lancer ; c'est aussi la taille de la jauge. */
+  cost: number
+  /** Élan : énergie au début du combat, entre 0 et `cost`. */
+  startEnergy?: number
+  shape: Shape
+  /** De 1 à 4 lignes, appliquées dans l'ordre. */
+  effects: Effect[]
+}
+
+export const STATUS_KIND: Record<LoggedStatusId, 'BUFF' | 'DEBUFF'> = {
+  ATK_UP: 'BUFF',
+  DEF_UP: 'BUFF',
+  SPD_UP: 'BUFF',
+  ATK_DOWN: 'DEBUFF',
+  DEF_DOWN: 'DEBUFF',
+  SPD_DOWN: 'DEBUFF',
+  MARK: 'DEBUFF',
+  ANTI_HEAL: 'DEBUFF',
+  STUN: 'DEBUFF',
+  FREEZE: 'DEBUFF',
+  SILENCE: 'DEBUFF',
+  TAUNT: 'DEBUFF',
+  IMMUNITY: 'BUFF',
+  INVINCIBLE: 'BUFF',
+  REGEN: 'BUFF',
+  COUNTER: 'BUFF',
+  REFLECT: 'BUFF',
+  SHIELD: 'BUFF',
+  DOT: 'DEBUFF',
+}
+
+export const STATUS_WITH_PCT: ReadonlySet<StatusId> = new Set<StatusId>([
+  'ATK_UP',
+  'DEF_UP',
+  'SPD_UP',
+  'ATK_DOWN',
+  'DEF_DOWN',
+  'SPD_DOWN',
+  'MARK',
+  'ANTI_HEAL',
+  'REGEN',
+  'REFLECT',
+])
+
+const STAT_DOWN: ReadonlySet<StatusId> = new Set<StatusId>([
+  'ATK_DOWN',
+  'DEF_DOWN',
+  'SPD_DOWN',
+])
+
+const ALLY_SHAPES: ReadonlySet<Shape['type']> = new Set<Shape['type']>([
+  'LOWEST_ALLY',
+  'ALL_ALLIES',
+  'SELF',
+])
+
+export const isEnemyShape = (shape: Shape): boolean =>
+  !ALLY_SHAPES.has(shape.type)
+
+// ---------------------------------------------------------------------------
+// Validation. Chaque fonction rend le problème trouvé, ou `null`.
+// ---------------------------------------------------------------------------
+
+const MAX_EFFECTS = 4
+const MAX_REACH = 6
+const MAX_HITS = 10
+
+const positive = (value: number | undefined): boolean =>
+  value !== undefined && Number.isFinite(value) && value > 0
+
+const intIn = (value: number, min: number, max: number): boolean =>
+  Number.isInteger(value) && value >= min && value <= max
+
+function shapeProblem(shape: Shape, range: number): string | null {
+  if (shape.type === 'RING') {
+    return intIn(shape.radius, 1, MAX_REACH) ? null : 'rayon invalide'
+  }
+  if (shape.type === 'LINE' || shape.type === 'CONE') {
+    if (!intIn(shape.length, 1, MAX_REACH)) {
+      return 'longueur invalide'
+    }
+    // Sinon une cible à portée pourrait rester hors de la zone.
+    return shape.length >= range ? null : 'zone plus courte que la portée'
+  }
+  return null
+}
+
+/** Au moins une part, toutes strictement positives. */
+function partsProblem(parts: (number | undefined)[]): string | null {
+  const given = parts.filter((part) => part !== undefined)
+  if (given.length === 0) {
+    return 'aucune part'
+  }
+  return given.every(positive) ? null : 'part invalide'
+}
+
+const scaling = (effect: Scaling): (number | undefined)[] => [
+  effect.atkPct,
+  effect.defPct,
+  effect.casterHpPct,
+]
+
+function durationProblem(durationMs: number, min: number): string | null {
+  return Number.isFinite(durationMs) && durationMs >= min
+    ? null
+    : 'durée trop courte'
+}
+
+function statusProblem(
+  effect: Extract<Effect, { type: 'STATUS' }>,
+  rules: GridRules,
+): string | null {
+  const min = effect.status === 'REGEN' ? rules.tickMs : rules.minStatusMs
+  const duration = durationProblem(effect.durationMs, min)
+  if (duration) {
+    return duration
+  }
+  if (!STATUS_WITH_PCT.has(effect.status)) {
+    return effect.pct === undefined ? null : 'pourcentage inattendu'
+  }
+  if (!positive(effect.pct)) {
+    return 'pourcentage manquant ou invalide'
+  }
+  return STAT_DOWN.has(effect.status) && (effect.pct as number) >= 100
+    ? 'malus de stat de 100 % ou plus'
+    : null
+}
+
+function magnitudeProblem(effect: Effect, rules: GridRules): string | null {
+  switch (effect.type) {
+    case 'DAMAGE': {
+      const hits = effect.hits ?? 1
+      return intIn(hits, 1, MAX_HITS)
+        ? partsProblem(scaling(effect))
+        : 'nombre de coups invalide'
+    }
+    case 'DAMAGE_MAX_HP':
+      return positive(effect.pct) ? null : 'pourcentage invalide'
+    case 'DOT':
+      return (
+        partsProblem(scaling(effect)) ??
+        durationProblem(effect.durationMs, rules.tickMs)
+      )
+    case 'HEAL':
+      return partsProblem([...scaling(effect), effect.maxHpPct])
+    case 'SHIELD':
+      return (
+        partsProblem([...scaling(effect), effect.maxHpPct]) ??
+        durationProblem(effect.durationMs, rules.minStatusMs)
+      )
+    case 'STATUS':
+      return statusProblem(effect, rules)
+    case 'PUSH':
+    case 'PULL':
+      return intIn(effect.cells, 1, MAX_REACH) ? null : 'distance invalide'
+    default:
+      return null
+  }
+}
+
+const FRIENDLY: ReadonlySet<Effect['type']> = new Set<Effect['type']>([
+  'HEAL',
+  'SHIELD',
+  'CLEANSE',
+])
+
+const isFriendly = (effect: Effect): boolean =>
+  effect.type === 'STATUS'
+    ? STATUS_KIND[effect.status] === 'BUFF'
+    : FRIENDLY.has(effect.type)
+
+/** Un effet offensif ne vise que des ennemis, un effet amical que des alliés. */
+function sideProblem(effect: Effect, shape: Shape): string | null {
+  const onAllies = effect.to === 'SELF' || !isEnemyShape(shape)
+  if (isFriendly(effect)) {
+    return onAllies ? null : 'effet amical sur des ennemis'
+  }
+  return onAllies ? 'effet offensif sur des alliés' : null
+}
+
+function conditionProblem(when: Condition | undefined): string | null {
+  if (!when || !('pct' in when)) {
+    return null
+  }
+  return positive(when.pct) && when.pct <= 100 ? null : 'seuil invalide'
+}
+
+function effectProblem(
+  effect: Effect,
+  spell: Spell,
+  mobile: boolean,
+  rules: GridRules,
+): string | null {
+  if (effect.type === 'LEAP' && !mobile) {
+    return 'saut d’une unité immobile'
+  }
+  return (
+    magnitudeProblem(effect, rules) ??
+    sideProblem(effect, spell.shape) ??
+    conditionProblem(effect.when)
+  )
+}
+
+function spellProblem(
+  spell: Spell,
+  caster: { range: number; mobile: boolean },
+  rules: GridRules,
+): string | null {
+  if (!positive(spell.cost)) {
+    return 'coût invalide'
+  }
+  const start = spell.startEnergy ?? 0
+  if (!(start >= 0 && start <= spell.cost)) {
+    return 'élan invalide'
+  }
+  if (!intIn(spell.effects.length, 1, MAX_EFFECTS)) {
+    return 'nombre de lignes invalide'
+  }
+  const shape = shapeProblem(spell.shape, caster.range)
+  if (shape) {
+    return shape
+  }
+  for (const [index, effect] of spell.effects.entries()) {
+    const problem = effectProblem(effect, spell, caster.mobile, rules)
+    if (problem) {
+      return `ligne ${index + 1}, ${problem}`
+    }
+  }
+  return null
+}
+
+/** Lève une erreur si la fiche ne peut pas être exécutée par `caster`. */
+export function validateSpell(
+  spell: Spell,
+  caster: { id: string; range: number; mobile: boolean },
+  rules: GridRules,
+): void {
+  const problem = spellProblem(spell, caster, rules)
+  if (problem) {
+    throw new Error(`Unité ${caster.id}, sort ${spell.id} : ${problem}`)
+  }
+}

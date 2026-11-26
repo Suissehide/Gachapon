@@ -18,6 +18,22 @@ export type GridRules = {
   waitMs: number
   /** Durée simulée maximale d'un combat. */
   timeoutMs: number
+  /** Énergie gagnée par attaque de base. */
+  energyPerAttack: number
+  /** Énergie gagnée par point de pourcentage des PV max perdu. */
+  energyPerHpPctLost: number
+  /** Temps passé sans agir après un lancement. */
+  castMs: number
+  /** Durée d'animation d'un déplacement forcé. */
+  displaceMs: number
+  /** Intervalle des dégâts sur la durée et de la régénération. */
+  tickMs: number
+  maxDotStacks: number
+  /** Insensibilité à l'étourdissement et au gel après un contrôle. */
+  controlImmunityMs: number
+  /** Plafond des dégâts en % des PV max, en % de l'ATQ du lanceur. */
+  maxHpDamageCapAtkPct: number
+  minStatusMs: number
 }
 
 export const DEFAULT_GRID_RULES: GridRules = {
@@ -30,4 +46,13 @@ export const DEFAULT_GRID_RULES: GridRules = {
   moveMs: 400,
   waitMs: 200,
   timeoutMs: 90_000,
+  energyPerAttack: 10,
+  energyPerHpPctLost: 0.5,
+  castMs: 500,
+  displaceMs: 250,
+  tickMs: 1000,
+  maxDotStacks: 3,
+  controlImmunityMs: 3000,
+  maxHpDamageCapAtkPct: 300,
+  minStatusMs: 100,
 }
