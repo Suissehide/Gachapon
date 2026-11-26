@@ -2,7 +2,11 @@ import { _internals } from '../battle-simulator.domain'
 import { castSpell } from './effects'
 import {
   attackInterval,
+  energyField,
   type Fighter,
+  finishHit,
+  heal,
+  hurt,
   lowest,
   newFighter,
   pick,
@@ -17,18 +21,82 @@ import type {
   GridSide,
 } from './grid-simulator'
 import { type Cell, cellKey, firstStepsToward, hexDistance } from './hex'
-import { controlledUntil, getStatus, isControlled } from './statuses'
+import {
+  type ActiveStatus,
+  controlledUntil,
+  type Dot,
+  getStatus,
+  isControlled,
+} from './statuses'
 
 type Action =
   | { kind: 'attack'; target: Fighter }
   | { kind: 'move'; to: Cell; target: Fighter }
   | { kind: 'hold'; until: number }
 
-/** L'unité vivante qui agit le plus tôt ; la graine départage les égalités. */
-function nextActor(sim: Sim): Fighter {
-  const alive = sim.fighters.filter((f) => f.alive)
-  const tied = lowest(alive, (f) => f.nextAt)
-  return tied.length === 1 ? (tied[0] as Fighter) : pick(tied, sim.rng)
+/** Ce qui arrive ensuite : l'action d'une unité, ou un tick qu'elle porte. */
+type Upcoming = {
+  at: number
+  fighter: Fighter
+  dot?: Dot
+  regen?: ActiveStatus
+}
+
+function upcomingOf(fighter: Fighter): Upcoming[] {
+  const list: Upcoming[] = [{ at: fighter.nextAt, fighter }]
+  for (const dot of fighter.book.dots) {
+    list.push({ at: dot.nextAt, fighter, dot })
+  }
+  // Le dernier tick d'une régénération tombe à son échéance, incluse.
+  const regen = fighter.book.list.find(
+    (s) => s.nextAt !== undefined && s.nextAt <= s.until,
+  )
+  if (regen?.nextAt !== undefined) {
+    list.push({ at: regen.nextAt, fighter, regen })
+  }
+  return list
+}
+
+/** Le prochain événement ; la graine départage les instants égaux. */
+function nextUpcoming(sim: Sim): Upcoming {
+  const all = sim.fighters.filter((f) => f.alive).flatMap(upcomingOf)
+  const tied = lowest(all, (e) => e.at)
+  return tied.length === 1 ? (tied[0] as Upcoming) : pick(tied, sim.rng)
+}
+
+function tickDot(sim: Sim, target: Fighter, dot: Dot): void {
+  const res = hurt(sim, target, dot.perTick, {})
+  sim.log.push({
+    t: sim.now,
+    type: 'DAMAGE',
+    sourceId: dot.sourceId,
+    targetId: target.unit.id,
+    kind: 'DOT',
+    damage: res.damage,
+    ...(res.absorbed > 0 && { absorbed: res.absorbed }),
+    targetHp: target.hp,
+    ...energyField('targetEnergy', target, sim.now),
+  })
+  finishHit(sim, target, res.ended)
+  dot.nextAt += sim.rules.tickMs
+  if (dot.nextAt > dot.until) {
+    target.book.dots = target.book.dots.filter((d) => d !== dot)
+  }
+}
+
+function tickRegen(sim: Sim, target: Fighter, regen: ActiveStatus): void {
+  const healed = heal(sim, target, (target.maxHp * regen.pct) / 100)
+  if (healed > 0) {
+    sim.log.push({
+      t: sim.now,
+      type: 'HEAL',
+      sourceId: regen.sourceId,
+      targetId: target.unit.id,
+      healed,
+      targetHp: target.hp,
+    })
+  }
+  regen.nextAt = sim.now + sim.rules.tickMs
 }
 
 const enemiesOf = (sim: Sim, actor: Fighter): Fighter[] =>
@@ -221,14 +289,20 @@ export function runGridBattle(
   }
 
   while (true) {
-    const actor = nextActor(sim)
-    const t = actor.nextAt
+    const next = nextUpcoming(sim)
+    const t = next.at
     if (t > rules.timeoutMs) {
       sim.log.push({ t: rules.timeoutMs, type: 'TIMEOUT' })
       return { won: null, durationMs: rules.timeoutMs, log: sim.log }
     }
     sim.now = t
-    act(sim, actor)
+    if (next.dot) {
+      tickDot(sim, next.fighter, next.dot)
+    } else if (next.regen) {
+      tickRegen(sim, next.fighter, next.regen)
+    } else {
+      act(sim, next.fighter)
+    }
     const won = winnerOf(sim)
     if (won) {
       sim.log.push({ t, type: 'WIN', side: won })

@@ -105,8 +105,9 @@ export function applyStatus(
   ) {
     return 'IGNORED'
   }
+  // Un statut échu à cet instant précis peut encore devoir son dernier tick.
   book.list = book.list.filter(
-    (s) => s.status !== incoming.status && now < s.until,
+    (s) => s.status !== incoming.status && now <= s.until,
   )
   book.list.push(
     incoming.status === 'REGEN'

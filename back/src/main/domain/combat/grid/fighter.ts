@@ -252,7 +252,11 @@ function reflect(sim: Sim, from: Fighter, onto: Fighter, amount: number): void {
   finishHit(sim, onto, res.ended)
 }
 
-const energyField = <K extends string>(key: K, f: Fighter, now: number) => {
+export const energyField = <K extends string>(
+  key: K,
+  f: Fighter,
+  now: number,
+) => {
   const energy = energyOf(f, now)
   return energy === undefined ? {} : ({ [key]: energy } as Record<K, number>)
 }
