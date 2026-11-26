@@ -140,7 +140,58 @@ const positive = (value: number | undefined): boolean =>
 const intIn = (value: number, min: number, max: number): boolean =>
   Number.isInteger(value) && value >= min && value <= max
 
+// Les fiches peuvent venir de données non typées : tout discriminant inconnu
+// est refusé ici plutôt que de planter ou de changer de sens en plein combat.
+const SHAPE_TYPES: ReadonlySet<string> = new Set<Shape['type']>([
+  'TARGET',
+  'TARGET_ADJACENT',
+  'LINE',
+  'CONE',
+  'RING',
+  'FARTHEST_ENEMY',
+  'WEAKEST_ENEMY',
+  'ALL_ENEMIES',
+  'LOWEST_ALLY',
+  'ALL_ALLIES',
+  'SELF',
+])
+
+const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
+  'DAMAGE',
+  'DAMAGE_MAX_HP',
+  'DOT',
+  'HEAL',
+  'SHIELD',
+  'STATUS',
+  'CLEANSE',
+  'DISPEL',
+  'PUSH',
+  'PULL',
+  'LEAP',
+  'SWAP',
+])
+
+const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
+  'TARGET_HP_BELOW',
+  'TARGET_HP_ABOVE',
+  'CASTER_HP_BELOW',
+])
+
+const BARE_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([
+  'TARGET_HAS_DEBUFF',
+  'ALLY_DEAD',
+])
+
+const isLoggedStatus = (status: string): boolean => status in STATUS_KIND
+
+/** Un statut qu'une ligne `STATUS` peut poser. */
+const isStatus = (status: string): boolean =>
+  isLoggedStatus(status) && status !== 'SHIELD' && status !== 'DOT'
+
 function shapeProblem(shape: Shape, range: number): string | null {
+  if (!SHAPE_TYPES.has(shape.type)) {
+    return 'forme inconnue'
+  }
   if (shape.type === 'RING') {
     return intIn(shape.radius, 1, MAX_REACH) ? null : 'rayon invalide'
   }
@@ -179,6 +230,9 @@ function statusProblem(
   effect: Extract<Effect, { type: 'STATUS' }>,
   rules: GridRules,
 ): string | null {
+  if (!isStatus(effect.status)) {
+    return 'statut inconnu'
+  }
   const min = effect.status === 'REGEN' ? rules.tickMs : rules.minStatusMs
   const duration = durationProblem(effect.durationMs, min)
   if (duration) {
@@ -248,10 +302,22 @@ function sideProblem(effect: Effect, shape: Shape): string | null {
 }
 
 function conditionProblem(when: Condition | undefined): string | null {
-  if (!when || !('pct' in when)) {
+  if (!when) {
     return null
   }
-  return positive(when.pct) && when.pct <= 100 ? null : 'seuil invalide'
+  if (when.if === 'TARGET_HAS') {
+    return isLoggedStatus(when.status)
+      ? null
+      : 'condition sur un statut inconnu'
+  }
+  if (BARE_CONDITIONS.has(when.if)) {
+    return null
+  }
+  if (!THRESHOLD_CONDITIONS.has(when.if)) {
+    return 'condition inconnue'
+  }
+  const { pct } = when as { pct?: number }
+  return positive(pct) && (pct as number) <= 100 ? null : 'seuil invalide'
 }
 
 function effectProblem(
@@ -260,6 +326,9 @@ function effectProblem(
   mobile: boolean,
   rules: GridRules,
 ): string | null {
+  if (!EFFECT_TYPES.has(effect.type)) {
+    return 'effet inconnu'
+  }
   if (effect.type === 'LEAP' && !mobile) {
     return 'saut d’une unité immobile'
   }
