@@ -133,3 +133,87 @@ export const EXAMPLE_SPELLS = {
     ],
   },
 } satisfies Record<string, Spell>
+
+/** Un sort d'exemple par brique ajoutée avec les cartes. */
+export const CARD_BRICK_SPELLS = {
+  /** Frappe sa cible et soigne l'allié le plus blessé. */
+  frappeSoin: {
+    id: 'frappe-soin',
+    cost: 100,
+    shape: { type: 'TARGET' },
+    effects: [
+      { type: 'DAMAGE', atkPct: 120 },
+      { type: 'HEAL', atkPct: 80, to: 'LOWEST_ALLY' },
+    ],
+  },
+  /** Recharge la jauge de toute l'équipe. */
+  donEnergie: {
+    id: 'don-energie',
+    cost: 100,
+    shape: { type: 'ALL_ALLIES' },
+    effects: [{ type: 'ENERGY_GIVE', pct: 20 }],
+  },
+  /** Frappe et vide une part de la jauge adverse. */
+  drain: {
+    id: 'drain',
+    cost: 100,
+    shape: { type: 'TARGET' },
+    effects: [
+      { type: 'DAMAGE', atkPct: 100 },
+      { type: 'ENERGY_DRAIN', pct: 30 },
+    ],
+  },
+  /** Retient l'allié le plus faible au bord de la mort. */
+  dernierSouffle: {
+    id: 'dernier-souffle',
+    cost: 100,
+    shape: { type: 'LOWEST_ALLY' },
+    effects: [{ type: 'STATUS', status: 'ENDURE', durationMs: 3000 }],
+  },
+  /** Frappe le plus faible et l'achève s'il est au plus bas. */
+  executeur: {
+    id: 'executeur',
+    cost: 70,
+    shape: { type: 'WEAKEST_ENEMY' },
+    effects: [
+      { type: 'DAMAGE', atkPct: 120 },
+      { type: 'EXECUTE', belowPct: 15 },
+    ],
+  },
+  /** Prend les bonus de sa cible avant de la frapper. */
+  volBonus: {
+    id: 'vol-bonus',
+    cost: 70,
+    shape: { type: 'TARGET' },
+    effects: [{ type: 'STEAL_BUFFS' }, { type: 'DAMAGE', atkPct: 100 }],
+  },
+  /** Pose une bombe qui touchera aussi les voisins. */
+  bombe: {
+    id: 'bombe',
+    cost: 100,
+    shape: { type: 'TARGET' },
+    effects: [{ type: 'BOMB', atkPct: 200, delayMs: 2500 }],
+  },
+  /** Pose un familier immobile qui tire de loin. */
+  invocation: {
+    id: 'invocation',
+    cost: 100,
+    shape: { type: 'SELF' },
+    effects: [
+      {
+        type: 'SUMMON',
+        summon: { hpPct: 40, atkPct: 40, range: 3, mobile: false },
+      },
+    ],
+  },
+  /** Relève le dernier allié tombé et le couvre un instant. */
+  resurrection: {
+    id: 'resurrection',
+    cost: 200,
+    shape: { type: 'DEAD_ALLY' },
+    effects: [
+      { type: 'REVIVE', hpPct: 30 },
+      { type: 'SHIELD', maxHpPct: 15, durationMs: 3000 },
+    ],
+  },
+} satisfies Record<string, Spell>

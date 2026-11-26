@@ -37,7 +37,6 @@ export type RosterCard = {
 
 type Row = [string, CardRarity, CardArchetype, string, string]
 
-// prettier-ignore
 const ROWS: Row[] = [
 ${rows.join('\n')}
 ]
