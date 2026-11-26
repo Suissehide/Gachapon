@@ -17,6 +17,7 @@ import type {
   GridSide,
 } from './grid-simulator'
 import { type Cell, cellKey, firstStepsToward, hexDistance } from './hex'
+import { controlledUntil, getStatus, isControlled } from './statuses'
 
 type Action =
   | { kind: 'attack'; target: Fighter }
@@ -99,9 +100,8 @@ function chooseAction(
 ): Action {
   const { now } = sim
   const wait: Action = { kind: 'hold', until: now + sim.rules.waitMs }
-  const canHit = actor.unit.basicAttack !== false && actor.unit.atk > 0
   if (hexDistance(actor.cell, target.cell) <= actor.unit.range) {
-    if (!canHit) {
+    if (!canHit(actor)) {
       return wait
     }
     return now >= actor.attackReadyAt
@@ -114,8 +114,30 @@ function chooseAction(
   return chooseMove(sim, actor, target, enemies) ?? wait
 }
 
+const canHit = (f: Fighter): boolean =>
+  f.unit.basicAttack !== false && f.unit.atk > 0
+
+/** La cible riposte-t-elle à une attaque de base de `actor` ? */
+function counters(sim: Sim, actor: Fighter, target: Fighter): boolean {
+  return (
+    getStatus(target.book, 'COUNTER', sim.now) !== undefined &&
+    !isControlled(target.book, sim.now) &&
+    canHit(target) &&
+    hexDistance(actor.cell, target.cell) <= target.unit.range
+  )
+}
+
 function attack(sim: Sim, actor: Fighter, target: Fighter): void {
+  // Décidé avant le coup : un gel brisé par ce coup ne permet pas de riposter.
+  const riposte = counters(sim, actor, target)
   strike(sim, actor, target, stat(actor, 'atk', sim.now), { kind: 'ATTACK' })
+  if (riposte && target.alive) {
+    // Hors horloge d'attaque, et une riposte n'appelle pas de riposte.
+    strike(sim, target, actor, stat(target, 'atk', sim.now), {
+      kind: 'ATTACK',
+      counter: true,
+    })
+  }
   actor.targetId = target.unit.id
   actor.attackReadyAt = sim.now + attackInterval(actor, sim)
   actor.nextAt = actor.attackReadyAt
@@ -147,7 +169,17 @@ function execute(sim: Sim, actor: Fighter, action: Action): void {
 
 /** Le tour d'une unité : son sort s'il est prêt, sinon attaque ou déplacement. */
 function act(sim: Sim, actor: Fighter): void {
-  const enemies = enemiesOf(sim, actor)
+  const controlEnd = controlledUntil(actor.book, sim.now)
+  if (controlEnd !== null) {
+    actor.nextAt = controlEnd
+    return
+  }
+  const taunt = getStatus(actor.book, 'TAUNT', sim.now)
+  const taunter = enemiesOf(sim, actor).find(
+    (e) => e.unit.id === taunt?.sourceId,
+  )
+  // Sous provocation, il n'existe plus qu'un ennemi : le provocateur.
+  const enemies = taunter ? [taunter] : enemiesOf(sim, actor)
   const target = nearestTarget(sim, actor, enemies)
   const inRange = hexDistance(actor.cell, target.cell) <= actor.unit.range
   if (castSpell(sim, actor, inRange ? target : null)) {

@@ -49,8 +49,12 @@ export function getStatus(
   return book.list.find((s) => s.status === status && now < s.until)
 }
 
+/** Fin de l'étourdissement ou du gel en cours, `null` s'il n'y en a pas. */
+export const controlledUntil = (book: StatusBook, now: number): number | null =>
+  book.list.find((s) => isControl(s.status) && now < s.until)?.until ?? null
+
 export const isControlled = (book: StatusBook, now: number): boolean =>
-  book.list.some((s) => isControl(s.status) && now < s.until)
+  controlledUntil(book, now) !== null
 
 export const activeShield = (book: StatusBook, now: number): Shield | null =>
   book.shield && book.shield.amount > 0 && now < book.shield.until
