@@ -385,10 +385,11 @@ function sideProblem(effect: Effect, shape: Shape): string | null {
   }
   // Une invocation ne vise personne : elle va avec toutes les formes.
   if (effect.type === 'SUMMON') {
-    return null
+    return effect.to === undefined ? null : 'invocation avec destinataire'
   }
   // Sinon un sort se rechargerait tout seul.
-  if (effect.type === 'ENERGY_GIVE' && effect.to === 'SELF') {
+  const onSelf = effect.to === 'SELF' || (!effect.to && shape.type === 'SELF')
+  if (effect.type === 'ENERGY_GIVE' && onSelf) {
     return 'don d’énergie à soi-même'
   }
   const onAllies = effect.to !== undefined || !isEnemyShape(shape)
@@ -475,16 +476,21 @@ function effectProblem(
 
 /** Une résurrection va avec sa forme, en première ligne, et coûte cher. */
 function reviveProblem(spell: Spell, rules: GridRules): string | null {
-  const index = spell.effects.findIndex((e) => e.type === 'REVIVE')
+  const lines = spell.effects.filter((e) => e.type === 'REVIVE')
   const onDead = spell.shape.type === 'DEAD_ALLY'
-  if (index === -1) {
+  if (lines.length === 0) {
     return onDead ? 'forme sans résurrection' : null
   }
   if (!onDead) {
     return 'résurrection sans sa forme'
   }
-  if (index !== 0) {
+  const first = spell.effects[0] as Effect
+  if (lines.length > 1 || first.type !== 'REVIVE') {
     return 'résurrection hors première ligne'
+  }
+  // Elle relève le mort désigné par la forme, sans condition.
+  if (first.to !== undefined || first.when) {
+    return 'résurrection détournée'
   }
   return spell.cost >= 2 * rules.spellCost
     ? null

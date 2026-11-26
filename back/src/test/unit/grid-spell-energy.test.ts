@@ -90,8 +90,9 @@ describe('don d’énergie', () => {
     // ramène le cycle à 5 s, jamais en dessous.
     for (const id of ['A0', 'A1', 'A2']) {
       const casts = ofType(log, 'CAST').filter((e) => e.casterId === id)
-      expect(casts.length).toBeGreaterThanOrEqual(3)
-      expect(casts.length).toBeLessThanOrEqual(5)
+      expect(casts).toHaveLength(4)
+      const gaps = casts.slice(1).map((e, i) => e.t - (casts[i]?.t ?? 0))
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(5000)
     }
   })
 })
