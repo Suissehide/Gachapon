@@ -3,8 +3,10 @@ import {
   type Fighter,
   finishHit,
   heal,
+  isFree,
   logStatusEnd,
   lowest,
+  nearestFreeCell,
   newFighter,
   pick,
   type Sim,
@@ -15,14 +17,7 @@ import {
 } from './fighter'
 import { defenseFactor } from './grid-damage'
 import type { GridLogEntry, GridUnit } from './grid-simulator'
-import {
-  type Cell,
-  cellKey,
-  hexDistance,
-  hexLine,
-  hexNeighbors,
-  sameCell,
-} from './hex'
+import { type Cell, hexDistance, hexLine, hexNeighbors, sameCell } from './hex'
 import { resolveShape } from './shapes'
 import {
   type Condition,
@@ -35,6 +30,7 @@ import {
   activeIds,
   activeShield,
   applyStatus,
+  emptyBook,
   getStatus,
   isControlled,
   removeStatus,
@@ -70,20 +66,6 @@ type Handler<T extends Effect['type']> = (
 // ---------------------------------------------------------------------------
 // Déplacements forcés
 // ---------------------------------------------------------------------------
-
-const isFree = (sim: Sim, cell: Cell): boolean =>
-  sim.cells.has(cellKey(cell)) &&
-  !sim.fighters.some((f) => f.alive && sameCell(f.cell, cell))
-
-/** La case praticable libre la plus proche de `from` ; la graine départage. */
-export function nearestFreeCell(sim: Sim, from: Cell): Cell | null {
-  const free = sim.board.filter((cell) => isFree(sim, cell))
-  if (free.length === 0) {
-    return null
-  }
-  const closest = lowest(free, (cell) => hexDistance(from, cell))
-  return closest.length === 1 ? (closest[0] as Cell) : pick(closest, sim.rng)
-}
 
 type DisplaceKind = Extract<GridLogEntry, { type: 'DISPLACE' }>['kind']
 
@@ -165,6 +147,36 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
     shiftEnergy(sim, caster, target, effect.pct),
   ENERGY_DRAIN: (sim, caster, effect, target) =>
     shiftEnergy(sim, caster, target, -effect.pct),
+  REVIVE: (sim, caster, effect, target) => {
+    const cell = isFree(sim, target.cell)
+      ? target.cell
+      : nearestFreeCell(sim, target.cell)
+    if (!cell || target.alive) {
+      return
+    }
+    target.alive = true
+    target.revived = true
+    target.hp = Math.max(1, Math.round((target.maxHp * effect.hpPct) / 100))
+    target.cell = cell
+    target.book = emptyBook()
+    target.energy = 0
+    target.energyGiven = false
+    target.targetId = null
+    // Elle reprend la main quand le lancement s'achève.
+    const start = sim.now + sim.rules.castMs
+    target.nextAt = start
+    target.busyUntil = start
+    target.attackReadyAt = start
+    target.energyAt = start
+    sim.log.push({
+      t: sim.now,
+      type: 'REVIVE',
+      casterId: caster.unit.id,
+      targetId: target.unit.id,
+      cell,
+      hp: target.hp,
+    })
+  },
   SUMMON: (sim, caster, effect) => {
     const previous = sim.fighters.find(
       (f) => f.alive && f.summonerId === caster.unit.id,
@@ -629,7 +641,8 @@ export function castSpell(
   for (const { effect, to } of plan) {
     const apply = HANDLERS[effect.type] as Handler<Effect['type']>
     for (const recipient of ordered(effect, to)) {
-      if (recipient.alive) {
+      // Seule une résurrection s'adresse à un mort.
+      if (recipient.alive || effect.type === 'REVIVE') {
         apply(sim, caster, effect, recipient)
       }
     }

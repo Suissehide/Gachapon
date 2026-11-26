@@ -162,6 +162,15 @@ export type GridLogEntry =
       unit: GridUnit
       cell: Cell
     }
+  | {
+      t: number
+      type: 'REVIVE'
+      casterId: string
+      targetId: string
+      cell: Cell
+      /** PV de l'unité à son retour. */
+      hp: number
+    }
   | { t: number; type: 'DEATH'; unitId: string }
   | { t: number; type: 'TIMEOUT' }
   | { t: number; type: 'WIN'; side: GridSide }

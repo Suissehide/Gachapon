@@ -1,7 +1,7 @@
 import { basicHit, lifestealOf } from './grid-damage'
 import type { GridRules } from './grid-rules'
 import type { GridLogEntry, GridSide, GridUnit } from './grid-simulator'
-import type { Cell } from './hex'
+import { type Cell, cellKey, hexDistance, sameCell } from './hex'
 import type { LoggedStatusId } from './spell'
 import {
   activeShield,
@@ -38,6 +38,10 @@ export type Fighter = {
   summonerId?: string
   /** Nombre d'invocations déjà posées par cette unité. */
   summoned: number
+  /** Instant de sa dernière mort. */
+  diedAt?: number
+  /** Déjà relevée une fois : elle ne le sera plus. */
+  revived: boolean
 }
 
 export type Sim = {
@@ -52,6 +56,10 @@ export type Sim = {
   now: number
 }
 
+export const isFree = (sim: Sim, cell: Cell): boolean =>
+  sim.cells.has(cellKey(cell)) &&
+  !sim.fighters.some((f) => f.alive && sameCell(f.cell, cell))
+
 export const pick = <T>(pool: T[], rng: () => number): T =>
   pool[Math.floor(rng() * pool.length)] as T
 
@@ -59,6 +67,16 @@ export const pick = <T>(pool: T[], rng: () => number): T =>
 export function lowest<T>(pool: T[], value: (item: T) => number): T[] {
   const min = Math.min(...pool.map(value))
   return pool.filter((item) => value(item) === min)
+}
+
+/** La case praticable libre la plus proche de `from` ; la graine départage. */
+export function nearestFreeCell(sim: Sim, from: Cell): Cell | null {
+  const free = sim.board.filter((cell) => isFree(sim, cell))
+  if (free.length === 0) {
+    return null
+  }
+  const closest = lowest(free, (cell) => hexDistance(from, cell))
+  return closest.length === 1 ? (closest[0] as Cell) : pick(closest, sim.rng)
 }
 
 export function newFighter(unit: GridUnit, side: GridSide): Fighter {
@@ -78,6 +96,7 @@ export function newFighter(unit: GridUnit, side: GridSide): Fighter {
     energyAt: 0,
     energyGiven: false,
     summoned: 0,
+    revived: false,
   }
 }
 
@@ -240,6 +259,7 @@ export function finishHit(sim: Sim, target: Fighter, ended: LoggedStatusId[]) {
   }
   if (target.hp === 0 && target.alive) {
     target.alive = false
+    target.diedAt = sim.now
     sim.log.push({ t: sim.now, type: 'DEATH', unitId: target.unit.id })
     releaseTaunts(sim, target)
     // Ses invocations la suivent dans le même instant : un camp ne tient
