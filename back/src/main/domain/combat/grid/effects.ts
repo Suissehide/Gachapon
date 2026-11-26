@@ -9,6 +9,7 @@ import {
   strike,
   wake,
 } from './fighter'
+import { defenseFactor } from './grid-damage'
 import { resolveShape } from './shapes'
 import type { Condition, Effect, Scaling } from './spell'
 import {
@@ -70,7 +71,42 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
       lifesteal: false,
     })
   },
-  DOT: todo,
+  DOT: (sim, caster, effect, target) => {
+    const { now } = sim
+    const book = target.book
+    const entry = {
+      t: now,
+      type: 'STATUS' as const,
+      sourceId: caster.unit.id,
+      targetId: target.unit.id,
+      status: 'DOT' as const,
+      durationMs: effect.durationMs,
+    }
+    if (getStatus(book, 'IMMUNITY', now)) {
+      sim.log.push({ ...entry, resisted: 'IMMUNITY' })
+      return
+    }
+    // Le dégât par tick est figé ici : défense oui, critique et élément non.
+    const mitigated =
+      scaled(sim, caster, effect) *
+      defenseFactor(stat(target, 'def', now), caster.unit.armorPen, sim.rules)
+    const perTick = Math.max(1, Math.round(mitigated))
+    const replacedOldest = book.dots.length >= sim.rules.maxDotStacks
+    if (replacedOldest) {
+      book.dots.shift()
+    }
+    book.dots.push({
+      perTick,
+      until: now + effect.durationMs,
+      nextAt: now + sim.rules.tickMs,
+      sourceId: caster.unit.id,
+    })
+    sim.log.push({
+      ...entry,
+      amount: perTick,
+      ...(replacedOldest && { replacedOldest: true as const }),
+    })
+  },
   HEAL: (sim, caster, effect, target) => {
     const healed = heal(sim, target, withTargetHp(sim, caster, effect, target))
     if (healed > 0) {
