@@ -111,7 +111,11 @@ export function applyStatus(
   )
   book.list.push(
     incoming.status === 'REGEN'
-      ? { ...incoming, nextAt: existing?.nextAt ?? now + rules.tickMs }
+      ? {
+          ...incoming,
+          // Rafraîchie ou volée, une régénération garde son horloge de ticks.
+          nextAt: existing?.nextAt ?? incoming.nextAt ?? now + rules.tickMs,
+        }
       : incoming,
   )
   if (isControl(incoming.status)) {

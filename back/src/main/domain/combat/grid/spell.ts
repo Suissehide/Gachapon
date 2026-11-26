@@ -72,6 +72,8 @@ export type Effect = {
   | { type: 'ENERGY_DRAIN'; pct: number }
   /** Tue la cible si ses PV sont sous `belowPct` % de ses PV max. */
   | { type: 'EXECUTE'; belowPct: number }
+  /** Retire les statuts bonus de la cible et les pose sur le lanceur. */
+  | { type: 'STEAL_BUFFS' }
 )
 
 export type Spell = {
@@ -184,6 +186,7 @@ const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
   'ENERGY_GIVE',
   'ENERGY_DRAIN',
   'EXECUTE',
+  'STEAL_BUFFS',
 ])
 
 const THRESHOLD_CONDITIONS: ReadonlySet<string> = new Set<Condition['if']>([

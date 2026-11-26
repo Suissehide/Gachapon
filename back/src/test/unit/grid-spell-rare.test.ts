@@ -149,3 +149,80 @@ describe('exécution', () => {
     ).toThrow(/seuil d’exécution invalide/)
   })
 })
+
+describe('vol de bonus', () => {
+  const thief = (over: Partial<GridUnit> = {}) =>
+    unit('A0', -1, 0, {
+      range: 2,
+      spell: later([{ type: 'STEAL_BUFFS' }]),
+      ...over,
+    })
+  const buffed = (effects: Effect[], over: Partial<GridUnit> = {}) =>
+    dummy('B0', 1, 0, { hp: BIG, spell: spell('SELF', effects), ...over })
+  const posed = (log: ReturnType<typeof run>, targetId: string) =>
+    ofType(log, 'STATUS').filter((e) => e.targetId === targetId)
+
+  it('prend un bonus avec sa force et sa durée restante', () => {
+    const log = run([thief()], [buffed([status('ATK_UP', 30, 4000)])])
+    const ends = ofType(log, 'STATUS_END')
+    expect(ends.map((e) => [e.targetId, e.status])).toEqual([['B0', 'ATK_UP']])
+    const at = ends[0]?.t as number
+    expect(at).toBeGreaterThan(0)
+    expect(posed(log, 'A0')).toMatchObject([
+      { t: at, sourceId: 'A0', status: 'ATK_UP', pct: 30, durationMs: 4000 - at },
+    ])
+  })
+
+  it('laisse le bouclier', () => {
+    const log = run(
+      [thief()],
+      [
+        buffed([
+          { type: 'SHIELD', maxHpPct: 50, durationMs: LONG },
+          status('DEF_UP', 20),
+        ]),
+      ],
+      4000,
+    )
+    expect(
+      ofType(log, 'STATUS_END').map((e) => [e.targetId, e.status]),
+    ).toEqual([['B0', 'DEF_UP']])
+  })
+
+  it('perd le bonus si le voleur a déjà mieux', () => {
+    const log = run(
+      [
+        thief(),
+        dummy('A1', -1, 1, {
+          spell: spell('ALL_ALLIES', [status('ATK_UP', 50)]),
+        }),
+      ],
+      [buffed([status('ATK_UP', 30)])],
+    )
+    expect(
+      ofType(log, 'STATUS_END').map((e) => [e.targetId, e.status]),
+    ).toEqual([['B0', 'ATK_UP']])
+    expect(posed(log, 'A0').map((e) => e.pct)).toEqual([50])
+  })
+
+  it('une régénération volée soigne le voleur', () => {
+    const log = run(
+      [thief({ hp: BIG })],
+      [
+        buffed([status('REGEN', 10)], {
+          atk: 50,
+          range: 2,
+          basicAttack: true,
+        }),
+      ],
+    )
+    const at = ofType(log, 'STATUS_END')[0]?.t as number
+    const heals = ofType(log, 'HEAL')
+    expect(heals.some((e) => e.targetId === 'A0' && e.sourceId === 'A0')).toBe(
+      true,
+    )
+    expect(heals.filter((e) => e.targetId === 'B0' && e.t > at + 1000)).toEqual(
+      [],
+    )
+  })
+})
