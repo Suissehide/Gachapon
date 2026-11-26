@@ -4,7 +4,9 @@ import {
   type Cell,
   cellKey,
   firstStepsToward,
+  hexCone,
   hexDistance,
+  hexLine,
   hexNeighbors,
   sameCell,
 } from '../../main/domain/combat/grid/hex'
@@ -68,5 +70,64 @@ describe('géométrie hexagonale', () => {
     expect(
       firstStepsToward(c(0, 0), (x) => sameCell(x, c(0, 0)), walk),
     ).toEqual([])
+  })
+})
+
+const keys = (cells: Cell[]) => cells.map(cellKey).sort()
+const rotate = (x: Cell): Cell => c(0 - x.r, x.q + x.r)
+
+describe('lignes et cônes', () => {
+  it('trace une ligne sur un axe, sans dépendre du côté', () => {
+    for (const roll of [0.1, 0.9]) {
+      expect(hexLine(c(0, 0), c(1, 0), 3, roll)).toEqual([
+        c(1, 0),
+        c(2, 0),
+        c(3, 0),
+      ])
+    }
+    expect(hexLine(c(0, 0), c(3, 0), 2, 0.1)).toEqual([c(1, 0), c(2, 0)])
+  })
+
+  it('hors axe, le tirage choisit un côté pour tout le tracé', () => {
+    const sides = [0.1, 0.9].map((roll) =>
+      hexLine(c(0, 0), c(1, 1), 4, roll).map(cellKey).join(' '),
+    )
+    expect(sides.sort()).toEqual(['0,1 1,1 1,2 2,2', '1,0 1,1 2,1 2,2'])
+  })
+
+  it('avance d’une case par rang, dans toutes les directions', () => {
+    const towards = [...hexNeighbors(c(0, 0)), c(2, 1), c(-1, 3), c(-3, 1)]
+    for (const toward of towards) {
+      const line = hexLine(c(1, -1), c(1 + toward.q, toward.r - 1), 5, 0.3)
+      expect(line.map((x) => hexDistance(c(1, -1), x))).toEqual([1, 2, 3, 4, 5])
+    }
+  })
+
+  it('passe par la cible', () => {
+    for (const toward of [c(2, 1), c(-1, 3), c(1, -3), c(3, -1)]) {
+      for (const roll of [0.2, 0.8]) {
+        const line = hexLine(c(0, 0), toward, 4, roll)
+        expect(line.some((x) => sameCell(x, toward))).toBe(true)
+      }
+    }
+  })
+
+  it('ouvre un cône de 60° autour de la direction', () => {
+    expect(keys(hexCone(c(0, 0), c(1, 0), 2))).toEqual(
+      keys([c(1, 0), c(2, 0), c(2, -1), c(1, 1)]),
+    )
+    expect(keys(hexCone(c(0, 0), c(1, 1), 2))).toEqual(
+      keys([c(1, 0), c(0, 1), c(2, 0), c(1, 1), c(0, 2)]),
+    )
+  })
+
+  it('un cône tourne avec sa direction', () => {
+    let toward = c(2, 1)
+    let cone = hexCone(c(0, 0), toward, 3)
+    for (let turn = 0; turn < 6; turn++) {
+      toward = rotate(toward)
+      cone = cone.map(rotate)
+      expect(keys(hexCone(c(0, 0), toward, 3))).toEqual(keys(cone))
+    }
   })
 })
