@@ -3,6 +3,7 @@ export type LeaderboardUserMini = {
   username: string
   level: number
   avatar: string | null
+  prestigeRank: number
 }
 
 export type CollectorEntry = {
@@ -31,6 +32,12 @@ export type CombatEntry = {
   combatPower: number
 }
 
+export type PrestigeEntry = {
+  rank: number
+  user: LeaderboardUserMini
+  prestigeRank: number
+}
+
 export type LeaderboardResponse<E> = {
   entries: E[]
   currentUserEntry: E | null
@@ -55,4 +62,5 @@ export const LEADERBOARD_ROUTES = {
   collectors: '/leaderboard/collectors',
   teams: '/leaderboard/teams',
   combat: '/leaderboard/combat',
+  prestige: '/leaderboard/prestige',
 } as const

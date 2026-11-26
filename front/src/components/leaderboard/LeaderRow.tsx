@@ -6,11 +6,13 @@ import {
   type CollectorEntry,
   type CombatEntry,
   formatCampaignProgress,
+  type PrestigeEntry,
   type TeamEntry,
 } from '../../constants/leaderboard.constant'
 import { currentLocale } from '../../i18n/index.ts'
 import { cn, formatNumber } from '../../libs/utils'
 import { FoilAvatar } from '../profile/arcade/FoilAvatar'
+import { PrestigeBadge } from '../profile/PrestigeBadge'
 import { LevelChip } from './LevelChip'
 import { MedalRank } from './MedalRank'
 import { ProgressBar } from './ProgressBar'
@@ -19,6 +21,7 @@ type Props =
   | { mode: 'collectors'; entry: CollectorEntry; isMe: boolean }
   | { mode: 'teams'; entry: TeamEntry; isMe: boolean }
   | { mode: 'combat'; entry: CombatEntry; isMe: boolean }
+  | { mode: 'prestige'; entry: PrestigeEntry; isMe: boolean }
 
 const fmt = (n: number) => formatNumber(n, currentLocale())
 
@@ -52,6 +55,9 @@ export function LeaderRow(props: Props) {
         <div className="flex min-w-0 flex-col gap-[3px]">
           <span className="inline-flex items-center gap-2 truncate text-[16px] font-bold text-[#1b1726]">
             {displayName}
+            {mode !== 'teams' && (
+              <PrestigeBadge rank={entry.user.prestigeRank} />
+            )}
             {isMe && (
               <span className="rounded-full border border-[#fed7aa] bg-[#fff7ed] px-[7px] py-[2px] font-mono text-[10px] font-bold tracking-[0.08em] text-[#d97706]">
                 {t('leaderRow.me')}
@@ -79,7 +85,7 @@ export function LeaderRow(props: Props) {
             label={t('leaderRow.tierReachedLabel')}
             displayValue={formatCampaignProgress(entry)}
           />
-        ) : (
+        ) : mode === 'prestige' ? null : (
           <div className="grid grid-cols-2 gap-[18px]">
             <ProgressBar
               variant="cards"
@@ -116,6 +122,16 @@ export function LeaderRow(props: Props) {
             </span>
             <span className="font-mono text-[9px] tracking-[0.12em] text-[rgba(27,23,38,0.5)]">
               {t('leaderRow.totalPullsLabel')}
+            </span>
+          </>
+        )}
+        {mode === 'prestige' && (
+          <>
+            <span className="font-display text-[26px] font-extrabold leading-none tabular-nums text-[#1b1726]">
+              {fmt(entry.prestigeRank)}
+            </span>
+            <span className="font-mono text-[9px] tracking-[0.12em] text-[rgba(27,23,38,0.5)]">
+              {t('leaderRow.prestigeRankLabel')}
             </span>
           </>
         )}

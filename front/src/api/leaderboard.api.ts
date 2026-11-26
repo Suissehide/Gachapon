@@ -3,6 +3,7 @@ import type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  PrestigeEntry,
   TeamEntry,
 } from '../constants/leaderboard.constant.ts'
 import { LEADERBOARD_ROUTES } from '../constants/leaderboard.constant.ts'
@@ -10,7 +11,13 @@ import i18n from '../i18n/index.ts'
 import { handleHttpError } from '../libs/httpErrorHandler.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 
-export type { CollectorEntry, CombatEntry, LeaderboardResponse, TeamEntry }
+export type {
+  CollectorEntry,
+  CombatEntry,
+  LeaderboardResponse,
+  PrestigeEntry,
+  TeamEntry,
+}
 
 async function getJson<T>(path: string, errorMsg: string): Promise<T> {
   const res = await fetchWithAuth(`${apiUrl}${path}`)
@@ -35,5 +42,10 @@ export const LeaderboardApi = {
     getJson<LeaderboardResponse<CombatEntry>>(
       `${LEADERBOARD_ROUTES.combat}?page=${page}`,
       i18n.t('leaderboard:apiTitles.operations.loadCombat'),
+    ),
+  getPrestige: (page: number) =>
+    getJson<LeaderboardResponse<PrestigeEntry>>(
+      `${LEADERBOARD_ROUTES.prestige}?page=${page}`,
+      i18n.t('leaderboard:apiTitles.operations.loadPrestige'),
     ),
 }

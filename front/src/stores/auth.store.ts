@@ -25,6 +25,7 @@ export type AuthUser = {
   avatar: string | null
   banner: string | null
   skillPoints: number
+  prestigeRank: number
   pendingRewardsCount: number
   returnChest: ReturnChest | null
 }
