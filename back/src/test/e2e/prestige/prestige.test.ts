@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import { EN_MESSAGES } from '../../../main/infra/i18n/error-messages'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
@@ -285,6 +286,30 @@ describe('Prestige', () => {
     const res = await post(u.cookie, u.username)
     expectBlocked(res, 'prestige.blocked.pendingRewards')
     expect((await getStatus(u.cookie)).json().blocker).toBe('PENDING_REWARDS')
+    await expectUntouched(u.id)
+  })
+
+  async function addQuestReward(userId: string, sourceId: string) {
+    const reward = await prisma.reward.create({ data: { tokens: 1 } })
+    await prisma.userReward.create({ data: { userId, rewardId: reward.id, source: 'QUEST', sourceId } })
+  }
+
+  it('récompense de quête d’une semaine passée non réclamée → ne bloque pas', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const lastWeek = mondayOfUtcWeek(new Date(Date.now() - 7 * 86_400_000))
+    await addQuestReward(u.id, `weekly-bonus:${lastWeek}`)
+    expect((await getStatus(u.cookie)).json().blocker).toBeNull()
+    const res = await post(u.cookie, u.username)
+    expect(res.statusCode).toBe(200)
+  })
+
+  it('récompense de quête de la semaine courante non réclamée → 409 prestige.blocked.pendingRewards', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await addQuestReward(u.id, `weekly-bonus:${mondayOfUtcWeek(new Date())}`)
+    const res = await post(u.cookie, u.username)
+    expectBlocked(res, 'prestige.blocked.pendingRewards')
     await expectUntouched(u.id)
   })
 

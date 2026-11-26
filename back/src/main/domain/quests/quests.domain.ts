@@ -88,6 +88,22 @@ function isCardRarity(value: unknown): value is CardRarity {
   return typeof value === 'string' && Object.hasOwn(CardRarity, value)
 }
 
+const weeklyBonusSourceId = (weeklyPeriodKey: string) =>
+  `weekly-bonus:${weeklyPeriodKey}`
+
+/** sourceIds des récompenses QUEST que la page des quêtes expose. */
+function questSourceIds(
+  weeklyQuests: QuestWithReward[],
+  oneshotQuests: QuestWithReward[],
+  weeklyPeriodKey: string,
+): string[] {
+  return [
+    ...weeklyQuests.map((q) => `${q.key}:${weeklyPeriodKey}`),
+    ...oneshotQuests.map((q) => `${q.key}:oneshot`),
+    weeklyBonusSourceId(weeklyPeriodKey),
+  ]
+}
+
 export class QuestsDomain implements IQuestsDomain {
   readonly #postgresOrm: PostgresOrm
   readonly #userQuestRepository: IUserQuestRepository
@@ -188,12 +204,12 @@ export class QuestsDomain implements IQuestsDomain {
 
     // Batch-load the QUEST UserRewards backing every quest + the weekly bonus,
     // so the front can claim each completed quest's reward directly.
-    const bonusSourceId = `weekly-bonus:${weeklyPeriodKey}`
-    const sourceIds = [
-      ...weeklyQuests.map((q) => `${q.key}:${weeklyPeriodKey}`),
-      ...oneshotQuests.map((q) => `${q.key}:oneshot`),
-      bonusSourceId,
-    ]
+    const bonusSourceId = weeklyBonusSourceId(weeklyPeriodKey)
+    const sourceIds = questSourceIds(
+      weeklyQuests,
+      oneshotQuests,
+      weeklyPeriodKey,
+    )
     const rewardRows =
       await this.#userRewardRepository.findManyByUserSourceAndSourceIds(
         userId,
@@ -247,6 +263,16 @@ export class QuestsDomain implements IQuestsDomain {
       weeklyBonusClaim,
       oneshot,
     }
+  }
+
+  async claimableSourceIds(): Promise<string[]> {
+    const weeklyPeriodKey = mondayOfUtcWeek(new Date())
+    const pool = await this.#getActiveQuestPool(weeklyPeriodKey)
+    return questSourceIds(
+      pickWeeklyQuests(pool.weekly, weeklyPeriodKey),
+      pool.oneshot,
+      weeklyPeriodKey,
+    )
   }
 
   /**
@@ -485,7 +511,7 @@ export class QuestsDomain implements IQuestsDomain {
       return
     }
 
-    const bonusSourceId = `weekly-bonus:${periodKey}`
+    const bonusSourceId = weeklyBonusSourceId(periodKey)
 
     // Idempotency check — skip if already granted
     const existingBonus = await tx.userReward.findUnique({

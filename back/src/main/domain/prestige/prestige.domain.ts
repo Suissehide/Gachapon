@@ -7,6 +7,7 @@ import type {
   IPrestigeDomain,
   PrestigeStatus,
 } from '../../types/domain/prestige/prestige.domain.interface'
+import type { IQuestsDomain } from '../../types/domain/quests/quests.domain.interface'
 import type { ConfigServiceInterface } from '../../types/infra/config/config.service.interface'
 import type {
   PostgresORMInterface,
@@ -39,13 +40,16 @@ const ARCHIVE_USER_OMIT = {
 export class PrestigeDomain implements IPrestigeDomain {
   readonly #postgresOrm: PostgresORMInterface
   readonly #configService: ConfigServiceInterface
+  readonly #questsDomain: IQuestsDomain
 
   constructor({
     postgresOrm,
     configService,
-  }: Pick<IocContainer, 'postgresOrm' | 'configService'>) {
+    questsDomain,
+  }: Pick<IocContainer, 'postgresOrm' | 'configService' | 'questsDomain'>) {
     this.#postgresOrm = postgresOrm
     this.#configService = configService
+    this.#questsDomain = questsDomain
   }
 
   async status(userId: string): Promise<PrestigeStatus> {
@@ -133,6 +137,7 @@ export class PrestigeDomain implements IPrestigeDomain {
     userId: string,
     cfg: { levelCap: number },
   ) {
+    const questSourceIds = await this.#questsDomain.claimableSourceIds()
     const [user, campaign, activeDuels, activeBets, pendingRewards] =
       await Promise.all([
         db.user.findUniqueOrThrow({
@@ -159,7 +164,19 @@ export class PrestigeDomain implements IPrestigeDomain {
             ],
           },
         }),
-        db.userReward.count({ where: { userId, claimedAt: null } }),
+        // Seules comptent les récompenses que le joueur peut réclamer : une
+        // récompense QUEST d'une semaine passée ou d'une quête désactivée n'a
+        // plus de surface de réclamation et bloquerait le prestige pour toujours.
+        db.userReward.count({
+          where: {
+            userId,
+            claimedAt: null,
+            OR: [
+              { source: { not: 'QUEST' } },
+              { sourceId: { in: questSourceIds } },
+            ],
+          },
+        }),
       ])
     return {
       username: user.username,
