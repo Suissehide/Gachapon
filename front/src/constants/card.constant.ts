@@ -149,6 +149,8 @@ export type CardArchetype = (typeof CARD_ARCHETYPES)[number]
 
 export type Card = {
   id: string
+  /** Clé du roster et du catalogue de sorts ; absente pour une carte hors roster. */
+  code: string | null
   name: string
   imageUrl: string | null
   rarity: CardRarity

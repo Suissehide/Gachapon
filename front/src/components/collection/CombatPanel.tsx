@@ -108,7 +108,7 @@ export function CombatPanel({
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
   const passive = card.passiveKey ? PASSIVE_LABELS[card.passiveKey] : null
-  const { data: spell } = useCardSpell(card.imageUrl, palier)
+  const { data: spell } = useCardSpell(card.code, palier)
   const ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
 
   // Bonus de set (2/4 pièces) inclus, pas seulement catalogue+substats — la

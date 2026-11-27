@@ -45,7 +45,6 @@ import { currentLocale } from '../i18n/index.ts'
 import { cn } from '../libs/utils.ts'
 import { useGridDebugBattle } from '../queries/useGridDebugBattle.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
-import { cardCodeOf } from '../utils/cardCode.ts'
 
 export const Route = createFileRoute('/dev-combat-grid')({
   component: DevCombatGrid,
@@ -176,7 +175,7 @@ function DevCombatGrid() {
     B: null,
   })
   const { allies, enemies, teamIds } = useMemo(() => {
-    const playable = (cards ?? []).filter((c) => cardCodeOf(c.imageUrl))
+    const playable = (cards ?? []).filter((c) => c.code)
     // Par défaut : la première carte de chaque archétype voulu.
     const used = new Set<string>()
     const byArchetype = (archetypes: CardArchetype[]) =>
@@ -201,7 +200,7 @@ function DevCombatGrid() {
           ? [
               {
                 id: `${side}${i}`,
-                code: cardCodeOf(card.imageUrl),
+                code: card.code ?? undefined,
                 name: card.name,
                 imageUrl: card.imageUrl,
                 rarity: card.rarity,
@@ -219,7 +218,7 @@ function DevCombatGrid() {
   const pickerCards = useMemo(
     () =>
       (cards ?? [])
-        .filter((c) => cardCodeOf(c.imageUrl))
+        .filter((c) => c.code)
         .map((c) => ({ ...c, setName: c.set.name })),
     [cards],
   )
