@@ -6,8 +6,12 @@ import { ELEMENTS } from '../../../../domain/combat/element'
 import { CARD_ROSTER } from '../../../../domain/content/card-roster'
 import { cardArchetypeEnum } from './admin-cards.schema'
 
+const gridCellSchema = z.object({ q: z.number().int(), r: z.number().int() })
+
 export const combatTeamPutBodySchema = z.object({
   userCardIds: z.array(z.string().uuid()).min(1).max(3),
+  // Une case par carte, dans le même ordre. Absent : placement par défaut.
+  cells: z.array(gridCellSchema).max(3).optional(),
 })
 
 export const combatTeamKeyParamSchema = z.object({
@@ -27,6 +31,7 @@ export const combatPointsResponseSchema = z.object({
 
 export const teamUnitSchema = z.object({
   userCardId: z.string(),
+  cell: gridCellSchema,
   cardId: z.string(),
   cardName: z.string(),
   cardImageUrl: z.string().nullable(),

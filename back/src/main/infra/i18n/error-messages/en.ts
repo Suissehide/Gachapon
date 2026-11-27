@@ -193,6 +193,8 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'combatTeam.sizeOutOfRange':
     'Team must contain 1 to {{max}} cards (got {{got}})',
   'combatTeam.cardsMustBeDistinct': 'Team cards must be distinct',
+  'combatTeam.invalidFormation':
+    'Invalid formation: one distinct cell per card, inside your deployment zone',
   'combatTeam.cardsNotOwned': 'One or more cards are not owned by the user',
   'combatTeam.campaignCannotInherit':
     'The campaign team cannot inherit from another mode',

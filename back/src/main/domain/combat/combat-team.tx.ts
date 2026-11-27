@@ -1,5 +1,6 @@
 import Boom from '@hapi/boom'
 
+import { Prisma } from '../../../generated/client'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
 import type { CardArchetype } from '../../types/domain/combat/archetype.types'
@@ -19,6 +20,8 @@ import {
   type CombatTeamKey,
 } from './combat-team-keys'
 import { computeEquippedCardStats } from './equipped-card-stats'
+import { formationProblem, resolveFormation } from './grid/formation'
+import type { Cell } from './grid/hex'
 import { getPassive } from './passives'
 import {
   type CombatTeamRow,
@@ -31,6 +34,8 @@ const MAX_TEAM_SIZE = 3
 
 export interface TeamUnit {
   userCardId: string
+  /** Case de la carte sur le plateau : placement enregistré ou par défaut. */
+  cell: Cell
   cardId: string
   cardName: string
   cardImageUrl: string | null
@@ -73,7 +78,7 @@ export class CombatTeamTx {
     }
     const rows = await tx.userCombatTeam.findMany({
       where: { userId, key: { in: [key, CAMPAIGN_TEAM_KEY] } },
-      select: { key: true, userCardIds: true },
+      select: { key: true, userCardIds: true, cells: true },
     })
     const modeRow = rows.find((r) => r.key === key) ?? null
     const campaignRow = rows.find((r) => r.key === CAMPAIGN_TEAM_KEY) ?? null
@@ -86,7 +91,7 @@ export class CombatTeamTx {
   ): Promise<{ team: TeamUnit[]; inherited: boolean }> {
     const { baseStats, setDefs } = await this.#loadTeamViewConfig()
     return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
-      const { userCardIds, inherited } = await this.resolveIdsInTx(
+      const { userCardIds, cells, inherited } = await this.resolveIdsInTx(
         tx,
         userId,
         key,
@@ -95,6 +100,7 @@ export class CombatTeamTx {
         tx,
         userId,
         userCardIds,
+        cells,
         baseStats,
         setDefs,
       )
@@ -116,19 +122,22 @@ export class CombatTeamTx {
     return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
       const rows = await tx.userCombatTeam.findMany({
         where: { userId },
-        select: { key: true, userCardIds: true },
+        select: { key: true, userCardIds: true, cells: true },
       })
       const rowByKey = new Map<string, CombatTeamRow>(
-        rows.map((r) => [r.key, { userCardIds: r.userCardIds }]),
+        rows.map((r) => [
+          r.key,
+          { userCardIds: r.userCardIds, cells: r.cells },
+        ]),
       )
       const campaignRow = rowByKey.get(CAMPAIGN_TEAM_KEY) ?? null
 
       const viewCache = new Map<string, Promise<TeamUnit[]>>()
-      const viewFor = (ids: string[]): Promise<TeamUnit[]> => {
-        const cacheKey = ids.join(',')
+      const viewFor = (ids: string[], cells: unknown): Promise<TeamUnit[]> => {
+        const cacheKey = `${ids.join(',')}|${JSON.stringify(cells)}`
         let view = viewCache.get(cacheKey)
         if (!view) {
-          view = this.#buildTeamView(tx, userId, ids, baseStats, setDefs)
+          view = this.#buildTeamView(tx, userId, ids, cells, baseStats, setDefs)
           viewCache.set(cacheKey, view)
         }
         return view
@@ -140,8 +149,15 @@ export class CombatTeamTx {
       ][] = []
       for (const key of COMBAT_TEAM_KEYS) {
         const modeRow = rowByKey.get(key) ?? null
-        const { userCardIds, inherited } = pickTeam(key, modeRow, campaignRow)
-        entries.push([key, { team: await viewFor(userCardIds), inherited }])
+        const { userCardIds, cells, inherited } = pickTeam(
+          key,
+          modeRow,
+          campaignRow,
+        )
+        entries.push([
+          key,
+          { team: await viewFor(userCardIds, cells), inherited },
+        ])
       }
       return Object.fromEntries(entries) as Record<
         CombatTeamKey,
@@ -154,6 +170,7 @@ export class CombatTeamTx {
     userId: string,
     key: CombatTeamKey,
     userCardIds: string[],
+    cells?: Cell[],
   ): Promise<{ team: TeamUnit[]; inherited: boolean }> {
     if (!COMBAT_TEAM_KEYS.includes(key)) {
       throw Boom.badRequest(errorMessage('combatTeam.unknownMode', { key }))
@@ -170,6 +187,16 @@ export class CombatTeamTx {
     if (unique.size !== userCardIds.length) {
       throw Boom.badRequest(errorMessage('combatTeam.cardsMustBeDistinct'))
     }
+
+    if (
+      cells !== undefined &&
+      formationProblem(cells, userCardIds.length) !== null
+    ) {
+      throw Boom.badRequest(errorMessage('combatTeam.invalidFormation'))
+    }
+    // Sans placement envoyé, l'ancien ne vaut plus : il était calé sur
+    // d'autres cartes, ou sur un autre ordre.
+    const savedCells = cells ?? Prisma.DbNull
 
     // Lue UNE fois, avant les tentatives de la transaction sérialisable — un
     // retry sur P2034 ne doit pas relire Redis/la config à chaque fois.
@@ -188,14 +215,15 @@ export class CombatTeamTx {
 
           await tx.userCombatTeam.upsert({
             where: { userId_key: { userId, key } },
-            create: { userId, key, userCardIds },
-            update: { userCardIds },
+            create: { userId, key, userCardIds, cells: savedCells },
+            update: { userCardIds, cells: savedCells },
           })
 
           const team = await this.#buildTeamView(
             tx,
             userId,
             userCardIds,
+            cells ?? null,
             baseStats,
             setDefs,
           )
@@ -256,6 +284,7 @@ export class CombatTeamTx {
     tx: PrimaTransactionClient,
     userId: string,
     userCardIds: string[],
+    cells: unknown,
     baseStats: CombatStatsBaseline,
     setDefs: Record<SetKey, SetDefinition>,
   ): Promise<TeamUnit[]> {
@@ -272,47 +301,53 @@ export class CombatTeamTx {
       },
     })
     const byId = new Map(userCards.map((uc) => [uc.id, uc]))
-    return userCardIds
+    const present = userCardIds
       .map((id) => byId.get(id))
       .filter((uc): uc is NonNullable<typeof uc> => uc != null)
-      .map((uc) => {
-        const stats = computeEquippedCardStats({
-          baseHp: uc.card.baseHp,
-          baseAtk: uc.card.baseAtk,
-          baseDef: uc.card.baseDef,
-          baseSpd: uc.card.baseSpd,
-          level: uc.level,
-          palier: uc.palier,
-          finishes: uc.finishes,
-          pieces: uc.equipment.map((ue) => ({
-            bonuses: (ue.equipment.bonuses ?? {}) as Record<string, number>,
-            level: ue.level,
-            substats: (ue.substats ?? []) as unknown as Substat[],
-            baseBoost: ue.baseBoost,
-            setKey: ue.equipment.setKey,
-          })),
-          setDefs,
-          baseStats,
-        })
-        const passive = getPassive(uc.card.passiveKey)
-        const ultimate = ULTIMATES[uc.card.archetype]
-        return {
-          userCardId: uc.id,
-          cardId: uc.cardId,
-          cardName: uc.card.name,
-          cardImageUrl: uc.card.imageUrl,
-          element: uc.card.element,
-          rarity: uc.card.rarity,
-          variant: uc.displayedFinish,
-          level: uc.level,
-          palier: uc.palier,
-          passiveKey: uc.card.passiveKey,
-          passiveLabel: passive?.label ?? null,
-          archetype: uc.card.archetype,
-          ultimateLabel: ultimate.label,
-          ultimateDescription: ultimate.describe(uc.palier),
-          stats,
-        }
+    // Un placement qui ne colle plus aux cartes présentes retombe sur le défaut.
+    const placed = resolveFormation(
+      cells,
+      present.map((uc) => uc.card.archetype),
+    )
+    return present.map((uc, i) => {
+      const stats = computeEquippedCardStats({
+        baseHp: uc.card.baseHp,
+        baseAtk: uc.card.baseAtk,
+        baseDef: uc.card.baseDef,
+        baseSpd: uc.card.baseSpd,
+        level: uc.level,
+        palier: uc.palier,
+        finishes: uc.finishes,
+        pieces: uc.equipment.map((ue) => ({
+          bonuses: (ue.equipment.bonuses ?? {}) as Record<string, number>,
+          level: ue.level,
+          substats: (ue.substats ?? []) as unknown as Substat[],
+          baseBoost: ue.baseBoost,
+          setKey: ue.equipment.setKey,
+        })),
+        setDefs,
+        baseStats,
       })
+      const passive = getPassive(uc.card.passiveKey)
+      const ultimate = ULTIMATES[uc.card.archetype]
+      return {
+        userCardId: uc.id,
+        cell: placed[i] as Cell,
+        cardId: uc.cardId,
+        cardName: uc.card.name,
+        cardImageUrl: uc.card.imageUrl,
+        element: uc.card.element,
+        rarity: uc.card.rarity,
+        variant: uc.displayedFinish,
+        level: uc.level,
+        palier: uc.palier,
+        passiveKey: uc.card.passiveKey,
+        passiveLabel: passive?.label ?? null,
+        archetype: uc.card.archetype,
+        ultimateLabel: ultimate.label,
+        ultimateDescription: ultimate.describe(uc.palier),
+        stats,
+      }
+    })
   }
 }

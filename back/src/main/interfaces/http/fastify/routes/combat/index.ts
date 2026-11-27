@@ -110,6 +110,7 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
         request.user.userID,
         request.params.key,
         request.body.userCardIds,
+        request.body.cells,
       )
       return { team: team.map(withPublicImage), inherited }
     },

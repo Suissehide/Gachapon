@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom'
 
-import type { Duel, DuelStatus } from '../../../generated/client'
+import { type Duel, type DuelStatus, Prisma } from '../../../generated/client'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { PostgresOrm } from '../../infra/orm/postgres-client'
 import type { TeamRepository } from '../../infra/orm/repositories/team.repository'
@@ -35,6 +35,7 @@ import type {
   PullWithRarity,
 } from '../../types/infra/orm/repositories/wager.repository.interface'
 import type { Logger } from '../../types/utils/logger'
+import { withoutCard } from '../combat/resolve-combat-team'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { betToView } from './bet.domain'
 import { duelScoreHalfPoints, duelVerdict } from './wager-rules'
@@ -1053,16 +1054,19 @@ export class DuelDomain implements IDuelDomain {
   ): Promise<void> {
     const rows = await tx.userCombatTeam.findMany({
       where: { userId },
-      select: { id: true, userCardIds: true },
+      select: { id: true, userCardIds: true, cells: true },
     })
     for (const row of rows) {
-      if (!row.userCardIds.includes(userCardId)) {
+      const pruned = withoutCard(row, userCardId)
+      if (!pruned) {
         continue
       }
       await tx.userCombatTeam.update({
         where: { id: row.id },
         data: {
-          userCardIds: row.userCardIds.filter((id) => id !== userCardId),
+          userCardIds: pruned.userCardIds,
+          cells:
+            (pruned.cells as Prisma.InputJsonValue | null) ?? Prisma.DbNull,
         },
       })
     }

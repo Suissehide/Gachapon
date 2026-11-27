@@ -210,4 +210,81 @@ describe('Combat team routes', () => {
     })
     expect(res.statusCode).toBe(400)
   })
+
+  describe('placement', () => {
+    type Placed = { team: { userCardId: string; cell: { q: number; r: number } }[] }
+    const put = (payload: unknown) =>
+      app.inject({
+        method: 'PUT',
+        url: '/combat/teams/campaign',
+        headers: { cookie: cookies, 'content-type': 'application/json' },
+        payload: payload as object,
+      })
+    const row = () =>
+      app.iocContainer.postgresOrm.prisma.userCombatTeam.findFirstOrThrow({
+        where: { userCardIds: { has: userCard1Id }, key: 'campaign' },
+      })
+    const cells = [
+      { q: -2, r: 0 },
+      { q: -1, r: 1 },
+    ]
+
+    it('sans placement envoyé, rend le placement par défaut et n’enregistre rien', async () => {
+      const res = await put({ userCardIds: [userCard1Id, userCard2Id] })
+      expect(res.statusCode).toBe(200)
+      const got = (res.json() as Placed).team.map((u) => u.cell)
+      expect(got).toHaveLength(2)
+      expect(got.every((c) => c.q < 0)).toBe(true)
+      expect(new Set(got.map((c) => `${c.q},${c.r}`)).size).toBe(2)
+      expect((await row()).cells).toBeNull()
+    })
+
+    it('enregistre un placement valide et le rend, au PUT comme au GET', async () => {
+      const res = await put({ userCardIds: [userCard1Id, userCard2Id], cells })
+      expect(res.statusCode).toBe(200)
+      expect((res.json() as Placed).team.map((u) => u.cell)).toEqual(cells)
+      expect((await row()).cells).toEqual(cells)
+      const get = await app.inject({
+        method: 'GET',
+        url: '/combat/teams/campaign',
+        headers: { cookie: cookies },
+      })
+      expect((get.json() as Placed).team.map((u) => u.cell)).toEqual(cells)
+    })
+
+    it.each([
+      ['mauvaise longueur', [{ q: -1, r: 0 }]],
+      ['case du camp adverse', [{ q: 1, r: 0 }, { q: -1, r: 0 }]],
+      ['case en double', [{ q: -1, r: 0 }, { q: -1, r: 0 }]],
+    ])('refuse un placement : %s', async (_name, bad) => {
+      const res = await put({
+        userCardIds: [userCard1Id, userCard2Id],
+        cells: bad,
+      })
+      expect(res.statusCode).toBe(400)
+      expect((await row()).cells).toEqual(cells)
+    })
+
+    it('un placement corrompu en base ne casse pas la lecture', async () => {
+      const saved = await row()
+      await app.iocContainer.postgresOrm.prisma.userCombatTeam.update({
+        where: { id: saved.id },
+        data: { cells: [{ q: -1, r: 0 }] },
+      })
+      const get = await app.inject({
+        method: 'GET',
+        url: '/combat/teams/campaign',
+        headers: { cookie: cookies },
+      })
+      expect(get.statusCode).toBe(200)
+      expect((get.json() as Placed).team).toHaveLength(2)
+    })
+
+    it('changer les cartes sans placement efface le placement enregistré', async () => {
+      await put({ userCardIds: [userCard1Id, userCard2Id], cells })
+      const res = await put({ userCardIds: [userCard2Id, userCard1Id] })
+      expect(res.statusCode).toBe(200)
+      expect((await row()).cells).toBeNull()
+    })
+  })
 })
