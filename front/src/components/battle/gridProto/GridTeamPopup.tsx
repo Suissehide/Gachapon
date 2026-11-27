@@ -5,12 +5,21 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
+  ARCHETYPE_FILTER_OPTIONS,
+  type ArchetypeFilter,
+  ELEMENT_OPTIONS,
+  type ElementFilter,
+  FilterField,
+  RARITY_OPTIONS,
+  type RarityFilter,
+} from '../../collection/CollectionFilters.tsx'
+import {
   type PickerCard,
   RosterGrid,
   Slot,
 } from '../../team/teamPickerParts.tsx'
 import { Button } from '../../ui/button.tsx'
-import { Input } from '../../ui/input.tsx'
+import { Input, Select } from '../../ui/input.tsx'
 import {
   Popup,
   PopupBody,
@@ -38,9 +47,12 @@ export function GridTeamPopup({
   value: string[]
   onValidate: (ids: string[]) => void
 }) {
-  const { t } = useTranslation(['team', 'common'])
+  const { t } = useTranslation(['team', 'collection'])
   const [selectedIds, setSelectedIds] = useState<string[]>(value)
   const [search, setSearch] = useState('')
+  const [rarity, setRarity] = useState<RarityFilter>('all')
+  const [element, setElement] = useState<ElementFilter>('all')
+  const [archetype, setArchetype] = useState<ArchetypeFilter>('all')
 
   useEffect(() => {
     if (open) {
@@ -52,8 +64,14 @@ export function GridTeamPopup({
   const query = search.trim().toLowerCase()
   const roster = useMemo(
     () =>
-      query ? cards.filter((c) => c.name.toLowerCase().includes(query)) : cards,
-    [cards, query],
+      cards.filter(
+        (c) =>
+          (rarity === 'all' || c.rarity === rarity) &&
+          (element === 'all' || c.element === element) &&
+          (archetype === 'all' || c.archetype === archetype) &&
+          c.name.toLowerCase().includes(query),
+      ),
+    [cards, query, rarity, element, archetype],
   )
   const toggle = (id: string) =>
     setSelectedIds((cur) =>
@@ -92,11 +110,60 @@ export function GridTeamPopup({
               )
             })}
           </div>
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('common:multiSelect.searchPlaceholder')}
-          />
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+            <FilterField
+              id="grid-team-search"
+              label={t('collection:cardPicker.searchLabel')}
+            >
+              <Input
+                id="grid-team-search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('collection:cardPicker.searchPlaceholder')}
+              />
+            </FilterField>
+            <FilterField
+              id="grid-team-rarity"
+              label={t('collection:filters.labels.rarity')}
+            >
+              <Select
+                id="grid-team-rarity"
+                options={RARITY_OPTIONS}
+                value={rarity}
+                onValueChange={(v) => setRarity(v as RarityFilter)}
+                clearable={false}
+              />
+            </FilterField>
+            <FilterField
+              id="grid-team-element"
+              label={t('collection:filters.labels.element')}
+            >
+              <Select
+                id="grid-team-element"
+                options={ELEMENT_OPTIONS}
+                value={element}
+                onValueChange={(v) => setElement(v as ElementFilter)}
+                clearable={false}
+              />
+            </FilterField>
+            <FilterField
+              id="grid-team-archetype"
+              label={t('collection:filters.labels.archetype')}
+            >
+              <Select
+                id="grid-team-archetype"
+                options={ARCHETYPE_FILTER_OPTIONS}
+                value={archetype}
+                onValueChange={(v) => setArchetype(v as ArchetypeFilter)}
+                clearable={false}
+              />
+            </FilterField>
+          </div>
+          {roster.length === 0 && (
+            <p className="py-8 text-center text-sm text-text-light">
+              {t('collection:cardPicker.empty')}
+            </p>
+          )}
           <RosterGrid
             roster={roster}
             selectedIds={selectedIds}
