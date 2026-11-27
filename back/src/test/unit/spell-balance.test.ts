@@ -55,14 +55,11 @@ describe('équilibre des sorts', () => {
   })
 
   it('chaque carte lance son sort, résurrections à part', () => {
-    const silent = result.cards
-      .filter((c) => c.casts === 0)
-      .filter(
-        (c) =>
-          !rareBricksOf(CARD_SPELLS[c.code]?.spell ?? sample[0].spell).includes(
-            'REVIVE',
-          ),
-      )
+    const revives = (code: string): boolean => {
+      const spell = CARD_SPELLS[code]?.spell
+      return spell !== undefined && rareBricksOf(spell).includes('REVIVE')
+    }
+    const silent = result.cards.filter((c) => c.casts === 0 && !revives(c.code))
     expect(silent.map((c) => c.code)).toEqual([])
   })
 })
