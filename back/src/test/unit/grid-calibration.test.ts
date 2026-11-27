@@ -4,8 +4,15 @@ import { campaignProfile } from '../../../prisma/seed/balance-calibration'
 import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
 import { simulateGridBattle } from '../../main/domain/combat/grid/grid-simulator'
 import { cellKey } from '../../main/domain/combat/grid/hex'
-import { gridReferenceTeam, spread } from '../helpers/grid-calibration'
-import { dummy } from './grid-fixtures'
+import {
+  campaignWinRateOnGrid,
+  counterElementOf,
+  fitScale,
+  gridReferenceTeam,
+  gridWinRate,
+  spread,
+} from '../helpers/grid-calibration'
+import { dummy, unit } from './grid-fixtures'
 
 describe('joueur de référence sur la grille', () => {
   const profile = campaignProfile(8, 5)
@@ -73,5 +80,48 @@ describe('joueur de référence sur la grille', () => {
         seed: 'x',
       }),
     ).not.toThrow()
+  })
+})
+
+describe('mesure et recherche d’échelle', () => {
+  const profile = campaignProfile(8, 5)
+  const player = (seed: number) =>
+    gridReferenceTeam(profile, { size: 5, element: null, seed })
+
+  it('trouve l’échelle qui donne le taux voulu', () => {
+    const fit = fitScale({
+      target: 0.7,
+      winRateAt: (s) => Math.max(0, Math.min(1, 1 - s / 10)),
+    })
+    expect(fit.reached).toBe(true)
+    expect(Math.abs(fit.scale - 3)).toBeLessThan(0.1)
+    expect(Math.abs(fit.winRate - 0.7)).toBeLessThan(0.02)
+  })
+
+  it('signale une cible hors d’atteinte au lieu de rendre une borne en silence', () => {
+    const always = fitScale({ target: 0.7, winRateAt: () => 1 })
+    expect(always).toMatchObject({ reached: false, scale: 5000 })
+    const never = fitScale({ target: 0.7, winRateAt: () => 0 })
+    expect(never).toMatchObject({ reached: false, scale: 0.05 })
+  })
+
+  it('compte une victoire, une défaite, et un combat fini au temps comme une défaite', () => {
+    const run = (enemies: Parameters<typeof gridWinRate>[0]['enemies']) =>
+      gridWinRate({ player, enemies, runs: 4, tag: 't' })
+    expect(run([dummy('B0', 1, 0, { hp: 100 })])).toBe(1)
+    expect(run([unit('B0', 1, 0, { hp: 1e9, atk: 1e6, range: 6 })])).toBe(0)
+    expect(run([dummy('B0', 1, 0, { hp: 1e9 })])).toBe(0)
+  })
+
+  it('un niveau plus dur se gagne moins souvent', () => {
+    expect(campaignWinRateOnGrid(8, 5, 0.3, 12)).toBeGreaterThan(
+      campaignWinRateOnGrid(8, 5, 300, 12),
+    )
+  })
+
+  it('choisit l’élément qui contre celui d’en face', () => {
+    const foes = (element: string | null) => [dummy('B0', 1, 0, { element })]
+    expect(counterElementOf(foes('FIRE'))).toBe('WATER')
+    expect(counterElementOf(foes(null))).toBeNull()
   })
 })
