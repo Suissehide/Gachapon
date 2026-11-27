@@ -9,10 +9,10 @@ CREATE UNIQUE INDEX "Card_code_key" ON "Card"("code");
 
 
 -- Le code d'une carte est le nom de fichier de son illustration quand il a la
--- forme d'un code de roster. Un code porté par deux cartes n'est donné à
+-- forme d'un code de roster, et lui seul (« copie_HUM-037.png » n'en est pas un). Un code porté par deux cartes n'est donné à
 -- aucune : l'unicité prime.
 WITH candidats AS (
-  SELECT id, substring("imageUrl" from '([A-Z]{2,4}-[0-9]{3})\.[A-Za-z0-9]+$') AS code
+  SELECT id, substring("imageUrl" from '(?:^|/)([A-Z]{2,4}-[0-9]{3})\.[A-Za-z0-9]+$') AS code
   FROM "Card"
   WHERE "imageUrl" IS NOT NULL
 ), uniques AS (
