@@ -58,6 +58,7 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
       return {
         cards: cards.map((c) => ({
           id: c.id,
+          code: c.code,
           name: c.name,
           imageUrl: resolveUrl(c.imageUrl),
           rarity: c.rarity,
@@ -109,6 +110,7 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
           id: uc.id,
           card: {
             id: uc.card.id,
+            code: uc.card.code,
             name: uc.card.name,
             imageUrl: resolveUrl(uc.card.imageUrl),
             rarity: uc.card.rarity,

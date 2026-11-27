@@ -78,6 +78,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'media.imageTooLarge': 'Image too large (max 5 MB)',
   'media.uploadFailed': 'Upload failed',
   'cards.imageOrUrlRequired': 'Either an image file or imageUrl is required',
+  'cards.codeAlreadyUsed': 'Another card already uses the code {{code}}',
   'cards.noImageProvided': 'No image provided',
 
   // --- gacha ---
