@@ -83,6 +83,25 @@ function displace(sim: Sim, f: Fighter, to: Cell, kind: DisplaceKind): void {
   f.cell = to
 }
 
+/** Pose `caster` sur la case libre voisine de `target` la plus proche de lui. */
+export function leap(sim: Sim, caster: Fighter, target: Fighter): void {
+  if (hexDistance(caster.cell, target.cell) <= 1) {
+    return
+  }
+  const landing = lowest(
+    hexNeighbors(target.cell).filter((cell) => isFree(sim, cell)),
+    (cell) => hexDistance(caster.cell, cell),
+  )
+  if (landing.length === 0) {
+    return
+  }
+  const to =
+    landing.length === 1 ? (landing[0] as Cell) : pick(landing, sim.rng)
+  displace(sim, caster, to, 'LEAP')
+  // Il s'accroche à celle sur qui il vient de sauter.
+  caster.targetId = target.unit.id
+}
+
 /** Fait suivre `path` à `target` jusqu'à la première case qui n'est pas libre. */
 function slide(
   sim: Sim,
@@ -472,23 +491,7 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
       'PULL',
     )
   },
-  LEAP: (sim, caster, _effect, target) => {
-    if (hexDistance(caster.cell, target.cell) <= 1) {
-      return
-    }
-    const landing = lowest(
-      hexNeighbors(target.cell).filter((cell) => isFree(sim, cell)),
-      (cell) => hexDistance(caster.cell, cell),
-    )
-    if (landing.length === 0) {
-      return
-    }
-    const to =
-      landing.length === 1 ? (landing[0] as Cell) : pick(landing, sim.rng)
-    displace(sim, caster, to, 'LEAP')
-    // Il s'accroche à celle sur qui il vient de sauter.
-    caster.targetId = target.unit.id
-  },
+  LEAP: (sim, caster, _effect, target) => leap(sim, caster, target),
   SWAP: (sim, caster, _effect, target) => {
     if (!(caster.unit.mobile && target.unit.mobile)) {
       return

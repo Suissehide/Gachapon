@@ -142,4 +142,12 @@ describe('toGridUnit', () => {
     expect(result.log.length).toBeGreaterThan(10)
     expect(result.log.some((e) => e.type === 'CAST')).toBe(true)
   })
+
+  it('seul l’Assassin bondit à l’ouverture', () => {
+    const leaps = (archetype: CardArchetype) =>
+      toGridUnit(input({ code: codeOf('RARE', archetype) }), R).openingLeap ===
+      true
+    expect(leaps('ASSASSIN')).toBe(true)
+    expect(leaps('FIGHTER')).toBe(false)
+  })
 })
