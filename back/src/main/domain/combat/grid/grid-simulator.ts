@@ -34,6 +34,8 @@ export type GridUnit = {
   basicAttack?: boolean
   /** Énergie gagnée avec le temps, en plus des attaques et des coups reçus. */
   energyPerSec?: number
+  /** Bondit au contact de l'ennemi le plus loin dès le début du combat. */
+  openingLeap?: boolean
   /** Un boss ne peut pas être exécuté ; l'écran l'affiche en carte géante. */
   boss?: boolean
   // Affichage seulement : recopiés par les appelants pour l'écran.

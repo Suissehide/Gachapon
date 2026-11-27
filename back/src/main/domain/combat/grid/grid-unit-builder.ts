@@ -44,6 +44,8 @@ export function toGridUnit(input: GridUnitInput, rules: GridRules): GridUnit {
     baseDef: base.def,
     baseSpd: base.spd,
     level: input.level,
+    // L'Assassin commence dans la ligne arrière adverse.
+    ...(card.archetype === 'ASSASSIN' && { openingLeap: true }),
     palier: input.palier,
     finishes: input.finishes,
     pieces: input.pieces,
@@ -64,6 +66,8 @@ export function toGridUnit(input: GridUnitInput, rules: GridRules): GridUnit {
     rarity: card.rarity,
     archetype: card.archetype,
     level: input.level,
+    // L'Assassin commence dans la ligne arrière adverse.
+    ...(card.archetype === 'ASSASSIN' && { openingLeap: true }),
     ...(input.name !== undefined && { name: input.name }),
     ...(input.imageUrl !== undefined && { imageUrl: input.imageUrl }),
   }

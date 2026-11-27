@@ -184,6 +184,53 @@ describe('sauter et échanger', () => {
     expect(ofType(log, 'DISPLACE')).toHaveLength(0)
   })
 
+  it('un bond d’ouverture pose l’unité sur l’ennemi le plus loin dès t = 0', () => {
+    const { log } = simulateGridBattle(
+      battle(
+        [unit('A0', -1, 0, { range: 1, openingLeap: true })],
+        [dummy('B0', 1, 0, { hp: BIG }), dummy('B1', 3, 0, { hp: BIG })],
+        { rules: { timeoutMs: 6000 } },
+      ),
+    )
+    expect(log[0]).toMatchObject({
+      t: 0,
+      type: 'DISPLACE',
+      unitId: 'A0',
+      from: c(-1, 0),
+      to: c(2, 0),
+      kind: 'LEAP',
+    })
+    expect(ofType(log, 'MOVE')).toHaveLength(0)
+    expect(ofType(log, 'ATTACK').every((e) => e.targetId === 'B1')).toBe(true)
+  })
+
+  it('deux bonds d’ouverture se croisent : chacun vise la place de départ de l’autre camp', () => {
+    const { log } = simulateGridBattle(
+      battle(
+        [unit('A0', -1, 0, { range: 1, openingLeap: true }), dummy('A1', -3, 0, { hp: BIG })],
+        [unit('B0', 1, 0, { range: 1, openingLeap: true }), dummy('B1', 3, 0, { hp: BIG })],
+        { rules: { timeoutMs: 1000 } },
+      ),
+    )
+    expect(
+      ofType(log, 'DISPLACE').map((e) => [e.unitId, e.to]),
+    ).toEqual([
+      ['A0', c(2, 0)],
+      ['B0', c(-2, 0)],
+    ])
+  })
+
+  it('une unité immobile ne bondit pas à l’ouverture', () => {
+    const { log } = simulateGridBattle(
+      battle(
+        [unit('A0', -1, 0, { range: 1, mobile: false, openingLeap: true })],
+        [dummy('B0', 3, 0, { hp: BIG })],
+        { rules: { timeoutMs: 1000 } },
+      ),
+    )
+    expect(ofType(log, 'DISPLACE')).toHaveLength(0)
+  })
+
   it('SWAP échange les cases du lanceur et de la cible', () => {
     const log = moves([caster('TARGET', [{ type: 'SWAP' }])], [pawn('B0', 1, 0)])
     expect(log.map((e) => [e.unitId, e.from, e.to, e.kind])).toEqual([

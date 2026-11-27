@@ -1,6 +1,6 @@
 import { _internals } from '../battle-simulator.domain'
 import { elementMultiplier } from '../element'
-import { castSpell } from './effects'
+import { castSpell, leap } from './effects'
 import {
   attackInterval,
   energyField,
@@ -339,6 +339,23 @@ export function runGridBattle(
   // décalée, pour que les équipes ne frappent pas au même instant.
   for (const f of sim.fighters) {
     f.attackReadyAt = Math.floor(rng() * attackInterval(f, sim))
+  }
+
+  // Les bonds d'ouverture se décident tous sur les places de départ, avant
+  // que le premier ne déplace qui que ce soit.
+  const leaps = sim.fighters
+    .filter((f) => f.unit.openingLeap && f.unit.mobile)
+    .map((f): [Fighter, Fighter] => [
+      f,
+      pick(
+        lowest(enemiesOf(sim, f), (e) => -hexDistance(f.cell, e.cell)),
+        rng,
+      ),
+    ])
+  for (const [f, target] of leaps) {
+    leap(sim, f, target)
+    f.busyUntil = rules.displaceMs
+    f.nextAt = f.busyUntil
   }
 
   while (true) {
