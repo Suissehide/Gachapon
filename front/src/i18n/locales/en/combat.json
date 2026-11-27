@@ -313,6 +313,8 @@
       "SHIELD": "Shield",
       "DOT": "Burn",
       "BOMB": "Bomb"
-    }
+    },
+    "teamA": "Your team",
+    "teamB": "Enemy team"
   }
 }
