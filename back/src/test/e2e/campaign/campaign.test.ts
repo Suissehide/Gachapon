@@ -522,8 +522,9 @@ describe('Campaign routes', () => {
         url: `/campaign/stages/${stray.id}/battle`,
         headers: { cookie: cookies },
       })
-      expect(fight.statusCode).toBeGreaterThanOrEqual(400)
-      expect(fight.statusCode).toBeLessThan(500)
+      // Verrouillé (403) ou introuvable (404) selon la progression du joueur :
+      // dans les deux cas un refus net, jamais une erreur serveur.
+      expect([403, 404]).toContain(fight.statusCode)
     } finally {
       await prisma.campaignStage.delete({ where: { id: stray.id } })
     }

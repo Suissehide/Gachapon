@@ -16,7 +16,7 @@ import { setCombatTeam } from '../../helpers/combat-team-fixture'
  *
  * Niveau 1-4, réservé à ce fichier : les ennemis viennent du contenu du jeu,
  * et une carte seule ne bat que les trois monstres du chapitre 1
- * (1-1 à 1-3 = campaign.test.ts, chapitre 3 =
+ * (1-1 à 1-3 = campaign.test.ts, 1-5 =
  * levelup-refill.test.ts) — aucune collision sur `campaignStage`, table
  * partagée par tous les fichiers e2e du dossier.
  */
@@ -167,7 +167,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     await app.close()
   })
 
-  function findStage98(campaignBody: any) {
+  function findOwnStage(campaignBody: any) {
     const chapter = campaignBody.chapters.find((c: any) => c.chapter === 1)
     expect(chapter).toBeDefined()
     const stage = chapter.stages.find((s: any) => s.id === stageId)
@@ -183,7 +183,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
       headers: { cookie: cookies },
     })
     expect(res.statusCode).toBe(200)
-    const stage = findStage98(res.json())
+    const stage = findOwnStage(res.json())
     expect(stage.rewardPreview.firstClear.xp).toBe(FIRST_CLEAR_XP)
     expect(stage.rewardPreview.farm.xp).toBe(FARM_XP)
   })
@@ -206,7 +206,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
       headers: { cookie: cookies },
     })
     expect(preview.statusCode).toBe(200)
-    const stage = findStage98(preview.json())
+    const stage = findOwnStage(preview.json())
     expect(stage.rewardPreview.firstClear.xp).toBe(expectedFirstClear)
     expect(stage.rewardPreview.farm.xp).toBe(expectedFarm)
 

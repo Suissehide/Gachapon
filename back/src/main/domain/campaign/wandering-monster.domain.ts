@@ -6,6 +6,7 @@ import type {
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import {
   encounterPower,
+  hasCampaignEncounter,
   wandererEncounter,
 } from '../content/monsters/encounters'
 import { retryOnSerialization } from '../shared/retry-serialization'
@@ -60,6 +61,10 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
       return null
     }
 
+    // Un niveau que le contenu du jeu ne décrit pas n'a pas d'errant.
+    if (!hasCampaignEncounter(wm.stage.chapter, wm.stage.index)) {
+      return null
+    }
     const [solo] = wandererEncounter(wm.stage.chapter, wm.stage.index)
     if (!solo) {
       throw new Error('Monstre errant sans unité')

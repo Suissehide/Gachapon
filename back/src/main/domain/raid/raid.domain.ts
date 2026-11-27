@@ -338,11 +338,14 @@ export class RaidDomain implements IRaidDomain {
       setDefs: ReturnType<typeof setBonusesFromConfig>
     },
   ): Promise<{ userCardIds: string[]; teamUnits: SimulatorUnit[] }> {
-    const { userCardIds } = await this.#combatTeamTx.resolveIdsInTx(
+    const resolved = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,
       RAID_TEAM_KEY,
     )
+    // Le raid joue encore l'ancien moteur, réglé pour trois cartes : une
+    // équipe de cinq n'y aligne que ses trois premières.
+    const userCardIds = resolved.userCardIds.slice(0, 3)
     if (userCardIds.length === 0) {
       throw Boom.badRequest(errorMessage('combat.noTeamComposed'))
     }

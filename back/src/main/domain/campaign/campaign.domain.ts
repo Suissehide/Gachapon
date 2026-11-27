@@ -812,7 +812,7 @@ export class CampaignDomain {
             userId,
             monster.stage,
             { cfg: c, setDefs },
-            wandererEncounter(monster.stage.chapter, monster.stage.index),
+            () => wandererEncounter(monster.stage.chapter, monster.stage.index),
           )
           const battle = {
             won: sim.won,
@@ -1658,7 +1658,7 @@ export class CampaignDomain {
     userId: string,
     stage: { id: string; chapter: number; index: number },
     ctx: StageSimCtx,
-    imposed?: GridUnit[],
+    imposed?: () => GridUnit[],
   ): Promise<{
     won: boolean
     seed: string
@@ -1673,7 +1673,9 @@ export class CampaignDomain {
     if (!hasCampaignEncounter(stage.chapter, stage.index)) {
       throw Boom.notFound(errorMessage('campaign.stageNotFound'))
     }
-    const enemies = imposed ?? campaignEncounter(stage.chapter, stage.index)
+    const enemies = imposed
+      ? imposed()
+      : campaignEncounter(stage.chapter, stage.index)
     const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,
@@ -1697,6 +1699,9 @@ export class CampaignDomain {
       setDefs,
       publicUrl: (key) => this.#storageClient.publicUrl(key),
     })
+    if (teamUnits.length === 0) {
+      throw Boom.badRequest(errorMessage('combat.cardsNotOwnedByPlayer'))
+    }
     const enemyUnits = enemies.map((unit) => ({
       ...unit,
       imageUrl: this.#resolveEnemyImage(unit.imageUrl),

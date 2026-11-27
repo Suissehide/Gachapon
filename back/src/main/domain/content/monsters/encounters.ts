@@ -210,13 +210,15 @@ export function towerEncounter(
 /** Le monstre errant d'un niveau : un de ses monstres offensifs, seul, en boss. */
 export function wandererEncounter(
   chapter: number,
-  index: number,
-  scale = at(
-    at(WANDERER_SCALES, chapter - 1, 'Échelles'),
-    index - 1,
-    'Échelles',
-  ),
+  stageIndex: number,
+  scale?: number,
 ): GridUnit[] {
+  // Un niveau de boss n'a pas de monstres : son errant est celui du niveau
+  // qui le précède.
+  const index = Math.min(stageIndex, STAGES_PER_CHAPTER - 1)
+  const scaled =
+    scale ??
+    at(at(WANDERER_SCALES, chapter - 1, 'Échelles'), index - 1, 'Échelles')
   // Seul contre une équipe, il doit pouvoir la vaincre : un Tank ou un
   // Soutien errant ne ferait que durer jusqu'à la fin du temps.
   const monsters = campaignMonsters(chapter, index)
@@ -228,7 +230,7 @@ export function wandererEncounter(
       id: 'B0',
       cell: BOSS_CELL,
       variant,
-      scale,
+      scale: scaled,
       boss: true,
       hpMult: WANDERER_HP_MULT,
       appearance: spriteKey(variant.family, chapter * 10 + index),
