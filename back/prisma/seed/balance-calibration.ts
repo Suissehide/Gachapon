@@ -68,13 +68,13 @@ import { setBonusesFromConfig } from '../../src/main/domain/equipment/set-bonuse
 // Recopiées des DEFAULTS de `config.service.ts` : un module pur ne lit pas la
 // config, et la calibration doit se faire contre les valeurs par défaut, pas
 // contre le réglage d'une base particulière.
-const BASE_STATS = { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 }
+export const BASE_STATS = { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 }
 /** Seuil de défense K (GlobalConfig `combat.defMitigationRef`). */
 const DEFENSE_K = 1000
 const ELEMENT_ADVANTAGE_MULT = 1.25
 const ELEMENT_DISADVANTAGE_MULT = 1 / 1.3
 
-const SET_DEFS = setBonusesFromConfig({
+export const SET_DEFS = setBonusesFromConfig({
   'set.fureurCritDmgPct': 55,
   'set.affutCritRatePct': 25,
   'set.perceeArmorPenPct': 25,
@@ -99,7 +99,7 @@ const SUBSTAT_RANGES: SubstatRanges = {
 }
 
 /** PRNG déterministe — le harnais ne doit jamais dépendre de Math.random. */
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) >>> 0
@@ -245,7 +245,7 @@ export interface ProfilePiece {
 }
 
 /** Les trois cartes d'un profil, quelle que soit la façon dont il les décrit. */
-function profileCards(profile: ReferenceProfile): ProfileCard[] {
+export function profileCards(profile: ReferenceProfile): ProfileCard[] {
   return [0, 1, 2].map(
     (idx) =>
       profile.cards?.[idx] ?? {
@@ -333,6 +333,25 @@ export function gearTier(tier: number): GearTier {
  * les ultimes s'ajoutent — la bande d'équilibre des ultimes garantit que la
  * composition pèse peu sur la mesure.
  */
+/**
+ * L'équipement d'une carte du joueur de référence. Chaque appel tire ses
+ * sous-stats dans `rng` : une équipe l'appelle une fois par carte, dans l'ordre.
+ */
+export function referencePieces(profile: ReferenceProfile, rng: () => number) {
+  const worn = wornPieces(profile)
+  return REFERENCE_BUILD.slice(0, worn.length).map((b, i) => {
+    const { rarity, level } = worn[i] ?? { rarity: 'COMMON', level: 0 }
+    const row = catalogPiece(b.slot, b.setKey, rarity, b.mainStat)
+    return {
+      bonuses: row.bonuses as Record<string, number>,
+      level,
+      substats: substatsFor(rarity, level, rng),
+      baseBoost: 0,
+      setKey: row.setKey as string,
+    }
+  })
+}
+
 const REFERENCE_ARCHETYPES = ['MAGE', 'FIGHTER', 'SUPPORT'] as const
 
 export function referenceTeam(
@@ -340,22 +359,10 @@ export function referenceTeam(
   opts: { element: string | null; seed: number },
 ): SimulatorUnit[] {
   const rng = mulberry32(opts.seed)
-  const worn = wornPieces(profile)
-  const build = REFERENCE_BUILD.slice(0, worn.length)
   return profileCards(profile).map((card, idx) => {
     const base = RARITY_BASE[card.rarity]
     const palier = Math.min(7, Math.ceil(card.level / 10))
-    const pieces = build.map((b, i) => {
-      const { rarity, level } = worn[i] ?? { rarity: 'COMMON', level: 0 }
-      const row = catalogPiece(b.slot, b.setKey, rarity, b.mainStat)
-      return {
-        bonuses: row.bonuses as Record<string, number>,
-        level,
-        substats: substatsFor(rarity, level, rng),
-        baseBoost: 0,
-        setKey: row.setKey as string,
-      }
-    })
+    const pieces = referencePieces(profile, rng)
     const stats = computeEquippedCardStats({
       baseHp: base.hp,
       baseAtk: base.atk,
