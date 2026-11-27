@@ -26,6 +26,7 @@ import { PageHeader } from '../components/shared/PageHeader.tsx'
 import { PageShell } from '../components/shared/PageShell.tsx'
 import { TcgCardFace } from '../components/shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../components/ui/button.tsx'
+import { MultiSelect } from '../components/ui/multiSelect.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
 import {
   ARCHETYPE_ICONS,
@@ -82,12 +83,6 @@ const ENEMY_FORMATIONS = {
 } as const
 type Formation = keyof typeof ENEMY_FORMATIONS
 const BOSS_INDEX = 1
-
-// Codes joués quand le catalogue n'a pas de carte de l'archétype voulu.
-const SAMPLE_CODES: Record<Side, string[]> = {
-  A: ['HUM-030', 'HUM-037', 'HUM-035', 'HUM-021', 'HUM-001'],
-  B: ['HUM-036', 'HUM-038', 'HUM-034', 'HUM-031', 'HUM-022'],
-}
 
 type Phase = 'placement' | 'fight' | 'done'
 type Speed = '1' | '2' | '4'
@@ -172,33 +167,61 @@ function DevCombatGrid() {
   const battle = useGridDebugBattle()
   const result = battle.data
 
-  const { allies, enemies } = useMemo(() => {
+  // Cartes choisies par camp ; `null` tant qu'on garde l'équipe par défaut.
+  const [chosen, setChosen] = useState<Record<Side, string[] | null>>({
+    A: null,
+    B: null,
+  })
+  const { allies, enemies, teamIds } = useMemo(() => {
+    const playable = (cards ?? []).filter((c) => codeOf(c.imageUrl))
+    // Par défaut : la première carte de chaque archétype voulu.
     const used = new Set<string>()
-    const pick = (archetypes: CardArchetype[], side: Side) =>
-      archetypes.map((archetype, i): Unit => {
-        const card = cards?.find(
-          (c) => c.archetype === archetype && c.imageUrl && !used.has(c.id),
+    const byArchetype = (archetypes: CardArchetype[]) =>
+      archetypes.flatMap((archetype) => {
+        const card = playable.find(
+          (c) => c.archetype === archetype && !used.has(c.id),
         )
-        if (card) {
-          used.add(card.id)
+        if (!card) {
+          return []
         }
-        return {
-          id: `${side}${i}`,
-          code: codeOf(card?.imageUrl) ?? SAMPLE_CODES[side][i],
-          name: card?.name ?? archetypeName(archetype),
-          imageUrl: card?.imageUrl ?? null,
-          rarity: card?.rarity ?? 'RARE',
-          element: card?.element ?? null,
-          archetype,
-          // Niveaux arbitraires : le catalogue n'en porte pas.
-          level: 60 - i * 3 - (side === 'B' ? 2 : 0),
-        }
+        used.add(card.id)
+        return [card.id]
       })
-    return {
-      allies: pick(ALLY_ARCHETYPES, 'A'),
-      enemies: pick(ENEMY_ARCHETYPES, 'B'),
+    const ids: Record<Side, string[]> = {
+      A: chosen.A ?? byArchetype(ALLY_ARCHETYPES),
+      B: chosen.B ?? byArchetype(ENEMY_ARCHETYPES),
     }
-  }, [cards])
+    const team = (side: Side) =>
+      ids[side].flatMap((id, i): Unit[] => {
+        const card = playable.find((c) => c.id === id)
+        return card
+          ? [
+              {
+                id: `${side}${i}`,
+                code: codeOf(card.imageUrl),
+                name: card.name,
+                imageUrl: card.imageUrl,
+                rarity: card.rarity,
+                element: card.element,
+                archetype: card.archetype,
+                // Niveaux arbitraires : le catalogue n'en porte pas.
+                level: 60 - i * 3 - (side === 'B' ? 2 : 0),
+              },
+            ]
+          : []
+      })
+    return { allies: team('A'), enemies: team('B'), teamIds: ids }
+  }, [cards, chosen])
+  const cardOptions = useMemo(
+    () =>
+      (cards ?? [])
+        .filter((c) => codeOf(c.imageUrl))
+        .map((c) => ({
+          value: c.id,
+          label: `${c.name} · ${archetypeName(c.archetype)} · ${c.rarity}`,
+        })),
+    [cards],
+  )
 
   // Mémoïsé : la scène 3D s'appuie sur l'identité du tableau.
   const lineup = useMemo(
@@ -340,6 +363,20 @@ function DevCombatGrid() {
             label: t(`gridDev.formation.${value as Formation}`),
           }))}
         />
+        {(['A', 'B'] as const).map((side) => (
+          <div key={side} className="w-56">
+            <MultiSelect
+              options={cardOptions}
+              value={teamIds[side]}
+              onChange={(ids) => {
+                setChosen((prev) => ({ ...prev, [side]: ids }))
+                reset()
+              }}
+              placeholder={t(side === 'A' ? 'gridDev.teamA' : 'gridDev.teamB')}
+              maxSelected={5}
+            />
+          </div>
+        ))}
         <SegmentedControl<Speed>
           value={speed}
           onChange={setSpeed}
@@ -411,7 +448,9 @@ function DevCombatGrid() {
               size="lg"
               className="gap-2"
               onClick={start}
-              disabled={battle.isPending}
+              disabled={
+                battle.isPending || allies.length === 0 || enemies.length === 0
+              }
             >
               <Play className="h-4 w-4" />
               {t('gridDev.start')}

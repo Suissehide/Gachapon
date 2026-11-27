@@ -313,6 +313,8 @@
       "SHIELD": "Bouclier",
       "DOT": "Brûlure",
       "BOMB": "Bombe"
-    }
+    },
+    "teamA": "Ton équipe",
+    "teamB": "Équipe adverse"
   }
 }
