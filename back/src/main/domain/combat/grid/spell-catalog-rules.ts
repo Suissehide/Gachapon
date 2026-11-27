@@ -162,7 +162,12 @@ function isRound(spell: Spell): boolean {
 type Fit = { spell: Spell; card: RosterCard; range: number }
 
 const SINGLE_TARGET = new Set(['TARGET', 'TARGET_ADJACENT'])
-const ALLY_SHAPES = new Set(['LOWEST_ALLY', 'ALL_ALLIES', 'DEAD_ALLY'])
+const ALLY_SHAPES = new Set([
+  'LOWEST_ALLY',
+  'ALL_ALLIES',
+  'DEAD_ALLY',
+  'ALLY_BOSS',
+])
 
 /** Attirer une cible déjà au contact ne la déplace pas. */
 const deadPull = ({ spell, range }: Fit): boolean =>

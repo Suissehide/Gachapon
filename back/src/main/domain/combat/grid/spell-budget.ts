@@ -34,6 +34,7 @@ export const SHAPE_TARGETS: Record<Shape['type'], number> = {
   ALL_ALLIES: 4,
   SELF: 1,
   DEAD_ALLY: 1,
+  ALLY_BOSS: 1,
 }
 
 /** Part des lancements où la condition est vraie. */

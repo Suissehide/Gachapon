@@ -86,6 +86,8 @@ const SHAPES: Record<Shape['type'], (shape: Shape, l: SpellLocale) => string> =
     ALL_ALLIES: (_s, l) =>
       t('S’applique à toute l’équipe.', 'Applies to the whole team.')[l],
     SELF: (_s, l) => t('S’applique au lanceur.', 'Applies to the caster.')[l],
+    ALLY_BOSS: (_s, l) =>
+      t('S’applique au boss allié.', 'Applies to the allied boss.')[l],
     DEAD_ALLY: (_s, l) =>
       t('Vise le dernier allié tombé.', 'Targets the last fallen ally.')[l],
   }

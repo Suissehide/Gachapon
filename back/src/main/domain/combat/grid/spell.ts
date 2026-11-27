@@ -36,6 +36,8 @@ export type Shape =
         | 'SELF'
         /** L'allié mort le plus récemment : la forme des résurrections. */
         | 'DEAD_ALLY'
+        /** L'allié marqué boss : la forme des totems. */
+        | 'ALLY_BOSS'
     }
   | { type: 'LINE'; length: number }
   | { type: 'CONE'; length: number }
@@ -158,6 +160,7 @@ const ALLY_SHAPES: ReadonlySet<Shape['type']> = new Set<Shape['type']>([
   'ALL_ALLIES',
   'SELF',
   'DEAD_ALLY',
+  'ALLY_BOSS',
 ])
 
 export const isEnemyShape = (shape: Shape): boolean =>
@@ -196,6 +199,7 @@ const SHAPE_TYPES: ReadonlySet<string> = new Set<Shape['type']>([
   'ALL_ALLIES',
   'SELF',
   'DEAD_ALLY',
+  'ALLY_BOSS',
 ])
 
 const EFFECT_TYPES: ReadonlySet<string> = new Set<Effect['type']>([
