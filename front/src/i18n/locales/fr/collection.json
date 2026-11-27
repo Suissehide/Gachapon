@@ -112,7 +112,8 @@
     "levelUp": "Monter au niveau sup.",
     "missingGold": "Pas assez d'or",
     "missingDust": "Pas assez de poussière",
-    "missingBoth": "Pas assez d'or et de poussière"
+    "missingBoth": "Pas assez d'or et de poussière",
+    "spellLabel": "Sort"
   },
   "slotsPanel": {
     "title": "Équipement",

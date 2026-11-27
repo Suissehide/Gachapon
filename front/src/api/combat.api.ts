@@ -106,6 +106,16 @@ export type CombatPointsView = {
 
 // ── Combat sur grille (moteur v2, écran de mise au point) ───────────────────
 
+/** Le sort d'une carte, décrit aux chiffres d'un palier. */
+export type CardSpellView = {
+  nameFr: string
+  nameEn: string
+  cost: number
+  startEnergy: number
+  linesFr: string[]
+  linesEn: string[]
+}
+
 /** Case en coordonnées axiales, celles du moteur. */
 export type GridCell = { q: number; r: number }
 export type GridDebugEntrant = {
@@ -296,6 +306,16 @@ export const CombatApi = {
     })
     if (!res.ok) {
       handleHttpError(res, {}, i18n.t('combat:apiTitles.operations.simulate'))
+    }
+    return res.json()
+  },
+
+  cardSpell: async (code: string, palier: number): Promise<CardSpellView> => {
+    const res = await fetchWithAuth(
+      `${apiUrl}/combat/spells/${encodeURIComponent(code)}?palier=${palier}`,
+    )
+    if (!res.ok) {
+      throw new Error(String(res.status))
     }
     return res.json()
   },

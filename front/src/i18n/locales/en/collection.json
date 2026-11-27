@@ -112,7 +112,8 @@
     "levelUp": "Level up",
     "missingGold": "Not enough gold",
     "missingDust": "Not enough dust",
-    "missingBoth": "Not enough gold and dust"
+    "missingBoth": "Not enough gold and dust",
+    "spellLabel": "Spell"
   },
   "slotsPanel": {
     "title": "Equipment",
