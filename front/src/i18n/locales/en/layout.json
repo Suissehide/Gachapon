@@ -86,7 +86,8 @@
       "social": "Social"
     },
     "groupBadgeAriaLabel": "{{section}}, new",
-    "nextInSuffix": " · next in {{timer}}"
+    "nextInSuffix": " · next in {{timer}}",
+    "teamMeta": "Lv. {{level}} · {{count}}/{{max}} members"
   },
   "localeSwitcher": {
     "menuTitle": "Change language"

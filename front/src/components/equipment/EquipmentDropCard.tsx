@@ -1,5 +1,5 @@
-import { Trash2 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { ChevronRight, Trash2 } from 'lucide-react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EquipmentDrop } from '../../api/equipment.api.ts'
@@ -9,20 +9,25 @@ import {
 } from '../../components/collection/EquipmentSlotsPanel.tsx'
 import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
 import { useToast } from '../../hooks/useToast.ts'
-import i18n, { currentLocale } from '../../i18n/index.ts'
+import { currentLocale } from '../../i18n/index.ts'
 import { RARITY_LABEL_FR } from '../../libs/rarity.ts'
 import { cn, formatNumber } from '../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
 } from '../../queries/useEconomyConfig.ts'
-import { useSalvageGold, useSalvageItems } from '../../queries/useEquipment.ts'
+import {
+  useEquipmentSets,
+  useSalvageGold,
+  useSalvageItems,
+} from '../../queries/useEquipment.ts'
 import {
   formatBonusKey,
   scaledBaseBonus,
   statColorVar,
 } from '../../utils/cardStats.ts'
 import { Button } from '../ui/button.tsx'
+import { PopoverContent, PopoverRoot, PopoverTrigger } from '../ui/popover.tsx'
 
 // Rang de rareté, pour la jauge de 5 pastilles de l'en-tête (Commune 1/5 …
 // Légendaire 5/5). Le handoff la veut lisible d'un coup d'œil, avant même de
@@ -70,6 +75,16 @@ const RARITY_VARS: Record<string, Record<string, string>> = {
  * Valeur affichée d'une stat, arrondie. Un `Pct` s'affiche avec son signe
  * pourcent ; tout le reste est un plat.
  */
+/**
+ * Libellé d'une stat affichée avec sa valeur : « ATQ » plutôt que « % ATQ »,
+ * puisque la valeur porte déjà son « % » (« ATQ +18% »). Les filtres, qui
+ * listent les clés sans valeur, gardent `formatBonusKey` pour distinguer
+ * « ATQ » de « % ATQ ».
+ */
+function statLabel(key: string): string {
+  return formatBonusKey(key).replace(/^% /, '')
+}
+
 function formatValue(key: string, value: number): string {
   const rounded = Math.round(value)
   return key.endsWith('Pct') ? `+${rounded}%` : `+${rounded}`
@@ -229,8 +244,8 @@ export function EquipmentDropCard({
             } as React.CSSProperties
           }
         >
-          <span className="font-mono text-[11px] font-bold tracking-[0.16em] text-[color-mix(in_oklab,var(--sc)_70%,var(--text))]">
-            {formatBonusKey(main.key)}
+          <span className="font-display text-[15px] font-bold text-[color-mix(in_oklab,var(--sc)_70%,var(--text))]">
+            {statLabel(main.key)}
           </span>
           <span className="ml-auto font-display text-[26px] font-extrabold leading-none tabular-nums text-text">
             {formatValue(main.key, main.value)}
@@ -257,10 +272,10 @@ export function EquipmentDropCard({
                   (« % PÉNÉTRATION ARMURE ») et passaient à la ligne, ce qui
                   décalait la hauteur des tuiles voisines. */}
               <span
-                className="min-w-0 truncate font-mono text-[9px] whitespace-nowrap tracking-[0.08em] text-text-light"
-                title={formatBonusKey(s.key)}
+                className="min-w-0 truncate font-display text-[12px] font-semibold whitespace-nowrap text-text-light"
+                title={statLabel(s.key)}
               >
-                {formatBonusKey(s.key)}
+                {statLabel(s.key)}
               </span>
               <span className="ml-auto shrink-0 font-display text-sm font-extrabold tabular-nums text-text">
                 {formatValue(s.key, s.value)}
@@ -303,100 +318,256 @@ export function EquipmentDropCard({
   )
 }
 
+const LOOT_TILE =
+  'flex h-auto w-[104px] flex-col items-center gap-1 rounded-2xl border-[1.5px] border-border bg-card px-2 py-2.5 text-center whitespace-normal'
+
 /**
- * Confirmation qui remplace la fiche une fois la pièce détruite. Elle se cale
- * sur la place que la fiche occupait (`h-full` + contenu centré) : c'est le
- * gabarit posé par l'appelant qui décide de la taille, pas ce texte.
+ * Tuile compacte d'un gain d'écran de résultat : une icône, un titre, une
+ * ligne de précision. Les pièces et la poussière partagent ce gabarit pour
+ * qu'un balayage de vingt combats tienne en quelques rangées.
  */
-export function EquipmentScrapped({
-  gold,
-  className,
+export function LootTileBody({
+  icon,
+  iconClassName,
+  title,
+  subtitle,
 }: {
-  gold: number
-  className?: string
+  icon: ReactNode
+  iconClassName?: string
+  title: string
+  subtitle: string
 }) {
   return (
-    <div
-      className={cn(
-        'flex h-full items-center justify-center rounded-[14px] border border-emerald-200 bg-emerald-50 p-3.5 text-center font-mono text-xs font-bold tracking-[0.08em] text-emerald-800',
-        className,
-      )}
-    >
-      {i18n.t('equipment:drop.scrapped', {
-        amount: formatNumber(gold, currentLocale()),
-      })}
+    <>
+      <span
+        className={cn(
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+          iconClassName,
+        )}
+      >
+        {icon}
+      </span>
+      <b className="w-full truncate font-display text-[13px] leading-tight text-text">
+        {title}
+      </b>
+      <span className="w-full truncate font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-text-light">
+        {subtitle}
+      </span>
+    </>
+  )
+}
+
+const LOOT_ROW =
+  'flex h-auto w-full items-center justify-start gap-3 rounded-2xl border-[1.5px] bg-card px-3 py-2.5 text-left whitespace-normal'
+
+/**
+ * Corps d'une ligne de pièce (fenêtre de farm) : icône d'emplacement teintée
+ * par la rareté, « Arme · Sangsue », rareté + jauge + niveau, puis la stat
+ * principale et le nombre de sous-stats. Une pièce détruite affiche l'or rendu
+ * à la place des stats.
+ */
+function LootRowBody({
+  drop,
+  equipLevelScale,
+  scrappedGold,
+}: {
+  drop: EquipmentDrop
+  equipLevelScale: number
+  scrappedGold: number | null
+}) {
+  const { t } = useTranslation(['equipment', 'common'])
+  const { data: sets } = useEquipmentSets()
+  const setLabel = useMemo(
+    () => sets?.sets.find((s) => s.key === drop.setKey)?.label ?? drop.setKey,
+    [sets, drop.setKey],
+  )
+  const SlotIcon = SLOT_ICONS[drop.slot]
+  const tier = RARITY_TIER[drop.rarity] ?? 1
+  const main = mainStat(drop, equipLevelScale)
+  const subCount = drop.substats.length
+  // Stat principale, ou l'or rendu une fois la pièce détruite. Sur téléphone
+  // elle passe sous la rareté : à côté, elle écrasait le nom de la pièce.
+  const statNode =
+    scrappedGold !== null ? (
+      <span className="font-display text-[13px] font-extrabold text-primary">
+        {t('common:gold.amountPlus', {
+          amount: formatNumber(scrappedGold, currentLocale()),
+        })}
+      </span>
+    ) : main ? (
+      <span
+        className="w-fit whitespace-nowrap rounded-md px-2 py-0.5 font-display text-[13px] font-extrabold"
+        style={{
+          color: statColorVar(main.key),
+          backgroundColor: `color-mix(in oklab, ${statColorVar(main.key)} 12%, var(--card))`,
+        }}
+      >
+        {statLabel(main.key)} {formatValue(main.key, main.value)}
+      </span>
+    ) : null
+  return (
+    <>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(140deg,var(--rar),var(--rar-dark))] text-white shadow-[0_5px_14px_-6px_color-mix(in_oklab,var(--rar)_70%,transparent)]">
+        <SlotIcon className="h-5 w-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="truncate text-[15px] font-bold leading-tight text-text">
+          {SLOT_LABELS[drop.slot]}
+          <span className="font-medium text-text-light"> · {setLabel}</span>
+        </span>
+        <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.08em]">
+          <span className="text-[var(--rar)]">
+            {RARITY_LABEL_FR[drop.rarity]}
+          </span>
+          <span className="inline-flex gap-0.5" aria-hidden>
+            {Array.from({ length: TIER_MAX }, (_, i) => i + 1).map((i) => (
+              <span
+                key={i}
+                className={cn(
+                  'h-[5px] w-[5px] rounded-full',
+                  i <= tier ? 'bg-[var(--rar)]' : 'bg-border',
+                )}
+              />
+            ))}
+          </span>
+          <span className="text-text-light/70">
+            {t('equipment:drop.levelShort', { level: drop.level })}
+          </span>
+        </span>
+        <span className="flex sm:hidden">{statNode}</span>
+      </span>
+      <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+        {statNode}
+        {scrappedGold === null && (
+          <span className="whitespace-nowrap font-mono text-[10px] text-text-light/70">
+            {subCount > 0
+              ? t('equipment:drop.substats', { count: subCount })
+              : t('equipment:drop.noSubstats')}
+          </span>
+        )}
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-text-light/50" />
+    </>
+  )
+}
+
+export function LootTile({
+  className,
+  ...body
+}: Parameters<typeof LootTileBody>[0] & { className?: string }) {
+  return (
+    <div className={cn(LOOT_TILE, className)}>
+      <LootTileBody {...body} />
     </div>
   )
 }
 
 /**
- * Enveloppe pour l'écran de victoire : lit elle-même le barème de revente et
- * la mutation de destruction, porte l'état « détruite » pour céder la place à
- * la confirmation, et rend `null` quand il n'y a pas de drop (la campagne
- * n'en donne pas à tous les combats, la tour si).
+ * Pièce obtenue en fin de combat, en tuile compacte : l'emplacement et le
+ * set suffisent à décider si elle vaut un regard. Un clic ouvre la fiche
+ * complète (stats, bouton « Détruire ») ; une pièce détruite reste à sa place,
+ * estompée, avec l'or rendu.
  */
 export function EquipmentDropReward({
   drop,
-  className,
+  variant = 'tile',
 }: {
   drop: EquipmentDrop | null
-  className?: string
+  /**
+   * `tile` : tuile compacte (écran de victoire). `row` : ligne pleine largeur
+   * avec set, rareté et stat principale (fenêtre de farm).
+   */
+  variant?: 'tile' | 'row'
 }) {
+  const { t } = useTranslation(['equipment', 'common'])
   const salvageItems = useSalvageItems()
   const salvageGold = useSalvageGold()
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
   const { toast } = useToast()
+  const [open, setOpen] = useState(false)
   const [scrappedGold, setScrappedGold] = useState<number | null>(null)
 
   if (!drop) {
     return null
   }
 
-  const scrapGold = salvageGold([drop])
-
-  if (scrappedGold !== null) {
-    // La confirmation garde EXACTEMENT l'encombrement de la fiche détruite :
-    // la fiche reste rendue, invisible, comme gabarit, et la confirmation se
-    // superpose dans la même cellule de grille. Sans ce gabarit, une rangée
-    // dont toutes les pièces ont été détruites s'effondrait d'un coup et le
-    // panneau de résultat sautait à une hauteur minuscule sous le curseur.
-    return (
-      <div className={cn('grid w-full', className)}>
-        <div className="invisible [grid-area:1/1]" aria-hidden>
-          <EquipmentDropCard
-            drop={drop}
-            scrapGold={scrapGold}
-            equipLevelScale={economy.equip.levelScale}
-          />
-        </div>
-        <EquipmentScrapped className="[grid-area:1/1]" gold={scrappedGold} />
-      </div>
-    )
-  }
+  const SlotIcon = SLOT_ICONS[drop.slot]
+  const scrapped = scrappedGold !== null
 
   const handleScrap = () => {
     salvageItems.mutate([drop.userEquipmentId], {
       onSuccess: (res) => {
         toast({
-          title: i18n.t('equipment:drop.destroyedToastTitle'),
-          message: i18n.t('common:gold.amountPlus', {
+          title: t('equipment:drop.destroyedToastTitle'),
+          message: t('common:gold.amountPlus', {
             amount: formatNumber(res.goldEarned, currentLocale()),
           }),
           severity: TOAST_SEVERITY.SUCCESS,
         })
         setScrappedGold(res.goldEarned)
+        setOpen(false)
       },
     })
   }
 
   return (
-    <EquipmentDropCard
-      className={className}
-      drop={drop}
-      scrapGold={scrapGold}
-      equipLevelScale={economy.equip.levelScale}
-      isPending={salvageItems.isPending}
-      onScrap={handleScrap}
-    />
+    <PopoverRoot open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {variant === 'row' ? (
+          <Button
+            variant="outline"
+            disabled={scrapped}
+            aria-label={t('equipment:drop.seeDetails', { name: drop.name })}
+            className={cn(
+              LOOT_ROW,
+              'border-[color-mix(in_oklab,var(--rar)_30%,transparent)] hover:bg-[color-mix(in_oklab,var(--rar-light)_16%,var(--card))]',
+            )}
+            style={RARITY_VARS[drop.rarity] as React.CSSProperties}
+          >
+            <LootRowBody
+              drop={drop}
+              equipLevelScale={economy.equip.levelScale}
+              scrappedGold={scrappedGold}
+            />
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            disabled={scrapped}
+            aria-label={t('equipment:drop.seeDetails', { name: drop.name })}
+            className={cn(
+              LOOT_TILE,
+              'border-[color-mix(in_oklab,var(--rar)_42%,transparent)] hover:bg-[color-mix(in_oklab,var(--rar-light)_22%,var(--card))]',
+            )}
+            style={RARITY_VARS[drop.rarity] as React.CSSProperties}
+          >
+            <LootTileBody
+              icon={<SlotIcon className="h-5 w-5" />}
+              iconClassName="bg-[linear-gradient(140deg,var(--rar),var(--rar-dark))] text-white"
+              title={SLOT_LABELS[drop.slot]}
+              subtitle={
+                scrapped
+                  ? t('common:gold.amountPlus', {
+                      amount: formatNumber(scrappedGold, currentLocale()),
+                    })
+                  : drop.setKey
+              }
+            />
+          </Button>
+        )}
+      </PopoverTrigger>
+      {/* Sur un petit écran la fiche est plus haute que la place disponible
+          au-dessus comme au-dessous de la ligne : elle se limite à la hauteur
+          offerte par Radix et défile, au lieu de sortir de l'écran. */}
+      <PopoverContent className="max-h-[var(--radix-popover-content-available-height)] w-[300px] overflow-y-auto overscroll-contain rounded-[18px] border-0 bg-transparent p-0 shadow-none">
+        <EquipmentDropCard
+          drop={drop}
+          scrapGold={salvageGold([drop])}
+          equipLevelScale={economy.equip.levelScale}
+          isPending={salvageItems.isPending}
+          onScrap={handleScrap}
+        />
+      </PopoverContent>
+    </PopoverRoot>
   )
 }

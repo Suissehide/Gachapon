@@ -30,11 +30,12 @@ import type {
 import type { TeamUnit } from '../../api/combat.api.ts'
 import {
   BattlePrepModal,
+  FarmDropPills,
   MultiRunActions,
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
-import { FarmResultPopup } from '../../components/battle/resultKit.tsx'
+import { FarmResultPopup, XP_TONE } from '../../components/battle/resultKit.tsx'
 import { TeamDock } from '../../components/battle/TeamDock.tsx'
 import { WandererLevelCard } from '../../components/campaign/WandererLevelCard.tsx'
 import { WandererModal } from '../../components/campaign/WandererModal.tsx'
@@ -125,6 +126,12 @@ function CampaignPage() {
   const [activeChapter, setActiveChapter] = useState<number | null>(null)
   const [prep, setPrep] = useState<CampaignStage | null>(null)
   const [sweepResult, setSweepResult] = useState<SweepResult | null>(null)
+  // De quoi relancer le même balayage depuis la fenêtre de résultat, une fois
+  // l'aperçu d'étape refermé.
+  const [sweepCtx, setSweepCtx] = useState<{
+    stage: CampaignStage
+    runs: number
+  } | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [elementsOpen, setElementsOpen] = useState(false)
   const [wandererOpen, setWandererOpen] = useState(false)
@@ -209,12 +216,10 @@ function CampaignPage() {
     }
     navigate({ to: '/battle/$stageId', params: { stageId: prep.id } })
   }
-  const handleSweep = (runs: number) => {
-    if (!prep) {
-      return
-    }
+  const runSweep = (ctx: { stage: CampaignStage; runs: number }) => {
+    setSweepCtx(ctx)
     sweep.mutate(
-      { stageId: prep.id, runs },
+      { stageId: ctx.stage.id, runs: ctx.runs },
       {
         onSuccess: (result) => {
           setSweepResult(result)
@@ -225,6 +230,12 @@ function CampaignPage() {
         },
       },
     )
+  }
+  const handleSweep = (runs: number) => {
+    if (!prep) {
+      return
+    }
+    runSweep({ stage: prep, runs })
   }
 
   return (
@@ -377,12 +388,34 @@ function CampaignPage() {
       {/* Fin de combat multiple — même fenêtre que les tours. */}
       {sweepResult && (
         <FarmResultPopup
-          runs={sweepResult.runs}
-          totalGold={sweepResult.totalGold}
-          totalDust={sweepResult.totalDust}
-          totalXp={sweepResult.totalXp}
-          equipmentDrops={sweepResult.equipmentDrops}
-          cardDrops={sweepResult.cardDrops}
+          result={sweepResult}
+          place={sweepCtx?.stage.label}
+          replay={
+            sweepCtx
+              ? {
+                  onReplay: () => runSweep(sweepCtx),
+                  disabled: currentPC < sweepResult.energySpent,
+                  pending: sweep.isPending,
+                }
+              : undefined
+          }
+          defeat={
+            sweepCtx
+              ? {
+                  team: teamUnits,
+                  recommendedPower: sweepCtx.stage.recommendedPower,
+                  // Même parcours que « Modifier » dans l'aperçu : l'éditeur
+                  // rouvre l'aperçu de l'étape en se fermant.
+                  onEditTeam: () => {
+                    const stage = sweepCtx.stage
+                    setSweepResult(null)
+                    setReopenAfterEditor(() => () => setPrep(stage))
+                    setEditorEnemies(stage.enemies)
+                    setEditorOpen(true)
+                  },
+                }
+              : undefined
+          }
           onClose={() => setSweepResult(null)}
         />
       )}
@@ -737,6 +770,14 @@ function LevelCard({
 
 // ── Prep modal ──────────────────────────────────────────────────────────────
 
+// Ce qu'annonce la fenêtre : le butin fixe du premier passage, ou les
+// montants du farm avec son lot unique.
+function stageLoot(rp: CampaignStage['rewardPreview'], isCleared: boolean) {
+  return isCleared
+    ? { loot: rp.farm, farmDrop: rp.farmDrop }
+    : { loot: rp.firstClear, farmDrop: null }
+}
+
 function PrepModal({
   stage,
   chapter,
@@ -772,7 +813,7 @@ function PrepModal({
   const isBoss = stage.isBoss
   const rp = stage.rewardPreview
   const isCleared = stage.status === 'cleared'
-  const loot = isCleared ? rp.farm : rp.firstClear
+  const { loot, farmDrop } = stageLoot(rp, isCleared)
   // Le libellé dit POURQUOI c'est bloqué : une équipe vide prime sur
   // l'énergie, sinon on annoncerait « énergie insuffisante » à tort.
   const fightLabel = team.length
@@ -783,7 +824,6 @@ function PrepModal({
   // `formatPct` garde deux décimales sous 1 % : une chance à 0,005 s'affiche
   // « 0,5 » au lieu d'être masquée par un arrondi à 0.
   const fmtPct = (frac: number) => formatPct(frac * 100, locale)
-  const equipPct = rp.farmEquipmentChance * 100
   const cardPct = rp.farmCardChance * 100
 
   return (
@@ -815,25 +855,18 @@ function PrepModal({
               label={t('combat:campaign.goldLabel', { amount: loot.gold })}
               icon={Coins}
             />
+            {!farmDrop && (
+              <RewardPill
+                color="#38bdf8"
+                label={t('combat:campaign.dustLabel', { amount: loot.dust })}
+                icon={Sparkles}
+              />
+            )}
             <RewardPill
-              color="#38bdf8"
-              label={t('combat:campaign.dustLabel', { amount: loot.dust })}
-              icon={Sparkles}
-            />
-            <RewardPill
-              color="#8b5cf6"
+              color={XP_TONE}
               label={t('combat:campaign.xpLabel', { amount: loot.xp })}
               icon={Star}
             />
-            {equipPct > 0 && (
-              <RewardPill
-                color="#ec4899"
-                label={t('combat:campaign.equipmentDropChance', {
-                  pct: fmtPct(rp.farmEquipmentChance),
-                })}
-                icon={Shield}
-              />
-            )}
             {cardPct > 0 && (
               <RewardPill
                 color="#10b981"
@@ -858,6 +891,7 @@ function PrepModal({
               />
             )}
           </div>
+          <FarmDropPills drop={farmDrop} />
         </>
       }
       extraActions={

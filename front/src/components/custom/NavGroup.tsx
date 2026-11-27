@@ -1,14 +1,18 @@
-import { Link, useRouterState } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { ChevronDown, Lock } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { type PointerEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { TeamSummary } from '../../constants/teams.constant.ts'
 import { cn } from '../../libs/utils.ts'
 import { NotificationBadge } from '../notifications/NotificationBadge.tsx'
+import { TeamEmblem } from '../shared/TeamEmblem.tsx'
 import {
   DropdownMenuCustomContent,
   DropdownMenuCustomItem,
+  DropdownMenuCustomSubContent,
+  DropdownMenuCustomSubTrigger,
 } from '../ui/dropdownMenu.tsx'
 
 /** Sens d'un compteur : `alert` (rouge, à traiter) ou `gain` (ambre, à
@@ -37,7 +41,20 @@ export type NavItem = {
       nouveauté, pas une quantité. */
   badgeDot?: boolean
   locked?: boolean
+  /** Équipes du joueur, listées en sous-menu sous l'entrée `/team`. */
+  teams?: NavTeam[]
 }
+
+/** Ce que le sous-menu affiche d'une équipe : emblème, nom, niveau, effectif. */
+export type NavTeam = Pick<
+  TeamSummary,
+  'id' | 'name' | 'hue' | 'level' | 'memberCount' | 'maxMembers'
+>
+
+// Survol doux pour un menu de navigation : le `bg-primary/60` par défaut des
+// primitives, pensé pour des listes d'actions, saturait toute la ligne.
+const NAV_ROW_HOVER =
+  'hover:bg-primary/10 hover:text-text focus:bg-primary/10 focus:text-text'
 
 export type NavGroupDef = { id: string; label: string; items: NavItem[] }
 
@@ -75,6 +92,7 @@ export function NavGroup({
   const [open, setOpen] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const navigate = useNavigate()
 
   // Survol à la souris seulement : au tactile, le clic garde la main.
   const hoverOpen = (e: PointerEvent) => {
@@ -133,37 +151,103 @@ export function NavGroup({
           }
         }}
       >
-        {group.items.map((item) => (
-          <DropdownMenuCustomItem key={item.to} asChild>
-            <Link
-              to={item.to}
-              className="justify-between gap-2 px-3 py-2 text-sm font-semibold text-text-light [&.active]:bg-primary/15 [&.active]:text-primary-dark"
-            >
-              <span className="inline-flex items-center gap-1.5">
+        {group.items.map((item) =>
+          item.teams?.length ? (
+            <DropdownMenu.Sub key={item.to}>
+              <DropdownMenuCustomSubTrigger
+                // Le libellé reste un lien : un clic ouvre la page des équipes.
+                onClick={() => {
+                  setOpen(false)
+                  void navigate({ to: item.to })
+                }}
+                className={cn(
+                  'gap-2 px-3 py-2 font-semibold text-text-light',
+                  NAV_ROW_HOVER,
+                  // Sous-menu ouvert : la ligne reste repérée, sans le
+                  // fond saturé qui la faisait passer pour sélectionnée.
+                  'data-[state=open]:bg-primary/10 data-[state=open]:text-primary-dark',
+                  isUnder(pathname, item.to) &&
+                    'bg-primary/15 text-primary-dark',
+                )}
+              >
                 {item.label}
-                {item.locked && <Lock className="h-3 w-3 text-text-light" />}
-              </span>
-              {item.badgeDot ? (
-                (item.badge ?? 0) > 0 && (
+              </DropdownMenuCustomSubTrigger>
+              <DropdownMenuCustomSubContent
+                className="w-[240px]"
+                onPointerEnter={hoverOpen}
+                onPointerLeave={hoverClose}
+              >
+                {item.teams.map((team) => (
+                  <DropdownMenuCustomItem
+                    key={team.id}
+                    asChild
+                    className={NAV_ROW_HOVER}
+                  >
+                    <Link
+                      to="/team/$id"
+                      params={{ id: team.id }}
+                      className="group/team gap-2.5 rounded-lg px-2.5 py-2 [&.active]:bg-primary/15"
+                    >
+                      <TeamEmblem
+                        hue={team.hue}
+                        letter={team.name.charAt(0).toUpperCase()}
+                        size={32}
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="truncate text-sm font-bold text-text group-[.active]/team:text-primary-dark">
+                          {team.name}
+                        </span>
+                        <span className="font-mono text-[10.5px] text-text-light/70">
+                          {t('layout:appNav.teamMeta', {
+                            level: team.level,
+                            count: team.memberCount,
+                            max: team.maxMembers,
+                          })}
+                        </span>
+                      </span>
+                    </Link>
+                  </DropdownMenuCustomItem>
+                ))}
+              </DropdownMenuCustomSubContent>
+            </DropdownMenu.Sub>
+          ) : (
+            <DropdownMenuCustomItem
+              key={item.to}
+              asChild
+              // Sur l'item, pas sur le lien : `cn` y fusionne le survol avec
+              // celui de la primitive, alors que le Slot ne fait que concaténer.
+              className={NAV_ROW_HOVER}
+            >
+              <Link
+                to={item.to}
+                className="justify-between gap-2 px-3 py-2 text-sm font-semibold text-text-light [&.active]:bg-primary/15 [&.active]:text-primary-dark"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {item.label}
+                  {item.locked && <Lock className="h-3 w-3 text-text-light" />}
+                </span>
+                {item.badgeDot ? (
+                  (item.badge ?? 0) > 0 && (
+                    <NotificationBadge
+                      shape="dot"
+                      tone={item.badgeTone ?? 'alert'}
+                      ariaLabel={t('notifications:newAriaLabel')}
+                    />
+                  )
+                ) : (
                   <NotificationBadge
-                    shape="dot"
+                    shape="pill"
                     tone={item.badgeTone ?? 'alert'}
-                    ariaLabel={t('notifications:newAriaLabel')}
+                    count={item.badge ?? 0}
+                    ariaLabel={t('notifications:pendingAriaLabel', {
+                      count: item.badge ?? 0,
+                    })}
                   />
-                )
-              ) : (
-                <NotificationBadge
-                  shape="pill"
-                  tone={item.badgeTone ?? 'alert'}
-                  count={item.badge ?? 0}
-                  ariaLabel={t('notifications:pendingAriaLabel', {
-                    count: item.badge ?? 0,
-                  })}
-                />
-              )}
-            </Link>
-          </DropdownMenuCustomItem>
-        ))}
+                )}
+              </Link>
+            </DropdownMenuCustomItem>
+          ),
+        )}
       </DropdownMenuCustomContent>
     </DropdownMenu.Root>
   )
