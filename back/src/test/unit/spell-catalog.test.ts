@@ -5,10 +5,17 @@ import {
   inBudget,
   spellBudget,
 } from '../../main/domain/combat/grid/spell-budget'
+import { MAX_PALIER } from '../../main/domain/card-leveling/card-leveling.domain'
+import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
+import { simulateGridBattle } from '../../main/domain/combat/grid/grid-simulator'
+import { toGridUnit } from '../../main/domain/combat/grid/grid-unit-builder'
 import {
   catalogProblem,
+  RARE_BRICKS,
+  rareBricksOf,
   spellSignature,
 } from '../../main/domain/combat/grid/spell-catalog-rules'
+import { setBonusesFromConfig } from '../../main/domain/equipment/set-bonuses'
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
 import {
   CARD_SPELLS,
@@ -73,6 +80,61 @@ describe('catalogue des sorts', () => {
       expect(
         duplicates((e) => describeSpell(e.spell, locale).join(' ')),
       ).toEqual([])
+    }
+  })
+
+  it('couvre les 602 cartes du jeu', () => {
+    expect(Object.keys(CARD_SPELLS).sort()).toEqual(
+      Object.keys(CARD_ROSTER).sort(),
+    )
+    expect(entries).toHaveLength(602)
+  })
+
+  it('réserve les briques rares à 8 à 12 légendaires, chacune servie', () => {
+    const rare = entries.filter((e) => rareBricksOf(e.spell).length > 0)
+    expect(rare.every((e) => e.card?.rarity === 'LEGENDARY')).toBe(true)
+    expect(rare.length).toBeGreaterThanOrEqual(8)
+    expect(rare.length).toBeLessThanOrEqual(12)
+    const used = new Set(rare.flatMap((e) => rareBricksOf(e.spell)))
+    expect([...used].sort()).toEqual([...RARE_BRICKS].sort())
+  })
+
+  it('donne à chaque carte une unité que le moteur accepte, à tout palier', () => {
+    const setDefs = setBonusesFromConfig({
+      'set.fureurCritDmgPct': 35,
+      'set.affutCritRatePct': 25,
+      'set.sangsueLifestealPct': 8,
+      'set.perceeArmorPenPct': 20,
+      'set.assautAtkPct': 16,
+      'set.colosseHpPct': 12,
+      'set.celeriteSpdPct': 8,
+    })
+    for (const e of entries) {
+      for (const palier of [1, MAX_PALIER]) {
+        const unit = toGridUnit(
+          {
+            id: 'A0',
+            cell: { q: -1, r: 0 },
+            code: e.code,
+            level: 1,
+            palier,
+            finishes: [],
+            pieces: [],
+            setDefs,
+            baseStats: { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 },
+            spell: e.spell,
+          },
+          R,
+        )
+        expect(() =>
+          simulateGridBattle({
+            board: DEFAULT_BOARD,
+            teamA: [unit],
+            teamB: [],
+            seed: 's',
+          }),
+        ).not.toThrow()
+      }
     }
   })
 
