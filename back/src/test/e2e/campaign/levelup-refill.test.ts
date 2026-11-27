@@ -33,6 +33,8 @@ describe('Campaign battle level-up → refill énergie', () => {
         nameFr: `LvlRefillCard${suffix}`,
         nameEn: `LvlRefillCard${suffix}`,
         rarity: 'LEGENDARY',
+        // Carte du roster : sans code, elle ne peut pas combattre.
+        code: 'ELF-035',
         dropWeight: 1,
         setId: set.id,
         baseHp: 5000,
@@ -60,46 +62,39 @@ describe('Campaign battle level-up → refill énergie', () => {
 
     // Stage with very weak enemies so the player wins deterministically
     // Use upsert so repeated test runs don't hit the unique(chapter, index) constraint
+    // Niveau 1-5, réservé à ce fichier : les ennemis viennent du contenu du
+    // jeu, et une carte seule ne bat à coup sûr que les trois monstres du
+    // chapitre 1. Le butin est imposé, que le niveau existe déjà ou non.
+    const lootTable = {
+      firstClear: {
+        gold: 10,
+        dust: 5,
+        xp: 30,
+        guaranteedEquipment: { minRarity: 'RARE' },
+        guaranteedCard: null,
+      },
+      farm: {
+        gold: 5,
+        dust: 1,
+        xp: 30,
+        equipmentDropChance: 0.0,
+        equipmentWeights: { COMMON: 100 },
+        cardChance: 0.0,
+      },
+    }
     const stage = await prisma.campaignStage.upsert({
-      where: { chapter_index: { chapter: 99, index: 1 } },
-      update: {},
+      where: { chapter_index: { chapter: 1, index: 5 } },
+      update: { lootTable, isBoss: false },
       create: {
-        chapter: 99,
-        index: 1,
-        labelFr: '99-1 lvlrefill',
-        labelEn: '99-1 lvlrefill',
+        chapter: 1,
+        index: 5,
+        labelFr: '1-5 lvlrefill',
+        labelEn: '1-5 lvlrefill',
         isBoss: false,
-        order: 9901,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-            // Stats écrites à la main (non mises à l'échelle par enemyScale) => 1.
-           
-          },
-        ],
-        lootTable: {
-          firstClear: {
-            gold: 10,
-            dust: 5,
-            xp: 30,
-            guaranteedEquipment: { minRarity: 'RARE' },
-            guaranteedCard: null,
-          },
-          farm: {
-            gold: 5,
-            dust: 1,
-            xp: 30,
-            equipmentDropChance: 0.0,
-            equipmentWeights: { COMMON: 100 },
-            cardChance: 0.0,
-          },
-        },
+        order: 105,
+        // Colonne encore obligatoire, plus lue par le combat.
+        enemyTeam: [],
+        lootTable,
       },
     })
     stage1Id = stage.id
@@ -153,11 +148,11 @@ describe('Campaign battle level-up → refill énergie', () => {
 
     await setCombatTeam(app, cookies, CAMPAIGN_TEAM_KEY, [uc.id])
 
-    // Seed progress row so chapter-99 stage is unlocked (index=1 = highestIndex+1)
+    // Le niveau 1-5 est ouvert : index = highestIndex + 1.
     await prisma.userCampaignProgress.upsert({
       where: { userId: user.id },
-      create: { userId: user.id, highestChapter: 99, highestIndex: 0 },
-      update: { highestChapter: 99, highestIndex: 0 },
+      create: { userId: user.id, highestChapter: 1, highestIndex: 4 },
+      update: { highestChapter: 1, highestIndex: 4 },
     })
 
     return { userId: user.id, cookies }
