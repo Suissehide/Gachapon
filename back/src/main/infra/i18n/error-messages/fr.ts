@@ -222,6 +222,8 @@ export const FR_MESSAGES = {
     'L’équipe doit contenir de 1 à {{max}} cartes (reçu {{got}})',
   'combatTeam.cardsMustBeDistinct':
     'Les cartes de l’équipe doivent être distinctes',
+  'combatTeam.invalidFormation':
+    'Placement invalide : une case distincte par carte, dans ta zone de déploiement',
   'combatTeam.cardsNotOwned':
     'Une ou plusieurs cartes n’appartiennent pas à cet utilisateur',
   'combatTeam.campaignCannotInherit':
