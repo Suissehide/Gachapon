@@ -1,14 +1,5 @@
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { Check, RotateCcw, Save, Sparkles, Swords, X } from 'lucide-react'
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { RotateCcw, Save, Sparkles, Swords } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -17,7 +8,7 @@ import {
 } from '../../constants/card.constant.ts'
 import { CAMPAIGN_TEAM_KEY } from '../../constants/combatTeam.constant.ts'
 import { currentLocale } from '../../i18n/index.ts'
-import { cn, formatNumber } from '../../libs/utils.ts'
+import { formatNumber } from '../../libs/utils.ts'
 import {
   type UserCard,
   useUserCollection,
@@ -42,8 +33,7 @@ import {
   emptyStatBonuses,
   type StatBonuses,
 } from '../../utils/cardStats.ts'
-import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
-import { Button, buttonVariants } from '../ui/button.tsx'
+import { Button } from '../ui/button.tsx'
 import { EmptyState } from '../ui/emptyState.tsx'
 import {
   Popup,
@@ -53,6 +43,19 @@ import {
   PopupHeader,
   PopupTitle,
 } from '../ui/popup.tsx'
+import { type PickerCard, RosterGrid, Slot } from './teamPickerParts.tsx'
+
+const toPickerCard = (uc: UserCard): PickerCard => ({
+  id: uc.id,
+  name: uc.card.name,
+  rarity: uc.card.rarity,
+  setName: uc.card.set.name,
+  imageUrl: uc.card.imageUrl,
+  variant: uc.displayedFinish,
+  level: uc.level,
+  element: uc.card.element,
+  archetype: uc.card.archetype,
+})
 
 const MAX_TEAM_SIZE = 3
 const SLOT_KEYS = Array.from({ length: MAX_TEAM_SIZE }, (_, i) => `slot-${i}`)
@@ -248,6 +251,11 @@ export function TeamEditorPopup({
 
   const totalPower = teamCards.reduce((acc, uc) => acc + powerOf(uc), 0)
 
+  const pickerRoster = useMemo(
+    () => sortedRoster.map(toPickerCard),
+    [sortedRoster],
+  )
+
   return (
     <Popup open={open} onOpenChange={onOpenChange}>
       <PopupContent size="xl" className="bg-[#fbf8f3]">
@@ -282,7 +290,7 @@ export function TeamEditorPopup({
                 <Slot
                   key={key}
                   index={i}
-                  card={uc}
+                  card={uc ? toPickerCard(uc) : null}
                   power={uc ? powerOf(uc) : undefined}
                   onRemove={() => removeAt(i)}
                 />
@@ -326,9 +334,10 @@ export function TeamEditorPopup({
               </EmptyState>
             ) : (
               <RosterGrid
-                roster={sortedRoster}
+                roster={pickerRoster}
                 powerById={powerById}
                 selectedIds={selectedIds}
+                maxSize={MAX_TEAM_SIZE}
                 onToggle={toggle}
               />
             )}
@@ -371,224 +380,5 @@ export function TeamEditorPopup({
         </PopupFooter>
       </PopupContent>
     </Popup>
-  )
-}
-
-// Renders a compact TcgCardFace + level badge overlay in an aspect-2/3 tile.
-// `size` controls the tile width; TcgCardFace stretches to fill.
-function MiniCardFace({
-  card,
-  power,
-  extra,
-}: {
-  card: UserCard
-  power?: number
-  extra?: React.ReactNode
-}) {
-  return (
-    <div className="relative aspect-[2/3] w-full">
-      {/* Niveau ET élément confiés à la carte, qui les empile en colonne — le
-          niveau puis l'élément dessous. Le badge de niveau était dessiné ici,
-          au même endroit que la colonne de la carte. */}
-      <TcgCardFace
-        rarity={card.card.rarity}
-        name={card.card.name}
-        setName={card.card.set.name}
-        imageUrl={card.card.imageUrl}
-        variant={card.displayedFinish}
-        isOwned
-        compact
-        level={card.level}
-        element={card.card.element}
-        archetype={card.card.archetype}
-      />
-      {power !== undefined && (
-        <span className="pointer-events-none absolute left-1/2 top-1.5 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-1.5 py-[3px] font-display text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
-          <Swords className="h-2.5 w-2.5 text-primary" />
-          {fmt(power)}
-        </span>
-      )}
-      {extra}
-    </div>
-  )
-}
-
-function Slot({
-  index,
-  card,
-  power,
-  onRemove,
-}: {
-  index: number
-  card: UserCard | null
-  power?: number
-  onRemove: () => void
-}) {
-  const { t } = useTranslation('team')
-  if (!card) {
-    return (
-      <div className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-[rgba(27,23,38,0.18)] bg-white text-text-light/40">
-        <Sparkles className="h-4 w-4" />
-        <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em]">
-          {t('combatTeamPopup.slotLabel', { n: index + 1 })}
-        </span>
-      </div>
-    )
-  }
-
-  return (
-    <MiniCardFace
-      card={card}
-      power={power}
-      extra={
-        <Button
-          type="button"
-          variant="destructive"
-          size="icon-sm"
-          onClick={onRemove}
-          aria-label={t('combatTeamPopup.removeCardAriaLabel')}
-          className="absolute right-1.5 top-1.5 z-30 rounded-full shadow-md hover:scale-105"
-        >
-          <X className="h-3 w-3" />
-        </Button>
-      }
-    />
-  )
-}
-
-const RosterTile = memo(function RosterTile({
-  card,
-  power,
-  active,
-  disabled,
-  onToggle,
-}: {
-  card: UserCard
-  power?: number
-  active: boolean
-  disabled: boolean
-  onToggle: (userCardId: string) => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onToggle(card.id)}
-      disabled={disabled}
-      aria-pressed={active}
-      // rounded-[8px] matches TcgCardFace compact's outer radius so the amber
-      // ring wraps the card cleanly; ring-offset gives the "extend out" look.
-      className={cn(
-        'group relative rounded-[8px] transition-transform focus:outline-none',
-        disabled
-          ? 'cursor-not-allowed opacity-40'
-          : 'cursor-pointer hover:-translate-y-0.5',
-        active && 'ring-[3px] ring-primary ring-offset-2 ring-offset-[#fbf8f3]',
-      )}
-    >
-      <MiniCardFace
-        card={card}
-        power={power}
-        extra={
-          active ? (
-            <span
-              aria-hidden
-              className={cn(
-                buttonVariants({ variant: 'default', size: 'icon-sm' }),
-                'pointer-events-none absolute right-1.5 top-1.5 z-30 rounded-full shadow-md',
-              )}
-            >
-              <Check className="h-3 w-3" />
-            </span>
-          ) : undefined
-        }
-      />
-    </button>
-  )
-})
-
-// Colonnes de la grille : 4, 5 dès `sm`, 6 dès `md` (points de rupture Tailwind).
-const COLUMN_QUERIES = [
-  ['(min-width: 48rem)', 6],
-  ['(min-width: 40rem)', 5],
-] as const
-
-function subscribeColumns(onChange: () => void) {
-  const lists = COLUMN_QUERIES.map(([q]) => window.matchMedia(q))
-  for (const l of lists) {
-    l.addEventListener('change', onChange)
-  }
-  return () => {
-    for (const l of lists) {
-      l.removeEventListener('change', onChange)
-    }
-  }
-}
-
-function readColumns(): number {
-  return COLUMN_QUERIES.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 4
-}
-
-/**
- * Grille virtualisée : une collection compte des centaines de cartes, chacune
- * lourde (holo, auras) ; seules les rangées visibles sont montées.
- */
-function RosterGrid({
-  roster,
-  powerById,
-  selectedIds,
-  onToggle,
-}: {
-  roster: UserCard[]
-  powerById: Map<string, number>
-  selectedIds: string[]
-  onToggle: (userCardId: string) => void
-}) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const columns = useSyncExternalStore(subscribeColumns, readColumns)
-  const rowCount = Math.ceil(roster.length / columns)
-  const virtualizer = useVirtualizer({
-    count: rowCount,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => 180,
-    overscan: 2,
-  })
-  const full = selectedIds.length >= MAX_TEAM_SIZE
-
-  return (
-    // p-2 gives room for the active tile's ring-offset (3px ring +
-    // 2px offset) so it isn't clipped by the overflow-hidden that
-    // overflow-y-auto implicitly forces on the horizontal axis.
-    <div ref={scrollRef} className="max-h-[40vh] overflow-y-auto p-2">
-      <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((row) => (
-          <div
-            key={row.key}
-            ref={virtualizer.measureElement}
-            data-index={row.index}
-            className="absolute inset-x-0 top-0 grid gap-4 pb-4"
-            style={{
-              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              transform: `translateY(${row.start}px)`,
-            }}
-          >
-            {roster
-              .slice(row.index * columns, (row.index + 1) * columns)
-              .map((uc) => {
-                const active = selectedIds.includes(uc.id)
-                return (
-                  <RosterTile
-                    key={uc.id}
-                    card={uc}
-                    power={powerById.get(uc.id)}
-                    active={active}
-                    disabled={!active && full}
-                    onToggle={onToggle}
-                  />
-                )
-              })}
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }

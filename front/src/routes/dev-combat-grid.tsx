@@ -4,12 +4,21 @@
 // la page place les équipes puis rejoue le journal.
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { HeartPulse, Play, RotateCcw, Shield, Swords, Zap } from 'lucide-react'
+import {
+  HeartPulse,
+  Play,
+  RotateCcw,
+  Shield,
+  Swords,
+  Users,
+  Zap,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CollectionApi } from '../api/collection.api.ts'
 import { GridBattleScene } from '../components/battle/gridProto/GridBattleScene.tsx'
+import { GridTeamPopup } from '../components/battle/gridProto/GridTeamPopup.tsx'
 import {
   type Cell,
   cell,
@@ -26,12 +35,8 @@ import { PageHeader } from '../components/shared/PageHeader.tsx'
 import { PageShell } from '../components/shared/PageShell.tsx'
 import { TcgCardFace } from '../components/shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../components/ui/button.tsx'
-import { MultiSelect } from '../components/ui/multiSelect.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
-import {
-  ARCHETYPE_ICONS,
-  archetypeName,
-} from '../constants/archetypes.constant.ts'
+import { ARCHETYPE_ICONS } from '../constants/archetypes.constant.ts'
 import {
   type CardArchetype,
   ELEMENT_COLOR,
@@ -212,14 +217,12 @@ function DevCombatGrid() {
       })
     return { allies: team('A'), enemies: team('B'), teamIds: ids }
   }, [cards, chosen])
-  const cardOptions = useMemo(
+  const [editing, setEditing] = useState<Side | null>(null)
+  const pickerCards = useMemo(
     () =>
       (cards ?? [])
         .filter((c) => codeOf(c.imageUrl))
-        .map((c) => ({
-          value: c.id,
-          label: `${c.name} · ${archetypeName(c.archetype)} · ${c.rarity}`,
-        })),
+        .map((c) => ({ ...c, setName: c.set.name })),
     [cards],
   )
 
@@ -364,19 +367,27 @@ function DevCombatGrid() {
           }))}
         />
         {(['A', 'B'] as const).map((side) => (
-          <div key={side} className="w-56">
-            <MultiSelect
-              options={cardOptions}
-              value={teamIds[side]}
-              onChange={(ids) => {
-                setChosen((prev) => ({ ...prev, [side]: ids }))
-                reset()
-              }}
-              placeholder={t(side === 'A' ? 'gridDev.teamA' : 'gridDev.teamB')}
-              maxSelected={5}
-            />
-          </div>
+          <Button
+            key={side}
+            variant="outline"
+            className="gap-2"
+            onClick={() => setEditing(side)}
+          >
+            <Users className="h-4 w-4" />
+            {t(side === 'A' ? 'gridDev.teamA' : 'gridDev.teamB')}
+          </Button>
         ))}
+        <GridTeamPopup
+          open={editing !== null}
+          onOpenChange={(open) => !open && setEditing(null)}
+          title={t(editing === 'B' ? 'gridDev.teamB' : 'gridDev.teamA')}
+          cards={pickerCards}
+          value={teamIds[editing ?? 'A']}
+          onValidate={(ids) => {
+            setChosen((prev) => ({ ...prev, [editing ?? 'A']: ids }))
+            reset()
+          }}
+        />
         <SegmentedControl<Speed>
           value={speed}
           onChange={setSpeed}
