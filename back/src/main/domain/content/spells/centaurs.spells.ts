@@ -11,7 +11,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 2 },
+        { type: 'DAMAGE', atkPct: 50, hits: 2 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
       ],
     },
@@ -26,7 +26,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 100 },
+        { type: 'DAMAGE', defPct: 90 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -49,7 +49,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', atkPct: 195, durationMs: 4000 },
+        { type: 'SHIELD', atkPct: 185, durationMs: 4000 },
         { type: 'CLEANSE' },
       ],
     },
@@ -63,7 +63,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 35, hits: 3 },
+        { type: 'DAMAGE', atkPct: 40, hits: 3 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -83,7 +83,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 280 },
+        { type: 'DAMAGE', atkPct: 255 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -97,10 +97,10 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 90 },
         {
           type: 'DAMAGE',
-          atkPct: 50,
+          atkPct: 45,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
@@ -117,7 +117,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 35 },
+        { type: 'DAMAGE', defPct: 40 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
         {
           type: 'STATUS',
@@ -138,7 +138,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 210 },
+        { type: 'DAMAGE', atkPct: 205 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
       ],
     },
@@ -153,22 +153,22 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 395 },
+        { type: 'DAMAGE', defPct: 380 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
       ],
     },
   },
   // Elara — COMMON RANGER LIGHT
   'CEN-010': {
-    nameFr: 'Tourbillon de ferveur',
-    nameEn: 'Fervor Whirl',
+    nameFr: 'Percée de ferveur',
+    nameEn: 'Fervor Breach',
     spell: {
       id: 'cen-010',
       cost: 100,
-      shape: { type: 'TARGET_ADJACENT' },
+      shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
-        { type: 'ENERGY_GIVE', pct: 25, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 170 },
+        { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -194,10 +194,10 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'HEAL',
-          casterHpPct: 9,
+          casterHpPct: 10,
           to: 'ALL_ALLIES',
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
@@ -214,7 +214,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 140 },
         {
           type: 'STATUS',
           status: 'MARK',
@@ -248,7 +248,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 31 },
+        { type: 'DAMAGE', casterHpPct: 30 },
         { type: 'DISPEL', when: { if: 'TARGET_HAS_DEBUFF' } },
       ],
     },
@@ -262,7 +262,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', defPct: 130 },
+        { type: 'DAMAGE', defPct: 125 },
         { type: 'DAMAGE', atkPct: 65, when: { if: 'TARGET_HAS_DEBUFF' } },
         { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
@@ -277,7 +277,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 220 },
+        { type: 'DAMAGE', atkPct: 235 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -320,7 +320,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -340,7 +340,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 155 },
+        { type: 'DAMAGE', atkPct: 165 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 4000 },
       ],
     },
@@ -355,7 +355,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 8 },
+        { type: 'HEAL', casterHpPct: 9 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
       ],
     },
@@ -407,15 +407,16 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
   },
   // Thessala — UNCOMMON SUPPORT NATURE
   'CEN-025': {
-    nameFr: 'Percée de ronces',
-    nameEn: 'Bramble Breach',
+    nameFr: 'Veille de ronces',
+    nameEn: 'Bramble Vigil',
     spell: {
       id: 'cen-025',
-      cost: 110,
-      shape: { type: 'WEAKEST_ENEMY' },
+      cost: 100,
+      shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 215 },
-        { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
+        { type: 'HEAL', maxHpPct: 24 },
+        { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 5000 },
       ],
     },
   },
@@ -428,7 +429,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
@@ -436,15 +437,21 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
   },
   // Nessos — RARE FIGHTER WATER
   'CEN-027': {
-    nameFr: 'Percée de brume',
-    nameEn: 'Mist Breach',
+    nameFr: 'Tourbillon des abysses',
+    nameEn: 'Abyss Whirl',
     spell: {
       id: 'cen-027',
       cost: 100,
-      shape: { type: 'TARGET' },
+      shape: { type: 'LINE', length: 2 },
       effects: [
-        { type: 'DAMAGE', atkPct: 85, hits: 3 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'CLEANSE', to: 'SELF' },
+        {
+          type: 'STATUS',
+          status: 'STUN',
+          durationMs: 1000,
+          when: { if: 'TARGET_HAS_DEBUFF' },
+        },
       ],
     },
   },
@@ -465,21 +472,22 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
   },
   // Pholoé la Traqueuse — RARE RANGER EARTH
   'CEN-029': {
-    nameFr: 'Estoc de fer',
-    nameEn: 'Iron Thrust',
+    nameFr: 'Salve de fer',
+    nameEn: 'Iron Volley',
     spell: {
       id: 'cen-029',
       cost: 100,
-      startEnergy: 60,
-      shape: { type: 'FARTHEST_ENEMY' },
+      shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'STATUS', status: 'STUN', durationMs: 1500 },
         {
           type: 'STATUS',
-          status: 'DEF_UP',
+          status: 'REFLECT',
           pct: 40,
-          durationMs: 4000,
-          to: 'ALL_ALLIES',
+          durationMs: 3000,
+          to: 'SELF',
+          when: { if: 'ALLY_DEAD' },
         },
       ],
     },
@@ -493,7 +501,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 75 },
+        { type: 'DAMAGE', defPct: 70 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
       ],
     },
@@ -572,9 +580,9 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', maxHpPct: 8 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
+        { type: 'HEAL', maxHpPct: 11 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 3000 },
+        { type: 'CLEANSE' },
       ],
     },
   },

@@ -10,13 +10,13 @@
  *   ONLY=humans une seule famille
  */
 
+import { MAX_PALIER } from '../src/main/domain/card-leveling/card-leveling.domain'
 import { DEFAULT_GRID_RULES } from '../src/main/domain/combat/grid/grid-rules'
 import { CARD_ROSTER } from '../src/main/domain/content/card-roster'
 import { CARD_SPELLS } from '../src/main/domain/content/spells/catalog'
 import {
   type CardResult,
   runTournament,
-  witnessResults,
 } from '../src/test/helpers/grid-tournament'
 import { emptyTaken, generateSpell } from '../src/test/helpers/spell-generator'
 
@@ -41,17 +41,17 @@ const entrants = source
 const options = {
   fights,
   level,
-  palier: Math.max(1, Math.ceil(level / 10)),
+  palier: Math.min(MAX_PALIER, Math.max(1, Math.ceil(level / 10))),
   flatStats: process.env.FLAT === '1',
   seed: 'tournoi',
 }
 const result = runTournament(entrants, options)
 
-console.log('Témoins (carte de référence de chaque archétype)')
-for (const [archetype, w] of Object.entries(witnessResults(options))) {
-  console.log(
-    `  ${archetype.padEnd(10)} victoire ${(w.winRate * 100).toFixed(1)} %  sorts/combat ${(w.casts / w.fights).toFixed(2)}`,
-  )
+console.log(
+  'Témoins (taux de victoire de la carte de référence de l’archétype)',
+)
+for (const [archetype, rate] of Object.entries(result.witnesses)) {
+  console.log(`  ${archetype.padEnd(10)} ${(rate * 100).toFixed(1)} %`)
 }
 
 const pct = (value: number) => `${(value * 100).toFixed(1)} %`

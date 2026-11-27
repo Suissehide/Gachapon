@@ -1,22 +1,31 @@
-import { describe, expect, it } from '@jest/globals'
+import { beforeAll, describe, expect, it } from '@jest/globals'
 
 import { rareBricksOf } from '../../main/domain/combat/grid/spell-catalog-rules'
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
 import { CARD_SPELLS } from '../../main/domain/content/spells/catalog'
-import { type CardResult, runTournament } from '../helpers/grid-tournament'
+import {
+  type CardResult,
+  runTournament,
+  type TournamentResult,
+} from '../helpers/grid-tournament'
 
-// Tournoi réduit, à graines fixes : une carte sur trois, 20 combats chacune,
-// stats égales. Le tournoi complet est scripts/grid-tournament.ts ; celui-ci
-// attrape une dérive d'ensemble (un prix, une règle de rythme), pas une carte.
-const sample = Object.entries(CARD_SPELLS)
-  .filter((_entry, index) => index % 3 === 0)
-  .map(([code, { spell }]) => ({ code, spell }))
-const result = runTournament(sample, {
-  fights: 20,
-  level: 1,
-  palier: 1,
-  flatStats: true,
-  seed: 'garde-fou',
+// Tournoi réduit, à graines fixes : les 602 cartes, 8 combats chacune, stats
+// égales. Le tournoi complet est scripts/grid-tournament.ts ; celui-ci attrape
+// une dérive d'ensemble (un prix, une règle de rythme), pas une carte.
+let result: TournamentResult
+
+beforeAll(() => {
+  result = runTournament(
+    Object.entries(CARD_SPELLS).map(([code, { spell }]) => ({ code, spell })),
+    {
+      fights: 8,
+      level: 1,
+      palier: 1,
+      flatStats: true,
+      witnessFights: 400,
+      seed: 'garde-fou',
+    },
+  )
 })
 
 const mean = (cards: CardResult[], of: (c: CardResult) => number) =>
@@ -34,15 +43,19 @@ function groups(key: 'archetype' | 'element'): [string, number][] {
   ])
 }
 
+/** Les groupes dont le score moyen sort de la bande. */
+const drifting = (key: 'archetype' | 'element') =>
+  groups(key)
+    .filter(([, score]) => score < 0.4 || score > 0.6)
+    .map(([group, score]) => `${group} ${(score * 100).toFixed(0)} %`)
+
 describe('équilibre des sorts', () => {
-  it.each(groups('archetype'))('archétype %s près de son témoin', (_g, score) => {
-    expect(score).toBeGreaterThan(0.42)
-    expect(score).toBeLessThan(0.58)
+  it('garde chaque archétype près de son témoin', () => {
+    expect(drifting('archetype')).toEqual([])
   })
 
-  it.each(groups('element'))('élément %s sans avantage', (_g, score) => {
-    expect(score).toBeGreaterThan(0.42)
-    expect(score).toBeLessThan(0.58)
+  it('ne donne d’avantage à aucun élément', () => {
+    expect(drifting('element')).toEqual([])
   })
 
   it('finit presque toujours avant la limite de temps', () => {

@@ -31,7 +31,7 @@ export const SHAPE_TARGETS: Record<Shape['type'], number> = {
   WEAKEST_ENEMY: 1.2,
   ALL_ENEMIES: 5,
   LOWEST_ALLY: 1,
-  ALL_ALLIES: 3,
+  ALL_ALLIES: 4,
   SELF: 1,
   DEAD_ALLY: 1,
 }
@@ -65,7 +65,7 @@ export const STATUS_PRICES: Record<
   StatusId,
   (pct: number, s: number, c: Ctx) => number
 > = {
-  ATK_UP: (pct, s) => (pct / 10) * s * 0.045,
+  ATK_UP: (pct, s) => (pct / 10) * s * 0.06,
   DEF_UP: (pct, s) => (pct / 10) * s * 0.03,
   SPD_UP: (pct, s) => (pct / 10) * s * 0.055,
   ATK_DOWN: (pct, s) => (pct / 10) * s * 0.05,
@@ -79,7 +79,7 @@ export const STATUS_PRICES: Record<
   TAUNT: (_pct, s) => s * 0.3,
   IMMUNITY: (_pct, s) => s * 0.1,
   INVINCIBLE: (_pct, s) => s * 0.8,
-  ENDURE: (_pct, s) => s * 0.5,
+  ENDURE: (_pct, s) => s * 0.8,
   REGEN: (pct, s, c) => hpShare(pct, c) * (s / TICK_S) * 0.5,
   COUNTER: (_pct, s) => s * 0.2,
   REFLECT: (pct, s) => (pct / 10) * s * 0.05,
@@ -105,7 +105,7 @@ export const SPELL_PRICES: {
   PULL: () => 0.15,
   LEAP: () => 0.6,
   SWAP: () => 0.3,
-  ENERGY_GIVE: (e) => (e.pct / 10) * 0.1,
+  ENERGY_GIVE: (e) => (e.pct / 10) * 0.15,
   ENERGY_DRAIN: (e) => (e.pct / 10) * 0.15,
   EXECUTE: (e) => (e.belowPct / 10) * 0.6,
   STEAL_BUFFS: () => 0.8,
@@ -191,15 +191,3 @@ export const budgetTarget = (archetype: CardArchetype): number =>
 
 export const inBudget = (value: number, archetype: CardArchetype): boolean =>
   Math.abs(value / budgetTarget(archetype) - 1) <= BUDGET_BAND.tolerance + 1e-9
-
-/**
- * Garde-fou du catalogue. Les prix ci-dessus placent un premier jet ; le
- * tournoi ajuste ensuite chaque sort, qui peut s'écarter de sa cible. Hors de
- * ces bornes, c'est un prix à revoir ou une fiche à relire.
- */
-export const BUDGET_GUARD = { min: 0.4, max: 2.2 }
-
-export function withinGuard(value: number, archetype: CardArchetype): boolean {
-  const ratio = value / budgetTarget(archetype)
-  return ratio >= BUDGET_GUARD.min && ratio <= BUDGET_GUARD.max
-}

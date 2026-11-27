@@ -10,8 +10,8 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 3 },
-        { type: 'HEAL', maxHpPct: 9, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', atkPct: 40, hits: 3 },
+        { type: 'HEAL', maxHpPct: 8, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -25,7 +25,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'DAMAGE', atkPct: 140 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
       ],
     },
@@ -40,7 +40,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 85 },
+        { type: 'DAMAGE', defPct: 80 },
         { type: 'CLEANSE', to: 'LOWEST_ALLY' },
       ],
     },
@@ -54,8 +54,8 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 140 },
-        { type: 'SHIELD', maxHpPct: 14, durationMs: 4000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'SHIELD', maxHpPct: 15, durationMs: 4000, to: 'SELF' },
       ],
     },
   },
@@ -97,7 +97,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 2 },
+        { type: 'DAMAGE', atkPct: 20, hits: 2 },
         { type: 'ENERGY_GIVE', pct: 25, to: 'ALL_ALLIES' },
         { type: 'PUSH', cells: 1, when: { if: 'TARGET_HP_BELOW', pct: 50 } },
       ],
@@ -135,7 +135,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'DAMAGE', atkPct: 45 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -155,22 +155,23 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
   },
   // Aerin — COMMON BALANCED FIRE
   'ELF-010': {
-    nameFr: 'Lame du foyer',
-    nameEn: 'Hearth Blade',
+    nameFr: 'Vague de suie',
+    nameEn: 'Soot Wave',
     spell: {
       id: 'elf-010',
-      cost: 80,
-      shape: { type: 'TARGET' },
+      cost: 100,
+      startEnergy: 60,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 25, hits: 2 },
         {
           type: 'STATUS',
-          status: 'SPD_UP',
-          pct: 25,
+          status: 'ATK_UP',
+          pct: 15,
           durationMs: 3000,
-          to: 'ALL_ALLIES',
+          to: 'LOWEST_ALLY',
         },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
       ],
     },
   },
@@ -183,7 +184,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 85 },
         { type: 'CLEANSE', to: 'LOWEST_ALLY' },
       ],
     },
@@ -197,7 +198,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', defPct: 155, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 165, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000 },
       ],
     },
@@ -211,8 +212,8 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
-        { type: 'HEAL', atkPct: 70, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'HEAL', atkPct: 75, to: 'SELF' },
         {
           type: 'STATUS',
           status: 'SPD_UP',
@@ -247,7 +248,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 60, hits: 2 },
+        { type: 'DAMAGE', atkPct: 50, hits: 2 },
         {
           type: 'STATUS',
           status: 'IMMUNITY',
@@ -274,7 +275,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 95 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -301,8 +302,8 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
-        { type: 'HEAL', atkPct: 115, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'HEAL', atkPct: 120, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -315,7 +316,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 85 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
       ],
     },
@@ -329,7 +330,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110, hits: 2 },
+        { type: 'DAMAGE', atkPct: 100, hits: 2 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -350,10 +351,10 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 180 },
+        { type: 'DAMAGE', atkPct: 190 },
         {
           type: 'DAMAGE',
-          atkPct: 90,
+          atkPct: 95,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 3000, to: 'SELF' },
@@ -369,7 +370,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 185 },
+        { type: 'DAMAGE', atkPct: 175 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -390,7 +391,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 90 },
         { type: 'DAMAGE_MAX_HP', pct: 4 },
       ],
     },
@@ -433,7 +434,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40, hits: 2 },
+        { type: 'DAMAGE', atkPct: 45, hits: 2 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
       ],
     },
@@ -466,7 +467,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 280 },
+        { type: 'DAMAGE', atkPct: 275 },
         {
           type: 'STATUS',
           status: 'ANTI_HEAL',
@@ -502,7 +503,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 75 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -537,10 +538,10 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 120 },
         {
           type: 'DAMAGE',
-          atkPct: 60,
+          atkPct: 65,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
@@ -592,7 +593,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         {
           type: 'STATUS',
@@ -611,16 +612,15 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'elf-035',
       cost: 100,
-      startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 2 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 100, hits: 2 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 20,
-          durationMs: 4000,
+          pct: 10,
+          durationMs: 3000,
           to: 'ALL_ALLIES',
         },
       ],

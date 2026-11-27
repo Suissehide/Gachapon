@@ -11,7 +11,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 125 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -32,8 +32,8 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
-        { type: 'SHIELD', atkPct: 115, durationMs: 3000, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'SHIELD', atkPct: 110, durationMs: 3000, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -46,7 +46,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 170 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -66,8 +66,8 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 175 },
-        { type: 'SHIELD', defPct: 175, durationMs: 5000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 180 },
+        { type: 'SHIELD', defPct: 180, durationMs: 5000, to: 'SELF' },
         { type: 'DISPEL' },
       ],
     },
@@ -82,7 +82,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 150 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 3000 },
         { type: 'PUSH', cells: 2 },
       ],
@@ -146,7 +146,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 35 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2000 },
       ],
     },
@@ -167,16 +167,15 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
   },
   // Iliane — COMMON TANK EARTH
   'PUA-011': {
-    nameFr: 'Déferlante de roche',
-    nameEn: 'Rock Surge',
+    nameFr: 'Nuée de poussière',
+    nameEn: 'Dust Swarm',
     spell: {
       id: 'pua-011',
       cost: 100,
-      shape: { type: 'TARGET_ADJACENT' },
+      shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 15, hits: 3 },
-        { type: 'SHIELD', defPct: 35, durationMs: 3000, to: 'SELF' },
-        { type: 'HEAL', casterHpPct: 3, to: 'SELF' },
+        { type: 'DAMAGE', defPct: 65 },
+        { type: 'SHIELD', casterHpPct: 6, durationMs: 5000, to: 'SELF' },
       ],
     },
   },
@@ -204,10 +203,10 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', defPct: 115, hits: 2 },
+        { type: 'DAMAGE', defPct: 105, hits: 2 },
         {
           type: 'DAMAGE',
-          atkPct: 115,
+          atkPct: 105,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2000 },
@@ -224,7 +223,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'DAMAGE', atkPct: 125 },
         { type: 'SHIELD', maxHpPct: 13, durationMs: 4000, to: 'SELF' },
         {
           type: 'STATUS',
@@ -245,7 +244,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
@@ -279,7 +278,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         { type: 'DAMAGE_MAX_HP', pct: 4 },
       ],
@@ -296,7 +295,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 90 },
         { type: 'ENERGY_DRAIN', pct: 15 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
@@ -311,7 +310,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 215 },
+        { type: 'DAMAGE', atkPct: 205 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -331,7 +330,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
+        { type: 'DAMAGE', atkPct: 60 },
         {
           type: 'DOT',
           casterHpPct: 2,
@@ -360,25 +359,13 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
   },
   // Nyssi — UNCOMMON TANK EARTH
   'PUA-022': {
-    nameFr: 'Salve de fer',
-    nameEn: 'Iron Volley',
+    nameFr: 'Carapace de granit',
+    nameEn: 'Granite Shell',
     spell: {
       id: 'pua-022',
-      cost: 80,
-      startEnergy: 60,
-      shape: { type: 'RING', radius: 1 },
-      effects: [
-        { type: 'DAMAGE', atkPct: 40 },
-        { type: 'DAMAGE', atkPct: 20, when: { if: 'TARGET_HAS_DEBUFF' } },
-        {
-          type: 'STATUS',
-          status: 'DEF_UP',
-          pct: 30,
-          durationMs: 3000,
-          to: 'SELF',
-          when: { if: 'ALLY_DEAD' },
-        },
-      ],
+      cost: 100,
+      shape: { type: 'SELF' },
+      effects: [{ type: 'SHIELD', maxHpPct: 23, durationMs: 4000 }],
     },
   },
   // Suvi au Chakram — UNCOMMON BALANCED WATER
@@ -390,29 +377,28 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 180 },
+        { type: 'DAMAGE', atkPct: 185 },
         { type: 'DAMAGE_MAX_HP', pct: 6 },
       ],
     },
   },
   // Nyssi la Sorcière — RARE MAGE EARTH
   'PUA-024': {
-    nameFr: 'Estoc de silex',
-    nameEn: 'Flint Thrust',
+    nameFr: 'Nuée de fer',
+    nameEn: 'Iron Swarm',
     spell: {
       id: 'pua-024',
       cost: 100,
-      shape: { type: 'WEAKEST_ENEMY' },
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40, hits: 2 },
+        { type: 'DAMAGE', atkPct: 95 },
         {
           type: 'SHIELD',
-          maxHpPct: 8,
-          durationMs: 4000,
+          maxHpPct: 9,
+          durationMs: 3000,
           to: 'ALL_ALLIES',
-          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
+          when: { if: 'CASTER_HP_BELOW', pct: 50 },
         },
-        { type: 'DOT', atkPct: 30, durationMs: 3000 },
       ],
     },
   },
@@ -426,7 +412,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 3 },
+        { type: 'DAMAGE', atkPct: 45, hits: 3 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 4000 },
       ],
     },
@@ -440,7 +426,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'STATUS',
           status: 'DEF_DOWN',
@@ -453,20 +439,16 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
   },
   // Kael — RARE MAGE FIRE
   'PUA-027': {
-    nameFr: 'Frappe du brasier',
-    nameEn: 'Blaze Strike',
+    nameFr: 'Onde de cendre',
+    nameEn: 'Ash Pulse',
     spell: {
       id: 'pua-027',
-      cost: 110,
-      shape: { type: 'CONE', length: 3 },
+      cost: 100,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
-        {
-          type: 'DAMAGE',
-          atkPct: 15,
-          when: { if: 'TARGET_HP_BELOW', pct: 30 },
-        },
-        { type: 'DOT', atkPct: 25, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 30 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 4000 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -480,7 +462,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'DOT', atkPct: 25, durationMs: 4000 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
       ],
@@ -495,7 +477,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 60 },
         {
           type: 'STATUS',
           status: 'IMMUNITY',
@@ -567,7 +549,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 2 },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 2 },
+        { type: 'DAMAGE', atkPct: 35, hits: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 4000 },
         { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
       ],

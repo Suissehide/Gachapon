@@ -11,10 +11,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 6 },
+        { type: 'DAMAGE', casterHpPct: 7 },
         {
           type: 'DAMAGE',
-          atkPct: 30,
+          atkPct: 35,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'TAUNT', durationMs: 2000 },
@@ -30,8 +30,8 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
-        { type: 'HEAL', atkPct: 100, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'HEAL', atkPct: 95, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -73,7 +73,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 165 },
+        { type: 'DAMAGE', defPct: 160 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
     },
@@ -88,7 +88,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 100 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
     },
@@ -102,7 +102,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 270 },
+        { type: 'DAMAGE', atkPct: 290 },
         {
           type: 'STATUS',
           status: 'IMMUNITY',
@@ -114,20 +114,15 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
   },
   // Sirena — COMMON SUPPORT FIRE
   'SIR-008': {
-    nameFr: 'Percée d’étincelles',
-    nameEn: 'Spark Breach',
+    nameFr: 'Écorce de braise',
+    nameEn: 'Ember Bark',
     spell: {
       id: 'sir-008',
-      cost: 100,
-      shape: { type: 'TARGET' },
+      cost: 80,
+      shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 200 },
-        {
-          type: 'DAMAGE',
-          atkPct: 100,
-          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
-        },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 4000 },
+        { type: 'SHIELD', casterHpPct: 23, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 5000 },
       ],
     },
   },
@@ -140,7 +135,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'DAMAGE', atkPct: 65 },
         {
           type: 'DAMAGE',
           atkPct: 30,
@@ -176,16 +171,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'sir-011',
       cost: 100,
-      shape: { type: 'WEAKEST_ENEMY' },
+      shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 125 },
-        {
-          type: 'ENERGY_GIVE',
-          pct: 25,
-          to: 'LOWEST_ALLY',
-          when: { if: 'TARGET_HP_BELOW', pct: 50 },
-        },
-        { type: 'SHIELD', maxHpPct: 13, durationMs: 4000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 80, hits: 3 },
+        { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 3000 },
       ],
     },
   },
@@ -196,11 +185,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'sir-012',
       cost: 100,
-      shape: { type: 'TARGET_ADJACENT' },
+      shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
-        { type: 'ENERGY_GIVE', pct: 25, to: 'ALL_ALLIES' },
-        { type: 'PULL', cells: 2 },
+        { type: 'DAMAGE', atkPct: 55 },
+        { type: 'DOT', casterHpPct: 3, durationMs: 4000 },
       ],
     },
   },
@@ -211,22 +199,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'sir-013',
       cost: 100,
-      startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
-        {
-          type: 'DAMAGE',
-          atkPct: 25,
-          when: { if: 'TARGET_HP_BELOW', pct: 50 },
-        },
-        {
-          type: 'STATUS',
-          status: 'SPD_DOWN',
-          pct: 25,
-          durationMs: 3000,
-          when: { if: 'CASTER_HP_BELOW', pct: 50 },
-        },
+        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'CLEANSE', to: 'SELF' },
       ],
     },
   },
@@ -240,8 +216,8 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
-        { type: 'HEAL', casterHpPct: 9, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'HEAL', casterHpPct: 8, to: 'SELF' },
       ],
     },
   },
@@ -257,7 +233,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       effects: [
         { type: 'LEAP' },
         { type: 'DAMAGE', atkPct: 25, hits: 2 },
-        { type: 'SHIELD', atkPct: 50, durationMs: 5000, to: 'SELF' },
+        { type: 'SHIELD', atkPct: 45, durationMs: 5000, to: 'SELF' },
         {
           type: 'STATUS',
           status: 'SPD_UP',
@@ -300,38 +276,30 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
   },
   // Alcyon — COMMON BALANCED EARTH
   'SIR-018': {
-    nameFr: 'Morsure du séisme',
-    nameEn: 'Quake Bite',
+    nameFr: 'Voile du séisme',
+    nameEn: 'Quake Veil',
     spell: {
       id: 'sir-018',
       cost: 100,
-      startEnergy: 40,
-      shape: { type: 'TARGET' },
+      shape: { type: 'SELF' },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
-        {
-          type: 'STATUS',
-          status: 'DEF_UP',
-          pct: 40,
-          durationMs: 5000,
-          to: 'ALL_ALLIES',
-        },
+        { type: 'SHIELD', atkPct: 225, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 40, durationMs: 5000 },
+        { type: 'STATUS', status: 'REFLECT', pct: 30, durationMs: 3000 },
       ],
     },
   },
   // Meredith la Prêtresse — UNCOMMON SUPPORT WATER
   'SIR-019': {
-    nameFr: 'Griffe de brume',
-    nameEn: 'Mist Claw',
+    nameFr: 'Étreinte d’écume',
+    nameEn: 'Foam Embrace',
     spell: {
       id: 'sir-019',
-      cost: 120,
-      startEnergy: 40,
-      shape: { type: 'WEAKEST_ENEMY' },
+      cost: 100,
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 30, hits: 3 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
-        { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
+        { type: 'HEAL', casterHpPct: 10 },
+        { type: 'SHIELD', atkPct: 105, durationMs: 4000 },
       ],
     },
   },
@@ -389,7 +357,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 155 },
+        { type: 'DAMAGE', atkPct: 145 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },
@@ -403,7 +371,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'DAMAGE', atkPct: 65 },
         {
           type: 'STATUS',
           status: 'MARK',
@@ -424,7 +392,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 135 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
         { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
       ],
@@ -439,7 +407,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 45 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 4000 },
         {
           type: 'STATUS',
@@ -477,10 +445,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'DAMAGE', atkPct: 145 },
         {
           type: 'DAMAGE',
-          atkPct: 65,
+          atkPct: 70,
           when: { if: 'TARGET_HP_ABOVE', pct: 70 },
         },
         {
@@ -501,7 +469,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       id: 'sir-029',
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'HEAL', atkPct: 205 }],
+      effects: [{ type: 'HEAL', atkPct: 195 }],
     },
   },
   // Maris l'Ondine — RARE SUPPORT WATER
@@ -513,7 +481,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 170 },
+        { type: 'DAMAGE', atkPct: 115 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -533,7 +501,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       id: 'sir-031',
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
-      effects: [{ type: 'HEAL', atkPct: 300 }],
+      effects: [{ type: 'HEAL', atkPct: 310 }],
     },
   },
   // Thétys la Sorcière des Abysses — EPIC MAGE WATER
@@ -587,12 +555,11 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Doris’s Song',
     spell: {
       id: 'sir-035',
-      cost: 100,
+      cost: 120,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 18 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 1500 },
-        { type: 'HEAL', maxHpPct: 4, to: 'ALL_ALLIES' },
+        { type: 'HEAL', maxHpPct: 12, to: 'ALL_ALLIES' },
       ],
     },
   },

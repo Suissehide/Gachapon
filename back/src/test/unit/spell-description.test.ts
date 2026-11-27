@@ -30,12 +30,12 @@ describe('describeSpell', () => {
     expect(describeSpell(s, 'fr')).toEqual([
       'Touche les ennemis dans un cône de 3 cases.',
       'Inflige 150 % de l’ATQ de dégâts.',
-      'Si la cible a moins de 50 % de PV : gèle pendant 1,5 s.',
+      'Si la cible a moins de 50 % de PV au lancement : gèle pendant 1,5 s.',
     ])
     expect(describeSpell(s, 'en')).toEqual([
       'Hits enemies in a cone of 3 cells.',
       'Deals 150% of ATK damage.',
-      'If the target is below 50% HP: freezes for 1.5s.',
+      'If the target is below 50% HP on cast: freezes for 1.5s.',
     ])
   })
 
@@ -47,13 +47,13 @@ describe('describeSpell', () => {
     ])
     expect(describeSpell(s, 'fr')).toEqual([
       'Inflige 100 % de l’ATQ + 50 % de la DEF de dégâts, 2 fois.',
-      'Soigne de 10 % des PV max de la cible (allié le plus blessé).',
-      'Donne 20 % d’énergie (toute l’équipe).',
+      'Soigne de 10 % de ses PV max (allié le plus blessé).',
+      'Donne 20 % d’énergie (autres alliés).',
     ])
     expect(describeSpell(s, 'en')).toEqual([
       'Deals 100% of ATK + 50% of DEF damage, 2 times.',
-      'Heals for 10% of the target’s max HP (most wounded ally).',
-      'Gives 20% energy (whole team).',
+      'Heals for 10% of their max HP (most wounded ally).',
+      'Gives 20% energy (other allies).',
     ])
   })
 

@@ -3,16 +3,15 @@ import type { CardSpell } from './card-spell'
 export const HUMANS_SPELLS: Record<string, CardSpell> = {
   // Aurore la Paysanne — COMMON SUPPORT EARTH
   'HUM-001': {
-    nameFr: 'Frappe du séisme',
-    nameEn: 'Quake Strike',
+    nameFr: 'Baume de silex',
+    nameEn: 'Flint Balm',
     spell: {
       id: 'hum-001',
       cost: 100,
-      startEnergy: 60,
-      shape: { type: 'TARGET' },
+      shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
-        { type: 'STATUS', status: 'STUN', durationMs: 1500 },
+        { type: 'HEAL', maxHpPct: 28 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 4000 },
       ],
     },
   },
@@ -26,8 +25,8 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
-        { type: 'HEAL', maxHpPct: 5, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'HEAL', maxHpPct: 4, to: 'SELF' },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -62,7 +61,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 115 },
         { type: 'DAMAGE', atkPct: 55, when: { if: 'TARGET_HAS_DEBUFF' } },
         { type: 'DOT', casterHpPct: 3, durationMs: 4000 },
       ],
@@ -99,7 +98,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'DAMAGE', atkPct: 130 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
     },
@@ -114,7 +113,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'DOT', atkPct: 25, durationMs: 3000 },
       ],
     },
@@ -141,7 +140,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       id: 'hum-009',
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'SHIELD', maxHpPct: 13, durationMs: 5000 }],
+      effects: [{ type: 'SHIELD', maxHpPct: 14, durationMs: 5000 }],
     },
   },
   // Tristan — COMMON RANGER WATER
@@ -153,7 +152,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 235 },
+        { type: 'DAMAGE', atkPct: 215 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
       ],
     },
@@ -168,7 +167,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'DAMAGE', atkPct: 145 },
         { type: 'DOT', atkPct: 25, durationMs: 4000 },
       ],
     },
@@ -182,7 +181,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 150 },
+        { type: 'DAMAGE', defPct: 145 },
         {
           type: 'DOT',
           casterHpPct: 2,
@@ -202,7 +201,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'DAMAGE', atkPct: 130 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
         {
           type: 'STATUS',
@@ -244,8 +243,8 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 125 },
-        { type: 'SHIELD', atkPct: 125, durationMs: 3000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', defPct: 120 },
+        { type: 'SHIELD', atkPct: 120, durationMs: 3000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -260,7 +259,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 125 },
+        { type: 'DAMAGE', atkPct: 135 },
         { type: 'DISPEL' },
       ],
     },
@@ -275,8 +274,8 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 5 },
-        { type: 'HEAL', casterHpPct: 5, to: 'SELF' },
+        { type: 'DAMAGE', casterHpPct: 4 },
+        { type: 'HEAL', casterHpPct: 4, to: 'SELF' },
       ],
     },
   },
@@ -290,7 +289,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 160 },
+        { type: 'DAMAGE', atkPct: 170 },
         { type: 'CLEANSE', to: 'LOWEST_ALLY' },
       ],
     },
@@ -304,7 +303,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 23 },
+        { type: 'DAMAGE', casterHpPct: 22 },
         { type: 'DOT', atkPct: 25, durationMs: 4000 },
       ],
     },
@@ -332,7 +331,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 180 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
       ],
     },
@@ -346,7 +345,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 125 },
+        { type: 'DAMAGE', atkPct: 135 },
         {
           type: 'STATUS',
           status: 'STUN',
@@ -372,7 +371,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 65 },
+        { type: 'DAMAGE', defPct: 60 },
         {
           type: 'DAMAGE',
           atkPct: 35,
@@ -418,7 +417,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 105 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },
@@ -433,7 +432,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 155 },
+        { type: 'DAMAGE', atkPct: 165 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -446,15 +445,16 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
   },
   // Dame Coralie — UNCOMMON FIGHTER WATER
   'HUM-027': {
-    nameFr: 'Assaut de brume',
-    nameEn: 'Mist Assault',
+    nameFr: 'Onde du torrent',
+    nameEn: 'Torrent Pulse',
     spell: {
       id: 'hum-027',
       cost: 100,
-      shape: { type: 'TARGET' },
+      startEnergy: 40,
+      shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 230 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -496,7 +496,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', defPct: 155, durationMs: 3000 },
+        { type: 'SHIELD', defPct: 150, durationMs: 3000 },
         { type: 'CLEANSE' },
       ],
     },
@@ -510,7 +510,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 35 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -544,7 +544,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'DAMAGE', atkPct: 140 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -588,10 +588,10 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 70 },
         {
           type: 'DAMAGE',
-          atkPct: 50,
+          atkPct: 45,
           when: { if: 'TARGET_HAS', status: 'DOT' },
         },
       ],
@@ -614,7 +614,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
           durationMs: 3000,
           to: 'SELF',
         },
-        { type: 'SHIELD', defPct: 60, durationMs: 3000, to: 'SELF' },
+        { type: 'SHIELD', defPct: 45, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
@@ -627,7 +627,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 40 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -653,8 +653,8 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 180 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
+        { type: 'DAMAGE', atkPct: 140 },
+        { type: 'STATUS', status: 'STUN', durationMs: 1500 },
         { type: 'ENERGY_GIVE', pct: 10, to: 'ALL_ALLIES' },
       ],
     },

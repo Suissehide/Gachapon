@@ -12,8 +12,8 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 90 },
-        { type: 'SHIELD', atkPct: 90, durationMs: 3000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'SHIELD', atkPct: 85, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
@@ -26,7 +26,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 295 },
+        { type: 'DAMAGE', atkPct: 280 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -59,7 +59,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'CLEANSE', to: 'SELF' },
         { type: 'DAMAGE_MAX_HP', pct: 6 },
       ],
@@ -93,7 +93,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 50 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -120,7 +120,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', atkPct: 260 },
+        { type: 'HEAL', atkPct: 275 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
       ],
     },
@@ -136,7 +136,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 60 },
         { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
       ],
@@ -151,7 +151,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 110 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -174,7 +174,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 105 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 3000 },
       ],
     },
@@ -188,7 +188,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120, hits: 2 },
+        { type: 'DAMAGE', atkPct: 115, hits: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 4000 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 3000 },
       ],
@@ -203,7 +203,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 75 },
         { type: 'SHIELD', maxHpPct: 8, durationMs: 5000, to: 'LOWEST_ALLY' },
         {
           type: 'STATUS',
@@ -225,8 +225,8 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
-        { type: 'SHIELD', atkPct: 100, durationMs: 3000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'SHIELD', atkPct: 110, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
@@ -282,7 +282,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 3 },
+        { type: 'DAMAGE', atkPct: 45, hits: 3 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -349,34 +349,25 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
-        { type: 'SHIELD', atkPct: 80, durationMs: 3000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'SHIELD', atkPct: 75, durationMs: 3000, to: 'SELF' },
         { type: 'PULL', cells: 2 },
       ],
     },
   },
   // Nefer la Rôdeuse — UNCOMMON ASSASSIN EARTH
   'TAB-020': {
-    nameFr: 'Estoc de roche',
-    nameEn: 'Rock Thrust',
+    nameFr: 'Plongeon de roche',
+    nameEn: 'Rock Dive',
     spell: {
       id: 'tab-020',
-      cost: 120,
+      cost: 110,
       startEnergy: 60,
-      shape: { type: 'WEAKEST_ENEMY' },
+      shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 3 },
-        {
-          type: 'DAMAGE',
-          atkPct: 45,
-          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
-        },
-        {
-          type: 'STATUS',
-          status: 'STUN',
-          durationMs: 1000,
-          when: { if: 'TARGET_HP_BELOW', pct: 30 },
-        },
+        { type: 'LEAP' },
+        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'ENERGY_DRAIN', pct: 30 },
       ],
     },
   },
@@ -405,8 +396,8 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
-        { type: 'SHIELD', atkPct: 145, durationMs: 3000, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'SHIELD', atkPct: 150, durationMs: 3000, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -419,7 +410,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', casterHpPct: 29 },
+        { type: 'HEAL', casterHpPct: 27 },
         { type: 'STATUS', status: 'DEF_UP', pct: 40, durationMs: 5000 },
       ],
     },
@@ -430,17 +421,13 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Thorn Dive',
     spell: {
       id: 'tab-024',
-      cost: 80,
+      cost: 100,
+      startEnergy: 50,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
         { type: 'DAMAGE', atkPct: 50 },
-        {
-          type: 'DAMAGE',
-          atkPct: 25,
-          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
-        },
-        { type: 'DOT', atkPct: 25, durationMs: 3000 },
+        { type: 'DOT', casterHpPct: 3, durationMs: 5000 },
       ],
     },
   },
@@ -453,7 +440,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'DAMAGE', atkPct: 40 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -473,21 +460,16 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
   },
   // Rhazan le Chaman — RARE MAGE DARK
   'TAB-026': {
-    nameFr: 'Vague d’ombre',
-    nameEn: 'Shadow Wave',
+    nameFr: 'Lame d’ombre',
+    nameEn: 'Shadow Blade',
     spell: {
       id: 'tab-026',
       cost: 100,
-      shape: { type: 'TARGET_ADJACENT' },
+      startEnergy: 50,
+      shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
-        {
-          type: 'STATUS',
-          status: 'SPD_UP',
-          pct: 25,
-          durationMs: 4000,
-          to: 'ALL_ALLIES',
-        },
+        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'ENERGY_DRAIN', pct: 30 },
       ],
     },
   },
@@ -497,12 +479,18 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Moss Claw',
     spell: {
       id: 'tab-027',
-      cost: 110,
-      startEnergy: 60,
+      cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 245 },
-        { type: 'PULL', cells: 1 },
+        { type: 'DAMAGE', atkPct: 220 },
+        {
+          type: 'STATUS',
+          status: 'REGEN',
+          pct: 3,
+          durationMs: 3000,
+          to: 'SELF',
+        },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -517,7 +505,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -561,7 +549,7 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 28, hits: 3 },
+        { type: 'DAMAGE', atkPct: 30, hits: 3 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },

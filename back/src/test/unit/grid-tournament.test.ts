@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import type { Spell } from '../../main/domain/combat/grid/spell'
+import { CARD_ROSTER } from '../../main/domain/content/card-roster'
 import {
   REFERENCE_TEAM,
   runTournament,
@@ -15,6 +16,9 @@ const OPTIONS: TournamentOptions = {
 }
 // Le poste du Mage de référence.
 const MAGE = REFERENCE_TEAM[2]?.code as string
+const ASSASSIN = Object.entries(CARD_ROSTER).find(
+  ([, c]) => c.archetype === 'ASSASSIN',
+)?.[0] as string
 
 const blast = (atkPct: number, cost = 100): Spell => ({
   id: 'essai',
@@ -28,13 +32,38 @@ const rateOf = (spell: Spell) =>
 
 describe('tournoi des sorts', () => {
   it('la référence contre elle-même ne favorise aucun camp', () => {
-    const { mirrorWinRate, medianDurationMs } = runTournament([], {
+    const { mirrorWinRate, cards } = runTournament([], {
       ...OPTIONS,
       fights: 400,
     })
     expect(mirrorWinRate).toBeGreaterThan(0.45)
     expect(mirrorWinRate).toBeLessThan(0.55)
-    expect(medianDurationMs).toBe(0)
+    expect(cards).toEqual([])
+  })
+
+  it('compare un poste de référence à 50 %, les autres à leur témoin mesuré', () => {
+    const { witnesses, cards } = runTournament(
+      [
+        { code: MAGE, spell: blast(100) },
+        { code: ASSASSIN, spell: blast(100) },
+      ],
+      { ...OPTIONS, fights: 40, witnessFights: 200 },
+    )
+    expect(witnesses.MAGE).toBe(0.5)
+    // Un Assassin occupe le poste du Combattant : son témoin se mesure.
+    expect(witnesses.ASSASSIN).toBeGreaterThan(0.05)
+    expect(witnesses.ASSASSIN).toBeLessThan(0.75)
+    expect(witnesses.ASSASSIN).not.toBe(0.5)
+    for (const card of cards) {
+      const base = card.code === MAGE ? 0.5 : (witnesses.ASSASSIN as number)
+      expect(card.score).toBeCloseTo(card.winRate - base + 0.5, 10)
+    }
+  })
+
+  it('refuse une carte inconnue', () => {
+    expect(() =>
+      runTournament([{ code: 'XXX-000', spell: blast(100) }], OPTIONS),
+    ).toThrow(/Carte inconnue : XXX-000/)
   })
 
   it('une carte au sort de référence reste autour de 50 %', () => {

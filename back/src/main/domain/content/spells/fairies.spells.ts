@@ -10,7 +10,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -32,7 +32,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', casterHpPct: 18 },
+        { type: 'HEAL', casterHpPct: 19 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
       ],
     },
@@ -68,7 +68,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'DAMAGE', atkPct: 85 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
@@ -76,21 +76,21 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
   },
   // Genêt — COMMON TANK FIRE
   'FEE-005': {
-    nameFr: 'Tourbillon de cendre',
-    nameEn: 'Ash Whirl',
+    nameFr: 'Tourbillon de braise',
+    nameEn: 'Ember Whirl',
     spell: {
       id: 'fee-005',
       cost: 100,
-      startEnergy: 60,
+      startEnergy: 50,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 4 },
+        { type: 'DAMAGE', casterHpPct: 3, hits: 2 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 30,
-          durationMs: 4000,
-          to: 'LOWEST_ALLY',
+          pct: 15,
+          durationMs: 3000,
+          to: 'SELF',
         },
       ],
     },
@@ -104,7 +104,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', maxHpPct: 29 },
+        { type: 'HEAL', maxHpPct: 30 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
       ],
@@ -119,7 +119,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DAMAGE', atkPct: 55 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -129,7 +129,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
         },
         {
           type: 'DOT',
-          atkPct: 30,
+          atkPct: 35,
           durationMs: 4000,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
@@ -172,10 +172,10 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 35, hits: 2 },
+        { type: 'DAMAGE', atkPct: 40, hits: 2 },
         {
           type: 'DAMAGE',
-          atkPct: 35,
+          atkPct: 40,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'DISPEL', when: { if: 'ALLY_DEAD' } },
@@ -191,7 +191,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 40 },
         { type: 'DOT', atkPct: 30, durationMs: 3000 },
         {
           type: 'STATUS',
@@ -209,12 +209,11 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Pollen Vigil',
     spell: {
       id: 'fee-011',
-      cost: 80,
+      cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', maxHpPct: 21 },
+        { type: 'HEAL', defPct: 330 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
-        { type: 'ENERGY_GIVE', pct: 15 },
       ],
     },
   },
@@ -226,7 +225,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       id: 'fee-012',
       cost: 100,
       shape: { type: 'LINE', length: 4 },
-      effects: [{ type: 'DAMAGE', atkPct: 115 }, { type: 'DISPEL' }],
+      effects: [{ type: 'DAMAGE', atkPct: 125 }, { type: 'DISPEL' }],
     },
   },
   // Mélilot — COMMON ASSASSIN NATURE
@@ -238,7 +237,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120, hits: 2 },
+        { type: 'DAMAGE', atkPct: 115, hits: 2 },
         {
           type: 'STATUS',
           status: 'ANTI_HEAL',
@@ -259,7 +258,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', defPct: 80, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 70, durationMs: 4000 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 3000 },
       ],
@@ -274,7 +273,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', maxHpPct: 10, durationMs: 4000 },
+        { type: 'SHIELD', maxHpPct: 8, durationMs: 4000 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
         { type: 'STATUS', status: 'DEF_UP', pct: 30, durationMs: 3000 },
       ],
@@ -289,7 +288,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'SHIELD', atkPct: 315, durationMs: 5000 },
+        { type: 'SHIELD', atkPct: 325, durationMs: 5000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
       ],
     },
@@ -304,7 +303,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 215 },
+        { type: 'DAMAGE', atkPct: 195 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
       ],
     },
@@ -339,7 +338,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 115 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
       ],
     },
@@ -354,7 +353,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 3 },
+        { type: 'DAMAGE', atkPct: 40, hits: 3 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -374,7 +373,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 85 },
         { type: 'CLEANSE', to: 'SELF' },
       ],
     },
@@ -408,7 +407,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', maxHpPct: 29 },
+        { type: 'HEAL', maxHpPct: 28 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
       ],
     },
@@ -422,7 +421,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 235 },
+        { type: 'DAMAGE', atkPct: 245 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -478,16 +477,16 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
   },
   // Primevère la Fée — RARE SUPPORT NATURE
   'FEE-028': {
-    nameFr: 'Chant de racines',
-    nameEn: 'Root Song',
+    nameFr: 'Carapace de racines',
+    nameEn: 'Root Shell',
     spell: {
       id: 'fee-028',
-      cost: 100,
+      cost: 80,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', atkPct: 265 },
+        { type: 'SHIELD', maxHpPct: 22, durationMs: 3000 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
-        { type: 'ENERGY_GIVE', pct: 15 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 3000 },
       ],
     },
   },
@@ -515,7 +514,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 120 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -598,7 +597,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', atkPct: 135 },
+        { type: 'HEAL', atkPct: 100 },
         { type: 'CLEANSE' },
         { type: 'ENERGY_GIVE', pct: 20 },
       ],

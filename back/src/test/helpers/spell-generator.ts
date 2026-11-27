@@ -641,6 +641,30 @@ function scaleExact(d: Draft, k: number): Effect[] {
   })
 }
 
+/**
+ * Recale les montants d'un sort sur la cible de budget de son archétype, sans
+ * toucher à sa structure, à ses durées ni à ses statuts. `null` si rien n'y
+ * est ajustable ou si le reste du sort dépasse déjà la cible.
+ */
+export function refitSpell(spell: Spell, archetype: CardArchetype): Spell | null {
+  const all: Draft = {
+    effects: spell.effects,
+    tuned: spell.effects.map((_effect, index) => index),
+  }
+  const exact = (k: number) =>
+    spellBudget({ ...spell, effects: scaleExact(all, k) }, archetype)
+  const slope = exact(2) - exact(1)
+  if (slope <= 1e-9) {
+    return inBudget(exact(1), archetype) ? spell : null
+  }
+  const k = (budgetTarget(archetype) - (exact(1) - slope)) / slope
+  if (k <= 0) {
+    return null
+  }
+  const fitted = { ...spell, effects: scaleDraft(all, k) }
+  return inBudget(spellBudget(fitted, archetype), archetype) ? fitted : null
+}
+
 // ---------------------------------------------------------------------------
 // Noms provisoires
 // ---------------------------------------------------------------------------

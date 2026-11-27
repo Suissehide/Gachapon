@@ -30,6 +30,8 @@ export type TournamentOptions = {
   /** Donne à la carte testée les stats d'une rare : mesure le sort seul. */
   flatStats?: boolean
   rules?: Partial<GridRules>
+  /** Combats de mesure d'un témoin (défaut 800). */
+  witnessFights?: number
   seed: string
 }
 
@@ -129,7 +131,7 @@ const SLOT_OF: Record<CardArchetype, number> = {
   BALANCED: 1,
   MAGE: 2,
   RANGER: 3,
-  ASSASSIN: 3,
+  ASSASSIN: 1,
   SUPPORT: 4,
 }
 
@@ -299,29 +301,58 @@ function measure(
   }
 }
 
-/** Taux de victoire et lancements du témoin de chaque archétype. */
-export function witnessResults(
+const WITNESS_FIGHTS = 800
+
+/**
+ * Le taux de victoire du témoin de chaque archétype demandé. Pour les cinq
+ * postes de l'équipe de référence, le témoin est cette équipe contre
+ * elle-même : 50 % par symétrie, inutile d'y ajouter le bruit d'une mesure.
+ */
+function witnessRates(
+  archetypes: Iterable<CardArchetype>,
   options: TournamentOptions,
-): Record<CardArchetype, Raw> {
-  const precise = { ...options, fights: Math.max(options.fights, 400) }
-  return Object.fromEntries(
-    Object.entries(WITNESSES).map(([archetype, entrant]) => [
-      archetype,
-      measure(entrant, precise, `temoin-${archetype}`),
-    ]),
-  ) as Record<CardArchetype, Raw>
+): Partial<Record<CardArchetype, number>> {
+  const rates: Partial<Record<CardArchetype, number>> = {}
+  for (const archetype of new Set(archetypes)) {
+    const witness = WITNESSES[archetype]
+    rates[archetype] = REFERENCE_TEAM.includes(witness)
+      ? 0.5
+      : measure(
+          witness,
+          { ...options, fights: options.witnessFights ?? WITNESS_FIGHTS },
+          `temoin-${archetype}`,
+        ).winRate
+  }
+  return rates
+}
+
+export type TournamentResult = {
+  cards: CardResult[]
+  /** Taux de victoire du témoin des archétypes mesurés. */
+  witnesses: Partial<Record<CardArchetype, number>>
+  medianDurationMs: number
+  mirrorWinRate: number
 }
 
 export function runTournament(
   entrants: Entrant[],
   options: TournamentOptions,
-): { cards: CardResult[]; medianDurationMs: number; mirrorWinRate: number } {
+): TournamentResult {
   const durations: number[] = []
-  const witnesses = entrants.length > 0 ? witnessResults(options) : null
+  const archetypeOf = (code: string): CardArchetype => {
+    const card = CARD_ROSTER[code]
+    if (!card) {
+      throw new Error(`Carte inconnue : ${code}`)
+    }
+    return card.archetype
+  }
+  const witnesses = witnessRates(
+    entrants.map((e) => archetypeOf(e.code)),
+    options,
+  )
   const cards = entrants.map((entrant): CardResult => {
     const raw = measure(entrant, options, entrant.code, durations)
-    const archetype = CARD_ROSTER[entrant.code]?.archetype
-    const base = (archetype && witnesses?.[archetype]?.winRate) ?? 0.5
+    const base = witnesses[archetypeOf(entrant.code)] ?? 0.5
     return { ...raw, score: raw.winRate - base + 0.5 }
   })
   let mirrorWins = 0
@@ -333,6 +364,7 @@ export function runTournament(
   }
   return {
     cards,
+    witnesses,
     medianDurationMs: median(durations),
     mirrorWinRate: mirrorDecided > 0 ? mirrorWins / mirrorDecided : 0.5,
   }

@@ -2,7 +2,7 @@ import { MAX_PALIER } from '../../card-leveling/card-leveling.domain'
 import type { RosterCard } from '../../content/card-roster'
 import { gridBaseStats } from './grid-card-stats'
 import type { GridRules } from './grid-rules'
-import { type Effect, type Spell, validateSpell } from './spell'
+import { type Effect, isFriendly, type Spell, validateSpell } from './spell'
 import { scaleSpell } from './spell-scale'
 
 const SCALES = [
@@ -98,7 +98,13 @@ function breaksOwnFreeze(spell: Spell): boolean {
     frozen !== -1 &&
     spell.effects
       .slice(frozen + 1)
-      .some((e) => (e.type === 'DAMAGE' || e.type === 'DAMAGE_MAX_HP') && !e.to)
+      .some(
+        (e) =>
+          (e.type === 'DAMAGE' ||
+            e.type === 'DAMAGE_MAX_HP' ||
+            e.type === 'EXECUTE') &&
+          !e.to,
+      )
   )
 }
 
@@ -149,6 +155,83 @@ function isRound(spell: Spell): boolean {
   )
 }
 
+// ---------------------------------------------------------------------------
+// Règles de bon sens : une fiche valide peut encore ne servir à rien.
+// ---------------------------------------------------------------------------
+
+type Fit = { spell: Spell; card: RosterCard; range: number }
+
+const SINGLE_TARGET = new Set(['TARGET', 'TARGET_ADJACENT'])
+const ALLY_SHAPES = new Set(['LOWEST_ALLY', 'ALL_ALLIES', 'DEAD_ALLY'])
+
+/** Attirer une cible déjà au contact ne la déplace pas. */
+const deadPull = ({ spell, range }: Fit): boolean =>
+  range <= 2 &&
+  SINGLE_TARGET.has(spell.shape.type) &&
+  spell.effects.some((e) => e.type === 'PULL')
+
+/** Le lanceur briserait son propre gel à l'attaque suivante. */
+const wastedFreeze = ({ spell, range }: Fit): boolean =>
+  range <= 2 &&
+  spell.shape.type === 'TARGET' &&
+  spell.effects.some(
+    (e) => e.type === 'STATUS' && e.status === 'FREEZE' && !e.to,
+  )
+
+/** « Le plus blessé » peut être le lanceur, qui ne se donne pas d'énergie. */
+const energyToOne = ({ spell }: Fit): boolean =>
+  spell.effects.some(
+    (e) =>
+      e.type === 'ENERGY_GIVE' &&
+      (e.to === 'LOWEST_ALLY' || (!e.to && spell.shape.type === 'LOWEST_ALLY')),
+  )
+
+/** Une ligne qui sert un autre que le lanceur. */
+const helpsAllies = (spell: Spell): boolean =>
+  spell.effects.some(
+    (e) =>
+      isFriendly(e) &&
+      (e.to === 'LOWEST_ALLY' ||
+        e.to === 'ALL_ALLIES' ||
+        (!e.to && ALLY_SHAPES.has(spell.shape.type))),
+  )
+
+const idleSupport = ({ spell, card }: Fit): boolean =>
+  card.archetype === 'SUPPORT' && !helpsAllies(spell)
+
+/** Planchers d'un montant : en dessous, la ligne ne se voit pas en combat. */
+const FLOORS = { atkPct: 30, defPct: 30, casterHpPct: 4, maxHpPct: 4 } as const
+
+const tinyAmount = ({ spell }: Fit): boolean =>
+  spell.effects.some((effect) => {
+    if (!['DAMAGE', 'HEAL', 'SHIELD'].includes(effect.type)) {
+      return false
+    }
+    const hits = effect.type === 'DAMAGE' ? (effect.hits ?? 1) : 1
+    const given: Partial<Record<string, unknown>> = effect
+    const parts = Object.entries(FLOORS).filter(
+      ([key]) => typeof given[key] === 'number',
+    )
+    return !parts.some(([key, floor]) => (given[key] as number) * hits >= floor)
+  })
+
+/** Le plus blessé des ennemis a rarement presque tous ses PV. */
+const contrary = ({ spell }: Fit): boolean =>
+  spell.shape.type === 'WEAKEST_ENEMY' &&
+  spell.effects.some((e) => e.when?.if === 'TARGET_HP_ABOVE')
+
+const FIT_RULES: [(fit: Fit) => boolean, string][] = [
+  [deadPull, 'attraction sans effet à cette portée'],
+  [wastedFreeze, 'gel que le lanceur briserait aussitôt'],
+  [energyToOne, 'don d’énergie à un seul allié'],
+  [idleSupport, 'soutien qui ne soutient personne'],
+  [tinyAmount, 'montant dérisoire'],
+  [contrary, 'condition contraire à la forme'],
+]
+
+const fitProblem = (fit: Fit): string | null =>
+  FIT_RULES.find(([broken]) => broken(fit))?.[1] ?? null
+
 /**
  * La première règle du catalogue que cette fiche enfreint pour cette carte,
  * ou `null`. S'ajoute à `validateSpell`, qui ne connaît ni rareté ni palier.
@@ -175,6 +258,7 @@ export function catalogProblem(
   return (
     durationProblem(spell) ??
     costProblem(spell, rules) ??
-    (isRound(spell) ? null : 'chiffre non rond')
+    (isRound(spell) ? null : 'chiffre non rond') ??
+    fitProblem({ spell, card, range })
   )
 }
