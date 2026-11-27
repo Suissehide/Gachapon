@@ -94,6 +94,7 @@ export const FR_MESSAGES = {
   'media.imageTooLarge': 'Image trop volumineuse (5 Mo max)',
   'media.uploadFailed': "Échec de l'upload",
   'cards.imageOrUrlRequired': 'Un fichier image ou une URL d’image est requis',
+  'cards.codeAlreadyUsed': 'Une autre carte porte déjà le code {{code}}',
   'cards.noImageProvided': 'Aucune image fournie',
 
   // --- gacha ---

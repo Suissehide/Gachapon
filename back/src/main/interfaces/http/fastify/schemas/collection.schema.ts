@@ -53,6 +53,7 @@ export const userCollectionResponseSchema = z.object({
       id: z.string(),
       card: z.object({
         id: z.string(),
+        code: z.string().nullable(),
         name: z.string(),
         imageUrl: z.string().nullable(),
         rarity: z.string(),
