@@ -241,17 +241,21 @@ const fitProblem = (fit: Fit): string | null =>
  * La première règle du catalogue que cette fiche enfreint pour cette carte,
  * ou `null`. S'ajoute à `validateSpell`, qui ne connaît ni rareté ni palier.
  */
-export function catalogProblem(
+/**
+ * Les règles communes à toute fiche du jeu, à la portée de son lanceur. Sans
+ * les règles de bon sens, qui dépendent de l'archétype d'une carte.
+ */
+export function baseSpellProblem(
   spell: Spell,
-  card: RosterCard,
+  range: number,
   rules: GridRules,
+  options: { rareBricks: boolean },
 ): string | null {
-  const { range } = gridBaseStats(card.rarity, card.archetype)
   const invalid = validity(spell, range, rules)
   if (invalid) {
     return invalid
   }
-  if (card.rarity !== 'LEGENDARY' && rareBricksOf(spell).length > 0) {
+  if (!options.rareBricks && rareBricksOf(spell).length > 0) {
     return 'brique rare sur une carte non légendaire'
   }
   if (spell.effects.every((e) => e.when)) {
@@ -263,7 +267,19 @@ export function catalogProblem(
   return (
     durationProblem(spell) ??
     costProblem(spell, rules) ??
-    (isRound(spell) ? null : 'chiffre non rond') ??
-    fitProblem({ spell, card, range })
+    (isRound(spell) ? null : 'chiffre non rond')
+  )
+}
+
+export function catalogProblem(
+  spell: Spell,
+  card: RosterCard,
+  rules: GridRules,
+): string | null {
+  const { range } = gridBaseStats(card.rarity, card.archetype)
+  return (
+    baseSpellProblem(spell, range, rules, {
+      rareBricks: card.rarity === 'LEGENDARY',
+    }) ?? fitProblem({ spell, card, range })
   )
 }
