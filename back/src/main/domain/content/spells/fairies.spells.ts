@@ -46,7 +46,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'DAMAGE', atkPct: 225 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -104,7 +104,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', maxHpPct: 25 },
+        { type: 'HEAL', maxHpPct: 29 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
       ],
@@ -119,7 +119,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
+        { type: 'DAMAGE', atkPct: 50 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -129,7 +129,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
         },
         {
           type: 'DOT',
-          atkPct: 34,
+          atkPct: 30,
           durationMs: 4000,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
@@ -146,7 +146,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55, hits: 2 },
+        { type: 'DAMAGE', atkPct: 40, hits: 2 },
         {
           type: 'DOT',
           casterHpPct: 2,
@@ -191,8 +191,8 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
-        { type: 'DOT', atkPct: 25, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DOT', atkPct: 30, durationMs: 3000 },
         {
           type: 'STATUS',
           status: 'SPD_UP',
@@ -226,7 +226,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       id: 'fee-012',
       cost: 100,
       shape: { type: 'LINE', length: 4 },
-      effects: [{ type: 'DAMAGE', atkPct: 135 }, { type: 'DISPEL' }],
+      effects: [{ type: 'DAMAGE', atkPct: 115 }, { type: 'DISPEL' }],
     },
   },
   // Mélilot — COMMON ASSASSIN NATURE
@@ -238,7 +238,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100, hits: 2 },
+        { type: 'DAMAGE', atkPct: 120, hits: 2 },
         {
           type: 'STATUS',
           status: 'ANTI_HEAL',
@@ -318,7 +318,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
         {
           type: 'STATUS',
@@ -354,7 +354,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 35, hits: 3 },
+        { type: 'DAMAGE', atkPct: 45, hits: 3 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -374,7 +374,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'CLEANSE', to: 'SELF' },
       ],
     },
@@ -388,7 +388,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 60 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -457,8 +457,8 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40, hits: 2 },
-        { type: 'HEAL', atkPct: 80, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 50, hits: 2 },
+        { type: 'HEAL', atkPct: 105, to: 'SELF' },
       ],
     },
   },
@@ -471,7 +471,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 2 },
       effects: [
-        { type: 'DAMAGE', defPct: 15, hits: 3 },
+        { type: 'DAMAGE', defPct: 25, hits: 3 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
       ],
     },
@@ -485,7 +485,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', atkPct: 235 },
+        { type: 'HEAL', atkPct: 265 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
         { type: 'ENERGY_GIVE', pct: 15 },
       ],
@@ -500,9 +500,9 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 30 },
         { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
-        { type: 'DAMAGE_MAX_HP', pct: 3 },
+        { type: 'DAMAGE_MAX_HP', pct: 4 },
       ],
     },
   },
@@ -537,9 +537,9 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 45, hits: 2 },
+        { type: 'DAMAGE', atkPct: 15, hits: 2 },
         { type: 'HEAL', atkPct: 35, to: 'SELF' },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 15, durationMs: 2000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 25, durationMs: 3000 },
       ],
     },
   },
@@ -582,7 +582,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', maxHpPct: 22 },
+        { type: 'HEAL', maxHpPct: 19 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
         { type: 'CLEANSE' },
@@ -598,7 +598,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', atkPct: 205 },
+        { type: 'HEAL', atkPct: 135 },
         { type: 'CLEANSE' },
         { type: 'ENERGY_GIVE', pct: 20 },
       ],

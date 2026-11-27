@@ -49,7 +49,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', atkPct: 165, durationMs: 4000 },
+        { type: 'SHIELD', atkPct: 195, durationMs: 4000 },
         { type: 'CLEANSE' },
       ],
     },
@@ -83,7 +83,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 205 },
+        { type: 'DAMAGE', atkPct: 280 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -97,10 +97,10 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'DAMAGE',
-          atkPct: 40,
+          atkPct: 50,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
@@ -138,7 +138,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 210 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
       ],
     },
@@ -153,7 +153,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 345 },
+        { type: 'DAMAGE', defPct: 395 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
       ],
     },
@@ -181,7 +181,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       startEnergy: 40,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'SHIELD', casterHpPct: 17, durationMs: 5000 }],
+      effects: [{ type: 'SHIELD', casterHpPct: 18, durationMs: 5000 }],
     },
   },
   // Cyrane — COMMON BALANCED EARTH
@@ -262,8 +262,8 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', defPct: 145 },
-        { type: 'DAMAGE', atkPct: 75, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'DAMAGE', defPct: 130 },
+        { type: 'DAMAGE', atkPct: 65, when: { if: 'TARGET_HAS_DEBUFF' } },
         { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
     },
@@ -277,7 +277,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 220 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -299,7 +299,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 90 },
+        { type: 'DAMAGE', defPct: 80 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -340,7 +340,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 155 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 4000 },
       ],
     },
@@ -369,7 +369,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 65 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
         { type: 'CLEANSE', to: 'SELF' },
       ],
@@ -400,8 +400,8 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 14 },
-        { type: 'SHIELD', defPct: 130, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', casterHpPct: 19 },
+        { type: 'SHIELD', defPct: 185, durationMs: 4000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -414,8 +414,8 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 285 },
-        { type: 'DOT', casterHpPct: 3, durationMs: 5000 },
+        { type: 'DAMAGE', atkPct: 215 },
+        { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
       ],
     },
   },
@@ -428,7 +428,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'DAMAGE', atkPct: 90 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
@@ -457,7 +457,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 160 },
+        { type: 'DAMAGE', atkPct: 75 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
         { type: 'PUSH', cells: 2 },
       ],
@@ -473,7 +473,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'DAMAGE', atkPct: 40 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -527,7 +527,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 60 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 3000 },
         { type: 'PUSH', cells: 1 },
       ],
@@ -572,7 +572,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', maxHpPct: 9 },
+        { type: 'HEAL', maxHpPct: 8 },
         { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
         { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
       ],

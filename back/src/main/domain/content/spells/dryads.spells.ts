@@ -60,7 +60,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100, hits: 3 },
+        { type: 'DAMAGE', atkPct: 80, hits: 3 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
       ],
     },
@@ -127,7 +127,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 40 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -207,7 +207,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 30, hits: 3 },
+        { type: 'DAMAGE', atkPct: 50, hits: 3 },
         { type: 'DAMAGE_MAX_HP', pct: 6 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
@@ -242,7 +242,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       id: 'dry-016',
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'HEAL', defPct: 275 }, { type: 'CLEANSE' }],
+      effects: [{ type: 'HEAL', defPct: 215 }, { type: 'CLEANSE' }],
     },
   },
   // Chardon — COMMON TANK EARTH
@@ -254,10 +254,10 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 2 },
       effects: [
-        { type: 'DAMAGE', defPct: 14, hits: 3 },
+        { type: 'DAMAGE', defPct: 25, hits: 3 },
         {
           type: 'SHIELD',
-          defPct: 30,
+          defPct: 55,
           durationMs: 5000,
           to: 'ALL_ALLIES',
           when: { if: 'CASTER_HP_BELOW', pct: 50 },
@@ -286,7 +286,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 170 },
+        { type: 'DAMAGE', atkPct: 230 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -380,10 +380,10 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 70 },
         {
           type: 'DAMAGE',
-          atkPct: 20,
+          atkPct: 35,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
@@ -399,7 +399,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 125 },
+        { type: 'DAMAGE', atkPct: 105 },
         {
           type: 'STATUS',
           status: 'FREEZE',
@@ -483,7 +483,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', maxHpPct: 14 },
+        { type: 'HEAL', maxHpPct: 12 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
         { type: 'CLEANSE' },
       ],
@@ -499,7 +499,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', defPct: 10, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 55, durationMs: 4000 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
         { type: 'STATUS', status: 'REFLECT', pct: 30, durationMs: 3000 },
       ],
@@ -514,8 +514,8 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
-        { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DOT', casterHpPct: 3, durationMs: 4000 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
       ],
     },
@@ -530,7 +530,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'DEAD_ALLY' },
       effects: [
         { type: 'REVIVE', hpPct: 40 },
-        { type: 'HEAL', maxHpPct: 2, to: 'ALL_ALLIES' },
+        { type: 'HEAL', maxHpPct: 13, to: 'ALL_ALLIES' },
         {
           type: 'STATUS',
           status: 'REGEN',
