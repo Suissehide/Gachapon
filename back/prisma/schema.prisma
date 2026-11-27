@@ -318,6 +318,9 @@ model UserCombatTeam {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   key         String
   userCardIds String[] @default([])
+  /// Cases `{ q, r }` du plateau, parallèles à `userCardIds`. `null` tant que
+  /// le joueur n'a rien placé : le placement par défaut s'applique.
+  cells       Json?
   updatedAt   DateTime @updatedAt
 
   @@unique([userId, key])
@@ -508,6 +511,9 @@ model Card {
   id         String     @id @default(uuid())
   setId      String
   set        CardSet    @relation(fields: [setId], references: [id], onDelete: Cascade)
+  /// Clé du roster et du catalogue de sorts (« HUM-037 »). Absente pour une
+  /// carte hors roster, qui n'a alors ni stats de grille ni sort.
+  code       String?    @unique
   nameFr     String
   nameEn     String
   imageUrl   String?
