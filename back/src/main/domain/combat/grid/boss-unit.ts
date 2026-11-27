@@ -1,4 +1,4 @@
-import type { Boss } from '../../content/monsters/bosses.definitions'
+import type { Boss, Totem } from '../../content/monsters/bosses.definitions'
 import type { Element } from '../element'
 import { gridBaseStats } from './grid-card-stats'
 import type { GridUnit } from './grid-simulator'
@@ -49,13 +49,10 @@ export function toBossUnit(input: BossUnitInput): GridUnit {
 export function toTotemUnit(input: {
   id: string
   cell: Cell
-  boss: Boss
+  totem: Totem
   bossUnit: GridUnit
 }): GridUnit {
-  const totem = input.boss.totem
-  if (!totem) {
-    throw new Error(`Boss sans totem : ${input.boss.nameFr}`)
-  }
+  const { totem } = input
   return {
     ...BARE,
     id: input.id,

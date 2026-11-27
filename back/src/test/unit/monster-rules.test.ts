@@ -90,10 +90,19 @@ describe('bossSpellProblem', () => {
 })
 
 describe('totemSpellProblem', () => {
-  const shield: Effect = { type: 'SHIELD', atkPct: 100, durationMs: 3000 }
+  const shield: Effect = { type: 'SHIELD', maxHpPct: 5, durationMs: 3000 }
 
   it('exige la forme « boss allié »', () => {
     expect(totemSpellProblem(sheet('ALLY_BOSS', [shield]), R)).toBeNull()
     expect(totemSpellProblem(sheet('ALL_ALLIES', [shield]), R)).toMatch(/boss/)
+  })
+
+  it('refuse un montant tiré de son attaque : un totem n’en a pas', () => {
+    expect(
+      totemSpellProblem(
+        sheet('ALLY_BOSS', [{ type: 'HEAL', atkPct: 100 }]),
+        R,
+      ),
+    ).toMatch(/attaque/)
   })
 })

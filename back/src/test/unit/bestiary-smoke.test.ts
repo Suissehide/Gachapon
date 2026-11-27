@@ -65,7 +65,10 @@ describe('fumée du bestiaire', () => {
         }
       }
     }
-    const silent = MONSTERS.map(monsterKey).filter((key) => !casts.get(key))
+    // Un seul lancement en trois combats peut être un coup de chance.
+    const silent = MONSTERS.map(monsterKey).filter(
+      (key) => (casts.get(key) ?? 0) < 2,
+    )
     expect(silent).toEqual([])
   })
 })

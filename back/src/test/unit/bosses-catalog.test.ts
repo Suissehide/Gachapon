@@ -41,19 +41,33 @@ describe('boss', () => {
     expect(boss.spellNameEn).not.toMatch(/[àâçéèêëîïôûùüÿœ]/i)
   })
 
-  it.each(campaign)('le boss %s a ses totems', (_sprite, boss) => {
-    const totem = boss.totem
-    expect(totem).toBeDefined()
-    if (!totem) {
-      return
+  it.each(campaign)('le boss %s a deux totems qui comptent chacun', (_sprite, boss) => {
+    const totems = boss.totems ?? []
+    expect(totems).toHaveLength(2)
+    for (const totem of totems) {
+      expect(totemSpellProblem(totem.spell, R)).toBeNull()
+      within(totem.hpShare, 0.1, 0.4)
+      within(totem.energyPerSec, 5, 40)
     }
-    expect(totemSpellProblem(totem.spell, R)).toBeNull()
-    within(totem.hpShare, 0.1, 0.4)
-    within(totem.energyPerSec, 5, 40)
+    // Deux totems identiques : le second ne change rien, le moteur ne cumule
+    // ni un même statut ni deux dons d'énergie.
+    const given = totems.map((t) =>
+      t.spell.effects.map((e) => (e.type === 'STATUS' ? e.status : e.type)),
+    )
+    expect(given[0]?.some((kind) => given[1]?.includes(kind))).toBe(false)
+    // Un statut que le boss se pose déjà lui-même avalerait celui du totem.
+    const own = boss.spell.effects.flatMap((e) =>
+      e.type === 'STATUS' && (e.to === 'SELF' || boss.spell.shape.type === 'SELF')
+        ? [e.status]
+        : e.type === 'SHIELD' && (e.to === 'SELF' || boss.spell.shape.type === 'SELF')
+          ? ['SHIELD']
+          : [],
+    )
+    expect(given.flat().filter((kind) => own.includes(kind as never))).toEqual([])
   })
 
   it('les boss de raid se battent seuls', () => {
-    expect(Object.values(RAID_BOSSES).every((b) => b.totem === undefined)).toBe(true)
+    expect(Object.values(RAID_BOSSES).every((b) => b.totems === undefined)).toBe(true)
   })
 
   it('a des noms et des sorts tous différents', () => {

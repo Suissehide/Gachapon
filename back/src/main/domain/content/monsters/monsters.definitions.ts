@@ -400,7 +400,7 @@ export const MONSTERS: readonly MonsterVariant[] = [
     spell: {
       id: 'mon-elementals-fire',
       cost: 100,
-      shape: { type: 'RING', radius: 2 },
+      shape: { type: 'RING', radius: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 110 },
         { type: 'PUSH', cells: 1 },

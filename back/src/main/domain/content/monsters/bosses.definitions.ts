@@ -29,8 +29,12 @@ export type Boss = {
   spellNameEn: string
   profile: BossProfile
   spell: Spell
-  /** Absent pour un boss qui se bat seul (raid). */
-  totem?: Totem
+  /**
+   * Deux totems différents : le moteur ne cumule ni un même statut ni deux
+   * dons d'énergie, deux totems jumeaux n'en vaudraient qu'un. Absents pour
+   * un boss qui se bat seul (raid).
+   */
+  totems?: [Totem, Totem]
 }
 
 const totem = (
@@ -75,9 +79,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'REFLECT', pct: 20, durationMs: 4000 },
       ],
     },
-    totem: totem('iron', 'Totem de fer', 'Iron Totem', [
-      { type: 'SHIELD', maxHpPct: 5, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('iron', 'Totem de fer', 'Iron Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('sap', 'Totem de sève', 'Sap Totem', [
+        { type: 'HEAL', maxHpPct: 2 },
+      ]),
+    ],
   },
   // L'Empoisonneur : empoisonne tout le monde, puis frappe plus fort ceux qui
   // portent son poison. Punit une équipe sans nettoyage ni soin.
@@ -97,12 +106,17 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
           atkPct: 100,
           when: { if: 'TARGET_HAS', status: 'DOT' },
         },
-        { type: 'DOT', atkPct: 40, durationMs: 5000 },
+        { type: 'DOT', atkPct: 25, durationMs: 8000 },
       ],
     },
-    totem: totem('venom', 'Totem de fiel', 'Bile Totem', [
-      { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('bile', 'Totem de fiel', 'Bile Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('mist', 'Totem de brume', 'Mist Totem', [
+        { type: 'ENERGY_GIVE', pct: 20 },
+      ]),
+    ],
   },
   // Le Frénétique : frappe sans arrêt, chaque coup pèse peu. Punit les cartes
   // fragiles en première ligne ; se contre par la défense et le renvoi.
@@ -127,9 +141,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         },
       ],
     },
-    totem: totem('fury', 'Totem de rage', 'Rage Totem', [
-      { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('rage', 'Totem de rage', 'Rage Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('blood', 'Totem de sang', 'Blood Totem', [
+        { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
+      ]),
+    ],
   },
   // Le Colosse : lent, frappe tout ce qui l'entoure. Punit une équipe groupée
   // au contact ; se contre en l'attaquant de loin.
@@ -148,9 +167,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },
-    totem: totem('stone', 'Totem de pierre', 'Stone Totem', [
-      { type: 'STATUS', status: 'DEF_UP', pct: 30, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('stone', 'Totem de pierre', 'Stone Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 30, durationMs: 4000 },
+      ]),
+      totem('thunder', 'Totem du tonnerre', 'Thunder Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
+      ]),
+    ],
   },
   // L'Immortel : se soigne sans cesse. Punit une équipe qui tape peu ; se
   // contre par l'anti-soin et les gros coups.
@@ -169,12 +193,17 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 5000 },
       ],
     },
-    totem: totem('life', 'Totem de sève', 'Sap Totem', [
-      { type: 'HEAL', maxHpPct: 3 },
-    ]),
+    totems: [
+      totem('life', 'Totem de vie', 'Life Totem', [
+        { type: 'SHIELD', maxHpPct: 4, durationMs: 4000 },
+      ]),
+      totem('bark', 'Totem d’écorce', 'Bark Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 25, durationMs: 4000 },
+      ]),
+    ],
   },
   // L'Épineux : provoque et rend les coups. Punit les cartes qui frappent
-  // vite et souvent ; se contre par les sorts et les dégâts durables.
+  // vite et souvent ; se contre par les dégâts durables et les bombes.
   6: {
     nameFr: 'L’Épineux',
     nameEn: 'The Thornback',
@@ -197,9 +226,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'COUNTER', durationMs: 4000, to: 'SELF' },
       ],
     },
-    totem: totem('thorn', 'Totem d’épines', 'Thorn Totem', [
-      { type: 'STATUS', status: 'REFLECT', pct: 20, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('thorn', 'Totem d’épines', 'Thorn Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 25, durationMs: 4000 },
+      ]),
+      totem('root', 'Totem de racines', 'Root Totem', [
+        { type: 'HEAL', maxHpPct: 2 },
+      ]),
+    ],
   },
   // Le Traqueur : bondit sur la carte la plus éloignée et la marque. Punit
   // une ligne arrière fragile ; se contre en la protégeant ou en l'étourdissant.
@@ -219,10 +253,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 4000 },
       ],
     },
-    totem: totem('hunt', 'Totem de chasse', 'Hunt Totem', [
-      { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 4000 },
-      { type: 'STATUS', status: 'SPD_UP', pct: 10, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('hunt', 'Totem de chasse', 'Hunt Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('wind', 'Totem du vent', 'Wind Totem', [
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
+      ]),
+    ],
   },
   // Le Bourreau : achève la carte la plus blessée. Punit une équipe sans
   // soin ; se contre par les boucliers et le soin d'équipe.
@@ -241,9 +279,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'EXECUTE', belowPct: 20 },
       ],
     },
-    totem: totem('axe', 'Totem du billot', 'Block Totem', [
-      { type: 'ENERGY_GIVE', pct: 15 },
-    ]),
+    totems: [
+      totem('block', 'Totem du billot', 'Block Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('gallows', 'Totem de la potence', 'Gallows Totem', [
+        { type: 'ENERGY_GIVE', pct: 15 },
+      ]),
+    ],
   },
   // L'Artificier : pose des bombes à retardement. Punit les cartes serrées ;
   // se contre en espaçant l'équipe et en le tuant vite.
@@ -259,17 +302,23 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
       shape: { type: 'TARGET' },
       effects: [{ type: 'BOMB', atkPct: 250, delayMs: 2000 }],
     },
-    totem: totem('powder', 'Totem de poudre', 'Powder Totem', [
-      { type: 'ENERGY_GIVE', pct: 20 },
-    ]),
+    totems: [
+      totem('powder', 'Totem de poudre', 'Powder Totem', [
+        { type: 'ENERGY_GIVE', pct: 20 },
+      ]),
+      totem('fuse', 'Totem de la mèche', 'Fuse Totem', [
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
+      ]),
+    ],
   },
-  // L'Invocateur : fait lever des serviteurs. Punit une équipe sans dégâts de
-  // zone ; se contre en le visant lui, ses serviteurs tombent avec.
+  // L'Invocateur : garde toujours un serviteur debout, relevé à chaque
+  // lancement. Punit une équipe qui s'acharne sur le serviteur ; se contre
+  // en visant l'Invocateur, son serviteur tombe avec lui.
   14: {
     nameFr: 'L’Invocateur',
     nameEn: 'The Summoner',
-    spellNameFr: 'Levée des serviteurs',
-    spellNameEn: 'Raise the Thralls',
+    spellNameFr: 'Serviteur relevé',
+    spellNameEn: 'Risen Thrall',
     profile: { hp: 3.5, atk: 0.9, def: 1, spd: 95, range: 3 },
     spell: {
       id: 'boss-summoner',
@@ -278,14 +327,18 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
       effects: [
         {
           type: 'SUMMON',
-          summon: { hpPct: 20, atkPct: 50, range: 1, mobile: true },
+          summon: { hpPct: 30, atkPct: 70, range: 1, mobile: true },
         },
       ],
     },
-    totem: totem('bone', 'Totem d’os', 'Bone Totem', [
-      { type: 'SHIELD', maxHpPct: 4, durationMs: 4000 },
-      { type: 'ENERGY_GIVE', pct: 10 },
-    ]),
+    totems: [
+      totem('bone', 'Totem d’os', 'Bone Totem', [
+        { type: 'SHIELD', maxHpPct: 4, durationMs: 4000 },
+      ]),
+      totem('crypt', 'Totem de la crypte', 'Crypt Totem', [
+        { type: 'ENERGY_GIVE', pct: 15 },
+      ]),
+    ],
   },
   // Le Siphon : vide les jauges. Punit une équipe qui vit de ses sorts ; se
   // contre par les attaques de base et le don d'énergie.
@@ -304,13 +357,17 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'ENERGY_DRAIN', pct: 20 },
       ],
     },
-    totem: totem('void', 'Totem du vide', 'Void Totem', [
-      { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
-      { type: 'ENERGY_GIVE', pct: 10 },
-    ]),
+    totems: [
+      totem('void', 'Totem du vide', 'Void Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('abyss', 'Totem de l’abîme', 'Abyss Totem', [
+        { type: 'ENERGY_GIVE', pct: 10 },
+      ]),
+    ],
   },
   // Le Givreur : gèle un pan de l'équipe. Punit une équipe alignée ; se
-  // contre par l'immunité et en frappant les gelés pour les libérer.
+  // contre par l'immunité et le nettoyage.
   16: {
     nameFr: 'Le Givreur',
     nameEn: 'The Frostbinder',
@@ -326,10 +383,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
-    totem: totem('ice', 'Totem de glace', 'Ice Totem', [
-      { type: 'SHIELD', maxHpPct: 4, durationMs: 4000 },
-      { type: 'STATUS', status: 'DEF_UP', pct: 15, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('ice', 'Totem de glace', 'Ice Totem', [
+        { type: 'SHIELD', maxHpPct: 4, durationMs: 4000 },
+      ]),
+      totem('frost', 'Totem de givre', 'Frost Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 15, durationMs: 4000 },
+      ]),
+    ],
   },
   // Le Briseur : fend l'armure de la première ligne. Punit une équipe qui
   // repose sur son Tank ; se contre par les boucliers et le nettoyage.
@@ -348,9 +409,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 4000 },
       ],
     },
-    totem: totem('rift', 'Totem de la faille', 'Rift Totem', [
-      { type: 'STATUS', status: 'ATK_UP', pct: 25, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('rift', 'Totem de la faille', 'Rift Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 25, durationMs: 4000 },
+      ]),
+      totem('anvil', 'Totem de l’enclume', 'Anvil Totem', [
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
+      ]),
+    ],
   },
   // L'Usurpateur : vole les bonus de sa cible. Punit une équipe qui se
   // renforce ; se contre en misant sur les stats brutes.
@@ -366,9 +432,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
       shape: { type: 'TARGET' },
       effects: [{ type: 'STEAL_BUFFS' }, { type: 'DAMAGE', atkPct: 140 }],
     },
-    totem: totem('crown', 'Totem de la couronne', 'Crown Totem', [
-      { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('crown', 'Totem de la couronne', 'Crown Totem', [
+        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
+      ]),
+      totem('scepter', 'Totem du sceptre', 'Scepter Totem', [
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
+      ]),
+    ],
   },
   // L'Inébranlable : refuse de tomber, et cogne plus fort au bord de la mort.
   // Punit une équipe qui mise tout sur une rafale ; se contre par l'endurance.
@@ -393,10 +464,14 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
         },
       ],
     },
-    totem: totem('oath', 'Totem du serment', 'Oath Totem', [
-      { type: 'HEAL', maxHpPct: 2 },
-      { type: 'STATUS', status: 'DEF_UP', pct: 15, durationMs: 4000 },
-    ]),
+    totems: [
+      totem('oath', 'Totem du serment', 'Oath Totem', [
+        { type: 'HEAL', maxHpPct: 2 },
+      ]),
+      totem('rampart', 'Totem du rempart', 'Rampart Totem', [
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
+      ]),
+    ],
   },
 }
 
