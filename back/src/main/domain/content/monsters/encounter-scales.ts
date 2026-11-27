@@ -73,5 +73,5 @@ export const TOWER_SCALES: Record<TowerElement, readonly number[]> = {
 }
 
 /** Raid : échelle d'attaque du boss, et PV de la barre par membre. */
-export const RAID_SCALE = 1
-export const RAID_HP_PER_MEMBER = 1
+export const RAID_SCALE = 42.3
+export const RAID_HP_PER_MEMBER = 3933049

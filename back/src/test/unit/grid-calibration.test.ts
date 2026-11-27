@@ -10,6 +10,7 @@ import {
   fitScale,
   gridReferenceTeam,
   gridWinRate,
+  raidAttackOnGrid,
   spread,
 } from '../helpers/grid-calibration'
 import { dummy, unit } from './grid-fixtures'
@@ -123,5 +124,20 @@ describe('mesure et recherche d’échelle', () => {
     const foes = (element: string | null) => [dummy('B0', 1, 0, { element })]
     expect(counterElementOf(foes('FIRE'))).toBe('WATER')
     expect(counterElementOf(foes(null))).toBeNull()
+  })
+})
+
+describe('attaque de raid', () => {
+  it('inflige des dégâts au boss, dans la limite de temps', () => {
+    const attack = raidAttackOnGrid('FIRE', 20, 6)
+    expect(attack.damage).toBeGreaterThan(0)
+    expect(attack.durationMs).toBeLessThanOrEqual(90_000)
+  })
+
+  it('un boss plus fort abat l’équipe plus vite, qui lui fait moins mal', () => {
+    const weak = raidAttackOnGrid('FIRE', 5, 6)
+    const strong = raidAttackOnGrid('FIRE', 200, 6)
+    expect(strong.durationMs).toBeLessThan(weak.durationMs)
+    expect(strong.damage).toBeLessThan(weak.damage)
   })
 })

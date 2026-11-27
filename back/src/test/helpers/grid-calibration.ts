@@ -30,6 +30,7 @@ import { toGridUnit } from '../../main/domain/combat/grid/grid-unit-builder'
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
 import {
   campaignEncounter,
+  raidEncounter,
   stageSize,
   towerEncounter,
   wandererEncounter,
@@ -268,3 +269,51 @@ export const towerWinRateOnGrid = (
     runs,
     `tour-${element}-${floor}`,
   )
+
+// ---------------------------------------------------------------------------
+// Raid
+// ---------------------------------------------------------------------------
+
+/** PV du boss pendant une attaque : assez pour qu'il ne tombe jamais. */
+const RAID_SIM_HP = 1_000_000_000
+
+/**
+ * Le joueur de référence du raid : épiques de niveau 50 à l'équipement
+ * épique, dont une seule carte contre l'élément du boss.
+ */
+function raidTeam(element: TowerElement, seed: number): GridUnit[] {
+  const counter = counterElementOf(raidEncounter(element, RAID_SIM_HP))
+  return gridReferenceTeam(towerFloorProfile(5), {
+    size: 5,
+    element: null,
+    seed,
+  }).map((unit, i) => (i === 0 ? { ...unit, element: counter } : unit))
+}
+
+/** Dégâts infligés au boss et durée d'une attaque de raid, en moyenne. */
+export function raidAttackOnGrid(
+  element: TowerElement,
+  scale: number,
+  runs = 40,
+): { damage: number; durationMs: number } {
+  let damage = 0
+  let durationMs = 0
+  for (let i = 0; i < runs; i++) {
+    const result = simulateGridBattle({
+      board: DEFAULT_BOARD,
+      teamA: raidTeam(element, i),
+      teamB: raidEncounter(element, RAID_SIM_HP, scale),
+      seed: `raid-${element}-${i}`,
+    })
+    durationMs += result.durationMs
+    for (const entry of result.log) {
+      if (
+        (entry.type === 'ATTACK' || entry.type === 'DAMAGE') &&
+        entry.targetId === 'B0'
+      ) {
+        damage += entry.damage
+      }
+    }
+  }
+  return { damage: damage / runs, durationMs: durationMs / runs }
+}
