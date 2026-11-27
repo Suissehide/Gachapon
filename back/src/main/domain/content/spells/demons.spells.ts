@@ -89,8 +89,8 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
-        { type: 'SHIELD', atkPct: 105, durationMs: 3000, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'SHIELD', atkPct: 70, durationMs: 3000, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -211,8 +211,8 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 10 },
-        { type: 'HEAL', atkPct: 100, to: 'SELF' },
+        { type: 'DAMAGE', casterHpPct: 9 },
+        { type: 'HEAL', atkPct: 85, to: 'SELF' },
       ],
     },
   },
@@ -239,7 +239,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 100 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         { type: 'DAMAGE_MAX_HP', pct: 8 },
       ],
@@ -254,7 +254,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 90 },
         {
           type: 'STATUS',
           status: 'DEF_DOWN',
@@ -359,7 +359,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       id: 'dem-023',
       cost: 90,
       shape: { type: 'CONE', length: 4 },
-      effects: [{ type: 'DAMAGE', atkPct: 50 }, { type: 'DISPEL' }],
+      effects: [{ type: 'DAMAGE', atkPct: 60 }, { type: 'DISPEL' }],
     },
   },
   // Naariel — RARE BALANCED FIRE
@@ -371,10 +371,10 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 185 },
         {
           type: 'DAMAGE',
-          atkPct: 80,
+          atkPct: 90,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         {
@@ -521,8 +521,8 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'TARGET' },
       effects: [
         { type: 'STEAL_BUFFS' },
-        { type: 'DAMAGE', atkPct: 115 },
-        { type: 'HEAL', atkPct: 45, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 140 },
+        { type: 'HEAL', atkPct: 55, to: 'SELF' },
       ],
     },
   },
