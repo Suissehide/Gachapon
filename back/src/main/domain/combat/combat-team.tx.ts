@@ -30,7 +30,7 @@ import {
 } from './resolve-combat-team'
 import { ULTIMATES } from './ultimates'
 
-const MAX_TEAM_SIZE = 3
+const MAX_TEAM_SIZE = 5
 
 export interface TeamUnit {
   userCardId: string

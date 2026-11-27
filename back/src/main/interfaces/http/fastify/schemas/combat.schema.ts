@@ -9,9 +9,9 @@ import { cardArchetypeEnum } from './admin-cards.schema'
 const gridCellSchema = z.object({ q: z.number().int(), r: z.number().int() })
 
 export const combatTeamPutBodySchema = z.object({
-  userCardIds: z.array(z.string().uuid()).min(1).max(3),
+  userCardIds: z.array(z.string().uuid()).min(1).max(5),
   // Une case par carte, dans le même ordre. Absent : placement par défaut.
-  cells: z.array(gridCellSchema).max(3).optional(),
+  cells: z.array(gridCellSchema).max(5).optional(),
 })
 
 export const combatTeamKeyParamSchema = z.object({
