@@ -5,7 +5,7 @@
  * src/main/domain/content/monsters/encounter-scales.ts.
  * Cœur : src/test/helpers/grid-calibration.ts.
  *
- * npx tsx scripts/grid-fit-content.ts [campaign|wanderer|tower|all]
+ * npx tsx scripts/grid-fit-content.ts [campaign|wanderer|tower|raid|all]
  */
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -36,12 +36,22 @@ import {
   campaignWinRateOnGrid,
   type Fit,
   fitScale,
+  raidAttackOnGrid,
   towerWinRateOnGrid,
   wandererWinRateOnGrid,
 } from '../src/test/helpers/grid-calibration'
 
 const mode = process.argv[2] ?? 'all'
 const wants = (what: string) => mode === 'all' || mode === what
+
+/** Durée visée d'une attaque de raid du joueur de référence. */
+const RAID_ATTACK_MS = 60_000
+/**
+ * Attaques de référence qu'il faut à un membre pour vider sa part de la
+ * barre : 5,5 jours à 3 attaques par jour, la règle qui a fixé
+ * `raid.baseHpPerMember`.
+ */
+const RAID_ATTACKS_PER_MEMBER = 16.5
 
 /** Tolérance du lissage : au-delà, l'échelle brute est gardée. */
 const SMOOTH_TOLERANCE = 0.08
@@ -158,6 +168,47 @@ if (wants('tower')) {
   }
 }
 
+let raidScale = RAID_SCALE
+let raidHpPerMember = RAID_HP_PER_MEMBER
+
+if (wants('raid')) {
+  // Le boss de raid est réglé sur la durée d'une attaque, pas sur une
+  // victoire : l'équipe de référence doit tomber vers une minute.
+  const attackAt = (scale: number) => {
+    const all = TOWER_ELEMENTS.map((element) =>
+      raidAttackOnGrid(element, scale),
+    )
+    const mean = (of: (a: (typeof all)[number]) => number) =>
+      all.reduce((sum, a) => sum + of(a), 0) / all.length
+    return {
+      damage: mean((a) => a.damage),
+      durationMs: mean((a) => a.durationMs),
+    }
+  }
+  let lo = 0.05
+  let hi = 5000
+  for (let step = 0; step < 14; step++) {
+    const mid = Math.sqrt(lo * hi)
+    if (attackAt(mid).durationMs > RAID_ATTACK_MS) {
+      lo = mid
+    } else {
+      hi = mid
+    }
+  }
+  raidScale = round(Math.sqrt(lo * hi))
+  const attack = attackAt(raidScale)
+  raidHpPerMember = Math.round(attack.damage * RAID_ATTACKS_PER_MEMBER)
+  console.log(
+    `raid             échelle ${raidScale}, attaque de ${(attack.durationMs / 1000).toFixed(1)} s, ${Math.round(attack.damage)} dégâts, barre de ${raidHpPerMember} PV par membre`,
+  )
+  for (const element of TOWER_ELEMENTS) {
+    const a = raidAttackOnGrid(element, raidScale)
+    console.log(
+      `    ${element} : ${(a.durationMs / 1000).toFixed(1)} s, ${Math.round(a.damage)} dégâts`,
+    )
+  }
+}
+
 const rows = (table: number[][]) =>
   table.map((row) => `  [${row.join(', ')}],`).join('\n')
 writeFileSync(
@@ -187,8 +238,8 @@ ${TOWER_ELEMENTS.map((element) => `  ${element}: [${tower[element].join(', ')}],
 }
 
 /** Raid : échelle d'attaque du boss, et PV de la barre par membre. */
-export const RAID_SCALE = ${RAID_SCALE}
-export const RAID_HP_PER_MEMBER = ${RAID_HP_PER_MEMBER}
+export const RAID_SCALE = ${raidScale}
+export const RAID_HP_PER_MEMBER = ${raidHpPerMember}
 `,
 )
 console.log(
