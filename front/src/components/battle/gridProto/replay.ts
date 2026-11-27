@@ -142,6 +142,14 @@ export type TickFx = {
   events: FxEvent[]
   /** Unité qui lance son sort ce pas de temps. */
   ult: Fighter | null
+  /** Cases couvertes par un sort de zone, et son lanceur. */
+  zones: { caster: string; cells: Cell[] }[]
+  /** Déplacements forcés et bonds : l'unité est déjà sur sa case d'arrivée. */
+  shoves: { id: string; kind: 'PUSH' | 'PULL' | 'LEAP' | 'SWAP' }[]
+  /** Unités qui entrent ou reviennent : invocation, résurrection. */
+  arrivals: string[]
+  /** Unités frappées par une explosion ou une exécution. */
+  blasts: string[]
   /** Le journal est épuisé. */
   done: boolean
 }
@@ -155,7 +163,16 @@ export function stepReplay(
   cursor: { i: number },
   untilMs: number,
 ): TickFx {
-  const fx: TickFx = { hits: [], events: [], ult: null, done: false }
+  const fx: TickFx = {
+    hits: [],
+    events: [],
+    ult: null,
+    zones: [],
+    shoves: [],
+    arrivals: [],
+    blasts: [],
+    done: false,
+  }
   const byId = (id: string) => fighters.find((f) => f.id === id)
   const energy = (f: Fighter | undefined, value: number | undefined) => {
     if (f && value !== undefined) {
@@ -208,8 +225,11 @@ export function stepReplay(
     cursor.i += 1
     switch (e.type) {
       case 'MOVE':
+        Object.assign(byId(e.unitId) ?? {}, toOffset(e.to))
+        break
       case 'DISPLACE':
         Object.assign(byId(e.unitId) ?? {}, toOffset(e.to))
+        fx.shoves.push({ id: e.unitId, kind: e.kind })
         break
       case 'ATTACK': {
         const attacker = byId(e.attackerId)
@@ -225,12 +245,18 @@ export function stepReplay(
       }
       case 'DAMAGE':
         hurt(e, e.sourceId, e.kind !== 'DOT' && e.kind !== 'REFLECT')
+        if (e.kind === 'BOMB' || e.kind === 'EXECUTE') {
+          fx.blasts.push(e.targetId)
+        }
         break
       case 'CAST': {
         const caster = byId(e.casterId)
         if (caster) {
           caster.energy = 0
           fx.ult = caster
+          if (e.cells) {
+            fx.zones.push({ caster: caster.id, cells: e.cells.map(toOffset) })
+          }
           for (const to of e.targetIds) {
             if (to !== caster.id) {
               fx.hits.push({ from: caster.id, to, ranged: true, ult: true })
@@ -292,11 +318,13 @@ export function stepReplay(
           maxHp: e.unit.hp,
           range: e.unit.range,
         })
+        fx.arrivals.push(e.unit.id)
         break
       case 'REVIVE': {
         const target = byId(e.targetId)
         if (target) {
           Object.assign(target, toOffset(e.cell), { hp: e.hp, alive: true })
+          fx.arrivals.push(target.id)
         }
         break
       }

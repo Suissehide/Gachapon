@@ -147,10 +147,21 @@ type GridHit = {
 /** Le journal du moteur, réduit aux champs que l'écran lit. */
 export type GridLogEntry = { t: number } & (
   | { type: 'MOVE'; unitId: string; to: GridCell }
-  | { type: 'DISPLACE'; unitId: string; to: GridCell }
+  | {
+      type: 'DISPLACE'
+      unitId: string
+      to: GridCell
+      kind: 'PUSH' | 'PULL' | 'LEAP' | 'SWAP'
+    }
   | ({ type: 'ATTACK'; attackerId: string; attackerEnergy?: number } & GridHit)
   | ({ type: 'DAMAGE'; sourceId: string; kind: string } & GridHit)
-  | { type: 'CAST'; casterId: string; targetIds: string[] }
+  | {
+      type: 'CAST'
+      casterId: string
+      targetIds: string[]
+      /** Cases couvertes, pour les formes de zone. */
+      cells?: GridCell[]
+    }
   | { type: 'ENERGY'; targetId: string; targetEnergy: number }
   | { type: 'HEAL'; targetId: string; healed: number; targetHp: number }
   | {
