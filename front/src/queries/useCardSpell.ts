@@ -1,11 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { CombatApi } from '../api/combat.api.ts'
-import { cardCodeOf } from '../utils/cardCode.ts'
 
 /** Le sort de combat d'une carte ; rien si elle n'en a pas. */
-export function useCardSpell(imageUrl: string | null, palier: number) {
-  const code = cardCodeOf(imageUrl)
+export function useCardSpell(code: string | null, palier: number) {
   return useQuery({
     queryKey: ['card-spell', code, palier],
     queryFn: () => CombatApi.cardSpell(code ?? '', palier),

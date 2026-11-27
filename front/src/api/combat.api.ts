@@ -6,6 +6,8 @@ import { fetchWithAuth } from './fetchWithAuth.ts'
 
 export type TeamUnit = {
   userCardId: string
+  /** Case de la carte sur le plateau, en coordonnées du moteur. */
+  cell: { q: number; r: number }
   cardId: string
   cardName: string
   cardImageUrl: string | null
