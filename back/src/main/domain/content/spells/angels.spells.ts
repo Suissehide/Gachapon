@@ -44,7 +44,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 105 },
         { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
@@ -72,7 +72,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 100 },
         { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
       ],
     },
@@ -86,7 +86,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 245 },
+        { type: 'DAMAGE', atkPct: 225 },
         {
           type: 'STATUS',
           status: 'SPD_UP',
@@ -126,7 +126,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 35, hits: 3 },
+        { type: 'DAMAGE', atkPct: 40, hits: 3 },
         { type: 'HEAL', atkPct: 70, to: 'SELF' },
       ],
     },
@@ -147,30 +147,31 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
   },
   // Ariel — COMMON TANK WATER
   'ANG-010': {
-    nameFr: 'Grâce de grêle',
-    nameEn: 'Hail Grace',
+    nameFr: 'Salve d’averse',
+    nameEn: 'Downpour Volley',
     spell: {
       id: 'ang-010',
       cost: 100,
-      shape: { type: 'ALL_ALLIES' },
+      startEnergy: 60,
+      shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'HEAL', casterHpPct: 3 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 25, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 20, hits: 3 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 3000 },
       ],
     },
   },
   // Nathaniel — COMMON BALANCED WATER
   'ANG-011': {
-    nameFr: 'Lame de brume',
-    nameEn: 'Mist Blade',
+    nameFr: 'Vague de brume',
+    nameEn: 'Mist Wave',
     spell: {
       id: 'ang-011',
       cost: 100,
-      shape: { type: 'TARGET' },
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 125 },
-        { type: 'HEAL', atkPct: 125, to: 'SELF' },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
+        { type: 'DAMAGE', defPct: 40, hits: 3 },
+        { type: 'DAMAGE', atkPct: 40, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
       ],
     },
   },
@@ -184,7 +185,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'DAMAGE', atkPct: 115 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -216,16 +217,17 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Hearth Breath',
     spell: {
       id: 'ang-014',
-      cost: 100,
-      shape: { type: 'CONE', length: 3 },
+      cost: 110,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DAMAGE', atkPct: 35, hits: 3 },
         {
-          type: 'DAMAGE',
-          atkPct: 25,
-          when: { if: 'TARGET_HP_BELOW', pct: 50 },
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 15,
+          durationMs: 4000,
+          to: 'LOWEST_ALLY',
         },
-        { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
       ],
     },
   },
@@ -253,7 +255,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 130 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -273,7 +275,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 37 },
+        { type: 'HEAL', casterHpPct: 35 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 3000 },
       ],
     },
@@ -287,15 +289,15 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 125 },
+        { type: 'DAMAGE', atkPct: 135 },
         {
           type: 'DAMAGE',
-          atkPct: 60,
+          atkPct: 65,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         {
           type: 'HEAL',
-          defPct: 125,
+          defPct: 135,
           to: 'ALL_ALLIES',
           when: { if: 'CASTER_HP_BELOW', pct: 50 },
         },
@@ -310,7 +312,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       id: 'ang-019',
       cost: 90,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'HEAL', defPct: 220 }],
+      effects: [{ type: 'HEAL', defPct: 215 }],
     },
   },
   // Cassiel — UNCOMMON TANK WATER
@@ -323,7 +325,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 30 },
+        { type: 'DAMAGE', defPct: 35 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 3000 },
       ],
     },
@@ -337,7 +339,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 200 },
+        { type: 'DAMAGE', atkPct: 205 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -350,15 +352,15 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
   },
   // Auriel la Guérisseuse — RARE SUPPORT FIRE
   'ANG-022': {
-    nameFr: 'Griffe de cendre',
-    nameEn: 'Ash Claw',
+    nameFr: 'Source de cendre',
+    nameEn: 'Ash Spring',
     spell: {
       id: 'ang-022',
       cost: 100,
-      shape: { type: 'TARGET' },
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 150, hits: 2 },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 4000 },
+        { type: 'HEAL', maxHpPct: 6 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 3000 },
       ],
     },
   },
@@ -390,10 +392,10 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 210 },
+        { type: 'DAMAGE', atkPct: 195 },
         {
           type: 'DAMAGE',
-          atkPct: 105,
+          atkPct: 100,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
@@ -409,7 +411,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 70, hits: 3 },
+        { type: 'DAMAGE', atkPct: 75, hits: 3 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
         { type: 'DOT', atkPct: 20, durationMs: 3000 },
       ],
@@ -424,7 +426,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 65, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 55, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000 },
         { type: 'CLEANSE' },
       ],
@@ -472,7 +474,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 115 },
         { type: 'CLEANSE', to: 'ALL_ALLIES' },
         { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
       ],

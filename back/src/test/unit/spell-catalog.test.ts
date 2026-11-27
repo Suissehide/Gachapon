@@ -2,8 +2,8 @@ import { describe, expect, it } from '@jest/globals'
 
 import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
 import {
+  inBudget,
   spellBudget,
-  withinGuard,
 } from '../../main/domain/combat/grid/spell-budget'
 import { MAX_PALIER } from '../../main/domain/card-leveling/card-leveling.domain'
 import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
@@ -64,10 +64,10 @@ describe('catalogue des sorts', () => {
     expect(problems).toEqual([])
   })
 
-  it('tient chaque sort dans le garde-fou de budget', () => {
+  it('tient chaque sort dans la bande de budget', () => {
     const out = entries.flatMap((e) => {
       const budget = e.card ? spellBudget(e.spell, e.card.archetype) : 0
-      return e.card && withinGuard(budget, e.card.archetype) ? [] : [`${e.code} : ${budget.toFixed(2)}`]
+      return e.card && inBudget(budget, e.card.archetype) ? [] : [`${e.code} : ${budget.toFixed(2)}`]
     })
     expect(out).toEqual([])
   })

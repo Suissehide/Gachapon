@@ -127,7 +127,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 14 },
+        { type: 'DAMAGE', casterHpPct: 15 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
       ],
     },
@@ -141,7 +141,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 2 },
+        { type: 'DAMAGE', atkPct: 45, hits: 2 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 3000, to: 'SELF' },
       ],
     },
@@ -156,11 +156,11 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DAMAGE', atkPct: 45 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
         {
           type: 'DOT',
-          atkPct: 30,
+          atkPct: 25,
           durationMs: 3000,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
@@ -196,7 +196,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 295 },
+        { type: 'DAMAGE', atkPct: 280 },
         { type: 'PUSH', cells: 2 },
       ],
     },
@@ -210,7 +210,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 85 },
         { type: 'DOT', atkPct: 20, durationMs: 3000 },
         { type: 'PUSH', cells: 1, when: { if: 'TARGET_HP_BELOW', pct: 30 } },
       ],
@@ -226,7 +226,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 18 },
+        { type: 'DAMAGE', casterHpPct: 19 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
       ],
     },
@@ -247,28 +247,22 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
   },
   // Vextra — UNCOMMON RANGER FIRE
   'DRA-015': {
-    nameFr: 'Lame de lave',
-    nameEn: 'Lava Blade',
+    nameFr: 'Vague de lave',
+    nameEn: 'Lava Wave',
     spell: {
       id: 'dra-015',
       cost: 100,
-      shape: { type: 'FARTHEST_ENEMY' },
+      shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 115 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
           pct: 20,
           durationMs: 4000,
-          to: 'ALL_ALLIES',
-        },
-        {
-          type: 'STATUS',
-          status: 'REFLECT',
-          pct: 30,
-          durationMs: 3000,
           to: 'SELF',
         },
+        { type: 'PUSH', cells: 1 },
       ],
     },
   },
@@ -282,7 +276,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 11 },
+        { type: 'HEAL', casterHpPct: 10 },
         { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 3000 },
       ],
     },
@@ -296,7 +290,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 110 },
         { type: 'DAMAGE', atkPct: 55, when: { if: 'TARGET_HAS_DEBUFF' } },
         {
           type: 'STATUS',
@@ -317,7 +311,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
       ],
     },
@@ -331,7 +325,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'DAMAGE', atkPct: 125 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
         { type: 'PUSH', cells: 1, when: { if: 'TARGET_HP_BELOW', pct: 30 } },
       ],
@@ -346,7 +340,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 135 },
         {
           type: 'STATUS',
           status: 'IMMUNITY',
@@ -362,32 +356,26 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Spark Swarm',
     spell: {
       id: 'dra-021',
-      cost: 80,
-      shape: { type: 'CONE', length: 4 },
+      cost: 100,
+      shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
-        {
-          type: 'STATUS',
-          status: 'ATK_UP',
-          pct: 30,
-          durationMs: 3000,
-          to: 'SELF',
-        },
-        { type: 'DAMAGE_MAX_HP', pct: 4 },
+        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
+        { type: 'PUSH', cells: 2 },
       ],
     },
   },
   // Maredrak — RARE FIGHTER FIRE
   'DRA-022': {
-    nameFr: 'Tourbillon de braise',
-    nameEn: 'Ember Whirl',
+    nameFr: 'Tourbillon de fournaise',
+    nameEn: 'Furnace Whirl',
     spell: {
       id: 'dra-022',
-      cost: 110,
+      cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
-        { type: 'PULL', cells: 1 },
+        { type: 'DAMAGE', defPct: 170 },
+        { type: 'DOT', atkPct: 20, durationMs: 4000 },
       ],
     },
   },
@@ -400,7 +388,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 230 },
+        { type: 'DAMAGE', atkPct: 210 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 40, durationMs: 4000 },
       ],
     },
@@ -414,7 +402,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 80 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -506,12 +494,11 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Astral Vault',
     spell: {
       id: 'dra-030',
-      cost: 130,
+      cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 6, durationMs: 5000 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
-        { type: 'ENERGY_GIVE', pct: 15 },
+        { type: 'SHIELD', casterHpPct: 8, durationMs: 5000 },
+        { type: 'ENERGY_GIVE', pct: 10 },
       ],
     },
   },

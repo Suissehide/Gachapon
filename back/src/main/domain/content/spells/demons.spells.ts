@@ -7,11 +7,12 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Abyss Strike',
     spell: {
       id: 'dem-001',
-      cost: 100,
+      cost: 120,
+      startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 360 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        { type: 'DAMAGE', atkPct: 285 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 3000 },
       ],
     },
   },
@@ -24,7 +25,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 310 },
+        { type: 'DAMAGE', atkPct: 290 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
       ],
     },
@@ -38,7 +39,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 60 },
+        { type: 'DAMAGE', defPct: 55 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 4000, to: 'SELF' },
       ],
     },
@@ -54,7 +55,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'DAMAGE', atkPct: 40, hits: 3 },
-        { type: 'SHIELD', defPct: 75, durationMs: 3000, to: 'SELF' },
+        { type: 'SHIELD', defPct: 65, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
@@ -68,7 +69,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 200 },
+        { type: 'DAMAGE', defPct: 210 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -103,7 +104,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 45 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 3000 },
       ],
     },
@@ -117,7 +118,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', defPct: 140 },
+        { type: 'HEAL', defPct: 145 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 3000 },
       ],
     },
@@ -132,7 +133,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 95, hits: 2 },
+        { type: 'DAMAGE', atkPct: 90, hits: 2 },
         { type: 'DOT', atkPct: 25, durationMs: 4000 },
       ],
     },
@@ -146,7 +147,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'DAMAGE', atkPct: 115 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -167,7 +168,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'DAMAGE', atkPct: 155 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 4000, to: 'SELF' },
       ],
     },
@@ -181,7 +182,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'DAMAGE', atkPct: 40 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 3000, to: 'SELF' },
       ],
@@ -197,7 +198,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', defPct: 155, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 140, durationMs: 4000 },
         { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
       ],
     },
@@ -225,7 +226,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', atkPct: 350, durationMs: 3000 },
+        { type: 'SHIELD', atkPct: 360, durationMs: 3000 },
         { type: 'STATUS', status: 'DEF_UP', pct: 40, durationMs: 5000 },
       ],
     },
@@ -239,7 +240,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 90 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         { type: 'DAMAGE_MAX_HP', pct: 8 },
       ],
@@ -275,8 +276,8 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', defPct: 75, durationMs: 4000 },
-        { type: 'HEAL', defPct: 75 },
+        { type: 'SHIELD', defPct: 70, durationMs: 4000 },
+        { type: 'HEAL', defPct: 70 },
       ],
     },
   },
@@ -290,7 +291,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'DAMAGE', atkPct: 140 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -312,7 +313,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 75 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 4000 },
       ],
     },
@@ -326,7 +327,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 255 },
+        { type: 'DAMAGE', atkPct: 260 },
         {
           type: 'DOT',
           atkPct: 30,
@@ -387,20 +388,15 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
   },
   // Belzor — RARE MAGE FIRE
   'DEM-025': {
-    nameFr: 'Vague de suie',
-    nameEn: 'Soot Wave',
+    nameFr: 'Vague du foyer',
+    nameEn: 'Hearth Wave',
     spell: {
       id: 'dem-025',
-      cost: 90,
-      shape: { type: 'TARGET_ADJACENT' },
+      cost: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
-        {
-          type: 'DAMAGE',
-          atkPct: 25,
-          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
-        },
-        { type: 'DOT', atkPct: 20, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'HEAL', maxHpPct: 4, to: 'SELF' },
       ],
     },
   },
@@ -413,7 +409,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 90 },
         {
           type: 'STATUS',
           status: 'SPD_UP',
@@ -470,7 +466,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 8, durationMs: 4000 },
+        { type: 'SHIELD', casterHpPct: 6, durationMs: 4000 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 4000 },
         { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 4000 },
       ],
@@ -521,7 +517,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'TARGET' },
       effects: [
         { type: 'STEAL_BUFFS' },
-        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 120 },
         { type: 'HEAL', atkPct: 45, to: 'SELF' },
       ],
     },

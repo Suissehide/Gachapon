@@ -10,7 +10,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'SHIELD', maxHpPct: 35, durationMs: 5000 },
+        { type: 'SHIELD', maxHpPct: 38, durationMs: 5000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 3000 },
       ],
     },
@@ -24,7 +24,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'DAMAGE', atkPct: 65 },
         {
           type: 'DAMAGE',
           atkPct: 30,
@@ -43,8 +43,8 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', atkPct: 145 },
-        { type: 'SHIELD', defPct: 145, durationMs: 5000 },
+        { type: 'HEAL', atkPct: 140 },
+        { type: 'SHIELD', defPct: 140, durationMs: 5000 },
       ],
     },
   },
@@ -73,8 +73,8 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40, hits: 2 },
-        { type: 'HEAL', maxHpPct: 8, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 45, hits: 2 },
+        { type: 'HEAL', maxHpPct: 9, to: 'SELF' },
       ],
     },
   },
@@ -84,33 +84,33 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Ember Surge',
     spell: {
       id: 'kit-006',
-      cost: 80,
-      startEnergy: 40,
+      cost: 100,
+      startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 30 },
-        { type: 'DAMAGE', atkPct: 15, when: { if: 'TARGET_HAS_DEBUFF' } },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 4000 },
+        { type: 'DAMAGE', casterHpPct: 4 },
+        { type: 'DOT', atkPct: 20, durationMs: 3000 },
       ],
     },
   },
   // Mei — COMMON MAGE FIRE
   'KIT-007': {
-    nameFr: 'Onde de cendre',
-    nameEn: 'Ash Pulse',
+    nameFr: 'Griffe de cendre',
+    nameEn: 'Ash Claw',
     spell: {
       id: 'kit-007',
-      cost: 90,
-      startEnergy: 60,
-      shape: { type: 'CONE', length: 4 },
+      cost: 100,
+      shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 30 },
+        { type: 'DAMAGE', atkPct: 110 },
         {
-          type: 'DAMAGE',
-          atkPct: 15,
-          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 20,
+          durationMs: 4000,
+          to: 'ALL_ALLIES',
+          when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 4000 },
       ],
     },
   },
@@ -123,7 +123,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'DAMAGE', atkPct: 125 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
       ],
@@ -147,15 +147,15 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
   },
   // Kaede — COMMON SUPPORT NATURE
   'KIT-010': {
-    nameFr: 'Estoc de sève',
-    nameEn: 'Sap Thrust',
+    nameFr: 'Garde de sève',
+    nameEn: 'Sap Guard',
     spell: {
       id: 'kit-010',
       cost: 100,
-      shape: { type: 'WEAKEST_ENEMY' },
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 235 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
+        { type: 'SHIELD', maxHpPct: 21, durationMs: 4000 },
+        { type: 'CLEANSE' },
       ],
     },
   },
@@ -169,10 +169,10 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 3 },
+        { type: 'DAMAGE', atkPct: 45, hits: 3 },
         {
           type: 'DAMAGE',
-          atkPct: 50,
+          atkPct: 45,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         {
@@ -194,7 +194,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40, hits: 2 },
+        { type: 'DAMAGE', atkPct: 35, hits: 2 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -272,7 +272,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'SHIELD', maxHpPct: 32, durationMs: 5000 },
+        { type: 'SHIELD', maxHpPct: 34, durationMs: 5000 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 3000 },
       ],
     },
@@ -286,7 +286,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 75, durationMs: 5000 },
+        { type: 'SHIELD', defPct: 50, durationMs: 5000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 3000 },
       ],
     },
@@ -341,16 +341,15 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
   },
   // Yorishiro — UNCOMMON TANK LIGHT
   'KIT-021': {
-    nameFr: 'Salve du zénith',
-    nameEn: 'Zenith Volley',
+    nameFr: 'Grâce du zénith',
+    nameEn: 'Zenith Grace',
     spell: {
       id: 'kit-021',
-      cost: 100,
-      startEnergy: 40,
-      shape: { type: 'RING', radius: 1 },
+      cost: 80,
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'DAMAGE', defPct: 75 },
-        { type: 'ENERGY_GIVE', pct: 15, to: 'LOWEST_ALLY' },
+        { type: 'HEAL', defPct: 40 },
+        { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000 },
       ],
     },
   },
@@ -363,7 +362,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 95 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
       ],
     },
@@ -378,7 +377,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100, hits: 2 },
+        { type: 'DAMAGE', atkPct: 95, hits: 2 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -398,7 +397,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 2 },
+        { type: 'DAMAGE', atkPct: 55, hits: 2 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 4000 },
         { type: 'DAMAGE_MAX_HP', pct: 8 },
       ],
@@ -413,7 +412,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', atkPct: 210 },
+        { type: 'HEAL', atkPct: 230 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 25, durationMs: 3000 },
       ],
@@ -429,8 +428,8 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 125 },
-        { type: 'SHIELD', atkPct: 125, durationMs: 4000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'SHIELD', atkPct: 130, durationMs: 4000, to: 'SELF' },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000, to: 'SELF' },
       ],
     },
@@ -459,7 +458,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 125 },
+        { type: 'DAMAGE', atkPct: 120 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 3000 },
       ],
     },
@@ -473,7 +472,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
+        { type: 'DAMAGE', atkPct: 60 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -493,7 +492,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 230 },
+        { type: 'DAMAGE', atkPct: 160 },
         { type: 'ENERGY_GIVE', pct: 20, to: 'ALL_ALLIES' },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 3000 },
       ],
@@ -545,9 +544,9 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', atkPct: 32, durationMs: 4000 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 25, durationMs: 4000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
+        { type: 'SHIELD', atkPct: 75, durationMs: 4000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 3000 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 3000 },
       ],
     },
   },
@@ -561,7 +560,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'TARGET' },
       effects: [
         { type: 'STEAL_BUFFS' },
-        { type: 'DAMAGE', atkPct: 32, hits: 3 },
+        { type: 'DAMAGE', atkPct: 30, hits: 3 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
       ],
     },

@@ -24,8 +24,8 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', casterHpPct: 7 },
-        { type: 'SHIELD', maxHpPct: 7, durationMs: 3000 },
+        { type: 'HEAL', casterHpPct: 8 },
+        { type: 'SHIELD', maxHpPct: 8, durationMs: 3000 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
       ],
     },
@@ -39,7 +39,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 190 },
+        { type: 'DAMAGE', atkPct: 185 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -53,16 +53,13 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
   },
   // Fougère — COMMON SUPPORT WATER
   'DRY-004': {
-    nameFr: 'Lame des marées',
-    nameEn: 'Tide Blade',
+    nameFr: 'Prière de givre',
+    nameEn: 'Frost Prayer',
     spell: {
       id: 'dry-004',
-      cost: 100,
-      shape: { type: 'TARGET' },
-      effects: [
-        { type: 'DAMAGE', atkPct: 80, hits: 3 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
-      ],
+      cost: 90,
+      shape: { type: 'ALL_ALLIES' },
+      effects: [{ type: 'HEAL', maxHpPct: 18 }],
     },
   },
   // Noisette — COMMON RANGER EARTH
@@ -74,8 +71,8 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
-        { type: 'SHIELD', atkPct: 110, durationMs: 4000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'SHIELD', atkPct: 105, durationMs: 4000, to: 'SELF' },
       ],
     },
   },
@@ -160,7 +157,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       id: 'dry-011',
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
-      effects: [{ type: 'SHIELD', atkPct: 340, durationMs: 4000 }],
+      effects: [{ type: 'SHIELD', atkPct: 365, durationMs: 4000 }],
     },
   },
   // Églantine — COMMON FIGHTER NATURE
@@ -173,7 +170,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 70, hits: 2 },
+        { type: 'DAMAGE', atkPct: 65, hits: 2 },
         {
           type: 'STATUS',
           status: 'SPD_UP',
@@ -207,7 +204,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 3 },
+        { type: 'DAMAGE', atkPct: 55, hits: 3 },
         { type: 'DAMAGE_MAX_HP', pct: 6 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
@@ -274,7 +271,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       startEnergy: 60,
       shape: { type: 'TARGET_ADJACENT' },
-      effects: [{ type: 'DAMAGE', atkPct: 50 }, { type: 'DISPEL' }],
+      effects: [{ type: 'DAMAGE', atkPct: 55 }, { type: 'DISPEL' }],
     },
   },
   // Digitale — UNCOMMON SUPPORT NATURE
@@ -286,7 +283,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 230 },
+        { type: 'DAMAGE', atkPct: 215 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -306,23 +303,22 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', maxHpPct: 19 },
+        { type: 'HEAL', maxHpPct: 18 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
       ],
     },
   },
   // Cormier — UNCOMMON TANK EARTH
   'DRY-021': {
-    nameFr: 'Griffe de poussière',
-    nameEn: 'Dust Claw',
+    nameFr: 'Tourbillon de silex',
+    nameEn: 'Flint Whirl',
     spell: {
       id: 'dry-021',
-      cost: 100,
-      shape: { type: 'TARGET' },
+      cost: 80,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 2 },
-        { type: 'ENERGY_DRAIN', pct: 15 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        { type: 'DAMAGE', defPct: 40 },
+        { type: 'SHIELD', defPct: 40, durationMs: 5000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -335,10 +331,10 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'DAMAGE', atkPct: 140 },
         {
           type: 'DAMAGE',
-          atkPct: 65,
+          atkPct: 70,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         {
@@ -360,7 +356,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 95 },
         {
           type: 'STATUS',
           status: 'ANTI_HEAL',
@@ -399,7 +395,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 110 },
         {
           type: 'STATUS',
           status: 'FREEZE',
@@ -418,7 +414,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 150 },
+        { type: 'DAMAGE', defPct: 155 },
         { type: 'DOT', atkPct: 25, durationMs: 4000 },
       ],
     },
@@ -432,7 +428,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 95 },
         { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
       ],
     },
@@ -446,7 +442,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 225 },
+        { type: 'DAMAGE', atkPct: 220 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -468,7 +464,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'LEAP' },
-        { type: 'DAMAGE', atkPct: 60, hits: 2 },
+        { type: 'DAMAGE', atkPct: 50, hits: 2 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2000 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],

@@ -108,7 +108,14 @@ describe('catalogProblem', () => {
 
   it.each(CARD_ARCHETYPES)('accepte une fiche saine pour %s', (archetype) => {
     expect(
-      problem(sheet({ type: 'LINE', length: 4 }, [HIT, DOWN]), card(archetype)),
+      problem(
+        sheet({ type: 'LINE', length: 4 }, [
+          HIT,
+          DOWN,
+          { type: 'HEAL', atkPct: 60, to: 'LOWEST_ALLY' },
+        ]),
+        card(archetype),
+      ),
     ).toBeNull()
   })
 
@@ -166,8 +173,78 @@ describe('catalogProblem', () => {
     expect(problem(s)).toMatch(message)
   })
 
+  const HEAL: Effect = { type: 'HEAL', atkPct: 60, to: 'LOWEST_ALLY' }
+
+  it.each<[string, Spell, CardArchetype, RegExp]>([
+    [
+      'attire une cible déjà au contact',
+      sheet('TARGET', [{ type: 'PULL', cells: 2 }, HIT]),
+      'FIGHTER',
+      /attraction sans effet/,
+    ],
+    [
+      'gèle la cible qu’il frappe au corps-à-corps',
+      sheet('TARGET', [HIT, status('FREEZE', 1500)]),
+      'FIGHTER',
+      /gel que le lanceur briserait/,
+    ],
+    [
+      'donne de l’énergie au seul allié le plus blessé',
+      sheet('TARGET', [HIT, { type: 'ENERGY_GIVE', pct: 20, to: 'LOWEST_ALLY' }]),
+      'MAGE',
+      /don d’énergie à un seul allié/,
+    ],
+    [
+      'est un Soutien sans ligne pour ses alliés',
+      sheet('TARGET', [HIT, { ...HEAL, to: 'SELF' }]),
+      'SUPPORT',
+      /soutien qui ne soutient personne/,
+    ],
+    [
+      'frappe pour presque rien',
+      sheet('TARGET', [{ type: 'DAMAGE', atkPct: 12, hits: 2 }, DOWN]),
+      'MAGE',
+      /montant dérisoire/,
+    ],
+    [
+      'soigne pour presque rien',
+      sheet('TARGET', [HIT, { type: 'HEAL', maxHpPct: 2, to: 'ALL_ALLIES' }]),
+      'MAGE',
+      /montant dérisoire/,
+    ],
+    [
+      'vise le plus blessé à condition qu’il soit presque intact',
+      sheet('WEAKEST_ENEMY', [
+        HIT,
+        { ...DOWN, when: { if: 'TARGET_HP_ABOVE', pct: 70 } },
+      ]),
+      'MAGE',
+      /condition contraire à la forme/,
+    ],
+  ])('refuse un sort qui %s', (_name, s, archetype, message) => {
+    expect(problem(s, card(archetype))).toMatch(message)
+  })
+
+  it('accepte ces mêmes briques là où elles servent', () => {
+    expect(
+      problem(
+        sheet({ type: 'LINE', length: 4 }, [{ type: 'PULL', cells: 2 }, HIT]),
+        card('RANGER'),
+      ),
+    ).toBeNull()
+    expect(
+      problem(sheet('TARGET', [HIT, status('FREEZE', 1500)]), card('MAGE')),
+    ).toBeNull()
+    expect(problem(sheet('TARGET', [HIT, HEAL]), card('SUPPORT'))).toBeNull()
+    expect(
+      problem(sheet('TARGET', [{ type: 'DAMAGE', atkPct: 15, hits: 3 }])),
+    ).toBeNull()
+  })
+
   it('laisse le gel après le dégât, et le dégât destiné à un autre', () => {
-    expect(problem(sheet('TARGET', [HIT, status('FREEZE', 1500)]))).toBeNull()
+    expect(
+      problem(sheet('TARGET', [HIT, status('FREEZE', 1500)]), card('MAGE')),
+    ).toBeNull()
   })
 
   it('réserve les briques rares aux légendaires, protections courtes', () => {

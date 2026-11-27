@@ -29,11 +29,18 @@ const PARTS: [string, Text][] = [
   ['maxHpPct', t('des PV max de la cible', 'of the target’s max HP')],
 ]
 
+/** Soin ou bouclier : `maxHpPct` se lit sur celui qui le reçoit. */
+const OWN_MAX_HP = t('de ses PV max', 'of their max HP')
+
 /** « 120 % de l'ATQ + 5 % des PV max du lanceur ». */
 function parts(effect: Effect, l: SpellLocale): string {
   const given: Partial<Record<string, unknown>> = effect
+  const care = effect.type === 'HEAL' || effect.type === 'SHIELD'
   return PARTS.filter(([key]) => typeof given[key] === 'number')
-    .map(([key, label]) => `${pct(given[key] as number, l)} ${label[l]}`)
+    .map(([key, label]) => {
+      const text = care && key === 'maxHpPct' ? OWN_MAX_HP : label
+      return `${pct(given[key] as number, l)} ${text[l]}`
+    })
     .join(' + ')
 }
 
@@ -223,11 +230,14 @@ const EFFECTS: {
       `Executes the target below ${pct(e.belowPct, l)} HP`,
     ),
   STEAL_BUFFS: () =>
-    t('Vole les bonus de la cible', 'Steals the target’s buffs'),
+    t(
+      'Vole les bonus de la cible, sauf son bouclier',
+      'Steals the target’s buffs, except its shield',
+    ),
   BOMB: (e, l) =>
     t(
       `Pose une bombe qui explose après ${secs(e.delayMs, l)} : ${parts(e, l)} de dégâts au porteur et à ses voisins`,
-      `Plants a bomb that explodes after ${secs(e.delayMs, l)}: ${parts(e, l)} damage to the bearer and its neighbours`,
+      `Plants a bomb that explodes after ${secs(e.delayMs, l)}: ${parts(e, l)} damage to the bearer and its neighbors`,
     ),
   SUMMON: (e, l) => {
     const s = e.summon
@@ -253,13 +263,13 @@ function condition(when: Condition, l: SpellLocale): string {
   switch (when.if) {
     case 'TARGET_HP_BELOW':
       return t(
-        `Si la cible a moins de ${pct(when.pct, l)} de PV`,
-        `If the target is below ${pct(when.pct, l)} HP`,
+        `Si la cible a moins de ${pct(when.pct, l)} de PV au lancement`,
+        `If the target is below ${pct(when.pct, l)} HP on cast`,
       )[l]
     case 'TARGET_HP_ABOVE':
       return t(
-        `Si la cible a plus de ${pct(when.pct, l)} de PV`,
-        `If the target is above ${pct(when.pct, l)} HP`,
+        `Si la cible a plus de ${pct(when.pct, l)} de PV au lancement`,
+        `If the target is above ${pct(when.pct, l)} HP on cast`,
       )[l]
     case 'CASTER_HP_BELOW':
       return t(
@@ -267,13 +277,16 @@ function condition(when: Condition, l: SpellLocale): string {
         `If the caster is below ${pct(when.pct, l)} HP`,
       )[l]
     case 'TARGET_HAS_DEBUFF':
-      return t('Si la cible porte un malus', 'If the target has a debuff')[l]
+      return t(
+        'Si la cible porte déjà un malus',
+        'If the target already has a debuff',
+      )[l]
     case 'ALLY_DEAD':
       return t('Si un allié est tombé', 'If an ally has fallen')[l]
     default:
       return t(
-        `Si la cible porte ${CARRIED[when.status].fr}`,
-        `If the target has ${CARRIED[when.status].en}`,
+        `Si la cible porte déjà ${CARRIED[when.status].fr}`,
+        `If the target already has ${CARRIED[when.status].en}`,
       )[l]
   }
 }
@@ -284,12 +297,17 @@ const RECIPIENTS: Record<NonNullable<Effect['to']>, Text> = {
   ALL_ALLIES: t(' (toute l’équipe)', ' (whole team)'),
 }
 
+/** Un don d'énergie ne revient jamais à celui qui le fait. */
+const OTHER_ALLIES = t(' (autres alliés)', ' (other allies)')
+
 const lowerFirst = (text: string): string =>
   text.charAt(0).toLowerCase() + text.slice(1)
 
 function line(effect: Effect, l: SpellLocale): string {
   const describe = EFFECTS[effect.type] as (e: Effect, l: SpellLocale) => Text
-  const body = `${describe(effect, l)[l]}${effect.to ? RECIPIENTS[effect.to][l] : ''}.`
+  const others = effect.type === 'ENERGY_GIVE' && effect.to === 'ALL_ALLIES'
+  const recipient = others ? OTHER_ALLIES : effect.to && RECIPIENTS[effect.to]
+  const body = `${describe(effect, l)[l]}${recipient ? recipient[l] : ''}.`
   if (!effect.when) {
     return body
   }

@@ -11,7 +11,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'DAMAGE', atkPct: 160 },
         {
           type: 'DOT',
           atkPct: 20,
@@ -23,21 +23,21 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
   },
   // Durga le Guerrier — COMMON TANK FIRE
   'NAI-002': {
-    nameFr: 'Morsure de lave',
-    nameEn: 'Lava Bite',
+    nameFr: 'Déferlante de lave',
+    nameEn: 'Lava Surge',
     spell: {
       id: 'nai-002',
       cost: 100,
-      startEnergy: 40,
-      shape: { type: 'TARGET' },
+      startEnergy: 60,
+      shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 55 },
+        { type: 'DAMAGE', defPct: 60 },
         {
           type: 'STATUS',
-          status: 'ATK_UP',
-          pct: 20,
-          durationMs: 4000,
-          to: 'ALL_ALLIES',
+          status: 'DEF_DOWN',
+          pct: 30,
+          durationMs: 3000,
+          when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
       ],
     },
@@ -66,9 +66,9 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
-        { type: 'DAMAGE', atkPct: 50, when: { if: 'TARGET_HAS_DEBUFF' } },
-        { type: 'SHIELD', defPct: 100, durationMs: 3000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 45, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'SHIELD', defPct: 95, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
@@ -82,7 +82,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 75 },
+        { type: 'DAMAGE', defPct: 80 },
         { type: 'DOT', atkPct: 20, durationMs: 3000 },
         {
           type: 'STATUS',
@@ -169,10 +169,10 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 70 },
         {
           type: 'DAMAGE',
-          atkPct: 50,
+          atkPct: 35,
           when: { if: 'TARGET_HP_ABOVE', pct: 70 },
         },
         {
@@ -203,16 +203,15 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
   },
   // Helga — COMMON BALANCED EARTH
   'NAI-012': {
-    nameFr: 'Lame de roche',
-    nameEn: 'Rock Blade',
+    nameFr: 'Vague de fer',
+    nameEn: 'Iron Wave',
     spell: {
       id: 'nai-012',
-      cost: 100,
-      shape: { type: 'TARGET' },
+      cost: 120,
+      shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 55, hits: 3 },
-        { type: 'SHIELD', maxHpPct: 11, durationMs: 3000, to: 'ALL_ALLIES' },
-        { type: 'PULL', cells: 1 },
+        { type: 'DAMAGE', defPct: 270 },
+        { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
     },
   },
@@ -254,31 +253,35 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
   },
   // Disa — COMMON TANK EARTH
   'NAI-015': {
-    nameFr: 'Tourbillon de silex',
-    nameEn: 'Flint Whirl',
+    nameFr: 'Souffle de fer',
+    nameEn: 'Iron Breath',
     spell: {
       id: 'nai-015',
-      cost: 100,
-      shape: { type: 'RING', radius: 2 },
+      cost: 120,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 50 },
-        { type: 'DAMAGE', atkPct: 25, when: { if: 'TARGET_HAS_DEBUFF' } },
-        { type: 'STATUS', status: 'ANTI_HEAL', pct: 60, durationMs: 4000 },
+        { type: 'DAMAGE', defPct: 65 },
+        {
+          type: 'STATUS',
+          status: 'STUN',
+          durationMs: 1000,
+          when: { if: 'TARGET_HP_ABOVE', pct: 70 },
+        },
       ],
     },
   },
   // Hilda — COMMON TANK LIGHT
   'NAI-016': {
-    nameFr: 'Rosée de ferveur',
-    nameEn: 'Fervor Dew',
+    nameFr: 'Tempête de l’aurore',
+    nameEn: 'Aurora Storm',
     spell: {
       id: 'nai-016',
-      cost: 80,
-      startEnergy: 40,
-      shape: { type: 'ALL_ALLIES' },
+      cost: 100,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'HEAL', defPct: 40 },
-        { type: 'ENERGY_GIVE', pct: 15 },
+        { type: 'DAMAGE', casterHpPct: 4 },
+        { type: 'CLEANSE', to: 'SELF' },
+        { type: 'STATUS', status: 'COUNTER', durationMs: 4000, to: 'SELF' },
       ],
     },
   },
@@ -292,8 +295,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 60 },
-        { type: 'SHIELD', defPct: 60, durationMs: 3000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', defPct: 65 },
+        { type: 'SHIELD', defPct: 65, durationMs: 3000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -335,7 +338,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'RING', radius: 2 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'DAMAGE', atkPct: 80 },
         {
           type: 'STATUS',
           status: 'DEF_DOWN',
@@ -370,7 +373,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 3 },
+        { type: 'DAMAGE', casterHpPct: 4 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -397,7 +400,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 195 },
+        { type: 'DAMAGE', atkPct: 185 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -425,7 +428,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 11 },
+        { type: 'DAMAGE', casterHpPct: 12 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
     },
@@ -448,7 +451,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
           to: 'SELF',
           when: { if: 'TARGET_HAS_DEBUFF' },
         },
-        { type: 'SHIELD', defPct: 45, durationMs: 5000, to: 'SELF' },
+        { type: 'SHIELD', defPct: 40, durationMs: 5000, to: 'SELF' },
       ],
     },
   },
@@ -462,7 +465,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'DAMAGE', atkPct: 145 },
         { type: 'DAMAGE', atkPct: 75, when: { if: 'TARGET_HAS_DEBUFF' } },
         {
           type: 'STATUS',
@@ -476,15 +479,15 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
   },
   // Sigrid la Prêtresse — RARE TANK EARTH
   'NAI-026': {
-    nameFr: 'Égide du séisme',
-    nameEn: 'Quake Aegis',
+    nameFr: 'Vague de granit',
+    nameEn: 'Granite Wave',
     spell: {
       id: 'nai-026',
       cost: 100,
-      shape: { type: 'ALL_ALLIES' },
+      shape: { type: 'RING', radius: 2 },
       effects: [
-        { type: 'SHIELD', casterHpPct: 4, durationMs: 5000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 25, durationMs: 3000 },
+        { type: 'DAMAGE', defPct: 55 },
+        { type: 'SHIELD', defPct: 55, durationMs: 3000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -511,7 +514,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 100 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -541,8 +544,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 39, durationMs: 5000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 30, durationMs: 5000 },
+        { type: 'SHIELD', defPct: 80, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -552,12 +555,12 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Oath of the Mountain',
     spell: {
       id: 'nai-031',
-      cost: 130,
+      cost: 140,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 35 },
+        { type: 'DAMAGE', defPct: 40 },
         { type: 'STATUS', status: 'TAUNT', durationMs: 2000 },
-        { type: 'STATUS', status: 'ENDURE', durationMs: 1500, to: 'SELF' },
+        { type: 'STATUS', status: 'ENDURE', durationMs: 1000, to: 'SELF' },
       ],
     },
   },

@@ -10,10 +10,10 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 175 },
         {
           type: 'DAMAGE',
-          atkPct: 85,
+          atkPct: 90,
           when: { if: 'TARGET_HP_ABOVE', pct: 70 },
         },
         { type: 'DOT', casterHpPct: 3, durationMs: 4000 },
@@ -29,10 +29,10 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 35, hits: 3 },
+        { type: 'DAMAGE', atkPct: 30, hits: 3 },
         {
           type: 'DAMAGE',
-          atkPct: 35,
+          atkPct: 30,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 4000 },
@@ -63,7 +63,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 28 },
+        { type: 'HEAL', casterHpPct: 29 },
         { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
       ],
     },
@@ -92,7 +92,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 27 },
+        { type: 'DAMAGE', casterHpPct: 26 },
         { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
         { type: 'PUSH', cells: 2 },
       ],
@@ -106,7 +106,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       id: 'orc-007',
       cost: 120,
       shape: { type: 'RING', radius: 1 },
-      effects: [{ type: 'DAMAGE', atkPct: 180 }, { type: 'DISPEL' }],
+      effects: [{ type: 'DAMAGE', atkPct: 170 }, { type: 'DISPEL' }],
     },
   },
   // Rok — COMMON FIGHTER NATURE
@@ -119,7 +119,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DAMAGE', atkPct: 45 },
         { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 4000, to: 'SELF' },
       ],
@@ -134,13 +134,13 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 90 },
         {
           type: 'DAMAGE',
           atkPct: 45,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
-        { type: 'SHIELD', defPct: 95, durationMs: 5000, to: 'SELF' },
+        { type: 'SHIELD', defPct: 90, durationMs: 5000, to: 'SELF' },
       ],
     },
   },
@@ -174,16 +174,20 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
   },
   // Karg — COMMON TANK WATER
   'ORC-012': {
-    nameFr: 'Tempête des marées',
-    nameEn: 'Tide Storm',
+    nameFr: 'Frappe de grêle',
+    nameEn: 'Hail Strike',
     spell: {
       id: 'orc-012',
-      cost: 90,
-      startEnergy: 60,
-      shape: { type: 'RING', radius: 2 },
+      cost: 100,
+      shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 3 },
-        { type: 'HEAL', defPct: 35, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', casterHpPct: 11 },
+        {
+          type: 'DAMAGE',
+          atkPct: 55,
+          when: { if: 'TARGET_HP_BELOW', pct: 30 },
+        },
+        { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
     },
   },
@@ -196,7 +200,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 80 },
+        { type: 'DAMAGE', defPct: 75 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -253,7 +257,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 3 },
+        { type: 'DAMAGE', atkPct: 40, hits: 3 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2000 },
       ],
     },
@@ -267,7 +271,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 37, durationMs: 5000 },
+        { type: 'SHIELD', casterHpPct: 38, durationMs: 5000 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
       ],
     },
@@ -281,10 +285,10 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90, hits: 2 },
+        { type: 'DAMAGE', atkPct: 95, hits: 2 },
         {
           type: 'SHIELD',
-          defPct: 185,
+          defPct: 190,
           durationMs: 5000,
           to: 'ALL_ALLIES',
           when: { if: 'TARGET_HP_ABOVE', pct: 70 },
@@ -302,7 +306,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 135 },
+        { type: 'DAMAGE', defPct: 130 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -319,23 +323,16 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Slate Bite',
     spell: {
       id: 'orc-020',
-      cost: 90,
-      shape: { type: 'TARGET' },
+      cost: 100,
+      shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 115, hits: 2 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
-          pct: 20,
-          durationMs: 3000,
-          to: 'SELF',
-        },
-        {
-          type: 'STATUS',
-          status: 'ATK_UP',
           pct: 30,
           durationMs: 4000,
-          to: 'ALL_ALLIES',
+          to: 'SELF',
         },
       ],
     },
@@ -349,7 +346,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 85 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -376,7 +373,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 160 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         {
           type: 'STATUS',
@@ -397,7 +394,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'DAMAGE', atkPct: 140 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -507,7 +504,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 175 },
+        { type: 'DAMAGE', atkPct: 125 },
         { type: 'STATUS', status: 'MARK', pct: 25, durationMs: 4000 },
         {
           type: 'STATUS',
@@ -529,7 +526,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 8 },
+        { type: 'HEAL', casterHpPct: 5 },
         { type: 'STATUS', status: 'ATK_UP', pct: 40, durationMs: 5000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 30, durationMs: 5000 },
       ],
@@ -545,13 +542,8 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 4 },
-        {
-          type: 'DAMAGE',
-          atkPct: 21,
-          when: { if: 'CASTER_HP_BELOW', pct: 50 },
-        },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 30, durationMs: 4000 },
+        { type: 'DAMAGE', casterHpPct: 9 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -565,7 +557,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'DAMAGE', atkPct: 105 },
         { type: 'EXECUTE', belowPct: 15 },
         {
           type: 'STATUS',
