@@ -248,6 +248,8 @@ export const FR_MESSAGES = {
   'skills.noPointsInvested': 'Aucun point de compétence investi',
   'tower.floorNotFound': 'Étage de tour introuvable',
   'tower.floorLocked': 'Étage de tour verrouillé',
+  'combat.cardNotPlayable':
+    '{{name}} ne peut pas encore combattre : cette carte n’a pas de profil de combat',
   'combat.noTeamComposed':
     "Composez une équipe dans l'éditeur avant de combattre",
   'combat.cardsNotOwnedByPlayer':
