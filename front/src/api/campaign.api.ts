@@ -13,11 +13,21 @@ export type RewardLoot = {
   xp: number
 }
 
+/** Lot unique d'une victoire de farm : parts en %, montants quand ils tombent. */
+export type FarmDropPreview = {
+  equipmentPct: number
+  dustPct: number
+  dustAmount: number
+  energyPct: number
+  energyAmount: number
+}
+
 export type RewardPreview = {
   firstClear: RewardLoot
   farm: RewardLoot
   farmEquipmentChance: number
   farmCardChance: number
+  farmDrop: FarmDropPreview
   guaranteedEquipment: boolean
   guaranteedCard: boolean
 }
@@ -68,6 +78,8 @@ export type BattleRewards = {
   xpBefore: number
   levelBefore: number
   isFirstClear: boolean
+  /** Énergie gagnée quand le lot de la victoire est l'énergie, sinon 0. */
+  energy: number
   equipmentDrop: EquipmentDrop | null
   cardDrop: CardDrop | null
 }
@@ -104,10 +116,30 @@ export type WandererBattleResult = Omit<BattleResult, 'rewards'> & {
   loot: WandererLootView | null
 }
 
+/**
+ * Ce qu'un passage de balayage a rapporté, dans l'ordre des passages. Les
+ * index pointent dans `equipmentDrops` / `cardDrops` du même résultat.
+ */
+export type SweepRunLot = {
+  /**
+   * Issue du passage. Tout est `WIN` tant que le balayage ne simule pas les
+   * combats ; `LOSS` et `SKIPPED` (passages non joués après l'arrêt sur
+   * défaites) arriveront avec la simulation.
+   */
+  outcome: 'WIN' | 'LOSS' | 'SKIPPED'
+  dust: number
+  energy: number
+  equipmentIndex: number | null
+  cardIndex: number | null
+}
+
 export type SweepResult = {
   runs: number
   totalGold: number
   totalDust: number
+  totalEnergy: number
+  dustDrops: number[]
+  energyDrops: number[]
   totalXp: number
   // État du joueur avant que l'XP du balayage ne soit créditée, pour détecter
   // la montée de niveau (cf. useLevelUpCelebration).
@@ -115,6 +147,12 @@ export type SweepResult = {
   levelBefore: number
   equipmentDrops: EquipmentDrop[]
   cardDrops: CardDrop[]
+  /** Un lot par passage, dans l'ordre. */
+  runLots: SweepRunLot[]
+  /** Énergie débitée pour l'ensemble du balayage. */
+  energySpent: number
+  /** Énergie rendue pour les passages non joués. */
+  energyRefunded: number
 }
 
 export const CampaignApi = {

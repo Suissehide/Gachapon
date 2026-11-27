@@ -1,12 +1,13 @@
 import type { LucideIcon } from 'lucide-react'
-import { Settings, Sparkles, Swords, Zap } from 'lucide-react'
+import { Settings, Shield, Sparkles, Swords, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { FarmDropPreview } from '../../api/campaign.api.ts'
 import type { TeamUnit } from '../../api/combat.api.ts'
 import type { CardElement } from '../../constants/card.constant.ts'
 import { currentLocale } from '../../i18n/index.ts'
-import { formatNumber } from '../../libs/utils.ts'
+import { formatNumber, formatPct } from '../../libs/utils.ts'
 import { computePower } from '../../utils/cardStats.ts'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button, type ButtonProps } from '../ui/button.tsx'
@@ -88,11 +89,6 @@ export function BattlePrepModal({
   onClose: () => void
 }) {
   const { t } = useTranslation('combat')
-  const totalPower = team.reduce((acc, u) => acc + computePower(u.stats), 0)
-  const ratio = recommendedPower === 0 ? 1 : totalPower / recommendedPower
-  const tone: 'good' | 'ok' | 'low' =
-    ratio >= 1.05 ? 'good' : ratio >= 0.9 ? 'ok' : 'low'
-  const verdictLabel = t(`combat:battlePrep.verdict.${tone}`)
 
   return (
     <>
@@ -158,13 +154,7 @@ export function BattlePrepModal({
           </div>
         </div>
 
-        <PowerVerdict
-          mine={totalPower}
-          rec={recommendedPower}
-          tone={tone}
-          label={verdictLabel}
-          ratio={ratio}
-        />
+        <TeamPowerVerdict team={team} recommendedPower={recommendedPower} />
 
         <div>
           <div className="mb-3 flex items-center justify-between">
@@ -357,6 +347,84 @@ export function RewardPill({
       <Icon className="h-3 w-3" />
       {label}
     </span>
+  )
+}
+
+/**
+ * Lot unique d'une victoire de farm : une pièce, de la poussière OU de
+ * l'énergie. Trois pastilles avec leur chance, précédées de la règle. Rien
+ * au premier passage (`drop` nul), dont le butin est fixe.
+ */
+export function FarmDropPills({ drop }: { drop: FarmDropPreview | null }) {
+  const { t } = useTranslation('combat')
+  if (!drop) {
+    return null
+  }
+  const pct = (value: number) => formatPct(value, currentLocale())
+  return (
+    <div className="mt-3">
+      <p className="mb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-text-light/60">
+        {t('combat:campaign.oneDropHint')}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {drop.equipmentPct > 0 && (
+          <RewardPill
+            color="#ec4899"
+            label={t('combat:campaign.equipmentDropChance', {
+              pct: pct(drop.equipmentPct),
+            })}
+            icon={Shield}
+          />
+        )}
+        {drop.dustPct > 0 && (
+          <RewardPill
+            color="#38bdf8"
+            label={t('combat:campaign.dustDropChance', {
+              amount: drop.dustAmount,
+              pct: pct(drop.dustPct),
+            })}
+            icon={Sparkles}
+          />
+        )}
+        {drop.energyPct > 0 && (
+          <RewardPill
+            color="#8b5cf6"
+            label={t('combat:campaign.energyDropChance', {
+              amount: drop.energyAmount,
+              pct: pct(drop.energyPct),
+            })}
+            icon={Zap}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Puissance de l'équipe face à la puissance recommandée, avec le même verdict
+ * que l'aperçu de combat. Exporté pour la fenêtre de farm interrompu.
+ */
+export function TeamPowerVerdict({
+  team,
+  recommendedPower,
+}: {
+  team: TeamUnit[]
+  recommendedPower: number
+}) {
+  const { t } = useTranslation('combat')
+  const totalPower = team.reduce((acc, u) => acc + computePower(u.stats), 0)
+  const ratio = recommendedPower === 0 ? 1 : totalPower / recommendedPower
+  const tone: 'good' | 'ok' | 'low' =
+    ratio >= 1.05 ? 'good' : ratio >= 0.9 ? 'ok' : 'low'
+  return (
+    <PowerVerdict
+      mine={totalPower}
+      rec={recommendedPower}
+      tone={tone}
+      label={t(`combat:battlePrep.verdict.${tone}`)}
+      ratio={ratio}
+    />
   )
 }
 

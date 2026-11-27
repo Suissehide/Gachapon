@@ -77,8 +77,12 @@
     "slotAndLevel": "{{slot}} · LVL. {{level}}",
     "rarityTierTitle": "Rarity {{tier}}/{{max}}",
     "destroy": "Destroy",
-    "scrapped": "✓ Destroyed · +{{amount}} gold",
-    "destroyedToastTitle": "Item destroyed"
+    "seeDetails": "See details of {{name}}",
+    "destroyedToastTitle": "Item destroyed",
+    "substats_one": "+{{count}} substat",
+    "substats_other": "+{{count}} substats",
+    "noSubstats": "no substats",
+    "levelShort": "Lv. {{level}}"
   },
   "setGuide": {
     "infoTitle": "Understanding set bonuses",
