@@ -15,10 +15,10 @@ export const GRID_STAT_REFERENCE = { hp: 560, atk: 66, def: 36 } as const
 /** La rareté ne touche ni la vitesse ni la portée. */
 export const GRID_RARITY_MULT: Record<CardRarity, number> = {
   COMMON: 1,
-  UNCOMMON: 1.08,
-  RARE: 1.16,
-  EPIC: 1.25,
-  LEGENDARY: 1.35,
+  UNCOMMON: 1.04,
+  RARE: 1.08,
+  EPIC: 1.12,
+  LEGENDARY: 1.16,
 }
 
 /** Multiplicateurs de PV, ATQ, DEF, puis vitesse et portée de l'archétype. */

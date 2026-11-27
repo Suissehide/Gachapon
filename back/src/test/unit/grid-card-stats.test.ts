@@ -37,12 +37,12 @@ describe('gridBaseStats', () => {
     })
   })
 
-  it('donne 35 % de plus à une légendaire qu’à une commune, hors vitesse et portée', () => {
+  it('donne 16 % de plus à une légendaire qu’à une commune, hors vitesse et portée', () => {
     for (const archetype of CARD_ARCHETYPES) {
       const c = gridBaseStats('COMMON', archetype)
       const l = gridBaseStats('LEGENDARY', archetype)
       for (const key of ['hp', 'atk', 'def'] as const) {
-        expect(l[key] / c[key]).toBeCloseTo(1.35, 1)
+        expect(l[key] / c[key]).toBeCloseTo(1.16, 1)
       }
       expect([l.spd, l.range]).toEqual([c.spd, c.range])
     }
