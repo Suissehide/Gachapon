@@ -5,20 +5,37 @@
 
 import {
   BASE_STATS,
+  campaignProfile,
   mulberry32,
   profileCards,
   type ReferenceProfile,
   referencePieces,
   SET_DEFS,
+  towerFloorProfile,
 } from '../../../prisma/seed/balance-calibration'
-import type { Element } from '../../main/domain/combat/element'
+import {
+  ELEMENTS,
+  type Element,
+  elementRelation,
+} from '../../main/domain/combat/element'
+import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
 import type { EquippedPiece } from '../../main/domain/combat/equipped-card-stats'
 import { defaultFormation } from '../../main/domain/combat/grid/formation'
 import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
-import type { GridUnit } from '../../main/domain/combat/grid/grid-simulator'
+import {
+  type GridUnit,
+  simulateGridBattle,
+} from '../../main/domain/combat/grid/grid-simulator'
 import { toGridUnit } from '../../main/domain/combat/grid/grid-unit-builder'
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
+import {
+  campaignEncounter,
+  stageSize,
+  towerEncounter,
+  wandererEncounter,
+} from '../../main/domain/content/monsters/encounters'
 import { cardSpell } from '../../main/domain/content/spells/catalog'
+import type { TowerElement } from '../../main/domain/tower/tower-slots'
 import type { CardArchetype } from '../../main/types/domain/combat/archetype.types'
 import type { CardRarity } from '../../main/types/domain/gacha/gacha.types'
 
@@ -95,3 +112,159 @@ export function gridReferenceTeam(
     return { ...unit, element: opts.element }
   })
 }
+
+// ---------------------------------------------------------------------------
+// Mesure
+// ---------------------------------------------------------------------------
+
+/**
+ * Part des combats que gagne le camp A. Un combat fini au temps compte comme
+ * perdu : le joueur n'a pas vaincu.
+ */
+export function gridWinRate(opts: {
+  player: (seed: number) => GridUnit[]
+  enemies: GridUnit[]
+  runs: number
+  tag: string
+}): number {
+  let wins = 0
+  for (let i = 0; i < opts.runs; i++) {
+    const { won } = simulateGridBattle({
+      board: DEFAULT_BOARD,
+      teamA: opts.player(i),
+      teamB: opts.enemies,
+      seed: `${opts.tag}-${i}`,
+    })
+    wins += won === 'A' ? 1 : 0
+  }
+  return wins / opts.runs
+}
+
+/** L'élément qui contre l'élément le plus présent en face, s'il y en a un. */
+export function counterElementOf(units: readonly GridUnit[]): Element | null {
+  const counts = new Map<string, number>()
+  for (const u of units) {
+    if (u.element) {
+      counts.set(u.element, (counts.get(u.element) ?? 0) + 1)
+    }
+  }
+  const dominant = ELEMENTS.reduce<Element | null>(
+    (best, el) =>
+      (counts.get(el) ?? 0) > (best ? (counts.get(best) ?? 0) : 0) ? el : best,
+    null,
+  )
+  return dominant
+    ? (ELEMENTS.find((el) => elementRelation(el, dominant) === 'ADVANTAGE') ??
+        null)
+    : null
+}
+
+export type Fit = { scale: number; winRate: number; reached: boolean }
+
+/**
+ * L'échelle qui donne le taux de victoire `target`, par dichotomie : plus
+ * l'échelle monte, moins le joueur gagne. `reached: false` quand la cible est
+ * hors de ce que les bornes permettent ; `scale` est alors la borne la plus
+ * proche.
+ */
+export function fitScale(opts: {
+  target: number
+  winRateAt: (scale: number) => number
+  lo?: number
+  hi?: number
+  steps?: number
+}): Fit {
+  // Niveaux et équipement multiplient les stats du joueur par plus de cent
+  // entre le premier et le dernier chapitre : les bornes couvrent cet écart.
+  let lo = opts.lo ?? 0.05
+  let hi = opts.hi ?? 5000
+  const atLo = opts.winRateAt(lo)
+  if (atLo < opts.target) {
+    return { scale: lo, winRate: atLo, reached: false }
+  }
+  const atHi = opts.winRateAt(hi)
+  if (atHi > opts.target) {
+    return { scale: hi, winRate: atHi, reached: false }
+  }
+  let best: Fit = { scale: lo, winRate: atLo, reached: true }
+  for (let step = 0; step < (opts.steps ?? 14); step++) {
+    // Les échelles se comparent en rapport, pas en écart : milieu géométrique.
+    const mid = Math.sqrt(lo * hi)
+    const winRate = opts.winRateAt(mid)
+    if (
+      Math.abs(winRate - opts.target) < Math.abs(best.winRate - opts.target)
+    ) {
+      best = { scale: mid, winRate, reached: true }
+    }
+    if (winRate > opts.target) {
+      lo = mid
+    } else {
+      hi = mid
+    }
+  }
+  return best
+}
+
+// ---------------------------------------------------------------------------
+// Les combats du jeu, joués par le joueur de référence
+// ---------------------------------------------------------------------------
+
+const RUNS = 60
+
+function rate(
+  profile: ReferenceProfile,
+  size: 3 | 4 | 5,
+  enemies: GridUnit[],
+  runs: number,
+  tag: string,
+): number {
+  const element = counterElementOf(enemies)
+  return gridWinRate({
+    player: (seed) => gridReferenceTeam(profile, { size, element, seed }),
+    enemies,
+    runs,
+    tag,
+  })
+}
+
+export const campaignWinRateOnGrid = (
+  chapter: number,
+  index: number,
+  scale?: number,
+  runs = RUNS,
+): number =>
+  rate(
+    campaignProfile(chapter, index),
+    stageSize(chapter),
+    campaignEncounter(chapter, index, scale),
+    runs,
+    `campagne-${chapter}-${index}`,
+  )
+
+export const wandererWinRateOnGrid = (
+  chapter: number,
+  index: number,
+  scale?: number,
+  runs = RUNS,
+): number =>
+  rate(
+    campaignProfile(chapter, index),
+    stageSize(chapter),
+    wandererEncounter(chapter, index, scale),
+    runs,
+    `errant-${chapter}-${index}`,
+  )
+
+export const towerWinRateOnGrid = (
+  element: TowerElement,
+  floor: number,
+  scale?: number,
+  runs = RUNS,
+): number =>
+  rate(
+    towerFloorProfile(floor),
+    5,
+    towerEncounter(element, floor, scale),
+    runs,
+    `tour-${element}-${floor}`,
+  )
