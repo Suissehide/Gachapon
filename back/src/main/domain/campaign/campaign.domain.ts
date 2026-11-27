@@ -9,11 +9,6 @@ import type { ITeamProgressionDomain } from '../../types/domain/team-progression
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
-import {
-  type LogEntry,
-  type SimulatorUnit,
-  simulateBattle,
-} from '../combat/battle-simulator.domain'
 import type { CombatStatsBaseline } from '../combat/combat-stats.domain'
 import { CAMPAIGN_TEAM_KEY } from '../combat/combat-team-keys'
 import {
@@ -30,8 +25,21 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
-import { buildEnemySimUnits, buildPlayerSimUnits } from '../combat/sim-units'
+import { DEFAULT_BOARD } from '../combat/grid/board'
+import { gridClearFlags } from '../combat/grid/grid-clear-flags'
+import { gridUnitPower } from '../combat/grid/grid-power'
+import {
+  type GridLogEntry,
+  type GridUnit,
+  simulateGridBattle,
+} from '../combat/grid/grid-simulator'
+import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import {
+  campaignEncounter,
+  encounterPower,
+  wandererEncounter,
+} from '../content/monsters/encounters'
 import { creditTokensInTx } from '../economy/token-credit'
 import {
   INITIAL_SUBSTATS_BY_RARITY,
@@ -52,14 +60,11 @@ import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
 import { CAMPAIGN_EQUIPMENT_SLOTS } from '../tower/tower-slots'
-import { deriveClearFlags } from './campaign-clear-flags'
-import { computeTeamPower, unitPower } from './campaign-power'
 import { resolveEnemyImageUrl } from './enemy-appearance'
 import {
   activeWandererQuery,
   computeLoot,
   pickLootKind,
-  wandererSoloEnemy,
 } from './wandering-monster-rules'
 
 type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
@@ -589,7 +594,7 @@ export class CampaignDomain {
     const chapters: CampaignView['chapters'] = []
     for (const [chapter, ss] of byChapter) {
       const stageViews = ss.map((s): CampaignStageView => {
-        const enemyTeam = enemyTeamSchema.parse(s.enemyTeam)
+        const enemyTeam = campaignEncounter(s.chapter, s.index)
         const preview = extractRewardPreview(
           s.lootTable,
           effects,
@@ -602,16 +607,16 @@ export class CampaignDomain {
           label: s.label,
           isBoss: s.isBoss,
           status: stageStatus(s, progress, previousChapterCleared),
-          recommendedPower: computeTeamPower(enemyTeam),
+          recommendedPower: encounterPower(enemyTeam),
           rewardPreview: {
             ...preview,
             farmEquipmentChance,
             farmDrop: victoryDropPreview(preview.farm.dust, dropCfg),
           },
-          enemies: enemyTeam.map((e, idx) => ({
-            id: `B${idx}`,
-            imageUrl: this.#resolveEnemyImage(e.appearance),
-            power: unitPower(e),
+          enemies: enemyTeam.map((e) => ({
+            id: e.id,
+            imageUrl: this.#resolveEnemyImage(e.imageUrl),
+            power: gridUnitPower(e),
             element: e.element ?? null,
           })),
         }
@@ -635,10 +640,11 @@ export class CampaignDomain {
     stageId: string,
   ): Promise<{
     won: boolean
-    log: unknown[]
+    durationMs: number
+    log: GridLogEntry[]
     rewards: BattleRewards | null
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
   }> {
     return retryOnSerialization(async () => {
       // Lire la config ET les effets AVANT la transaction (évite les I/O async dans un tx Serializable)
@@ -715,9 +721,9 @@ export class CampaignDomain {
               await this.#advanceProgress(tx, userId, stage, access)
             }
 
-            const { flawless, understaffed } = deriveClearFlags(
+            const { flawless, understaffed } = gridClearFlags(
               sim.log,
-              teamUnits,
+              teamUnits.map((u) => u.id),
               stage,
             )
             await this.#achievementsDomain.track(tx, userId, {
@@ -742,6 +748,7 @@ export class CampaignDomain {
 
           return {
             won,
+            durationMs: sim.durationMs,
             log: sim.log,
             rewards,
             teamA: teamUnits,
@@ -760,9 +767,10 @@ export class CampaignDomain {
    */
   fightWanderer(userId: string): Promise<{
     won: boolean
-    log: unknown[]
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
+    durationMs: number
+    log: GridLogEntry[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
     loot: WandererLootView | null
   }> {
     return retryOnSerialization(async () => {
@@ -792,18 +800,17 @@ export class CampaignDomain {
             throw Boom.notFound(errorMessage('campaign.wandererNotFound'))
           }
 
-          // Le monstre combat seul : l'équipe de l'étage fondue en un ennemi.
+          // Le monstre combat seul : un monstre offensif de l'étage, en boss.
           const sim = await this.#simulateStageInTx(
             tx,
             userId,
-            {
-              id: monster.stage.id,
-              enemyTeam: [wandererSoloEnemy(monster.stage)],
-            },
+            monster.stage,
             { cfg: c, setDefs },
+            wandererEncounter(monster.stage.chapter, monster.stage.index),
           )
           const battle = {
             won: sim.won,
+            durationMs: sim.durationMs,
             log: sim.log,
             teamA: sim.teamA,
             teamB: sim.teamB,
@@ -1636,20 +1643,26 @@ export class CampaignDomain {
    * construit les unités et lance la simulation. Partagé par le combat
    * d'étage et le combat contre le monstre errant.
    */
+  /**
+   * Bâtit les deux équipes et joue le combat sur la grille. Les ennemis sont
+   * ceux du niveau, sauf si l'appelant en impose (monstre errant).
+   */
   async #simulateStageInTx(
     tx: PrimaTransactionClient,
     userId: string,
-    stage: { id: string; enemyTeam: Prisma.JsonValue },
+    stage: { id: string; chapter: number; index: number },
     ctx: StageSimCtx,
+    enemies: GridUnit[] = campaignEncounter(stage.chapter, stage.index),
   ): Promise<{
     won: boolean
     seed: string
-    log: LogEntry[]
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
+    durationMs: number
+    log: GridLogEntry[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
   }> {
     const { cfg, setDefs } = ctx
-    const { userCardIds } = await this.#combatTeamTx.resolveIdsInTx(
+    const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,
       CAMPAIGN_TEAM_KEY,
@@ -1664,33 +1677,31 @@ export class CampaignDomain {
       armorPen: cfg['combat.baseArmorPen'],
       lifesteal: cfg['combat.baseLifesteal'],
     }
-    const teamUnits = await buildPlayerSimUnits(tx, {
+    const teamUnits = await buildPlayerGridUnits(tx, {
       userId,
       userCardIds,
+      cells,
       baseStats,
       setDefs,
       publicUrl: (key) => this.#storageClient.publicUrl(key),
     })
-    const enemyUnits = buildEnemySimUnits(
-      enemyTeamSchema.parse(stage.enemyTeam),
-      {
-        baseStats,
-        resolveImage: (appearance) => this.#resolveEnemyImage(appearance),
-      },
-    )
+    const enemyUnits = enemies.map((unit) => ({
+      ...unit,
+      imageUrl: this.#resolveEnemyImage(unit.imageUrl),
+    }))
     const seed = `${userId}:${stage.id}:${Date.now()}`
-    const sim = simulateBattle({
+    // Règles par défaut du moteur : celles sur lesquelles le contenu est réglé.
+    const sim = simulateGridBattle({
+      board: DEFAULT_BOARD,
       teamA: teamUnits,
       teamB: enemyUnits,
       seed,
-      elementAdvantageMult: cfg['combat.elementAdvantageMult'],
-      elementAdvantageCritBonus: cfg['combat.elementAdvantageCritBonus'],
-      elementDisadvantageMult: cfg['combat.elementDisadvantageMult'],
-      defenseK: cfg['combat.defMitigationRef'],
     })
     return {
+      // Un combat fini au temps n'est pas une victoire.
       won: sim.won === 'A',
       seed,
+      durationMs: sim.durationMs,
       log: sim.log,
       teamA: teamUnits,
       teamB: enemyUnits,

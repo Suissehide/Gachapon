@@ -67,6 +67,8 @@ describe('routes de tour', () => {
         nameFr: `TowerCard${suffix}`,
         nameEn: `TowerCard${suffix}`,
         rarity: 'LEGENDARY',
+        // Carte du roster : sans code, elle ne peut pas combattre.
+        code: 'GOB-035',
         dropWeight: 1,
         setId: set.id,
         baseHp: 5000,
@@ -293,12 +295,13 @@ describe('routes de tour', () => {
 
     // Une ligne UserCard par (joueur, carte) : les deux autres équipes
     // reposent sur des cartes distinctes, aux stats de base identiques.
-    const createTwin = (name: string) =>
+    const createTwin = (name: string, code: string) =>
       postgresOrm.prisma.card.create({
         data: {
           nameFr: `${name}${suffix}`,
           nameEn: `${name}${suffix}`,
           rarity: 'LEGENDARY',
+          code,
           dropWeight: 1,
           setId: set.id,
           baseHp: 5000,
@@ -307,7 +310,7 @@ describe('routes de tour', () => {
           baseSpd: 200,
         },
       })
-    const card2 = await createTwin('TowerCard2')
+    const card2 = await createTwin('TowerCard2', 'ANG-029')
     const uc2 = await postgresOrm.prisma.userCard.create({
       data: {
         userId: user.id,
@@ -324,7 +327,7 @@ describe('routes de tour', () => {
     // Équipe dédiée à la tour de l'ONDE, niveau et vernis affiché distincts
     // des deux autres (30/BRILLIANT vs 60/NORMAL et 1/HOLOGRAPHIC) pour
     // qu'aucune paire ne puisse se confondre.
-    const card3 = await createTwin('TowerCard3')
+    const card3 = await createTwin('TowerCard3', 'DRA-029')
     const uc3 = await postgresOrm.prisma.userCard.create({
       data: {
         userId: user.id,

@@ -14,7 +14,9 @@ import { setCombatTeam } from '../../helpers/combat-team-fixture'
  *  - `POST /campaign/stages/:id/battle` → `rewards.xp` (réellement crédité,
  *    `attackStage`).
  *
- * Chapitre 98, réservé à ce fichier (1 = campaign.test.ts, 99 =
+ * Niveau 1-4, réservé à ce fichier : les ennemis viennent du contenu du jeu,
+ * et une carte seule ne bat que les trois monstres du chapitre 1
+ * (1-1 à 1-3 = campaign.test.ts, chapitre 3 =
  * levelup-refill.test.ts) — aucune collision sur `campaignStage`, table
  * partagée par tous les fichiers e2e du dossier.
  */
@@ -76,7 +78,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
   }
 
   /** Carte à stats énormes, déployée seule : gagne le combat à coup sûr contre
-   *  l'ennemi quasi nul du stage 98-1. */
+   *  l'ennemi quasi nul du niveau 1-4. */
   async function deployWinningTeam(userId: string, cookies: string) {
     const uc = await prisma.userCard.create({
       data: {
@@ -88,11 +90,11 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
       },
     })
     await setCombatTeam(app, cookies, CAMPAIGN_TEAM_KEY, [uc.id])
-    // Stage 98-1 = highestIndex(0) + 1 → 'current', attaquable.
+    // Niveau 1-4 = highestIndex(3) + 1 → 'current', attaquable.
     await prisma.userCampaignProgress.upsert({
       where: { userId },
-      create: { userId, highestChapter: 98, highestIndex: 0 },
-      update: { highestChapter: 98, highestIndex: 0 },
+      create: { userId, highestChapter: 1, highestIndex: 3 },
+      update: { highestChapter: 1, highestIndex: 3 },
     })
   }
 
@@ -112,6 +114,8 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
         nameFr: `TpXpCard${suffix}`,
         nameEn: `TpXpCard${suffix}`,
         rarity: 'LEGENDARY',
+          // Carte du roster : sans code, elle ne peut pas combattre.
+          code: 'ELF-034',
         dropWeight: 1,
         setId: set.id,
         baseHp: 5000,
@@ -122,45 +126,38 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     })
     cardId = card.id
 
+    // Le niveau peut exister d'un autre lancement, avec un autre butin : on
+    // impose le nôtre dans les deux cas.
+    const lootTable = {
+      firstClear: {
+        gold: 10,
+        dust: 5,
+        xp: FIRST_CLEAR_XP,
+        guaranteedEquipment: null,
+        guaranteedCard: null,
+      },
+      farm: {
+        gold: 5,
+        dust: 1,
+        xp: FARM_XP,
+        equipmentDropChance: 0,
+        equipmentWeights: {},
+        cardChance: 0,
+      },
+    }
     const stage = await prisma.campaignStage.upsert({
-      where: { chapter_index: { chapter: 98, index: 1 } },
-      update: {},
+      where: { chapter_index: { chapter: 1, index: 4 } },
+      update: { lootTable, isBoss: false },
       create: {
-        chapter: 98,
-        index: 1,
-        labelFr: '98-1 team-perk-xp',
-        labelEn: '98-1 team-perk-xp',
+        chapter: 1,
+        index: 4,
+        labelFr: '1-4 team-perk-xp',
+        labelEn: '1-4 team-perk-xp',
         isBoss: false,
-        order: 9801,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
-        lootTable: {
-          firstClear: {
-            gold: 10,
-            dust: 5,
-            xp: FIRST_CLEAR_XP,
-            guaranteedEquipment: null,
-            guaranteedCard: null,
-          },
-          farm: {
-            gold: 5,
-            dust: 1,
-            xp: FARM_XP,
-            equipmentDropChance: 0,
-            equipmentWeights: {},
-            cardChance: 0,
-          },
-        },
+        order: 104,
+        // Colonne encore obligatoire, plus lue par le combat.
+        enemyTeam: [],
+        lootTable,
       },
     })
     stageId = stage.id
@@ -171,7 +168,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
   })
 
   function findStage98(campaignBody: any) {
-    const chapter = campaignBody.chapters.find((c: any) => c.chapter === 98)
+    const chapter = campaignBody.chapters.find((c: any) => c.chapter === 1)
     expect(chapter).toBeDefined()
     const stage = chapter.stages.find((s: any) => s.id === stageId)
     expect(stage).toBeDefined()
@@ -213,7 +210,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     expect(stage.rewardPreview.firstClear.xp).toBe(expectedFirstClear)
     expect(stage.rewardPreview.farm.xp).toBe(expectedFarm)
 
-    // Réellement crédité (premier clear de CE joueur sur 98-1).
+    // Réellement crédité (premier clear de CE joueur sur 1-4).
     await deployWinningTeam(userId, cookies)
     const battle = await app.inject({
       method: 'POST',
@@ -241,12 +238,12 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     await prisma.teamPerk.create({
       data: { teamId, key: 'xp', rank: 5 },
     })
-    // Stage 98-1 déjà DEFEAT — highestIndex = 1 = index du stage : condition
+    // Niveau 1-4 déjà battu — highestIndex = 4 = index du stage : condition
     // `isAlreadyCleared` de sweepStage, sans passer par un combat.
     await prisma.userCampaignProgress.upsert({
       where: { userId },
-      create: { userId, highestChapter: 98, highestIndex: 1 },
-      update: { highestChapter: 98, highestIndex: 1 },
+      create: { userId, highestChapter: 1, highestIndex: 4 },
+      update: { highestChapter: 1, highestIndex: 4 },
     })
 
     const sweep = await app.inject({

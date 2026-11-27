@@ -2,6 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { CAMPAIGN_TEAM_KEY } from '../../../main/domain/combat/combat-team-keys'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
+import { CARD_ROSTER } from '../../../main/domain/content/card-roster'
+import {
+  campaignEncounter,
+  encounterPower,
+  stageSize,
+} from '../../../main/domain/content/monsters/encounters'
+import { cardSpell } from '../../../main/domain/content/spells/catalog'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
 import {
@@ -64,6 +71,8 @@ describe('Campaign routes', () => {
         nameFr: `CampCard${suffix}`,
         nameEn: `CampCard${suffix}`,
         rarity: 'LEGENDARY',
+          // Carte du roster : sans code, elle ne peut pas combattre.
+          code: 'ANG-030',
         dropWeight: 1,
         setId: set.id,
         // Clé de stockage brute, comme en base : c'est le back qui doit la
@@ -432,35 +441,91 @@ describe('Campaign routes', () => {
     const body = res.json() as {
       won: boolean
       rewards: { isFirstClear: boolean; gold: number; dust: number; xp: number } | null
-      teamA: { archetype?: string | null }[]
-      teamB: { archetype?: string | null }[]
-      log: { type: string; attackerId?: string; ultimate?: string }[]
+      durationMs: number
+      teamA: { id: string; cell: { q: number; r: number }; spell?: { id: string }; archetype?: string | null }[]
+      teamB: { id: string; cell: { q: number; r: number } }[]
+      log: { type: string }[]
     }
     expect(body.won).toBe(true)
     expect(body.rewards?.isFirstClear).toBe(true)
     expect(body.rewards?.gold).toBe(200)
     expect(body.rewards?.dust).toBe(50)
     expect(body.rewards?.xp).toBe(30)
-    expect(Array.isArray(body.teamA)).toBe(true)
-    expect(Array.isArray(body.teamB)).toBe(true)
-    expect(body.teamA.length).toBe(1)
-    expect(body.teamB.length).toBe(1)
-    // L'archétype (défaut BALANCED pour une carte créée hors import) arrive
-    // au simulateur : l'unité alliée le porte, l'ennemi non.
-    expect(body.teamA[0].archetype).toBe('BALANCED')
-    expect(body.teamB[0].archetype ?? null).toBeNull()
-    const ultimes = body.log.filter(
-      (e) => e.type === 'ATTACK' && e.attackerId === 'A0' && e.ultimate,
+    // Le combat est celui du moteur de grille : la carte du joueur placée,
+    // avec le sort et le rôle de sa fiche de roster, face aux monstres du
+    // niveau 1-1.
+    expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
+    expect(body.teamA[0]?.cell.q).toBeLessThan(0)
+    expect(body.teamA[0]?.spell?.id).toBe(cardSpell('ANG-030').spell.id)
+    expect(body.teamA[0]?.archetype).toBe(CARD_ROSTER['ANG-030']?.archetype)
+    expect(body.teamB.map((u) => u.id)).toEqual(
+      campaignEncounter(1, 1).map((u) => u.id),
     )
-    const actionsA0 = body.log.filter(
-      (e) => e.type === 'ATTACK' && e.attackerId === 'A0',
-    )
-    // Dès la 3e action de la carte, un coup est marqué ultime.
-    if (actionsA0.length >= 3) {
-      expect(ultimes.length).toBeGreaterThan(0)
-      expect(ultimes.every((e) => e.ultimate === 'BALANCED')).toBe(true)
-    }
-    expect(body.log.some((e) => e.type === 'ATTACK' && e.attackerId !== 'A0' && e.ultimate)).toBe(false)
+    expect(body.teamB).toHaveLength(stageSize(1))
+    expect(body.teamB.every((u) => u.cell.q > 0)).toBe(true)
+    expect(body.durationMs).toBeGreaterThan(0)
+    expect(body.log.at(-1)?.type).toBe('WIN')
+  })
+
+  it('GET /campaign — les ennemis et la puissance d’un niveau viennent du contenu de grille', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/campaign',
+      headers: { cookie: cookies },
+    })
+    const stage = (
+      res.json() as {
+        chapters: {
+          stages: {
+            id: string
+            recommendedPower: number
+            enemies: { id: string; power: number }[]
+          }[]
+        }[]
+      }
+    ).chapters
+      .flatMap((c) => c.stages)
+      .find((s) => s.id === stage1Id)
+    const encounter = campaignEncounter(1, 1)
+    expect(stage?.enemies.map((e) => e.id)).toEqual(encounter.map((u) => u.id))
+    expect(stage?.recommendedPower).toBe(encounterPower(encounter))
+  })
+
+  it('POST /battle — une carte sans code de roster est refusée, sans débit d’énergie', async () => {
+    const prisma = (app as any).iocContainer.postgresOrm.prisma
+    const owner = await prisma.userCard.findUniqueOrThrow({
+      where: { id: userCardId },
+      include: { card: true },
+    })
+    // Dans un set inactif : la carte ne doit pas entrer dans le butin.
+    const shelf = await prisma.cardSet.create({
+      data: { nameFr: `SansCode${suffix}`, nameEn: `NoCode${suffix}`, isActive: false },
+    })
+    const loose = await prisma.card.create({
+      data: {
+        nameFr: `SansCode${suffix}`,
+        nameEn: `NoCode${suffix}`,
+        rarity: 'COMMON',
+        setId: shelf.id,
+      },
+    })
+    const uc = await prisma.userCard.create({
+      data: { userId: owner.userId, cardId: loose.id },
+    })
+    await setCombatTeam(app, cookies, CAMPAIGN_TEAM_KEY, [userCardId, uc.id])
+    const energy = async () =>
+      (await prisma.user.findUniqueOrThrow({ where: { id: owner.userId } }))
+        .combatPoints
+    const before = await energy()
+    const res = await app.inject({
+      method: 'POST',
+      url: `/campaign/stages/${stage1Id}/battle`,
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().message).toContain(`NoCode${suffix}`)
+    expect(await energy()).toBe(before)
+    await setCombatTeam(app, cookies, CAMPAIGN_TEAM_KEY, [userCardId])
   })
 
   it('la pièce de premier passage ci-dessus fait progresser une quête EQUIPMENT_OBTAINED', async () => {

@@ -14,7 +14,11 @@ describe('GET /campaign/wanderer', () => {
   let seq = 0
   // Chapitre propre au fichier : jamais touché par les étages de production
   // ni par les autres suites e2e de campagne (pas de TRUNCATE global ici).
-  const chapter = 900 + (Date.now() % 50)
+  // Les ennemis viennent du contenu du jeu, par chapitre et niveau : le
+  // fichier joue donc dans de vrais chapitres. Le 2 lui est réservé ; le
+  // monstre « trop fort » est celui d'un chapitre avancé.
+  const chapter = 2
+  const STRONG_CHAPTER = 14
 
   async function registerUser() {
     seq++
@@ -72,8 +76,8 @@ describe('GET /campaign/wanderer', () => {
         userId: u.id,
         cardId,
         quantity: 1,
-        level: 10,
-        palier: 1,
+        level: 60,
+        palier: 6,
       },
     })
     await setCombatTeam(app, u.cookie, CAMPAIGN_TEAM_KEY, [uc.id])
@@ -179,6 +183,15 @@ describe('GET /campaign/wanderer', () => {
         cardChance: 0,
       },
     }
+    // La table des niveaux survit d'un lancement à l'autre : le fichier vide
+    // d'abord ses chapitres, et ce qui pointe dessus.
+    const mine = { chapter: { in: [chapter, STRONG_CHAPTER] } }
+    const stale = (
+      await prisma.campaignStage.findMany({ where: mine, select: { id: true } })
+    ).map((row: { id: string }) => row.id)
+    await prisma.wanderingMonster.deleteMany({ where: { stageId: { in: stale } } })
+    await prisma.battleResult.deleteMany({ where: { stageId: { in: stale } } })
+    await prisma.campaignStage.deleteMany({ where: mine })
     for (let index = 1; index <= 4; index++) {
       await prisma.campaignStage.create({
         data: {
@@ -194,15 +207,19 @@ describe('GET /campaign/wanderer', () => {
       })
     }
 
-    const fightStage = (index: number, spec: Record<string, number>) =>
+    const fightStage = (
+      index: number,
+      spec: Record<string, number>,
+      inChapter = chapter,
+    ) =>
       prisma.campaignStage.create({
         data: {
-          chapter,
+          chapter: inChapter,
           index,
-          labelFr: `${chapter}-${index}`,
-          labelEn: `${chapter}-${index}`,
+          labelFr: `${inChapter}-${index}`,
+          labelEn: `${inChapter}-${index}`,
           isBoss: false,
-          order: chapter * 100 + index,
+          order: inChapter * 100 + index,
           enemyTeam: [{ ...enemy(index), ...spec }],
           lootTable: { ...lootTable, farm: { ...lootTable.farm, ...WEAK_FARM } },
         },
@@ -216,7 +233,7 @@ describe('GET /campaign/wanderer', () => {
         baseAtk: 10_000_000,
         baseDef: 100_000,
         baseSpd: 10_000,
-      })
+      }, STRONG_CHAPTER)
     ).id
 
     // La carte de l'équipe sert aussi de pool non vide pour le lot « carte ».
@@ -229,6 +246,8 @@ describe('GET /campaign/wanderer', () => {
           nameFr: `WndCard${suffix}`,
           nameEn: `WndCard${suffix}`,
           rarity: 'COMMON',
+          // Carte du roster : sans code, elle ne peut pas combattre.
+          code: 'DEM-032',
           dropWeight: 1,
           setId: set.id,
           baseHp: 500,
@@ -423,6 +442,10 @@ describe('GET /campaign/wanderer', () => {
       expect(body.won).toBe(true)
       expect(body.teamA.length).toBe(1)
       expect(body.teamB.length).toBe(1)
+      // Un monstre du niveau, seul, en boss, joué par le moteur de grille.
+      expect(body.teamB[0]).toMatchObject({ id: 'B0', boss: true })
+      expect(body.log.at(-1).type).toBe('WIN')
+      expect(body.durationMs).toBeGreaterThan(0)
       expect(['GOLD', 'DUST', 'TOKENS', 'CARD']).toContain(body.loot.kind)
       if (body.loot.kind === 'CARD') {
         expect(typeof body.loot.card.cardId).toBe('string')
