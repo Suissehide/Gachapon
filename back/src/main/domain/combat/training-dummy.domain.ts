@@ -114,11 +114,14 @@ export class TrainingDummyDomain {
   async fight(userId: string, dummies: DummySpec[]) {
     const c = await this.#configService.getMany(...DUMMY_CONFIG_KEYS)
     const prisma = this.#postgresOrm.prisma
-    const { userCardIds } = await this.#combatTeamTx.resolveIdsInTx(
+    const resolved = await this.#combatTeamTx.resolveIdsInTx(
       prisma,
       userId,
       DUMMY_TEAM_KEY,
     )
+    // Le mannequin joue encore l'ancien moteur, à trois cartes : une équipe
+    // de cinq n'y aligne que ses trois premières.
+    const userCardIds = resolved.userCardIds.slice(0, 3)
     if (userCardIds.length === 0) {
       throw Boom.badRequest(errorMessage('combat.noTeamComposed'))
     }

@@ -71,9 +71,12 @@ describe('Code de carte', () => {
     // Ces cartes portent des noms de fichier du roster : laissées en base,
     // elles rendraient ambigus les codes d'image que d'autres tests lisent.
     const mine = { setId }
-    await prisma().userCard.deleteMany({ where: { card: mine } })
-    await prisma().card.deleteMany({ where: mine })
-    await app.close()
+    try {
+      await prisma().userCard.deleteMany({ where: { card: mine } })
+      await prisma().card.deleteMany({ where: mine })
+    } finally {
+      await app.close()
+    }
   })
 
   it('pose le code d’une carte créée avec une image du roster, et le sert', async () => {

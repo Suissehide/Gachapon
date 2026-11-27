@@ -1,5 +1,4 @@
 import Boom from '@hapi/boom'
-import { z } from 'zod/v4'
 
 import type { Prisma } from '../../../generated/client'
 import type {
@@ -38,7 +37,6 @@ import {
   simulateGridBattle,
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
-import { enemySpecSchema } from '../combat/sim-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import { encounterPower, towerEncounter } from '../content/monsters/encounters'
 import {
@@ -64,13 +62,6 @@ import {
 } from './tower-slots'
 
 type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
-
-// Un ennemi stocké dans TowerFloor.enemyTeam (Json). Même schéma que
-// CampaignStage.enemyTeam (voir campaign.domain.ts) : les ennemis de tour
-// sont seedés à level 1 / palier 1, leur puissance pré-cuite dans leurs stats
-// de base (cf. towerEnemyPower côté seed), les quatre stats de stuff
-// optionnelles (surcharge par le seed, aucune tour n'en surcharge à ce jour).
-const _towerEnemyTeamSchema = z.array(enemySpecSchema)
 
 // lootTable JSON d'un TowerFloor (prisma/seed/tower.ts:towerFloorLoot).
 // `equipmentDropChance`/`cardChance` existent dans le JSON seedé mais ne

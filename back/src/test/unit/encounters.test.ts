@@ -193,6 +193,14 @@ describe('monstre errant et raid', () => {
     }
   })
 
+  it('un errant tiré sur un niveau de boss prend le monstre du niveau précédent', () => {
+    for (const chapter of chapters) {
+      expect(wandererEncounter(chapter, STAGES_PER_CHAPTER)).toEqual(
+        wandererEncounter(chapter, STAGES_PER_CHAPTER - 1),
+      )
+    }
+  })
+
   it.each(TOWER_ELEMENTS)('le boss de raid %s est seul, à ses PV imposés', (element) => {
     const units = raidEncounter(element, 123_456)
     expect(units).toHaveLength(1)
