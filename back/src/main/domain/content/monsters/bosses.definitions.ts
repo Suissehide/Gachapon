@@ -189,8 +189,8 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
       cost: 100,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 12 },
-        { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 5000 },
+        { type: 'HEAL', casterHpPct: 8 },
+        { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
       ],
     },
     totems: [
@@ -466,7 +466,7 @@ export const CAMPAIGN_BOSSES: Record<number, Boss> = {
     },
     totems: [
       totem('oath', 'Totem du serment', 'Oath Totem', [
-        { type: 'HEAL', maxHpPct: 2 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
       ]),
       totem('rampart', 'Totem du rempart', 'Rampart Totem', [
         { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
@@ -521,13 +521,7 @@ export const RAID_BOSSES: Record<TowerElement, Boss> = {
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 120 },
-        {
-          type: 'STATUS',
-          status: 'REGEN',
-          pct: 2,
-          durationMs: 4000,
-          to: 'SELF',
-        },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
   },

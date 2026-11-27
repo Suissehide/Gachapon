@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals'
 
 import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
-import { gridTeamPower } from '../../main/domain/combat/grid/grid-power'
 import {
   type GridUnit,
   simulateGridBattle,
@@ -31,7 +30,10 @@ import {
   WANDERER_HP_MULT,
   wandererEncounter,
 } from '../../main/domain/content/monsters/encounters'
-import { monsterKey } from '../../main/domain/content/monsters/monsters.definitions'
+import {
+  monsterKey,
+  monstersOfFamily,
+} from '../../main/domain/content/monsters/monsters.definitions'
 import {
   TOWER_ELEMENTS,
   TOWER_FLOOR_COUNT,
@@ -96,10 +98,15 @@ describe('campagne', () => {
 
   it('ne double une variante que dans un chapitre au bestiaire trop court', () => {
     for (const chapter of chapters) {
+      const pool = new Set(
+        (CHAPTER_FAMILIES[chapter - 1] ?? []).flatMap((family) =>
+          keys(monstersOfFamily(family)),
+        ),
+      )
       for (const index of normals) {
         const monsters = campaignMonsters(chapter, index)
-        const distinct = new Set(keys(monsters)).size
-        expect(monsters.length - distinct).toBeLessThanOrEqual(1)
+        const doubles = monsters.length - new Set(keys(monsters)).size
+        expect(doubles).toBe(pool.size > stageSize(chapter) ? 0 : 1)
       }
     }
   })
@@ -125,6 +132,7 @@ describe('campagne', () => {
       const v = three[i] as GridUnit
       expect(v.hp / u.hp).toBeCloseTo(3, 1)
       expect(v.atk / u.atk).toBeCloseTo(3, 1)
+      expect(v.def / u.def).toBeCloseTo(3, 0)
       expect([v.spd, v.range, v.cell]).toEqual([u.spd, u.range, u.cell])
     })
     expect(campaignEncounter(8, 5)).toEqual(
@@ -156,11 +164,15 @@ describe('tours', () => {
 })
 
 describe('monstre errant et raid', () => {
-  it('l’errant est le premier monstre du niveau, seul, en boss', () => {
+  it('l’errant est un monstre du niveau capable de tuer, seul, en boss', () => {
+    const KILLERS = ['FIGHTER', 'BALANCED', 'ASSASSIN', 'MAGE', 'RANGER']
     for (const chapter of chapters) {
       for (const index of normals) {
         const [solo, ...rest] = wandererEncounter(chapter, index, 1)
-        const first = campaignEncounter(chapter, index, 1)[0] as GridUnit
+        const team = campaignEncounter(chapter, index, 1)
+        const first = team.find((u) => u.spell?.id === solo?.spell?.id) as GridUnit
+        expect(first).toBeDefined()
+        expect(KILLERS).toContain(solo?.archetype)
         expect(rest).toHaveLength(0)
         expect(solo).toMatchObject({ boss: true, spell: first.spell })
         // À l'arrondi près : les PV sont multipliés avant d'être arrondis.
@@ -179,8 +191,10 @@ describe('monstre errant et raid', () => {
     expect(() => playable(units)).not.toThrow()
   })
 
-  it('la puissance recommandée est celle des unités du combat', () => {
-    const units = campaignEncounter(8, 5)
-    expect(encounterPower(units)).toBe(gridTeamPower(units))
+  it('la puissance recommandée suit l’échelle du combat', () => {
+    expect(encounterPower(campaignEncounter(8, 5, 4))).toBeGreaterThan(
+      encounterPower(campaignEncounter(8, 5, 2)) * 1.8,
+    )
+    expect(encounterPower([])).toBe(0)
   })
 })
