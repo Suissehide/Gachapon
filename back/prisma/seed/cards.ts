@@ -21,6 +21,8 @@ export async function seedCards(
     await tx.card.create({
       data: {
         setId: set.id,
+        // Le seed écrit sans passer par le dépôt, qui pose ce code d'ordinaire.
+        code: card.id,
         nameFr: card.nameFr,
         nameEn: card.nameEn,
         imageUrl: `${IMAGE_PREFIX}/${card.id}.png`,
