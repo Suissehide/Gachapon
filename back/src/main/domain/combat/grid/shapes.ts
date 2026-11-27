@@ -92,6 +92,12 @@ const RESOLVERS: {
   LOWEST_ALLY: ({ sim, allies }) => single(lowest(allies, hpShare), sim.rng),
   ALL_ALLIES: ({ allies }) => ({ targets: allies, aimed: false }),
   SELF: ({ caster }) => ({ targets: [caster], aimed: false }),
+  // Le premier boss allié dans l'ordre des unités : jamais de tirage, deux
+  // totems visent toujours le même.
+  ALLY_BOSS: ({ caster, allies }) => {
+    const boss = allies.find((f) => f !== caster && f.unit.boss)
+    return boss ? { targets: [boss], aimed: false } : null
+  },
   DEAD_ALLY: ({ sim, caster }) => {
     const dead = sim.fighters.filter(
       (f) => !f.alive && f.side === caster.side && !f.summonerId && !f.revived,
