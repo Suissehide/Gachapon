@@ -218,6 +218,8 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'skills.noPointsInvested': 'No skill points invested',
   'tower.floorNotFound': 'Tower floor not found',
   'tower.floorLocked': 'Tower floor locked',
+  'combat.cardNotPlayable':
+    '{{name}} cannot fight yet: this card has no combat profile',
   'combat.noTeamComposed': 'Build a team in the editor before fighting',
   'combat.cardsNotOwnedByPlayer':
     'None of the provided cards belong to this player',

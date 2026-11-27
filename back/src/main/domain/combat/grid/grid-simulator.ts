@@ -42,6 +42,8 @@ export type GridUnit = {
   name?: string
   imageUrl?: string | null
   rarity?: string | null
+  /** Vernis affiché de la carte. */
+  variant?: string | null
   level?: number | null
   archetype?: CardArchetype | null
 }
