@@ -235,6 +235,10 @@ const team = (
     unitOf(entrant, slot, side, options, options.flatStats === true && slot === tested),
   )
 
+/** L'équipe de référence prête à combattre, pour les tests de contenu. */
+export const referenceUnits = (side: GridSide, level = 1): GridUnit[] =>
+  team(REFERENCE_TEAM, side, { fights: 0, level, palier: 1, seed: '' })
+
 type Fight = { won: GridSide | null; durationMs: number; casts: number }
 
 function fight(

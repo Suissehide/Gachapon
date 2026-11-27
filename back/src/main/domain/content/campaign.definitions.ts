@@ -566,7 +566,7 @@ const CHAPTER_FAMILIES: FamilySlug[][] = [
 // de jeu (16 à 20) reprennent les boss des chapitres 1 à 5, les plus loin
 // dans la mémoire du joueur.
 const BOSS_SLUG = 'bosses'
-const BOSS_SPRITE_BY_CHAPTER: readonly number[] = [
+export const BOSS_SPRITE_BY_CHAPTER: readonly number[] = [
   1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 9, 1, 2, 3, 4, 5,
 ]
 
