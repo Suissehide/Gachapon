@@ -38,10 +38,9 @@ function printBoss(tag: string, boss: Boss) {
   )
   console.log(`    ${fr ? boss.spellNameFr : boss.spellNameEn}`)
   console.log(lines(boss.spell).join('\n'))
-  if (boss.totem) {
-    const t = boss.totem
+  for (const t of boss.totems ?? []) {
     console.log(
-      `    ${fr ? t.nameFr : t.nameEn} ×2  (${Math.round(t.hpShare * 100)} % des PV du boss, lance toutes les ${Math.round(100 / t.energyPerSec)} s)`,
+      `    ${fr ? t.nameFr : t.nameEn}  (${Math.round(t.hpShare * 100)} % des PV du boss, lance toutes les ${Math.round(100 / t.energyPerSec)} s)`,
     )
     console.log(lines(t.spell).slice(1).join('\n'))
   }

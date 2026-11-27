@@ -64,6 +64,9 @@ export function totemSpellProblem(
   if (spell.shape.type !== 'ALLY_BOSS') {
     return 'un totem ne vise que son boss'
   }
+  if (spell.effects.some((e) => 'atkPct' in e && e.atkPct !== undefined)) {
+    return 'montant tiré de l’attaque : un totem n’en a pas'
+  }
   // Immobile : sa portée ne contraint aucune forme.
   const { range } = gridBaseStats('RARE', 'SUPPORT')
   return baseSpellProblem(spell, range, rules, { rareBricks: false })

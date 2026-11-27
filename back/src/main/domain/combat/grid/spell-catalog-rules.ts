@@ -220,6 +220,10 @@ const tinyAmount = ({ spell }: Fit): boolean =>
     return !parts.some(([key, floor]) => (given[key] as number) * hits >= floor)
   })
 
+/** Un lanceur à distance s'arrête à sa portée : l'anneau resterait vide. */
+const shortRing = ({ spell, range }: Fit): boolean =>
+  spell.shape.type === 'RING' && spell.shape.radius < range
+
 /** Le plus blessé des ennemis a rarement presque tous ses PV. */
 const contrary = ({ spell }: Fit): boolean =>
   spell.shape.type === 'WEAKEST_ENEMY' &&
@@ -232,6 +236,7 @@ const FIT_RULES: [(fit: Fit) => boolean, string][] = [
   [idleSupport, 'soutien qui ne soutient personne'],
   [tinyAmount, 'montant dérisoire'],
   [contrary, 'condition contraire à la forme'],
+  [shortRing, 'anneau plus court que la portée'],
 ]
 
 const fitProblem = (fit: Fit): string | null =>

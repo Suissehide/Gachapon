@@ -201,6 +201,12 @@ describe('catalogProblem', () => {
       /soutien qui ne soutient personne/,
     ],
     [
+      'entoure le lanceur de moins loin qu’il ne se tient',
+      sheet({ type: 'RING', radius: 2 }, [HIT]),
+      'MAGE',
+      /anneau plus court que la portée/,
+    ],
+    [
       'frappe pour presque rien',
       sheet('TARGET', [{ type: 'DAMAGE', atkPct: 12, hits: 2 }, DOWN]),
       'MAGE',
