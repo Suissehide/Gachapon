@@ -191,7 +191,7 @@ export function campaignEncounter(
 export function towerEncounter(
   element: TowerElement,
   floor: number,
-  scale = at(TOWER_SCALES, floor - 1, 'Échelles de tour'),
+  scale = at(TOWER_SCALES[element], floor - 1, 'Échelles de tour'),
 ): GridUnit[] {
   return monsterTeam(towerMonsters(element, floor), scale, floor)
 }

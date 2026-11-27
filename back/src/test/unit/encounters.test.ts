@@ -63,7 +63,9 @@ describe('tables d’échelles', () => {
     expect(WANDERER_SCALES).toHaveLength(CHAPTER_COUNT)
     expect(CAMPAIGN_SCALES.every((c) => c.length === STAGES_PER_CHAPTER)).toBe(true)
     expect(WANDERER_SCALES.every((c) => c.length === STAGES_PER_CHAPTER - 1)).toBe(true)
-    expect(TOWER_SCALES).toHaveLength(TOWER_FLOOR_COUNT)
+    for (const element of TOWER_ELEMENTS) {
+      expect(TOWER_SCALES[element]).toHaveLength(TOWER_FLOOR_COUNT)
+    }
   })
 })
 
