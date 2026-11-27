@@ -265,5 +265,54 @@
     "defUp": "+{{value}} % DEF",
     "dmgUp": "+{{value}} % dégâts",
     "ultimateGauge": "Ultime : {{charge}} / {{cadence}} actions"
+  },
+  "gridDev": {
+    "title": "Combat à placement",
+    "subtitle": "Choisis une carte dans ta barre d'équipe ou sur le plateau, puis une case dorée. Le combat se joue tout seul.",
+    "replace": "Replacer",
+    "replay": "Rejouer",
+    "start": "Lancer le combat",
+    "level": "Niv. {{level}}",
+    "cardLabel": "{{name}}, niveau {{level}}",
+    "formation": {
+      "wall": "Mur",
+      "spear": "Pointe",
+      "ambush": "Embuscade",
+      "boss": "Boss"
+    },
+    "legend": {
+      "damage": "Dégâts",
+      "crit": "Critique",
+      "heal": "Soin",
+      "shield": "Bouclier"
+    },
+    "outcome": {
+      "win": "Victoire",
+      "loss": "Défaite",
+      "timeout": "Temps écoulé"
+    },
+    "status": {
+      "ATK_UP": "ATQ +",
+      "DEF_UP": "DEF +",
+      "SPD_UP": "VIT +",
+      "ATK_DOWN": "ATQ −",
+      "DEF_DOWN": "DEF −",
+      "SPD_DOWN": "VIT −",
+      "MARK": "Marqué",
+      "ANTI_HEAL": "Anti-soin",
+      "STUN": "Étourdi",
+      "FREEZE": "Gelé",
+      "SILENCE": "Silence",
+      "TAUNT": "Provoqué",
+      "IMMUNITY": "Immunité",
+      "INVINCIBLE": "Invincible",
+      "ENDURE": "Dernier souffle",
+      "REGEN": "Régén.",
+      "COUNTER": "Riposte",
+      "REFLECT": "Renvoi",
+      "SHIELD": "Bouclier",
+      "DOT": "Brûlure",
+      "BOMB": "Bombe"
+    }
   }
 }

@@ -1,11 +1,15 @@
+import Boom from '@hapi/boom'
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 import { z } from 'zod/v4'
 
+import { runGridDebugBattle } from '../../../../../domain/combat/grid/grid-debug-battle'
 import {
   combatDebugBattleBodySchema,
   combatDebugBattleResponseSchema,
   combatDummyBodySchema,
   combatDummyResponseSchema,
+  combatGridDebugBodySchema,
+  combatGridDebugResponseSchema,
   combatPointsResponseSchema,
   combatTeamKeyParamSchema,
   combatTeamPutBodySchema,
@@ -151,5 +155,28 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
       },
     },
     (request) => combatDebugDomain.run(request.body),
+  )
+
+  fastify.post(
+    '/combat/grid/debug',
+    {
+      onRequest: [
+        fastify.verifySessionCookie,
+        fastify.requireRole('SUPER_ADMIN'),
+      ],
+      schema: {
+        hide: true,
+        body: combatGridDebugBodySchema,
+        response: { 200: combatGridDebugResponseSchema },
+      },
+    },
+    (request) => {
+      try {
+        return runGridDebugBattle(request.body)
+      } catch (error) {
+        // Le moteur refuse une équipe mal placée par une erreur simple.
+        throw Boom.badRequest((error as Error).message)
+      }
+    },
   )
 }

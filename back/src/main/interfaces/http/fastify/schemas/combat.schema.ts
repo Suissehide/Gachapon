@@ -3,6 +3,7 @@ import { z } from 'zod/v4'
 import { MAX_PALIER } from '../../../../domain/card-leveling/card-leveling.domain'
 import { COMBAT_TEAM_KEY_TUPLE } from '../../../../domain/combat/combat-team-keys'
 import { ELEMENTS } from '../../../../domain/combat/element'
+import { CARD_ROSTER } from '../../../../domain/content/card-roster'
 import { cardArchetypeEnum } from './admin-cards.schema'
 
 export const combatTeamPutBodySchema = z.object({
@@ -100,6 +101,31 @@ export const combatDebugBattleResponseSchema = z.object({
   // LogEntry is a discriminated union — keep loose at the schema layer
   log: z.array(z.unknown()),
   turns: z.number().int(),
+})
+
+const gridDebugEntrantSchema = z.object({
+  code: z.string().refine((code) => code in CARD_ROSTER, 'Carte inconnue'),
+  cell: z.object({ q: z.number().int(), r: z.number().int() }),
+  level: z
+    .number()
+    .int()
+    .min(1)
+    .max(10 * MAX_PALIER),
+  boss: z.boolean().optional(),
+})
+
+export const combatGridDebugBodySchema = z.object({
+  teamA: z.array(gridDebugEntrantSchema).min(1).max(5),
+  teamB: z.array(gridDebugEntrantSchema).min(1).max(5),
+  seed: z.string().min(1).max(64),
+})
+
+export const combatGridDebugResponseSchema = z.object({
+  // Unités et journal suivent les types du moteur, déjà testés côté domaine.
+  units: z.array(z.unknown()),
+  won: z.enum(['A', 'B']).nullable(),
+  durationMs: z.number(),
+  log: z.array(z.unknown()),
 })
 
 export const combatDummyBodySchema = z.object({

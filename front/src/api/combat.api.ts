@@ -104,6 +104,87 @@ export type CombatPointsView = {
   nextCombatPointAt: string | null
 }
 
+// ── Combat sur grille (moteur v2, écran de mise au point) ───────────────────
+
+/** Case en coordonnées axiales, celles du moteur. */
+export type GridCell = { q: number; r: number }
+export type GridDebugEntrant = {
+  code: string
+  cell: GridCell
+  level: number
+  boss?: boolean
+}
+export type GridDebugUnit = {
+  id: string
+  side: 'A' | 'B'
+  code: string
+  cell: GridCell
+  level: number
+  hp: number
+  range: number
+  boss: boolean
+  rarity: string
+  archetype: CardArchetype
+  element: CardElement
+  spellCost: number
+  startEnergy: number
+  spell: {
+    nameFr: string
+    nameEn: string
+    linesFr: string[]
+    linesEn: string[]
+  }
+}
+type GridHit = {
+  targetId: string
+  damage: number
+  crit?: boolean
+  absorbed?: number
+  healed?: number
+  targetHp: number
+  targetEnergy?: number
+}
+/** Le journal du moteur, réduit aux champs que l'écran lit. */
+export type GridLogEntry = { t: number } & (
+  | { type: 'MOVE'; unitId: string; to: GridCell }
+  | { type: 'DISPLACE'; unitId: string; to: GridCell }
+  | ({ type: 'ATTACK'; attackerId: string; attackerEnergy?: number } & GridHit)
+  | ({ type: 'DAMAGE'; sourceId: string; kind: string } & GridHit)
+  | { type: 'CAST'; casterId: string; targetIds: string[] }
+  | { type: 'ENERGY'; targetId: string; targetEnergy: number }
+  | { type: 'HEAL'; targetId: string; healed: number; targetHp: number }
+  | {
+      type: 'STATUS'
+      targetId: string
+      status: string
+      amount?: number
+      durationMs: number
+      resisted?: string
+    }
+  | { type: 'STATUS_END'; targetId: string; status: string }
+  | {
+      type: 'SUMMON'
+      cell: GridCell
+      unit: {
+        id: string
+        hp: number
+        range: number
+        mobile: boolean
+        element: CardElement | null
+      }
+    }
+  | { type: 'REVIVE'; targetId: string; cell: GridCell; hp: number }
+  | { type: 'DEATH'; unitId: string }
+  | { type: 'TIMEOUT' }
+  | { type: 'WIN'; side: 'A' | 'B' }
+)
+export type GridDebugResult = {
+  units: GridDebugUnit[]
+  won: 'A' | 'B' | null
+  durationMs: number
+  log: GridLogEntry[]
+}
+
 export const CombatApi = {
   getPoints: async (): Promise<CombatPointsView> => {
     const res = await fetchWithAuth(`${apiUrl}/combat/points`)
@@ -182,6 +263,22 @@ export const CombatApi = {
     timeoutTurns?: number
   }): Promise<DebugBattleResult> => {
     const res = await fetchWithAuth(`${apiUrl}/combat/debug/battle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('combat:apiTitles.operations.simulate'))
+    }
+    return res.json()
+  },
+
+  gridDebugBattle: async (input: {
+    teamA: GridDebugEntrant[]
+    teamB: GridDebugEntrant[]
+    seed: string
+  }): Promise<GridDebugResult> => {
+    const res = await fetchWithAuth(`${apiUrl}/combat/grid/debug`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),

@@ -265,5 +265,54 @@
     "defUp": "+{{value}}% DEF",
     "dmgUp": "+{{value}}% damage",
     "ultimateGauge": "Ultimate: {{charge}} / {{cadence}} actions"
+  },
+  "gridDev": {
+    "title": "Placement battle",
+    "subtitle": "Pick a card from your team bar or on the board, then a golden cell. The battle plays itself.",
+    "replace": "Reposition",
+    "replay": "Replay",
+    "start": "Start battle",
+    "level": "Lv. {{level}}",
+    "cardLabel": "{{name}}, level {{level}}",
+    "formation": {
+      "wall": "Wall",
+      "spear": "Spear",
+      "ambush": "Ambush",
+      "boss": "Boss"
+    },
+    "legend": {
+      "damage": "Damage",
+      "crit": "Critical",
+      "heal": "Heal",
+      "shield": "Shield"
+    },
+    "outcome": {
+      "win": "Victory",
+      "loss": "Defeat",
+      "timeout": "Time's up"
+    },
+    "status": {
+      "ATK_UP": "ATK +",
+      "DEF_UP": "DEF +",
+      "SPD_UP": "SPD +",
+      "ATK_DOWN": "ATK −",
+      "DEF_DOWN": "DEF −",
+      "SPD_DOWN": "SPD −",
+      "MARK": "Marked",
+      "ANTI_HEAL": "Anti-heal",
+      "STUN": "Stunned",
+      "FREEZE": "Frozen",
+      "SILENCE": "Silenced",
+      "TAUNT": "Taunted",
+      "IMMUNITY": "Immune",
+      "INVINCIBLE": "Invincible",
+      "ENDURE": "Last breath",
+      "REGEN": "Regen",
+      "COUNTER": "Counter",
+      "REFLECT": "Reflect",
+      "SHIELD": "Shield",
+      "DOT": "Burn",
+      "BOMB": "Bomb"
+    }
   }
 }
