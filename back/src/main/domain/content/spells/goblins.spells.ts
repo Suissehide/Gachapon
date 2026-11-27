@@ -11,7 +11,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'DAMAGE', atkPct: 150 },
         { type: 'DOT', casterHpPct: 3, durationMs: 4000 },
       ],
     },
@@ -61,8 +61,8 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 155 },
-        { type: 'SHIELD', atkPct: 155, durationMs: 4000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 145 },
+        { type: 'SHIELD', atkPct: 145, durationMs: 4000, to: 'SELF' },
       ],
     },
   },
@@ -117,8 +117,8 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 60, hits: 2 },
-        { type: 'DOT', atkPct: 18, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 70, hits: 2 },
+        { type: 'DOT', atkPct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -131,10 +131,10 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100, hits: 2 },
+        { type: 'DAMAGE', atkPct: 125, hits: 2 },
         {
           type: 'DOT',
-          atkPct: 23,
+          atkPct: 30,
           durationMs: 3000,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
@@ -150,7 +150,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 130, hits: 3 },
+        { type: 'DAMAGE', defPct: 115, hits: 3 },
         { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
       ],
     },
@@ -180,10 +180,10 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'DAMAGE', atkPct: 30 },
         {
           type: 'DAMAGE',
-          atkPct: 17,
+          atkPct: 15,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'SHIELD', maxHpPct: 3, durationMs: 4000, to: 'SELF' },
@@ -326,7 +326,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115, hits: 2 },
+        { type: 'DAMAGE', atkPct: 145, hits: 2 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -383,8 +383,8 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
-        { type: 'DAMAGE', atkPct: 29, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 25, when: { if: 'TARGET_HAS_DEBUFF' } },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2000 },
       ],
     },
@@ -455,7 +455,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DAMAGE', atkPct: 40 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -477,13 +477,13 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
-        { type: 'STATUS', status: 'MARK', pct: 10, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
         {
           type: 'STATUS',
           status: 'REFLECT',
-          pct: 20,
-          durationMs: 2000,
+          pct: 30,
+          durationMs: 3000,
           to: 'SELF',
         },
       ],
@@ -524,10 +524,10 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'DAMAGE', atkPct: 140 },
         {
           type: 'SHIELD',
-          defPct: 120,
+          defPct: 140,
           durationMs: 5000,
           to: 'SELF',
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
@@ -588,7 +588,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
+        { type: 'DAMAGE', atkPct: 23 },
         { type: 'ENERGY_DRAIN', pct: 20 },
         {
           type: 'STATUS',
@@ -625,7 +625,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 12 },
+        { type: 'DAMAGE', casterHpPct: 15 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
       ],
     },
@@ -639,7 +639,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'DAMAGE', atkPct: 70 },
         {
           type: 'SUMMON',
           summon: { hpPct: 30, atkPct: 40, range: 1, mobile: true },

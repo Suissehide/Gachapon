@@ -10,7 +10,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45, hits: 3 },
+        { type: 'DAMAGE', atkPct: 70, hits: 3 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -31,8 +31,8 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 205 },
-        { type: 'DAMAGE', atkPct: 105, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'DAMAGE', atkPct: 180 },
+        { type: 'DAMAGE', atkPct: 90, when: { if: 'TARGET_HAS_DEBUFF' } },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -54,7 +54,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', defPct: 140 },
+        { type: 'DAMAGE', defPct: 225 },
         {
           type: 'STATUS',
           status: 'REFLECT',
@@ -76,7 +76,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 3, hits: 3 },
+        { type: 'DAMAGE', casterHpPct: 2, hits: 3 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -90,7 +90,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 25, hits: 3 },
+        { type: 'DAMAGE', atkPct: 35, hits: 3 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000, to: 'SELF' },
       ],
     },
@@ -104,8 +104,8 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
-        { type: 'DOT', atkPct: 13, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 185 },
+        { type: 'DOT', atkPct: 20, durationMs: 3000 },
       ],
     },
   },
@@ -151,7 +151,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
       ],
     },
@@ -165,8 +165,8 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 4, durationMs: 4000 },
-        { type: 'HEAL', defPct: 40 },
+        { type: 'SHIELD', casterHpPct: 5, durationMs: 4000 },
+        { type: 'HEAL', defPct: 50 },
       ],
     },
   },
@@ -297,10 +297,10 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 30, hits: 2 },
+        { type: 'DAMAGE', atkPct: 45, hits: 2 },
         {
           type: 'DAMAGE',
-          atkPct: 30,
+          atkPct: 45,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'CLEANSE', to: 'SELF' },
@@ -366,8 +366,8 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
-        { type: 'DOT', casterHpPct: 3, durationMs: 5000 },
+        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DOT', casterHpPct: 2, durationMs: 5000 },
         { type: 'PULL', cells: 2 },
       ],
     },
@@ -382,7 +382,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 4 },
+        { type: 'DAMAGE', casterHpPct: 9 },
         {
           type: 'STATUS',
           status: 'REFLECT',
@@ -423,8 +423,8 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', maxHpPct: 7, durationMs: 4000 },
-        { type: 'HEAL', maxHpPct: 7 },
+        { type: 'SHIELD', maxHpPct: 9, durationMs: 4000 },
+        { type: 'HEAL', maxHpPct: 9 },
       ],
     },
   },
@@ -459,7 +459,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'DAMAGE', atkPct: 65 },
         {
           type: 'STATUS',
           status: 'MARK',
@@ -583,7 +583,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'PULL', cells: 1 },
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 75 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         {
           type: 'STATUS',

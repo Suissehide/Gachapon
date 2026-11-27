@@ -11,10 +11,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 7 },
+        { type: 'DAMAGE', casterHpPct: 6 },
         {
           type: 'DAMAGE',
-          atkPct: 34,
+          atkPct: 30,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'STATUS', status: 'TAUNT', durationMs: 2000 },
@@ -30,8 +30,8 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
-        { type: 'HEAL', atkPct: 75, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 100 },
+        { type: 'HEAL', atkPct: 100, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -73,7 +73,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 115 },
+        { type: 'DAMAGE', defPct: 165 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
     },
@@ -102,7 +102,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 350 },
+        { type: 'DAMAGE', atkPct: 270 },
         {
           type: 'STATUS',
           status: 'IMMUNITY',
@@ -121,10 +121,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 250 },
+        { type: 'DAMAGE', atkPct: 200 },
         {
           type: 'DAMAGE',
-          atkPct: 125,
+          atkPct: 100,
           when: { if: 'TARGET_HP_ABOVE', pct: 70 },
         },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 4000 },
@@ -159,7 +159,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'DAMAGE', atkPct: 65 },
         {
           type: 'STATUS',
           status: 'FREEZE',
@@ -198,7 +198,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'DAMAGE', atkPct: 65 },
         { type: 'ENERGY_GIVE', pct: 25, to: 'ALL_ALLIES' },
         { type: 'PULL', cells: 2 },
       ],
@@ -278,7 +278,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 85 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
@@ -293,8 +293,8 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', atkPct: 100, durationMs: 3000 },
-        { type: 'HEAL', atkPct: 100 },
+        { type: 'SHIELD', atkPct: 80, durationMs: 3000 },
+        { type: 'HEAL', atkPct: 80 },
       ],
     },
   },
@@ -308,7 +308,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 65 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -329,7 +329,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 75, hits: 3 },
+        { type: 'DAMAGE', atkPct: 30, hits: 3 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
       ],
@@ -403,7 +403,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 60 },
         {
           type: 'STATUS',
           status: 'MARK',
@@ -461,7 +461,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 7 },
+        { type: 'DAMAGE', casterHpPct: 6 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -501,7 +501,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       id: 'sir-029',
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'HEAL', atkPct: 215 }],
+      effects: [{ type: 'HEAL', atkPct: 205 }],
     },
   },
   // Maris l'Ondine — RARE SUPPORT WATER
@@ -513,7 +513,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 270 },
+        { type: 'DAMAGE', atkPct: 170 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -533,7 +533,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       id: 'sir-031',
       cost: 100,
       shape: { type: 'LOWEST_ALLY' },
-      effects: [{ type: 'HEAL', atkPct: 350 }],
+      effects: [{ type: 'HEAL', atkPct: 300 }],
     },
   },
   // Thétys la Sorcière des Abysses — EPIC MAGE WATER
@@ -546,7 +546,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'PULL', cells: 1 },
-        { type: 'DAMAGE', atkPct: 50 },
+        { type: 'DAMAGE', atkPct: 45 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 1500 },
       ],
     },
@@ -575,7 +575,7 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 170 },
         { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
@@ -590,9 +590,9 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 18 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 1500 },
-        { type: 'HEAL', maxHpPct: 2, to: 'ALL_ALLIES' },
+        { type: 'HEAL', maxHpPct: 4, to: 'ALL_ALLIES' },
       ],
     },
   },

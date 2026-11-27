@@ -44,7 +44,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 110 },
         { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
@@ -107,10 +107,10 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 150 },
         {
           type: 'DAMAGE',
-          atkPct: 50,
+          atkPct: 75,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'CLEANSE', to: 'SELF' },
@@ -154,7 +154,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', casterHpPct: 2 },
+        { type: 'HEAL', casterHpPct: 3 },
         { type: 'STATUS', status: 'SPD_UP', pct: 25, durationMs: 3000 },
       ],
     },
@@ -168,8 +168,8 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 205 },
-        { type: 'HEAL', atkPct: 205, to: 'SELF' },
+        { type: 'DAMAGE', defPct: 125 },
+        { type: 'HEAL', atkPct: 125, to: 'SELF' },
         { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
     },
@@ -184,7 +184,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 130 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -219,10 +219,10 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 70 },
+        { type: 'DAMAGE', atkPct: 50 },
         {
           type: 'DAMAGE',
-          atkPct: 37,
+          atkPct: 25,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
         { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
@@ -273,7 +273,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', casterHpPct: 31 },
+        { type: 'HEAL', casterHpPct: 37 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 3000 },
       ],
     },
@@ -310,7 +310,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       id: 'ang-019',
       cost: 90,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'HEAL', defPct: 250 }],
+      effects: [{ type: 'HEAL', defPct: 220 }],
     },
   },
   // Cassiel — UNCOMMON TANK WATER
@@ -323,8 +323,8 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 90 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 2000 },
+        { type: 'DAMAGE', defPct: 30 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 3000 },
       ],
     },
   },
@@ -488,9 +488,9 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
-        { type: 'DOT', atkPct: 21, durationMs: 3000 },
-        { type: 'HEAL', maxHpPct: 4, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', atkPct: 55 },
+        { type: 'DOT', atkPct: 25, durationMs: 3000 },
+        { type: 'HEAL', maxHpPct: 5, to: 'ALL_ALLIES' },
       ],
     },
   },

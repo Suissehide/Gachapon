@@ -32,8 +32,8 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
-        { type: 'SHIELD', atkPct: 100, durationMs: 3000, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'SHIELD', atkPct: 115, durationMs: 3000, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -82,7 +82,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 145 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 3000 },
         { type: 'PUSH', cells: 2 },
       ],
@@ -160,8 +160,8 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', defPct: 105 },
-        { type: 'SHIELD', atkPct: 105, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', defPct: 165 },
+        { type: 'SHIELD', atkPct: 165, durationMs: 4000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -245,7 +245,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
+        { type: 'DAMAGE', atkPct: 60 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
@@ -279,7 +279,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 45 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         { type: 'DAMAGE_MAX_HP', pct: 4 },
       ],
@@ -311,7 +311,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 160 },
+        { type: 'DAMAGE', atkPct: 215 },
         {
           type: 'STATUS',
           status: 'REGEN',
@@ -426,7 +426,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40, hits: 3 },
+        { type: 'DAMAGE', atkPct: 50, hits: 3 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 4000 },
       ],
     },
@@ -440,7 +440,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 110 },
         {
           type: 'STATUS',
           status: 'DEF_DOWN',
@@ -480,8 +480,8 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
-        { type: 'DOT', atkPct: 20, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DOT', atkPct: 25, durationMs: 4000 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
       ],
     },
@@ -551,7 +551,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 125 },
+        { type: 'DAMAGE', atkPct: 110 },
         { type: 'PUSH', cells: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
       ],
@@ -567,7 +567,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 2 },
       effects: [
-        { type: 'DAMAGE', atkPct: 60, hits: 2 },
+        { type: 'DAMAGE', atkPct: 50, hits: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 4000 },
         { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
       ],

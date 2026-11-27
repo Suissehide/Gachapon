@@ -26,7 +26,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 100 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -46,8 +46,8 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 29, hits: 2 },
-        { type: 'SHIELD', atkPct: 65, durationMs: 5000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 35, hits: 2 },
+        { type: 'SHIELD', atkPct: 75, durationMs: 5000, to: 'SELF' },
       ],
     },
   },
@@ -61,8 +61,8 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 90 },
-        { type: 'STATUS', status: 'MARK', pct: 10, durationMs: 3000 },
+        { type: 'DAMAGE', defPct: 35 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
       ],
     },
   },
@@ -109,7 +109,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
+        { type: 'DAMAGE', atkPct: 70 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -130,7 +130,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 65 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 3000, to: 'SELF' },
       ],
     },
@@ -177,7 +177,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 7, durationMs: 3000 },
+        { type: 'SHIELD', casterHpPct: 10, durationMs: 3000 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 3000 },
       ],
     },
@@ -280,8 +280,8 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 45 },
-        { type: 'SHIELD', atkPct: 45, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', atkPct: 60 },
+        { type: 'SHIELD', atkPct: 60, durationMs: 4000, to: 'ALL_ALLIES' },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -357,7 +357,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 13 },
+        { type: 'DAMAGE', casterHpPct: 16 },
         {
           type: 'STATUS',
           status: 'ATK_DOWN',
@@ -434,10 +434,10 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 30, hits: 2 },
+        { type: 'DAMAGE', atkPct: 35, hits: 2 },
         {
           type: 'DAMAGE',
-          atkPct: 30,
+          atkPct: 35,
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         {
@@ -459,8 +459,8 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50 },
-        { type: 'HEAL', atkPct: 50, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'HEAL', atkPct: 85, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -508,7 +508,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 32, hits: 2 },
+        { type: 'DAMAGE', atkPct: 28, hits: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
         {
           type: 'STATUS',
@@ -558,9 +558,9 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
-        { type: 'BOMB', atkPct: 35, delayMs: 2500 },
-        { type: 'STATUS', status: 'MARK', pct: 10, durationMs: 2000 },
+        { type: 'DAMAGE', atkPct: 25 },
+        { type: 'BOMB', atkPct: 60, delayMs: 2500 },
+        { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 3000 },
       ],
     },
   },

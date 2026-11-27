@@ -30,7 +30,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', defPct: 250 },
+        { type: 'DAMAGE', defPct: 200 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -122,7 +122,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 85 },
+        { type: 'DAMAGE', atkPct: 65 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 4000 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
       ],
@@ -152,7 +152,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 15 },
+        { type: 'DAMAGE', casterHpPct: 18 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
       ],
@@ -167,7 +167,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'HEAL', maxHpPct: 18 },
+        { type: 'HEAL', maxHpPct: 32 },
         { type: 'STATUS', status: 'REFLECT', pct: 20, durationMs: 3000 },
       ],
     },
@@ -181,8 +181,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
-        { type: 'SHIELD', atkPct: 105, durationMs: 5000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 130 },
+        { type: 'SHIELD', atkPct: 130, durationMs: 5000, to: 'SELF' },
       ],
     },
   },
@@ -251,8 +251,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 60 },
-        { type: 'SHIELD', casterHpPct: 6, durationMs: 3000, to: 'SELF' },
+        { type: 'DAMAGE', defPct: 50 },
+        { type: 'SHIELD', casterHpPct: 5, durationMs: 3000, to: 'SELF' },
         { type: 'CLEANSE', to: 'ALL_ALLIES' },
       ],
     },
@@ -286,8 +286,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 285 },
-        { type: 'DAMAGE', atkPct: 145, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'DAMAGE', defPct: 245 },
+        { type: 'DAMAGE', atkPct: 125, when: { if: 'TARGET_HAS_DEBUFF' } },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
       ],
     },
@@ -323,7 +323,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 2 },
       effects: [
-        { type: 'DAMAGE', atkPct: 200 },
+        { type: 'DAMAGE', atkPct: 145 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -364,7 +364,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 140 },
+        { type: 'DAMAGE', atkPct: 200 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 40, durationMs: 4000 },
         {
           type: 'STATUS',
@@ -419,19 +419,19 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 8 },
+        { type: 'DAMAGE', atkPct: 45 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 10,
-          durationMs: 4000,
+          pct: 20,
+          durationMs: 5000,
           to: 'SELF',
         },
         {
           type: 'STATUS',
           status: 'REGEN',
-          pct: 10,
-          durationMs: 3000,
+          pct: 3,
+          durationMs: 4000,
           to: 'ALL_ALLIES',
         },
       ],
@@ -446,7 +446,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 5 },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 105 },
         {
           type: 'STATUS',
           status: 'DEF_UP',
@@ -488,7 +488,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'DAMAGE', atkPct: 105 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 3000 },
       ],
     },
@@ -533,7 +533,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
+        { type: 'DAMAGE', atkPct: 55 },
         { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
         {
           type: 'STATUS',
@@ -554,7 +554,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'DEAD_ALLY' },
       effects: [
         { type: 'REVIVE', hpPct: 35 },
-        { type: 'SHIELD', atkPct: 15, durationMs: 4000 },
+        { type: 'SHIELD', atkPct: 120, durationMs: 4000 },
         { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 5000 },
       ],
     },
@@ -568,7 +568,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 60 },
         {
           type: 'SUMMON',
           summon: { hpPct: 30, atkPct: 25, range: 1, mobile: true },
