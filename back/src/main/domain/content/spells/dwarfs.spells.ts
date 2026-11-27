@@ -31,12 +31,12 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', defPct: 55 },
+        { type: 'DAMAGE', defPct: 65 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 20,
-          durationMs: 4000,
+          pct: 10,
+          durationMs: 3000,
           to: 'ALL_ALLIES',
         },
       ],
@@ -51,7 +51,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 95 },
+        { type: 'DAMAGE', atkPct: 80 },
         { type: 'DAMAGE_MAX_HP', pct: 8 },
         { type: 'DISPEL' },
       ],
@@ -66,9 +66,9 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
-        { type: 'DAMAGE', atkPct: 50, when: { if: 'TARGET_HAS_DEBUFF' } },
-        { type: 'SHIELD', defPct: 100, durationMs: 3000, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 60, when: { if: 'TARGET_HAS_DEBUFF' } },
+        { type: 'SHIELD', defPct: 115, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
@@ -103,8 +103,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 2 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 5 },
-        { type: 'SHIELD', casterHpPct: 5, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', casterHpPct: 4 },
+        { type: 'SHIELD', casterHpPct: 4, durationMs: 4000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -118,7 +118,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 10, durationMs: 5000 },
+        { type: 'SHIELD', casterHpPct: 3, durationMs: 5000 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 3000 },
         { type: 'STATUS', status: 'REFLECT', pct: 20, durationMs: 3000 },
       ],
@@ -148,12 +148,12 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 15, hits: 3 },
+        { type: 'DAMAGE', defPct: 3, hits: 3 },
         {
           type: 'STATUS',
           status: 'REGEN',
-          pct: 3,
-          durationMs: 4000,
+          pct: 10,
+          durationMs: 3000,
           to: 'ALL_ALLIES',
         },
       ],
@@ -195,9 +195,9 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 60,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 20, hits: 2 },
-        { type: 'ENERGY_DRAIN', pct: 30 },
-        { type: 'SHIELD', casterHpPct: 4, durationMs: 5000, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 30, hits: 2 },
+        { type: 'ENERGY_DRAIN', pct: 20 },
+        { type: 'SHIELD', casterHpPct: 2, durationMs: 5000, to: 'LOWEST_ALLY' },
       ],
     },
   },
@@ -210,8 +210,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55, hits: 3 },
-        { type: 'SHIELD', maxHpPct: 11, durationMs: 3000, to: 'ALL_ALLIES' },
+        { type: 'DAMAGE', atkPct: 35, hits: 3 },
+        { type: 'SHIELD', maxHpPct: 7, durationMs: 3000, to: 'ALL_ALLIES' },
         { type: 'PULL', cells: 1 },
       ],
     },
@@ -240,8 +240,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 12, hits: 2 },
-        { type: 'DOT', atkPct: 25, durationMs: 4000 },
+        { type: 'DAMAGE', casterHpPct: 10, hits: 2 },
+        { type: 'DOT', atkPct: 21, durationMs: 4000 },
         {
           type: 'STATUS',
           status: 'REFLECT',
@@ -277,7 +277,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', defPct: 40 },
+        { type: 'HEAL', defPct: 45 },
         { type: 'ENERGY_GIVE', pct: 15 },
       ],
     },
@@ -425,7 +425,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 11 },
+        { type: 'DAMAGE', casterHpPct: 5 },
         { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 4000 },
       ],
     },
@@ -483,7 +483,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 4, durationMs: 5000 },
+        { type: 'SHIELD', casterHpPct: 2, durationMs: 5000 },
         { type: 'STATUS', status: 'SPD_UP', pct: 25, durationMs: 3000 },
       ],
     },
@@ -511,7 +511,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'DAMAGE', atkPct: 145 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
       ],
     },
@@ -555,8 +555,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 130,
       shape: { type: 'RING', radius: 1 },
       effects: [
-        { type: 'DAMAGE', defPct: 35 },
-        { type: 'STATUS', status: 'TAUNT', durationMs: 2000 },
+        { type: 'DAMAGE', defPct: 60 },
+        { type: 'STATUS', status: 'TAUNT', durationMs: 1500 },
         { type: 'STATUS', status: 'ENDURE', durationMs: 1500, to: 'SELF' },
       ],
     },
@@ -571,8 +571,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 75 },
-        { type: 'BOMB', atkPct: 100, delayMs: 2000 },
+        { type: 'DAMAGE', atkPct: 110 },
+        { type: 'BOMB', atkPct: 145, delayMs: 2000 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
       ],
     },

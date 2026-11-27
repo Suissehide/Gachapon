@@ -191,3 +191,15 @@ export const budgetTarget = (archetype: CardArchetype): number =>
 
 export const inBudget = (value: number, archetype: CardArchetype): boolean =>
   Math.abs(value / budgetTarget(archetype) - 1) <= BUDGET_BAND.tolerance + 1e-9
+
+/**
+ * Garde-fou du catalogue. Les prix ci-dessus placent un premier jet ; le
+ * tournoi ajuste ensuite chaque sort, qui peut s'écarter de sa cible. Hors de
+ * ces bornes, c'est un prix à revoir ou une fiche à relire.
+ */
+export const BUDGET_GUARD = { min: 0.4, max: 2.2 }
+
+export function withinGuard(value: number, archetype: CardArchetype): boolean {
+  const ratio = value / budgetTarget(archetype)
+  return ratio >= BUDGET_GUARD.min && ratio <= BUDGET_GUARD.max
+}

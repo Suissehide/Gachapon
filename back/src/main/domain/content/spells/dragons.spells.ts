@@ -25,7 +25,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 245 },
+        { type: 'DAMAGE', atkPct: 200 },
         { type: 'STATUS', status: 'ATK_DOWN', pct: 15, durationMs: 3000 },
       ],
     },
@@ -39,11 +39,11 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55, hits: 3 },
+        { type: 'DAMAGE', atkPct: 65, hits: 3 },
         { type: 'DISPEL' },
         {
           type: 'DOT',
-          atkPct: 30,
+          atkPct: 35,
           durationMs: 4000,
           when: { if: 'TARGET_HP_ABOVE', pct: 70 },
         },
@@ -141,7 +141,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 120,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 2 },
+        { type: 'DAMAGE', atkPct: 24, hits: 2 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 3000, to: 'SELF' },
       ],
     },
@@ -176,7 +176,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 225 },
+        { type: 'DAMAGE', atkPct: 240 },
         {
           type: 'STATUS',
           status: 'SPD_DOWN',
@@ -196,7 +196,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 295 },
+        { type: 'DAMAGE', atkPct: 245 },
         { type: 'PUSH', cells: 2 },
       ],
     },
@@ -254,7 +254,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 105 },
+        { type: 'DAMAGE', atkPct: 80 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
@@ -331,7 +331,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
+        { type: 'DAMAGE', atkPct: 145 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 3000 },
         { type: 'PUSH', cells: 1, when: { if: 'TARGET_HP_BELOW', pct: 30 } },
       ],
@@ -365,15 +365,15 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 80,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 35 },
+        { type: 'DAMAGE', atkPct: 30 },
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 30,
-          durationMs: 3000,
+          pct: 20,
+          durationMs: 2000,
           to: 'SELF',
         },
-        { type: 'DAMAGE_MAX_HP', pct: 4 },
+        { type: 'DAMAGE_MAX_HP', pct: 3 },
       ],
     },
   },
@@ -386,7 +386,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 165 },
+        { type: 'DAMAGE', atkPct: 190 },
         { type: 'PULL', cells: 1 },
       ],
     },
@@ -434,7 +434,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', defPct: 60 },
+        { type: 'DAMAGE', defPct: 70 },
         { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
         { type: 'PUSH', cells: 1 },
       ],
@@ -450,7 +450,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 50,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'DAMAGE', atkPct: 50 },
         { type: 'STATUS', status: 'STUN', durationMs: 1000 },
         { type: 'PUSH', cells: 1 },
       ],
@@ -509,7 +509,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 130,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 6, durationMs: 5000 },
+        { type: 'SHIELD', casterHpPct: 2, durationMs: 5000 },
         { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 4000 },
         { type: 'ENERGY_GIVE', pct: 15 },
       ],
