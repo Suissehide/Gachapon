@@ -5,7 +5,7 @@
  * src/main/domain/content/monsters/encounter-scales.ts.
  * Cœur : src/test/helpers/grid-calibration.ts.
  *
- * npx tsx scripts/grid-fit-content.ts [campaign|wanderer|tower|raid|all]
+ * npx tsx scripts/grid-fit-content.ts [campaign|wanderer|tower|raid|all|freeze]
  */
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -40,8 +40,21 @@ import {
   towerWinRateOnGrid,
   wandererWinRateOnGrid,
 } from '../src/test/helpers/grid-calibration'
+import { frozenGridContent } from '../src/test/helpers/grid-content-snapshot'
 
+const here = dirname(fileURLToPath(import.meta.url))
 const mode = process.argv[2] ?? 'all'
+
+// `freeze` n'ajuste rien : il réécrit la fixture du gel avec le contenu tel
+// qu'il est, après un changement voulu.
+if (mode === 'freeze') {
+  writeFileSync(
+    join(here, '../src/test/unit/fixtures/grid-content.json'),
+    `${JSON.stringify(frozenGridContent(), null, 1)}\n`,
+  )
+  console.log('Fixture du gel réécrite.')
+  process.exit(0)
+}
 const wants = (what: string) => mode === 'all' || mode === what
 
 /** Durée visée d'une attaque de raid du joueur de référence. */
@@ -212,10 +225,7 @@ if (wants('raid')) {
 const rows = (table: number[][]) =>
   table.map((row) => `  [${row.join(', ')}],`).join('\n')
 writeFileSync(
-  join(
-    dirname(fileURLToPath(import.meta.url)),
-    '../src/main/domain/content/monsters/encounter-scales.ts',
-  ),
+  join(here, '../src/main/domain/content/monsters/encounter-scales.ts'),
   `// Généré par scripts/grid-fit-content.ts : ne pas éditer à la main.
 // Échelle de stats des monstres de chaque combat, cherchée par simulation
 // contre le joueur de référence.
