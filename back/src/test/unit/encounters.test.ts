@@ -23,6 +23,7 @@ import {
   campaignEncounter,
   campaignMonsters,
   encounterPower,
+  hasCampaignEncounter,
   raidEncounter,
   stageSize,
   towerEncounter,
@@ -72,6 +73,14 @@ describe('tables d’échelles', () => {
 })
 
 describe('campagne', () => {
+  it('sait dire si un niveau existe dans le contenu', () => {
+    expect(hasCampaignEncounter(1, 1)).toBe(true)
+    expect(hasCampaignEncounter(20, 10)).toBe(true)
+    for (const [chapter, index] of [[0, 1], [21, 1], [98, 1], [1, 0], [1, 11], [1.5, 1]]) {
+      expect(hasCampaignEncounter(chapter as number, index as number)).toBe(false)
+    }
+  })
+
   it('monte de 3 à 5 monstres sur les trois premiers chapitres', () => {
     expect(chapters.map(stageSize)).toEqual([3, 4, ...Array(18).fill(5)])
   })

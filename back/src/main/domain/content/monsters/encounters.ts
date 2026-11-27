@@ -9,6 +9,7 @@ import { spriteKey } from '../bestiary.definitions'
 import {
   BOSS_ELEMENT_BY_CHAPTER,
   BOSS_SPRITE_BY_CHAPTER,
+  CHAPTER_COUNT,
   CHAPTER_FAMILIES,
   STAGES_PER_CHAPTER,
 } from '../campaign.definitions'
@@ -145,6 +146,15 @@ function monsterTeam(
     }),
   )
 }
+
+/** Vrai si le contenu du jeu décrit ce niveau de campagne. */
+export const hasCampaignEncounter = (chapter: number, index: number): boolean =>
+  Number.isInteger(chapter) &&
+  Number.isInteger(index) &&
+  chapter >= 1 &&
+  chapter <= CHAPTER_COUNT &&
+  index >= 1 &&
+  index <= STAGES_PER_CHAPTER
 
 /** Le combat d'un niveau de campagne ; le dixième est le boss et ses totems. */
 export function campaignEncounter(
