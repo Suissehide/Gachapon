@@ -4,7 +4,30 @@
 // nets. Fond transparent : la scène se pose sur la page.
 import { Html, Trail } from '@react-three/drei'
 import { Canvas, type ThreeEvent, useFrame } from '@react-three/fiber'
-import { HeartPulse, Shield, ShieldOff } from 'lucide-react'
+import {
+  Bomb,
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
+  Crosshair,
+  Flame,
+  FlipHorizontal2,
+  HeartOff,
+  HeartPulse,
+  type LucideIcon,
+  Megaphone,
+  Shield,
+  ShieldCheck,
+  ShieldOff,
+  ShieldPlus,
+  Snowflake,
+  Sprout,
+  Sword,
+  Undo2,
+  VolumeX,
+  Wind,
+  Zap,
+} from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -88,6 +111,30 @@ const ARRIVAL_COLOR = '#a855f7'
 const DUST_COLOR = '#d6c7a8'
 /** Durée de l'arc d'un bond, en secondes. */
 const LEAP_SEC = 0.7
+
+/** Pastille d'un statut : son icône, et une flèche pour un bonus ou un malus de stat. */
+const STATUS_ICON: Record<string, [LucideIcon, LucideIcon?]> = {
+  ATK_UP: [Sword, ChevronUp],
+  DEF_UP: [Shield, ChevronUp],
+  SPD_UP: [Wind, ChevronUp],
+  ATK_DOWN: [Sword, ChevronDown],
+  DEF_DOWN: [Shield, ChevronDown],
+  SPD_DOWN: [Wind, ChevronDown],
+  MARK: [Crosshair],
+  ANTI_HEAL: [HeartOff],
+  STUN: [Zap],
+  FREEZE: [Snowflake],
+  SILENCE: [VolumeX],
+  TAUNT: [Megaphone],
+  IMMUNITY: [ShieldCheck],
+  INVINCIBLE: [ShieldPlus],
+  ENDURE: [HeartPulse],
+  REGEN: [Sprout],
+  COUNTER: [Undo2],
+  REFLECT: [FlipHorizontal2],
+  DOT: [Flame],
+  BOMB: [Bomb],
+}
 
 /** Les statuts qui servent leur porteur ; les autres sont des malus. */
 const BUFFS = new Set([
@@ -415,6 +462,8 @@ function UnitHud({
       </div>
     )
   }
+  // Le bouclier se lit déjà sur la barre de PV : pas de pastille pour lui.
+  const chips = fighter.statuses.filter((st) => st.id !== 'SHIELD')
   // Le bouclier prolonge la barre : PV et bouclier partagent la même échelle.
   const scale = Math.max(fighter.maxHp, fighter.hp + fighter.shield)
   return (
@@ -422,19 +471,27 @@ function UnitHud({
       {floats.map((fx) => (
         <FloatLabel key={fx.id} fx={fx} />
       ))}
-      {fighter.alive && fighter.statuses.length > 0 && (
-        <div className="absolute top-full left-0 mt-0.5 flex w-max max-w-[9rem] flex-wrap gap-0.5">
-          {fighter.statuses.map((s) => (
-            <span
-              key={s.id}
-              className={cn(
-                'rounded-[3px] px-1 font-display text-[9px] leading-[13px] font-extrabold text-white',
-                BUFFS.has(s.id) ? 'bg-[#047857]' : 'bg-[#be123c]',
-              )}
-            >
-              {t(`gridDev.status.${s.id}`, s.id)}
-            </span>
-          ))}
+      {fighter.alive && chips.length > 0 && (
+        <div className="absolute top-full left-0 mt-0.5 flex w-max max-w-[6rem] flex-wrap gap-0.5">
+          {chips.map((s) => {
+            const [StatusIcon, Trend] = STATUS_ICON[s.id] ?? [CircleHelp]
+            return (
+              <span
+                key={s.id}
+                role="img"
+                aria-label={t(`gridDev.status.${s.id}`, s.id)}
+                className={cn(
+                  'flex h-[15px] items-center rounded-[4px] border border-white px-[2px] text-white shadow-[0_1px_3px_rgba(27,23,38,0.35)]',
+                  BUFFS.has(s.id) ? 'bg-[#047857]' : 'bg-[#be123c]',
+                )}
+              >
+                <StatusIcon className="h-[10px] w-[10px]" strokeWidth={2.75} />
+                {Trend && (
+                  <Trend className="-ml-px h-[9px] w-[9px]" strokeWidth={3.5} />
+                )}
+              </span>
+            )
+          })}
         </div>
       )}
       {fighter.alive && badge}
