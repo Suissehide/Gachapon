@@ -14,13 +14,7 @@ import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/sk
 import type { ITowerRepository } from '../../types/infra/orm/repositories/tower.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
 import { applyCombatBonuses } from '../campaign/campaign.domain'
-import { deriveFlawless } from '../campaign/campaign-clear-flags'
-import { computeTeamPower, unitPower } from '../campaign/campaign-power'
 import { resolveEnemyImageUrl } from '../campaign/enemy-appearance'
-import {
-  type SimulatorUnit,
-  simulateBattle,
-} from '../combat/battle-simulator.domain'
 import type { CombatStatsBaseline } from '../combat/combat-stats.domain'
 import type { CombatTeamTx } from '../combat/combat-team.tx'
 import { towerTeamKey } from '../combat/combat-team-keys'
@@ -35,12 +29,18 @@ import {
   type VictoryDropPreview,
   victoryDropPreview,
 } from '../combat/equipment-drop.domain'
+import { DEFAULT_BOARD } from '../combat/grid/board'
+import { gridFlawless } from '../combat/grid/grid-clear-flags'
+import { gridUnitPower } from '../combat/grid/grid-power'
 import {
-  buildEnemySimUnits,
-  buildPlayerSimUnits,
-  enemySpecSchema,
-} from '../combat/sim-units'
+  type GridLogEntry,
+  type GridUnit,
+  simulateGridBattle,
+} from '../combat/grid/grid-simulator'
+import { buildPlayerGridUnits } from '../combat/grid/player-units'
+import { enemySpecSchema } from '../combat/sim-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import { encounterPower, towerEncounter } from '../content/monsters/encounters'
 import {
   INITIAL_SUBSTATS_BY_RARITY,
   rollInitialSubstats,
@@ -70,7 +70,7 @@ type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
 // sont seedés à level 1 / palier 1, leur puissance pré-cuite dans leurs stats
 // de base (cf. towerEnemyPower côté seed), les quatre stats de stuff
 // optionnelles (surcharge par le seed, aucune tour n'en surcharge à ce jour).
-const towerEnemyTeamSchema = z.array(enemySpecSchema)
+const _towerEnemyTeamSchema = z.array(enemySpecSchema)
 
 // lootTable JSON d'un TowerFloor (prisma/seed/tower.ts:towerFloorLoot).
 // `equipmentDropChance`/`cardChance` existent dans le JSON seedé mais ne
@@ -267,7 +267,7 @@ export class TowerDomain {
       } else {
         status = 'locked'
       }
-      const enemyTeam = towerEnemyTeamSchema.parse(f.enemyTeam)
+      const enemyTeam = towerEncounter(element, f.index)
       const loot = f.lootTable as unknown as TowerLootTable
       // Un étage déjà franchi se refarme : c'est le butin de farm qui compte.
       const isFirstClear = status !== 'cleared'
@@ -283,7 +283,7 @@ export class TowerDomain {
         label: f.label,
         isBoss: false,
         status,
-        recommendedPower: computeTeamPower(enemyTeam),
+        recommendedPower: encounterPower(enemyTeam),
         rewardPreview: {
           gold: bonused.gold,
           dust: raw.dust,
@@ -303,10 +303,10 @@ export class TowerDomain {
             ? null
             : victoryDropPreview(loot.farm.dust, dropCfg),
         },
-        enemies: enemyTeam.map((e, idx) => ({
-          id: `B${idx}`,
-          imageUrl: this.#resolveEnemyImage(e.appearance),
-          power: unitPower(e),
+        enemies: enemyTeam.map((e) => ({
+          id: e.id,
+          imageUrl: this.#resolveEnemyImage(e.imageUrl),
+          power: gridUnitPower(e),
           element: e.element ?? null,
         })),
       }
@@ -330,10 +330,11 @@ export class TowerDomain {
     floor: number,
   ): Promise<{
     won: boolean
-    log: unknown[]
+    durationMs: number
+    log: GridLogEntry[]
     rewards: TowerBattleRewards | null
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
   }> {
     return retryOnSerialization(async () => {
       // Lire la config ET les effets AVANT la transaction (évite les I/O
@@ -393,27 +394,21 @@ export class TowerDomain {
             baseStats,
             setDefs,
           })
-          const enemyUnits = buildEnemySimUnits(
-            towerEnemyTeamSchema.parse(towerFloor.enemyTeam),
-            {
-              baseStats,
-              resolveImage: (appearance) => this.#resolveEnemyImage(appearance),
-            },
-          )
+          const enemyUnits = towerEncounter(element, floor).map((unit) => ({
+            ...unit,
+            imageUrl: this.#resolveEnemyImage(unit.imageUrl),
+          }))
 
           const seed = `${userId}:tower:${element}:${floor}:${Date.now()}`
-          const sim = simulateBattle({
+          // Règles par défaut du moteur : celles du réglage du contenu.
+          const sim = simulateGridBattle({
+            board: DEFAULT_BOARD,
             teamA: teamUnits,
             teamB: enemyUnits,
             seed,
-            elementAdvantageMult: battleCfg['combat.elementAdvantageMult'],
-            elementAdvantageCritBonus:
-              battleCfg['combat.elementAdvantageCritBonus'],
-            elementDisadvantageMult:
-              battleCfg['combat.elementDisadvantageMult'],
-            defenseK: battleCfg['combat.defMitigationRef'],
           })
 
+          // Un combat fini au temps n'est pas une victoire.
           const won = sim.won === 'A'
           const rewards: TowerBattleRewards | null = won
             ? await this.#claimVictory(tx, {
@@ -441,6 +436,7 @@ export class TowerDomain {
 
           return {
             won,
+            durationMs: sim.durationMs,
             log: sim.log,
             rewards,
             teamA: teamUnits,
@@ -611,8 +607,8 @@ export class TowerDomain {
       baseStats: CombatStatsBaseline
       setDefs: ReturnType<typeof setBonusesFromConfig>
     },
-  ): Promise<SimulatorUnit[]> {
-    const { userCardIds } = await this.#combatTeamTx.resolveIdsInTx(
+  ): Promise<GridUnit[]> {
+    const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,
       towerTeamKey(element),
@@ -620,9 +616,10 @@ export class TowerDomain {
     if (userCardIds.length === 0) {
       throw Boom.badRequest(errorMessage('combat.noTeamComposed'))
     }
-    const teamUnits = await buildPlayerSimUnits(tx, {
+    const teamUnits = await buildPlayerGridUnits(tx, {
       userId,
       userCardIds,
+      cells,
       ...opts,
       publicUrl: (key) => this.#storageClient.publicUrl(key),
     })
@@ -663,8 +660,8 @@ export class TowerDomain {
         number
       > &
         Parameters<typeof rollVictoryDrop>[1]
-      log: Parameters<typeof deriveFlawless>[0]
-      teamUnits: SimulatorUnit[]
+      log: readonly GridLogEntry[]
+      teamUnits: GridUnit[]
     },
   ): Promise<TowerBattleRewards> {
     const isFirstClear = floor > currentHighest
@@ -738,8 +735,11 @@ export class TowerDomain {
       source: 'TOWER',
       isBoss: false,
       viaSweep: false,
-      flawless: deriveFlawless(log, teamUnits),
-      understaffed: teamUnits.length < 3,
+      flawless: gridFlawless(
+        log,
+        teamUnits.map((u) => u.id),
+      ),
+      understaffed: teamUnits.length < 5,
     })
 
     // Progression : n'avance qu'en cas de victoire, jamais en arrière.

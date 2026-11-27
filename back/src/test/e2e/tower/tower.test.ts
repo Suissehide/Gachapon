@@ -583,8 +583,10 @@ describe('routes de tour', () => {
         isFirstClear: boolean
         equipmentDrop: { userEquipmentId: string; rarity: string } | null
       } | null
-      teamA: unknown[]
-      teamB: unknown[]
+      durationMs: number
+      log: { type: string }[]
+      teamA: { id: string; cell: { q: number; r: number } }[]
+      teamB: { id: string; element: string; cell: { q: number; r: number } }[]
     }
     expect(body.won).toBe(true)
     expect(body.rewards?.isFirstClear).toBe(true)
@@ -594,8 +596,39 @@ describe('routes de tour', () => {
     expect(body.rewards?.equipmentDrop?.rarity).toBe('LEGENDARY')
     expect(typeof body.rewards?.equipmentDrop?.userEquipmentId).toBe('string')
     expect(Array.isArray(body.log)).toBe(true)
-    expect(body.teamA).toHaveLength(1)
-    expect(body.teamB).toHaveLength(1)
+    // Le combat est celui du moteur de grille : cinq monstres de l'élément
+    // de la tour, placés en face.
+    expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
+    expect(body.teamB).toHaveLength(5)
+    expect(body.teamB.every((u) => u.element === 'FIRE' && u.cell.q > 0)).toBe(true)
+    expect(body.log.at(-1)?.type).toBe('WIN')
+    expect(body.durationMs).toBeGreaterThan(0)
+  })
+
+  it('une tour sans équipe propre joue l’équipe de campagne, placement compris', async () => {
+    const cell = { q: -3, r: 2 }
+    const put = await app.inject({
+      method: 'PUT',
+      url: '/combat/teams/campaign',
+      headers: { cookie: cookies },
+      payload: { userCardIds: [userCardId], cells: [cell] },
+    })
+    expect(put.statusCode).toBe(200)
+    await app.inject({
+      method: 'DELETE',
+      url: '/combat/teams/tower:FIRE',
+      headers: { cookie: cookies },
+    })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/tower/FIRE/1/battle',
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(
+      (res.json() as { teamA: { cell: unknown }[] }).teamA.map((u) => u.cell),
+    ).toEqual([cell])
+    await setCombatTeam(app, cookies, 'tower:FIRE', [userCardId])
   })
 
   it('le combat de tour ci-dessus compte pour la quête mais pas pour le compteur de campagne (G2)', async () => {
