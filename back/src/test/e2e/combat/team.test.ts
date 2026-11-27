@@ -179,16 +179,52 @@ describe('Combat team routes', () => {
     expect(res.statusCode).toBe(400)
   })
 
-  it('PUT /combat/teams/:key — refuses more than 3', async () => {
+  it('PUT /combat/teams/:key — refuse plus de 5 cartes', async () => {
     const res = await app.inject({
       method: 'PUT',
       url: '/combat/teams/campaign',
       headers: { cookie: cookies, 'content-type': 'application/json' },
       payload: {
-        userCardIds: [userCard1Id, userCard2Id, userCard1Id, userCard2Id],
+        userCardIds: Array.from({ length: 6 }, () => userCard1Id),
       },
     })
     expect(res.statusCode).toBe(400)
+  })
+
+  it('PUT /combat/teams/:key — accepte 5 cartes et 5 cases', async () => {
+    const prisma = app.iocContainer.postgresOrm.prisma
+    const owner = await prisma.userCard.findUniqueOrThrow({
+      where: { id: userCard1Id },
+    })
+    const cards = await prisma.card.findMany({
+      where: { id: { not: owner.cardId } },
+      take: 4,
+    })
+    const extra = await Promise.all(
+      cards.map((card) =>
+        prisma.userCard.create({
+          data: { userId: owner.userId, cardId: card.id },
+        }),
+      ),
+    )
+    const userCardIds = [userCard1Id, ...extra.map((uc) => uc.id)]
+    const cells = [
+      { q: -1, r: 0 },
+      { q: -1, r: 1 },
+      { q: -2, r: 0 },
+      { q: -2, r: 1 },
+      { q: -3, r: 1 },
+    ]
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/combat/teams/raid',
+      headers: { cookie: cookies, 'content-type': 'application/json' },
+      payload: { userCardIds, cells },
+    })
+    expect(res.statusCode).toBe(200)
+    const team = (res.json() as { team: { cell: unknown }[] }).team
+    expect(team).toHaveLength(5)
+    expect(team.map((u) => u.cell)).toEqual(cells)
   })
 
   it('PUT /combat/teams/:key — refuses duplicates', async () => {
