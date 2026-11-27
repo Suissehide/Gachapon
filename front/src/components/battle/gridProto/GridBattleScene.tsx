@@ -83,6 +83,11 @@ const HEAL_COLOR = '#10b981'
 const SHIELD_COLOR = '#0ea5e9'
 const HIT_COLOR = '#f43f5e'
 const HIT_TINT = new Color('#ff5a78')
+const BLAST_COLOR = '#f97316'
+const ARRIVAL_COLOR = '#a855f7'
+const DUST_COLOR = '#d6c7a8'
+/** Durée de l'arc d'un bond, en secondes. */
+const LEAP_SEC = 0.7
 
 /** Les statuts qui servent leur porteur ; les autres sont des malus. */
 const BUFFS = new Set([
@@ -124,6 +129,12 @@ type Anim = {
   cast: number
   dead: number
   phase: number
+  /** Bond : la carte décrit un grand arc jusqu'à sa case d'arrivée. */
+  leapAt: number
+  /** Poussée, attraction : la carte glisse au sol, sans saut de pion. */
+  shoveAt: number
+  /** Entrée en jeu d'une invocation : la carte grandit depuis le sol. */
+  bornAt: number
 }
 
 const newAnim = (): Anim => ({
@@ -137,6 +148,9 @@ const newAnim = (): Anim => ({
   cast: 0,
   dead: 0,
   phase: Math.random() * 6,
+  leapAt: -10,
+  shoveAt: -10,
+  bornAt: -10,
 })
 
 function getAnim(anims: Map<string, Anim>, id: string): Anim {
@@ -150,7 +164,7 @@ function getAnim(anims: Map<string, Anim>, id: string): Anim {
 
 type Effect = {
   id: number
-  kind: 'proj' | 'ring' | 'rise'
+  kind: 'proj' | 'ring' | 'rise' | 'zone'
   from: [number, number]
   to: [number, number]
   color: string
@@ -505,11 +519,20 @@ function UnitPiece({
 
     // Déplacement : glisse vers la case visée, avec un petit saut de pion.
     const [tx, tz] = cellWorld(fighter)
-    const k = ease(Math.min(14, 3200 / tickMs))
+    // Un bond prend son temps : c'est l'arc qu'on doit voir, pas l'arrivée.
+    const k = ease(
+      now - anim.leapAt < LEAP_SEC ? 5 : Math.min(14, 3200 / tickMs),
+    )
     g.position.x += (tx - g.position.x) * k
     g.position.z += (tz - g.position.z) * k
     const dist = Math.hypot(tx - g.position.x, tz - g.position.z)
-    const hop = Math.sin(Math.min(1, dist / 1.7) * Math.PI) * 0.45
+    const leaping = now - anim.leapAt < LEAP_SEC
+    const shoved = now - anim.shoveAt < 0.5
+    const hop = leaping
+      ? Math.sin(Math.min(1, dist / 5) * Math.PI) * 2.4
+      : shoved
+        ? 0
+        : Math.sin(Math.min(1, dist / 1.7) * Math.PI) * 0.45
 
     anim.cast += ((casting ? 1 : 0) - anim.cast) * ease(7)
     anim.dead += ((fighter.alive ? 0 : 1) - anim.dead) * ease(5)
@@ -531,8 +554,9 @@ function UnitPiece({
     t.rotation.z = -sideways * lunge * 0.35
     // La carte tombée s'efface en rétrécissant plutôt qu'en transparence.
     const gone = Math.min(1, Math.max(0, (anim.dead - 0.75) * 4))
+    const born = Math.min(1, (now - anim.bornAt) / 0.45)
     t.scale.setScalar(
-      size * (1 + anim.cast * 0.3 + (selected ? 0.1 : 0)) * (1 - gone),
+      size * (1 + anim.cast * 0.3 + (selected ? 0.1 : 0)) * (1 - gone) * born,
     )
 
     // Coup reçu : l'illustration vire brièvement au rouge.
@@ -663,6 +687,13 @@ function EffectView({ fx }: { fx: Effect }) {
       )
       return
     }
+    if (fx.kind === 'zone') {
+      m.position.set(fx.to[0], TILE_TOP + 0.02, fx.to[1])
+      if (mat.current) {
+        mat.current.opacity = Math.sin(t * Math.PI) * 0.6
+      }
+      return
+    }
     const rising = fx.kind === 'rise'
     m.position.set(fx.to[0], rising ? 0.3 + t * 1.7 : TILE_TOP + 0.03, fx.to[1])
     m.scale.setScalar(fx.size * (rising ? 1 - t * 0.25 : 0.5 + t * 1.6))
@@ -687,6 +718,19 @@ function EffectView({ fx }: { fx: Effect }) {
           <meshBasicMaterial color={color} />
         </mesh>
       </Trail>
+    )
+  }
+  if (fx.kind === 'zone') {
+    return (
+      <mesh ref={mesh} rotation-x={-Math.PI / 2} visible={false}>
+        <circleGeometry args={[0.88, 6]} />
+        <meshBasicMaterial
+          ref={mat}
+          color={color}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
     )
   }
   return (
@@ -801,6 +845,84 @@ export function GridBattleScene({
       if (hit.ult) {
         shakeAt.current = now + travel
       }
+    }
+
+    // Sorts de zone : les cases couvertes s'allument à la couleur du lanceur.
+    for (const zone of fx.zones) {
+      const caster = byId(zone.caster)
+      for (const at of zone.cells) {
+        const to = cellWorld(at)
+        add({
+          kind: 'zone',
+          from: to,
+          to,
+          color: caster ? elementColor(caster) : HIT_COLOR,
+          at: now,
+          dur: 0.9,
+          size: 1,
+        })
+      }
+    }
+    for (const shove of fx.shoves) {
+      const moved = byId(shove.id)
+      if (!moved) {
+        continue
+      }
+      const to = cellWorld(moved)
+      const anim = animOf(moved.id)
+      if (shove.kind === 'LEAP') {
+        anim.leapAt = now
+        // L'onde part quand la carte retombe.
+        add({
+          kind: 'ring',
+          from: to,
+          to,
+          color: elementColor(moved),
+          at: now + LEAP_SEC * 0.8,
+          dur: 0.5,
+          size: 1.5,
+        })
+      } else {
+        anim.shoveAt = now
+        anim.hitAt = now
+        add({
+          kind: 'ring',
+          from: to,
+          to,
+          color: DUST_COLOR,
+          at: now + 0.15,
+          dur: 0.5,
+          size: 1.1,
+        })
+      }
+    }
+    for (const id of fx.arrivals) {
+      const arrived = byId(id)
+      if (!arrived) {
+        continue
+      }
+      const to = cellWorld(arrived)
+      animOf(id).bornAt = now
+      const base = { from: to, to, color: ARRIVAL_COLOR, at: now }
+      add({ ...base, kind: 'ring', dur: 0.7, size: 1.6 })
+      add({ ...base, kind: 'rise', dur: 0.9, size: 1.2 })
+    }
+    for (const id of fx.blasts) {
+      const hit = byId(id)
+      if (!hit) {
+        continue
+      }
+      const to = cellWorld(hit)
+      add({
+        kind: 'ring',
+        from: to,
+        to,
+        color: BLAST_COLOR,
+        at: now,
+        dur: 0.6,
+        size: 2.4,
+      })
+      shakeAt.current = now
     }
 
     const labels = fx.events.map((ev): FloatFx => {
