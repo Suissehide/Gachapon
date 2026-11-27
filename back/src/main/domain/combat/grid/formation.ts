@@ -73,3 +73,6 @@ export function resolveFormation(
     ? (cells as Cell[]).map(({ q, r }) => ({ q, r }))
     : defaultFormation(archetypes)
 }
+
+/** La même case vue de l'autre camp : le plateau est symétrique par le centre. */
+export const mirror = (cell: Cell): Cell => ({ q: -cell.q, r: -cell.r })
