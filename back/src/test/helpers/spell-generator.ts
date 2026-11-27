@@ -13,6 +13,7 @@ import {
   type Spell,
 } from '../../main/domain/combat/grid/spell'
 import {
+  BUDGET_BAND,
   budgetTarget,
   inBudget,
   spellBudget,
@@ -646,23 +647,31 @@ function scaleExact(d: Draft, k: number): Effect[] {
  * toucher à sa structure, à ses durées ni à ses statuts. `null` si rien n'y
  * est ajustable ou si le reste du sort dépasse déjà la cible.
  */
-export function refitSpell(spell: Spell, archetype: CardArchetype): Spell | null {
+export function refitSpell(
+  spell: Spell,
+  archetype: CardArchetype,
+  /** Part de la cible visée : moins de 1 pour un rôle à contre-emploi. */
+  share = 1,
+): Spell | null {
   const all: Draft = {
     effects: spell.effects,
     tuned: spell.effects.map((_effect, index) => index),
   }
+  const target = budgetTarget(archetype) * share
+  const fits = (value: number) =>
+    Math.abs(value / target - 1) <= BUDGET_BAND.tolerance + 1e-9
   const exact = (k: number) =>
     spellBudget({ ...spell, effects: scaleExact(all, k) }, archetype)
   const slope = exact(2) - exact(1)
   if (slope <= 1e-9) {
-    return inBudget(exact(1), archetype) ? spell : null
+    return fits(exact(1)) ? spell : null
   }
-  const k = (budgetTarget(archetype) - (exact(1) - slope)) / slope
+  const k = (target - (exact(1) - slope)) / slope
   if (k <= 0) {
     return null
   }
   const fitted = { ...spell, effects: scaleDraft(all, k) }
-  return inBudget(spellBudget(fitted, archetype), archetype) ? fitted : null
+  return fits(spellBudget(fitted, archetype)) ? fitted : null
 }
 
 // ---------------------------------------------------------------------------
