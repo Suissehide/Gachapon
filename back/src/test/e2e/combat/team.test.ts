@@ -196,10 +196,22 @@ describe('Combat team routes', () => {
     const owner = await prisma.userCard.findUniqueOrThrow({
       where: { id: userCard1Id },
     })
-    const cards = await prisma.card.findMany({
-      where: { id: { not: owner.cardId } },
-      take: 4,
+    const first = await prisma.card.findUniqueOrThrow({
+      where: { id: owner.cardId },
     })
+    // La base de test ne porte que les cartes que ce fichier crée.
+    const cards = await Promise.all(
+      [1, 2, 3, 4].map((n) =>
+        prisma.card.create({
+          data: {
+            setId: first.setId,
+            nameFr: `Renfort ${n} ${suffix}`,
+            nameEn: `Backup ${n} ${suffix}`,
+            rarity: 'COMMON',
+          },
+        }),
+      ),
+    )
     const extra = await Promise.all(
       cards.map((card) =>
         prisma.userCard.create({
