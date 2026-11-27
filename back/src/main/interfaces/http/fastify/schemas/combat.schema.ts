@@ -128,6 +128,19 @@ export const combatGridDebugResponseSchema = z.object({
   log: z.array(z.unknown()),
 })
 
+export const combatSpellParamSchema = z.object({ code: z.string().max(16) })
+export const combatSpellQuerySchema = z.object({
+  palier: z.coerce.number().int().min(1).max(MAX_PALIER).default(1),
+})
+export const combatSpellResponseSchema = z.object({
+  nameFr: z.string(),
+  nameEn: z.string(),
+  cost: z.number(),
+  startEnergy: z.number(),
+  linesFr: z.array(z.string()),
+  linesEn: z.array(z.string()),
+})
+
 export const combatDummyBodySchema = z.object({
   dummies: z
     .array(

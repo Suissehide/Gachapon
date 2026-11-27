@@ -3,6 +3,7 @@ import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 import { z } from 'zod/v4'
 
 import { runGridDebugBattle } from '../../../../../domain/combat/grid/grid-debug-battle'
+import { cardSpellView } from '../../../../../domain/content/spells/card-spell-view'
 import {
   combatDebugBattleBodySchema,
   combatDebugBattleResponseSchema,
@@ -11,6 +12,9 @@ import {
   combatGridDebugBodySchema,
   combatGridDebugResponseSchema,
   combatPointsResponseSchema,
+  combatSpellParamSchema,
+  combatSpellQuerySchema,
+  combatSpellResponseSchema,
   combatTeamKeyParamSchema,
   combatTeamPutBodySchema,
   combatTeamResponseSchema,
@@ -177,6 +181,26 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
         // Le moteur refuse une équipe mal placée par une erreur simple.
         throw Boom.badRequest((error as Error).message)
       }
+    },
+  )
+
+  // Donnée de catalogue, comme /economy/config : lisible sans session.
+  fastify.get(
+    '/combat/spells/:code',
+    {
+      schema: {
+        summary: 'Spell of a card, described at a given palier',
+        params: combatSpellParamSchema,
+        querystring: combatSpellQuerySchema,
+        response: { 200: combatSpellResponseSchema },
+      },
+    },
+    (request) => {
+      const view = cardSpellView(request.params.code, request.query.palier)
+      if (!view) {
+        throw Boom.notFound('Sort introuvable')
+      }
+      return view
     },
   )
 }

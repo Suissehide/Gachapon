@@ -13,6 +13,7 @@ import {
   Swords,
   Target,
   TrendingUp,
+  Wand2,
   Zap,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -30,6 +31,7 @@ import { PASSIVE_LABELS } from '../../constants/passives.constant'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import { useAscendCard } from '../../queries/useAscendCard'
+import { useCardSpell } from '../../queries/useCardSpell.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -106,6 +108,7 @@ export function CombatPanel({
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
   const passive = card.passiveKey ? PASSIVE_LABELS[card.passiveKey] : null
+  const { data: spell } = useCardSpell(card.imageUrl, palier)
   const ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
 
   // Bonus de set (2/4 pièces) inclus, pas seulement catalogue+substats — la
@@ -330,6 +333,23 @@ export function CombatPanel({
           <p className="mt-0.5 text-[12px] text-text-light">
             {passive.describe(palier)}
           </p>
+        </div>
+      )}
+
+      {spell && (
+        <div className="mt-4 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-4 py-3">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
+            <Wand2 className="h-3 w-3" />{' '}
+            {t('collection:combatPanel.spellLabel')}
+          </p>
+          <p className="mt-1 text-sm font-bold text-text">
+            {locale === 'fr' ? spell.nameFr : spell.nameEn}
+          </p>
+          <ul className="mt-0.5 space-y-0.5 text-[12px] text-text-light">
+            {(locale === 'fr' ? spell.linesFr : spell.linesEn).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
         </div>
       )}
 

@@ -45,6 +45,7 @@ import { currentLocale } from '../i18n/index.ts'
 import { cn } from '../libs/utils.ts'
 import { useGridDebugBattle } from '../queries/useGridDebugBattle.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
+import { cardCodeOf } from '../utils/cardCode.ts'
 
 export const Route = createFileRoute('/dev-combat-grid')({
   component: DevCombatGrid,
@@ -93,9 +94,6 @@ type Phase = 'placement' | 'fight' | 'done'
 type Speed = '1' | '2' | '4'
 /** Temps de combat joué par pas d'affichage ; à ×1 le combat va à sa vraie vitesse. */
 const STEP_MS = 250
-/** Code d'une carte, lu dans l'adresse de son illustration. */
-const codeOf = (imageUrl: string | null | undefined) =>
-  imageUrl?.match(/([A-Z]{2,4}-\d{3})\.\w+$/)?.[1]
 /** Durée de l'annonce d'un ultime, pendant laquelle le combat retient son souffle. */
 const ULT_MS = 900
 
@@ -178,7 +176,7 @@ function DevCombatGrid() {
     B: null,
   })
   const { allies, enemies, teamIds } = useMemo(() => {
-    const playable = (cards ?? []).filter((c) => codeOf(c.imageUrl))
+    const playable = (cards ?? []).filter((c) => cardCodeOf(c.imageUrl))
     // Par défaut : la première carte de chaque archétype voulu.
     const used = new Set<string>()
     const byArchetype = (archetypes: CardArchetype[]) =>
@@ -203,7 +201,7 @@ function DevCombatGrid() {
           ? [
               {
                 id: `${side}${i}`,
-                code: codeOf(card.imageUrl),
+                code: cardCodeOf(card.imageUrl),
                 name: card.name,
                 imageUrl: card.imageUrl,
                 rarity: card.rarity,
@@ -221,7 +219,7 @@ function DevCombatGrid() {
   const pickerCards = useMemo(
     () =>
       (cards ?? [])
-        .filter((c) => codeOf(c.imageUrl))
+        .filter((c) => cardCodeOf(c.imageUrl))
         .map((c) => ({ ...c, setName: c.set.name })),
     [cards],
   )
