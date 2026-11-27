@@ -536,7 +536,7 @@ export const BOSS_ELEMENT_BY_CHAPTER: readonly Element[] = [
 ]
 
 // Familles peuplant chaque chapitre (difficulté croissante), étages 1-9.
-const CHAPTER_FAMILIES: FamilySlug[][] = [
+export const CHAPTER_FAMILIES: FamilySlug[][] = [
   ['slimes', 'mushrooms', 'kobolds'],
   ['wisps', 'gnolls', 'wolves'],
   ['mimics', 'specters', 'elementals'],
