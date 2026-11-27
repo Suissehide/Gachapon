@@ -15,7 +15,7 @@ import {
 import { CAMPAIGN_BOSSES, RAID_BOSSES } from './bosses.definitions'
 import {
   CAMPAIGN_SCALES,
-  RAID_SCALE,
+  RAID_SCALES,
   TOWER_SCALES,
   WANDERER_SCALES,
 } from './encounter-scales'
@@ -27,9 +27,10 @@ import {
 } from './monsters.definitions'
 
 /** Ce que le monstre errant a de PV en plus : il se bat seul contre l'équipe. */
-export const WANDERER_HP_MULT = 6
+export const WANDERER_HP_MULT = 4
 
 const MELEE = new Set(['TANK', 'FIGHTER', 'BALANCED', 'ASSASSIN'])
+const KILLERS = new Set(['FIGHTER', 'BALANCED', 'ASSASSIN', 'MAGE', 'RANGER'])
 const BOSS_CELL: Cell = { q: 1, r: 0 }
 const TOTEM_CELLS: readonly Cell[] = [
   { q: 2, r: -2 },
@@ -98,15 +99,15 @@ export function campaignMonsters(
   const pool = byKey(families.flatMap(monstersOfFamily))
   const size = stageSize(chapter)
   if (pool.length <= size) {
-    // Bestiaire trop court pour tourner : on écarte une variante et on en
-    // double une autre, différentes à chaque niveau.
+    // Bestiaire trop court pour tourner : on écarte une variante et on
+    // complète en redoublant les suivantes, différentes à chaque niveau.
     const out = index % pool.length
-    const twice = (index + 2) % pool.length
-    const kept = pool.filter((_m, i) => i !== out)
-    return [
-      ...kept,
-      at(pool, twice === out ? (twice + 1) % pool.length : twice, 'Vivier'),
-    ].slice(0, size)
+    const kept = pool.filter((_m, i) => i !== out || pool.length === 1)
+    return Array.from({ length: size }, (_, i) =>
+      i < kept.length
+        ? at(kept, i, 'Vivier')
+        : at(pool, (index + 2 + i) % pool.length, 'Vivier'),
+    )
   }
   return rotate(pool, size, index - 1, (team) => size < 4 || roles(team) >= 2)
 }
@@ -196,7 +197,7 @@ export function towerEncounter(
   return monsterTeam(towerMonsters(element, floor), scale, floor)
 }
 
-/** Le monstre errant d'un niveau : son premier monstre, seul, en boss. */
+/** Le monstre errant d'un niveau : un de ses monstres offensifs, seul, en boss. */
 export function wandererEncounter(
   chapter: number,
   index: number,
@@ -206,7 +207,12 @@ export function wandererEncounter(
     'Échelles',
   ),
 ): GridUnit[] {
-  const variant = at(campaignMonsters(chapter, index), 0, 'Monstres du niveau')
+  // Seul contre une équipe, il doit pouvoir la vaincre : un Tank ou un
+  // Soutien errant ne ferait que durer jusqu'à la fin du temps.
+  const monsters = campaignMonsters(chapter, index)
+  const variant =
+    monsters.find((m) => KILLERS.has(m.archetype)) ??
+    at(monsters, 0, 'Monstres du niveau')
   return [
     toMonsterUnit({
       id: 'B0',
@@ -224,7 +230,7 @@ export function wandererEncounter(
 export function raidEncounter(
   element: TowerElement,
   hp: number,
-  scale = RAID_SCALE,
+  scale = RAID_SCALES[element],
 ): GridUnit[] {
   return [
     toBossUnit({

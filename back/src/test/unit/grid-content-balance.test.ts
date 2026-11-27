@@ -12,11 +12,13 @@ import {
   wandererWinRateOnGrid,
 } from '../helpers/grid-calibration'
 
-// Garde d'équilibre du contenu de grille : sur un échantillon de combats, le
-// joueur de référence gagne au taux visé, avec l'échelle de la table et les
-// graines du réglage (scripts/grid-fit-content.ts). Une fiche de monstre, une
-// règle du moteur ou une stat qui bouge fait dériver ces taux : relancer le
-// réglage, ne pas élargir la tolérance.
+// Garde du contenu de grille : sur un échantillon de combats, le joueur de
+// référence gagne au taux visé, avec l'échelle de la table et les graines du
+// réglage (scripts/grid-fit-content.ts). C'est une relecture du réglage, pas
+// une mesure d'équilibre : elle dit qu'une fiche de monstre, une règle du
+// moteur ou une stat a bougé depuis, rien sur des combats neufs — pour cela,
+// `npx tsx scripts/grid-fit-content.ts validate`. Quand elle casse : relancer
+// le réglage puis `freeze`, ne pas élargir la tolérance.
 const TOLERANCE = 0.08
 
 type Sample = { label: string; target: number; measure: () => number }

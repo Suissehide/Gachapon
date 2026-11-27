@@ -9,6 +9,7 @@ import {
   counterElementOf,
   fitScale,
   gridReferenceTeam,
+  gridOutcome,
   gridWinRate,
   raidAttackOnGrid,
   spread,
@@ -106,6 +107,37 @@ describe('mesure et recherche d’échelle', () => {
     expect(never).toMatchObject({ reached: false, scale: 0.05 })
   })
 
+  it('ne dit pas « atteint » quand le taux saute par-dessus la cible', () => {
+    const cliff = fitScale({
+      target: 0.88,
+      winRateAt: (s) => (s < 3 ? 1 : 0),
+    })
+    expect(cliff.reached).toBe(false)
+    expect(Math.abs(cliff.scale - 3)).toBeLessThan(0.1)
+  })
+
+  it('cherche sur les valeurs qu’on lui dit d’arrondir', () => {
+    const seen: number[] = []
+    const fit = fitScale({
+      target: 0.7,
+      round: (s) => Number(s.toPrecision(2)),
+      winRateAt: (s) => {
+        seen.push(s)
+        return Math.max(0, Math.min(1, 1 - s / 10))
+      },
+    })
+    expect(seen.every((s) => s === Number(s.toPrecision(2)))).toBe(true)
+    expect(fit.scale).toBe(Number(fit.scale.toPrecision(2)))
+  })
+
+  it('distingue la défaite du combat fini au temps', () => {
+    const run = (enemies: Parameters<typeof gridOutcome>[0]['enemies']) =>
+      gridOutcome({ player, enemies, runs: 4, tag: 't' })
+    expect(run([dummy('B0', 1, 0, { hp: 100 })])).toEqual({ win: 1, loss: 0, timeout: 0 })
+    expect(run([unit('B0', 1, 0, { hp: 1e9, atk: 1e6, range: 6 })])).toEqual({ win: 0, loss: 1, timeout: 0 })
+    expect(run([dummy('B0', 1, 0, { hp: 1e9 })])).toEqual({ win: 0, loss: 0, timeout: 1 })
+  })
+
   it('compte une victoire, une défaite, et un combat fini au temps comme une défaite', () => {
     const run = (enemies: Parameters<typeof gridWinRate>[0]['enemies']) =>
       gridWinRate({ player, enemies, runs: 4, tag: 't' })
@@ -124,6 +156,12 @@ describe('mesure et recherche d’échelle', () => {
     const foes = (element: string | null) => [dummy('B0', 1, 0, { element })]
     expect(counterElementOf(foes('FIRE'))).toBe('WATER')
     expect(counterElementOf(foes(null))).toBeNull()
+    // Majorité, puis lumière et ténèbres qui se contrent l'une l'autre.
+    expect(
+      counterElementOf([...foes('EARTH'), ...foes('FIRE'), ...foes('FIRE')]),
+    ).toBe('WATER')
+    expect(counterElementOf(foes('DARK'))).toBe('LIGHT')
+    expect(counterElementOf(foes('LIGHT'))).toBe('DARK')
   })
 })
 

@@ -68,7 +68,12 @@ import { setBonusesFromConfig } from '../../src/main/domain/equipment/set-bonuse
 // Recopiées des DEFAULTS de `config.service.ts` : un module pur ne lit pas la
 // config, et la calibration doit se faire contre les valeurs par défaut, pas
 // contre le réglage d'une base particulière.
-export const BASE_STATS = { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 }
+export const BASE_STATS = {
+  critRate: 5,
+  critDmg: 150,
+  armorPen: 0,
+  lifesteal: 0,
+}
 /** Seuil de défense K (GlobalConfig `combat.defMitigationRef`). */
 const DEFENSE_K = 1000
 const ELEMENT_ADVANTAGE_MULT = 1.25
@@ -328,12 +333,6 @@ export function gearTier(tier: number): GearTier {
 }
 
 /**
- * Archétypes du joueur de référence : la composition « mixte » du banc des
- * passifs. Ses stats restent la ligne moyenne de rareté (RARITY_BASE), seuls
- * les ultimes s'ajoutent — la bande d'équilibre des ultimes garantit que la
- * composition pèse peu sur la mesure.
- */
-/**
  * L'équipement d'une carte du joueur de référence. Chaque appel tire ses
  * sous-stats dans `rng` : une équipe l'appelle une fois par carte, dans l'ordre.
  */
@@ -352,6 +351,12 @@ export function referencePieces(profile: ReferenceProfile, rng: () => number) {
   })
 }
 
+/**
+ * Archétypes du joueur de référence : la composition « mixte » du banc des
+ * passifs. Ses stats restent la ligne moyenne de rareté (RARITY_BASE), seuls
+ * les ultimes s'ajoutent — la bande d'équilibre des ultimes garantit que la
+ * composition pèse peu sur la mesure.
+ */
 const REFERENCE_ARCHETYPES = ['MAGE', 'FIGHTER', 'SUPPORT'] as const
 
 export function referenceTeam(
