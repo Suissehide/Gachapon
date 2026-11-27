@@ -38,6 +38,7 @@ import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import {
   campaignEncounter,
   encounterPower,
+  hasCampaignEncounter,
   wandererEncounter,
 } from '../content/monsters/encounters'
 import { creditTokensInTx } from '../economy/token-credit'
@@ -575,6 +576,11 @@ export class CampaignDomain {
 
     const byChapter = new Map<number, typeof stages>()
     for (const s of stages) {
+      // Un niveau hors du contenu du jeu n'a pas d'ennemis : il n'est pas
+      // jouable, donc pas montré.
+      if (!hasCampaignEncounter(s.chapter, s.index)) {
+        continue
+      }
       const arr = byChapter.get(s.chapter) ?? []
       arr.push(s)
       byChapter.set(s.chapter, arr)
@@ -1652,7 +1658,7 @@ export class CampaignDomain {
     userId: string,
     stage: { id: string; chapter: number; index: number },
     ctx: StageSimCtx,
-    enemies: GridUnit[] = campaignEncounter(stage.chapter, stage.index),
+    imposed?: GridUnit[],
   ): Promise<{
     won: boolean
     seed: string
@@ -1662,6 +1668,12 @@ export class CampaignDomain {
     teamB: GridUnit[]
   }> {
     const { cfg, setDefs } = ctx
+    // Une ligne de niveau que le contenu du jeu ne décrit pas n'a pas
+    // d'ennemis : elle n'est pas jouable.
+    if (!hasCampaignEncounter(stage.chapter, stage.index)) {
+      throw Boom.notFound(errorMessage('campaign.stageNotFound'))
+    }
+    const enemies = imposed ?? campaignEncounter(stage.chapter, stage.index)
     const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,

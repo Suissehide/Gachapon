@@ -491,6 +491,44 @@ describe('Campaign routes', () => {
     expect(stage?.recommendedPower).toBe(encounterPower(encounter))
   })
 
+  it('un niveau que le contenu du jeu ne décrit pas n’est ni montré ni jouable', async () => {
+    const prisma = (app as any).iocContainer.postgresOrm.prisma
+    const stray = await prisma.campaignStage.create({
+      data: {
+        chapter: 77,
+        index: 1,
+        labelFr: '77-1',
+        labelEn: '77-1',
+        isBoss: false,
+        order: 7701,
+        enemyTeam: [],
+        lootTable: {},
+      },
+    })
+    try {
+      const view = await app.inject({
+        method: 'GET',
+        url: '/campaign',
+        headers: { cookie: cookies },
+      })
+      expect(view.statusCode).toBe(200)
+      expect(
+        (view.json() as { chapters: { chapter: number }[] }).chapters.map(
+          (c) => c.chapter,
+        ),
+      ).not.toContain(77)
+      const fight = await app.inject({
+        method: 'POST',
+        url: `/campaign/stages/${stray.id}/battle`,
+        headers: { cookie: cookies },
+      })
+      expect(fight.statusCode).toBeGreaterThanOrEqual(400)
+      expect(fight.statusCode).toBeLessThan(500)
+    } finally {
+      await prisma.campaignStage.delete({ where: { id: stray.id } })
+    }
+  })
+
   it('POST /battle — une carte sans code de roster est refusée, sans débit d’énergie', async () => {
     const prisma = (app as any).iocContainer.postgresOrm.prisma
     const owner = await prisma.userCard.findUniqueOrThrow({
