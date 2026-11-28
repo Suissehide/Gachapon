@@ -22,7 +22,10 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod/v4'
 
 import type { BattleResult, WandererView } from '../../api/campaign.api.ts'
-import { BattleScene } from '../../components/battle/BattleScene.tsx'
+import {
+  formatBattleTime,
+  GridBattle,
+} from '../../components/battle/gridProto/GridBattle.tsx'
 import {
   CardDropReward,
   DropRail,
@@ -115,7 +118,7 @@ function StageBattlePage() {
   // dock so it only appears after a *dismissed* result — never in the 300ms gap
   // between the scene ending and the popup sliding in.
   const [resultSeen, setResultSeen] = useState(false)
-  const [round, setRound] = useState({ current: 1, total: 1 })
+  const [elapsedMs, setElapsedMs] = useState(0)
 
   const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
 
@@ -181,7 +184,7 @@ function StageBattlePage() {
     setShowResult(false)
     setResultSeen(false)
     setSceneDone(false)
-    setRound({ current: 1, total: 1 })
+    setElapsedMs(0)
     attack.refetch()
   }
 
@@ -209,7 +212,7 @@ function StageBattlePage() {
         </Link>
         {result && (
           <div className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-widest text-amber-700">
-            {t('combat:battle.actionCounter', { count: round.current })}
+            {formatBattleTime(elapsedMs)}
           </div>
         )}
       </div>
@@ -237,12 +240,13 @@ function StageBattlePage() {
           scene + result overlay on !isError to avoid a stale result lingering
           behind the error popup. */}
       {teamReady && result && !attack.isError && (
-        <BattleScene
+        <GridBattle
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={() => setSceneDone(true)}
-          onRoundChange={(current, total) => setRound({ current, total })}
+          onProgress={setElapsedMs}
         />
       )}
 
@@ -318,7 +322,7 @@ function WandererBattlePage() {
   const [attempt, setAttempt] = useState(0)
   const [sceneDone, setSceneDone] = useState(false)
   const [showResult, setShowResult] = useState(false)
-  const [round, setRound] = useState({ current: 1, total: 1 })
+  const [elapsedMs, setElapsedMs] = useState(0)
   const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
   const fight = useFightWanderer(attempt, teamReady)
   const result = fight.data ?? null
@@ -350,7 +354,7 @@ function WandererBattlePage() {
   const handleRetry = () => {
     setShowResult(false)
     setSceneDone(false)
-    setRound({ current: 1, total: 1 })
+    setElapsedMs(0)
     setAttempt((a) => a + 1)
   }
 
@@ -373,7 +377,7 @@ function WandererBattlePage() {
         </Link>
         {result && (
           <div className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-widest text-amber-700">
-            {t('combat:battle.actionCounter', { count: round.current })}
+            {formatBattleTime(elapsedMs)}
           </div>
         )}
       </div>
@@ -399,13 +403,14 @@ function WandererBattlePage() {
 
       {/* `key` remonte la scène à chaque tentative, depuis le premier coup. */}
       {teamReady && result && !fight.isError && (
-        <BattleScene
+        <GridBattle
           key={attempt}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={handleSceneDone}
-          onRoundChange={(current, total) => setRound({ current, total })}
+          onProgress={setElapsedMs}
         />
       )}
 

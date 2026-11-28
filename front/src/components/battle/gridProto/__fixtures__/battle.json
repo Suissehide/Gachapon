@@ -1,0 +1,1903 @@
+{
+  "won": "A",
+  "durationMs": 15209,
+  "teamA": [
+    {
+      "hp": 23081,
+      "atk": 2629,
+      "def": 1089,
+      "spd": 131,
+      "critRate": 69,
+      "critDmg": 335,
+      "armorPen": 66.6394,
+      "lifesteal": 5,
+      "id": "A0",
+      "cell": { "q": -1, "r": 0 },
+      "range": 1,
+      "mobile": true,
+      "element": null,
+      "spell": {
+        "id": "cen-033",
+        "cost": 100,
+        "startEnergy": 50,
+        "shape": { "type": "TARGET" },
+        "effects": [
+          { "type": "DAMAGE", "atkPct": 296 },
+          { "type": "PUSH", "cells": 2 },
+          {
+            "type": "STATUS",
+            "status": "DEF_DOWN",
+            "pct": 44.4,
+            "durationMs": 3000
+          }
+        ]
+      },
+      "rarity": "EPIC",
+      "archetype": "FIGHTER",
+      "level": 70
+    },
+    {
+      "hp": 18050,
+      "atk": 3602,
+      "def": 491,
+      "spd": 112,
+      "critRate": 77,
+      "critDmg": 319,
+      "armorPen": 66.3664,
+      "lifesteal": 8,
+      "id": "A1",
+      "cell": { "q": -2, "r": 1 },
+      "range": 3,
+      "mobile": true,
+      "element": null,
+      "spell": {
+        "id": "ang-028",
+        "cost": 100,
+        "shape": { "type": "CONE", "length": 4 },
+        "effects": [
+          { "type": "DAMAGE", "atkPct": 88.8 },
+          { "type": "DOT", "atkPct": 29.6, "durationMs": 3000 }
+        ]
+      },
+      "rarity": "EPIC",
+      "archetype": "MAGE",
+      "level": 70
+    },
+    {
+      "hp": 24875,
+      "atk": 2048,
+      "def": 920,
+      "spd": 134,
+      "critRate": 73,
+      "critDmg": 355,
+      "armorPen": 62.949999999999996,
+      "lifesteal": 6,
+      "id": "A2",
+      "cell": { "q": -2, "r": 0 },
+      "range": 3,
+      "mobile": true,
+      "element": null,
+      "spell": {
+        "id": "dry-030",
+        "cost": 100,
+        "shape": { "type": "ALL_ALLIES" },
+        "effects": [
+          { "type": "HEAL", "maxHpPct": 17.8 },
+          {
+            "type": "STATUS",
+            "status": "REGEN",
+            "pct": 4.4,
+            "durationMs": 4000
+          },
+          { "type": "CLEANSE" }
+        ]
+      },
+      "rarity": "EPIC",
+      "archetype": "SUPPORT",
+      "level": 70
+    },
+    {
+      "hp": 24672,
+      "atk": 2437,
+      "def": 1368,
+      "spd": 133,
+      "critRate": 72,
+      "critDmg": 337,
+      "armorPen": 69.359104,
+      "lifesteal": 2,
+      "id": "A3",
+      "cell": { "q": -1, "r": 1 },
+      "range": 1,
+      "mobile": true,
+      "element": null,
+      "spell": {
+        "id": "ang-026",
+        "cost": 100,
+        "shape": { "type": "ALL_ALLIES" },
+        "effects": [
+          { "type": "SHIELD", "defPct": 81.4, "durationMs": 4000 },
+          { "type": "STATUS", "status": "IMMUNITY", "durationMs": 2000 },
+          { "type": "CLEANSE" }
+        ]
+      },
+      "rarity": "EPIC",
+      "archetype": "TANK",
+      "level": 70
+    },
+    {
+      "hp": 16567,
+      "atk": 3300,
+      "def": 690,
+      "spd": 136,
+      "critRate": 68,
+      "critDmg": 344,
+      "armorPen": 62.559999999999995,
+      "lifesteal": 3,
+      "id": "A4",
+      "cell": { "q": -2, "r": 2 },
+      "range": 4,
+      "mobile": true,
+      "element": null,
+      "spell": {
+        "id": "cen-034",
+        "cost": 100,
+        "shape": { "type": "FARTHEST_ENEMY" },
+        "effects": [
+          { "type": "DAMAGE", "atkPct": 325.6 },
+          {
+            "type": "STATUS",
+            "status": "MARK",
+            "pct": 29.6,
+            "durationMs": 4000
+          }
+        ]
+      },
+      "rarity": "EPIC",
+      "archetype": "RANGER",
+      "level": 70
+    }
+  ],
+  "teamB": [
+    {
+      "critRate": 5,
+      "critDmg": 150,
+      "armorPen": 0,
+      "lifesteal": 0,
+      "id": "B0",
+      "cell": { "q": 1, "r": 0 },
+      "hp": 147865,
+      "atk": 4462,
+      "def": 2723,
+      "spd": 95,
+      "range": 3,
+      "mobile": true,
+      "boss": true,
+      "element": "EARTH",
+      "spell": {
+        "id": "boss-summoner",
+        "cost": 100,
+        "shape": { "type": "SELF" },
+        "effects": [
+          {
+            "type": "SUMMON",
+            "summon": { "hpPct": 30, "atkPct": 70, "range": 1, "mobile": true }
+          }
+        ]
+      },
+      "name": "L’Invocateur",
+      "imageUrl": "monsters/bosses/BOSS-014"
+    },
+    {
+      "critRate": 5,
+      "critDmg": 150,
+      "armorPen": 0,
+      "lifesteal": 0,
+      "id": "B1",
+      "cell": { "q": 2, "r": -2 },
+      "hp": 29573,
+      "atk": 0,
+      "def": 2723,
+      "spd": 100,
+      "range": 1,
+      "mobile": false,
+      "basicAttack": false,
+      "energyPerSec": 20,
+      "element": "EARTH",
+      "spell": {
+        "id": "totem-bone",
+        "cost": 100,
+        "shape": { "type": "ALLY_BOSS" },
+        "effects": [{ "type": "SHIELD", "maxHpPct": 4, "durationMs": 4000 }]
+      },
+      "name": "Totem d’os",
+      "imageUrl": null
+    },
+    {
+      "critRate": 5,
+      "critDmg": 150,
+      "armorPen": 0,
+      "lifesteal": 0,
+      "id": "B2",
+      "cell": { "q": 2, "r": 1 },
+      "hp": 29573,
+      "atk": 0,
+      "def": 2723,
+      "spd": 100,
+      "range": 1,
+      "mobile": false,
+      "basicAttack": false,
+      "energyPerSec": 20,
+      "element": "EARTH",
+      "spell": {
+        "id": "totem-crypt",
+        "cost": 100,
+        "shape": { "type": "ALLY_BOSS" },
+        "effects": [{ "type": "ENERGY_GIVE", "pct": 15 }]
+      },
+      "name": "Totem de la crypte",
+      "imageUrl": null
+    }
+  ],
+  "log": [
+    {
+      "t": 0,
+      "type": "MOVE",
+      "unitId": "A3",
+      "from": { "q": -1, "r": 1 },
+      "to": { "q": 0, "r": 1 },
+      "durationMs": 400
+    },
+    {
+      "t": 0,
+      "type": "MOVE",
+      "unitId": "A0",
+      "from": { "q": -1, "r": 0 },
+      "to": { "q": 0, "r": 0 },
+      "durationMs": 400
+    },
+    {
+      "t": 41,
+      "targetId": "B0",
+      "damage": 3619,
+      "targetHp": 144246,
+      "targetEnergy": 3.67,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 414,
+      "targetId": "B0",
+      "damage": 4615,
+      "targetHp": 139631,
+      "targetEnergy": 8.35,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 70
+    },
+    {
+      "t": 421,
+      "targetId": "B0",
+      "damage": 5621,
+      "targetHp": 134010,
+      "targetEnergy": 14.06,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 747,
+      "targetId": "B0",
+      "damage": 1329,
+      "targetHp": 132681,
+      "targetEnergy": 15.4,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": false,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 1119,
+      "targetId": "A0",
+      "damage": 2136,
+      "targetHp": 20945,
+      "targetEnergy": 83.88,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 35.4
+    },
+    {
+      "t": 1160,
+      "targetId": "B0",
+      "damage": 1019,
+      "targetHp": 131662,
+      "targetEnergy": 36.44,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": false,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 1321,
+      "targetId": "B0",
+      "damage": 1880,
+      "targetHp": 129782,
+      "targetEnergy": 38.34,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": false,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 1524,
+      "targetId": "B0",
+      "damage": 5621,
+      "targetHp": 124161,
+      "targetEnergy": 44.05,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 1559,
+      "targetId": "B0",
+      "damage": 4615,
+      "healed": 231,
+      "targetHp": 119546,
+      "targetEnergy": 48.73,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 1875,
+      "targetId": "B0",
+      "damage": 4477,
+      "targetHp": 115069,
+      "targetEnergy": 53.27,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 2279,
+      "targetId": "B0",
+      "damage": 3619,
+      "targetHp": 111450,
+      "targetEnergy": 56.94,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 2627,
+      "targetId": "B0",
+      "damage": 5621,
+      "targetHp": 105829,
+      "targetEnergy": 62.64,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 2660,
+      "targetId": "B0",
+      "damage": 1880,
+      "targetHp": 103949,
+      "targetEnergy": 64.55,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": false,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 2698,
+      "targetId": "A0",
+      "damage": 2136,
+      "targetHp": 19040,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 84.55
+    },
+    {
+      "t": 2704,
+      "type": "CAST",
+      "casterId": "A0",
+      "spellId": "cen-033",
+      "targetIds": ["B0"],
+      "targetId": "B0",
+      "durationMs": 500
+    },
+    {
+      "t": 2704,
+      "targetId": "B0",
+      "damage": 4078,
+      "healed": 204,
+      "targetHp": 99871,
+      "targetEnergy": 88.69,
+      "type": "DAMAGE",
+      "sourceId": "A0",
+      "kind": "SPELL"
+    },
+    {
+      "t": 2704,
+      "type": "DISPLACE",
+      "unitId": "B0",
+      "from": { "q": 1, "r": 0 },
+      "to": { "q": 3, "r": 0 },
+      "kind": "PUSH",
+      "durationMs": 250
+    },
+    {
+      "t": 2704,
+      "type": "STATUS",
+      "sourceId": "A0",
+      "targetId": "B0",
+      "status": "DEF_DOWN",
+      "pct": 44.4,
+      "durationMs": 3000
+    },
+    {
+      "t": 3003,
+      "type": "MOVE",
+      "unitId": "A3",
+      "from": { "q": 0, "r": 1 },
+      "to": { "q": 1, "r": 1 },
+      "durationMs": 400
+    },
+    {
+      "t": 3204,
+      "type": "MOVE",
+      "unitId": "A0",
+      "from": { "q": 0, "r": 0 },
+      "to": { "q": 1, "r": -1 },
+      "durationMs": 400
+    },
+    {
+      "t": 3398,
+      "type": "MOVE",
+      "unitId": "A2",
+      "from": { "q": -2, "r": 0 },
+      "to": { "q": -1, "r": 0 },
+      "durationMs": 400
+    },
+    {
+      "t": 3403,
+      "targetId": "B2",
+      "damage": 1329,
+      "targetHp": 28244,
+      "targetEnergy": 74.8,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": false,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 3604,
+      "targetId": "B1",
+      "damage": 4615,
+      "healed": 231,
+      "targetHp": 24958,
+      "targetEnergy": 95.49,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 3730,
+      "targetId": "B1",
+      "damage": 5621,
+      "targetHp": 19337,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 3798,
+      "targetId": "B1",
+      "damage": 3619,
+      "targetHp": 15718,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 3800,
+      "type": "CAST",
+      "casterId": "B1",
+      "spellId": "totem-bone",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 3800,
+      "type": "STATUS",
+      "sourceId": "B1",
+      "targetId": "B0",
+      "status": "SHIELD",
+      "amount": 5915,
+      "durationMs": 4000
+    },
+    {
+      "t": 3999,
+      "type": "MOVE",
+      "unitId": "A1",
+      "from": { "q": -2, "r": 1 },
+      "to": { "q": -1, "r": 1 },
+      "durationMs": 400
+    },
+    {
+      "t": 4277,
+      "targetId": "A3",
+      "damage": 1884,
+      "targetHp": 22788,
+      "targetEnergy": 71.45,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 4399,
+      "targetId": "B1",
+      "damage": 1880,
+      "targetHp": 13838,
+      "targetEnergy": 21.52,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": false,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 4531,
+      "targetId": "B2",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 23767,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 91.45
+    },
+    {
+      "t": 4600,
+      "type": "CAST",
+      "casterId": "B2",
+      "spellId": "totem-crypt",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 4749,
+      "targetId": "B1",
+      "damage": 1378,
+      "healed": 69,
+      "targetHp": 12460,
+      "targetEnergy": 35.51,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": false,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 4833,
+      "targetId": "B1",
+      "damage": 1634,
+      "targetHp": 10826,
+      "targetEnergy": 45.47,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": false,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 4917,
+      "targetId": "B1",
+      "damage": 3619,
+      "targetHp": 7207,
+      "targetEnergy": 65.51,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 5659,
+      "targetId": "B2",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 19290,
+      "targetEnergy": 43.89,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 5738,
+      "targetId": "B1",
+      "damage": 1880,
+      "targetHp": 5327,
+      "targetEnergy": 91.47,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": false,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 5856,
+      "type": "CAST",
+      "casterId": "B0",
+      "spellId": "boss-summoner",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 5856,
+      "type": "SUMMON",
+      "casterId": "B0",
+      "unit": {
+        "range": 1,
+        "mobile": true,
+        "id": "B0+1",
+        "cell": { "q": 2, "r": 0 },
+        "hp": 44360,
+        "atk": 3123,
+        "def": 2723,
+        "spd": 95,
+        "critRate": 5,
+        "critDmg": 150,
+        "armorPen": 0,
+        "lifesteal": 0,
+        "element": "EARTH"
+      },
+      "cell": { "q": 2, "r": 0 }
+    },
+    {
+      "t": 5894,
+      "targetId": "B1",
+      "damage": 4615,
+      "healed": 231,
+      "targetHp": 712,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 5900,
+      "type": "CAST",
+      "casterId": "B1",
+      "spellId": "totem-bone",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 5900,
+      "type": "STATUS",
+      "sourceId": "B1",
+      "targetId": "B0",
+      "status": "SHIELD",
+      "amount": 5915,
+      "durationMs": 4000
+    },
+    {
+      "t": 5936,
+      "type": "CAST",
+      "casterId": "A4",
+      "spellId": "cen-034",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 5936,
+      "targetId": "B0",
+      "damage": 5321,
+      "absorbed": 5321,
+      "targetHp": 99871,
+      "targetEnergy": 0,
+      "type": "DAMAGE",
+      "sourceId": "A4",
+      "kind": "SPELL"
+    },
+    {
+      "t": 5936,
+      "type": "STATUS",
+      "sourceId": "A4",
+      "targetId": "B0",
+      "status": "MARK",
+      "pct": 29.6,
+      "durationMs": 4000
+    },
+    {
+      "t": 6036,
+      "type": "CAST",
+      "casterId": "A2",
+      "spellId": "dry-030",
+      "targetIds": ["A2", "A1", "A4", "A0", "A3"],
+      "durationMs": 500
+    },
+    {
+      "t": 6036,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A0",
+      "healed": 3306,
+      "targetHp": 23081
+    },
+    {
+      "t": 6036,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 1704,
+      "targetHp": 24672
+    },
+    {
+      "t": 6036,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A2",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 6036,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A1",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 6036,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A4",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 6036,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A0",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 6036,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 6356,
+      "targetId": "A3",
+      "damage": 1319,
+      "targetHp": 23353,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "B0+1",
+      "crit": false
+    },
+    {
+      "t": 6356,
+      "targetId": "A3",
+      "damage": 1884,
+      "targetHp": 21469,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 6436,
+      "targetId": "B1",
+      "damage": 5621,
+      "targetHp": 0,
+      "targetEnergy": 14.33,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    { "t": 6436, "type": "DEATH", "unitId": "B1" },
+    {
+      "t": 6536,
+      "targetId": "B0+1",
+      "damage": 3619,
+      "targetHp": 40741,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 6787,
+      "type": "CAST",
+      "casterId": "A3",
+      "spellId": "ang-026",
+      "targetIds": ["A3", "A0", "A1", "A4", "A2"],
+      "durationMs": 500
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A3",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A0",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A1",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A4",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A2",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A3",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A0",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A1",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A4",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 6787,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A2",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 7036,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 1086,
+      "targetHp": 22555
+    },
+    {
+      "t": 7039,
+      "type": "MOVE",
+      "unitId": "A0",
+      "from": { "q": 1, "r": -1 },
+      "to": { "q": 1, "r": 0 },
+      "durationMs": 400
+    },
+    {
+      "t": 7077,
+      "targetId": "B2",
+      "damage": 5998,
+      "targetHp": 13292,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 7100,
+      "type": "CAST",
+      "casterId": "B2",
+      "spellId": "totem-crypt",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 7100,
+      "type": "ENERGY",
+      "sourceId": "B2",
+      "targetId": "B0",
+      "delta": 15,
+      "targetEnergy": 35
+    },
+    {
+      "t": 7287,
+      "targetId": "B2",
+      "damage": 1329,
+      "healed": 27,
+      "targetHp": 11963,
+      "targetEnergy": 10.48,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": false,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 7439,
+      "targetId": "B0+1",
+      "damage": 4615,
+      "targetHp": 36126,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 7539,
+      "targetId": "B2",
+      "damage": 5621,
+      "targetHp": 6342,
+      "targetEnergy": 44.03,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 7655,
+      "targetId": "B0+1",
+      "damage": 3619,
+      "targetHp": 32507,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 7935,
+      "targetId": "A3",
+      "damage": 1884,
+      "absorbed": 1114,
+      "targetHp": 21812,
+      "targetEnergy": 24.68,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 55
+    },
+    { "t": 7935, "type": "STATUS_END", "targetId": "A3", "status": "SHIELD" },
+    {
+      "t": 7935,
+      "targetId": "A3",
+      "damage": 1319,
+      "targetHp": 20493,
+      "targetEnergy": 32.7,
+      "type": "ATTACK",
+      "attackerId": "B0+1",
+      "crit": false
+    },
+    {
+      "t": 8036,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 1086,
+      "targetHp": 21579
+    },
+    {
+      "t": 8415,
+      "targetId": "B2",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 1865,
+      "targetEnergy": 84.26,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 52.7
+    },
+    {
+      "t": 8416,
+      "type": "CAST",
+      "casterId": "A1",
+      "spellId": "ang-028",
+      "targetIds": ["B0+1", "B2", "B0"],
+      "targetId": "B2",
+      "cells": [
+        { "q": 0, "r": 1 },
+        { "q": 0, "r": 2 },
+        { "q": 1, "r": 0 },
+        { "q": 1, "r": 1 },
+        { "q": 1, "r": 2 },
+        { "q": 2, "r": 0 },
+        { "q": 2, "r": 1 },
+        { "q": 3, "r": -1 },
+        { "q": 3, "r": 0 }
+      ],
+      "durationMs": 500
+    },
+    {
+      "t": 8416,
+      "targetId": "B0+1",
+      "damage": 5326,
+      "targetHp": 27181,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "kind": "SPELL",
+      "crit": true
+    },
+    {
+      "t": 8416,
+      "targetId": "B2",
+      "damage": 1670,
+      "targetHp": 195,
+      "targetEnergy": 92.75,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "kind": "SPELL"
+    },
+    {
+      "t": 8416,
+      "targetId": "B0",
+      "damage": 6902,
+      "absorbed": 594,
+      "targetHp": 93563,
+      "targetEnergy": 61.4,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "kind": "SPELL",
+      "crit": true
+    },
+    { "t": 8416, "type": "STATUS_END", "targetId": "B0", "status": "SHIELD" },
+    {
+      "t": 8416,
+      "type": "STATUS",
+      "sourceId": "A1",
+      "targetId": "B0+1",
+      "status": "DOT",
+      "durationMs": 3000,
+      "amount": 557
+    },
+    {
+      "t": 8416,
+      "type": "STATUS",
+      "sourceId": "A1",
+      "targetId": "B2",
+      "status": "DOT",
+      "durationMs": 3000,
+      "amount": 557
+    },
+    {
+      "t": 8416,
+      "type": "STATUS",
+      "sourceId": "A1",
+      "targetId": "B0",
+      "status": "DOT",
+      "durationMs": 3000,
+      "amount": 557
+    },
+    {
+      "t": 8584,
+      "targetId": "B0+1",
+      "damage": 4615,
+      "targetHp": 22566,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 8642,
+      "targetId": "B2",
+      "damage": 5621,
+      "targetHp": 0,
+      "targetEnergy": 98.26,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 60
+    },
+    { "t": 8642, "type": "DEATH", "unitId": "B2" },
+    {
+      "t": 8774,
+      "targetId": "B0+1",
+      "damage": 1019,
+      "targetHp": 21547,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": false,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 8916,
+      "targetId": "B0+1",
+      "damage": 5998,
+      "targetHp": 15549,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 9036,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 1086,
+      "targetHp": 22755
+    },
+    {
+      "t": 9416,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "targetId": "B0+1",
+      "kind": "DOT",
+      "damage": 557,
+      "targetHp": 14992
+    },
+    {
+      "t": 9416,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "targetId": "B0",
+      "kind": "DOT",
+      "damage": 722,
+      "targetHp": 92841,
+      "targetEnergy": 62.13
+    },
+    {
+      "t": 9514,
+      "targetId": "A3",
+      "damage": 1884,
+      "targetHp": 20871,
+      "targetEnergy": 64.15,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 82.13
+    },
+    {
+      "t": 9514,
+      "targetId": "A3",
+      "damage": 1319,
+      "targetHp": 19552,
+      "targetEnergy": 72.17,
+      "type": "ATTACK",
+      "attackerId": "B0+1",
+      "crit": false
+    },
+    {
+      "t": 9543,
+      "targetId": "B0+1",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 10515,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 92.17
+    },
+    {
+      "t": 9729,
+      "type": "CAST",
+      "casterId": "A0",
+      "spellId": "cen-033",
+      "targetIds": ["B0+1"],
+      "targetId": "B0+1",
+      "durationMs": 500
+    },
+    {
+      "t": 9729,
+      "targetId": "B0+1",
+      "damage": 13660,
+      "targetHp": 0,
+      "type": "DAMAGE",
+      "sourceId": "A0",
+      "kind": "SPELL",
+      "crit": true
+    },
+    { "t": 9729, "type": "DEATH", "unitId": "B0+1" },
+    {
+      "t": 9745,
+      "type": "MOVE",
+      "unitId": "A4",
+      "from": { "q": -2, "r": 2 },
+      "to": { "q": -1, "r": 2 },
+      "durationMs": 400
+    },
+    {
+      "t": 9893,
+      "type": "MOVE",
+      "unitId": "A2",
+      "from": { "q": -1, "r": 0 },
+      "to": { "q": 0, "r": 0 },
+      "durationMs": 400
+    },
+    {
+      "t": 10036,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 1086,
+      "targetHp": 20728
+    },
+    {
+      "t": 10145,
+      "targetId": "B0",
+      "damage": 1634,
+      "targetHp": 91207,
+      "targetEnergy": 83.79,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": false,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 10229,
+      "type": "MOVE",
+      "unitId": "A0",
+      "from": { "q": 1, "r": 0 },
+      "to": { "q": 2, "r": 0 },
+      "durationMs": 400
+    },
+    {
+      "t": 10255,
+      "type": "MOVE",
+      "unitId": "A1",
+      "from": { "q": -1, "r": 1 },
+      "to": { "q": 0, "r": 1 },
+      "durationMs": 400
+    },
+    {
+      "t": 10293,
+      "targetId": "B0",
+      "damage": 3619,
+      "targetHp": 87588,
+      "targetEnergy": 87.46,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 10416,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "targetId": "B0",
+      "kind": "DOT",
+      "damage": 557,
+      "targetHp": 87031,
+      "targetEnergy": 88.03
+    },
+    {
+      "t": 10629,
+      "targetId": "B0",
+      "damage": 1378,
+      "targetHp": 85653,
+      "targetEnergy": 89.42,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": false,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 10655,
+      "targetId": "B0",
+      "damage": 5998,
+      "targetHp": 79655,
+      "targetEnergy": 95.51,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": true,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 10671,
+      "type": "MOVE",
+      "unitId": "A3",
+      "from": { "q": 1, "r": 1 },
+      "to": { "q": 2, "r": 1 },
+      "durationMs": 400
+    },
+    {
+      "t": 11071,
+      "targetId": "B0",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 75178,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 11093,
+      "type": "CAST",
+      "casterId": "B0",
+      "spellId": "boss-summoner",
+      "targetIds": ["B0"],
+      "durationMs": 500
+    },
+    {
+      "t": 11093,
+      "type": "SUMMON",
+      "casterId": "B0",
+      "unit": {
+        "range": 1,
+        "mobile": true,
+        "id": "B0+2",
+        "cell": { "q": 3, "r": -1 },
+        "hp": 44360,
+        "atk": 3123,
+        "def": 2723,
+        "spd": 95,
+        "critRate": 5,
+        "critDmg": 150,
+        "armorPen": 0,
+        "lifesteal": 0,
+        "element": "EARTH"
+      },
+      "cell": { "q": 3, "r": -1 }
+    },
+    {
+      "t": 11248,
+      "targetId": "B0",
+      "damage": 1634,
+      "targetHp": 73544,
+      "targetEnergy": 1.66,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": false,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 11412,
+      "targetId": "B0",
+      "damage": 3619,
+      "targetHp": 69925,
+      "targetEnergy": 5.33,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 11416,
+      "type": "DAMAGE",
+      "sourceId": "A1",
+      "targetId": "B0",
+      "kind": "DOT",
+      "damage": 557,
+      "targetHp": 69368,
+      "targetEnergy": 5.89
+    },
+    {
+      "t": 11593,
+      "targetId": "A3",
+      "damage": 1884,
+      "targetHp": 18934,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 25.89
+    },
+    {
+      "t": 11593,
+      "targetId": "A0",
+      "damage": 2242,
+      "targetHp": 20839,
+      "targetEnergy": 34.57,
+      "type": "ATTACK",
+      "attackerId": "B0+2",
+      "crit": true
+    },
+    {
+      "t": 11774,
+      "targetId": "B0",
+      "damage": 1378,
+      "healed": 69,
+      "targetHp": 67990,
+      "targetEnergy": 27.29,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": false,
+      "attackerEnergy": 54.57
+    },
+    {
+      "t": 11994,
+      "targetId": "B0",
+      "damage": 1880,
+      "targetHp": 66110,
+      "targetEnergy": 29.2,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": false,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 12199,
+      "type": "CAST",
+      "casterId": "A3",
+      "spellId": "ang-026",
+      "targetIds": ["A3", "A0", "A1", "A2", "A4"],
+      "durationMs": 500
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A3",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A0",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A1",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A2",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A4",
+      "status": "SHIELD",
+      "amount": 1114,
+      "durationMs": 4000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A3",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A0",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A1",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A2",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 12199,
+      "type": "STATUS",
+      "sourceId": "A3",
+      "targetId": "A4",
+      "status": "IMMUNITY",
+      "durationMs": 2000
+    },
+    {
+      "t": 12351,
+      "type": "CAST",
+      "casterId": "A4",
+      "spellId": "cen-034",
+      "targetIds": ["B0+2"],
+      "durationMs": 500
+    },
+    {
+      "t": 12351,
+      "targetId": "B0+2",
+      "damage": 5321,
+      "targetHp": 39039,
+      "type": "DAMAGE",
+      "sourceId": "A4",
+      "kind": "SPELL"
+    },
+    {
+      "t": 12351,
+      "type": "STATUS",
+      "sourceId": "A4",
+      "targetId": "B0+2",
+      "status": "MARK",
+      "pct": 29.6,
+      "durationMs": 4000
+    },
+    {
+      "t": 12531,
+      "type": "CAST",
+      "casterId": "A2",
+      "spellId": "dry-030",
+      "targetIds": ["A2", "A1", "A0", "A4", "A3"],
+      "durationMs": 500
+    },
+    {
+      "t": 12531,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A0",
+      "healed": 2173,
+      "targetHp": 23081
+    },
+    {
+      "t": 12531,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 4392,
+      "targetHp": 23326
+    },
+    {
+      "t": 12531,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A2",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 12531,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A1",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 12531,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A0",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 12531,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A4",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 12531,
+      "type": "STATUS",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "status": "REGEN",
+      "pct": 4.4,
+      "durationMs": 4000
+    },
+    {
+      "t": 12699,
+      "targetId": "B0",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 61633,
+      "targetEnergy": 33.74,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 12851,
+      "targetId": "B0",
+      "damage": 5621,
+      "targetHp": 56012,
+      "targetEnergy": 39.44,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 12919,
+      "targetId": "B0",
+      "damage": 1378,
+      "targetHp": 54634,
+      "targetEnergy": 40.84,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": false,
+      "attackerEnergy": 74.57
+    },
+    {
+      "t": 13031,
+      "targetId": "B0",
+      "damage": 3619,
+      "targetHp": 51015,
+      "targetEnergy": 44.51,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": true,
+      "attackerEnergy": 20
+    },
+    {
+      "t": 13172,
+      "targetId": "A3",
+      "damage": 1884,
+      "absorbed": 1114,
+      "targetHp": 22646,
+      "targetEnergy": 24.68,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 64.51
+    },
+    { "t": 13172, "type": "STATUS_END", "targetId": "A3", "status": "SHIELD" },
+    {
+      "t": 13172,
+      "targetId": "A0",
+      "damage": 2242,
+      "absorbed": 1114,
+      "targetHp": 21953,
+      "targetEnergy": 81.9,
+      "type": "ATTACK",
+      "attackerId": "B0+2",
+      "crit": true
+    },
+    { "t": 13172, "type": "STATUS_END", "targetId": "A0", "status": "SHIELD" },
+    {
+      "t": 13333,
+      "targetId": "B0",
+      "damage": 5998,
+      "targetHp": 45017,
+      "targetEnergy": 70.6,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": true,
+      "attackerEnergy": 80
+    },
+    {
+      "t": 13531,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 1086,
+      "targetHp": 23732
+    },
+    {
+      "t": 13531,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A0",
+      "healed": 1016,
+      "targetHp": 22969
+    },
+    {
+      "t": 13827,
+      "targetId": "B0",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 40540,
+      "targetEnergy": 75.14,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 44.68
+    },
+    {
+      "t": 13954,
+      "targetId": "B0",
+      "damage": 5621,
+      "targetHp": 34919,
+      "targetEnergy": 80.84,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 14064,
+      "targetId": "B0",
+      "damage": 4615,
+      "healed": 112,
+      "targetHp": 30304,
+      "targetEnergy": 85.52,
+      "type": "ATTACK",
+      "attackerId": "A0",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 14150,
+      "targetId": "B0",
+      "damage": 1019,
+      "targetHp": 29285,
+      "targetEnergy": 86.56,
+      "type": "ATTACK",
+      "attackerId": "A2",
+      "crit": false,
+      "attackerEnergy": 40
+    },
+    {
+      "t": 14531,
+      "type": "HEAL",
+      "sourceId": "A2",
+      "targetId": "A3",
+      "healed": 850,
+      "targetHp": 24672
+    },
+    {
+      "t": 14672,
+      "targetId": "B0",
+      "damage": 5998,
+      "targetHp": 23287,
+      "targetEnergy": 92.64,
+      "type": "ATTACK",
+      "attackerId": "A1",
+      "crit": true,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 14751,
+      "targetId": "A0",
+      "damage": 1495,
+      "targetHp": 21586,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "B0+2",
+      "crit": false
+    },
+    {
+      "t": 14751,
+      "targetId": "A3",
+      "damage": 1884,
+      "targetHp": 22788,
+      "targetEnergy": 56.14,
+      "type": "ATTACK",
+      "attackerId": "B0",
+      "crit": false,
+      "attackerEnergy": 100
+    },
+    {
+      "t": 14955,
+      "targetId": "B0",
+      "damage": 4477,
+      "healed": 90,
+      "targetHp": 18810,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A3",
+      "crit": true,
+      "attackerEnergy": 76.14
+    },
+    {
+      "t": 15057,
+      "targetId": "B0",
+      "damage": 5621,
+      "targetHp": 13189,
+      "targetEnergy": 100,
+      "type": "ATTACK",
+      "attackerId": "A4",
+      "crit": true,
+      "attackerEnergy": 60
+    },
+    {
+      "t": 15209,
+      "type": "CAST",
+      "casterId": "A0",
+      "spellId": "cen-033",
+      "targetIds": ["B0"],
+      "targetId": "B0",
+      "durationMs": 500
+    },
+    {
+      "t": 15209,
+      "targetId": "B0",
+      "damage": 13660,
+      "healed": 659,
+      "targetHp": 0,
+      "targetEnergy": 100,
+      "type": "DAMAGE",
+      "sourceId": "A0",
+      "kind": "SPELL",
+      "crit": true
+    },
+    { "t": 15209, "type": "DEATH", "unitId": "B0" },
+    { "t": 15209, "type": "DEATH", "unitId": "B0+2" },
+    { "t": 15209, "type": "WIN", "side": "A" }
+  ]
+}

@@ -11,26 +11,18 @@
     "def": "DEF",
     "atk": "ATK",
     "atkHint": "0: it just takes hits",
-    "pattern": "Attack",
-    "patterns": {
-      "BASIC": "Single hit",
-      "AOE_3": "Area (3 targets)",
-      "MULTI_2": "2 targets",
-      "MONO_AMPLIFIED": "Heavy hit (×2.5)",
-      "MONO_DOUBLE": "Double hit"
-    },
     "fight": "Strike",
     "settings": "Settings",
     "damage": "{{value}} damage",
-    "detail": "Over {{turns}} turns · ≈ {{perTurn}} per turn",
+    "detail": "Over {{seconds}} s · ≈ {{perSecond}} per second",
     "perDummy": "{{name}}: {{value}}",
     "history": {
       "title": "Recent tries",
-      "legend": "damage · /turn",
+      "legend": "damage · /s",
       "record": "Record",
-      "recordDetail": "{{perTurn}} per turn · try #{{n}}",
-      "turns": "{{count}} turns",
-      "perTurn": "{{value}}/t",
+      "recordDetail": "{{perSecond}} per second · try #{{n}}",
+      "seconds": "{{count}} s",
+      "perSecond": "{{value}}/s",
       "reload": "Reload",
       "empty": "Your tries will show up here."
     }
@@ -349,5 +341,9 @@
     },
     "teamA": "Your team",
     "teamB": "Enemy team"
+  },
+  "grid": {
+    "summon": "Summon",
+    "elapsed": "Battle time elapsed"
   }
 }

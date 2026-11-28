@@ -1,7 +1,7 @@
 import { apiUrl } from '../constants/config.constant.ts'
 import i18n from '../i18n/index.ts'
 import { handleHttpError } from '../libs/httpErrorHandler.ts'
-import type { SimulatorUnit } from './combat.api.ts'
+import type { GridBattleBase } from './combat.api.ts'
 import type { EquipmentDrop } from './equipment.api.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 
@@ -84,14 +84,9 @@ export type BattleRewards = {
   cardDrop: CardDrop | null
 }
 
-export type BattleLogEntry = Record<string, unknown> & { type: string }
-
-export type BattleResult = {
+export type BattleResult = GridBattleBase & {
   won: boolean
-  log: BattleLogEntry[]
   rewards: BattleRewards | null
-  teamA: SimulatorUnit[]
-  teamB: SimulatorUnit[]
 }
 
 export type WandererView = {

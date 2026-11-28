@@ -21,7 +21,7 @@ export function useTrainingDummy(dummies: DummySpec[], attempt: number) {
           dummies,
           team: result.teamA.map((u) => u.element ?? null),
           totalDamage: result.damageByDummy.reduce((a, b) => a + b, 0),
-          turns: result.turns,
+          durationMs: result.durationMs,
           damageByDummy: result.damageByDummy,
         })
       }
