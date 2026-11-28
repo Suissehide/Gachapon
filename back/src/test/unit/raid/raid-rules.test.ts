@@ -1,3 +1,4 @@
+import { RAID_HP_PER_MEMBER } from '../../../main/domain/content/monsters/encounter-scales'
 import { describe, expect, it } from '@jest/globals'
 
 import type { LogEntry } from '../../../main/domain/combat/battle-simulator.domain'
@@ -100,6 +101,20 @@ describe('raid-rules — PV', () => {
     // 164000 × 10 × (1 + 0,25 × 3) = 2 870 000 ; 12345 × 10 × 1,3 = 160 485
     expect(raidMaxHp(164000, 10, { ...base, levelBonusPct: 25, level: 3 })).toBe(2870000)
     expect(raidMaxHp(12345, 10, { ...base, levelBonusPct: 15, level: 2 })).toBe(160485)
+  })
+
+  it('une barre de fin de jeu dépasse un entier 32 bits et reste exacte', () => {
+    const hp = raidMaxHp(RAID_HP_PER_MEMBER, 35, {
+      minMembers: 10,
+      levelBonusPct: 100,
+      level: 30,
+    })
+    expect(hp).toBeGreaterThan(2 ** 31)
+    expect(Number.isSafeInteger(hp)).toBe(true)
+  })
+
+  it('le défaut de PV par membre est celui que la calibration a mesuré', () => {
+    expect(DEFAULTS['raid.baseHpPerMember']).toBe(RAID_HP_PER_MEMBER)
   })
 })
 

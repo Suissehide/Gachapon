@@ -1020,8 +1020,8 @@ model TeamRaid {
   weekKey            String
   bossId             String
   boss               RaidBoss  @relation(fields: [bossId], references: [id])
-  maxHp              Int
-  hp                 Int
+  maxHp              BigInt
+  hp                 BigInt
   memberCountAtStart Int
   /// Niveau de difficulté de l'équipe, figé à la création comme
   /// `memberCountAtStart`. Multiplie les PV du boss et majore les lots.
@@ -1042,7 +1042,7 @@ model RaidAttack {
   raid        TeamRaid @relation(fields: [raidId], references: [id], onDelete: Cascade)
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  damage      Int
+  damage      BigInt
   seed        String
   userCardIds String[]
   createdAt   DateTime @default(now())

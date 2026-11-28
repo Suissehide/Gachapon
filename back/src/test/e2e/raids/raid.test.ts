@@ -233,6 +233,42 @@ describe('routes de raid', () => {
     expect(second.json().id).toBe(body.id)
   })
 
+  it('une barre au-delà d’un entier 32 bits se lit et s’attaque sans perte', async () => {
+    const big = 5_000_000_000
+    const raid = await prisma.teamRaid.findFirst({ where: { teamId } })
+    await prisma.teamRaid.update({
+      where: { id: raid.id },
+      data: { maxHp: big, hp: big - 3_000_000_000 },
+    })
+    const attack = await prisma.raidAttack.create({
+      data: {
+        raidId: raid.id,
+        userId: userIdA,
+        damage: 3_000_000_000,
+        seed: 'grand-entier',
+        userCardIds: [],
+      },
+    })
+    try {
+      const view = await app.inject({
+        method: 'GET',
+        url: `/teams/${teamId}/raid`,
+        headers: { cookie: cookiesA },
+      })
+      expect(view.statusCode).toBe(200)
+      expect(view.json().maxHp).toBe(big)
+      expect(view.json().hp).toBe(2_000_000_000)
+      expect(view.json().damageDone).toBe(3_000_000_000)
+      expect(view.json().me.damage).toBe(3_000_000_000)
+    } finally {
+      await prisma.raidAttack.delete({ where: { id: attack.id } })
+      await prisma.teamRaid.update({
+        where: { id: raid.id },
+        data: { maxHp: HUGE_HP_PER_MEMBER * 2, hp: HUGE_HP_PER_MEMBER * 2 },
+      })
+    }
+  })
+
   it('GET /teams/:id/raid/contributions renvoie une liste vide au départ', async () => {
     const res = await app.inject({
       method: 'GET',

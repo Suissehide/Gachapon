@@ -254,7 +254,8 @@ export class RaidDomain implements IRaidDomain {
             defenseK: cfg['combat.defMitigationRef'],
           })
 
-          const hpBefore = raid.hp
+          const hpBefore = Number(raid.hp)
+          const maxHp = Number(raid.maxHp)
           // On ne comptabilise jamais l'overkill (non-objectif de la spec) :
           // les dégâts enregistrés sont plafonnés aux PV restants avant le
           // coup, pour que hpAfter === hpBefore - damage reste toujours vrai
@@ -275,7 +276,7 @@ export class RaidDomain implements IRaidDomain {
 
           const newTiers = await this.#grantCrossedTiers(
             tx,
-            raid,
+            { id: raid.id, weekKey: raid.weekKey, level: raid.level, maxHp },
             userId,
             hpBefore,
             hpAfter,
@@ -289,7 +290,7 @@ export class RaidDomain implements IRaidDomain {
             damage,
             hpBefore,
             hpAfter,
-            maxHp: raid.maxHp,
+            maxHp,
             killed,
             newTiers,
             attacksRemainingToday: attacksRemaining(used + 1, perDay),
@@ -487,7 +488,7 @@ export class RaidDomain implements IRaidDomain {
         raid.teamId,
         {
           bossName: raid.boss.name,
-          pct: raidPct(raid.maxHp - raid.hp, raid.maxHp),
+          pct: raidPct(Number(raid.maxHp - raid.hp), Number(raid.maxHp)),
         },
       ]),
     )
@@ -509,10 +510,10 @@ export class RaidDomain implements IRaidDomain {
       endsAt: raidWeekEndsAt(raid.weekKey).toISOString(),
       bossName: raid.boss.name,
       bossElement: raid.boss.element as TowerElement,
-      maxHp: raid.maxHp,
+      maxHp: Number(raid.maxHp),
       level: raid.level,
-      damage: raid.maxHp - raid.hp,
-      pct: raidPct(raid.maxHp - raid.hp, raid.maxHp),
+      damage: Number(raid.maxHp - raid.hp),
+      pct: raidPct(Number(raid.maxHp - raid.hp), Number(raid.maxHp)),
       killedAt: raid.killedAt ? raid.killedAt.toISOString() : null,
     }))
   }
@@ -698,9 +699,11 @@ export class RaidDomain implements IRaidDomain {
       ],
     )
     const attacksPerDay = cfg['raid.attacksPerDay'] + raidBonus
-    const damageDone = raid.maxHp - raid.hp
+    const maxHp = Number(raid.maxHp)
+    const hp = Number(raid.hp)
+    const damageDone = maxHp - hp
     const reached = new Set(
-      crossedTiers(damageDone, raid.maxHp, tiers).map((t) => t.pct),
+      crossedTiers(damageDone, maxHp, tiers).map((t) => t.pct),
     )
     const spec = enemySpecSchema.parse(raid.boss.spec)
     const mine = contributions.find((c) => c.user.id === userId)
@@ -718,8 +721,8 @@ export class RaidDomain implements IRaidDomain {
         ),
         power: unitPower(spec),
       },
-      maxHp: raid.maxHp,
-      hp: raid.hp,
+      maxHp,
+      hp,
       damageDone,
       memberCountAtStart: raid.memberCountAtStart,
       level: raid.level,

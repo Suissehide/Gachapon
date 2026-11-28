@@ -171,7 +171,7 @@ export class RaidRepository implements IRaidRepository {
     })
     return rows.map((r) => ({
       userId: r.userId,
-      damage: r._sum.damage ?? 0,
+      damage: Number(r._sum.damage ?? 0),
       attacks: r._count._all,
     }))
   }
