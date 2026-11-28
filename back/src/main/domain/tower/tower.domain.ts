@@ -296,7 +296,9 @@ export class TowerDomain {
           gold: isFirstClear
             ? bonused.gold
             : withPct(bonused.gold, effects.farmGoldPct),
-          dust: raw.dust,
+          dust: isFirstClear
+            ? raw.dust
+            : withPct(raw.dust, effects.farmDustPct),
           xp: bonused.xp,
           guaranteedMinRarity: isFirstClear
             ? (loot.firstClear.guaranteedEquipment?.minRarity ?? null)
@@ -311,7 +313,7 @@ export class TowerDomain {
               ),
           farmDrop: isFirstClear
             ? null
-            : victoryDropPreview(loot.farm.dust, dropCfg),
+            : victoryDropPreview(loot.farm.dust, dropCfg, effects.farmDustPct),
         },
         enemies: enemyTeam.map((e, idx) => ({
           id: `B${idx}`,

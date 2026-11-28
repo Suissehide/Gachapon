@@ -369,4 +369,33 @@ describe('Skills routes', () => {
     const after = await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: cookies } })
     expect(after.json().skillTreeResetNoticePending).toBe(false)
   })
+
+  it('deux investissements simultanés ne rendent jamais le solde négatif', async () => {
+    const { prisma } = (app as any).iocContainer.postgresOrm
+    const user = await prisma.user.findUnique({ where: { email } })
+    await prisma.userSkill.deleteMany({ where: { userId: user.id } })
+    await prisma.user.update({ where: { email }, data: { skillPoints: 1 } })
+    const tree = (
+      await app.inject({ method: 'GET', url: '/skills', headers: { cookie: cookies } })
+    ).json()
+    const roots = tree.branches
+      .flatMap((b: any) => b.nodes)
+      .filter((n: any) => n.edgesTo.length === 0)
+      .slice(0, 2)
+    expect(roots).toHaveLength(2)
+
+    const results = await Promise.all(
+      roots.map((n: any) =>
+        app.inject({
+          method: 'POST',
+          url: `/skills/${n.id}/invest`,
+          headers: { cookie: cookies },
+        }),
+      ),
+    )
+    const ok = results.filter((r) => r.statusCode === 200).length
+    expect(ok).toBeLessThanOrEqual(1)
+    const after = await prisma.user.findUnique({ where: { email } })
+    expect(after.skillPoints).toBe(1 - ok)
+  })
 })
