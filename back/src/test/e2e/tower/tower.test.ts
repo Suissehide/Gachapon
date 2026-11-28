@@ -586,7 +586,7 @@ describe('routes de tour', () => {
       durationMs: number
       log: { type: string }[]
       teamA: { id: string; cell: { q: number; r: number } }[]
-      teamB: { id: string; element: string; cell: { q: number; r: number } }[]
+      teamB: { id: string; name?: string; element: string; cell: { q: number; r: number } }[]
     }
     expect(body.won).toBe(true)
     expect(body.rewards?.isFirstClear).toBe(true)
@@ -601,6 +601,7 @@ describe('routes de tour', () => {
     expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
     expect(body.teamB).toHaveLength(5)
     expect(body.teamB.every((u) => u.element === 'FIRE' && u.cell.q > 0)).toBe(true)
+    expect(body.teamB.every((u) => u.name)).toBe(true)
     expect(body.log.at(-1)?.type).toBe('WIN')
     expect(body.durationMs).toBeGreaterThan(0)
   })

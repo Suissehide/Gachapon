@@ -4,6 +4,7 @@ import { z } from 'zod/v4'
 import type { Prisma } from '../../../generated/client'
 import type { EquipmentSet, EquipmentSlot } from '../../../generated/enums'
 import { errorMessage } from '../../infra/i18n/error-messages'
+import { getCurrentLocale } from '../../infra/i18n/locale-context'
 import type { IocContainer } from '../../types/application/ioc'
 import type { ITeamProgressionDomain } from '../../types/domain/team-progression/team-progression.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
@@ -35,6 +36,7 @@ import {
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import { nameEncounter } from '../content/monsters/encounter-names'
 import {
   campaignEncounter,
   encounterPower,
@@ -1673,9 +1675,10 @@ export class CampaignDomain {
     if (!hasCampaignEncounter(stage.chapter, stage.index)) {
       throw Boom.notFound(errorMessage('campaign.stageNotFound'))
     }
-    const enemies = imposed
-      ? imposed()
-      : campaignEncounter(stage.chapter, stage.index)
+    const enemies = nameEncounter(
+      imposed ? imposed() : campaignEncounter(stage.chapter, stage.index),
+      getCurrentLocale(),
+    )
     const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,

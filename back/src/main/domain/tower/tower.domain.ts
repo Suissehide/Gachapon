@@ -7,6 +7,7 @@ import type {
   EquipmentSlot,
 } from '../../../generated/enums'
 import { errorMessage } from '../../infra/i18n/error-messages'
+import { getCurrentLocale } from '../../infra/i18n/locale-context'
 import type { IocContainer } from '../../types/application/ioc'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
@@ -38,6 +39,7 @@ import {
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, towerEncounter } from '../content/monsters/encounters'
 import {
   INITIAL_SUBSTATS_BY_RARITY,
@@ -385,7 +387,10 @@ export class TowerDomain {
             baseStats,
             setDefs,
           })
-          const enemyUnits = towerEncounter(element, floor).map((unit) => ({
+          const enemyUnits = nameEncounter(
+            towerEncounter(element, floor),
+            getCurrentLocale(),
+          ).map((unit) => ({
             ...unit,
             imageUrl: this.#resolveEnemyImage(unit.imageUrl),
           }))

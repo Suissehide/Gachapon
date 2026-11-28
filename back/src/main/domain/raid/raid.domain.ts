@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 
 import { errorMessage } from '../../infra/i18n/error-messages'
+import { getCurrentLocale } from '../../infra/i18n/locale-context'
 import type { PostgresOrm } from '../../infra/orm/postgres-client'
 import type { TeamRepository } from '../../infra/orm/repositories/team.repository'
 import type { TeamMemberRepository } from '../../infra/orm/repositories/team-member.repository'
@@ -40,6 +41,7 @@ import {
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { enemySpecSchema } from '../combat/sim-units'
+import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, raidEncounter } from '../content/monsters/encounters'
 import {
   SET_BONUS_CONFIG_KEYS,
@@ -374,7 +376,10 @@ export class RaidDomain implements IRaidDomain {
     name: string
     element: string
   }): GridUnit {
-    const [unit] = raidEncounter(boss.element as TowerElement, RAID_BOSS_SIM_HP)
+    const [unit] = nameEncounter(
+      raidEncounter(boss.element as TowerElement, RAID_BOSS_SIM_HP),
+      getCurrentLocale(),
+    )
     if (!unit) {
       throw Boom.badImplementation(errorMessage('raid.invalidBossSpec'))
     }
