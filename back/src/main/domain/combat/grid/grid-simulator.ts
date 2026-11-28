@@ -40,6 +40,8 @@ export type GridUnit = {
   boss?: boolean
   // Affichage seulement : recopiés par les appelants pour l'écran.
   name?: string
+  /** Nom anglais d'une unité de contenu ; retiré avant la réponse. */
+  nameEn?: string
   imageUrl?: string | null
   rarity?: string | null
   /** Vernis affiché de la carte. */

@@ -443,7 +443,7 @@ describe('Campaign routes', () => {
       rewards: { isFirstClear: boolean; gold: number; dust: number; xp: number } | null
       durationMs: number
       teamA: { id: string; cell: { q: number; r: number }; spell?: { id: string }; archetype?: string | null }[]
-      teamB: { id: string; cell: { q: number; r: number } }[]
+      teamB: { id: string; name?: string; nameEn?: string; cell: { q: number; r: number } }[]
       log: { type: string }[]
     }
     expect(body.won).toBe(true)
@@ -463,6 +463,8 @@ describe('Campaign routes', () => {
     )
     expect(body.teamB).toHaveLength(stageSize(1))
     expect(body.teamB.every((u) => u.cell.q > 0)).toBe(true)
+    // Chaque ennemi porte un nom, et un seul : celui de la langue demandée.
+    expect(body.teamB.every((u) => u.name && u.nameEn === undefined)).toBe(true)
     expect(body.durationMs).toBeGreaterThan(0)
     expect(body.log.at(-1)?.type).toBe('WIN')
   })

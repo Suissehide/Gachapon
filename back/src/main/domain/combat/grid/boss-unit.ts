@@ -38,6 +38,8 @@ export function toBossUnit(input: BossUnitInput): GridUnit {
     boss: true,
     element: input.element,
     spell,
+    name: input.boss.nameFr,
+    nameEn: input.boss.nameEn,
     imageUrl: input.appearance ?? null,
   }
 }
@@ -68,6 +70,7 @@ export function toTotemUnit(input: {
     element: input.bossUnit.element,
     spell: totem.spell,
     name: totem.nameFr,
+    nameEn: totem.nameEn,
     imageUrl: null,
   }
 }
