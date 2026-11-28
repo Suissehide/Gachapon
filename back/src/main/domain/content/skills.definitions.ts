@@ -1,5 +1,5 @@
 /**
- * Textes de l'arbre de compétences — 4 branches et 27 nœuds.
+ * Textes de l’arbre de compétences — 4 branches et 42 nœuds.
  *
  * Vit sous `src/main/` et non dans `prisma/seed/` parce que du code de
  * PRODUCTION le consomme : le backfill de traductions au démarrage doit lire
@@ -228,5 +228,91 @@ export const SKILL_NODE_TEXT = {
     nameEn: 'Scrapper',
     descriptionFr: "Plus d'or au recyclage des équipements",
     descriptionEn: 'More gold when salvaging equipment',
+  },
+  carnet: {
+    nameFr: 'Carnet de commandes',
+    nameEn: 'Order Book',
+    descriptionFr: 'Débloque les commandes',
+    descriptionEn: 'Unlocks orders',
+  },
+  laboratoire: {
+    nameFr: 'Laboratoire',
+    nameEn: 'Laboratory',
+    descriptionFr: "Débloque l'alchimie",
+    descriptionEn: 'Unlocks alchemy',
+  },
+  comptoir: {
+    nameFr: 'Comptoir',
+    nameEn: 'Counter',
+    descriptionFr: 'Emplacements de commande supplémentaires',
+    descriptionEn: 'Extra order slots',
+  },
+  commis: {
+    nameFr: 'Commis',
+    nameEn: 'Clerk',
+    descriptionFr: "Réduit le délai d'arrivée des nouvelles commandes",
+    descriptionEn: 'Reduces the wait before new orders arrive',
+  },
+  diplomate: {
+    nameFr: 'Diplomate',
+    nameEn: 'Diplomat',
+    descriptionFr: 'Renvois de commande gratuits supplémentaires par jour',
+    descriptionEn: 'Extra free order dismissals per day',
+  },
+  education: {
+    nameFr: 'Éducation',
+    nameEn: 'Tutoring',
+    descriptionFr: 'Réduit le coût en or des niveaux de carte',
+    descriptionEn: 'Reduces the gold cost of card levels',
+  },
+  traque: {
+    nameFr: 'Traque',
+    nameEn: 'Hunt',
+    descriptionFr: 'Débloque le monstre errant',
+    descriptionEn: 'Unlocks the wandering monster',
+  },
+  pisteur: {
+    nameFr: 'Pisteur',
+    nameEn: 'Tracker',
+    descriptionFr: 'Le monstre errant reste plus longtemps',
+    descriptionEn: 'The wandering monster stays longer',
+  },
+  prospection: {
+    nameFr: 'Prospection',
+    nameEn: 'Prospecting',
+    descriptionFr: 'Plus de poussière au farm (campagne et tours)',
+    descriptionEn: 'More dust from farming (campaign and towers)',
+  },
+  brocanteur: {
+    nameFr: 'Brocanteur',
+    nameEn: 'Junk Dealer',
+    descriptionFr:
+      "Plus d'or au recyclage des équipements, mais leur amélioration coûte plus cher",
+    descriptionEn:
+      'More gold when salvaging equipment, but upgrading it costs more',
+  },
+  maitreForgeron: {
+    nameFr: 'Maître forgeron',
+    nameEn: 'Master Smith',
+    descriptionFr:
+      "Améliorer les équipements coûte moins cher, mais leur recyclage rend moins d'or",
+    descriptionEn:
+      'Equipment upgrades cost less, but salvaging gives less gold',
+  },
+  pillard: {
+    nameFr: 'Pillard',
+    nameEn: 'Raider',
+    descriptionFr:
+      "Pièces d'équipement plus rares en combat, mais moins d'or et de poussière au farm",
+    descriptionEn:
+      'Rarer equipment from battles, but less gold and dust from farming',
+  },
+  endurant: {
+    nameFr: 'Endurant',
+    nameEn: 'Enduring',
+    descriptionFr:
+      "Chance qu'un combat de farm ne coûte pas d'énergie, mais moins d'or et de poussière au farm",
+    descriptionEn:
+      'Chance for a farming battle to cost no energy, but less gold and dust from farming',
   },
 } as const satisfies Record<string, SkillTextDefinition>
