@@ -191,7 +191,9 @@
     "saving": "Saving…",
     "validate": "Confirm team",
     "slotLabel": "Slot {{n}}",
-    "removeCardAriaLabel": "Remove the card"
+    "removeCardAriaLabel": "Remove the card",
+    "placeHint": "Pick a card, then a tile on your side to place it.",
+    "moveCardAriaLabel": "Move {{name}}"
   },
   "settingsPopup": {
     "subtitle": "The name and description are visible to all members.",
