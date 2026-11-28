@@ -166,5 +166,5 @@ export const combatDummyResponseSchema = z.object({
   teamB: z.array(z.unknown()),
   log: z.array(z.unknown()),
   damageByDummy: z.array(z.number().int()),
-  turns: z.number().int(),
+  durationMs: z.number(),
 })

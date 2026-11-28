@@ -272,9 +272,12 @@ function validateUnit(unit: GridUnit, rules: GridRules): void {
   if (!(perSec >= 0 && Number.isFinite(perSec))) {
     throw new Error(`Unité ${unit.id} : energyPerSec invalide (${perSec})`)
   }
-  // Sans attaque, une unité n'agit que par un sort chargé avec le temps.
-  if (unit.basicAttack === false && !(unit.spell && perSec > 0)) {
-    throw new Error(`Unité ${unit.id} : sans attaque, ni sort chargé au temps`)
+  // Sans attaque, un sort ne se charge qu'avec le temps. Une unité sans
+  // attaque ni sort est une cible inerte (mannequin).
+  if (unit.basicAttack === false && unit.spell && perSec <= 0) {
+    throw new Error(
+      `Unité ${unit.id} : sans attaque, son sort ne se charge jamais`,
+    )
   }
   if (unit.spell) {
     validateSpell(unit.spell, unit, rules)

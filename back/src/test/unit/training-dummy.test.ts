@@ -1,90 +1,68 @@
 import { describe, expect, it } from '@jest/globals'
 
+import { towerFloorProfile } from '../../../prisma/seed/balance-calibration'
+import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
+import { gridDamageTo } from '../../main/domain/combat/grid/grid-damage-log'
 import {
-  type SimulatorUnit,
-  simulateBattle,
-} from '../../main/domain/combat/battle-simulator.domain'
-import {
-  DUMMY_TURNS,
   type DummySpec,
-  damageTaken,
-  trainingDummyUnit,
+  dummyGridUnit,
+  simulateDummyFight,
 } from '../../main/domain/combat/training-dummy.domain'
+import { gridReferenceTeam } from '../helpers/grid-calibration'
 
-const PASSIVE_DUMMY: DummySpec = {
+const PASSIVE: DummySpec = {
   element: null,
   def: 0,
   atk: 0,
   attackPattern: 'BASIC',
 }
 
-function ally(id: string, overrides: Partial<SimulatorUnit> = {}): SimulatorUnit {
-  return {
-    id,
-    hp: 200,
-    atk: 30,
-    def: 10,
-    spd: 100,
-    attackPattern: 'BASIC',
-    passiveKey: null,
-    palier: 1,
-    critRate: 5,
-    critDmg: 150,
-    armorPen: 0,
-    lifesteal: 0,
-    ...overrides,
-  }
-}
+const team = () =>
+  gridReferenceTeam(towerFloorProfile(10), { size: 5, element: null, seed: 1 })
 
-describe('training dummy', () => {
-  const run = (teamA: SimulatorUnit[], spec: DummySpec = PASSIVE_DUMMY) => {
-    const dummy = trainingDummyUnit(spec, 0)
-    const sim = simulateBattle({
-      teamA,
-      teamB: [dummy],
-      seed: 'dummy',
-      timeoutTurns: DUMMY_TURNS,
-    })
-    // Rejoue le journal comme la scène : PV restants du mannequin.
-    return { ...sim, dealt: damageTaken(sim.log, dummy.id) }
-  }
-
-  it('ne meurt pas, ne blesse personne et finit au chrono', () => {
-    const sim = run([ally('A0'), ally('A1'), ally('A2')])
-    expect(sim.won).toBeNull()
-    expect(sim.log.at(-1)).toEqual({ type: 'TIMEOUT' })
-    expect(damageTaken(sim.log, 'A0')).toBe(0)
-    expect(sim.dealt).toBeGreaterThan(0)
+describe('mannequin sur la grille', () => {
+  it('trois mannequins tiennent trois cases distinctes du camp B, immobiles', () => {
+    const units = [0, 1, 2].map((i) => dummyGridUnit(PASSIVE, i))
+    expect(units.map((u) => u.id)).toEqual(['B0', 'B1', 'B2'])
+    expect(new Set(units.map((u) => `${u.cell.q},${u.cell.r}`)).size).toBe(3)
+    for (const unit of units) {
+      expect(unit.mobile).toBe(false)
+      expect(
+        DEFAULT_BOARD.deployB.some(
+          (c) => c.q === unit.cell.q && c.r === unit.cell.r,
+        ),
+      ).toBe(true)
+    }
   })
 
-  it('compte les DoT et monte avec l’ATK', () => {
-    const weak = run([ally('A0')]).dealt
-    const strong = run([ally('A0', { atk: 60 })]).dealt
-    expect(strong).toBeGreaterThan(weak * 1.5)
+  it('un mannequin sans attaque ne frappe jamais et encaisse jusqu’à la fin du temps', () => {
+    const sim = simulateDummyFight(team(), [PASSIVE], 'dummy')
+    expect(sim.log.some((e) => e.type === 'ATTACK' && e.attackerId === 'B0')).toBe(false)
+    expect(sim.log.some((e) => e.type === 'DEATH')).toBe(false)
+    expect(sim.log.some((e) => e.type === 'TIMEOUT')).toBe(true)
+    expect(sim.damageByDummy[0]).toBeGreaterThan(0)
+  })
 
-    const burn = run([ally('A0', { passiveKey: 'BURN' })])
-    const ticks = burn.log.filter(
-      (e) => e.type === 'PASSIVE' && e.passive === 'BURN' && e.unitId === 'B0',
+  it('un mannequin armé frappe l’équipe', () => {
+    const sim = simulateDummyFight(team(), [{ ...PASSIVE, atk: 500 }], 'dummy')
+    expect(sim.log.some((e) => e.type === 'ATTACK' && e.attackerId === 'B0')).toBe(true)
+  })
+
+  it('rend les dégâts reçus par chaque mannequin, lus sur le journal', () => {
+    const sim = simulateDummyFight(team(), [PASSIVE, PASSIVE, PASSIVE], 'dummy')
+    expect(sim.damageByDummy).toEqual(
+      [0, 1, 2].map((i) => gridDamageTo(sim.log, `B${i}`)),
     )
-    expect(ticks.length).toBeGreaterThan(0)
-    const hits = burn.log
-      .flatMap((e) => (e.type === 'ATTACK' ? e.damages : []))
-      .reduce((s, d) => s + d.final, 0)
-    expect(burn.dealt).toBeGreaterThan(hits)
+    expect(sim.durationMs).toBeGreaterThan(0)
   })
 
-  it('sa DEF réduit les dégâts comme celle d’un ennemi', () => {
-    const plain = run([ally('A0', { critRate: 0 })]).dealt
-    const armored = run([ally('A0', { critRate: 0 })], {
-      ...PASSIVE_DUMMY,
-      // DEF = seuil K : la moitié des dégâts passe.
-      def: 1000,
-    }).dealt
-    expect(armored / plain).toBeCloseTo(0.5, 1)
-  })
-
-  it('riposte quand on lui donne de l’ATK', () => {
-    const sim = run([ally('A0')], { ...PASSIVE_DUMMY, atk: 30 })
-    expect(damageTaken(sim.log, 'A0')).toBeGreaterThan(0)
+  it('une défense plus haute fait encaisser moins, à équipe et graine égales', () => {
+    const bare = simulateDummyFight(team(), [PASSIVE], 'dummy').damageByDummy[0]
+    const armored = simulateDummyFight(
+      team(),
+      [{ ...PASSIVE, def: 1000 }],
+      'dummy',
+    ).damageByDummy[0]
+    expect(armored).toBeLessThan(bare as number)
   })
 })

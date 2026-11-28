@@ -26,6 +26,8 @@ describe('Combat teams per mode routes', () => {
         nameFr: `PerModeCard1${suffix}`,
         nameEn: `PerModeCard1${suffix}`,
         rarity: 'RARE',
+        // Carte du roster : sans code, elle ne peut pas combattre.
+        code: 'CEN-026',
         dropWeight: 10,
         setId: set.id,
         baseHp: 200,
@@ -248,6 +250,24 @@ describe('Combat teams per mode routes', () => {
         .json()
         .team.map((u: { userCardId: string }) => u.userCardId),
     ).toEqual([userCard1Id])
+  })
+
+  it('POST /combat/dummy joue l’équipe du mode sur la grille et rend les dégâts par mannequin', async () => {
+    await setCombatTeam(app, cookies, 'dummy', [userCard1Id])
+    const dummy = { element: null, def: 0, atk: 0, attackPattern: 'BASIC' }
+    const res = await app.inject({
+      method: 'POST',
+      url: '/combat/dummy',
+      headers: { cookie: cookies },
+      payload: { dummies: [dummy, { ...dummy, def: 500 }] },
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json()
+    expect(body.teamA).toHaveLength(1)
+    expect(body.teamB.map((u: { id: string }) => u.id)).toEqual(['B0', 'B1'])
+    expect(body.damageByDummy).toHaveLength(2)
+    expect(body.damageByDummy[0] + body.damageByDummy[1]).toBeGreaterThan(0)
+    expect(body.durationMs).toBeGreaterThan(0)
   })
 
   it('GET /combat/teams rend les sept modes', async () => {

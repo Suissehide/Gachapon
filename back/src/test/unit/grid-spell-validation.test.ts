@@ -170,10 +170,6 @@ describe('validation des sorts', () => {
       } as unknown as Effect),
     ],
     ['énergie par seconde négative', { unit: { energyPerSec: -1 } }],
-    [
-      'sans attaque et sans sort',
-      { unit: { basicAttack: false, spell: undefined, energyPerSec: 10 } },
-    ],
     ['sans attaque et sans énergie au temps', { unit: { basicAttack: false } }],
     ['castMs nul', { rules: { castMs: 0 } }],
     ['tickMs négatif', { rules: { tickMs: -1 } }],
@@ -184,6 +180,10 @@ describe('validation des sorts', () => {
 
   it.each<[string, Case]>([
     ['le sort de référence', {}],
+    [
+      'une cible inerte, sans attaque ni sort',
+      { unit: { basicAttack: false, spell: undefined } },
+    ],
     [
       'condition sur un bouclier',
       effects({ ...DAMAGE, when: { if: 'TARGET_HAS', status: 'SHIELD' } }),
