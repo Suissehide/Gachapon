@@ -336,7 +336,11 @@ export function stepReplay(
       case 'REVIVE': {
         const target = byId(e.targetId)
         if (target) {
-          Object.assign(target, toOffset(e.cell), { hp: e.hp, alive: true })
+          Object.assign(target, toOffset(e.cell), {
+            hp: e.hp,
+            alive: true,
+            energy: 0,
+          })
           fx.arrivals.push(target.id)
         }
         break

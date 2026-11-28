@@ -1,5 +1,9 @@
 import { describe, expect, it } from '@jest/globals'
 
+import {
+  GENERIC_ENEMY_NAME_EN,
+  GENERIC_ENEMY_NAME_FR,
+} from '../../main/domain/content/enemies.definitions'
 import { CAMPAIGN_BOSSES } from '../../main/domain/content/monsters/bosses.definitions'
 import { nameEncounter } from '../../main/domain/content/monsters/encounter-names'
 import {
@@ -14,8 +18,9 @@ describe('noms des ennemis', () => {
   it('nomme chaque monstre par sa famille, dans la langue demandée', () => {
     const fr = names(nameEncounter(campaignEncounter(1, 1), 'FR'))
     const en = names(nameEncounter(campaignEncounter(1, 1), 'EN'))
-    expect(fr.every((n) => n && n.length > 0)).toBe(true)
-    expect(en.every((n) => n && n.length > 0)).toBe(true)
+    // Un nom de famille, pas le repli « Ennemi N ».
+    expect(fr.every((n) => n && !n.startsWith(GENERIC_ENEMY_NAME_FR))).toBe(true)
+    expect(en.every((n) => n && !n.startsWith(GENERIC_ENEMY_NAME_EN))).toBe(true)
     expect(fr).not.toEqual(en)
   })
 
@@ -38,7 +43,8 @@ describe('noms des ennemis', () => {
   it('nomme les monstres de tour et le monstre errant', () => {
     for (const units of [towerEncounter('FIRE', 1), wandererEncounter(1, 1)]) {
       for (const n of names(nameEncounter(units, 'FR'))) {
-        expect(n?.length).toBeGreaterThan(0)
+        expect(n).toBeTruthy()
+        expect(n?.startsWith(GENERIC_ENEMY_NAME_FR)).toBe(false)
       }
     }
   })

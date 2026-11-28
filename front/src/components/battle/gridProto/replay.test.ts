@@ -50,7 +50,15 @@ function expectedOutcome(log: GridLogEntry[]) {
 
 const outcome = (fighters: Fighter[]) =>
   fighters
-    .map((f) => ({ id: f.id, hp: f.hp, alive: f.alive, c: f.c, r: f.r }))
+    .map((f) => ({
+      id: f.id,
+      hp: f.hp,
+      alive: f.alive,
+      c: f.c,
+      r: f.r,
+      shield: f.shield,
+      statuses: f.statuses.map((s) => s.id).sort(),
+    }))
     .sort((a, b) => a.id.localeCompare(b.id))
 
 describe('lecture d’un combat de grille', () => {
@@ -86,7 +94,8 @@ describe('lecture d’un combat de grille', () => {
   })
 
   it('par petits ou grands pas, l’état final est le même que d’un coup', () => {
-    const whole = outcome(play(Number.POSITIVE_INFINITY))
+    // Un seul pas, jusqu'à la fin du combat : c'est le saut de l'écran.
+    const whole = outcome(play(battle.durationMs + 1))
     expect(outcome(play(250))).toEqual(whole)
     expect(outcome(play(1000))).toEqual(whole)
   })

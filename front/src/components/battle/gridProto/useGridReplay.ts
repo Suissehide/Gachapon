@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { GridBattleBase } from '../../../api/combat.api.ts'
+import type { GridBattleBase, GridLogEntry } from '../../../api/combat.api.ts'
 import type { SceneSpeed } from '../types'
 import {
   type Fighter,
@@ -59,7 +59,10 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
 
   const [speed, setSpeed] = useState<SceneSpeed>(1)
   const [paused, setPaused] = useState(false)
-  const [done, setDone] = useState(false)
+  // Le journal dont la lecture est finie : un autre journal qui arrive n'est
+  // jamais « fini » le temps d'un rendu.
+  const [doneLog, setDoneLog] = useState<GridLogEntry[] | null>(null)
+  const done = doneLog === log
   const [frame, setFrame] = useState<Frame>({ tick: 0, fx: null })
   const [casting, setCasting] = useState<Fighter | null>(null)
   const tickMs = STEP_MS / speed
@@ -70,7 +73,7 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
     setFrame({ tick: 0, fx: null })
     setCasting(null)
     setPaused(false)
-    setDone(false)
+    setDoneLog(null)
   }, [fresh])
 
   // Un autre combat arrive (nouvelle attaque) : la lecture repart de lui.
@@ -114,7 +117,7 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
         )
       }
       if (fx.done) {
-        setDone(true)
+        setDoneLog(log)
       }
     }, tickMs)
     return () => clearInterval(timer)
@@ -126,12 +129,14 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
       return
     }
     clearTimeout(castTimer.current)
-    stepReplay(c.fighters, log, c.cursor, Number.POSITIVE_INFINITY, summonLabel)
+    // Juste après la dernière entrée : les statuts encore actifs le restent.
+    const end = (log[log.length - 1]?.t ?? durationMs) + 1
+    stepReplay(c.fighters, log, c.cursor, end, summonLabel)
     c.tick = Math.max(c.tick + 1, Math.ceil(durationMs / STEP_MS))
     // L'état final d'un coup, sans rejouer d'un bloc tous les effets sautés.
     setFrame({ tick: c.tick, fx: QUIET_FX })
     setCasting(null)
-    setDone(true)
+    setDoneLog(log)
   }, [log, durationMs, summonLabel])
 
   return {
