@@ -38,6 +38,8 @@ export const EFFECT_DESCRIPTIONS: Record<string, string> = {
   WISHLIST_PULL_CHANCE: i18n.t(
     'skills:effectDescriptions.WISHLIST_PULL_CHANCE',
   ),
+  FIRST_CLEAR_BONUS: i18n.t('skills:effectDescriptions.FIRST_CLEAR_BONUS'),
+  MILESTONE_BONUS: i18n.t('skills:effectDescriptions.MILESTONE_BONUS'),
 }
 
 export const EFFECT_TYPES = Object.keys(EFFECT_DESCRIPTIONS)
@@ -107,6 +109,10 @@ export const EFFECT_FORMATTERS: Record<string, (v: number) => string> = {
     i18n.t('skills:formatters.ENERGY_PACK_CAP', { count: v, value: v }),
   WISHLIST_PULL_CHANCE: (v) =>
     i18n.t('skills:formatters.WISHLIST_PULL_CHANCE', { value: v }),
+  FIRST_CLEAR_BONUS: (v) =>
+    i18n.t('skills:formatters.FIRST_CLEAR_BONUS', { value: v }),
+  MILESTONE_BONUS: (v) =>
+    i18n.t('skills:formatters.MILESTONE_BONUS', { value: v }),
 }
 
 export function formatEffect(effectType: string, value: number): string {

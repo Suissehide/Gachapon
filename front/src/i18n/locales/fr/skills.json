@@ -34,7 +34,9 @@
     "SALVAGE_BONUS": "Plus d'or au recyclage des équipements",
     "TOKEN_OVERFLOW_DUST": "Poussière rendue par jeton régénéré au-delà du plafond",
     "ENERGY_PACK_CAP": "Relève la limite journalière d'achat de packs d'énergie",
-    "WISHLIST_PULL_CHANCE": "Chance qu’un tirage donne une carte souhaitée de même rareté"
+    "WISHLIST_PULL_CHANCE": "Chance qu’un tirage donne une carte souhaitée de même rareté",
+    "FIRST_CLEAR_BONUS": "Bonus d’or et d’XP au premier passage d’un étage",
+    "MILESTONE_BONUS": "Bonus de jetons et de poussière des paliers de niveau"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -67,7 +69,9 @@
     "TOKEN_OVERFLOW_DUST": "{{value}} poussière / jeton",
     "ENERGY_PACK_CAP_one": "+{{value}} achat / jour",
     "ENERGY_PACK_CAP_other": "+{{value}} achats / jour",
-    "WISHLIST_PULL_CHANCE": "+{{value}} %"
+    "WISHLIST_PULL_CHANCE": "+{{value}} %",
+    "FIRST_CLEAR_BONUS": "+{{value}} %",
+    "MILESTONE_BONUS": "+{{value}} %"
   },
   "page": {
     "breadcrumb": "Compétences",

@@ -13,7 +13,10 @@ import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { ITowerRepository } from '../../types/infra/orm/repositories/tower.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
-import { applyCombatBonuses } from '../campaign/campaign.domain'
+import {
+  applyCombatBonuses,
+  withFirstClearBonus,
+} from '../campaign/campaign.domain'
 import { deriveFlawless } from '../campaign/campaign-clear-flags'
 import { computeTeamPower, unitPower } from '../campaign/campaign-power'
 import { resolveEnemyImageUrl } from '../campaign/enemy-appearance'
@@ -280,7 +283,7 @@ export class TowerDomain {
       // ce qui sera crédité.
       const bonused = applyCombatBonuses(
         { gold: raw.gold, xp: raw.xp, equipmentDropChance: 1, cardChance: 0 },
-        effects,
+        isFirstClear ? withFirstClearBonus(effects) : effects,
       )
       return {
         index: f.index,
@@ -684,7 +687,7 @@ export class TowerDomain {
         equipmentDropChance: 1,
         cardChance: 0,
       },
-      effects,
+      isFirstClear ? withFirstClearBonus(effects) : effects,
     )
 
     // Premier passage : pièce garantie. Farm : UN lot parmi pièce,
@@ -990,7 +993,11 @@ export class TowerDomain {
         kind: 'LEVEL_UP',
         newLevel,
       })
-      for (const pack of milestonesCrossed(oldLevel, newLevel)) {
+      for (const pack of milestonesCrossed(
+        oldLevel,
+        newLevel,
+        effects.milestoneBonus,
+      )) {
         const milestoneReward = await tx.reward.create({
           data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
         })

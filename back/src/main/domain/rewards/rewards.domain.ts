@@ -164,7 +164,11 @@ export class RewardsDomain implements RewardsDomainInterface {
       where: { id: userId },
       select: { prestigeRank: true },
     })
-    for (const pack of milestonesCrossed(fromLevel, toLevel)) {
+    for (const pack of milestonesCrossed(
+      fromLevel,
+      toLevel,
+      upgrades.milestoneBonus,
+    )) {
       const milestoneReward = await tx.reward.create({
         data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
       })

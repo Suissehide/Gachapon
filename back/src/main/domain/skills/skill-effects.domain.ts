@@ -34,6 +34,8 @@ const NEUTRAL_EFFECTS: UserUpgradeEffects = {
   tokenOverflowDust: 0,
   energyPackCapBonus: 0,
   wishlistPullChance: 0,
+  firstClearBonus: 0,
+  milestoneBonus: 0,
 }
 
 export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
@@ -120,6 +122,12 @@ export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
         break
       case 'WISHLIST_PULL_CHANCE':
         result.wishlistPullChance += row.effect
+        break
+      case 'FIRST_CLEAR_BONUS':
+        result.firstClearBonus += row.effect
+        break
+      case 'MILESTONE_BONUS':
+        result.milestoneBonus += row.effect
         break
     }
   }

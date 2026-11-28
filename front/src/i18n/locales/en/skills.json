@@ -34,7 +34,9 @@
     "SALVAGE_BONUS": "More gold when salvaging equipment",
     "TOKEN_OVERFLOW_DUST": "Dust refunded per token regenerated past the cap",
     "ENERGY_PACK_CAP": "Raises the daily energy pack purchase limit",
-    "WISHLIST_PULL_CHANCE": "Chance for a pull to give a wished card of the same rarity"
+    "WISHLIST_PULL_CHANCE": "Chance for a pull to give a wished card of the same rarity",
+    "FIRST_CLEAR_BONUS": "Gold and XP bonus on first clears",
+    "MILESTONE_BONUS": "Token and dust bonus from level milestones"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -67,7 +69,9 @@
     "TOKEN_OVERFLOW_DUST": "{{value}} dust / token",
     "ENERGY_PACK_CAP_one": "+{{value}} purchase / day",
     "ENERGY_PACK_CAP_other": "+{{value}} purchases / day",
-    "WISHLIST_PULL_CHANCE": "+{{value}}%"
+    "WISHLIST_PULL_CHANCE": "+{{value}}%",
+    "FIRST_CLEAR_BONUS": "+{{value}}%",
+    "MILESTONE_BONUS": "+{{value}}%"
   },
   "page": {
     "breadcrumb": "Skills",

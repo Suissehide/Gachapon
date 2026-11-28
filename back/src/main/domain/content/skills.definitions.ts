@@ -87,6 +87,12 @@ export const SKILL_NODE_TEXT = {
     descriptionFr: "Bonus d'XP par tirage",
     descriptionEn: 'XP bonus per pull',
   },
+  heritage: {
+    nameFr: 'Héritage',
+    nameEn: 'Legacy',
+    descriptionFr: 'Plus de jetons et de poussière aux paliers de niveau',
+    descriptionEn: 'More tokens and dust from level milestones',
+  },
   luck: {
     nameFr: 'Chance',
     nameEn: 'Luck',
@@ -198,6 +204,12 @@ export const SKILL_NODE_TEXT = {
     nameEn: 'Veteran',
     descriptionFr: "Bonus d'XP combat",
     descriptionEn: 'Battle XP bonus',
+  },
+  dejaVu: {
+    nameFr: 'Déjà-vu',
+    nameEn: 'Déjà vu',
+    descriptionFr: "Plus d'or et d'XP au premier passage d'un étage",
+    descriptionEn: 'More gold and XP the first time you clear a stage or floor',
   },
   apexCombat: {
     nameFr: 'Apogée de Combat',
