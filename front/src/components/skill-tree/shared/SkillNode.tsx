@@ -8,6 +8,8 @@ import type { SkillNode as SkillNodeType } from '../../../api/skills.api.ts'
 import {
   EFFECT_DESCRIPTIONS,
   formatEffect,
+  formatMalus,
+  levelCost,
 } from '../../../constants/skills.constant.ts'
 
 export type SkillNodeData = {
@@ -70,6 +72,18 @@ function NodeTooltip({
             <span className="font-semibold text-green-400">
               {formatEffect(node.effectType, nextEffect.effect)}
             </span>
+          </p>
+        )}
+        {!isMaxed && nextEffect && levelCost(node, userLevel + 1) > 1 && (
+          <p className="mt-0.5">
+            {t('skills:nodeTooltip.cost', {
+              count: levelCost(node, userLevel + 1),
+            })}
+          </p>
+        )}
+        {!isMaxed && nextEffect?.malus != null && (
+          <p className="mt-0.5 text-destructive">
+            {formatMalus(node.effectType, nextEffect.malus)}
           </p>
         )}
         {isMaxed && (

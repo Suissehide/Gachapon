@@ -126,6 +126,7 @@
   "nodeTooltip": {
     "current": "Current:",
     "nextLevel": "Lvl. {{level}}:",
+    "cost": "Cost: {{count}} points",
     "maxLevel": "Max level",
     "missingPrereqs": "Requires: {{list}}"
   },
