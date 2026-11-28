@@ -166,5 +166,11 @@
     "TRADE_FORGE": "−{{value}}% salvage gold",
     "TRADE_PILLAGE": "−{{value}}% gold and dust when farming",
     "TRADE_ENDURANCE": "−{{value}}% gold and dust when farming"
+  },
+  "featureLocked": {
+    "title": "Locked",
+    "orders": "Unlock orders in the skill tree to serve customers.",
+    "alchemy": "Unlock alchemy in the skill tree to transmute your duplicates.",
+    "cta": "Open the skill tree"
   }
 }

@@ -166,5 +166,11 @@
     "TRADE_FORGE": "−{{value}} % or au recyclage",
     "TRADE_PILLAGE": "−{{value}} % or et poussière au farm",
     "TRADE_ENDURANCE": "−{{value}} % or et poussière au farm"
+  },
+  "featureLocked": {
+    "title": "Verrouillé",
+    "orders": "Débloque les commandes dans l’arbre de compétences pour servir les clients.",
+    "alchemy": "Débloque l’alchimie dans l’arbre de compétences pour transmuter tes doublons.",
+    "cta": "Ouvrir l’arbre de compétences"
   }
 }

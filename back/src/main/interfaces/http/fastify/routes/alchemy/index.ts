@@ -17,6 +17,7 @@ export const alchemyRouter: FastifyPluginCallbackZod = (fastify) => {
     async (request) => {
       const board = await alchemyDomain.board(request.user.userID)
       return {
+        locked: board.locked,
         tiers: board.tiers.map((t) => ({
           ...t,
           candidates: t.candidates.map((c) => ({

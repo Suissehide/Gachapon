@@ -5,6 +5,7 @@ import type {
 } from '../../types/domain/campaign/wandering-monster.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import { retryOnSerialization } from '../shared/retry-serialization'
+import { isFeatureUnlocked } from '../skills/feature-unlocks'
 import { computeTeamPower } from './campaign-power'
 import {
   enemyNameFromAppearance,
@@ -24,23 +25,36 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
   readonly #configService: IocContainer['configService']
   readonly #storageClient: IocContainer['storageClient']
   readonly #config: IocContainer['config']
+  readonly #skillTreeRepository: IocContainer['skillTreeRepository']
 
   constructor({
     postgresOrm,
     configService,
     storageClient,
     config,
+    skillTreeRepository,
   }: Pick<
     IocContainer,
-    'postgresOrm' | 'configService' | 'storageClient' | 'config'
+    | 'postgresOrm'
+    | 'configService'
+    | 'storageClient'
+    | 'config'
+    | 'skillTreeRepository'
   >) {
     this.#postgresOrm = postgresOrm
     this.#configService = configService
     this.#storageClient = storageClient
     this.#config = config
+    this.#skillTreeRepository = skillTreeRepository
   }
 
   async findActive(userId: string, now: Date): Promise<WandererView | null> {
+    // Verrouillé : rien n'est planifié ni montré, les passages existants
+    // restent en base.
+    const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+    if (!isFeatureUnlocked(effects, 'wanderer')) {
+      return null
+    }
     // Serializable : deux lectures simultanées ne planifient qu'un passage.
     const wm = await retryOnSerialization(() =>
       this.#postgresOrm.executeWithTransactionClient(

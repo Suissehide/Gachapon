@@ -31,6 +31,9 @@ function invalidateSkillDependents(qc: QueryClient): void {
     ['wishlist'],
     ['campaign'],
     ['tower'],
+    ['orders'],
+    ['alchemy'],
+    ['quests'],
   ]) {
     void qc.invalidateQueries({ queryKey })
   }

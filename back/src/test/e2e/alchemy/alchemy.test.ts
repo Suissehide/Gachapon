@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import type { PostgresPrismaClient } from '../../../main/infra/orm/postgres-client'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
 
 const periodKey = mondayOfUtcWeek(new Date())
@@ -14,7 +15,7 @@ describe('Alchemy routes', () => {
 
   // Même rengaine que orders.test.ts : une IP distincte par appel évite de
   // se faire bloquer par son propre test sur les quotas register/login.
-  async function registerUser(name: string) {
+  async function registerUser(name: string, unlocked = true) {
     const email = `${name}${suffix}@test.com`
     await app.inject({
       method: 'POST',
@@ -36,6 +37,9 @@ describe('Alchemy routes', () => {
       headers: { 'x-forwarded-for': randomTestIpv6() },
       payload: { email, password: 'Password123!' },
     })
+    if (unlocked) {
+      await grantUnlockNode(prisma, user.id, 'UNLOCK_ALCHEMY')
+    }
     return { id: user.id as string, cookie: login.headers['set-cookie'] as string }
   }
 
@@ -134,6 +138,24 @@ describe('Alchemy routes', () => {
     await prisma.userQuest.deleteMany({ where: { questId: { in: questIds } } })
     await prisma.quest.deleteMany({ where: { id: { in: questIds } } })
     await app.close()
+  })
+
+  it('verrouillé sans le nœud : GET vide, transmutation en 403, puis débloqué', async () => {
+    const { id, cookie } = await registerUser('alclocked', false)
+    const res = await app.inject({ method: 'GET', url: '/alchemy', headers: { cookie } })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ locked: true, tiers: [] })
+    const transmute = await app.inject({
+      method: 'POST',
+      url: '/alchemy/transmute',
+      headers: { cookie },
+      payload: { fromRarity: 'COMMON', picks: [{ userCardId: '00000000-0000-4000-8000-000000000000', amount: 1 }], count: 1 },
+    })
+    expect(transmute.statusCode).toBe(403)
+    await grantUnlockNode(prisma, id, 'UNLOCK_ALCHEMY')
+    const unlocked = await app.inject({ method: 'GET', url: '/alchemy', headers: { cookie } })
+    expect(unlocked.json().locked).toBe(false)
+    expect(unlocked.json().tiers.length).toBeGreaterThan(0)
   })
 
   it('GET /alchemy — 4 crans C/U/R/E avec les coûts 5/6/8/6 ; cran C plein avec 7 doublons', async () => {
