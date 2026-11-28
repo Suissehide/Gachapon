@@ -1,5 +1,5 @@
 import { RotateCcw, Save, Sparkles, Swords } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -138,11 +138,20 @@ export function TeamEditorPopup({
 
   // Le brouillon repart de l'équipe du serveur à chaque ouverture (ou quand
   // elle change pendant que la fenêtre est ouverte).
+  // Un simple rafraîchissement (retour sur l'onglet, stats recalculées) rend
+  // la même équipe : il ne doit pas effacer un placement en cours.
+  const synced = useRef<TeamDraft | null>(null)
   useEffect(() => {
-    if (open) {
-      setDraft(initialDraft)
-      setMovingId(null)
+    if (!open) {
+      synced.current = null
+      return
     }
+    if (synced.current && sameDraft(synced.current, initialDraft)) {
+      return
+    }
+    synced.current = initialDraft
+    setDraft(initialDraft)
+    setMovingId(null)
   }, [open, initialDraft])
 
   const cardsById = useMemo(() => {
@@ -211,7 +220,9 @@ export function TeamEditorPopup({
   const canSave =
     selectedIds.length >= 1 &&
     selectedIds.length <= MAX_TEAM_SIZE &&
-    (isDirty || inherited)
+    (isDirty || inherited) &&
+    // Sans la collection, les emplacements sont vides : rien à valider à l'aveugle.
+    !collection.isPending
 
   // Stable tant que la collection ne change pas : les tuiles sont mémoïsées,
   // un clic ne re-rend que celle qui change.

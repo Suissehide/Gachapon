@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { describe, expect, it } from '@jest/globals'
 
 import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
@@ -13,6 +16,26 @@ const FRONT: CardArchetype[] = ['TANK', 'FIGHTER', 'BALANCED', 'ASSASSIN']
 const five: CardArchetype[] = ['MAGE', 'TANK', 'SUPPORT', 'FIGHTER', 'RANGER']
 
 describe('placement par défaut', () => {
+  it('les cas que le front rejoue sont encore ceux du serveur', () => {
+    // Écrits par scripts/grid-formation-fixture.ts : un placement qui change
+    // ici doit régénérer ce fichier, sinon l'éditeur d'équipe pose ses cartes
+    // ailleurs que le serveur.
+    const fixture = JSON.parse(
+      readFileSync(
+        // Jest tourne depuis `back/`.
+        resolve(
+          process.cwd(),
+          '../front/src/components/team/__fixtures__/formations.json',
+        ),
+        'utf8',
+      ),
+    ) as { cases: { archetypes: CardArchetype[]; cells: unknown }[] }
+    expect(fixture.cases.length).toBeGreaterThan(0)
+    for (const { archetypes, cells } of fixture.cases) {
+      expect(defaultFormation(archetypes)).toEqual(cells)
+    }
+  })
+
   it('pose une case distincte par carte, dans la zone du camp A', () => {
     const cells = defaultFormation(five)
     expect(cells).toHaveLength(5)
