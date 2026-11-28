@@ -248,11 +248,17 @@ describe('Skills routes', () => {
       .flatMap((b: any) => b.nodes)
       .find((n: any) => n.edgesTo.length === 0)
 
+    const { prisma } = (app as any).iocContainer.postgresOrm
+    await prisma.user.update({ where: { email }, data: { skillPoints: 1 } })
     const res = await app.inject({
       method: 'POST',
       url: '/skills/invest-batch',
       headers: { cookie: cookies },
-      payload: { allocations: [{ nodeId: root.id, levels: 999 }] },
+      payload: { allocations: [{ nodeId: root.id, levels: 2 }] },
+    })
+    await prisma.user.update({
+      where: { email },
+      data: { skillPoints: before.skillPoints },
     })
     expect(res.statusCode).toBe(402)
 
@@ -261,6 +267,22 @@ describe('Skills routes', () => {
     ).json()
     expect(after.skillPoints).toBe(before.skillPoints)
     expect(after.totalInvested).toBe(before.totalInvested)
+  })
+
+  it('POST /skills/invest-batch — 409 si le niveau demandé dépasse le maximum', async () => {
+    const tree = (
+      await app.inject({ method: 'GET', url: '/skills', headers: { cookie: cookies } })
+    ).json()
+    const root = tree.branches
+      .flatMap((b: any) => b.nodes)
+      .find((n: any) => n.edgesTo.length === 0)
+    const res = await app.inject({
+      method: 'POST',
+      url: '/skills/invest-batch',
+      headers: { cookie: cookies },
+      payload: { allocations: [{ nodeId: root.id, levels: 999 }] },
+    })
+    expect(res.statusCode).toBe(409)
   })
 
   it('POST /skills/invest-batch — sans cookie → 401', async () => {
