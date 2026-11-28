@@ -171,13 +171,15 @@ export interface VictoryDropPreview {
 export function victoryDropPreview(
   baseDust: number,
   cfg: VictoryDropConfig,
+  /** % de poussière de farm, le même que `rollVictoryDrop`. */
+  dustPct = 0,
 ): VictoryDropPreview {
   const energyPct = victoryEnergyPct(cfg)
   const equipmentPct = victoryEquipmentPct(cfg)
   return {
     equipmentPct,
     dustPct: 100 - energyPct - equipmentPct,
-    dustAmount: victoryDustAmount(baseDust, cfg),
+    dustAmount: withPct(victoryDustAmount(baseDust, cfg), dustPct),
     energyPct,
     energyAmount: cfg['loot.energyAmount'],
   }

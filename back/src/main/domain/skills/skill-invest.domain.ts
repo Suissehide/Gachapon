@@ -91,9 +91,18 @@ export class SkillInvestDomain implements ISkillInvestDomain {
           nodeId,
           currentLevel + 1,
         )
-        const updated = await tx.user.update({
-          where: { id: userId },
+        // Débit gardé dans la transaction : deux investissements simultanés
+        // ne peuvent pas rendre le solde négatif.
+        const debited = await tx.user.updateMany({
+          where: { id: userId, skillPoints: { gte: cost } },
           data: { skillPoints: { decrement: cost } },
+        })
+        if (debited.count === 0) {
+          throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
+        }
+        const updated = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { skillPoints: true },
         })
         await this.#achievementsDomain.track(tx, userId, {
           kind: 'SKILL_INVESTED',

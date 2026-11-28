@@ -641,7 +641,11 @@ export class CampaignDomain {
           rewardPreview: {
             ...preview,
             farmEquipmentChance,
-            farmDrop: victoryDropPreview(preview.farm.dust, dropCfg),
+            farmDrop: victoryDropPreview(
+              preview.farm.dust,
+              dropCfg,
+              effects.farmDustPct,
+            ),
           },
           enemies: enemyTeam.map((e, idx) => ({
             id: `B${idx}`,
