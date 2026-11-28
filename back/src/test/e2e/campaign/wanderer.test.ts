@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { CAMPAIGN_TEAM_KEY } from '../../../main/domain/combat/combat-team-keys'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
+import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { randomTestIpv6 } from '../../helpers/guest'
 
 const MINUTE = 60 * 1000
@@ -16,7 +17,7 @@ describe('GET /campaign/wanderer', () => {
   // ni par les autres suites e2e de campagne (pas de TRUNCATE global ici).
   const chapter = 900 + (Date.now() % 50)
 
-  async function registerUser() {
+  async function registerUser(unlocked = true) {
     seq++
     const name = `wnd${seq}x${suffix}`
     const email = `${name}@test.com`
@@ -36,6 +37,9 @@ describe('GET /campaign/wanderer', () => {
       headers: { 'x-forwarded-for': randomTestIpv6() },
       payload: { email, password: 'Password123!' },
     })
+    if (unlocked) {
+      await grantUnlockNode(prisma, user.id, 'UNLOCK_WANDERER')
+    }
     return {
       id: user.id as string,
       cookie: login.headers['set-cookie'] as unknown as string,
@@ -502,5 +506,15 @@ describe('GET /campaign/wanderer', () => {
       await spawnMonster(u.id, stageIds.weak)
       expect((await fight(u.cookie)).statusCode).toBe(400)
     })
+  })
+
+  it('verrouillé sans le nœud : rien de planifié, combat en 403', async () => {
+    const u = await registerUser(false)
+    await setProgress(u.id, 9)
+    const res = await wanderer(u.cookie)
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ wanderer: null })
+    expect(await findRow(u.id)).toBeNull()
+    expect((await fight(u.cookie)).statusCode).toBe(403)
   })
 })
