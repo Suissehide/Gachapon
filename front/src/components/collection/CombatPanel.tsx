@@ -65,6 +65,10 @@ type Props = {
   palier: number
 }
 
+function discounted(cost: number, discountPct = 0): number {
+  return Math.max(0, Math.round(cost * (1 - discountPct / 100)))
+}
+
 export function CombatPanel({
   userCardId,
   card,
@@ -79,7 +83,8 @@ export function CombatPanel({
   const fetchMe = useAuthStore((s) => s.fetchMe)
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
   const { data: skillState } = useSkillTree()
-  const dustDiscount = skillState?.effects?.upgradeDustDiscount ?? 0
+  const dustDiscount = skillState?.effects?.upgradeDustDiscount
+  const goldDiscount = skillState?.effects?.cardLevelGoldDiscount
 
   const levelUp = useLevelUpCard()
   const ascend = useAscendCard()
@@ -90,15 +95,15 @@ export function CombatPanel({
   const atMaxPalier = palier >= economy.card.maxPalier
   const goldCost = atTop
     ? 0
-    : goldCostNextLevel(level, card.rarity, economy.card)
+    : discounted(
+        goldCostNextLevel(level, card.rarity, economy.card),
+        goldDiscount,
+      )
   const dustCost = atTop
     ? 0
-    : Math.max(
-        0,
-        Math.round(
-          dustCostNextLevel(level, card.rarity, economy.card) *
-            (1 - dustDiscount / 100),
-        ),
+    : discounted(
+        dustCostNextLevel(level, card.rarity, economy.card),
+        dustDiscount,
       )
   const goldOk = (user?.gold ?? 0) >= goldCost
   const dustOk = (user?.dust ?? 0) >= dustCost

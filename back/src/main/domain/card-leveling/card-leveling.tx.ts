@@ -76,13 +76,16 @@ export class CardLevelingTx {
           assertTargetLevel(targetLevel, currentLevel, palier)
 
           const rarity = userCard.card.rarity
-          const goldCost = totalGoldCost(
-            currentLevel,
-            targetLevel,
-            rarity,
-            c['card.goldCostBase'],
-            c['card.goldCostExp'],
-            rarityMult,
+          const goldCost = applyPercentDiscount(
+            totalGoldCost(
+              currentLevel,
+              targetLevel,
+              rarity,
+              c['card.goldCostBase'],
+              c['card.goldCostExp'],
+              rarityMult,
+            ),
+            effects.cardLevelGoldDiscount,
           )
           const dustCost = applyPercentDiscount(
             totalDustCost(
