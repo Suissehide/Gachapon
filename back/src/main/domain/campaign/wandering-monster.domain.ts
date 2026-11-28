@@ -59,7 +59,12 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
     const wm = await retryOnSerialization(() =>
       this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {
-          await this.#scheduleNextInTx(tx, userId, now)
+          await this.#scheduleNextInTx(
+            tx,
+            userId,
+            now,
+            effects.wandererDurationBonus,
+          )
           return tx.wanderingMonster.findFirst({
             ...activeWandererQuery(userId, now),
             include: { stage: true },
@@ -95,6 +100,7 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
     tx: PrimaTransactionClient,
     userId: string,
     now: Date,
+    durationBonusMinutes: number,
   ): Promise<void> {
     const last = await tx.wanderingMonster.findFirst({
       where: { userId },
@@ -126,7 +132,8 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
       'wanderer.maxDelayMinutes',
       'wanderer.durationMinutes',
     )
-    const durationMinutes = cfg['wanderer.durationMinutes']
+    const durationMinutes =
+      cfg['wanderer.durationMinutes'] + durationBonusMinutes
     const appearsAt = nextWandererAppearsAt(
       last ? (last.defeatedAt ?? last.expiresAt) : null,
       now,
