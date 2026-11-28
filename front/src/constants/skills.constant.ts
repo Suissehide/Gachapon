@@ -163,6 +163,14 @@ const MALUS_TYPES = [
 ]
 
 /** Partie malus d'un niveau de compromis ; vide pour un effet sans malus. */
+/** Coût du niveau `level` ; un niveau absent coûte 1, comme côté back. */
+export function levelCost(
+  node: { levels: { level: number; cost: number }[] },
+  level: number,
+): number {
+  return node.levels.find((l) => l.level === level)?.cost ?? 1
+}
+
 export function formatMalus(type: string, v: number): string {
   if (!MALUS_TYPES.includes(type)) {
     return ''

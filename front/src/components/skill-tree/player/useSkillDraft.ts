@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import type { SkillNode, SkillTreeState } from '../../../api/skills.api.ts'
+import { levelCost } from '../../../constants/skills.constant.ts'
 
 export type RemoveResult = 'ok' | 'empty' | 'blocked'
 
@@ -53,10 +54,17 @@ export function useSkillDraft(state: SkillTreeState | undefined): SkillDraft {
     return m
   }, [state])
 
-  const pendingCount = useMemo(
-    () => Object.values(pending).reduce((a, b) => a + b, 0),
-    [pending],
-  )
+  // Points en attente : somme des coûts des niveaux, pas le nombre de clics.
+  const pendingCount = useMemo(() => {
+    let total = 0
+    for (const [nodeId, add] of Object.entries(pending)) {
+      const node = nodeById.get(nodeId)
+      for (let i = 1; node && i <= add; i++) {
+        total += levelCost(node, (savedLevels[nodeId] ?? 0) + i)
+      }
+    }
+    return total
+  }, [pending, nodeById, savedLevels])
 
   const effectiveState = useMemo<SkillTreeState | undefined>(() => {
     if (!state) {
@@ -89,8 +97,9 @@ export function useSkillDraft(state: SkillTreeState | undefined): SkillDraft {
       }
       const levelOf = (id: string) =>
         (savedLevels[id] ?? 0) + (pending[id] ?? 0)
-      const hasPoints = state.skillPoints - pendingCount > 0
       const belowMax = levelOf(nodeId) < node.maxLevel
+      const hasPoints =
+        state.skillPoints - pendingCount >= levelCost(node, levelOf(nodeId) + 1)
       if (!hasPoints || !belowMax || !prereqsMet(node, levelOf)) {
         return
       }

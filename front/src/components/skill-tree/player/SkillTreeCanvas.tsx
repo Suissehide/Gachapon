@@ -9,6 +9,7 @@ import '@xyflow/react/dist/style.css'
 import { useCallback, useMemo } from 'react'
 
 import type { SkillNode, SkillTreeState } from '../../../api/skills.api.ts'
+import { levelCost } from '../../../constants/skills.constant.ts'
 import { CenterNode, handleKeyForBranchOrder } from '../shared/CenterNode.tsx'
 import { SkillNodeComponent, type SkillNodeData } from '../shared/SkillNode.tsx'
 import { buildTreeEdges } from '../shared/treeEdges.ts'
@@ -127,7 +128,7 @@ export function SkillTreeCanvas({ state, onInvest, onUninvest }: Props) {
             node,
             userLevel,
             branchColor: colorByNodeId.get(node.id) ?? branch.color,
-            canInvest: state.skillPoints > 0,
+            canInvest: state.skillPoints >= levelCost(node, userLevel + 1),
             isLocked,
             missingPrereqs,
           } satisfies SkillNodeData,
