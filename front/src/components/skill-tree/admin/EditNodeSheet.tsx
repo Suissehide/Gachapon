@@ -220,6 +220,8 @@ export function EditNodeSheet({ node, branch, onClose }: Props) {
             nodeId: node.id,
             level: i + 1,
             effect: l.effect ?? 0,
+            cost: node.levels[i]?.cost ?? 1,
+            malus: node.levels[i]?.malus ?? null,
           }))
           updateNode.mutate(
             {

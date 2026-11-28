@@ -40,6 +40,21 @@ export const EFFECT_DESCRIPTIONS: Record<string, string> = {
   ),
   FIRST_CLEAR_BONUS: i18n.t('skills:effectDescriptions.FIRST_CLEAR_BONUS'),
   MILESTONE_BONUS: i18n.t('skills:effectDescriptions.MILESTONE_BONUS'),
+  UNLOCK_ORDERS: i18n.t('skills:effectDescriptions.UNLOCK_ORDERS'),
+  UNLOCK_ALCHEMY: i18n.t('skills:effectDescriptions.UNLOCK_ALCHEMY'),
+  UNLOCK_WANDERER: i18n.t('skills:effectDescriptions.UNLOCK_WANDERER'),
+  ORDER_SLOTS: i18n.t('skills:effectDescriptions.ORDER_SLOTS'),
+  ORDER_COOLDOWN: i18n.t('skills:effectDescriptions.ORDER_COOLDOWN'),
+  ORDER_FREE_DISMISS: i18n.t('skills:effectDescriptions.ORDER_FREE_DISMISS'),
+  WANDERER_DURATION: i18n.t('skills:effectDescriptions.WANDERER_DURATION'),
+  FARM_DUST_BONUS: i18n.t('skills:effectDescriptions.FARM_DUST_BONUS'),
+  CARD_LEVEL_GOLD_DISCOUNT: i18n.t(
+    'skills:effectDescriptions.CARD_LEVEL_GOLD_DISCOUNT',
+  ),
+  TRADE_SALVAGE: i18n.t('skills:effectDescriptions.TRADE_SALVAGE'),
+  TRADE_FORGE: i18n.t('skills:effectDescriptions.TRADE_FORGE'),
+  TRADE_PILLAGE: i18n.t('skills:effectDescriptions.TRADE_PILLAGE'),
+  TRADE_ENDURANCE: i18n.t('skills:effectDescriptions.TRADE_ENDURANCE'),
 }
 
 export const EFFECT_TYPES = Object.keys(EFFECT_DESCRIPTIONS)
@@ -113,11 +128,46 @@ export const EFFECT_FORMATTERS: Record<string, (v: number) => string> = {
     i18n.t('skills:formatters.FIRST_CLEAR_BONUS', { value: v }),
   MILESTONE_BONUS: (v) =>
     i18n.t('skills:formatters.MILESTONE_BONUS', { value: v }),
+  UNLOCK_ORDERS: () => i18n.t('skills:formatters.UNLOCK_ORDERS'),
+  UNLOCK_ALCHEMY: () => i18n.t('skills:formatters.UNLOCK_ALCHEMY'),
+  UNLOCK_WANDERER: () => i18n.t('skills:formatters.UNLOCK_WANDERER'),
+  ORDER_SLOTS: (v) =>
+    i18n.t('skills:formatters.ORDER_SLOTS', { count: v, value: v }),
+  ORDER_COOLDOWN: (v) =>
+    i18n.t('skills:formatters.ORDER_COOLDOWN', { value: v }),
+  ORDER_FREE_DISMISS: (v) =>
+    i18n.t('skills:formatters.ORDER_FREE_DISMISS', { value: v }),
+  WANDERER_DURATION: (v) =>
+    i18n.t('skills:formatters.WANDERER_DURATION', { value: v }),
+  FARM_DUST_BONUS: (v) =>
+    i18n.t('skills:formatters.FARM_DUST_BONUS', { value: v }),
+  CARD_LEVEL_GOLD_DISCOUNT: (v) =>
+    i18n.t('skills:formatters.CARD_LEVEL_GOLD_DISCOUNT', { value: v }),
+  TRADE_SALVAGE: (v) => i18n.t('skills:formatters.TRADE_SALVAGE', { value: v }),
+  TRADE_FORGE: (v) => i18n.t('skills:formatters.TRADE_FORGE', { value: v }),
+  TRADE_PILLAGE: (v) => i18n.t('skills:formatters.TRADE_PILLAGE', { value: v }),
+  TRADE_ENDURANCE: (v) =>
+    i18n.t('skills:formatters.TRADE_ENDURANCE', { value: v }),
 }
 
 export function formatEffect(effectType: string, value: number): string {
   const fmt = EFFECT_FORMATTERS[effectType]
   return fmt ? fmt(value) : String(value)
+}
+
+const MALUS_TYPES = [
+  'TRADE_SALVAGE',
+  'TRADE_FORGE',
+  'TRADE_PILLAGE',
+  'TRADE_ENDURANCE',
+]
+
+/** Partie malus d'un niveau de compromis ; vide pour un effet sans malus. */
+export function formatMalus(type: string, v: number): string {
+  if (!MALUS_TYPES.includes(type)) {
+    return ''
+  }
+  return i18n.t(`skills:malus.${type}`, { value: v })
 }
 
 export const BRANCH_PALETTE = [

@@ -27,6 +27,7 @@ export class SkillTreeRepository implements ISkillTreeRepository {
       return {
         effectType: us.node.effectType,
         effect: levelConfig?.effect ?? 0,
+        malus: levelConfig?.malus ?? null,
       }
     })
     return getSkillEffects(rows)

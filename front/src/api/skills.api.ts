@@ -3,7 +3,13 @@ import i18n from '../i18n/index.ts'
 import { handleHttpError } from '../libs/httpErrorHandler.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 
-export type SkillNodeLevel = { nodeId: string; level: number; effect: number }
+export type SkillNodeLevel = {
+  nodeId: string
+  level: number
+  effect: number
+  cost: number
+  malus: number | null
+}
 export type SkillEdge = {
   fromNodeId: string
   toNodeId: string

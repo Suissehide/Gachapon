@@ -39,6 +39,8 @@ export function CreateNodeSheet({
         nodeId: '',
         level: i + 1,
         effect: 0,
+        cost: 1,
+        malus: null,
       }))
       createNode.mutate(
         {
