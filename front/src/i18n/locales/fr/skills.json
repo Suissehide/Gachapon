@@ -162,7 +162,7 @@
     }
   },
   "malus": {
-    "TRADE_SALVAGE": "−{{value}} % coût d’amélioration",
+    "TRADE_SALVAGE": "+{{value}} % coût d’amélioration d’équipement",
     "TRADE_FORGE": "−{{value}} % or au recyclage",
     "TRADE_PILLAGE": "−{{value}} % or et poussière au farm",
     "TRADE_ENDURANCE": "−{{value}} % or et poussière au farm"
