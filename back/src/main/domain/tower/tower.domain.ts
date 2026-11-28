@@ -38,6 +38,7 @@ import {
   type VictoryDropPreview,
   victoryDropPreview,
 } from '../combat/equipment-drop.domain'
+import { freeRuns, withPct } from '../combat/free-battle'
 import {
   buildEnemySimUnits,
   buildPlayerSimUnits,
@@ -292,7 +293,9 @@ export class TowerDomain {
         status,
         recommendedPower: computeTeamPower(enemyTeam),
         rewardPreview: {
-          gold: bonused.gold,
+          gold: isFirstClear
+            ? bonused.gold
+            : withPct(bonused.gold, effects.farmGoldPct),
           dust: raw.dust,
           xp: bonused.xp,
           guaranteedMinRarity: isFirstClear
@@ -437,6 +440,20 @@ export class TowerDomain {
               })
             : null
 
+          // Endurant : un combat de farm (étage déjà franchi) peut être
+          // remboursé, quelle que soit l'issue.
+          if (
+            floor <= currentHighest &&
+            freeRuns(1, effects.freeBattleChance, Math.random) === 1
+          ) {
+            await this.#combatPointsTx.creditInTx(
+              tx,
+              userId,
+              battleCost,
+              effects,
+            )
+          }
+
           await tx.battleResult.create({
             data: {
               userId,
@@ -559,12 +576,13 @@ export class TowerDomain {
             element,
             farm,
             runs,
-            rollDrop: (dust) => rollVictoryDrop(dust, sweepCfg, Math.random),
+            rollDrop: (dust) =>
+              rollVictoryDrop(dust, sweepCfg, Math.random, effects.farmDustPct),
             effects,
             substatRanges,
           })
 
-          const totalGold = bonused.gold * runs
+          const totalGold = withPct(bonused.gold, effects.farmGoldPct) * runs
           const totalXp = bonused.xp * runs
           const { xpBefore, levelBefore } = await this.#applyRewards(
             tx,
@@ -578,10 +596,14 @@ export class TowerDomain {
             sweepCfg['levelup.refillEnergy'],
             effects,
           )
+          // Endurant : chaque passage peut être remboursé.
+          const energyRefunded =
+            sweepCostPerRun *
+            freeRuns(runs, effects.freeBattleChance, Math.random)
           await this.#combatPointsTx.creditInTx(
             tx,
             userId,
-            totalEnergy,
+            totalEnergy + energyRefunded,
             effects,
           )
 
@@ -598,7 +620,7 @@ export class TowerDomain {
             equipmentDrops,
             runLots,
             energySpent: sweepCostPerRun * runs,
-            energyRefunded: 0,
+            energyRefunded,
           }
         },
         { isolationLevel: 'Serializable' },
@@ -694,8 +716,17 @@ export class TowerDomain {
     // poussière et énergie (`rollVictoryDrop`).
     const farmDrop = isFirstClear
       ? null
-      : rollVictoryDrop(loot.farm.dust, battleCfg, Math.random)
+      : rollVictoryDrop(
+          loot.farm.dust,
+          battleCfg,
+          Math.random,
+          effects.farmDustPct,
+        )
     const dust = farmDrop ? farmDrop.dust : rawLoot.dust
+    // Malus d'or de farm des nœuds à compromis, jamais au premier passage.
+    const gold = isFirstClear
+      ? bonused.gold
+      : withPct(bonused.gold, effects.farmGoldPct)
     // Deux chemins de pièce, un seul contrat PRNG (set d'abord, rareté
     // ensuite — voir tower-drop.ts) :
     //  - premier passage : rollTowerFirstClearDrop, rareté avec
@@ -762,7 +793,7 @@ export class TowerDomain {
     const { xpBefore, levelBefore } = await this.#applyRewards(
       tx,
       userId,
-      bonused.gold,
+      gold,
       dust,
       bonused.xp,
       battleCfg['xp.base'],
@@ -776,7 +807,7 @@ export class TowerDomain {
     await this.#combatPointsTx.creditInTx(tx, userId, energy, effects)
 
     return {
-      gold: bonused.gold,
+      gold,
       dust,
       xp: bonused.xp,
       xpBefore,

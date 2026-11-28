@@ -38,8 +38,25 @@ function meilleurRendementParEnergie(): number {
       meilleur = Math.max(meilleur, loot.dust)
     }
   }
-  return meilleur / DEFAULTS['combat.battleCost']
+  return (
+    (meilleur / DEFAULTS['combat.battleCost']) * PIRE_MULTIPLICATEUR_SKILLS
+  )
 }
+
+/**
+ * Pire cas des skills de farm (niveaux max dans prisma/seed/skills.ts) :
+ * Prospection (FARM_DUST_BONUS) seule, ou avec Endurant (TRADE_ENDURANCE),
+ * dont le combat offert divise le coût par (1 − chance) au prix d'un malus
+ * de poussière.
+ */
+const PROSPECTION_MAX_PCT = 25
+const ENDURANT_CHANCE_PCT = 10
+const ENDURANT_MALUS_PCT = 12
+const PIRE_MULTIPLICATEUR_SKILLS = Math.max(
+  1 + PROSPECTION_MAX_PCT / 100,
+  (1 + (PROSPECTION_MAX_PCT - ENDURANT_MALUS_PCT) / 100) /
+    (1 - ENDURANT_CHANCE_PCT / 100),
+)
 
 const packs = SHOP_ITEMS.filter((item) => item.type === 'ENERGY_PACK')
 
