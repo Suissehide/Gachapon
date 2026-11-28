@@ -11,6 +11,7 @@ export const skillsRouter: FastifyPluginCallbackZod = (fastify) => {
     skillInvestDomain,
     skillInvestBatchDomain,
     skillResetDomain,
+    userRepository,
   } = fastify.iocContainer
 
   fastify.get(
@@ -58,5 +59,17 @@ export const skillsRouter: FastifyPluginCallbackZod = (fastify) => {
       schema: { summary: 'Reset the skill tree' },
     },
     (request) => skillResetDomain.reset(request.user.userID),
+  )
+
+  fastify.post(
+    '/skills/reset-notice/ack',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: { summary: 'Acknowledge the skill tree reset notice' },
+    },
+    async (request, reply) => {
+      await userRepository.clearSkillTreeResetNotice(request.user.userID)
+      return reply.code(204).send()
+    },
   )
 }

@@ -172,5 +172,10 @@
     "orders": "Débloque les commandes dans l’arbre de compétences pour servir les clients.",
     "alchemy": "Débloque l’alchimie dans l’arbre de compétences pour transmuter tes doublons.",
     "cta": "Ouvrir l’arbre de compétences"
+  },
+  "resetNotice": {
+    "title": "Arbre de compétences refait",
+    "body": "L'arbre de compétences a été refait : tous tes points t'ont été rendus, gratuitement. Commandes, alchimie et monstre errant se débloquent maintenant dans l'arbre.",
+    "cta": "Voir l'arbre"
   }
 }

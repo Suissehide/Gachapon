@@ -87,6 +87,9 @@ export const useInvestBatch = () => {
   })
 }
 
+export const useAckSkillTreeResetNotice = () =>
+  useMutation({ mutationFn: SkillsApi.ackResetNotice })
+
 export const useResetSkills = () => {
   const qc = useQueryClient()
   const { toast } = useToast()

@@ -20,6 +20,13 @@ export class UserRepository implements UserRepositoryInterface {
     this.#prisma = postgresOrm.prisma
   }
 
+  async clearSkillTreeResetNotice(id: string): Promise<void> {
+    await this.#prisma.user.update({
+      where: { id },
+      data: { skillTreeResetNoticePending: false },
+    })
+  }
+
   findById(id: string): Promise<UserEntity | null> {
     return this.#prisma.user.findUnique({ where: { id } })
   }

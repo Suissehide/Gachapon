@@ -115,6 +115,15 @@ export const SkillsApi = {
     return res.json()
   },
 
+  ackResetNotice: async (): Promise<void> => {
+    const res = await fetchWithAuth(`${apiUrl}/skills/reset-notice/ack`, {
+      method: 'POST',
+    })
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('skills:apiTitles.operations.loadTree'))
+    }
+  },
+
   reset: async (): Promise<{ skillPoints: number; dustSpent: number }> => {
     const res = await fetchWithAuth(`${apiUrl}/skills/reset`, {
       method: 'POST',
