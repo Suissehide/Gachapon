@@ -161,13 +161,13 @@
     "backToCampaign": "Back to the campaign",
     "result": {
       "victory": "Victory",
-      "draw": "Draw",
+      "draw": "Time's up",
       "defeat": "Defeat"
     },
     "reviewResult": "Review the result",
     "noTeam": {
       "title": "No team deployed",
-      "description": "Before you fight, pick up to 3 cards on the Combat page. If you don't have any cards yet, do a few pulls on the Play page first.",
+      "description": "Before you fight, build a team of up to 5 cards and place them on the board, from the Combat page. If you don't have any cards yet, do a few pulls on the Play page first.",
       "configureTeam": "Set up my team",
       "doAPull": "Do a pull",
       "backToCampaign": "Back to the campaign"

@@ -204,10 +204,10 @@
     "campagne": {
       "intro": "La <strong>campagne</strong> compte vingt chapitres (Plaines, Forêt des Murmures, Cendres, Océan, Cristaux, Volcan, Toundra, Abysses, Marais, Désert, Ruines, Cimes, Tempête, Citadelle, Faille, Néant, Éclipse, Sanctuaire, Nécropole, Trône du Chaos) de 10 étapes chacun, de plus en plus difficiles.",
       "list": {
-        "i1": "Tu combats avec une équipe de <strong>trois cartes maximum</strong>. Les boss affrontent seuls tes trois cartes.",
+        "i1": "Tu combats avec une équipe de <strong>cinq cartes au plus</strong>, que tu places sur les cases de ton camp dans l'éditeur d'équipe. Un boss de chapitre se bat avec <strong>deux totems</strong> qui le renforcent.",
         "i2": "L'écran de <strong>préparation</strong> montre les adversaires, les récompenses, le coût en énergie et un verdict : <pill>Avantage</pill> <pill>Équilibré</pill> <pill>Risqué</pill>.",
-        "i3": "Le combat se déroule automatiquement : la vitesse (VIT) remplit la jauge d'action de chaque carte. Si le temps imparti s'écoule, c'est un <strong>match nul</strong>, et l'énergie est quand même dépensée.",
-        "i4": "Chaque carte a huit stats : PV, ATQ, DEF, VIT, chance et dégâts critiques, pénétration d'armure et vol de vie. S'y ajoutent son archétype et son ultime, son passif pour les épiques et légendaires, son élément et son équipement.",
+        "i3": "Le combat se joue tout seul, en temps réel : tes cartes avancent et frappent à leur portée, et la vitesse (VIT) rapproche leurs attaques. Chaque carte lance son <strong>sort</strong> quand sa jauge d'énergie est pleine ; la jauge monte quand la carte frappe et quand elle encaisse. Un combat dure 90 secondes au plus : si le temps s'écoule, c'est une <strong>défaite</strong>, et l'énergie est quand même dépensée.",
+        "i4": "Chaque carte a huit stats : PV, ATQ, DEF, VIT, chance et dégâts critiques, pénétration d'armure et vol de vie. S'y ajoutent son archétype, qui donne son rôle et sa portée, son sort, son élément et son équipement. Le sort se lit sur la fiche de la carte.",
         "i5": "Tu as une équipe séparée pour la campagne, chacune des quatre tours et le raid. Un mode que tu n'as pas configuré reprend ton équipe de campagne."
       },
       "firstClear": "Le <strong>premier passage</strong> d'une étape donne des récompenses garanties (or, poussière, XP, parfois une pièce d'équipement ou une carte). Rejouer une étape déjà gagnée rapporte des récompenses répétables, avec des chances de drop.",
@@ -261,7 +261,7 @@
         },
         "i2": {
           "title": "Palier & ascension",
-          "text": "Il y a 7 paliers de 10 niveaux. Au sommet d'un palier, <strong>l'ascension</strong> consomme un doublon de la carte et relève son plafond de niveau. Son <strong>ultime</strong> et son <strong>passif</strong> se renforcent jusqu'au palier 6 ; ensuite, seules les stats progressent."
+          "text": "Il y a 7 paliers de 10 niveaux. Au sommet d'un palier, <strong>l'ascension</strong> consomme un doublon de la carte et relève son plafond de niveau. Son <strong>sort</strong> se renforce à chaque palier."
         }
       },
       "tip": "Après une défaite : revois la composition et les éléments de ton équipe, ou monte tes cartes avant d'y retourner."

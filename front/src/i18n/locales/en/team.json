@@ -379,7 +379,7 @@
     "breadcrumbRaid": "Raid",
     "pageTitle": "Raid · {{bossName}}",
     "pageTitleFallback": "Raid",
-    "subtitle": "A 10-turn battle: everything you deal is removed from the shared bar.",
+    "subtitle": "An attack lasts until your team falls, 90 seconds at most: everything you deal is removed from the shared bar.",
     "prepEyebrow_one": "Team raid · {{element}} boss · {{count}} attack left",
     "prepEyebrow_other": "Team raid · {{element}} boss · {{count}} attacks left",
     "nextTier": "Next tier",

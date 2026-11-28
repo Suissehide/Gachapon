@@ -204,10 +204,10 @@
     "campagne": {
       "intro": "The <strong>campaign</strong> has twenty chapters (Plains, Whispering Forest, Ashes, Ocean, Crystals, Volcano, Tundra, Abyss, Marsh, Desert, Ruins, Peaks, Storm, Citadel, Rift, Void, Eclipse, Sanctum, Necropolis, Throne of Chaos), each with 10 stages that get harder as you go.",
       "list": {
-        "i1": "You fight with a team of <strong>up to three cards</strong>. Bosses take on your three cards alone.",
+        "i1": "You fight with a team of <strong>up to five cards</strong>, which you place on the tiles of your side in the team editor. A chapter boss fights alongside <strong>two totems</strong> that strengthen it.",
         "i2": "The <strong>preparation</strong> screen shows the enemies, the rewards, the energy cost and a verdict: <pill>Advantage</pill> <pill>Balanced</pill> <pill>Risky</pill>.",
-        "i3": "Battles play out automatically: speed (SPD) fills each card's action gauge. If time runs out, it's a <strong>draw</strong>, and the energy is spent anyway.",
-        "i4": "Each card has eight stats: HP, ATK, DEF, SPD, crit rate, crit damage, armor penetration and lifesteal. On top of that come its archetype and its ultimate, its passive for epics and legendaries, its element and its equipment.",
+        "i3": "Battles play out on their own, in real time: your cards move in and strike within their range, and speed (SPD) shortens the time between their attacks. Each card casts its <strong>spell</strong> when its energy gauge is full; the gauge fills when the card strikes and when it takes hits. A battle lasts 90 seconds at most: if time runs out, it's a <strong>defeat</strong>, and the energy is spent anyway.",
+        "i4": "Each card has eight stats: HP, ATK, DEF, SPD, crit rate, crit damage, armor penetration and lifesteal. On top of that come its archetype, which sets its role and range, its spell, its element and its equipment. The spell is described on the card's sheet.",
         "i5": "You have a separate team for the campaign, each of the four towers and the raid. Any mode you haven't set up uses your campaign team."
       },
       "firstClear": "Your <strong>first clear</strong> of a stage gives guaranteed rewards (gold, dust, XP, sometimes a piece of equipment or a card). Replaying a stage you've already won gives repeatable rewards, with a chance of drops.",
@@ -261,7 +261,7 @@
         },
         "i2": {
           "title": "Tier & ascension",
-          "text": "There are 7 tiers of 10 levels. At the top of a tier, <strong>ascension</strong> uses one duplicate of the card and raises its level cap. Its <strong>ultimate</strong> and its <strong>passive</strong> get stronger up to tier 6; after that, only stats keep growing."
+          "text": "There are 7 tiers of 10 levels. At the top of a tier, <strong>ascension</strong> uses one duplicate of the card and raises its level cap. Its <strong>spell</strong> gets stronger with each tier."
         }
       },
       "tip": "After a loss: rethink your team's lineup and elements, or level up your cards before going back."
