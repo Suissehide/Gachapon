@@ -24,7 +24,7 @@ export const isQuestEligible = (
 /**
  * Tirage hebdomadaire du joueur : l'ordre commun de la semaine, filtré sur les
  * quêtes éligibles. Une quête verrouillée est remplacée par la suivante dans
- * l'ordre, donc un joueur tout débloqué retrouve exactement le tirage commun.
+ * l'ordre (`keep` garde une quête verrouillée dont la récompense est due), donc un joueur tout débloqué retrouve exactement le tirage commun.
  */
 export function weeklyQuestsForUser<
   T extends { key: string; criterion: { event: AchievementEventKind } },
@@ -33,8 +33,9 @@ export function weeklyQuestsForUser<
   periodKey: string,
   isUnlocked: (feature: Feature) => boolean,
   count = 3,
+  keep: (quest: T) => boolean = () => false,
 ): T[] {
   return weeklyQuestOrder(pool, periodKey)
-    .filter((q) => isQuestEligible(q.criterion.event, isUnlocked))
+    .filter((q) => keep(q) || isQuestEligible(q.criterion.event, isUnlocked))
     .slice(0, count)
 }

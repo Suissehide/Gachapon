@@ -458,19 +458,38 @@ export class QuestsDomain implements IQuestsDomain {
   ): Promise<ActiveQuestPool> {
     const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
     const isUnlocked = (f: Feature) => isFeatureUnlocked(effects, f)
-    const eligible = (q: QuestWithReward) => {
-      const criterion = this.#parseCriterion(q.criterion)
-      return criterion !== null && isQuestEligible(criterion.event, isUnlocked)
-    }
+    // Une récompense gagnée et non réclamée garde sa quête visible, même si la
+    // fonctionnalité s'est reverrouillée depuis : elle reste réclamable et
+    // bloque le prestige. Seule la progression reste masquée (la quête est
+    // terminée, donc plus jamais suivie).
+    const earnedRows =
+      await this.#userRewardRepository.findManyByUserSourceAndSourceIds(
+        userId,
+        'QUEST',
+        [
+          ...pool.weekly.map((q) => `${q.key}:${periodKey}`),
+          ...pool.oneshot.map((q) => `${q.key}:oneshot`),
+        ],
+      )
+    const earned = new Set(
+      earnedRows.filter((r) => r.claimedAt === null).map((r) => r.sourceId),
+    )
     const weeklyView = pool.weekly.flatMap((quest) => {
       const criterion = this.#parseCriterion(quest.criterion)
       return criterion ? [{ key: quest.key, criterion, quest }] : []
     })
     return {
-      weekly: weeklyQuestsForUser(weeklyView, periodKey, isUnlocked).map(
-        (w) => w.quest,
-      ),
-      oneshot: pool.oneshot.filter(eligible),
+      weekly: weeklyQuestsForUser(weeklyView, periodKey, isUnlocked, 3, (w) =>
+        earned.has(`${w.key}:${periodKey}`),
+      ).map((w) => w.quest),
+      oneshot: pool.oneshot.filter((q) => {
+        const criterion = this.#parseCriterion(q.criterion)
+        return (
+          criterion !== null &&
+          (earned.has(`${q.key}:oneshot`) ||
+            isQuestEligible(criterion.event, isUnlocked))
+        )
+      }),
     }
   }
 
