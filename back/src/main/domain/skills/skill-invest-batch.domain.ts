@@ -15,6 +15,7 @@ import type {
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
 import { settleRegenInTx } from './settle-regen'
+import { levelRangeCost } from './skill-cost'
 
 export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
   readonly #skillTreeRepository: ISkillTreeRepository
@@ -52,8 +53,8 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
       addByNode.set(nodeId, (addByNode.get(nodeId) ?? 0) + levels)
     }
 
-    const totalPoints = [...addByNode.values()].reduce((a, b) => a + b, 0)
-    if (totalPoints < 1) {
+    const requestedLevels = [...addByNode.values()].reduce((a, b) => a + b, 0)
+    if (requestedLevels < 1) {
       throw Boom.badRequest(errorMessage('skills.noAllocationsProvided'))
     }
 
@@ -61,10 +62,6 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
     if (!user) {
       throw Boom.notFound(errorMessage('user.notFound'))
     }
-    if (user.skillPoints < totalPoints) {
-      throw Boom.paymentRequired(errorMessage('skills.notEnoughSkillPoints'))
-    }
-
     const [tree, userSkills] = await Promise.all([
       this.#skillTreeRepository.getFullTree(),
       this.#skillTreeRepository.getUserSkills(userId),
@@ -73,6 +70,20 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
 
     const finalLevel = this.#computeFinalLevels(addByNode, nodeById, userSkills)
     this.#assertPrerequisites(addByNode, nodeById, finalLevel)
+
+    const startLevel = new Map(userSkills.map((s) => [s.nodeId, s.level]))
+    let totalPoints = 0
+    for (const nodeId of addByNode.keys()) {
+      const node = nodeById.get(nodeId)
+      totalPoints += levelRangeCost(
+        node?.levels ?? [],
+        startLevel.get(nodeId) ?? 0,
+        finalLevel.get(nodeId) ?? 0,
+      )
+    }
+    if (user.skillPoints < totalPoints) {
+      throw Boom.paymentRequired(errorMessage('skills.notEnoughSkillPoints'))
+    }
 
     const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
     const result = await this.#postgresOrm.executeWithTransactionClient(
