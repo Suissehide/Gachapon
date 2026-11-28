@@ -345,4 +345,28 @@ describe('Skills routes', () => {
     await prisma.skillNode.delete({ where: { id: vault.id } })
     await prisma.skillBranch.delete({ where: { id: branch.id } })
   })
+
+  it('expose le message de remise à zéro et son acquittement est idempotent', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const prisma = postgresOrm.prisma
+    await prisma.user.update({
+      where: { email },
+      data: { skillTreeResetNoticePending: true },
+    })
+
+    const me = await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: cookies } })
+    expect(me.json().skillTreeResetNoticePending).toBe(true)
+
+    for (let i = 0; i < 2; i++) {
+      const ack = await app.inject({
+        method: 'POST',
+        url: '/skills/reset-notice/ack',
+        headers: { cookie: cookies },
+      })
+      expect(ack.statusCode).toBe(204)
+    }
+
+    const after = await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: cookies } })
+    expect(after.json().skillTreeResetNoticePending).toBe(false)
+  })
 })

@@ -295,6 +295,7 @@ model User {
   achievementProgress UserAchievementProgress[]
   userQuests          UserQuest[]
   skillPoints         Int                       @default(0)
+  skillTreeResetNoticePending Boolean @default(false)
   skills              UserSkill[]
   userRewards         UserReward[]
   dailyShops          DailyShop[]
