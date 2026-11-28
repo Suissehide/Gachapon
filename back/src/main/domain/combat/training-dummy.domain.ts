@@ -6,15 +6,18 @@ import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
 } from '../equipment/set-bonuses'
-import {
-  type AttackPattern,
-  type LogEntry,
-  type SimulatorUnit,
-  simulateBattle,
-} from './battle-simulator.domain'
+import type { AttackPattern } from './battle-simulator.domain'
 import { DUMMY_TEAM_KEY } from './combat-team-keys'
 import type { Element } from './element'
-import { buildPlayerSimUnits } from './sim-units'
+import { DEFAULT_BOARD } from './grid/board'
+import { gridDamageTo } from './grid/grid-damage-log'
+import {
+  type GridLogEntry,
+  type GridUnit,
+  simulateGridBattle,
+} from './grid/grid-simulator'
+import type { Cell } from './grid/hex'
+import { buildPlayerGridUnits } from './grid/player-units'
 
 /** Un mannequin tel que le joueur le règle. */
 export interface DummySpec {
@@ -25,14 +28,7 @@ export interface DummySpec {
   attackPattern: AttackPattern
 }
 
-/** Durée du combat d'entraînement, en tours à la vitesse de référence. */
-export const DUMMY_TURNS = 20
-
 const DUMMY_CONFIG_KEYS = [
-  'combat.elementAdvantageMult',
-  'combat.elementAdvantageCritBonus',
-  'combat.elementDisadvantageMult',
-  'combat.defMitigationRef',
   'combat.baseCritRate',
   'combat.baseCritDmg',
   'combat.baseArmorPen',
@@ -40,53 +36,70 @@ const DUMMY_CONFIG_KEYS = [
   ...SET_BONUS_CONFIG_KEYS,
 ] as const
 
+/** Les mannequins se tiennent sur la colonne de front du camp B. */
+const DUMMY_CELLS: readonly Cell[] = [
+  { q: 1, r: 0 },
+  { q: 1, r: -1 },
+  { q: 1, r: 1 },
+]
+
 /**
- * Le mannequin réglé par le joueur, sans passif. Il joue à la vitesse de
- * référence, sinon les DoT (qui tiquent au tour de la cible) ne partiraient
- * jamais. Ses PV ne servent qu'à ne pas tomber avant la fin du chrono.
- * Sa DEF a un sens absolu : réduction = DEF / (K + DEF), K lu dans
- * `combat.defMitigationRef`. Les ennemis seedés ont DEF de base × ENEMY_DEF_MULT.
- * ponytail: PV infinis, les passifs « cible sous X % PV » ne se mesurent pas.
+ * Le mannequin réglé par le joueur : planté sur sa case, sans sort, aux PV
+ * sans fond. Avec une ATQ il frappe à distance, sinon il encaisse.
+ * ponytail: PV infinis, les effets « cible sous X % PV » ne se mesurent pas.
  */
-export function trainingDummyUnit(
-  spec: DummySpec,
-  index: number,
-): SimulatorUnit {
+export function dummyGridUnit(spec: DummySpec, index: number): GridUnit {
+  const cell = DUMMY_CELLS[index]
+  if (!cell) {
+    throw new Error(`Pas de case pour le mannequin ${index}`)
+  }
   return {
     id: `B${index}`,
+    cell,
     hp: 1_000_000_000,
     atk: spec.atk,
     def: spec.def,
     spd: 100,
-    attackPattern: spec.attackPattern,
-    passiveKey: null,
-    element: spec.element,
-    palier: 1,
     critRate: 0,
     critDmg: 100,
     armorPen: 0,
     lifesteal: 0,
+    range: 6,
+    mobile: false,
+    basicAttack: spec.atk > 0,
+    element: spec.element,
   }
 }
 
-/**
- * Dégâts subis par `unitId`, avec la même règle que la scène de combat du
- * front : coups non esquivés, puis dégâts hors attaque (DoT, RIPOSTE).
- */
-export function damageTaken(log: LogEntry[], unitId: string): number {
-  return log.reduce((total, e) => total + entryDamage(e, unitId), 0)
+export type DummyFightResult = {
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+  log: GridLogEntry[]
+  /** Dégâts reçus par chaque mannequin, dans l'ordre de la demande. */
+  damageByDummy: number[]
+  durationMs: number
 }
 
-function entryDamage(e: LogEntry, unitId: string): number {
-  if (e.type === 'ATTACK') {
-    return e.damages
-      .filter((d) => d.id === unitId && !d.dodged)
-      .reduce((sum, d) => sum + d.final, 0)
+/** Le combat d'entraînement : il dure jusqu'à la limite de temps du moteur. */
+export function simulateDummyFight(
+  teamA: GridUnit[],
+  dummies: readonly DummySpec[],
+  seed: string,
+): DummyFightResult {
+  const teamB = dummies.map(dummyGridUnit)
+  const { log, durationMs } = simulateGridBattle({
+    board: DEFAULT_BOARD,
+    teamA,
+    teamB,
+    seed,
+  })
+  return {
+    teamA,
+    teamB,
+    log,
+    damageByDummy: teamB.map((unit) => gridDamageTo(log, unit.id)),
+    durationMs,
   }
-  if (e.type === 'PASSIVE' && (e.targetId ?? e.unitId) === unitId) {
-    return Math.max(0, e.payload.damage ?? 0)
-  }
-  return 0
 }
 
 export class TrainingDummyDomain {
@@ -111,23 +124,21 @@ export class TrainingDummyDomain {
   }
 
   /** Combat à blanc de l'équipe « mannequin » : ni énergie, ni butin, ni quête. */
-  async fight(userId: string, dummies: DummySpec[]) {
+  async fight(userId: string, dummies: DummySpec[]): Promise<DummyFightResult> {
     const c = await this.#configService.getMany(...DUMMY_CONFIG_KEYS)
     const prisma = this.#postgresOrm.prisma
-    const resolved = await this.#combatTeamTx.resolveIdsInTx(
+    const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       prisma,
       userId,
       DUMMY_TEAM_KEY,
     )
-    // Le mannequin joue encore l'ancien moteur, à trois cartes : une équipe
-    // de cinq n'y aligne que ses trois premières.
-    const userCardIds = resolved.userCardIds.slice(0, 3)
     if (userCardIds.length === 0) {
       throw Boom.badRequest(errorMessage('combat.noTeamComposed'))
     }
-    const teamA = await buildPlayerSimUnits(prisma, {
+    const teamA = await buildPlayerGridUnits(prisma, {
       userId,
       userCardIds,
+      cells,
       baseStats: {
         critRate: c['combat.baseCritRate'],
         critDmg: c['combat.baseCritDmg'],
@@ -140,23 +151,6 @@ export class TrainingDummyDomain {
     if (teamA.length === 0) {
       throw Boom.badRequest(errorMessage('combat.cardsNotOwnedByPlayer'))
     }
-    const teamB = dummies.map((d, i) => trainingDummyUnit(d, i))
-    const { log } = simulateBattle({
-      teamA,
-      teamB,
-      seed: `${userId}:dummy:${Date.now()}`,
-      timeoutTurns: DUMMY_TURNS,
-      defenseK: c['combat.defMitigationRef'],
-      elementAdvantageMult: c['combat.elementAdvantageMult'],
-      elementAdvantageCritBonus: c['combat.elementAdvantageCritBonus'],
-      elementDisadvantageMult: c['combat.elementDisadvantageMult'],
-    })
-    return {
-      teamA,
-      teamB,
-      log,
-      damageByDummy: teamB.map((u) => damageTaken(log, u.id)),
-      turns: DUMMY_TURNS,
-    }
+    return simulateDummyFight(teamA, dummies, `${userId}:dummy:${Date.now()}`)
   }
 }
