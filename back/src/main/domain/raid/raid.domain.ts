@@ -251,7 +251,9 @@ export class RaidDomain implements IRaidDomain {
           // coup, pour que hpAfter === hpBefore - damage reste toujours vrai
           // et que la somme des contributions ne dépasse jamais la barre.
           const damage = Math.min(
-            gridDamageTo(sim.log, RAID_BOSS_UNIT_ID, { fromSide: 'A' }),
+            Math.round(
+              gridDamageTo(sim.log, RAID_BOSS_UNIT_ID, { fromSide: 'A' }),
+            ),
             hpBefore,
           )
           const hpAfter = hpBefore - damage

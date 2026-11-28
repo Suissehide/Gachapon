@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { RAID_TIERS } from '../../../main/domain/content/raid.definitions'
 import type { PostgresPrismaClient } from '../../../main/infra/orm/postgres-client'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { overrideConfig } from '../../helpers/config-overrides'
 
 // Palier 50 % de référence pris sur RAID_TIERS
 // (src/main/domain/content/raid.definitions.ts), pas recopié : une copie
@@ -19,6 +20,8 @@ describe('admin raid routes', () => {
   let cookies: string
   const suffix = Date.now()
   const email = `raidadmin${suffix}@test.com`
+
+  let restoreConfig: () => Promise<void> = async () => {}
 
   beforeAll(async () => {
     app = await buildTestApp()
@@ -72,7 +75,10 @@ describe('admin raid routes', () => {
     }
   })
 
-  afterAll(() => app.close())
+  afterAll(async () => {
+    await restoreConfig()
+    await app.close()
+  })
 
   it('GET /admin/raid/bosses liste les boss avec leur spec', async () => {
     const res = await app.inject({ method: 'GET', url: '/admin/raid/bosses', headers: { cookie: cookies } })
@@ -139,7 +145,10 @@ describe('admin raid routes', () => {
     // partagés par les suites src/test/e2e/raids/*.ts.
     const pct = 61
     const bonusPct = 5
-    await configService.set('raid.levelRewardPct', bonusPct)
+    // `GlobalConfig` est partagée par tout le run : rendue dans l'`afterAll`.
+    restoreConfig = await overrideConfig(configService, {
+      'raid.levelRewardPct': bonusPct,
+    })
 
     const baseReward = await prisma.reward.create({
       data: { tokens: 20, gold: 800, dust: 200 },

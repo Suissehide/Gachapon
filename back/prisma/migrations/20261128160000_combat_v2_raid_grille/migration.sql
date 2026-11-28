@@ -16,10 +16,16 @@ SET "hp" = round("hp" * 4110634.0 / 246000),
     "maxHp" = round("maxHp" * 4110634.0 / 246000)
 WHERE "killedAt" IS NULL;
 
--- La configuration n'est remplacée que si elle porte encore l'ancien défaut.
--- Le diviseur des points d'équipe suit les PV, sinon un raid rapporterait
--- seize fois plus de points.
-UPDATE "GlobalConfig" SET "value" = '4110634'
-WHERE "key" = 'raid.baseHpPerMember' AND "value" = '246000';
-UPDATE "GlobalConfig" SET "value" = '6772'
-WHERE "key" = 'teamPoints.damagePerPoint' AND "value" = '405';
+-- La configuration suit la même échelle, quelle que soit sa valeur : une clé
+-- restée à l'ancienne unité donnerait au raid suivant une barre seize fois
+-- trop courte, ou seize fois trop de points d'équipe. Les anciens défauts
+-- prennent exactement les nouveaux.
+UPDATE "GlobalConfig"
+SET "value" = round("value"::numeric * 4110634 / 246000)::text
+WHERE "key" = 'raid.baseHpPerMember';
+UPDATE "GlobalConfig"
+SET "value" = CASE
+  WHEN "value" = '405' THEN '6772'
+  ELSE round("value"::numeric * 4110634 / 246000)::text
+END
+WHERE "key" = 'teamPoints.damagePerPoint';
