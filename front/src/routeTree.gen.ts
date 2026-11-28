@@ -18,7 +18,6 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DiscordRouteImport } from './routes/discord'
 import { Route as DevToastsRouteImport } from './routes/dev-toasts'
 import { Route as DevRevealRouteImport } from './routes/dev-reveal'
-import { Route as DevCombatGridRouteImport } from './routes/dev-combat-grid'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AboutRouteImport } from './routes/about'
@@ -111,11 +110,6 @@ const DevToastsRoute = DevToastsRouteImport.update({
 const DevRevealRoute = DevRevealRouteImport.update({
   id: '/dev-reveal',
   path: '/dev-reveal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevCombatGridRoute = DevCombatGridRouteImport.update({
-  id: '/dev-combat-grid',
-  path: '/dev-combat-grid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChangelogRoute = ChangelogRouteImport.update({
@@ -369,7 +363,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/api-docs': typeof ApiDocsRoute
   '/changelog': typeof ChangelogRoute
-  '/dev-combat-grid': typeof DevCombatGridRoute
   '/dev-reveal': typeof DevRevealRoute
   '/dev-toasts': typeof DevToastsRoute
   '/discord': typeof DiscordRoute
@@ -427,7 +420,6 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/api-docs': typeof ApiDocsRoute
   '/changelog': typeof ChangelogRoute
-  '/dev-combat-grid': typeof DevCombatGridRoute
   '/dev-reveal': typeof DevRevealRoute
   '/dev-toasts': typeof DevToastsRoute
   '/discord': typeof DiscordRoute
@@ -487,7 +479,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/api-docs': typeof ApiDocsRoute
   '/changelog': typeof ChangelogRoute
-  '/dev-combat-grid': typeof DevCombatGridRoute
   '/dev-reveal': typeof DevRevealRoute
   '/dev-toasts': typeof DevToastsRoute
   '/discord': typeof DiscordRoute
@@ -547,7 +538,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/api-docs'
     | '/changelog'
-    | '/dev-combat-grid'
     | '/dev-reveal'
     | '/dev-toasts'
     | '/discord'
@@ -605,7 +595,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/api-docs'
     | '/changelog'
-    | '/dev-combat-grid'
     | '/dev-reveal'
     | '/dev-toasts'
     | '/discord'
@@ -664,7 +653,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/api-docs'
     | '/changelog'
-    | '/dev-combat-grid'
     | '/dev-reveal'
     | '/dev-toasts'
     | '/discord'
@@ -725,7 +713,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ApiDocsRoute: typeof ApiDocsRoute
   ChangelogRoute: typeof ChangelogRoute
-  DevCombatGridRoute: typeof DevCombatGridRoute
   DevRevealRoute: typeof DevRevealRoute
   DevToastsRoute: typeof DevToastsRoute
   DiscordRoute: typeof DiscordRoute
@@ -802,13 +789,6 @@ declare module '@tanstack/react-router' {
       path: '/dev-reveal'
       fullPath: '/dev-reveal'
       preLoaderRoute: typeof DevRevealRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dev-combat-grid': {
-      id: '/dev-combat-grid'
-      path: '/dev-combat-grid'
-      fullPath: '/dev-combat-grid'
-      preLoaderRoute: typeof DevCombatGridRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/changelog': {
@@ -1267,7 +1247,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ApiDocsRoute: ApiDocsRoute,
   ChangelogRoute: ChangelogRoute,
-  DevCombatGridRoute: DevCombatGridRoute,
   DevRevealRoute: DevRevealRoute,
   DevToastsRoute: DevToastsRoute,
   DiscordRoute: DiscordRoute,

@@ -291,31 +291,10 @@
     "dmgUp": "+{{value}} % dégâts",
     "ultimateGauge": "Ultime : {{charge}} / {{cadence}} actions"
   },
-  "gridDev": {
-    "title": "Combat à placement",
-    "subtitle": "Choisis une carte dans ta barre d'équipe ou sur le plateau, puis une case dorée. Le combat se joue tout seul.",
-    "replace": "Replacer",
-    "replay": "Rejouer",
-    "start": "Lancer le combat",
+  "grid": {
+    "summon": "Invocation",
+    "elapsed": "Temps de combat écoulé",
     "level": "Niv. {{level}}",
-    "cardLabel": "{{name}}, niveau {{level}}",
-    "formation": {
-      "wall": "Mur",
-      "spear": "Pointe",
-      "ambush": "Embuscade",
-      "boss": "Boss"
-    },
-    "legend": {
-      "damage": "Dégâts",
-      "crit": "Critique",
-      "heal": "Soin",
-      "shield": "Bouclier"
-    },
-    "outcome": {
-      "win": "Victoire",
-      "loss": "Défaite",
-      "timeout": "Temps écoulé"
-    },
     "status": {
       "ATK_UP": "ATQ +",
       "DEF_UP": "DEF +",
@@ -338,12 +317,6 @@
       "SHIELD": "Bouclier",
       "DOT": "Brûlure",
       "BOMB": "Bombe"
-    },
-    "teamA": "Ton équipe",
-    "teamB": "Équipe adverse"
-  },
-  "grid": {
-    "summon": "Invocation",
-    "elapsed": "Temps de combat écoulé"
+    }
   }
 }

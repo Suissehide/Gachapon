@@ -1,4 +1,4 @@
-// Scène three.js du prototype de combat à placement (route /dev-combat-grid) :
+// Scène three.js du combat de grille et du placement d'équipe :
 // plateau d'hexagones vu en isométrie, cartes dressées comme des figurines,
 // effets de sorts en WebGL, barres et nombres en HTML par-dessus pour rester
 // nets. Fond transparent : la scène se pose sur la page.
@@ -459,7 +459,7 @@ function UnitHud({
       <div className="flex items-center gap-1">
         {badge}
         <div className="whitespace-nowrap rounded-full border border-white bg-[#1b1726] px-2 py-0.5 font-display text-[11px] font-extrabold text-white shadow-[0_2px_6px_rgba(27,23,38,0.35)]">
-          {t('gridDev.level', { level: fighter.level })}
+          {t('grid.level', { level: fighter.level })}
         </div>
       </div>
     )
@@ -481,7 +481,7 @@ function UnitHud({
               <span
                 key={s.id}
                 role="img"
-                aria-label={t(`gridDev.status.${s.id}`, s.id)}
+                aria-label={t(`grid.status.${s.id}`, s.id)}
                 className={cn(
                   'flex h-[15px] items-center rounded-[4px] border border-white px-[2px] text-white shadow-[0_1px_3px_rgba(27,23,38,0.35)]',
                   BUFFS.has(s.id) ? 'bg-[#047857]' : 'bg-[#be123c]',
