@@ -38,7 +38,7 @@ export type AlchemyTier = {
   suggestedBatchPicks: AlchemyPick[] | null
 }
 
-export type AlchemyBoard = { tiers: AlchemyTier[] }
+export type AlchemyBoard = { tiers: AlchemyTier[]; locked: boolean }
 
 export type TransmutedCard = {
   card: {

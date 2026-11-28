@@ -55,6 +55,7 @@ import {
 } from '../shared/level-rewards'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
+import { assertFeatureUnlocked } from '../skills/feature-unlocks'
 import { CAMPAIGN_EQUIPMENT_SLOTS } from '../tower/tower-slots'
 import { deriveClearFlags } from './campaign-clear-flags'
 import { computeTeamPower, unitPower } from './campaign-power'
@@ -806,6 +807,7 @@ export class CampaignDomain {
         this.#skillTreeRepository.getEffectsForUser(userId),
         this.#teamProgressionDomain.effectsForUser(userId),
       ])
+      assertFeatureUnlocked(upgrades, 'wanderer')
       const setDefs = setBonusesFromConfig(c)
       return this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {

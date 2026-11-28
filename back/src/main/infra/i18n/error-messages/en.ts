@@ -213,6 +213,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'skills.nodeNotFoundWithId': 'Skill node not found: {{nodeId}}',
   'skills.nodeExceedsMaxLevel': 'Node {{nodeId}} exceeds max level',
   'skills.noPointsInvested': 'No skill points invested',
+  'skills.featureLocked': 'Feature locked: unlock it in the skill tree',
   'tower.floorNotFound': 'Tower floor not found',
   'tower.floorLocked': 'Tower floor locked',
   'combat.noTeamComposed': 'Build a team in the editor before fighting',

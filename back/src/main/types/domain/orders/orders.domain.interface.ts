@@ -95,6 +95,8 @@ export type OrdersBoard = {
   slots: OrderSlotView[]
   deliveriesLeft: number
   freeDismissAvailable: boolean
+  /** Vrai tant que le nœud « Commandes » de l'arbre n'est pas pris. */
+  locked: boolean
 }
 
 export interface IOrdersDomain {

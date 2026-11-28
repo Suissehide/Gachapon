@@ -243,6 +243,8 @@ export const FR_MESSAGES = {
   'skills.nodeNotFoundWithId': 'Nœud de compétence introuvable : {{nodeId}}',
   'skills.nodeExceedsMaxLevel': 'Le nœud {{nodeId}} dépasse le niveau maximum',
   'skills.noPointsInvested': 'Aucun point de compétence investi',
+  'skills.featureLocked':
+    'Fonctionnalité verrouillée : débloque-la dans l’arbre de compétences',
   'tower.floorNotFound': 'Étage de tour introuvable',
   'tower.floorLocked': 'Étage de tour verrouillé',
   'combat.noTeamComposed':
