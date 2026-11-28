@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { CAMPAIGN_TEAM_KEY } from '../../../main/domain/combat/combat-team-keys'
+import { gridBaseStats } from '../../../main/domain/combat/grid/grid-card-stats'
+import { gridUnitPower } from '../../../main/domain/combat/grid/grid-power'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
 
@@ -164,6 +166,7 @@ describe('Leaderboard routes', () => {
   describe('classement combat — bascule sur UserCombatTeam', () => {
     let campaignUserId: string
     let towerOnlyUserId: string
+    let cookiesA: string
 
     beforeAll(async () => {
       const { postgresOrm } = (app as any).iocContainer
@@ -178,14 +181,9 @@ describe('Leaderboard routes', () => {
           rarity: 'RARE',
           dropWeight: 10,
           setId: set.id,
-          // Statistiques de base délibérément écrasantes : la suite e2e
-          // complète compte, à ce stade, 8 à 9 comptes avec une équipe de
-          // campagne non vide (posés par d'autres fichiers e2e partageant la
-          // même base) — une marge d'un seul compte pour tenir dans le top
-          // N, donc un échec intermittent et mal attribué. En dominant
-          // largement toute carte réaliste (même niveau 60 stuffée), ce
-          // joueur est TOUJOURS classé premier, donc toujours dans le top N,
-          // quel que soit le nombre total de comptes classés.
+          // Carte du roster : sa puissance vient de ses stats de grille,
+          // pas des colonnes de base ci-dessous.
+          code: 'CEN-027',
           baseHp: 200_000_000,
           baseAtk: 20_000_000,
           baseDef: 10_000_000,
@@ -224,7 +222,7 @@ describe('Leaderboard routes', () => {
         url: '/auth/login',
         payload: { email: emailA, password: 'Password123!' },
       })
-      const cookiesA = loginA.headers['set-cookie'] as string
+      cookiesA = loginA.headers['set-cookie'] as string
       await setCombatTeam(app, cookiesA, CAMPAIGN_TEAM_KEY, [ucA.id])
 
       // Joueur B : équipe posée UNIQUEMENT sur la tour de Braise, jamais sur
@@ -253,19 +251,28 @@ describe('Leaderboard routes', () => {
       })
     })
 
-    it('un joueur avec une equipe de CAMPAGNE apparait au classement, puissance non nulle', async () => {
+    it('un joueur avec une equipe de CAMPAGNE est classé à la puissance de grille de ses cartes', async () => {
+      // Demandé par le joueur lui-même : classé hors de la première page, il
+      // se retrouve dans `currentUserEntry`.
       const res = await app.inject({
         method: 'GET',
         url: '/leaderboard/combat',
-        headers: { cookie: cookies },
+        headers: { cookie: cookiesA },
       })
       expect(res.statusCode).toBe(200)
+      type Entry = { user: { id: string }; combatPower: number }
       const body = res.json() as {
-        entries: Array<{ user: { id: string }; combatPower: number }>
+        entries: Entry[]
+        currentUserEntry: Entry | null
       }
-      const entry = body.entries.find((e) => e.user.id === campaignUserId)
-      expect(entry).toBeDefined()
-      expect(entry?.combatPower).toBeGreaterThan(0)
+      const entry =
+        body.entries.find((e) => e.user.id === campaignUserId) ??
+        body.currentUserEntry
+      expect(entry?.user.id).toBe(campaignUserId)
+      // CEN-027 : rare, Combattant, niveau 1, sans équipement.
+      expect(entry?.combatPower).toBe(
+        gridUnitPower(gridBaseStats('RARE', 'FIGHTER')),
+      )
     })
 
     it("un joueur avec SEULEMENT une equipe de tour n'apparait PAS au classement (la campagne fait foi)", async () => {

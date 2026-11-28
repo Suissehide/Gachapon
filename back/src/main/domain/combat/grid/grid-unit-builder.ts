@@ -2,10 +2,8 @@ import type { CardVariant } from '../../../types/domain/gacha/gacha.types'
 import { CARD_ROSTER } from '../../content/card-roster'
 import type { SetDefinition, SetKey } from '../../equipment/set-bonuses'
 import type { CombatStatsBaseline } from '../combat-stats.domain'
-import {
-  computeEquippedCardStats,
-  type EquippedPiece,
-} from '../equipped-card-stats'
+import type { EquippedPiece } from '../equipped-card-stats'
+import { gridCardStats } from './grid-card-power'
 import { gridBaseStats } from './grid-card-stats'
 import type { GridRules } from './grid-rules'
 import type { GridUnit } from './grid-simulator'
@@ -38,20 +36,18 @@ export function toGridUnit(input: GridUnitInput, rules: GridRules): GridUnit {
     throw new Error(`Carte inconnue : ${input.code}`)
   }
   const base = gridBaseStats(card.rarity, card.archetype)
-  const stats = computeEquippedCardStats({
-    baseHp: base.hp,
-    baseAtk: base.atk,
-    baseDef: base.def,
-    baseSpd: base.spd,
+  const stats = gridCardStats({
+    code: input.code,
     level: input.level,
-    // L'Assassin commence dans la ligne arrière adverse.
-    ...(card.archetype === 'ASSASSIN' && { openingLeap: true }),
     palier: input.palier,
     finishes: input.finishes,
     pieces: input.pieces,
     setDefs: input.setDefs,
     baseStats: input.baseStats,
   })
+  if (!stats) {
+    throw new Error(`Carte inconnue : ${input.code}`)
+  }
   return {
     ...stats,
     id: input.id,

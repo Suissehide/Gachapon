@@ -16,9 +16,9 @@ import type {
 } from '../../types/infra/orm/repositories/leaderboard.repository.interface'
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import type { RedisClientInterface } from '../../types/infra/redis/redis-client'
-import { unitPower } from '../campaign/campaign-power'
 import type { EquipmentBonuses } from '../combat/combat-stats.domain'
 import { computeFinalStats } from '../combat/combat-stats.domain'
+import { gridCardBase, gridCardPower } from '../combat/grid/grid-card-power'
 import {
   computeSetBonuses,
   SET_BONUS_CONFIG_KEYS,
@@ -353,8 +353,6 @@ export class LeaderboardDomain implements ILeaderboardDomain {
         ),
       ])
     const userMap = new Map(users.map((u) => [u.id, u]))
-    // combatPower ne dépend que de hp/atk/def/spd ; les stats de stuff sont
-    // requises par computeFinalStats mais sans effet ici (câblage : tâche 6).
     const baseStats = {
       critRate: baseStatsCfg['combat.baseCritRate'],
       critDmg: baseStatsCfg['combat.baseCritDmg'],
@@ -376,30 +374,25 @@ export class LeaderboardDomain implements ILeaderboardDomain {
           : null
       const cards = combatCardsMap.get(userId) ?? []
       const combatPower = cards.reduce((sum, c) => {
+        // Une carte hors roster ne combat pas : elle ne pèse rien.
+        const base = gridCardBase(c.card.code)
+        if (!base) {
+          return sum
+        }
         // Bonus de set — comptés sur les pièces portées par CETTE carte.
         const setBonus = computeSetBonuses(c.setKeys, setDefs)
         const stats = computeFinalStats({
-          baseHp: c.card.baseHp,
-          baseAtk: c.card.baseAtk,
-          baseDef: c.card.baseDef,
-          baseSpd: c.card.baseSpd,
+          baseHp: base.hp,
+          baseAtk: base.atk,
+          baseDef: base.def,
+          baseSpd: base.spd,
           level: c.level,
           palier: c.palier,
           finishes: c.finishes,
           baseStats,
           equipment: [...(c.equipmentBonuses as EquipmentBonuses[]), setBonus],
         })
-        // Même jauge que l'éditeur d'équipe (cardPower côté front) : stats
-        // arrondies une à une, puis la vitesse multiplie l'ensemble.
-        return (
-          sum +
-          unitPower({
-            baseHp: Math.round(stats.hp),
-            baseAtk: Math.round(stats.atk),
-            baseDef: Math.round(stats.def),
-            baseSpd: Math.round(stats.spd),
-          })
-        )
+        return sum + gridCardPower(stats)
       }, 0)
       return { userId, palier, stage, combatPower }
     })
