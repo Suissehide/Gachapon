@@ -20,7 +20,6 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ARCHETYPE_ICONS } from '../../constants/archetypes.constant'
 import type { Card, CardVariant } from '../../constants/card.constant'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
@@ -102,7 +101,6 @@ export function CombatPanel({
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
   const { data: spell } = useCardSpell(card.code, palier)
-  const _ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
 
   // Bonus de set (2/4 pièces) inclus, pas seulement catalogue+substats — la
   // fiche de carte doit afficher les mêmes stats que le combat réel

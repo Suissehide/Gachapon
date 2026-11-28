@@ -154,7 +154,6 @@
     }
   },
   "battle": {
-    "actionCounter": "Action {{count}}",
     "loading": "Loading…",
     "inProgress": "Battle in progress…",
     "clashing": "The forces clash.",
@@ -184,7 +183,7 @@
     "nextFloor": "Next floor",
     "notEnoughCombatPoints": "Not enough combat points",
     "defeat": {
-      "timeoutDescription": "Neither team gained the upper hand before the battle limit. Strengthen your lineup to win faster — the energy was still spent.",
+      "timeoutDescription": "The 90 seconds are up: it's a defeat, and the battle's energy is spent anyway. Strengthen your lineup to win faster.",
       "lossDescription": "Your team couldn't hold the line. Improve your lineup or level up your cards before heading back to the front.",
       "reviewTeam": "Review my team",
       "reviewTeamHint": "Pick a better lineup",

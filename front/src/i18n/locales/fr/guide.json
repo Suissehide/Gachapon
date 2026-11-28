@@ -206,7 +206,7 @@
       "list": {
         "i1": "Tu combats avec une équipe de <strong>cinq cartes au plus</strong>, que tu places sur les cases de ton camp dans l'éditeur d'équipe. Un boss de chapitre se bat avec <strong>deux totems</strong> qui le renforcent.",
         "i2": "L'écran de <strong>préparation</strong> montre les adversaires, les récompenses, le coût en énergie et un verdict : <pill>Avantage</pill> <pill>Équilibré</pill> <pill>Risqué</pill>.",
-        "i3": "Le combat se joue tout seul, en temps réel : tes cartes avancent et frappent à leur portée, et la vitesse (VIT) rapproche leurs attaques. Chaque carte lance son <strong>sort</strong> quand sa jauge d'énergie est pleine ; la jauge monte quand la carte frappe et quand elle encaisse. Un combat dure 90 secondes au plus : si le temps s'écoule, c'est une <strong>défaite</strong>, et l'énergie est quand même dépensée.",
+        "i3": "Le combat se joue tout seul, en temps réel : tes cartes avancent et frappent à leur portée, et la vitesse (VIT) rapproche leurs attaques. Chaque carte lance son <strong>sort</strong> quand sa jauge d'énergie est pleine ; la jauge monte quand la carte frappe et quand elle encaisse. Un combat dure 90 secondes au plus : si le temps s'écoule, c'est une <strong>défaite</strong>, et l'énergie du combat est quand même dépensée.",
         "i4": "Chaque carte a huit stats : PV, ATQ, DEF, VIT, chance et dégâts critiques, pénétration d'armure et vol de vie. S'y ajoutent son archétype, qui donne son rôle et sa portée, son sort, son élément et son équipement. Le sort se lit sur la fiche de la carte.",
         "i5": "Tu as une équipe séparée pour la campagne, chacune des quatre tours et le raid. Un mode que tu n'as pas configuré reprend ton équipe de campagne."
       },
