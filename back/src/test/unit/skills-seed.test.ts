@@ -3,15 +3,17 @@ import { describe, expect, it } from '@jest/globals'
 import { collectSkillTree } from '../helpers/skill-tree-seed'
 
 describe('seed de l’arbre de compétences', () => {
-  // 170 points : un joueur niveau 100 en a 109, plus 15 par rang de prestige.
-  // L'arbre se remplit donc vers le rang 4 ; avant, il faut choisir. Les
-  // points au-delà de 109 vont surtout à la remontée (XP, premier passage,
-  // paliers), qui ne pèse plus rien une fois la partie finie.
-  it('déclare 4 branches, 29 nœuds et 170 points investissables', async () => {
+  // 234 points : un joueur niveau 100 en a 109, plus 15 par rang de prestige.
+  // L'arbre se remplit donc vers le rang 8 ou 9 ; avant, il faut choisir. Un
+  // niveau peut coûter plus d'un point : les points sont la somme des coûts.
+  it('déclare 4 branches, 42 nœuds et 234 points investissables', async () => {
     const { branches, nodes } = await collectSkillTree()
     expect(branches).toHaveLength(4)
-    expect(nodes).toHaveLength(29)
-    expect(nodes.reduce((sum, n) => sum + n.maxLevel, 0)).toBe(170)
+    expect(nodes).toHaveLength(42)
+    const points = nodes
+      .flatMap((n) => n.levels)
+      .reduce((sum, l) => sum + l.cost, 0)
+    expect(points).toBe(234)
   })
 
   it('ne place jamais deux nœuds du même effectType dans TOUT l’arbre', async () => {
@@ -45,6 +47,21 @@ describe('seed de l’arbre de compétences', () => {
         )
       }
     }
+  })
+
+  it('ne fait se chevaucher aucun nœud sur le canevas', async () => {
+    // Un nœud fait 90 px de large : 120 px d'écart sur un des deux axes
+    // laisse une marge visible.
+    const { nodes } = await collectSkillTree()
+    const collisions: string[] = []
+    nodes.forEach((a, i) => {
+      for (const b of nodes.slice(i + 1)) {
+        if (Math.abs(a.posX - b.posX) < 120 && Math.abs(a.posY - b.posY) < 120) {
+          collisions.push(`${a.nameFr} / ${b.nameFr}`)
+        }
+      }
+    })
+    expect(collisions).toEqual([])
   })
 
   it('ne référence dans ses arêtes que des nœuds déclarés', async () => {

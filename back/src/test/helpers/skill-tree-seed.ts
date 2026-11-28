@@ -7,8 +7,11 @@ export type SeededNode = {
   nameEn: string
   effectType: string
   maxLevel: number
-  levels: { level: number; effect: number }[]
+  posX: number
+  posY: number
+  levels: { level: number; effect: number; cost: number; malus?: number }[]
 }
+type SeedLevel = Omit<SeededNode['levels'][number], 'cost'> & { cost?: number }
 export type SeededEdge = {
   fromNodeId: string
   toNodeId: string
@@ -40,11 +43,13 @@ export async function collectSkillTree() {
         data,
       }: {
         data: Omit<SeededNode, 'id' | 'levels'> & {
-          levels: { create: { level: number; effect: number }[] }
+          levels: { create: SeedLevel[] }
         }
       }) => {
         const id = `n${++seq}`
-        nodes.push({ ...data, id, levels: data.levels.create })
+        // `cost` vaut 1 par défaut en base : le seed ne l'écrit que s'il diffère.
+        const levels = data.levels.create.map((l) => ({ ...l, cost: l.cost ?? 1 }))
+        nodes.push({ ...data, id, levels })
         return { id }
       },
       // Le seed se relit pour compter ce qu'il vient d'écrire (le total de

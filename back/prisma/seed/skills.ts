@@ -189,6 +189,7 @@ export async function seedSkills(tx: Tx) {
       effectType: 'PULL_XP_BONUS',
       posX: -144,
       posY: -504,
+      // Rendements décroissants : les derniers niveaux coûtent 2 points.
       levels: {
         create: [
           { level: 1, effect: 3 },
@@ -199,10 +200,10 @@ export async function seedSkills(tx: Tx) {
           { level: 6, effect: 18 },
           { level: 7, effect: 21 },
           { level: 8, effect: 24 },
-          { level: 9, effect: 28 },
-          { level: 10, effect: 32 },
-          { level: 11, effect: 36 },
-          { level: 12, effect: 40 },
+          { level: 9, effect: 28, cost: 2 },
+          { level: 10, effect: 32, cost: 2 },
+          { level: 11, effect: 36, cost: 2 },
+          { level: 12, effect: 40, cost: 2 },
         ],
       },
     },
@@ -677,6 +678,161 @@ export async function seedSkills(tx: Tx) {
   })
 
   // ══════════════════════════════════════════════
+  //  COLLECTION — déblocages et Routine (aile droite, sous Étal élargi)
+  //
+  //  [Étal élargi] — [Carnet] — [Comptoir]
+  //          \           |   \
+  //           \          |    [Commis]
+  //       [Laboratoire]  [Diplomate]
+  //
+  //  Les déblocages partent d'Étal élargi : Recyclage, l'autre racine, est
+  //  cerné par Artisan, Réduction et Récupération (branche combat).
+  // ══════════════════════════════════════════════
+
+  const carnet = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.carnet,
+      icon: 'ClipboardList',
+      maxLevel: 1,
+      effectType: 'UNLOCK_ORDERS',
+      posX: 288,
+      posY: 168,
+      levels: { create: [{ level: 1, effect: 1, cost: 3 }] },
+    },
+  })
+  const laboratoire = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.laboratoire,
+      icon: 'FlaskConical',
+      maxLevel: 1,
+      effectType: 'UNLOCK_ALCHEMY',
+      posX: 288,
+      posY: 504,
+      levels: { create: [{ level: 1, effect: 1, cost: 3 }] },
+    },
+  })
+  const comptoir = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.comptoir,
+      icon: 'Inbox',
+      maxLevel: 2,
+      effectType: 'ORDER_SLOTS',
+      posX: 432,
+      posY: 168,
+      levels: {
+        create: [
+          { level: 1, effect: 1, cost: 2 },
+          { level: 2, effect: 2, cost: 2 },
+        ],
+      },
+    },
+  })
+  const commis = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.commis,
+      icon: 'Clock',
+      maxLevel: 4,
+      effectType: 'ORDER_COOLDOWN',
+      posX: 432,
+      posY: 336,
+      levels: {
+        create: [
+          { level: 1, effect: 15 },
+          { level: 2, effect: 30 },
+          { level: 3, effect: 45 },
+          { level: 4, effect: 60 },
+        ],
+      },
+    },
+  })
+  const diplomate = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.diplomate,
+      icon: 'Handshake',
+      maxLevel: 2,
+      effectType: 'ORDER_FREE_DISMISS',
+      posX: 432,
+      posY: 504,
+      levels: {
+        create: [
+          { level: 1, effect: 1, cost: 2 },
+          { level: 2, effect: 2, cost: 2 },
+        ],
+      },
+    },
+  })
+  const education = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.education,
+      icon: 'GraduationCap',
+      maxLevel: 10,
+      effectType: 'CARD_LEVEL_GOLD_DISCOUNT',
+      posX: -216,
+      posY: 504,
+      // Paliers de 3 %, les cinq derniers à 2 points.
+      levels: {
+        create: Array.from({ length: 10 }, (_, i) => ({
+          level: i + 1,
+          effect: (i + 1) * 3,
+          cost: i < 5 ? 1 : 2,
+        })),
+      },
+    },
+  })
+  await tx.skillEdge.createMany({
+    data: [
+      {
+        fromNodeId: etalElargi.id,
+        toNodeId: carnet.id,
+        minLevel: 1,
+        sourceHandle: 's-right',
+        targetHandle: 't-left',
+      },
+      {
+        fromNodeId: etalElargi.id,
+        toNodeId: laboratoire.id,
+        minLevel: 1,
+        sourceHandle: 's-bottom',
+        targetHandle: 't-top',
+      },
+      {
+        fromNodeId: carnet.id,
+        toNodeId: comptoir.id,
+        minLevel: 1,
+        sourceHandle: 's-right',
+        targetHandle: 't-left',
+      },
+      {
+        fromNodeId: carnet.id,
+        toNodeId: commis.id,
+        minLevel: 1,
+        sourceHandle: 's-right',
+        targetHandle: 't-left',
+      },
+      {
+        fromNodeId: carnet.id,
+        toNodeId: diplomate.id,
+        minLevel: 1,
+        sourceHandle: 's-bottom',
+        targetHandle: 't-top',
+      },
+      {
+        fromNodeId: artisan.id,
+        toNodeId: education.id,
+        minLevel: 1,
+        sourceHandle: 's-bottom',
+        targetHandle: 't-top',
+      },
+    ],
+  })
+
+  // ══════════════════════════════════════════════
   //  COMBAT — spreads leftward from center (left handle)
   //
   //             [Butin doré]
@@ -770,6 +926,7 @@ export async function seedSkills(tx: Tx) {
       effectType: 'COMBAT_XP_BONUS',
       posX: -408,
       posY: 144,
+      // Rendements décroissants : les derniers niveaux coûtent 2 points.
       levels: {
         create: [
           { level: 1, effect: 3 },
@@ -782,11 +939,11 @@ export async function seedSkills(tx: Tx) {
           { level: 8, effect: 28 },
           { level: 9, effect: 32 },
           { level: 10, effect: 36 },
-          { level: 11, effect: 40 },
-          { level: 12, effect: 45 },
-          { level: 13, effect: 50 },
-          { level: 14, effect: 55 },
-          { level: 15, effect: 60 },
+          { level: 11, effect: 40, cost: 2 },
+          { level: 12, effect: 45, cost: 2 },
+          { level: 13, effect: 50, cost: 2 },
+          { level: 14, effect: 55, cost: 2 },
+          { level: 15, effect: 60, cost: 2 },
         ],
       },
     },
@@ -944,10 +1101,183 @@ export async function seedSkills(tx: Tx) {
     ],
   })
 
+  // ══════════════════════════════════════════════
+  //  COMBAT — déblocage, Routine et compromis
+  //
+  //                    [Pisteur]
+  //                       |
+  //    [Prospection]   [Traque]
+  //         |             |
+  //  [Pillard]—[Butin doré]  [Endurance]
+  //
+  //  [Maître forgeron] au-dessus de [Forgeron]
+  //  [Brocanteur] — [Ferrailleur]
+  //  [Endurant] — [Vétéran]
+  //
+  //  Un compromis porte son malus dans `malus`, au même niveau que l'effet.
+  // ══════════════════════════════════════════════
+
+  const traque = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.traque,
+      icon: 'Crosshair',
+      maxLevel: 1,
+      effectType: 'UNLOCK_WANDERER',
+      posX: -216,
+      posY: -288,
+      levels: { create: [{ level: 1, effect: 1, cost: 3 }] },
+    },
+  })
+  const pisteur = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.pisteur,
+      icon: 'Footprints',
+      maxLevel: 3,
+      effectType: 'WANDERER_DURATION',
+      posX: -288,
+      posY: -456,
+      levels: {
+        create: [
+          { level: 1, effect: 30 },
+          { level: 2, effect: 60 },
+          { level: 3, effect: 90 },
+        ],
+      },
+    },
+  })
+  const prospection = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.prospection,
+      icon: 'Pickaxe',
+      maxLevel: 3,
+      effectType: 'FARM_DUST_BONUS',
+      posX: -408,
+      posY: -312,
+      // Plafond tenu par energy-pack-pricing.test.ts : la poussière du farm
+      // ne doit jamais rembourser un pack d'énergie.
+      levels: {
+        create: [
+          { level: 1, effect: 10 },
+          { level: 2, effect: 18 },
+          { level: 3, effect: 25, cost: 2 },
+        ],
+      },
+    },
+  })
+  const pillard = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.pillard,
+      icon: 'Skull',
+      maxLevel: 1,
+      effectType: 'TRADE_PILLAGE',
+      posX: -600,
+      posY: -144,
+      levels: { create: [{ level: 1, effect: 15, cost: 3, malus: 15 }] },
+    },
+  })
+  const maitreForgeron = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.maitreForgeron,
+      icon: 'Wrench',
+      maxLevel: 1,
+      effectType: 'TRADE_FORGE',
+      posX: -792,
+      posY: -144,
+      levels: { create: [{ level: 1, effect: 10, cost: 3, malus: 25 }] },
+    },
+  })
+  const brocanteur = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.brocanteur,
+      icon: 'PackageOpen',
+      maxLevel: 1,
+      effectType: 'TRADE_SALVAGE',
+      posX: -792,
+      posY: 144,
+      levels: { create: [{ level: 1, effect: 25, cost: 3, malus: 10 }] },
+    },
+  })
+  const endurant = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.endurant,
+      icon: 'Dumbbell',
+      maxLevel: 1,
+      effectType: 'TRADE_ENDURANCE',
+      posX: -600,
+      posY: 312,
+      // Combat de farm offert : tenu par energy-pack-pricing.test.ts.
+      levels: { create: [{ level: 1, effect: 10, cost: 3, malus: 12 }] },
+    },
+  })
+  await tx.skillEdge.createMany({
+    data: [
+      {
+        fromNodeId: endurance.id,
+        toNodeId: traque.id,
+        minLevel: 1,
+        sourceHandle: 's-top',
+        targetHandle: 't-bottom',
+      },
+      {
+        fromNodeId: traque.id,
+        toNodeId: pisteur.id,
+        minLevel: 1,
+        sourceHandle: 's-top',
+        targetHandle: 't-bottom',
+      },
+      {
+        fromNodeId: butinDore.id,
+        toNodeId: prospection.id,
+        minLevel: 1,
+        sourceHandle: 's-top',
+        targetHandle: 't-bottom',
+      },
+      {
+        fromNodeId: butinDore.id,
+        toNodeId: pillard.id,
+        minLevel: 1,
+        sourceHandle: 's-left',
+        targetHandle: 't-right',
+      },
+      {
+        fromNodeId: forgeron.id,
+        toNodeId: maitreForgeron.id,
+        minLevel: 1,
+        sourceHandle: 's-top',
+        targetHandle: 't-bottom',
+      },
+      {
+        fromNodeId: ferrailleur.id,
+        toNodeId: brocanteur.id,
+        minLevel: 1,
+        sourceHandle: 's-left',
+        targetHandle: 't-right',
+      },
+      {
+        fromNodeId: veteran.id,
+        toNodeId: endurant.id,
+        minLevel: 1,
+        sourceHandle: 's-left',
+        targetHandle: 't-right',
+      },
+    ],
+  })
+
   // Compté, jamais recopié : le total annonçait encore 126 points alors que
-  // l'arbre était passé à 109.
-  const noeuds = await tx.skillNode.findMany({ select: { maxLevel: true } })
-  const points = noeuds.reduce((somme, n) => somme + n.maxLevel, 0)
+  // l'arbre était passé à 109. Un niveau peut coûter plus d'un point.
+  const noeuds = await tx.skillNode.findMany({
+    select: { levels: { select: { cost: true } } },
+  })
+  const points = noeuds
+    .flatMap((n) => n.levels)
+    .reduce((somme, l) => somme + l.cost, 0)
   console.log(
     `  Skill tree seedé : 4 branches, ${noeuds.length} nœuds, ${points} points investissables`,
   )

@@ -9,6 +9,7 @@ import {
 import { SHOP_ITEMS } from '../../main/domain/content/shop.definitions'
 import { applyPercentDiscount } from '../../main/domain/shared/discount'
 import { DEFAULTS } from '../../main/infra/config/config.service'
+import { collectSkillTree } from '../helpers/skill-tree-seed'
 
 /**
  * Garde-fou du PRIX des packs d'énergie, ancré sur la courbe de butin réelle.
@@ -27,7 +28,7 @@ import { DEFAULTS } from '../../main/infra/config/config.service'
  */
 
 /** Poussière par POINT D'ÉNERGIE au meilleur étage de toute la campagne. */
-function meilleurRendementParEnergie(): number {
+async function meilleurRendementParEnergie(): Promise<number> {
   let meilleur = 0
   for (let chapitre = 1; chapitre <= CHAPTER_COUNT; chapitre++) {
     for (let etage = 1; etage <= STAGES_PER_CHAPTER; etage++) {
@@ -39,24 +40,36 @@ function meilleurRendementParEnergie(): number {
     }
   }
   return (
-    (meilleur / DEFAULTS['combat.battleCost']) * PIRE_MULTIPLICATEUR_SKILLS
+    (meilleur / DEFAULTS['combat.battleCost']) *
+    (await pireMultiplicateurSkills())
   )
 }
 
+/** Dernier niveau d'un nœud, lu dans prisma/seed/skills.ts. */
+async function niveauMax(effectType: string) {
+  const { nodes } = await collectSkillTree()
+  const node = nodes.find((n) => n.effectType === effectType)
+  const level = node?.levels.find((l) => l.level === node.maxLevel)
+  if (!level) {
+    throw new Error(`Aucun nœud ${effectType} dans le seed`)
+  }
+  return level
+}
+
 /**
- * Pire cas des skills de farm (niveaux max dans prisma/seed/skills.ts) :
- * Prospection (FARM_DUST_BONUS) seule, ou avec Endurant (TRADE_ENDURANCE),
- * dont le combat offert divise le coût par (1 − chance) au prix d'un malus
- * de poussière.
+ * Pire cas des skills de farm, aux niveaux max du seed : Prospection
+ * (FARM_DUST_BONUS) seule, ou avec Endurant (TRADE_ENDURANCE), dont le combat
+ * offert divise le coût par (1 − chance) au prix d'un malus de poussière.
  */
-const PROSPECTION_MAX_PCT = 25
-const ENDURANT_CHANCE_PCT = 10
-const ENDURANT_MALUS_PCT = 12
-const PIRE_MULTIPLICATEUR_SKILLS = Math.max(
-  1 + PROSPECTION_MAX_PCT / 100,
-  (1 + (PROSPECTION_MAX_PCT - ENDURANT_MALUS_PCT) / 100) /
-    (1 - ENDURANT_CHANCE_PCT / 100),
-)
+async function pireMultiplicateurSkills() {
+  const prospectionPct = (await niveauMax('FARM_DUST_BONUS')).effect
+  const endurant = await niveauMax('TRADE_ENDURANCE')
+  const malusPct = endurant.malus ?? 0
+  return Math.max(
+    1 + prospectionPct / 100,
+    (1 + (prospectionPct - malusPct) / 100) / (1 - endurant.effect / 100),
+  )
+}
 
 const packs = SHOP_ITEMS.filter((item) => item.type === 'ENERGY_PACK')
 
@@ -73,8 +86,8 @@ describe("prix des packs d'énergie", () => {
     expect(packs.length).toBeGreaterThan(0)
   })
 
-  it("ne laisse aucun pack rapporter plus de poussière qu'il n'en coûte", () => {
-    const rendement = meilleurRendementParEnergie()
+  it("ne laisse aucun pack rapporter plus de poussière qu'il n'en coûte", async () => {
+    const rendement = await meilleurRendementParEnergie()
     for (const pack of packs) {
       const points = (pack.value as { combatPoints?: number }).combatPoints
       expect(points).toBeGreaterThan(0)
@@ -83,10 +96,10 @@ describe("prix des packs d'énergie", () => {
     }
   })
 
-  it('garde une marge d’au moins 2× sur le meilleur rendement de farm', () => {
+  it('garde une marge d’au moins 2× sur le meilleur rendement de farm', async () => {
     // Cible de calibrage : ×2,5. Le seuil du test est à ×2 pour laisser
     // respirer un ajustement de butin sans devenir un test de tautologie.
-    const rendement = meilleurRendementParEnergie()
+    const rendement = await meilleurRendementParEnergie()
     for (const pack of packs) {
       const points = (pack.value as { combatPoints: number }).combatPoints
       expect(prixPaye(pack.cost) / points).toBeGreaterThanOrEqual(
