@@ -50,4 +50,27 @@ describe('quêtes éligibles', () => {
       locked.some((x) => questFeature(x.criterion.event) === 'orders'),
     ).toBe(false)
   })
+
+  it('tirage figé : déverrouiller en cours de semaine ne change pas les 3 quêtes', () => {
+    const locked = weeklyQuestsForUser(pool, periodKey, (f) => f !== 'orders')
+    const frozen = new Set(locked.map((x) => x.key))
+    const afterUnlock = weeklyQuestsForUser(
+      pool,
+      periodKey,
+      () => true,
+      3,
+      frozen,
+    )
+    expect(afterUnlock.map((x) => x.key)).toEqual(locked.map((x) => x.key))
+    // Et l'inverse : une quête figée qui se reverrouille reste dans le tirage.
+    const common = weeklyQuestsForUser(pool, periodKey, () => true)
+    const relocked = weeklyQuestsForUser(
+      pool,
+      periodKey,
+      (f) => f !== 'orders',
+      3,
+      new Set(common.map((x) => x.key)),
+    )
+    expect(relocked.map((x) => x.key)).toEqual(common.map((x) => x.key))
+  })
 })

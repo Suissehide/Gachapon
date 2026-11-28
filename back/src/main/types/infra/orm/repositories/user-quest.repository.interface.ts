@@ -9,6 +9,7 @@ export interface IUserQuestRepository {
   findByUserAndPeriodKeys(
     userId: string,
     periodKeys: string[],
+    tx?: PrimaTransactionClient,
   ): Promise<UserQuest[]>
 
   /**
@@ -17,6 +18,7 @@ export interface IUserQuestRepository {
    */
   createManySkipDuplicates(
     data: Array<{ userId: string; questId: string; periodKey: string }>,
+    tx?: PrimaTransactionClient,
   ): Promise<void>
 
   /**
