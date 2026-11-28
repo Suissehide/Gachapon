@@ -74,11 +74,16 @@ export function Slot({
   card,
   power,
   onRemove,
+  selected = false,
+  onSelect,
 }: {
   index: number
   card: PickerCard | null
   power?: number
   onRemove: () => void
+  /** La carte est choisie pour être déplacée sur le plateau. */
+  selected?: boolean
+  onSelect?: () => void
 }) {
   const { t } = useTranslation('team')
   if (!card) {
@@ -93,22 +98,43 @@ export function Slot({
   }
 
   return (
-    <MiniCardFace
-      card={card}
-      power={power}
-      extra={
-        <Button
-          type="button"
-          variant="destructive"
-          size="icon-sm"
-          onClick={onRemove}
-          aria-label={t('combatTeamPopup.removeCardAriaLabel')}
-          className="absolute right-1.5 top-1.5 z-30 rounded-full shadow-md hover:scale-105"
-        >
-          <X className="h-3 w-3" />
-        </Button>
-      }
-    />
+    <div
+      className={cn(
+        'rounded-xl transition-transform',
+        selected && '-translate-y-1 ring-2 ring-primary ring-offset-2',
+      )}
+    >
+      <MiniCardFace
+        card={card}
+        power={power}
+        extra={
+          <>
+            {onSelect && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={onSelect}
+                aria-pressed={selected}
+                aria-label={t('combatTeamPopup.moveCardAriaLabel', {
+                  name: card.name,
+                })}
+                className="absolute inset-0 z-10 h-full w-full rounded-xl p-0 hover:bg-transparent"
+              />
+            )}
+            <Button
+              type="button"
+              variant="destructive"
+              size="icon-sm"
+              onClick={onRemove}
+              aria-label={t('combatTeamPopup.removeCardAriaLabel')}
+              className="absolute right-1.5 top-1.5 z-30 rounded-full shadow-md hover:scale-105"
+            >
+              <X className="h-3 w-3" />
+            </Button>
+          </>
+        }
+      />
+    </div>
   )
 }
 

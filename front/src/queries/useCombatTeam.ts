@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CombatApi } from '../api/combat.api'
+import { CombatApi, type GridCell } from '../api/combat.api'
 import { CAMPAIGN_TEAM_KEY } from '../constants/combatTeam.constant'
 import { TOAST_SEVERITY } from '../constants/ui.constant.ts'
 import { useToast } from '../hooks/useToast.ts'
@@ -46,7 +46,8 @@ export function useSetCombatTeam(key: string) {
   const { toast } = useToast()
   const { t } = useTranslation('combat')
   return useMutation({
-    mutationFn: (userCardIds: string[]) => CombatApi.setTeam(key, userCardIds),
+    mutationFn: (team: { userCardIds: string[]; cells?: GridCell[] }) =>
+      CombatApi.setTeam(key, team),
     onSuccess: (data) => {
       qc.setQueryData(teamKeyFor(key), data)
       invalidateAfterWrite(qc, key)

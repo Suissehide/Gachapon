@@ -312,14 +312,14 @@ export const CombatApi = {
 
   setTeam: async (
     key: string,
-    userCardIds: string[],
+    team: { userCardIds: string[]; cells?: GridCell[] },
   ): Promise<CombatTeamView> => {
     const res = await fetchWithAuth(
       `${apiUrl}/combat/teams/${encodeURIComponent(key)}`,
       {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userCardIds }),
+        body: JSON.stringify(team),
       },
     )
     if (!res.ok) {

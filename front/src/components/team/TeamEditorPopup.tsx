@@ -43,6 +43,18 @@ import {
   PopupHeader,
   PopupTitle,
 } from '../ui/popup.tsx'
+import { type BoardCard, TeamBoard } from './TeamBoard.tsx'
+import {
+  addCard,
+  autoDraft,
+  draftFromTeam,
+  draftPayload,
+  MAX_TEAM_SIZE,
+  moveCard,
+  removeCard,
+  sameDraft,
+  type TeamDraft,
+} from './teamDraft.ts'
 import { type PickerCard, RosterGrid, Slot } from './teamPickerParts.tsx'
 
 const toPickerCard = (uc: UserCard): PickerCard => ({
@@ -57,7 +69,7 @@ const toPickerCard = (uc: UserCard): PickerCard => ({
   archetype: uc.card.archetype,
 })
 
-const MAX_TEAM_SIZE = 3
+const EMPTY_DRAFT: TeamDraft = { ids: [], cells: {} }
 const SLOT_KEYS = Array.from({ length: MAX_TEAM_SIZE }, (_, i) => `slot-${i}`)
 
 function fmt(n: number): string {
@@ -115,19 +127,23 @@ export function TeamEditorPopup({
   const { data: setsData } = useEquipmentSets()
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
 
-  const initialIds = useMemo(
-    () => teamQuery.data?.team.map((u) => u.userCardId) ?? [],
+  const initialDraft = useMemo(
+    () => draftFromTeam(teamQuery.data?.team ?? []),
     [teamQuery.data],
   )
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [draft, setDraft] = useState<TeamDraft>(EMPTY_DRAFT)
+  const selectedIds = draft.ids
+  // Carte choisie pour être déplacée sur le plateau.
+  const [movingId, setMovingId] = useState<string | null>(null)
 
-  // Sync local edit state with server whenever the popup opens (or the server
-  // team changes while it's open).
+  // Le brouillon repart de l'équipe du serveur à chaque ouverture (ou quand
+  // elle change pendant que la fenêtre est ouverte).
   useEffect(() => {
     if (open) {
-      setSelectedIds(initialIds)
+      setDraft(initialDraft)
+      setMovingId(null)
     }
-  }, [open, initialIds])
+  }, [open, initialDraft])
 
   const cardsById = useMemo(() => {
     const m = new Map<string, UserCard>()
@@ -187,9 +203,7 @@ export function TeamEditorPopup({
     [roster, powerById],
   )
 
-  const isDirty =
-    initialIds.length !== selectedIds.length ||
-    initialIds.some((id, i) => id !== selectedIds[i])
+  const isDirty = !sameDraft(initialDraft, draft)
   // Un mode hérité doit pouvoir se figer AVEC LES MÊMES CARTES : valider sans
   // rien changer, c'est justement l'action qui lui crée sa propre ligne et
   // l'affranchit des futures modifications de la campagne. `isDirty` seul
@@ -199,20 +213,24 @@ export function TeamEditorPopup({
     selectedIds.length <= MAX_TEAM_SIZE &&
     (isDirty || inherited)
 
-  // Stable : les tuiles sont mémoïsées, un clic ne re-rend que celle qui change.
-  const toggle = useCallback((userCardId: string) => {
-    setSelectedIds((cur) => {
-      if (cur.includes(userCardId)) {
-        return cur.filter((id) => id !== userCardId)
-      }
-      if (cur.length >= MAX_TEAM_SIZE) {
-        return cur
-      }
-      return [...cur, userCardId]
-    })
-  }, [])
-  const removeAt = (slotIndex: number) => {
-    setSelectedIds((cur) => cur.filter((_, i) => i !== slotIndex))
+  // Stable tant que la collection ne change pas : les tuiles sont mémoïsées,
+  // un clic ne re-rend que celle qui change.
+  const toggle = useCallback(
+    (userCardId: string) => {
+      setMovingId(null)
+      setDraft((cur) => {
+        if (cur.ids.includes(userCardId)) {
+          return removeCard(cur, userCardId)
+        }
+        const uc = cardsById.get(userCardId)
+        return uc ? addCard(cur, userCardId, uc.card.archetype) : cur
+      })
+    },
+    [cardsById],
+  )
+  const remove = (userCardId: string) => {
+    setMovingId(null)
+    setDraft((cur) => removeCard(cur, userCardId))
   }
   // Puissance pondérée par la roue élémentaire face aux adversaires connus :
   // dégâts infligés en moyenne / dégâts subis en moyenne. Sans adversaires,
@@ -233,14 +251,13 @@ export function TeamEditorPopup({
       return (powerOf(uc) * dealt) / taken
     }
     const auto = sortedRoster
-      .map((uc) => ({ id: uc.id, s: score(uc) }))
+      .map((uc) => ({ id: uc.id, archetype: uc.card.archetype, s: score(uc) }))
       .sort((a, b) => b.s - a.s)
-      .slice(0, MAX_TEAM_SIZE)
-      .map((c) => c.id)
-    setSelectedIds(auto)
+    setMovingId(null)
+    setDraft(autoDraft(auto))
   }
   const handleSave = () => {
-    setTeam.mutate(selectedIds, {
+    setTeam.mutate(draftPayload(draft), {
       onSuccess: () => onOpenChange(false),
     })
   }
@@ -250,6 +267,30 @@ export function TeamEditorPopup({
     .filter((c): c is UserCard => c != null)
 
   const totalPower = teamCards.reduce((acc, uc) => acc + powerOf(uc), 0)
+
+  // Mémoïsé : la scène 3D s'appuie sur l'identité du tableau.
+  const boardCards = useMemo(
+    () =>
+      draft.ids.flatMap((id): BoardCard[] => {
+        const uc = cardsById.get(id)
+        const cell = draft.cells[id]
+        return uc && cell
+          ? [
+              {
+                id,
+                name: uc.card.name,
+                imageUrl: uc.card.imageUrl,
+                rarity: uc.card.rarity,
+                element: uc.card.element,
+                archetype: uc.card.archetype,
+                level: uc.level,
+                cell,
+              },
+            ]
+          : []
+      }),
+    [draft, cardsById],
+  )
 
   const pickerRoster = useMemo(
     () => sortedRoster.map(toPickerCard),
@@ -280,44 +321,62 @@ export function TeamEditorPopup({
         </PopupHeader>
 
         <PopupBody className="flex flex-col gap-5">
-          {/* Slots — kept smaller by constraining the row width so the 3 slots
-              don't take the full popup width. */}
-          <div className="mx-auto grid w-full max-w-[420px] grid-cols-3 gap-3">
-            {SLOT_KEYS.map((key, i) => {
-              const id = selectedIds[i] ?? null
-              const uc = id ? (cardsById.get(id) ?? null) : null
-              return (
-                <Slot
-                  key={key}
-                  index={i}
-                  card={uc ? toPickerCard(uc) : null}
-                  power={uc ? powerOf(uc) : undefined}
-                  onRemove={() => removeAt(i)}
-                />
-              )
-            })}
-          </div>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
+            {open && (
+              <TeamBoard
+                cards={boardCards}
+                selectedId={movingId}
+                onSelect={setMovingId}
+                onMove={(id, to) => setDraft((cur) => moveCard(cur, id, to))}
+              />
+            )}
 
-          {/* Power + auto */}
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-white px-4 py-3">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-text-light/60">
-              {t('combatTeamPopup.totalPower')}
-            </span>
-            <span className="inline-flex items-center gap-1 font-display text-xl font-extrabold tabular-nums text-text">
-              <Swords className="h-4 w-4 text-amber-500" />
-              {fmt(totalPower)}
-            </span>
-            <Button
-              type="button"
-              variant="gradient"
-              size="sm"
-              onClick={autoTeam}
-              disabled={sortedRoster.length === 0}
-              className="ml-auto gap-1.5"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {t('combatTeamPopup.autoTeam')}
-            </Button>
+            <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-5 gap-2">
+                {SLOT_KEYS.map((key, i) => {
+                  const id = selectedIds[i] ?? null
+                  const uc = id ? (cardsById.get(id) ?? null) : null
+                  return (
+                    <Slot
+                      key={key}
+                      index={i}
+                      card={uc ? toPickerCard(uc) : null}
+                      power={uc ? powerOf(uc) : undefined}
+                      selected={id !== null && id === movingId}
+                      onSelect={() =>
+                        setMovingId((cur) => (cur === id ? null : id))
+                      }
+                      onRemove={() => id && remove(id)}
+                    />
+                  )
+                })}
+              </div>
+              <p className="text-sm text-text-light">
+                {t('combatTeamPopup.placeHint')}
+              </p>
+
+              {/* Puissance + auto-équipe */}
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-text-light/60">
+                  {t('combatTeamPopup.totalPower')}
+                </span>
+                <span className="inline-flex items-center gap-1 font-display text-xl font-extrabold tabular-nums text-text">
+                  <Swords className="h-4 w-4 text-amber-500" />
+                  {fmt(totalPower)}
+                </span>
+                <Button
+                  type="button"
+                  variant="gradient"
+                  size="sm"
+                  onClick={autoTeam}
+                  disabled={sortedRoster.length === 0}
+                  className="ml-auto gap-1.5"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t('combatTeamPopup.autoTeam')}
+                </Button>
+              </div>
+            </div>
           </div>
 
           {/* Roster */}
