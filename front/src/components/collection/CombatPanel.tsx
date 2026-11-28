@@ -20,14 +20,8 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  ARCHETYPE_ICONS,
-  archetypeName,
-  describeUltimate,
-  ultimateName,
-} from '../../constants/archetypes.constant'
+import { ARCHETYPE_ICONS } from '../../constants/archetypes.constant'
 import type { Card, CardVariant } from '../../constants/card.constant'
-import { PASSIVE_LABELS } from '../../constants/passives.constant'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import { useAscendCard } from '../../queries/useAscendCard'
@@ -107,9 +101,8 @@ export function CombatPanel({
   const canLevel = !atTop && goldOk && dustOk
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
-  const passive = card.passiveKey ? PASSIVE_LABELS[card.passiveKey] : null
   const { data: spell } = useCardSpell(card.code, palier)
-  const ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
+  const _ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
 
   // Bonus de set (2/4 pièces) inclus, pas seulement catalogue+substats — la
   // fiche de carte doit afficher les mêmes stats que le combat réel
@@ -322,20 +315,6 @@ export function CombatPanel({
         </div>
       )}
 
-      {/* Passive */}
-      {passive && (
-        <div className="mt-4 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-4 py-3">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
-            <Sparkles className="h-3 w-3" />{' '}
-            {t('collection:combatPanel.passiveLabel')}
-          </p>
-          <p className="mt-1 text-sm font-bold text-text">{passive.name}</p>
-          <p className="mt-0.5 text-[12px] text-text-light">
-            {passive.describe(palier)}
-          </p>
-        </div>
-      )}
-
       {spell && (
         <div className="mt-4 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-4 py-3">
           <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
@@ -352,21 +331,6 @@ export function CombatPanel({
           </ul>
         </div>
       )}
-
-      {/* Ultime d'archétype : toute carte en a un */}
-      <div className="mt-4 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-4 py-3">
-        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
-          <ArchetypeIcon className="h-3 w-3" />{' '}
-          {t('collection:combatPanel.ultimateLabel')} ·{' '}
-          {archetypeName(card.archetype)}
-        </p>
-        <p className="mt-1 text-sm font-bold text-text">
-          {ultimateName(card.archetype)}
-        </p>
-        <p className="mt-0.5 text-[12px] text-text-light">
-          {describeUltimate(card.archetype, palier)}
-        </p>
-      </div>
     </>
   )
 }

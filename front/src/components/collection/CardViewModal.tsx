@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import {
   ARCHETYPE_ICONS,
   archetypeName,
-  describeUltimate,
 } from '../../constants/archetypes.constant.ts'
 import type { CardVariant } from '../../constants/card.constant'
 import type { UserCard } from '../../constants/card.constant.ts'
@@ -19,7 +18,6 @@ import {
   ELEMENT_LABELS,
   isAstralElement,
 } from '../../constants/card.constant.ts'
-import { describePassive } from '../../constants/passives.constant.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -214,13 +212,6 @@ export function CardViewModal({
       : null,
   )
 
-  // Texte de la carte : le passif, ou l'ultime pour une carte qui n'en a pas.
-  const description =
-    isOwned && userCard
-      ? (describePassive(card.passiveKey, userCard.palier) ??
-        describeUltimate(card.archetype, userCard.palier))
-      : null
-
   return (
     <div className="fixed inset-x-0 bottom-0 top-[var(--topbar-h)] z-[100] overflow-y-auto bg-black/65">
       <div className="relative flex min-h-full items-center justify-center overflow-clip px-4 py-10">
@@ -253,7 +244,6 @@ export function CardViewModal({
               stats={stats}
               element={card.element}
               archetype={card.archetype}
-              description={description}
             />
           </div>
 
