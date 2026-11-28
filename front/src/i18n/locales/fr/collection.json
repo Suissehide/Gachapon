@@ -143,10 +143,10 @@
     "prioReset": "Revenir au conseil",
     "adviceLabel": "Conseil pour {{name}} :",
     "advice": {
-      "fast": "La carte joue souvent : plus de VIT lui donne encore plus de tours, et le critique augmente les dégâts de chacun d'eux.",
+      "fast": "La carte attaque souvent : plus de VIT rapproche encore ses attaques, et le critique augmente les dégâts de chacune.",
       "striker": "La carte frappe fort : l'ATQ et le critique multiplient des dégâts déjà élevés.",
-      "tank": "La carte encaisse : PV et DEF la gardent en vie plus longtemps, la VIT lui donne plus de tours.",
-      "balanced": "Profil équilibré : l'ATQ, la VIT et le taux crit augmentent tous ses dégâts par tour."
+      "tank": "La carte encaisse : PV et DEF la gardent en vie plus longtemps, la VIT rapproche ses attaques.",
+      "balanced": "Profil équilibré : l'ATQ, la VIT et le taux crit augmentent tous ses dégâts par seconde."
     },
     "empty": "Vide",
     "count_one": "{{count}} pièce · triée selon tes stats à viser",

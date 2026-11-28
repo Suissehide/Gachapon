@@ -622,12 +622,12 @@ function Description({
   text: string | null
   compact: boolean
 }) {
-  // Large keeps a constant min-height so all cards line up; compact only
-  // reserves a tiny breathing space when there's no text.
-  const minHeight = compact ? (text ? undefined : '10px') : '78px'
+  // Sans texte, la carte ne garde qu'un souffle sous son nom ; avec, la grande
+  // carte réserve une hauteur constante pour que les cartes s'alignent.
+  const minHeight = text ? (compact ? undefined : '78px') : '10px'
   return (
     <div
-      className={`relative z-10 ${compact ? (text ? 'px-2 pt-2 pb-2' : 'px-2 py-1') : 'px-3.25 pt-4 pb-2.75'}`}
+      className={`relative z-10 ${text ? (compact ? 'px-2 pt-2 pb-2' : 'px-3.25 pt-4 pb-2.75') : 'px-2 py-1'}`}
       style={minHeight ? { minHeight } : undefined}
     >
       {text && (

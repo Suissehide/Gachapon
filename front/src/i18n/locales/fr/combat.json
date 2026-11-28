@@ -154,7 +154,6 @@
     }
   },
   "battle": {
-    "actionCounter": "Action {{count}}",
     "loading": "Chargement…",
     "inProgress": "Combat en cours…",
     "clashing": "Les forces s'affrontent.",
@@ -184,7 +183,7 @@
     "nextFloor": "Etage suivant",
     "notEnoughCombatPoints": "Plus assez de points de combat",
     "defeat": {
-      "timeoutDescription": "Aucune équipe n'a pris l'avantage avant la limite de combat. Renforce ta composition pour l'emporter plus vite — l'énergie a quand même été dépensée.",
+      "timeoutDescription": "Les 90 secondes sont écoulées : c'est une défaite, et l'énergie du combat est quand même dépensée. Renforce ta composition pour l'emporter plus vite.",
       "lossDescription": "Ton équipe n'a pas tenu le choc. Améliore ta composition ou monte tes cartes avant de retourner au front.",
       "reviewTeam": "Revoir mon équipe",
       "reviewTeamHint": "Choisis une meilleure composition",
