@@ -162,7 +162,7 @@
     }
   },
   "malus": {
-    "TRADE_SALVAGE": "−{{value}}% upgrade cost",
+    "TRADE_SALVAGE": "+{{value}}% equipment upgrade cost",
     "TRADE_FORGE": "−{{value}}% salvage gold",
     "TRADE_PILLAGE": "−{{value}}% gold and dust when farming",
     "TRADE_ENDURANCE": "−{{value}}% gold and dust when farming"
