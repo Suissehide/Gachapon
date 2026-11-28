@@ -171,4 +171,14 @@ describe('skill-effects nouveaux effets Collection', () => {
     const fx = getSkillEffects([{ effectType: 'ENERGY_PACK_CAP', effect: 3 }])
     expect(fx.energyPackCapBonus).toBe(3)
   })
+  it('FIRST_CLEAR_BONUS et MILESTONE_BONUS : additionnent les %', () => {
+    const fx = getSkillEffects([
+      { effectType: 'FIRST_CLEAR_BONUS', effect: 20 },
+      { effectType: 'MILESTONE_BONUS', effect: 30 },
+    ])
+    expect(fx.firstClearBonus).toBe(20)
+    expect(fx.milestoneBonus).toBe(30)
+    expect(getSkillEffects([]).firstClearBonus).toBe(0)
+    expect(getSkillEffects([]).milestoneBonus).toBe(0)
+  })
 })

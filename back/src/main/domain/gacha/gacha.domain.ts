@@ -760,7 +760,11 @@ export class GachaDomain implements GachaDomainInterface {
       where: { id: userId },
       select: { prestigeRank: true },
     })
-    for (const pack of milestonesCrossed(oldLevel, newLevel)) {
+    for (const pack of milestonesCrossed(
+      oldLevel,
+      newLevel,
+      cfg.upgrades.milestoneBonus,
+    )) {
       const milestoneReward = await tx.reward.create({
         data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
       })

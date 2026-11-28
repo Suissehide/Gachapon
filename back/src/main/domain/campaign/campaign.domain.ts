@@ -305,10 +305,31 @@ export function applyCombatBonuses(
   }
 }
 
+/**
+ * « Déjà-vu » : le bonus de premier passage s'ajoute aux bonus d'or et d'XP.
+ * À n'appliquer qu'au butin de PREMIER passage (campagne et tour).
+ */
+export function withFirstClearBonus<
+  T extends {
+    goldBonus: number
+    combatXpBonus: number
+    firstClearBonus?: number
+  },
+>(effects: T): T {
+  const bonus = effects.firstClearBonus ?? 0
+  return {
+    ...effects,
+    goldBonus: effects.goldBonus + bonus,
+    combatXpBonus: effects.combatXpBonus + bonus,
+  }
+}
+
 type SkillEffects = Awaited<
   ReturnType<ISkillTreeRepository['getEffectsForUser']>
 >
-type CombatBonusEffects = Parameters<typeof applyCombatBonuses>[1]
+type CombatBonusEffects = Parameters<typeof applyCombatBonuses>[1] & {
+  firstClearBonus?: number
+}
 
 interface StagePosition {
   chapter: number
@@ -400,12 +421,13 @@ function battleLootWithBonuses(
   teamXpBonusPct: number,
 ): LootTable {
   const teamXpMult = 1 + teamXpBonusPct / 100
+  const fc = withFirstClearBonus(effects)
   return {
     firstClear: {
       ...rawLoot.firstClear,
-      gold: Math.round(rawLoot.firstClear.gold * (1 + effects.goldBonus / 100)),
+      gold: Math.round(rawLoot.firstClear.gold * (1 + fc.goldBonus / 100)),
       xp: Math.round(
-        rawLoot.firstClear.xp * (1 + effects.combatXpBonus / 100) * teamXpMult,
+        rawLoot.firstClear.xp * (1 + fc.combatXpBonus / 100) * teamXpMult,
       ),
     },
     farm: farmLootWithBonuses(rawLoot.farm, effects, teamXpBonusPct),
@@ -1467,7 +1489,11 @@ export class CampaignDomain {
         kind: 'LEVEL_UP',
         newLevel,
       })
-      for (const pack of milestonesCrossed(oldLevel, newLevel)) {
+      for (const pack of milestonesCrossed(
+        oldLevel,
+        newLevel,
+        effects.milestoneBonus,
+      )) {
         const milestoneReward = await tx.reward.create({
           data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
         })

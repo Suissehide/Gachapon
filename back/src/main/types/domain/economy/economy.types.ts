@@ -48,4 +48,8 @@ export type UserUpgradeEffects = {
   energyPackCapBonus: number
   /** « Vœu exaucé » : % de chance de réorienter un tirage vers un vœu de MÊME rareté. */
   wishlistPullChance: number
+  /** « Déjà-vu » : bonus (%) d'or et d'XP sur le butin de PREMIER passage (campagne, tour). */
+  firstClearBonus: number
+  /** « Héritage » : bonus (%) de jetons et de poussière des paliers de niveau. */
+  milestoneBonus: number
 }

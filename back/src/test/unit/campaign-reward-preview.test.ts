@@ -38,6 +38,16 @@ const bossLoot = {
 const NO_BONUS = { goldBonus: 0, combatXpBonus: 0, dropBonus: 0 }
 
 describe('extractRewardPreview', () => {
+  it('Déjà-vu relève or et XP du premier passage, jamais le farm', () => {
+    const preview = extractRewardPreview(
+      normalLoot,
+      { goldBonus: 10, combatXpBonus: 0, dropBonus: 0, firstClearBonus: 50 },
+      0,
+    )
+    expect(preview.firstClear).toEqual({ gold: 368, dust: 55, xp: 50 })
+    expect(preview.farm).toEqual({ gold: 55, dust: 4, xp: 6 })
+  })
+
   describe('lootTable normal (stage 1-1)', () => {
     it('retourne les montants firstClear corrects', () => {
       const preview = extractRewardPreview(normalLoot, NO_BONUS, 0)
