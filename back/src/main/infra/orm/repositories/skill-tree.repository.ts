@@ -17,8 +17,11 @@ export class SkillTreeRepository implements ISkillTreeRepository {
     this.#prisma = postgresOrm.prisma
   }
 
-  async getEffectsForUser(userId: string): Promise<UserUpgradeEffects> {
-    const userSkills = await this.#prisma.userSkill.findMany({
+  async getEffectsForUser(
+    userId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<UserUpgradeEffects> {
+    const userSkills = await (tx ?? this.#prisma).userSkill.findMany({
       where: { userId },
       include: { node: { include: { levels: true } } },
     })
@@ -135,7 +138,12 @@ export class SkillTreeRepository implements ISkillTreeRepository {
     effectType: SkillEffectType
     posX: number
     posY: number
-    levels: { level: number; effect: number }[]
+    levels: {
+      level: number
+      effect: number
+      cost?: number
+      malus?: number | null
+    }[]
   }) {
     const { levels, ...nodeData } = data
     return this.#prisma.skillNode.create({
@@ -159,7 +167,12 @@ export class SkillTreeRepository implements ISkillTreeRepository {
       effectType: SkillEffectType
       posX: number
       posY: number
-      levels: { level: number; effect: number }[]
+      levels: {
+        level: number
+        effect: number
+        cost?: number
+        malus?: number | null
+      }[]
     }>,
   ) {
     const { levels, ...rest } = data

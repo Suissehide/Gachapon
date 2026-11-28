@@ -400,15 +400,22 @@ export class QuestsDomain implements IQuestsDomain {
     const periodKey = mondayOfUtcWeek(new Date())
     const pool = await this.#getActiveQuestPool(periodKey)
 
-    const { weekly: weeklyQuests, oneshot } = await this.#questsForUser(
-      userId,
-      pool,
-      periodKey,
-    )
+    const {
+      weekly: weeklyQuests,
+      oneshot,
+      isUnlocked,
+    } = await this.#questsForUser(userId, pool, periodKey, tx)
 
+    // Une hebdo figée dont la fonctionnalité s'est reverrouillée reste dans le
+    // tirage mais n'avance pas tant qu'elle est verrouillée.
     const candidates = [
       ...oneshot.map((q) => ({ quest: q, questPeriodKey: 'oneshot' })),
-      ...weeklyQuests.map((q) => ({ quest: q, questPeriodKey: periodKey })),
+      ...weeklyQuests
+        .filter((q) => {
+          const criterion = this.#parseCriterion(q.criterion)
+          return criterion && isQuestEligible(criterion.event, isUnlocked)
+        })
+        .map((q) => ({ quest: q, questPeriodKey: periodKey })),
     ]
 
     let anyWeeklyCompleted = false
@@ -447,41 +454,67 @@ export class QuestsDomain implements IQuestsDomain {
   }
 
   /**
-   * Quêtes visibles pour ce joueur : les hebdos de son tirage (une quête dont
-   * la fonctionnalité est verrouillée est remplacée) et les uniques éligibles.
-   * Les effets de l'arbre sont lus une seule fois par appel.
+   * Quêtes visibles pour ce joueur : les hebdos de son tirage et les uniques
+   * éligibles. Le tirage hebdo est figé dès sa première matérialisation (les
+   * lignes UserQuest de la période) : un (dé)verrouillage en cours de semaine ne
+   * le change plus. Sans ligne, il est calculé sur les déblocages courants
+   * (une quête verrouillée est remplacée) puis matérialisé aussitôt.
+   * Avec `tx`, toutes les lectures passent par la transaction.
    */
   async #questsForUser(
     userId: string,
     pool: ActiveQuestPool,
     periodKey: string,
-  ): Promise<ActiveQuestPool> {
-    const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+    tx?: PrimaTransactionClient,
+  ): Promise<ActiveQuestPool & { isUnlocked: (feature: Feature) => boolean }> {
+    const effects = await this.#skillTreeRepository.getEffectsForUser(
+      userId,
+      tx,
+    )
     const isUnlocked = (f: Feature) => isFeatureUnlocked(effects, f)
-    // Une récompense gagnée et non réclamée garde sa quête visible, même si la
-    // fonctionnalité s'est reverrouillée depuis : elle reste réclamable et
-    // bloque le prestige. Seule la progression reste masquée (la quête est
-    // terminée, donc plus jamais suivie).
-    const earnedRows =
-      await this.#userRewardRepository.findManyByUserSourceAndSourceIds(
-        userId,
-        'QUEST',
-        [
-          ...pool.weekly.map((q) => `${q.key}:${periodKey}`),
-          ...pool.oneshot.map((q) => `${q.key}:oneshot`),
-        ],
-      )
-    const earned = new Set(
-      earnedRows.filter((r) => r.claimedAt === null).map((r) => r.sourceId),
+
+    const rows = await this.#userQuestRepository.findByUserAndPeriodKeys(
+      userId,
+      [periodKey],
+      tx,
+    )
+    const materializedIds = new Set(rows.map((r) => r.questId))
+    const materialized = new Set(
+      pool.weekly.filter((q) => materializedIds.has(q.id)).map((q) => q.key),
     )
     const weeklyView = pool.weekly.flatMap((quest) => {
       const criterion = this.#parseCriterion(quest.criterion)
       return criterion ? [{ key: quest.key, criterion, quest }] : []
     })
+    const weekly = weeklyQuestsForUser(
+      weeklyView,
+      periodKey,
+      isUnlocked,
+      3,
+      materialized,
+    ).map((w) => w.quest)
+    if (materialized.size === 0) {
+      await this.#userQuestRepository.createManySkipDuplicates(
+        weekly.map((q) => ({ userId, questId: q.id, periodKey })),
+        tx,
+      )
+    }
+
+    // Une unique gagnée et non réclamée reste visible même si sa
+    // fonctionnalité s'est reverrouillée depuis : elle reste réclamable et
+    // bloque le prestige. Seule la progression reste masquée.
+    const earnedRows =
+      await this.#userRewardRepository.findManyByUserSourceAndSourceIds(
+        userId,
+        'QUEST',
+        pool.oneshot.map((q) => `${q.key}:oneshot`),
+        tx,
+      )
+    const earned = new Set(
+      earnedRows.filter((r) => r.claimedAt === null).map((r) => r.sourceId),
+    )
     return {
-      weekly: weeklyQuestsForUser(weeklyView, periodKey, isUnlocked, 3, (w) =>
-        earned.has(`${w.key}:${periodKey}`),
-      ).map((w) => w.quest),
+      weekly,
       oneshot: pool.oneshot.filter((q) => {
         const criterion = this.#parseCriterion(q.criterion)
         return (
@@ -490,6 +523,7 @@ export class QuestsDomain implements IQuestsDomain {
             isQuestEligible(criterion.event, isUnlocked))
         )
       }),
+      isUnlocked,
     }
   }
 
