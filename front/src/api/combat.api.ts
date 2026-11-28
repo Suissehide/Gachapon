@@ -16,11 +16,7 @@ export type TeamUnit = {
   variant: 'NORMAL' | 'BRILLIANT' | 'HOLOGRAPHIC'
   level: number
   palier: number
-  passiveKey: string | null
-  passiveLabel: string | null
   archetype: CardArchetype
-  ultimateLabel: string
-  ultimateDescription: string
   stats: { hp: number; atk: number; def: number; spd: number }
 }
 
