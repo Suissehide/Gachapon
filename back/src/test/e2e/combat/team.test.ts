@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { gridBaseStats } from '../../../main/domain/combat/grid/grid-card-stats'
 import { buildTestApp } from '../../helpers/build-test-app'
 
 describe('Combat team routes', () => {
@@ -26,6 +27,8 @@ describe('Combat team routes', () => {
         nameFr: `TeamCard1${suffix}`,
         nameEn: `TeamCard1${suffix}`,
         rarity: 'RARE',
+        // Carte du roster (rare, Mage) : l'aperçu montre ses stats de grille.
+        code: 'DEM-022',
         dropWeight: 10,
         setId: set.id,
         baseHp: 200,
@@ -142,16 +145,21 @@ describe('Combat team routes', () => {
       }[]
     }
     expect(body.team).toHaveLength(2)
+    // La carte du roster a l'archétype du roster ; l'autre, sans code, garde
+    // celui de la base.
+    expect(body.team.map((u) => u.archetype)).toEqual(['MAGE', 'BALANCED'])
     for (const unit of body.team) {
-      expect(unit.archetype).toBe('BALANCED')
       expect(unit.ultimateLabel.length).toBeGreaterThan(0)
       expect(unit.ultimateDescription.length).toBeGreaterThan(0)
     }
     expect(body.team[0].userCardId).toBe(userCard1Id)
     expect(body.team[1].userCardId).toBe(userCard2Id)
-    // RARE level 1 palier 1 NORMAL: hp = 200
-    expect(body.team[0].stats.hp).toBe(200)
-    // EPIC level 5 palier 2 HOLOGRAPHIC should be substantially boosted
+    // Rare, Mage, niveau 1, palier 1 : les stats de base de grille.
+    const base = gridBaseStats('RARE', 'MAGE')
+    expect(body.team[0].stats.hp).toBe(base.hp)
+    expect(body.team[0].stats.atk).toBe(base.atk)
+    // Sans code de roster, la carte garde les stats de sa ligne en base :
+    // épique niveau 5, palier 2, holographique.
     expect(body.team[1].stats.hp).toBeGreaterThan(550)
   })
 

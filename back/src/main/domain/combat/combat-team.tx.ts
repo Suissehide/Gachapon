@@ -5,6 +5,7 @@ import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
 import type { CardArchetype } from '../../types/domain/combat/archetype.types'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
+import { CARD_ROSTER } from '../content/card-roster'
 import type { Substat } from '../equipment/equipment-progression'
 import {
   SET_BONUS_CONFIG_KEYS,
@@ -21,6 +22,7 @@ import {
 } from './combat-team-keys'
 import { computeEquippedCardStats } from './equipped-card-stats'
 import { formationProblem, resolveFormation } from './grid/formation'
+import { gridCardStats } from './grid/grid-card-power'
 import type { Cell } from './grid/hex'
 import { getPassive } from './passives'
 import {
@@ -304,17 +306,17 @@ export class CombatTeamTx {
     const present = userCardIds
       .map((id) => byId.get(id))
       .filter((uc): uc is NonNullable<typeof uc> => uc != null)
-    // Un placement qui ne colle plus aux cartes présentes retombe sur le défaut.
-    const placed = resolveFormation(
-      cells,
-      present.map((uc) => uc.card.archetype),
+    // Le combat lit l'archétype du roster ; la ligne en base ne vaut que
+    // pour une carte hors roster, qui ne combat pas.
+    const archetypes = present.map(
+      (uc) =>
+        (uc.card.code ? CARD_ROSTER[uc.card.code]?.archetype : undefined) ??
+        uc.card.archetype,
     )
+    // Un placement qui ne colle plus aux cartes présentes retombe sur le défaut.
+    const placed = resolveFormation(cells, archetypes)
     return present.map((uc, i) => {
-      const stats = computeEquippedCardStats({
-        baseHp: uc.card.baseHp,
-        baseAtk: uc.card.baseAtk,
-        baseDef: uc.card.baseDef,
-        baseSpd: uc.card.baseSpd,
+      const worn = {
         level: uc.level,
         palier: uc.palier,
         finishes: uc.finishes,
@@ -327,9 +329,21 @@ export class CombatTeamTx {
         })),
         setDefs,
         baseStats,
-      })
+      }
+      // Les stats de l'unité qui entrera en combat ; hors roster, celles de
+      // la ligne en base.
+      const stats =
+        gridCardStats({ ...worn, code: uc.card.code }) ??
+        computeEquippedCardStats({
+          ...worn,
+          baseHp: uc.card.baseHp,
+          baseAtk: uc.card.baseAtk,
+          baseDef: uc.card.baseDef,
+          baseSpd: uc.card.baseSpd,
+        })
+      const archetype = archetypes[i] as CardArchetype
       const passive = getPassive(uc.card.passiveKey)
-      const ultimate = ULTIMATES[uc.card.archetype]
+      const ultimate = ULTIMATES[archetype]
       return {
         userCardId: uc.id,
         cell: placed[i] as Cell,
@@ -343,7 +357,7 @@ export class CombatTeamTx {
         palier: uc.palier,
         passiveKey: uc.card.passiveKey,
         passiveLabel: passive?.label ?? null,
-        archetype: uc.card.archetype,
+        archetype,
         ultimateLabel: ultimate.label,
         ultimateDescription: ultimate.describe(uc.palier),
         stats,
