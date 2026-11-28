@@ -161,13 +161,13 @@
     "backToCampaign": "Retour à la campagne",
     "result": {
       "victory": "Victoire",
-      "draw": "Match nul",
+      "draw": "Temps écoulé",
       "defeat": "Défaite"
     },
     "reviewResult": "Revoir le résultat",
     "noTeam": {
       "title": "Aucune équipe déployée",
-      "description": "Avant de combattre, sélectionne jusqu'à 3 cartes dans la page Combat. Si tu n'as pas encore de cartes, fais d'abord quelques tirages sur la page Jouer.",
+      "description": "Avant de combattre, compose une équipe de 5 cartes au plus et place-les sur le plateau, depuis la page Combat. Si tu n'as pas encore de cartes, fais d'abord quelques tirages sur la page Jouer.",
       "configureTeam": "Configurer mon équipe",
       "doAPull": "Faire un tirage",
       "backToCampaign": "Retour campagne"

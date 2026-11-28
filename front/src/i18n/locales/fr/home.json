@@ -3,7 +3,7 @@
     "tagline": "Jeu de cartes à collectionner",
     "titleLine1": "Tire des capsules.",
     "titleLine2": "Garde les cartes.",
-    "subtitle": "Tes jetons se rechargent au fil de la journée. Chaque jeton te donne une capsule avec une carte dedans, de commune à légendaire. Tu les collectionnes, tu les fais monter en niveau, et tu les fais combattre au tour par tour.",
+    "subtitle": "Tes jetons se rechargent au fil de la journée. Chaque jeton te donne une capsule avec une carte dedans, de commune à légendaire. Tu les collectionnes, tu les fais monter en niveau, et tu les places sur le plateau pour les faire combattre.",
     "joinButton": "Jouer",
     "scrollAriaLabel": "Défiler vers la suite"
   },
@@ -53,7 +53,7 @@
     },
     "campaign": {
       "title": "Campagne",
-      "description": "Vingt chapitres de combats au tour par tour, avec une équipe de trois cartes maximum. Stats, passifs, équipement et éléments comptent tous."
+      "description": "Vingt chapitres de combats automatiques, avec une équipe de cinq cartes au plus à placer sur le plateau. Stats, sorts, équipement et éléments comptent tous."
     },
     "progression": {
       "title": "Progression",
