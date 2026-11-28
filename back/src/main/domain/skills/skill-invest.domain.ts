@@ -11,6 +11,7 @@ import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/sk
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
 import { settleRegenInTx } from './settle-regen'
+import { levelCost } from './skill-cost'
 
 export class SkillInvestDomain implements ISkillInvestDomain {
   readonly #skillTreeRepository: ISkillTreeRepository
@@ -43,10 +44,6 @@ export class SkillInvestDomain implements ISkillInvestDomain {
     if (!user) {
       throw Boom.notFound(errorMessage('user.notFound'))
     }
-    if (user.skillPoints < 1) {
-      throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
-    }
-
     const tree = await this.#skillTreeRepository.getFullTree()
     const node = tree.flatMap((b) => b.nodes).find((n) => n.id === nodeId)
     if (!node) {
@@ -61,6 +58,11 @@ export class SkillInvestDomain implements ISkillInvestDomain {
     const currentLevel = skillMap[nodeId] ?? 0
     if (currentLevel >= node.maxLevel) {
       throw Boom.conflict(errorMessage('skills.nodeAlreadyMaxLevel'))
+    }
+
+    const cost = levelCost(node.levels, currentLevel + 1)
+    if (user.skillPoints < cost) {
+      throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
     }
 
     // Verify prerequisites: all parent nodes must have >= minLevel
@@ -88,7 +90,7 @@ export class SkillInvestDomain implements ISkillInvestDomain {
         )
         const updated = await tx.user.update({
           where: { id: userId },
-          data: { skillPoints: { decrement: 1 } },
+          data: { skillPoints: { decrement: cost } },
         })
         return { skill, skillPoints: updated.skillPoints }
       },

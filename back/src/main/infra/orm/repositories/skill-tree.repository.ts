@@ -1,4 +1,5 @@
 import type { SkillEffectType } from '../../../../generated/client'
+import { levelRangeCost } from '../../../domain/skills/skill-cost'
 import { getSkillEffects } from '../../../domain/skills/skill-effects.domain'
 import type { IocContainer } from '../../../types/application/ioc'
 import type { UserUpgradeEffects } from '../../../types/domain/economy/economy.types'
@@ -59,8 +60,14 @@ export class SkillTreeRepository implements ISkillTreeRepository {
   }
 
   async getTotalInvestedPoints(userId: string): Promise<number> {
-    const skills = await this.#prisma.userSkill.findMany({ where: { userId } })
-    return skills.reduce((sum, s) => sum + s.level, 0)
+    const skills = await this.#prisma.userSkill.findMany({
+      where: { userId },
+      include: { node: { select: { levels: true } } },
+    })
+    return skills.reduce(
+      (sum, s) => sum + levelRangeCost(s.node.levels, 0, s.level),
+      0,
+    )
   }
 
   upsertUserSkillInTx(

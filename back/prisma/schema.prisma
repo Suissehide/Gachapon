@@ -861,6 +861,8 @@ model SkillNodeLevel {
   nodeId String
   level  Int
   effect Float
+  cost   Int       @default(1)
+  malus  Float?
   node   SkillNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
 
   @@id([nodeId, level])
