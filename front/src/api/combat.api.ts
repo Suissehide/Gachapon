@@ -89,12 +89,8 @@ export type DummySpec = {
   attackPattern: AttackPattern
 }
 
-export type DummyBattleResult = {
-  teamA: SimulatorUnit[]
-  teamB: SimulatorUnit[]
-  log: BattleLogEntry[]
+export type DummyBattleResult = GridBattleBase & {
   damageByDummy: number[]
-  turns: number
 }
 
 export type CombatPointsView = {
@@ -147,60 +143,135 @@ export type GridDebugUnit = {
     linesEn: string[]
   }
 }
+/** Une unité telle que le moteur la joue, avec ses champs d'affichage. */
+export type GridUnit = {
+  id: string
+  cell: GridCell
+  hp: number
+  atk: number
+  def: number
+  spd: number
+  critRate: number
+  critDmg: number
+  armorPen: number
+  lifesteal: number
+  range: number
+  mobile: boolean
+  element: string | null
+  /** La fiche du sort ; l'écran n'en lit que la jauge. */
+  spell?: { id: string; cost: number; startEnergy?: number }
+  basicAttack?: boolean
+  energyPerSec?: number
+  openingLeap?: boolean
+  boss?: boolean
+  name?: string
+  /** Nom du sort, quand l'appelant le connaît : montré à l'annonce. */
+  spellName?: string
+  imageUrl?: string | null
+  rarity?: string | null
+  variant?: string | null
+  level?: number | null
+  archetype?: CardArchetype | null
+}
+
 type GridHit = {
   targetId: string
   damage: number
-  crit?: boolean
+  /** Présent seulement s'il diffère de 1. */
+  elementMult?: number
   absorbed?: number
   healed?: number
+  /** PV de la cible après le coup. */
   targetHp: number
   targetEnergy?: number
 }
-/** Le journal du moteur, réduit aux champs que l'écran lit. */
+/** Le journal du moteur de grille, tel que le serveur l'émet. */
 export type GridLogEntry = { t: number } & (
-  | { type: 'MOVE'; unitId: string; to: GridCell }
+  | {
+      type: 'MOVE'
+      unitId: string
+      from: GridCell
+      to: GridCell
+      durationMs: number
+    }
   | {
       type: 'DISPLACE'
       unitId: string
+      from: GridCell
       to: GridCell
       kind: 'PUSH' | 'PULL' | 'LEAP' | 'SWAP'
+      durationMs: number
     }
-  | ({ type: 'ATTACK'; attackerId: string; attackerEnergy?: number } & GridHit)
-  | ({ type: 'DAMAGE'; sourceId: string; kind: string } & GridHit)
+  | ({
+      type: 'ATTACK'
+      attackerId: string
+      crit: boolean
+      /** Riposte : hors de l'horloge d'attaque de l'attaquant. */
+      counter?: true
+      attackerEnergy?: number
+    } & GridHit)
+  | ({
+      type: 'DAMAGE'
+      sourceId: string
+      kind: 'SPELL' | 'DOT' | 'REFLECT' | 'EXECUTE' | 'BOMB'
+      crit?: true
+    } & GridHit)
   | {
       type: 'CAST'
       casterId: string
+      spellId: string
       targetIds: string[]
+      targetId?: string
       /** Cases couvertes, pour les formes de zone. */
       cells?: GridCell[]
+      durationMs: number
     }
-  | { type: 'ENERGY'; targetId: string; targetEnergy: number }
-  | { type: 'HEAL'; targetId: string; healed: number; targetHp: number }
+  | {
+      type: 'ENERGY'
+      sourceId: string
+      targetId: string
+      delta: number
+      targetEnergy: number
+    }
+  | {
+      type: 'HEAL'
+      sourceId: string
+      targetId: string
+      healed: number
+      targetHp: number
+    }
   | {
       type: 'STATUS'
+      sourceId: string
       targetId: string
       status: string
+      pct?: number
+      /** Montant du bouclier, ou dégât par tick. */
       amount?: number
       durationMs: number
-      resisted?: string
+      replacedOldest?: true
+      resisted?: 'IMMUNITY' | 'CONTROL'
     }
   | { type: 'STATUS_END'; targetId: string; status: string }
+  | { type: 'SUMMON'; casterId: string; unit: GridUnit; cell: GridCell }
   | {
-      type: 'SUMMON'
+      type: 'REVIVE'
+      casterId: string
+      targetId: string
       cell: GridCell
-      unit: {
-        id: string
-        hp: number
-        range: number
-        mobile: boolean
-        element: CardElement | null
-      }
+      hp: number
     }
-  | { type: 'REVIVE'; targetId: string; cell: GridCell; hp: number }
   | { type: 'DEATH'; unitId: string }
   | { type: 'TIMEOUT' }
   | { type: 'WIN'; side: 'A' | 'B' }
 )
+/** Ce que toute réponse de combat porte pour être rejouée. */
+export type GridBattleBase = {
+  durationMs: number
+  log: GridLogEntry[]
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+}
 export type GridDebugResult = {
   units: GridDebugUnit[]
   won: 'A' | 'B' | null

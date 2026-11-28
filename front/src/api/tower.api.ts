@@ -2,7 +2,7 @@ import { apiUrl } from '../constants/config.constant.ts'
 import i18n from '../i18n/index.ts'
 import { handleHttpError } from '../libs/httpErrorHandler.ts'
 import type { FarmDropPreview, SweepRunLot } from './campaign.api.ts'
-import type { BattleLogEntry, SimulatorUnit } from './combat.api.ts'
+import type { GridBattleBase } from './combat.api.ts'
 import type { EquipmentDrop, EquipmentSlot } from './equipment.api.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 
@@ -97,12 +97,9 @@ export type TowerSweepResult = {
   energyRefunded: number
 }
 
-export type TowerBattleResult = {
+export type TowerBattleResult = GridBattleBase & {
   won: boolean
-  log: BattleLogEntry[]
   rewards: TowerBattleRewards | null
-  teamA: SimulatorUnit[]
-  teamB: SimulatorUnit[]
 }
 
 export async function fetchTowers(): Promise<{ towers: TowerSummary[] }> {

@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import type { GridBattleBase } from '../../../api/combat.api.ts'
+import type { SceneSpeed } from '../types'
+import {
+  type Fighter,
+  initialFighters,
+  stepReplay,
+  type TickFx,
+} from './replay.ts'
+
+/** Temps de combat joué à chaque pas de la scène. */
+const STEP_MS = 250
+/** Durée de l'annonce d'un sort, pendant laquelle le combat retient son souffle. */
+const CAST_MS = 900
+const MIN_CAST_MS = 450
+
+type Frame = { tick: number; fx: TickFx | null }
+type Clock = {
+  fighters: Fighter[]
+  cursor: { i: number }
+  tick: number
+  /** Horloge murale jusqu'à laquelle l'annonce d'un sort retient la lecture. */
+  heldUntil: number
+}
+
+const QUIET_FX: TickFx = {
+  hits: [],
+  events: [],
+  ult: null,
+  zones: [],
+  shoves: [],
+  arrivals: [],
+  blasts: [],
+  done: true,
+}
+
+/**
+ * Rejoue un combat de grille au rythme de l'écran. Le temps de combat, le
+ * curseur du journal et les unités vivent hors de l'état React : changer de
+ * vitesse ou mettre en pause ne rejoue jamais une entrée.
+ */
+export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
+  const { teamA, teamB, log, durationMs } = battle
+  const fresh = useCallback(
+    (): Clock => ({
+      fighters: initialFighters(teamA, teamB),
+      cursor: { i: 0 },
+      tick: 0,
+      heldUntil: 0,
+    }),
+    [teamA, teamB],
+  )
+  const clock = useRef<Clock>(null)
+  if (clock.current === null) {
+    clock.current = fresh()
+  }
+  const castTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const [speed, setSpeed] = useState<SceneSpeed>(1)
+  const [paused, setPaused] = useState(false)
+  const [done, setDone] = useState(false)
+  const [frame, setFrame] = useState<Frame>({ tick: 0, fx: null })
+  const [casting, setCasting] = useState<Fighter | null>(null)
+  const tickMs = STEP_MS / speed
+
+  const replay = useCallback(() => {
+    clearTimeout(castTimer.current)
+    clock.current = fresh()
+    setFrame({ tick: 0, fx: null })
+    setCasting(null)
+    setPaused(false)
+    setDone(false)
+  }, [fresh])
+
+  // Un autre combat arrive (nouvelle attaque) : la lecture repart de lui.
+  const played = useRef(log)
+  useEffect(() => {
+    if (played.current !== log) {
+      played.current = log
+      replay()
+    }
+  }, [log, replay])
+
+  useEffect(() => () => clearTimeout(castTimer.current), [])
+
+  useEffect(() => {
+    if (paused || done) {
+      return
+    }
+    const castMs = Math.max(MIN_CAST_MS, CAST_MS / speed)
+    const timer = setInterval(() => {
+      const c = clock.current
+      if (!c || Date.now() < c.heldUntil) {
+        return
+      }
+      c.tick += 1
+      const fx = stepReplay(
+        c.fighters,
+        log,
+        c.cursor,
+        c.tick * STEP_MS,
+        summonLabel,
+      )
+      setFrame({ tick: c.tick, fx })
+      if (fx.ult) {
+        c.heldUntil = Date.now() + castMs
+        setCasting(fx.ult)
+        clearTimeout(castTimer.current)
+        // La caméra reste sur le lanceur le temps que le coup parte.
+        castTimer.current = setTimeout(
+          () => setCasting(null),
+          castMs + tickMs * 0.8,
+        )
+      }
+      if (fx.done) {
+        setDone(true)
+      }
+    }, tickMs)
+    return () => clearInterval(timer)
+  }, [paused, done, speed, tickMs, log, summonLabel])
+
+  const skip = useCallback(() => {
+    const c = clock.current
+    if (!c) {
+      return
+    }
+    clearTimeout(castTimer.current)
+    stepReplay(c.fighters, log, c.cursor, Number.POSITIVE_INFINITY, summonLabel)
+    c.tick = Math.max(c.tick + 1, Math.ceil(durationMs / STEP_MS))
+    // L'état final d'un coup, sans rejouer d'un bloc tous les effets sautés.
+    setFrame({ tick: c.tick, fx: QUIET_FX })
+    setCasting(null)
+    setDone(true)
+  }, [log, durationMs, summonLabel])
+
+  return {
+    fighters: clock.current.fighters,
+    frame,
+    casting,
+    tickMs,
+    elapsedMs: done ? durationMs : Math.min(frame.tick * STEP_MS, durationMs),
+    speed,
+    setSpeed,
+    paused,
+    togglePause: useCallback(() => setPaused((p) => !p), []),
+    skip,
+    replay,
+    done,
+  }
+}

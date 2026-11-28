@@ -1,10 +1,10 @@
-// Lecteur du journal du moteur sur grille pour l'écran de mise au point
-// (route /dev-combat-grid). Le combat est calculé par le serveur ; ici on ne
-// fait que le rejouer, pas à pas, sur l'état que la scène affiche.
+// Lecteur du journal du moteur sur grille. Le combat est calculé par le
+// serveur ; ici on ne fait que le rejouer, pas à pas, sur l'état que la scène
+// affiche.
 import type {
   GridCell,
-  GridDebugUnit,
   GridLogEntry,
+  GridUnit,
 } from '../../../api/combat.api.ts'
 import type {
   CardArchetype,
@@ -95,34 +95,49 @@ export function makeFighter(unit: Unit, side: Side, at: Cell): Fighter {
   }
 }
 
-/** Les unités du placement, avec les chiffres que le serveur leur a donnés. */
-export function startReplay(
-  lineup: Fighter[],
-  units: GridDebugUnit[],
-  locale: string,
-): Fighter[] {
-  return units.flatMap((u) => {
-    const placed = lineup.find((f) => f.id === u.id)
-    if (!placed) {
-      return []
-    }
-    return [
+/** Une unité du serveur, telle que la scène l'affiche au début du combat. */
+function toFighter(u: GridUnit, side: Side): Fighter {
+  const spellCost = u.spell?.cost ?? 100
+  return {
+    ...makeFighter(
       {
-        ...placed,
-        ...toOffset(u.cell),
-        rarity: u.rarity,
-        element: u.element,
-        archetype: u.archetype,
+        id: u.id,
+        name: u.name ?? '',
+        imageUrl: u.imageUrl ?? null,
+        rarity: u.rarity ?? 'COMMON',
+        element: u.element as CardElement | null,
+        archetype: u.archetype ?? 'BALANCED',
+        level: u.level ?? 1,
         boss: u.boss,
-        hp: u.hp,
-        maxHp: u.hp,
-        range: u.range,
-        spellCost: u.spellCost,
-        energy: (u.startEnergy / u.spellCost) * 100,
-        spellName: locale === 'fr' ? u.spell.nameFr : u.spell.nameEn,
+        turret: !u.mobile,
       },
-    ]
-  })
+      side,
+      toOffset(u.cell),
+    ),
+    hp: u.hp,
+    maxHp: u.hp,
+    range: u.range,
+    spellCost,
+    energy: ((u.spell?.startEnergy ?? 0) / spellCost) * 100,
+    spellName: u.spellName ?? '',
+  }
+}
+
+/** Les deux équipes d'un combat à son premier instant. */
+export function initialFighters(
+  teamA: GridUnit[],
+  teamB: GridUnit[],
+): Fighter[] {
+  return [
+    ...teamA.map((u) => toFighter(u, 'A')),
+    ...teamB.map((u) => toFighter(u, 'B')),
+  ]
+}
+
+/** Le camp vainqueur ; `null` pour un combat fini au temps ou un journal vide. */
+export function replayWinner(log: GridLogEntry[]): Side | null {
+  const last = log[log.length - 1]
+  return last?.type === 'WIN' ? last.side : null
 }
 
 // ── Effets d'un pas de temps ─────────────────────────────────────────────────
@@ -156,12 +171,16 @@ export type TickFx = {
 
 type Hurt = Extract<GridLogEntry, { type: 'ATTACK' | 'DAMAGE' }>
 
-/** Applique à `fighters` les entrées du journal jusqu'à `untilMs` exclu. */
+/**
+ * Applique à `fighters` les entrées du journal jusqu'à `untilMs` exclu.
+ * `untilMs` infini joue tout le reste d'un coup.
+ */
 export function stepReplay(
   fighters: Fighter[],
   log: GridLogEntry[],
   cursor: { i: number },
   untilMs: number,
+  summonLabel = '',
 ): TickFx {
   const fx: TickFx = {
     hits: [],
@@ -209,20 +228,26 @@ export function stepReplay(
     }
   }
 
-  for (const f of fighters) {
-    f.statuses = f.statuses.filter((s) => s.until > untilMs)
-    // Le bouclier tombe avec son statut, à l'échéance comme à la dissipation.
-    if (!f.statuses.some((s) => s.id === 'SHIELD')) {
-      f.shield = 0
+  // Les statuts échus à l'instant `at` tombent ; le bouclier tombe avec le
+  // sien, à l'échéance comme à la dissipation.
+  const expire = (at: number) => {
+    for (const f of fighters) {
+      f.statuses = f.statuses.filter((s) => s.until > at)
+      if (!f.statuses.some((s) => s.id === 'SHIELD')) {
+        f.shield = 0
+      }
     }
   }
 
   while (cursor.i < log.length) {
     const e = log[cursor.i] as GridLogEntry
     if (e.t >= untilMs) {
+      expire(untilMs)
       return fx
     }
     cursor.i += 1
+    // Avant chaque entrée, pour qu'un grand pas donne l'état d'un petit.
+    expire(e.t)
     switch (e.type) {
       case 'MOVE':
         Object.assign(byId(e.unitId) ?? {}, toOffset(e.to))
@@ -300,23 +325,11 @@ export function stepReplay(
       }
       case 'SUMMON':
         fighters.push({
-          ...makeFighter(
-            {
-              id: e.unit.id,
-              name: 'Invocation',
-              imageUrl: null,
-              rarity: 'COMMON',
-              element: e.unit.element,
-              archetype: 'SUPPORT',
-              level: 1,
-              turret: !e.unit.mobile,
-            },
+          ...toFighter(
+            { ...e.unit, name: e.unit.name ?? summonLabel, cell: e.cell },
             e.unit.id.startsWith('A') ? 'A' : 'B',
-            toOffset(e.cell),
           ),
-          hp: e.unit.hp,
-          maxHp: e.unit.hp,
-          range: e.unit.range,
+          archetype: 'SUPPORT',
         })
         fx.arrivals.push(e.unit.id)
         break
@@ -339,6 +352,7 @@ export function stepReplay(
         break
     }
   }
+  expire(untilMs)
   fx.done = true
   return fx
 }

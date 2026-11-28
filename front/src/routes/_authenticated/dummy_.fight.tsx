@@ -4,7 +4,10 @@ import { Dialog } from 'radix-ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { BattleScene } from '../../components/battle/BattleScene.tsx'
+import {
+  formatBattleTime,
+  GridBattle,
+} from '../../components/battle/gridProto/GridBattle.tsx'
 import {
   RESULT_BADGE_WIN,
   ResultBadge,
@@ -16,6 +19,7 @@ import { Button } from '../../components/ui/button.tsx'
 import { Popup, PopupContent } from '../../components/ui/popup.tsx'
 import { dummySearchSchema } from '../../constants/dummy.constant.ts'
 import { currentLocale } from '../../i18n/index.ts'
+import { damagePerSecond } from '../../libs/dummyHistory.ts'
 import { isApiError } from '../../libs/httpErrorHandler.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import { useTrainingDummy } from '../../queries/useTrainingDummy.ts'
@@ -35,7 +39,7 @@ function DummyFightPage() {
   const [attempt, setAttempt] = useState(0)
   const [sceneDone, setSceneDone] = useState(false)
   const [showResult, setShowResult] = useState(false)
-  const [round, setRound] = useState(1)
+  const [elapsedMs, setElapsedMs] = useState(0)
   const fight = useTrainingDummy(search.dummies, attempt)
   const result = fight.data ?? null
   const handleSceneDone = useCallback(() => setSceneDone(true), [])
@@ -61,7 +65,7 @@ function DummyFightPage() {
   const handleRetry = () => {
     setShowResult(false)
     setSceneDone(false)
-    setRound(1)
+    setElapsedMs(0)
     setAttempt((a) => a + 1)
   }
 
@@ -78,7 +82,7 @@ function DummyFightPage() {
         </Link>
         {result && (
           <div className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-widest text-amber-700">
-            {t('combat:battle.actionCounter', { count: round })}
+            {formatBattleTime(elapsedMs)}
           </div>
         )}
       </div>
@@ -92,13 +96,14 @@ function DummyFightPage() {
       )}
 
       {result && !fight.isError && (
-        <BattleScene
+        <GridBattle
           key={attempt}
           teamA={result.teamA}
           teamB={teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={handleSceneDone}
-          onRoundChange={(current) => setRound(current)}
+          onProgress={setElapsedMs}
         />
       )}
 
@@ -142,8 +147,10 @@ function DummyFightPage() {
               </Dialog.Title>
               <p className="mt-2 text-sm text-text-light">
                 {t('combat:dummy.detail', {
-                  turns: result.turns,
-                  perTurn: fmt(Math.round(totalDamage / result.turns)),
+                  seconds: Math.round(result.durationMs / 1000),
+                  perSecond: fmt(
+                    damagePerSecond(totalDamage, result.durationMs),
+                  ),
                 })}
               </p>
               {teamB.length > 1 && (

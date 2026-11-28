@@ -13,10 +13,12 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CollectionApi } from '../api/collection.api.ts'
+import type { GridBattleBase, GridUnit } from '../api/combat.api.ts'
+import { GridBattle } from '../components/battle/gridProto/GridBattle.tsx'
 import { GridBattleScene } from '../components/battle/gridProto/GridBattleScene.tsx'
 import { GridTeamPopup } from '../components/battle/gridProto/GridTeamPopup.tsx'
 import {
@@ -25,9 +27,6 @@ import {
   type Fighter,
   makeFighter,
   type Side,
-  startReplay,
-  stepReplay,
-  type TickFx,
   toAxial,
   type Unit,
 } from '../components/battle/gridProto/replay.ts'
@@ -36,11 +35,7 @@ import { PageShell } from '../components/shared/PageShell.tsx'
 import { TcgCardFace } from '../components/shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../components/ui/button.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
-import { ARCHETYPE_ICONS } from '../constants/archetypes.constant.ts'
-import {
-  type CardArchetype,
-  ELEMENT_COLOR,
-} from '../constants/card.constant.ts'
+import type { CardArchetype } from '../constants/card.constant.ts'
 import { currentLocale } from '../i18n/index.ts'
 import { cn } from '../libs/utils.ts'
 import { useGridDebugBattle } from '../queries/useGridDebugBattle.ts'
@@ -90,11 +85,8 @@ type Formation = keyof typeof ENEMY_FORMATIONS
 const BOSS_INDEX = 1
 
 type Phase = 'placement' | 'fight' | 'done'
-type Speed = '1' | '2' | '4'
-/** Temps de combat joué par pas d'affichage ; à ×1 le combat va à sa vraie vitesse. */
-const STEP_MS = 250
-/** Durée de l'annonce d'un ultime, pendant laquelle le combat retient son souffle. */
-const ULT_MS = 900
+
+const IDLE_FRAME = { tick: 0, fx: null }
 
 const LEGEND = [
   { icon: Swords, key: 'damage', color: '#be123c' },
@@ -102,44 +94,6 @@ const LEGEND = [
   { icon: HeartPulse, key: 'heal', color: '#047857' },
   { icon: Shield, key: 'shield', color: '#0369a1' },
 ]
-
-/** Annonce d'ultime : un cartouche en haut du plateau, du côté du lanceur. */
-function UltimateBanner({ fighter }: { fighter: Fighter | null }) {
-  // Le dernier lanceur reste affiché pendant la sortie du cartouche.
-  const last = useRef(fighter)
-  if (fighter) {
-    last.current = fighter
-  }
-  const shown = last.current
-  if (!shown) {
-    return null
-  }
-  const Icon = ARCHETYPE_ICONS[shown.archetype]
-  const color = shown.element ? ELEMENT_COLOR[shown.element] : 'var(--primary)'
-  return (
-    <div
-      aria-live="polite"
-      className={cn(
-        'pointer-events-none absolute top-4 z-40 flex items-stretch overflow-hidden rounded-xl border border-border bg-white shadow-[0_14px_30px_-16px_rgba(27,23,38,0.35)] transition-all duration-300',
-        shown.side === 'A' ? 'left-4' : 'right-4 flex-row-reverse',
-        fighter ? 'translate-y-0 opacity-100' : '-translate-y-6 opacity-0',
-      )}
-    >
-      <div
-        className="flex w-12 items-center justify-center text-white"
-        style={{ backgroundColor: color }}
-      >
-        <Icon className="h-6 w-6" />
-      </div>
-      <div className={cn('px-4 py-2', shown.side === 'B' && 'text-right')}>
-        <div className="font-display text-xl leading-tight font-extrabold text-[#1b1726]">
-          {shown.spellName}
-        </div>
-        <div className="text-xs text-text-light">{shown.name}</div>
-      </div>
-    </div>
-  )
-}
 
 function DevCombatGrid() {
   const { t } = useTranslation('combat')
@@ -152,22 +106,13 @@ function DevCombatGrid() {
     enabled: !!user,
   }).data?.cards
 
-  const [speed, setSpeed] = useState<Speed>('1')
   const [formation, setFormation] = useState<Formation>('wall')
   const [selected, setSelected] = useState<string | null>(null)
   const [allyCells, setAllyCells] = useState<Record<string, Cell>>({})
   const [phase, setPhase] = useState<Phase>('placement')
-  const [frame, setFrame] = useState<{ tick: number; fx: TickFx | null }>({
-    tick: 0,
-    fx: null,
-  })
-  const [casting, setCasting] = useState<Fighter | null>(null)
-
-  const fightersRef = useRef<Fighter[]>([])
-  const pausedUntil = useRef(0)
-  const tickMs = STEP_MS / Number(speed)
   const battle = useGridDebugBattle()
   const result = battle.data
+  const [replayed, setReplayed] = useState<GridBattleBase | null>(null)
 
   // Cartes choisies par camp ; `null` tant qu'on garde l'équipe par défaut.
   const [chosen, setChosen] = useState<Record<Side, string[] | null>>({
@@ -241,7 +186,7 @@ function DevCombatGrid() {
     ],
     [allies, enemies, allyCells, formation],
   )
-  const fighters = phase === 'placement' ? lineup : fightersRef.current
+  const fighters = lineup
   const outcome =
     phase !== 'done'
       ? null
@@ -250,39 +195,6 @@ function DevCombatGrid() {
         : result?.won === 'B'
           ? t('gridDev.outcome.loss')
           : t('gridDev.outcome.timeout')
-
-  useEffect(() => {
-    if (phase !== 'fight' || !result) {
-      return
-    }
-    let tick = 0
-    const cursor = { i: 0 }
-    const ultMs = Math.max(450, ULT_MS / Number(speed))
-    const timer = setInterval(() => {
-      if (Date.now() < pausedUntil.current) {
-        return
-      }
-      tick += 1
-      const fx = stepReplay(
-        fightersRef.current,
-        result.log,
-        cursor,
-        tick * STEP_MS,
-      )
-      setFrame({ tick, fx })
-      if (fx.ult) {
-        pausedUntil.current = Date.now() + ultMs
-        setCasting(fx.ult)
-        // La caméra reste sur le lanceur le temps que le coup parte.
-        setTimeout(() => setCasting(null), ultMs + tickMs * 0.8)
-      }
-      if (fx.done) {
-        setPhase('done')
-      }
-    }, tickMs)
-    return () => clearInterval(timer)
-    // La vitesse change en cours de combat : le journal reprend au début.
-  }, [phase, tickMs, speed, result])
 
   const start = () => {
     const entrants = (side: Side) =>
@@ -302,21 +214,54 @@ function DevCombatGrid() {
       },
       {
         onSuccess: (data) => {
-          fightersRef.current = startReplay(lineup, data.units, currentLocale())
-          pausedUntil.current = 0
+          // La réponse de mise au point devient un combat comme les autres.
+          const side = (wanted: Side) =>
+            data.units
+              .filter((u) => u.side === wanted)
+              .map((u): GridUnit => {
+                const placed = lineup.find((f) => f.id === u.id)
+                return {
+                  id: u.id,
+                  cell: u.cell,
+                  hp: u.hp,
+                  atk: 0,
+                  def: 0,
+                  spd: 100,
+                  critRate: 0,
+                  critDmg: 100,
+                  armorPen: 0,
+                  lifesteal: 0,
+                  range: u.range,
+                  mobile: true,
+                  element: u.element,
+                  spell: {
+                    id: u.code,
+                    cost: u.spellCost,
+                    startEnergy: u.startEnergy,
+                  },
+                  spellName:
+                    currentLocale() === 'fr' ? u.spell.nameFr : u.spell.nameEn,
+                  boss: u.boss,
+                  name: placed?.name,
+                  imageUrl: placed?.imageUrl,
+                  rarity: u.rarity,
+                  level: u.level,
+                  archetype: u.archetype,
+                }
+              })
+          setReplayed({
+            durationMs: data.durationMs,
+            log: data.log,
+            teamA: side('A'),
+            teamB: side('B'),
+          })
           setSelected(null)
-          setCasting(null)
-          setFrame({ tick: 0, fx: null })
           setPhase('fight')
         },
       },
     )
   }
-  const reset = () => {
-    setPhase('placement')
-    setFrame({ tick: 0, fx: null })
-    setCasting(null)
-  }
+  const reset = () => setPhase('placement')
 
   const clickCell = (at: Cell) => {
     const occupant = fighters.find(
@@ -385,15 +330,6 @@ function DevCombatGrid() {
             reset()
           }}
         />
-        <SegmentedControl<Speed>
-          value={speed}
-          onChange={setSpeed}
-          options={[
-            { value: '1', label: '×1' },
-            { value: '2', label: '×2' },
-            { value: '4', label: '×4' },
-          ]}
-        />
         <ul className="ml-auto flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-light">
           {LEGEND.map(({ icon: Icon, key, color }) => (
             <li key={key} className="inline-flex items-center gap-1.5">
@@ -404,17 +340,24 @@ function DevCombatGrid() {
         </ul>
       </div>
 
-      <div className="relative aspect-[4/3] w-full sm:aspect-[3/2]">
+      {phase !== 'placement' && replayed && (
+        <GridBattle {...replayed} onComplete={() => setPhase('done')} />
+      )}
+      <div
+        className={cn(
+          'relative aspect-[4/3] w-full sm:aspect-[3/2]',
+          phase !== 'placement' && 'hidden',
+        )}
+      >
         <GridBattleScene
           fighters={fighters}
-          frame={frame}
-          tickMs={tickMs}
-          placing={phase === 'placement'}
+          frame={IDLE_FRAME}
+          tickMs={250}
+          placing
           selected={selected}
-          casting={casting}
+          casting={null}
           onCellClick={clickCell}
         />
-        <UltimateBanner fighter={casting} />
 
         {phase === 'placement' && (
           <div className="absolute inset-x-0 bottom-0 z-40 flex flex-wrap items-end justify-between gap-3">
@@ -465,27 +408,17 @@ function DevCombatGrid() {
             </Button>
           </div>
         )}
-
-        {outcome && !casting && (
-          <div className="absolute inset-x-0 top-6 z-40 flex justify-center">
-            <div className="flex items-center gap-4 rounded-2xl border border-border bg-white px-5 py-3 shadow-[0_14px_30px_-16px_rgba(27,23,38,0.35)]">
-              <div className="font-display text-2xl font-extrabold text-[#1b1726]">
-                {outcome}
-              </div>
-              <Button
-                variant="gradient"
-                onClick={start}
-                disabled={battle.isPending}
-              >
-                {t('gridDev.replay')}
-              </Button>
-              <Button variant="outline" onClick={reset}>
-                {t('gridDev.replace')}
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
+      {outcome && (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="font-display text-2xl font-extrabold text-text">
+            {outcome}
+          </div>
+          <Button variant="outline" onClick={reset}>
+            {t('gridDev.replace')}
+          </Button>
+        </div>
+      )}
     </PageShell>
   )
 }

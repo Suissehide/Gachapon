@@ -3,7 +3,7 @@
 // effets de sorts en WebGL, barres et nombres en HTML par-dessus pour rester
 // nets. Fond transparent : la scène se pose sur la page.
 import { Html, Trail } from '@react-three/drei'
-import { Canvas, type ThreeEvent, useFrame } from '@react-three/fiber'
+import { Canvas, type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
 import {
   Bomb,
   ChevronDown,
@@ -95,6 +95,8 @@ const CAM_LOOK = new Vector3(0, 1, 0)
 /** Étendue de la scène à l'écran, en unités monde : la caméra s'y ajuste. */
 const VIEW_W = 18.5
 const VIEW_H = 13
+/** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
+const HUD_FULL_WIDTH = 820
 /** Les cartes font face à la caméra. */
 const FACING = -Math.PI / 4
 const FACE_COS = Math.cos(FACING)
@@ -633,6 +635,9 @@ function UnitPiece({
     }
   })
 
+  const width = useThree((state) => state.size.width)
+  const hudScale = Math.min(1, Math.max(0.5, width / HUD_FULL_WIDTH))
+
   const pick = onClick
     ? {
         onClick: (e: ThreeEvent<MouseEvent>) => {
@@ -706,7 +711,11 @@ function UnitPiece({
         zIndexRange={[30, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <UnitHud fighter={fighter} floats={floats} placing={placing} />
+        {/* L'habillage suit l'échelle du plateau : sur un petit écran les
+            jauges ne doivent pas recouvrir les cartes voisines. */}
+        <div style={{ transform: `scale(${hudScale})` }}>
+          <UnitHud fighter={fighter} floats={floats} placing={placing} />
+        </div>
       </Html>
     </group>
   )
@@ -1057,7 +1066,9 @@ export function GridBattleScene({
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
         camera={{ position: CAM_POS.toArray(), near: 0.1, far: 120 }}
-        style={{ background: 'transparent' }}
+        // Hors flux : un canevas dans le flux garde sa hauteur en pixels et
+        // empêche son conteneur de rétrécir avec la fenêtre.
+        style={{ background: 'transparent', position: 'absolute', inset: 0 }}
       >
         <ambientLight intensity={1.5} />
         <directionalLight

@@ -11,26 +11,18 @@
     "def": "DEF",
     "atk": "ATK",
     "atkHint": "0 : il encaisse",
-    "pattern": "Attaque",
-    "patterns": {
-      "BASIC": "Coup simple",
-      "AOE_3": "Zone (3 cibles)",
-      "MULTI_2": "2 cibles",
-      "MONO_AMPLIFIED": "Coup puissant (×2,5)",
-      "MONO_DOUBLE": "Double coup"
-    },
     "fight": "Frapper",
     "settings": "Réglages",
     "damage": "{{value}} dégâts",
-    "detail": "En {{turns}} tours · ≈ {{perTurn}} par tour",
+    "detail": "En {{seconds}} s · ≈ {{perSecond}} par seconde",
     "perDummy": "{{name}} : {{value}}",
     "history": {
       "title": "Derniers essais",
-      "legend": "dégâts · /tour",
+      "legend": "dégâts · /s",
       "record": "Record",
-      "recordDetail": "{{perTurn}} par tour · essai #{{n}}",
-      "turns": "{{count}} tours",
-      "perTurn": "{{value}}/t",
+      "recordDetail": "{{perSecond}} par seconde · essai #{{n}}",
+      "seconds": "{{count}} s",
+      "perSecond": "{{value}}/s",
       "reload": "Recharger",
       "empty": "Tes essais apparaîtront ici."
     }
@@ -349,5 +341,9 @@
     },
     "teamA": "Ton équipe",
     "teamB": "Équipe adverse"
+  },
+  "grid": {
+    "summon": "Invocation",
+    "elapsed": "Temps de combat écoulé"
   }
 }

@@ -97,6 +97,13 @@ const BATTLE_STORAGE_PREFIX = 'battle-result:'
 // StrictMode's mount→unmount→mount cannot flip a replay into a billed fetch.
 const foughtThisSession = new Set<string>()
 
+/**
+ * Un combat gardé par le navigateur peut dater d'avant le moteur de grille :
+ * il n'a alors pas de durée, et la scène ne sait pas le rejouer.
+ */
+const isGridReplay = (battle: { durationMs?: unknown } | null | undefined) =>
+  typeof battle?.durationMs === 'number'
+
 function readReplayableBattle(stageId: string): BattleResult | null {
   // A stage already fought in-memory this session must fight fresh, not replay
   // a stale sessionStorage copy — otherwise a navigate-back would be free.
@@ -109,7 +116,12 @@ function readReplayableBattle(stageId: string): BattleResult | null {
 function readCachedBattle(stageId: string): BattleResult | null {
   try {
     const raw = sessionStorage.getItem(BATTLE_STORAGE_PREFIX + stageId)
-    return raw ? (JSON.parse(raw) as BattleResult) : null
+    const cached = raw ? (JSON.parse(raw) as BattleResult) : null
+    if (cached && !isGridReplay(cached)) {
+      sessionStorage.removeItem(BATTLE_STORAGE_PREFIX + stageId)
+      return null
+    }
+    return cached
   } catch {
     return null
   }
@@ -246,7 +258,9 @@ function readWandererReplay(): WandererBattleResult | undefined {
       savedAt: number
       result: WandererBattleResult
     }
-    return Date.now() - savedAt < WANDERER_REPLAY_TTL_MS ? result : undefined
+    return Date.now() - savedAt < WANDERER_REPLAY_TTL_MS && isGridReplay(result)
+      ? result
+      : undefined
   } catch {
     return undefined
   }

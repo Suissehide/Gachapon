@@ -29,8 +29,8 @@ import {
   MultiRunActions,
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
-import { BattleScene } from '../../components/battle/BattleScene.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
+import { GridBattle } from '../../components/battle/gridProto/GridBattle.tsx'
 import {
   DustLootTile,
   EnergyLootTile,
@@ -195,10 +195,11 @@ function TowerFloorsPage() {
       <ElementGuidePopup open={elementsOpen} onOpenChange={setElementsOpen} />
 
       {inBattle ? (
-        <BattleScene
+        <GridBattle
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={() => setSceneDone(true)}
         />
       ) : (
