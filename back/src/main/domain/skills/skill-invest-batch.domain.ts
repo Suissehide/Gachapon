@@ -22,6 +22,7 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
   readonly #userRepository: UserRepositoryInterface
   readonly #postgresOrm: PostgresOrm
   readonly #combatPointsTx: IocContainer['combatPointsTx']
+  readonly #achievementsDomain: IocContainer['achievementsDomain']
   readonly #regenDeps: Parameters<typeof loadTokenCreditCtx>[0]
 
   constructor({
@@ -31,11 +32,13 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
     combatPointsTx,
     configService,
     teamProgressionDomain,
+    achievementsDomain,
   }: IocContainer) {
     this.#skillTreeRepository = skillTreeRepository
     this.#userRepository = userRepository
     this.#postgresOrm = postgresOrm
     this.#combatPointsTx = combatPointsTx
+    this.#achievementsDomain = achievementsDomain
     this.#regenDeps = {
       skillTreeRepository,
       configService,
@@ -101,6 +104,17 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
           where: { id: userId },
           data: { skillPoints: { decrement: totalPoints } },
         })
+        await this.#achievementsDomain.track(tx, userId, {
+          kind: 'SKILL_INVESTED',
+          amount: requestedLevels,
+        })
+        for (const nodeId of addByNode.keys()) {
+          if (nodeById.get(nodeId)?.effectType.startsWith('UNLOCK_')) {
+            await this.#achievementsDomain.track(tx, userId, {
+              kind: 'FEATURE_UNLOCKED',
+            })
+          }
+        }
         return updated
       },
       { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },

@@ -804,7 +804,7 @@ export class CampaignDomain {
 
   /**
    * Combat contre le monstre errant actif : gratuit, sans progression ni
-   * butin de farm, ni XP, ni événement de quête ou de succès. Une victoire
+   * butin de farm, ni XP, ni événement de succès (seule la victoire alimente les quêtes). Une victoire
    * marque le monstre vaincu et crédite un seul lot tiré au hasard.
    */
   fightWanderer(userId: string): Promise<{
@@ -869,6 +869,10 @@ export class CampaignDomain {
           if (count === 0) {
             throw Boom.notFound(errorMessage('campaign.wandererNotFound'))
           }
+
+          await this.#achievementsDomain.track(tx, userId, {
+            kind: 'WANDERER_DEFEATED',
+          })
 
           const rawLoot = computeLoot(
             pickLootKind(Math.random),

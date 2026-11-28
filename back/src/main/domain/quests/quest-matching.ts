@@ -116,13 +116,22 @@ export function pickWeeklyQuests<T extends { key: string }>(
   periodKey: string,
   count = 3,
 ): T[] {
-  // Sort by key for deterministic base order
-  const sorted = [...pool].sort((a, b) => a.key.localeCompare(b.key))
-
-  if (sorted.length <= count) {
-    return sorted
+  if (pool.length <= count) {
+    return [...pool].sort((a, b) => a.key.localeCompare(b.key))
   }
+  return weeklyQuestOrder(pool, periodKey).slice(0, count)
+}
 
+/**
+ * Ordre complet de la semaine (même mélange que pickWeeklyQuests) : ses
+ * `count` premières quêtes sont le tirage commun, la suite sert de
+ * remplacement aux quêtes verrouillées.
+ */
+export function weeklyQuestOrder<T extends { key: string }>(
+  pool: T[],
+  periodKey: string,
+): T[] {
+  const sorted = [...pool].sort((a, b) => a.key.localeCompare(b.key))
   const rng = mulberry32(hashString(periodKey))
 
   // Fisher-Yates shuffle (in-place on sorted copy)
@@ -137,7 +146,7 @@ export function pickWeeklyQuests<T extends { key: string }>(
     sorted[j] = a
   }
 
-  return sorted.slice(0, count)
+  return sorted
 }
 
 // ---------------------------------------------------------------------------
