@@ -34,6 +34,7 @@ import type {
 } from '../../types/domain/quests/quests.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { LocalizedQuest } from '../../types/infra/orm/localized'
+import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { IUserQuestRepository } from '../../types/infra/orm/repositories/user-quest.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
 import type { Logger } from '../../types/utils/logger'
@@ -42,11 +43,12 @@ import type {
   AchievementEventKind,
 } from '../achievements/events.types'
 import { isPrismaSerializationError } from '../shared/retry-serialization'
+import { type Feature, isFeatureUnlocked } from '../skills/feature-unlocks'
 import { QUEST_DEFINITIONS, type QuestDefinition } from './quest-definitions'
+import { isQuestEligible, weeklyQuestsForUser } from './quest-eligibility'
 import type { QuestCriterion } from './quest-matching'
 import {
   mondayOfUtcWeek,
-  pickWeeklyQuests,
   questIncrement,
   WEEKLY_BONUS_REWARD,
 } from './quest-matching'
@@ -108,6 +110,7 @@ export class QuestsDomain implements IQuestsDomain {
   readonly #postgresOrm: PostgresOrm
   readonly #userQuestRepository: IUserQuestRepository
   readonly #userRewardRepository: UserRewardRepositoryInterface
+  readonly #skillTreeRepository: ISkillTreeRepository
   readonly #logger: Logger | undefined
 
   /** Process-level cache keyed by `${locale}:${periodKey}`. TTL = 60 s (see module doc). */
@@ -118,14 +121,20 @@ export class QuestsDomain implements IQuestsDomain {
     postgresOrm,
     userQuestRepository,
     userRewardRepository,
+    skillTreeRepository,
     logger,
   }: Pick<
     IocContainer,
-    'postgresOrm' | 'userQuestRepository' | 'userRewardRepository' | 'logger'
+    | 'postgresOrm'
+    | 'userQuestRepository'
+    | 'userRewardRepository'
+    | 'skillTreeRepository'
+    | 'logger'
   >) {
     this.#postgresOrm = postgresOrm
     this.#userQuestRepository = userQuestRepository
     this.#userRewardRepository = userRewardRepository
+    this.#skillTreeRepository = skillTreeRepository
     this.#logger = logger
   }
 
@@ -162,8 +171,8 @@ export class QuestsDomain implements IQuestsDomain {
   async getStateForUser(userId: string): Promise<QuestState> {
     const weeklyPeriodKey = mondayOfUtcWeek(new Date())
     const pool = await this.#getActiveQuestPool(weeklyPeriodKey)
-    const weeklyQuests = pickWeeklyQuests(pool.weekly, weeklyPeriodKey)
-    const oneshotQuests = pool.oneshot
+    const { weekly: weeklyQuests, oneshot: oneshotQuests } =
+      await this.#questsForUser(userId, pool, weeklyPeriodKey)
 
     // Load existing UserQuests
     const existing = await this.#userQuestRepository.findByUserAndPeriodKeys(
@@ -265,14 +274,15 @@ export class QuestsDomain implements IQuestsDomain {
     }
   }
 
-  async claimableSourceIds(): Promise<string[]> {
+  async claimableSourceIds(userId: string): Promise<string[]> {
     const weeklyPeriodKey = mondayOfUtcWeek(new Date())
     const pool = await this.#getActiveQuestPool(weeklyPeriodKey)
-    return questSourceIds(
-      pickWeeklyQuests(pool.weekly, weeklyPeriodKey),
-      pool.oneshot,
+    const { weekly, oneshot } = await this.#questsForUser(
+      userId,
+      pool,
       weeklyPeriodKey,
     )
+    return questSourceIds(weekly, oneshot, weeklyPeriodKey)
   }
 
   /**
@@ -390,10 +400,14 @@ export class QuestsDomain implements IQuestsDomain {
     const periodKey = mondayOfUtcWeek(new Date())
     const pool = await this.#getActiveQuestPool(periodKey)
 
-    const weeklyQuests = pickWeeklyQuests(pool.weekly, periodKey)
+    const { weekly: weeklyQuests, oneshot } = await this.#questsForUser(
+      userId,
+      pool,
+      periodKey,
+    )
 
     const candidates = [
-      ...pool.oneshot.map((q) => ({ quest: q, questPeriodKey: 'oneshot' })),
+      ...oneshot.map((q) => ({ quest: q, questPeriodKey: 'oneshot' })),
       ...weeklyQuests.map((q) => ({ quest: q, questPeriodKey: periodKey })),
     ]
 
@@ -429,6 +443,34 @@ export class QuestsDomain implements IQuestsDomain {
     // that didn't advance any weekly quest to completion.
     if (anyWeeklyCompleted && weeklyQuests.length > 0) {
       await this.#checkAndGrantWeeklyBonus(tx, userId, weeklyQuests, periodKey)
+    }
+  }
+
+  /**
+   * Quêtes visibles pour ce joueur : les hebdos de son tirage (une quête dont
+   * la fonctionnalité est verrouillée est remplacée) et les uniques éligibles.
+   * Les effets de l'arbre sont lus une seule fois par appel.
+   */
+  async #questsForUser(
+    userId: string,
+    pool: ActiveQuestPool,
+    periodKey: string,
+  ): Promise<ActiveQuestPool> {
+    const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+    const isUnlocked = (f: Feature) => isFeatureUnlocked(effects, f)
+    const eligible = (q: QuestWithReward) => {
+      const criterion = this.#parseCriterion(q.criterion)
+      return criterion !== null && isQuestEligible(criterion.event, isUnlocked)
+    }
+    const weeklyView = pool.weekly.flatMap((quest) => {
+      const criterion = this.#parseCriterion(quest.criterion)
+      return criterion ? [{ key: quest.key, criterion, quest }] : []
+    })
+    return {
+      weekly: weeklyQuestsForUser(weeklyView, periodKey, isUnlocked).map(
+        (w) => w.quest,
+      ),
+      oneshot: pool.oneshot.filter(eligible),
     }
   }
 

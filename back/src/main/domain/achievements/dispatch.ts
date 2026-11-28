@@ -62,6 +62,9 @@ const EVENT_TO_COUNTER_TYPES: Record<AchievementEventKind, CriterionType[]> = {
   EQUIPMENT_SALVAGED: [],
   ORDER_DELIVERED: [],
   ALCHEMY_TRANSMUTED: [],
+  SKILL_INVESTED: [],
+  FEATURE_UNLOCKED: [],
+  WANDERER_DEFEATED: [],
 }
 
 const EVENT_TO_STATE_TYPES: Record<AchievementEventKind, CriterionType[]> = {
@@ -86,6 +89,9 @@ const EVENT_TO_STATE_TYPES: Record<AchievementEventKind, CriterionType[]> = {
   EQUIPMENT_SALVAGED: [],
   ORDER_DELIVERED: [],
   ALCHEMY_TRANSMUTED: [],
+  SKILL_INVESTED: [],
+  FEATURE_UNLOCKED: [],
+  WANDERER_DEFEATED: [],
 }
 
 export const counterTypesFor = (kind: AchievementEventKind): CriterionType[] =>

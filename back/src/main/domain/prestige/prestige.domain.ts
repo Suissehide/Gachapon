@@ -137,7 +137,7 @@ export class PrestigeDomain implements IPrestigeDomain {
     userId: string,
     cfg: { levelCap: number },
   ) {
-    const questSourceIds = await this.#questsDomain.claimableSourceIds()
+    const questSourceIds = await this.#questsDomain.claimableSourceIds(userId)
     const [user, campaign, activeDuels, activeBets, pendingRewards] =
       await Promise.all([
         db.user.findUniqueOrThrow({

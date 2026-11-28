@@ -60,10 +60,10 @@ export interface IQuestsDomain {
 
   /**
    * sourceIds des récompenses QUEST réclamables depuis la page des quêtes
-   * (quêtes de la semaine courante, quêtes uniques, bonus hebdomadaire).
+   * pour ce joueur (quêtes de son tirage de la semaine courante, quêtes uniques, bonus hebdomadaire).
    * Une récompense QUEST hors de cette liste n'a plus aucune surface de réclamation.
    */
-  claimableSourceIds(): Promise<string[]>
+  claimableSourceIds(userId: string): Promise<string[]>
 
   /**
    * Crée en base les quêtes de `QUEST_DEFINITIONS` qui manquent, sans jamais
