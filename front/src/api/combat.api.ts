@@ -102,7 +102,7 @@ export type CombatPointsView = {
   nextCombatPointAt: string | null
 }
 
-// ── Combat sur grille (moteur v2, écran de mise au point) ───────────────────
+// ── Combat sur grille ───────────────────────────────────────────────────────
 
 /** Le sort d'une carte, décrit aux chiffres d'un palier. */
 export type CardSpellView = {
@@ -116,33 +116,6 @@ export type CardSpellView = {
 
 /** Case en coordonnées axiales, celles du moteur. */
 export type GridCell = { q: number; r: number }
-export type GridDebugEntrant = {
-  code: string
-  cell: GridCell
-  level: number
-  boss?: boolean
-}
-export type GridDebugUnit = {
-  id: string
-  side: 'A' | 'B'
-  code: string
-  cell: GridCell
-  level: number
-  hp: number
-  range: number
-  boss: boolean
-  rarity: string
-  archetype: CardArchetype
-  element: CardElement
-  spellCost: number
-  startEnergy: number
-  spell: {
-    nameFr: string
-    nameEn: string
-    linesFr: string[]
-    linesEn: string[]
-  }
-}
 /** Une unité telle que le moteur la joue, avec ses champs d'affichage. */
 export type GridUnit = {
   id: string
@@ -272,13 +245,6 @@ export type GridBattleBase = {
   teamA: GridUnit[]
   teamB: GridUnit[]
 }
-export type GridDebugResult = {
-  units: GridDebugUnit[]
-  won: 'A' | 'B' | null
-  durationMs: number
-  log: GridLogEntry[]
-}
-
 export const CombatApi = {
   getPoints: async (): Promise<CombatPointsView> => {
     const res = await fetchWithAuth(`${apiUrl}/combat/points`)
@@ -357,22 +323,6 @@ export const CombatApi = {
     timeoutTurns?: number
   }): Promise<DebugBattleResult> => {
     const res = await fetchWithAuth(`${apiUrl}/combat/debug/battle`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    })
-    if (!res.ok) {
-      handleHttpError(res, {}, i18n.t('combat:apiTitles.operations.simulate'))
-    }
-    return res.json()
-  },
-
-  gridDebugBattle: async (input: {
-    teamA: GridDebugEntrant[]
-    teamB: GridDebugEntrant[]
-    seed: string
-  }): Promise<GridDebugResult> => {
-    const res = await fetchWithAuth(`${apiUrl}/combat/grid/debug`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),

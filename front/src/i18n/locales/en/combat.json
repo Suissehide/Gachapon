@@ -291,31 +291,10 @@
     "dmgUp": "+{{value}}% damage",
     "ultimateGauge": "Ultimate: {{charge}} / {{cadence}} actions"
   },
-  "gridDev": {
-    "title": "Placement battle",
-    "subtitle": "Pick a card from your team bar or on the board, then a golden cell. The battle plays itself.",
-    "replace": "Reposition",
-    "replay": "Replay",
-    "start": "Start battle",
+  "grid": {
+    "summon": "Summon",
+    "elapsed": "Battle time elapsed",
     "level": "Lv. {{level}}",
-    "cardLabel": "{{name}}, level {{level}}",
-    "formation": {
-      "wall": "Wall",
-      "spear": "Spear",
-      "ambush": "Ambush",
-      "boss": "Boss"
-    },
-    "legend": {
-      "damage": "Damage",
-      "crit": "Critical",
-      "heal": "Heal",
-      "shield": "Shield"
-    },
-    "outcome": {
-      "win": "Victory",
-      "loss": "Defeat",
-      "timeout": "Time's up"
-    },
     "status": {
       "ATK_UP": "ATK +",
       "DEF_UP": "DEF +",
@@ -338,12 +317,6 @@
       "SHIELD": "Shield",
       "DOT": "Burn",
       "BOMB": "Bomb"
-    },
-    "teamA": "Your team",
-    "teamB": "Enemy team"
-  },
-  "grid": {
-    "summon": "Summon",
-    "elapsed": "Battle time elapsed"
+    }
   }
 }
