@@ -139,6 +139,7 @@ describe('Bonus équipe `raid` — attaques par jour', () => {
         nameFr: `TpRaidAttackCard${suffix}`,
         nameEn: `TpRaidAttackCard${suffix}`,
         rarity: 'LEGENDARY',
+        code: 'DRY-034',
         dropWeight: 1,
         setId: raidCardSet.id,
         baseHp: 5000,

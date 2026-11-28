@@ -28,20 +28,19 @@ import type {
 } from '../../types/infra/orm/repositories/raid.repository.interface'
 import type { StorageClientInterface } from '../../types/infra/storage/storage-client'
 import type { Logger } from '../../types/utils/logger'
-import { unitPower } from '../campaign/campaign-power'
 import { resolveEnemyImageUrl } from '../campaign/enemy-appearance'
-import {
-  type SimulatorUnit,
-  simulateBattle,
-} from '../combat/battle-simulator.domain'
 import type { CombatStatsBaseline } from '../combat/combat-stats.domain'
 import type { CombatTeamTx } from '../combat/combat-team.tx'
 import { RAID_TEAM_KEY } from '../combat/combat-team-keys'
+import { DEFAULT_BOARD } from '../combat/grid/board'
+import { gridDamageTo } from '../combat/grid/grid-damage-log'
 import {
-  buildEnemySimUnits,
-  buildPlayerSimUnits,
-  enemySpecSchema,
-} from '../combat/sim-units'
+  type GridUnit,
+  simulateGridBattle,
+} from '../combat/grid/grid-simulator'
+import { buildPlayerGridUnits } from '../combat/grid/player-units'
+import { enemySpecSchema } from '../combat/sim-units'
+import { encounterPower, raidEncounter } from '../content/monsters/encounters'
 import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
@@ -52,9 +51,9 @@ import type { TowerElement } from '../tower/tower-slots'
 import {
   attacksRemaining,
   crossedTiers,
-  damageDealtToBoss,
   nextRaidLevel,
   RAID_BOSS_SIM_HP,
+  RAID_BOSS_UNIT_ID,
   raidElementForWeek,
   raidMaxHp,
   raidPct,
@@ -173,16 +172,11 @@ export class RaidDomain implements IRaidDomain {
     // quotas, bornés par MAX_TEAMS_PER_USER.
     const [cfg, raidBonus] = await Promise.all([
       this.#configService.getMany(
-        'combat.elementAdvantageMult',
-        'combat.elementAdvantageCritBonus',
-        'combat.elementDisadvantageMult',
-        'combat.defMitigationRef',
         'combat.baseCritRate',
         'combat.baseCritDmg',
         'combat.baseArmorPen',
         'combat.baseLifesteal',
         'raid.attacksPerDay',
-        'raid.timeoutTurns',
         ...SET_BONUS_CONFIG_KEYS,
       ),
       this.#teamProgressionDomain.raidAttacksBonusForTeam(teamId),
@@ -238,20 +232,16 @@ export class RaidDomain implements IRaidDomain {
             },
           )
 
-          const bossUnit = this.#buildBossUnit(raid.boss, {
-            baseStats,
-          })
+          const bossUnit = this.#buildBossUnit(raid.boss)
 
           const seed = `${userId}:raid:${raid.id}:${now.getTime()}`
-          const sim = simulateBattle({
+          // Règles par défaut du moteur : celles du réglage du contenu.
+          // Le combat dure jusqu'à la mort de l'équipe ou la limite de temps.
+          const sim = simulateGridBattle({
+            board: DEFAULT_BOARD,
             teamA: teamUnits,
             teamB: [bossUnit],
             seed,
-            timeoutTurns: cfg['raid.timeoutTurns'],
-            elementAdvantageMult: cfg['combat.elementAdvantageMult'],
-            elementAdvantageCritBonus: cfg['combat.elementAdvantageCritBonus'],
-            elementDisadvantageMult: cfg['combat.elementDisadvantageMult'],
-            defenseK: cfg['combat.defMitigationRef'],
           })
 
           const hpBefore = Number(raid.hp)
@@ -260,7 +250,10 @@ export class RaidDomain implements IRaidDomain {
           // les dégâts enregistrés sont plafonnés aux PV restants avant le
           // coup, pour que hpAfter === hpBefore - damage reste toujours vrai
           // et que la somme des contributions ne dépasse jamais la barre.
-          const damage = Math.min(damageDealtToBoss(sim.log), hpBefore)
+          const damage = Math.min(
+            gridDamageTo(sim.log, RAID_BOSS_UNIT_ID, { fromSide: 'A' }),
+            hpBefore,
+          )
           const hpAfter = hpBefore - damage
           const killed = hpBefore > 0 && hpAfter === 0
 
@@ -284,6 +277,7 @@ export class RaidDomain implements IRaidDomain {
           )
 
           return {
+            durationMs: sim.durationMs,
             log: sim.log,
             teamA: teamUnits,
             teamB: [bossUnit],
@@ -338,21 +332,19 @@ export class RaidDomain implements IRaidDomain {
       baseStats: CombatStatsBaseline
       setDefs: ReturnType<typeof setBonusesFromConfig>
     },
-  ): Promise<{ userCardIds: string[]; teamUnits: SimulatorUnit[] }> {
-    const resolved = await this.#combatTeamTx.resolveIdsInTx(
+  ): Promise<{ userCardIds: string[]; teamUnits: GridUnit[] }> {
+    const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,
       RAID_TEAM_KEY,
     )
-    // Le raid joue encore l'ancien moteur, réglé pour trois cartes : une
-    // équipe de cinq n'y aligne que ses trois premières.
-    const userCardIds = resolved.userCardIds.slice(0, 3)
     if (userCardIds.length === 0) {
       throw Boom.badRequest(errorMessage('combat.noTeamComposed'))
     }
-    const teamUnits = await buildPlayerSimUnits(tx, {
+    const teamUnits = await buildPlayerGridUnits(tx, {
       userId,
       userCardIds,
+      cells,
       ...opts,
       publicUrl: (key) => this.#storageClient.publicUrl(key),
     })
@@ -362,27 +354,29 @@ export class RaidDomain implements IRaidDomain {
     return { userCardIds, teamUnits }
   }
 
-  /** Le boss du raid en unité de simulation, PV fixés à RAID_BOSS_SIM_HP. */
-  #buildBossUnit(
-    boss: { spec: unknown; name: string },
-    opts: { baseStats: CombatStatsBaseline },
-  ): SimulatorUnit {
-    const spec = enemySpecSchema.parse(boss.spec)
-    const [bossUnit] = buildEnemySimUnits([spec], {
-      ...opts,
-      resolveImage: (appearance) =>
-        resolveEnemyImageUrl(
-          appearance,
-          (key) => this.#storageClient.publicUrl(key),
-          this.#config.isDevelopment ? 'staging/' : '',
-        ),
-    })
-    if (!bossUnit) {
+  /** Illustration du boss, lue sur sa ligne en base. */
+  #bossImageUrl(boss: { spec: unknown }): string | null {
+    return resolveEnemyImageUrl(
+      enemySpecSchema.parse(boss.spec).appearance,
+      (key) => this.#storageClient.publicUrl(key),
+      this.#config.isDevelopment ? 'staging/' : '',
+    )
+  }
+
+  /**
+   * Le boss de l'élément sur la grille, aux PV sans fond : la barre du raid
+   * vit en base, le combat ne fait que mesurer des dégâts.
+   */
+  #buildBossUnit(boss: {
+    spec: unknown
+    name: string
+    element: string
+  }): GridUnit {
+    const [unit] = raidEncounter(boss.element as TowerElement, RAID_BOSS_SIM_HP)
+    if (!unit) {
       throw Boom.badImplementation(errorMessage('raid.invalidBossSpec'))
     }
-    bossUnit.hp = RAID_BOSS_SIM_HP
-    bossUnit.name = boss.name
-    return bossUnit
+    return { ...unit, name: boss.name, imageUrl: this.#bossImageUrl(boss) }
   }
 
   /**
@@ -705,7 +699,6 @@ export class RaidDomain implements IRaidDomain {
     const reached = new Set(
       crossedTiers(damageDone, maxHp, tiers).map((t) => t.pct),
     )
-    const spec = enemySpecSchema.parse(raid.boss.spec)
     const mine = contributions.find((c) => c.user.id === userId)
     return {
       id: raid.id,
@@ -714,12 +707,10 @@ export class RaidDomain implements IRaidDomain {
       boss: {
         name: raid.boss.name,
         element: raid.boss.element as TowerElement,
-        imageUrl: resolveEnemyImageUrl(
-          spec.appearance,
-          (key) => this.#storageClient.publicUrl(key),
-          this.#config.isDevelopment ? 'staging/' : '',
+        imageUrl: this.#bossImageUrl(raid.boss),
+        power: encounterPower(
+          raidEncounter(raid.boss.element as TowerElement, 1),
         ),
-        power: unitPower(spec),
       },
       maxHp,
       hp,
