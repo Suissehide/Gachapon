@@ -30,6 +30,7 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
+import { freeRuns, withPct } from '../combat/free-battle'
 import { buildEnemySimUnits, buildPlayerSimUnits } from '../combat/sim-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import { creditTokensInTx } from '../economy/token-credit'
@@ -330,6 +331,8 @@ type SkillEffects = Awaited<
 >
 type CombatBonusEffects = Parameters<typeof applyCombatBonuses>[1] & {
   firstClearBonus?: number
+  /** Malus d'or de farm des nœuds à compromis (≤ 0), jamais au premier passage. */
+  farmGoldPct?: number
 }
 
 interface StagePosition {
@@ -384,7 +387,11 @@ function stageStatus(
   return stage.index === progress.highestIndex + 1 ? 'current' : 'locked'
 }
 
-/** Butin de farm après bonus skill-tree puis bonus d'équipe `xp` (dust exclu). */
+/**
+ * Butin de farm après bonus skill-tree puis bonus d'équipe `xp`. La poussière
+ * n'est pas touchée ici : son % de farm s'applique au lot tiré
+ * (`rollVictoryDrop`).
+ */
 function farmLootWithBonuses(
   rawFarm: FarmLoot,
   effects: CombatBonusEffects,
@@ -402,6 +409,7 @@ function farmLootWithBonuses(
   return {
     ...rawFarm,
     ...bonusedFarm,
+    gold: withPct(bonusedFarm.gold, effects.farmGoldPct ?? 0),
     equipmentWeights: boostRarityWeights(
       rawFarm.equipmentWeights,
       effects.dropBonus,
@@ -757,6 +765,20 @@ export class CampaignDomain {
             })
           }
 
+          // Endurant : un combat de farm (étage déjà franchi) peut être
+          // remboursé, quelle que soit l'issue.
+          if (
+            access.isAlreadyCleared &&
+            freeRuns(1, effects.freeBattleChance, Math.random) === 1
+          ) {
+            await this.#combatPointsTx.creditInTx(
+              tx,
+              userId,
+              battleCost,
+              effects,
+            )
+          }
+
           await tx.battleResult.create({
             data: {
               userId,
@@ -1004,7 +1026,8 @@ export class CampaignDomain {
           }
 
           // Même bonus d'équipe `xp`, appliqué après le bonus skill-tree,
-          // que le chemin combat unique (`attackStage`). Dust exclu par design.
+          // que le chemin combat unique (`attackStage`). Le % de poussière de farm
+          // s'applique au lot tiré (`rollDrop`).
           const loot = farmLootWithBonuses(
             (stage.lootTable as unknown as LootTable).farm,
             effects,
@@ -1027,7 +1050,8 @@ export class CampaignDomain {
             loot,
             runs,
             substatRanges,
-            (dust) => rollVictoryDrop(dust, sweepCfg, Math.random),
+            (dust) =>
+              rollVictoryDrop(dust, sweepCfg, Math.random, effects.farmDustPct),
           )
 
           // Bump XP and recompute level (parity with applyRewards / gacha).
@@ -1043,10 +1067,14 @@ export class CampaignDomain {
             sweepCfg['levelup.refillEnergy'],
             effects,
           )
+          // Endurant : chaque passage peut être remboursé.
+          const energyRefunded =
+            sweepCostPerRun *
+            freeRuns(runs, effects.freeBattleChance, Math.random)
           await this.#combatPointsTx.creditInTx(
             tx,
             userId,
-            totalEnergy,
+            totalEnergy + energyRefunded,
             effects,
           )
 
@@ -1064,7 +1092,7 @@ export class CampaignDomain {
             cardDrops,
             runLots,
             energySpent: sweepCostPerRun * runs,
-            energyRefunded: 0,
+            energyRefunded,
           }
         },
         { isolationLevel: 'Serializable' },
@@ -1190,7 +1218,12 @@ export class CampaignDomain {
     // Le premier passage garde son butin fixe ; le farm tire UN lot.
     const drop = isFirstClear
       ? null
-      : rollVictoryDrop(loot.farm.dust, dropCfg, Math.random)
+      : rollVictoryDrop(
+          loot.farm.dust,
+          dropCfg,
+          Math.random,
+          effects.farmDustPct,
+        )
     const { gold, xp } = isFirstClear ? loot.firstClear : loot.farm
     const dust = drop ? drop.dust : loot.firstClear.dust
     const { equipmentDrop, cardDrop } = drop
