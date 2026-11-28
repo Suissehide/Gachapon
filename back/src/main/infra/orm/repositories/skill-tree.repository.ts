@@ -180,11 +180,16 @@ export class SkillTreeRepository implements ISkillTreeRepository {
       where: { nodeId: id },
     })
     if (investedSkills.length > 0) {
+      const levels = await this.#prisma.skillNodeLevel.findMany({
+        where: { nodeId: id },
+      })
       await Promise.all(
         investedSkills.map((s) =>
           this.#prisma.user.update({
             where: { id: s.userId },
-            data: { skillPoints: { increment: s.level } },
+            data: {
+              skillPoints: { increment: levelRangeCost(levels, 0, s.level) },
+            },
           }),
         ),
       )
