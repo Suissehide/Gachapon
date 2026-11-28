@@ -11,17 +11,20 @@ export async function grantUnlockNode(
 ) {
   let node = await prisma.skillNode.findFirst({ where: { effectType } })
   if (!node) {
-    const branch = await prisma.skillBranch.create({
-      data: {
-        nameFr: 'Test déblocages',
-        nameEn: 'Test unlocks',
-        descriptionFr: 'Test',
-        descriptionEn: 'Test',
-        icon: 'lock',
-        color: '#888888',
-        order: 99,
-      },
-    })
+    const branchName = 'Test déblocages'
+    const branch =
+      (await prisma.skillBranch.findFirst({ where: { nameFr: branchName } })) ??
+      (await prisma.skillBranch.create({
+        data: {
+          nameFr: branchName,
+          nameEn: 'Test unlocks',
+          descriptionFr: 'Test',
+          descriptionEn: 'Test',
+          icon: 'lock',
+          color: '#888888',
+          order: 99,
+        },
+      }))
     node = await prisma.skillNode.create({
       data: {
         branchId: branch.id,
