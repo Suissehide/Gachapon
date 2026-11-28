@@ -36,7 +36,20 @@
     "ENERGY_PACK_CAP": "Raises the daily energy pack purchase limit",
     "WISHLIST_PULL_CHANCE": "Chance for a pull to give a wished card of the same rarity",
     "FIRST_CLEAR_BONUS": "Gold and XP bonus on first clears",
-    "MILESTONE_BONUS": "Token and dust bonus from level milestones"
+    "MILESTONE_BONUS": "Token and dust bonus from level milestones",
+    "UNLOCK_ORDERS": "Unlocks orders",
+    "UNLOCK_ALCHEMY": "Unlocks alchemy",
+    "UNLOCK_WANDERER": "Unlocks the wandering monster",
+    "ORDER_SLOTS": "Extra order slots",
+    "ORDER_COOLDOWN": "Shortens the delay between two orders",
+    "ORDER_FREE_DISMISS": "Free order dismissals per day",
+    "WANDERER_DURATION": "Extends the wandering monster’s lifetime",
+    "FARM_DUST_BONUS": "Dust bonus when farming",
+    "CARD_LEVEL_GOLD_DISCOUNT": "Reduces the gold cost of levelling up cards",
+    "TRADE_SALVAGE": "More gold when salvaging equipment",
+    "TRADE_FORGE": "Reduces the gold cost of upgrading equipment",
+    "TRADE_PILLAGE": "Raises the rarity of equipment won in combat",
+    "TRADE_ENDURANCE": "Chance for a battle to cost no energy"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -71,7 +84,21 @@
     "ENERGY_PACK_CAP_other": "+{{value}} purchases / day",
     "WISHLIST_PULL_CHANCE": "+{{value}}%",
     "FIRST_CLEAR_BONUS": "+{{value}}%",
-    "MILESTONE_BONUS": "+{{value}}%"
+    "MILESTONE_BONUS": "+{{value}}%",
+    "UNLOCK_ORDERS": "Unlocked",
+    "UNLOCK_ALCHEMY": "Unlocked",
+    "UNLOCK_WANDERER": "Unlocked",
+    "ORDER_SLOTS_one": "+{{value}} slot",
+    "ORDER_SLOTS_other": "+{{value}} slots",
+    "ORDER_COOLDOWN": "−{{value}} min",
+    "ORDER_FREE_DISMISS": "+{{value}} / day",
+    "WANDERER_DURATION": "+{{value}} min",
+    "FARM_DUST_BONUS": "+{{value}}%",
+    "CARD_LEVEL_GOLD_DISCOUNT": "−{{value}}%",
+    "TRADE_SALVAGE": "+{{value}}%",
+    "TRADE_FORGE": "−{{value}}%",
+    "TRADE_PILLAGE": "+{{value}}%",
+    "TRADE_ENDURANCE": "{{value}}%"
   },
   "page": {
     "breadcrumb": "Skills",
@@ -133,5 +160,11 @@
       "adminCreateLink": "Error creating the link",
       "adminDeleteLink": "Error deleting the link"
     }
+  },
+  "malus": {
+    "TRADE_SALVAGE": "−{{value}}% upgrade cost",
+    "TRADE_FORGE": "−{{value}}% salvage gold",
+    "TRADE_PILLAGE": "−{{value}}% gold and dust when farming",
+    "TRADE_ENDURANCE": "−{{value}}% gold and dust when farming"
   }
 }

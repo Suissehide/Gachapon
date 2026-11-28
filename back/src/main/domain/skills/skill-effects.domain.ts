@@ -4,6 +4,7 @@ import type { UserUpgradeEffects } from '../../types/domain/economy/economy.type
 type SkillEffectRow = {
   effectType: SkillEffectType
   effect: number
+  malus?: number | null
 }
 
 const NEUTRAL_EFFECTS: UserUpgradeEffects = {
@@ -36,11 +37,23 @@ const NEUTRAL_EFFECTS: UserUpgradeEffects = {
   wishlistPullChance: 0,
   firstClearBonus: 0,
   milestoneBonus: 0,
+  unlockOrders: 0,
+  unlockAlchemy: 0,
+  unlockWanderer: 0,
+  orderSlots: 0,
+  orderCooldownReduction: 0,
+  orderFreeDismiss: 0,
+  wandererDurationBonus: 0,
+  farmDustPct: 0,
+  farmGoldPct: 0,
+  cardLevelGoldDiscount: 0,
+  freeBattleChance: 0,
 }
 
 export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
   const result = { ...NEUTRAL_EFFECTS }
   for (const row of rows) {
+    const malus = row.malus ?? 0
     switch (row.effectType) {
       case 'REGEN':
         result.regenReductionMinutes += row.effect
@@ -128,6 +141,51 @@ export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
         break
       case 'MILESTONE_BONUS':
         result.milestoneBonus += row.effect
+        break
+      case 'UNLOCK_ORDERS':
+        result.unlockOrders += row.effect
+        break
+      case 'UNLOCK_ALCHEMY':
+        result.unlockAlchemy += row.effect
+        break
+      case 'UNLOCK_WANDERER':
+        result.unlockWanderer += row.effect
+        break
+      case 'ORDER_SLOTS':
+        result.orderSlots += row.effect
+        break
+      case 'ORDER_COOLDOWN':
+        result.orderCooldownReduction += row.effect
+        break
+      case 'ORDER_FREE_DISMISS':
+        result.orderFreeDismiss += row.effect
+        break
+      case 'WANDERER_DURATION':
+        result.wandererDurationBonus += row.effect
+        break
+      case 'FARM_DUST_BONUS':
+        result.farmDustPct += row.effect
+        break
+      case 'CARD_LEVEL_GOLD_DISCOUNT':
+        result.cardLevelGoldDiscount += row.effect
+        break
+      case 'TRADE_SALVAGE':
+        result.salvageBonus += row.effect
+        result.equipUpgradeDiscount -= malus
+        break
+      case 'TRADE_FORGE':
+        result.equipUpgradeDiscount += row.effect
+        result.salvageBonus -= malus
+        break
+      case 'TRADE_PILLAGE':
+        result.dropBonus += row.effect
+        result.farmGoldPct -= malus
+        result.farmDustPct -= malus
+        break
+      case 'TRADE_ENDURANCE':
+        result.freeBattleChance += row.effect
+        result.farmGoldPct -= malus
+        result.farmDustPct -= malus
         break
     }
   }
