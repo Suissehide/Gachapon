@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Sparkles } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAckSkillTreeResetNotice } from '../../queries/useSkills.ts'
@@ -7,7 +8,6 @@ import { useAuthStore } from '../../stores/auth.store.ts'
 import { Button } from '../ui/button.tsx'
 import {
   Popup,
-  PopupBody,
   PopupContent,
   PopupDescription,
   PopupFooter,
@@ -23,8 +23,10 @@ export function SkillTreeResetNotice() {
   const fetchMe = useAuthStore((s) => s.fetchMe)
   const navigate = useNavigate()
   const ack = useAckSkillTreeResetNotice()
+  const [dismissed, setDismissed] = useState(false)
 
   const dismiss = (goToTree: boolean) => {
+    setDismissed(true)
     ack.mutate(undefined, { onSuccess: () => void fetchMe() })
     if (goToTree) {
       void navigate({ to: '/skills' })
@@ -33,7 +35,7 @@ export function SkillTreeResetNotice() {
 
   return (
     <Popup
-      open={pending}
+      open={pending && !dismissed}
       onOpenChange={(next) => {
         if (!next) {
           dismiss(false)
@@ -47,9 +49,6 @@ export function SkillTreeResetNotice() {
           </PopupTitle>
           <PopupDescription>{t('resetNotice.body')}</PopupDescription>
         </PopupHeader>
-        <PopupBody>
-          <p className="text-sm text-text-light">{t('resetNotice.body')}</p>
-        </PopupBody>
         <PopupFooter>
           <Button onClick={() => dismiss(true)}>{t('resetNotice.cta')}</Button>
         </PopupFooter>
