@@ -1,7 +1,6 @@
 import { RAID_HP_PER_MEMBER } from '../../../main/domain/content/monsters/encounter-scales'
 import { describe, expect, it } from '@jest/globals'
 
-import type { LogEntry } from '../../../main/domain/combat/battle-simulator.domain'
 import {
   RAID_EPIC_CARD_MIN_LEVEL,
   RAID_TIERS,
@@ -10,7 +9,6 @@ import { DEFAULTS } from '../../../main/infra/config/config.service'
 import {
   attacksRemaining,
   crossedTiers,
-  damageDealtToBoss,
   nextRaidLevel,
   RAID_EPOCH_WEEK_KEY,
   raidElementForWeek,
@@ -115,51 +113,6 @@ describe('raid-rules — PV', () => {
 
   it('le défaut de PV par membre est celui que la calibration a mesuré', () => {
     expect(DEFAULTS['raid.baseHpPerMember']).toBe(RAID_HP_PER_MEMBER)
-  })
-})
-
-describe('raid-rules — dégâts', () => {
-  const log: LogEntry[] = [
-    {
-      type: 'ATTACK',
-      attackerId: 'A0',
-      targetIds: ['B0'],
-      damages: [{ id: 'B0', raw: 120, final: 100, dodged: false, crit: false }],
-    },
-    // Multi-cible : seule la part sur B0 compte.
-    {
-      type: 'ATTACK',
-      attackerId: 'A1',
-      targetIds: ['B0', 'B1'],
-      damages: [
-        { id: 'B0', raw: 60, final: 50, dodged: false, crit: true },
-        { id: 'B1', raw: 60, final: 50, dodged: false, crit: false },
-      ],
-    },
-    // Esquive : final 0.
-    {
-      type: 'ATTACK',
-      attackerId: 'A2',
-      targetIds: ['B0'],
-      damages: [{ id: 'B0', raw: 80, final: 0, dodged: true, crit: false }],
-    },
-    // Attaque du boss sur le joueur : ignorée.
-    {
-      type: 'ATTACK',
-      attackerId: 'B0',
-      targetIds: ['A0'],
-      damages: [{ id: 'A0', raw: 500, final: 400, dodged: false, crit: false }],
-    },
-    { type: 'TURN_END', turn: 1 },
-    { type: 'TIMEOUT' },
-  ]
-
-  it('additionne les dégâts finaux des alliés sur B0 uniquement', () => {
-    expect(damageDealtToBoss(log)).toBe(150)
-  })
-
-  it('journal vide → 0', () => {
-    expect(damageDealtToBoss([])).toBe(0)
   })
 })
 

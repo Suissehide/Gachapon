@@ -718,7 +718,7 @@ export class TowerDomain {
     // BOSS_DEFEATS_COUNT, cf. counter-dispatcher.ts.
     // `flawless` et `understaffed` sont tous deux calculables ici.
     // Ce qui n'a pas d'équivalent tour, c'est seulement l'EXEMPTION
-    // de deriveClearFlags (`chapter === 1 && index <= 2`), qui épargne
+    // de gridClearFlags (`chapter === 1 && index <= 2`), qui épargne
     // le joueur des tout premiers étages de campagne avant qu'il ait
     // trois cartes. Une tour n'est jamais dans ce cas, donc la mesure
     // s'applique telle quelle.

@@ -23,7 +23,6 @@ ART_ROOT = Path('/Volumes/Elements/Gachapon/cards_final')
 SCRIPTS = Path(__file__).resolve().parent
 FAMILIES_PATH = SCRIPTS / 'families.json'
 JSON_PATH = SCRIPTS / 'import-cards' / 'cards-data.json'
-PASSIVES_TS = SCRIPTS.parent / 'src/main/domain/combat/passives.ts'
 
 RARETES = {
     'Commun': 'COMMON',
@@ -68,13 +67,6 @@ def cle(valeur, colonne, ident):
     return trouve.group(1)
 
 
-def passifs_valides() -> set[str]:
-    """Clés du type PassiveKey (passives.ts), pour refuser un passif inventé."""
-    source = PASSIVES_TS.read_text(encoding='utf-8')
-    union = source.split('export type PassiveKey =', 1)[1].split('export ', 1)[0]
-    return set(re.findall(r"'([A-Z_]+)'", union))
-
-
 def ids_avec_image(dossier: str) -> set[str] | None:
     """IDs qui ont un PNG dans cards_final (None si le disque n'est pas monté).
 
@@ -111,7 +103,6 @@ def main() -> None:
         if not slug.startswith('_') and f.get('sheet')
     }
     par_onglet = {f['sheet']: (slug, f) for slug, f in familles.items()}
-    passifs = passifs_valides()
 
     wb = openpyxl.load_workbook(XLSX, data_only=True, read_only=True)
     ws = wb['Production']
@@ -139,8 +130,6 @@ def main() -> None:
         archetype = ARCHETYPES.get(ligne[col['Archétype']])
         if not archetype:
             raise SystemExit(f"✗ {ident} : archétype inconnu -> {ligne[col['Archétype']]!r}")
-        if passif and passif not in passifs:
-            raise SystemExit(f'✗ {ident} : passif absent de passives.ts -> {passif}')
         cartes.setdefault(onglet, []).append({
             'id': ident,
             'name': ligne[col['Nom de la carte']],

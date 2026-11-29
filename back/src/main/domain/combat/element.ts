@@ -6,8 +6,8 @@
  *   la terre absorbe l'eau, l'eau éteint le feu.
  * Paire opposée : LIGHT ⇄ DARK (se battent mutuellement).
  *
- * L'élément est découplé de Prisma : le simulateur manipule des `string | null`
- * (comme `passiveKey`). Un `null`/élément inconnu = interactions neutres.
+ * L'élément est découplé de Prisma : le simulateur manipule des
+ * `string | null`. Un `null`/élément inconnu = interactions neutres.
  */
 export type Element = 'FIRE' | 'WATER' | 'NATURE' | 'EARTH' | 'LIGHT' | 'DARK'
 
