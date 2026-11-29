@@ -640,7 +640,7 @@ describe('routes de tour', () => {
       headers: { cookie: cookies },
     })
     expect(res.statusCode).toBe(200)
-    // `SimulatorUnit.id` n'est qu'un label de bataille ('A0', 'A1', …), pas
+    // L'identifiant d'unité n'est qu'un label de bataille ('A0', 'A1', …), pas
     // le userCardId — impossible de distinguer les deux équipes dessus. On
     // épingle donc DEUX champs qui divergent entre les deux UserCard de la
     // fixture ci-dessus (mêmes stats de base et rareté — ces champs-là ne

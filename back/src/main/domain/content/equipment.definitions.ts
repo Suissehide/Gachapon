@@ -142,7 +142,7 @@ const SLOT_MAIN_STATS: Record<EquipmentSlot, (keyof EquipmentBonuses)[]> = {
 //
 // Les barèmes en pourcentage (hpPct/atkPct/defPct) valent 24 % à légendaire
 // niveau 1, 50 % au niveau 12. Avec les stats de base différenciées par
-// archétype (scripts/rebalance-cards.py), le % bat le plat vers le palier
+// archétype, le % bat le plat vers le palier
 // 3-4 pour le rôle qui porte la stat — un Mage veut de l'ATQ %, un Tank des
 // PV et de la DEF %, une carte de bas niveau du plat.
 //

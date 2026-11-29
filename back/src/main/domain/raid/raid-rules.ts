@@ -1,5 +1,4 @@
 import type { CardRarity } from '../../../generated/client'
-import type { LogEntry } from '../combat/battle-simulator.domain'
 import { RAID_EPIC_CARD_MIN_LEVEL } from '../content/raid.definitions'
 import { mondayOfUtcWeek } from '../quests/quest-matching'
 import type { TowerElement } from '../tower/tower-slots'
@@ -155,29 +154,6 @@ export function raidTierCardRarityAtLevel(
   baseRarity: CardRarity | null,
 ): CardRarity | null {
   return pct === 100 && level >= RAID_EPIC_CARD_MIN_LEVEL ? 'EPIC' : baseRarity
-}
-
-/**
- * Somme des dégâts finaux infligés par le camp A à l'unité boss. Les
- * esquives ont `final: 0`, les frappes du boss (attackerId 'B…') et les
- * dégâts sur d'autres cibles sont ignorés.
- */
-export function damageDealtToBoss(
-  log: LogEntry[],
-  bossId: string = RAID_BOSS_UNIT_ID,
-): number {
-  let total = 0
-  for (const entry of log) {
-    if (entry.type !== 'ATTACK' || !entry.attackerId.startsWith('A')) {
-      continue
-    }
-    for (const d of entry.damages) {
-      if (d.id === bossId) {
-        total += d.final
-      }
-    }
-  }
-  return total
 }
 
 /** Paliers atteints pour `damageDone` sur `maxHp` (comparaison entière, sans flottant). */

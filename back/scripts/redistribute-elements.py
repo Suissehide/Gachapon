@@ -15,7 +15,7 @@ Choix des cartes, sur le nom + les tags booru du classeur :
     l'ordre de leur thème, à égalité celui que leur famille possède le moins
     (le cycle reste équilibré).
 
-Mêmes quatre sources que rebalance-cards.py : classeur (sauvegardé, la
+Quatre sources : classeur (sauvegardé, la
 sauvegarde sert de verrou), cards-data.json, Humains de cards.definitions.ts,
 migration de données reconnaissant les cartes par leur image.
 
