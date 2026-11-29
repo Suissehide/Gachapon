@@ -4,6 +4,7 @@ import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { cn } from '../../libs/utils.ts'
+import { useSkillTreeResetNoticePending } from '../skill-tree/SkillTreeResetNotice.tsx'
 import { Button } from '../ui/button.tsx'
 import {
   Popup,
@@ -113,9 +114,13 @@ const PLAY_TUTORIAL_STEPS: readonly TutorialStep[] = [
 // Visite guidée en plusieurs étapes affichée à la première venue sur /play.
 // Contrôlée par le parent : toute fermeture (Passer, X, overlay, dernière
 // étape) passe par onClose, qui marque le tutoriel comme vu.
-export function PlayTutorialPopup({ open, onClose }: Props) {
+export function PlayTutorialPopup({ open: requested, onClose }: Props) {
   const { t } = useTranslation('gacha')
   const [stepIndex, setStepIndex] = useState(0)
+  // Le message de remise à zéro de l'arbre passe d'abord : le tutoriel attend
+  // qu'il soit fermé, pour ne pas empiler deux popups.
+  const resetNoticePending = useSkillTreeResetNoticePending()
+  const open = requested && !resetNoticePending
 
   // Repart de la première étape à chaque ouverture (bouton « ? » inclus)
   useEffect(() => {

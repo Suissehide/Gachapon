@@ -16,11 +16,13 @@ import {
   PopupTitle,
 } from '../ui/popup.tsx'
 
+export function useSkillTreeResetNoticePending(): boolean {
+  return useAuthStore((s) => s.user?.skillTreeResetNoticePending ?? false)
+}
+
 export function SkillTreeResetNotice() {
   const { t } = useTranslation('skills')
-  const pending = useAuthStore(
-    (s) => s.user?.skillTreeResetNoticePending ?? false,
-  )
+  const pending = useSkillTreeResetNoticePending()
   const fetchMe = useAuthStore((s) => s.fetchMe)
   const navigate = useNavigate()
   const ack = useAckSkillTreeResetNotice()
