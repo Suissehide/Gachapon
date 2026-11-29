@@ -8,6 +8,7 @@ import { useAuthStore } from '../../stores/auth.store.ts'
 import { Button } from '../ui/button.tsx'
 import {
   Popup,
+  PopupBody,
   PopupContent,
   PopupDescription,
   PopupFooter,
@@ -49,6 +50,9 @@ export function SkillTreeResetNotice() {
           </PopupTitle>
           <PopupDescription>{t('resetNotice.body')}</PopupDescription>
         </PopupHeader>
+        <PopupBody>
+          <p className="text-sm text-text-light">{t('resetNotice.body')}</p>
+        </PopupBody>
         <PopupFooter>
           <Button onClick={() => dismiss(true)}>{t('resetNotice.cta')}</Button>
         </PopupFooter>
