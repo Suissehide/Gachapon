@@ -1,4 +1,3 @@
-import { _internals } from '../battle-simulator.domain'
 import { elementMultiplier } from '../element'
 import { castSpell, leap } from './effects'
 import {
@@ -23,6 +22,7 @@ import type {
   GridSide,
 } from './grid-simulator'
 import { type Cell, cellKey, firstStepsToward, hexDistance } from './hex'
+import { hashSeed, mulberry32 } from './rng'
 import {
   type ActiveStatus,
   type Bomb,
@@ -322,7 +322,7 @@ export function runGridBattle(
   input: GridBattleInput,
   rules: GridRules,
 ): GridBattleResult {
-  const rng = _internals.mulberry32(_internals.hashSeed(input.seed))
+  const rng = mulberry32(hashSeed(input.seed))
   const sim: Sim = {
     fighters: [
       ...input.teamA.map((u) => newFighter(u, 'A')),
