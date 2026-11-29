@@ -1,24 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { substatRangesFromConfig } from '../../../main/domain/equipment/equipment-progression'
+import { DEFAULTS } from '../../../main/infra/config/config.service'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { EQUIPMENT_PROGRESSION } from '../../helpers/equipment-fixture-slots'
 
-const SUBSTAT_RANGES: Record<string, { min: number; max: number }> = {
-  hpFlat: { min: 20, max: 60 },
-  hpPct: { min: 3, max: 8 },
-  atkFlat: { min: 5, max: 15 },
-  atkPct: { min: 3, max: 8 },
-  defFlat: { min: 5, max: 15 },
-  defPct: { min: 3, max: 8 },
-  spdFlat: { min: 3, max: 8 },
-  // Stats de stuff ajoutées avec les 11 clés de sous-stats : sans elles, ce test
-  // échoue dès que le tirage tombe sur l'une d'elles, soit environ une fois sur
-  // trois. Valeurs alignées sur les défauts `equip.substat*` de config.service.ts.
-  critRatePct: { min: 2, max: 5 },
-  critDmgPct: { min: 4, max: 10 },
-  armorPenPct: { min: 2, max: 6 },
-  lifestealPct: { min: 1, max: 2 },
-}
+// Les plages que le jeu livre, lues à la source : une copie ici se périme au
+// premier réglage, et le test tombe quand le tirage choisit la sous-stat
+// concernée.
+const SUBSTAT_RANGES: Record<string, { min: number; max: number }> =
+  substatRangesFromConfig(DEFAULTS)
 
 describe('Equipment upgrade route', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
