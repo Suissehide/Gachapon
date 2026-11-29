@@ -148,6 +148,9 @@ describe('Code de carte', () => {
       code: 'CEN-026',
       inRoster: true,
       rarity: 'RARE',
+      // Le poids de tirage envoyé valait pour une commune : la carte prend
+      // celui de sa vraie rareté.
+      dropWeight: 16,
       archetype: 'MAGE',
       element: 'EARTH',
       ...cardBaseStats('CEN-026'),

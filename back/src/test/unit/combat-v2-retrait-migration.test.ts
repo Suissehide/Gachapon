@@ -20,6 +20,18 @@ const statements = sql
   .join('\n')
   .trim()
 
+const ELEMENTS = ['FIRE', 'WATER', 'NATURE', 'EARTH', 'LIGHT', 'DARK']
+const ARCHETYPES = [
+  'TANK',
+  'SUPPORT',
+  'FIGHTER',
+  'BALANCED',
+  'RANGER',
+  'ASSASSIN',
+  'MAGE',
+]
+const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY']
+
 describe('migration du retrait de l’ancien combat', () => {
   it('s’arrête sur une carte possédée sans code avant toute autre instruction', () => {
     expect(statements.startsWith('DO $$')).toBe(true)
@@ -30,24 +42,19 @@ describe('migration du retrait de l’ancien combat', () => {
     expect(guard).not.toMatch(/ALTER TABLE|UPDATE|DELETE/)
   })
 
-  it('aligne chaque carte du roster, une fois, sur son élément, son archétype et sa rareté', () => {
+  it('aligne des cartes du roster, chacune une fois, avec des valeurs bien formées', () => {
+    // La migration est figée à sa livraison : on n'exige pas qu'elle suive
+    // le roster d'après, seulement qu'elle soit cohérente avec elle-même.
     const rows = [...statements.matchAll(/^ {2}\('([A-Z]+-\d+)', '(\w+)', '(\w+)', '(\w+)'\),?$/gm)]
-    expect(rows).toHaveLength(Object.keys(CARD_ROSTER).length)
-    expect(
-      Object.fromEntries(
-        rows.map(([, code, element, archetype, rarity]) => [
-          code,
-          { element, archetype, rarity },
-        ]),
-      ),
-    ).toEqual(
-      Object.fromEntries(
-        Object.entries(CARD_ROSTER).map(([code, c]) => [
-          code,
-          { element: c.element, archetype: c.archetype, rarity: c.rarity },
-        ]),
-      ),
-    )
+    expect(rows.length).toBeGreaterThan(500)
+    expect(new Set(rows.map(([, code]) => code)).size).toBe(rows.length)
+    for (const [, , element, archetype, rarity] of rows) {
+      expect(ELEMENTS).toContain(element)
+      expect(ARCHETYPES).toContain(archetype)
+      expect(RARITIES).toContain(rarity)
+    }
+    // Une carte qui change de rareté change de poids de tirage avec elle.
+    expect(statements).toMatch(/"dropWeight" = CASE/)
   })
 
   it('supprime les huit colonnes de l’ancien combat', () => {

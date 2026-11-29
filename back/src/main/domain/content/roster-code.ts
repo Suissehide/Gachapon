@@ -16,6 +16,33 @@ export function rosterCodeOf(imageUrl: string | null): string | null {
   return code !== null && code in CARD_ROSTER ? code : null
 }
 
+/** Poids de tirage d'une carte selon sa rareté. */
+export const RARITY_DROP_WEIGHT: Record<CardRarity, number> = {
+  COMMON: 85,
+  UNCOMMON: 38,
+  RARE: 16,
+  EPIC: 4,
+  LEGENDARY: 1,
+}
+
+/**
+ * Ce que le roster impose à l'écriture d'une carte. Si la rareté demandée
+ * n'est pas celle du roster, le poids de tirage qui l'accompagnait ne vaut
+ * plus : la carte prend celui de sa vraie rareté.
+ */
+export function rosterOverrides(
+  code: string | null,
+  requestedRarity: CardRarity | undefined,
+): Partial<ReturnType<typeof rosterIdentity> & { dropWeight: number }> {
+  const identity = rosterIdentity(code)
+  if (!identity) {
+    return {}
+  }
+  return requestedRarity !== undefined && requestedRarity !== identity.rarity
+    ? { ...identity, dropWeight: RARITY_DROP_WEIGHT[identity.rarity] }
+    : identity
+}
+
 /**
  * L'élément, l'archétype et la rareté que le roster donne à une carte ;
  * `null` hors roster. Le roster fait foi : la base ne s'en écarte pas.

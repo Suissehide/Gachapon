@@ -28,7 +28,18 @@ ALTER TABLE "RaidBoss" DROP COLUMN "spec";
 UPDATE "Card" c
 SET "element" = v."element"::"CardElement",
     "archetype" = v."archetype"::"CardArchetype",
-    "rarity" = v."rarity"::"CardRarity"
+    "rarity" = v."rarity"::"CardRarity",
+    -- Une carte qui change de rareté prend le poids de tirage de la nouvelle.
+    "dropWeight" = CASE
+      WHEN c."rarity"::text = v."rarity" THEN c."dropWeight"
+      ELSE CASE v."rarity"
+        WHEN 'COMMON' THEN 85
+        WHEN 'UNCOMMON' THEN 38
+        WHEN 'RARE' THEN 16
+        WHEN 'EPIC' THEN 4
+        ELSE 1
+      END
+    END
 FROM (VALUES
   ('ANG-001', 'EARTH', 'TANK', 'COMMON'),
   ('ANG-002', 'FIRE', 'TANK', 'COMMON'),
