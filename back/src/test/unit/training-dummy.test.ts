@@ -14,7 +14,6 @@ const PASSIVE: DummySpec = {
   element: null,
   def: 0,
   atk: 0,
-  attackPattern: 'BASIC',
 }
 
 const team = () =>

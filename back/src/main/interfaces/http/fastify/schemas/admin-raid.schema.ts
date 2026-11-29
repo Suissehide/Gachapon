@@ -1,6 +1,6 @@
 import { z } from 'zod/v4'
 
-import { enemySpecSchema } from '../../../../domain/combat/sim-units'
+import { raidBossSpecSchema } from '../../../../domain/raid/raid-boss-appearance'
 import { errorMessage } from '../../../../infra/i18n/error-messages'
 import { cardRaritySchema } from './admin-streak.schema'
 import { towerElementSchema } from './tower.schema'
@@ -13,7 +13,8 @@ export const adminRaidBossPatchBodySchema = z
   .object({
     nameFr: z.string().min(1).max(60).optional(),
     nameEn: z.string().min(1).max(60).optional(),
-    spec: enemySpecSchema.optional(),
+    // Les autres clés de la fiche sont gardées telles quelles : du JSON.
+    spec: raidBossSpecSchema.catchall(z.json()).optional(),
   })
   .refine(
     (b) =>

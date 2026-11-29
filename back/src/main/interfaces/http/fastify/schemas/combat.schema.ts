@@ -154,7 +154,6 @@ export const combatDummyBodySchema = z.object({
         element: z.enum(ELEMENTS).nullable(),
         def: z.number().int().min(0).max(100_000),
         atk: z.number().int().min(0).max(100_000),
-        attackPattern: attackPatternEnum,
       }),
     )
     .min(1)

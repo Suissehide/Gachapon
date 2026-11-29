@@ -3,7 +3,7 @@
 // (scripts/generate-spells.ts) : les fichiers produits deviennent la source et
 // se retouchent à la main. Déterministe par code de carte.
 
-import { _internals } from '../../main/domain/combat/battle-simulator.domain'
+import { hashSeed, mulberry32 } from '../../main/domain/combat/grid/rng'
 import type { GridRules } from '../../main/domain/combat/grid/grid-rules'
 import {
   type Condition,
@@ -594,7 +594,7 @@ const HEAD_START: Record<CardArchetype, number> = {
 }
 
 function attempt(code: string, card: RosterCard, n: number): Spell | null {
-  const rng = _internals.mulberry32(_internals.hashSeed(`${code}#${n}`))
+  const rng = mulberry32(hashSeed(`${code}#${n}`))
   const shape = pickWeighted(ARCHETYPE_SHAPES[card.archetype], rng)
   const d = draft({ rng, card, shape })
   const cost = pickWeighted(COSTS, rng)
@@ -876,7 +876,7 @@ export function generateSpell(
     ) {
       continue
     }
-    const rng = _internals.mulberry32(_internals.hashSeed(`${code}#nom`))
+    const rng = mulberry32(hashSeed(`${code}#nom`))
     const [nameFr, nameEn] = nameOf(spell, card, taken, rng)
     taken.signatures.add(spellSignature(spell))
     taken.namesFr.add(nameFr)

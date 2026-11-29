@@ -40,7 +40,6 @@ import {
   simulateGridBattle,
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
-import { enemySpecSchema } from '../combat/sim-units'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, raidEncounter } from '../content/monsters/encounters'
 import {
@@ -50,6 +49,7 @@ import {
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { MAX_TEAMS_PER_USER } from '../team/team.domain'
 import type { TowerElement } from '../tower/tower-slots'
+import { raidBossAppearance } from './raid-boss-appearance'
 import {
   attacksRemaining,
   crossedTiers,
@@ -361,7 +361,7 @@ export class RaidDomain implements IRaidDomain {
   /** Illustration du boss, lue sur sa ligne en base. */
   #bossImageUrl(boss: { spec: unknown }): string | null {
     return resolveEnemyImageUrl(
-      enemySpecSchema.parse(boss.spec).appearance,
+      raidBossAppearance(boss.spec),
       (key) => this.#storageClient.publicUrl(key),
       this.#config.isDevelopment ? 'staging/' : '',
     )

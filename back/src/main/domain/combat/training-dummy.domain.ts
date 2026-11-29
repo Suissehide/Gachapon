@@ -6,7 +6,6 @@ import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
 } from '../equipment/set-bonuses'
-import type { AttackPattern } from './battle-simulator.domain'
 import { DUMMY_TEAM_KEY } from './combat-team-keys'
 import type { Element } from './element'
 import { DEFAULT_BOARD } from './grid/board'
@@ -25,7 +24,6 @@ export interface DummySpec {
   def: number
   /** 0 = il encaisse sans riposter. */
   atk: number
-  attackPattern: AttackPattern
 }
 
 const DUMMY_CONFIG_KEYS = [
