@@ -636,34 +636,6 @@
     "uptimeMinutes": "{{m}}min",
     "mbUnit": "{{value}} MB"
   },
-  "combatDebug": {
-    "pageTitle": "Combat — Debug Battle",
-    "pageSubtitle": "Simulates a free battle to test balancing.",
-    "teamALabel": "Team A",
-    "teamBLabel": "Team B",
-    "seedLabel": "Seed",
-    "timeoutLabel": "Timeout (turns)",
-    "simulating": "Simulating…",
-    "run": "Run",
-    "errorPrefix": "Error: {{message}}",
-    "addUnit": "Add",
-    "removeUnit": "Remove",
-    "patternLabel": "Pattern",
-    "passiveLabel": "Passive",
-    "passiveNone": "(none)",
-    "tierLabel": "Tier",
-    "emptyTeam": "No unit — add at least one.",
-    "result": {
-      "teamAWins": "Team A wins",
-      "teamBWins": "Team B wins",
-      "timeout": "Timeout",
-      "animationTab": "Animation",
-      "logTab": "Log JSON",
-      "actionsCount_one": "{{count}} action",
-      "actionsCount_other": "{{count}} actions"
-    },
-    "defaultUnitName": "Player {{n}}"
-  },
   "config": {
     "pageTitle": "Configuration",
     "pageSubtitle": "Global settings for the game economy",

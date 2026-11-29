@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../ui/button.tsx'
 import { SegmentedControl } from '../ui/segmentedControl.tsx'
-import type { SceneSpeed } from './types'
+
+export type SceneSpeed = 1 | 2 | 4
 
 type Props = {
   speed: SceneSpeed

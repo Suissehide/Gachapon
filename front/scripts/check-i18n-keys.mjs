@@ -303,7 +303,6 @@ const NAMESPACES = [
   'errors',
   'notifications',
   'layout',
-  'passives',
   'achievements',
   'skills',
   'teamPerks',

@@ -24,7 +24,6 @@ import levelEn from './locales/en/level.json'
 import machineEn from './locales/en/machine.json'
 import notificationsEn from './locales/en/notifications.json'
 import ordersEn from './locales/en/orders.json'
-import passivesEn from './locales/en/passives.json'
 import profileEn from './locales/en/profile.json'
 import questsEn from './locales/en/quests.json'
 import returnBonusEn from './locales/en/returnBonus.json'
@@ -62,7 +61,6 @@ import levelFr from './locales/fr/level.json'
 import machineFr from './locales/fr/machine.json'
 import notificationsFr from './locales/fr/notifications.json'
 import ordersFr from './locales/fr/orders.json'
-import passivesFr from './locales/fr/passives.json'
 import profileFr from './locales/fr/profile.json'
 import questsFr from './locales/fr/quests.json'
 import returnBonusFr from './locales/fr/returnBonus.json'
@@ -359,7 +357,6 @@ void i18next.use(initReactI18next).init({
       errors: errorsFr,
       notifications: notificationsFr,
       layout: layoutFr,
-      passives: passivesFr,
       archetypes: archetypesFr,
       achievements: achievementsFr,
       skills: skillsFr,
@@ -399,7 +396,6 @@ void i18next.use(initReactI18next).init({
       errors: errorsEn,
       notifications: notificationsEn,
       layout: layoutEn,
-      passives: passivesEn,
       archetypes: archetypesEn,
       achievements: achievementsEn,
       skills: skillsEn,
@@ -442,7 +438,6 @@ void i18next.use(initReactI18next).init({
     'errors',
     'notifications',
     'layout',
-    'passives',
     'archetypes',
     'achievements',
     'skills',

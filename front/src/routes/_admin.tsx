@@ -20,7 +20,6 @@ import {
   ShoppingBag,
   Skull,
   Sparkles,
-  Swords,
   Trophy,
   Users,
   Zap,
@@ -137,11 +136,6 @@ const NAV_SECTIONS: NavSection[] = [
         to: '/admin/health',
         label: i18n.t('layout:admin.nav.health'),
         icon: Activity,
-      },
-      {
-        to: '/admin/combat-debug',
-        label: i18n.t('layout:admin.nav.combatDebug'),
-        icon: Swords,
       },
       {
         to: '/admin/capsule-lab',

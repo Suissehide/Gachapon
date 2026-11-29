@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { GridBattleBase, GridLogEntry } from '../../../api/combat.api.ts'
-import type { SceneSpeed } from '../types'
+import type { SceneSpeed } from '../BattleControls.tsx'
 import {
   type Fighter,
   initialFighters,
