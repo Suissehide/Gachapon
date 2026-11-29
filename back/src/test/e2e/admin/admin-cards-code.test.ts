@@ -136,24 +136,24 @@ describe('Code de carte', () => {
   })
 
   it('donne à une carte du roster son élément, son archétype et sa rareté, quoi qu’on envoie', async () => {
-    // CEN-026 : rare, Mage, Terre au roster ; le formulaire envoie COMMON et
+    // DEM-025 : rare, Mage, Feu au roster ; le formulaire envoie COMMON et
     // MAGE (défauts de `createCard`), on y ajoute un autre élément.
-    const res = await createCard(`Centaure${suffix}`, 'cards/centaurs/CEN-026.png', {
-      element: 'FIRE',
+    const res = await createCard(`Centaure${suffix}`, 'cards/demons/DEM-025.png', {
+      element: 'WATER',
       archetype: 'TANK',
     })
     expect(res.statusCode).toBe(201)
     const created = res.json()
     expect(created).toMatchObject({
-      code: 'CEN-026',
+      code: 'DEM-025',
       inRoster: true,
       rarity: 'RARE',
       // Le poids de tirage envoyé valait pour une commune : la carte prend
       // celui de sa vraie rareté.
       dropWeight: 16,
       archetype: 'MAGE',
-      element: 'EARTH',
-      ...cardBaseStats('CEN-026'),
+      element: 'FIRE',
+      ...cardBaseStats('DEM-025'),
     })
 
     const patched = await app.inject({
@@ -168,7 +168,7 @@ describe('Code de carte', () => {
       inRoster: true,
       rarity: 'RARE',
       archetype: 'MAGE',
-      element: 'EARTH',
+      element: 'FIRE',
     })
 
     const list = await app.inject({
