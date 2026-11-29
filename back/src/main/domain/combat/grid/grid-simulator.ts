@@ -231,6 +231,10 @@ function validateRules(rules: GridRules): void {
       throw new Error(`Règle ${key} invalide : ${rules[key]}`)
     }
   }
+  const critBonus = rules.elementAdvantageCritBonus
+  if (!(critBonus >= 0 && Number.isFinite(critBonus))) {
+    throw new Error(`Règle elementAdvantageCritBonus invalide : ${critBonus}`)
+  }
 }
 
 function validateBoard(board: Board): Set<string> {

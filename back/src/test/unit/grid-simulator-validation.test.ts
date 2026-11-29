@@ -40,6 +40,14 @@ describe('validation de l’entrée', () => {
       'multiplicateur élémentaire non fini',
       battle([A], [B], { rules: { elementAdvantageMult: Number.NaN } }),
     ],
+    [
+      'bonus de critique élémentaire non fini',
+      battle([A], [B], { rules: { elementAdvantageCritBonus: Number.NaN } }),
+    ],
+    [
+      'bonus de critique élémentaire négatif',
+      battle([A], [B], { rules: { elementAdvantageCritBonus: -1 } }),
+    ],
     ['moveMs nul', battle([A], [B], { rules: { moveMs: 0 } })],
     ['waitMs nul', battle([A], [B], { rules: { waitMs: 0 } })],
     [

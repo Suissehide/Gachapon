@@ -6,6 +6,8 @@ export type GridRules = {
   /** Seuil de défense K de `damageReduction`. */
   defenseK: number
   elementAdvantageMult: number
+  /** Points de chance de critique ajoutés à un coup porté avec l'avantage. */
+  elementAdvantageCritBonus: number
   elementDisadvantageMult: number
   /** Délai entre deux attaques d'une unité dont la vitesse vaut `spdRef`. */
   attackIntervalMs: number
@@ -42,7 +44,8 @@ export type GridRules = {
 
 export const DEFAULT_GRID_RULES: GridRules = {
   defenseK: 1000,
-  elementAdvantageMult: 1.3,
+  elementAdvantageMult: 1.25,
+  elementAdvantageCritBonus: 15,
   elementDisadvantageMult: 0.75,
   attackIntervalMs: 1500,
   minAttackIntervalMs: 100,
