@@ -13,6 +13,25 @@ export function gridCardBase(code: string | null) {
   return card ? gridBaseStats(card.rarity, card.archetype) : null
 }
 
+/**
+ * Les stats de base d'une carte telles que l'API les sert : celles du roster,
+ * zéro pour une carte qui n'y est pas (elle ne combat pas).
+ */
+export function cardBaseStats(code: string | null): {
+  baseHp: number
+  baseAtk: number
+  baseDef: number
+  baseSpd: number
+} {
+  const base = gridCardBase(code)
+  return {
+    baseHp: base?.hp ?? 0,
+    baseAtk: base?.atk ?? 0,
+    baseDef: base?.def ?? 0,
+    baseSpd: base?.spd ?? 0,
+  }
+}
+
 export type GridCardStatsInput = Omit<
   EquippedCardStatsInput,
   'baseHp' | 'baseAtk' | 'baseDef' | 'baseSpd'
