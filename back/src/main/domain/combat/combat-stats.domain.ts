@@ -102,7 +102,7 @@ function palierMultiplier(palier: number): number {
 
 /**
  * Part des dégâts absorbée par la DEF : `DEF / (K + DEF)`, K étant le seuil
- * unique du jeu (GlobalConfig `combat.defMitigationRef`). Strictement
+ * unique du jeu (`defenseK` des règles du moteur). Strictement
  * croissante en DEF : une carte qui a plus de DEF encaisse toujours mieux,
  * quels que soient son niveau, sa variante ou son palier.
  */

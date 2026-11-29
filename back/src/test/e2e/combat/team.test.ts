@@ -140,8 +140,6 @@ describe('Combat team routes', () => {
         userCardId: string
         stats: { hp: number; atk: number }
         archetype: string
-        ultimateLabel: string
-        ultimateDescription: string
       }[]
     }
     expect(body.team).toHaveLength(2)
@@ -149,8 +147,15 @@ describe('Combat team routes', () => {
     // celui de la base.
     expect(body.team.map((u) => u.archetype)).toEqual(['MAGE', 'BALANCED'])
     for (const unit of body.team) {
-      expect(unit.ultimateLabel.length).toBeGreaterThan(0)
-      expect(unit.ultimateDescription.length).toBeGreaterThan(0)
+      // Ni passif ni ultime d'archétype : le combat de grille n'en a pas.
+      for (const gone of [
+        'passiveKey',
+        'passiveLabel',
+        'ultimateLabel',
+        'ultimateDescription',
+      ]) {
+        expect(unit).not.toHaveProperty(gone)
+      }
     }
     expect(body.team[0].userCardId).toBe(userCard1Id)
     expect(body.team[1].userCardId).toBe(userCard2Id)

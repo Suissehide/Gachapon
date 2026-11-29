@@ -37,15 +37,6 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'combat.regenSeconds': 300,
   'combat.battleCost': 5,
   'combat.sweepCost': 5,
-  // Roue élémentaire : dégâts ×1,30 en avantage, ×0,75 en désavantage, ×1 neutre.
-  'combat.elementAdvantageMult': 1.25,
-  // Points de taux critique ajoutés à l'attaquant en avantage élémentaire.
-  'combat.elementAdvantageCritBonus': 15,
-  'combat.elementDisadvantageMult': 0.75,
-  // Seuil K de la réduction de dégâts `DEF / (K + DEF)`, commun à toutes les
-  // unités : la DEF a un sens absolu (plus de DEF = toujours moins de dégâts)
-  // avec des rendements décroissants — 1 000 de DEF divise les dégâts par deux.
-  'combat.defMitigationRef': 1000,
   // Valeurs de base des stats de stuff, communes aux alliés ET aux ennemis.
   // Sans base, critDmg seul ne ferait rien et le set correspondant paraîtrait cassé.
   'combat.baseCritRate': 5,
@@ -172,7 +163,7 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   //    critRatePct), pas de sa propre magnitude — la monter ne corrige rien,
   //    même à 280 % il restait sous Affût à 25 %.
   //  - Percée (pénétration d'armure) ronge une DÉF ennemie aujourd'hui
-  //    petite devant `combat.defMitigationRef`. Elle prendra sa valeur quand
+  //    petite devant le seuil de défense du moteur. Elle prendra sa valeur quand
   //    la campagne et les tours auront des ennemis lourdement blindés ; la
   //    gonfler d'ici là ne ferait que la rendre absurde contre tout le reste.
   'set.fureurCritDmgPct': 55,
@@ -197,7 +188,6 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // admin.config.tsx). Seule voie : une migration, ou un UPDATE de
   // GlobalConfig.
   'raid.attacksPerDay': 2,
-  'raid.timeoutTurns': 10,
   // PV du boss par membre au lancement de la semaine, mesurés sur le moteur
   // de grille par `scripts/grid-fit-content.ts raid`.
   'raid.baseHpPerMember': RAID_HP_PER_MEMBER,

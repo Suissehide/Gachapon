@@ -24,13 +24,11 @@ import { computeEquippedCardStats } from './equipped-card-stats'
 import { formationProblem, resolveFormation } from './grid/formation'
 import { gridCardStats } from './grid/grid-card-power'
 import type { Cell } from './grid/hex'
-import { getPassive } from './passives'
 import {
   type CombatTeamRow,
   pickTeam,
   type ResolvedTeamIds,
 } from './resolve-combat-team'
-import { ULTIMATES } from './ultimates'
 
 const MAX_TEAM_SIZE = 5
 
@@ -47,11 +45,7 @@ export interface TeamUnit {
   variant: string
   level: number
   palier: number
-  passiveKey: string | null
-  passiveLabel: string | null
   archetype: CardArchetype
-  ultimateLabel: string
-  ultimateDescription: string
   stats: { hp: number; atk: number; def: number; spd: number }
 }
 
@@ -342,8 +336,6 @@ export class CombatTeamTx {
           baseSpd: uc.card.baseSpd,
         })
       const archetype = archetypes[i] as CardArchetype
-      const passive = getPassive(uc.card.passiveKey)
-      const ultimate = ULTIMATES[archetype]
       return {
         userCardId: uc.id,
         cell: placed[i] as Cell,
@@ -355,11 +347,7 @@ export class CombatTeamTx {
         variant: uc.displayedFinish,
         level: uc.level,
         palier: uc.palier,
-        passiveKey: uc.card.passiveKey,
-        passiveLabel: passive?.label ?? null,
         archetype,
-        ultimateLabel: ultimate.label,
-        ultimateDescription: ultimate.describe(uc.palier),
         stats,
       }
     })
