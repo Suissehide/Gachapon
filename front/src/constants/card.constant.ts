@@ -160,7 +160,6 @@ export type Card = {
   baseAtk: number
   baseDef: number
   baseSpd: number
-  passiveKey: string | null
   archetype: CardArchetype
 }
 

@@ -98,15 +98,13 @@ type Props = {
   element?: CardElement | null
   /** When provided, renders the archetype badge under the element badge. */
   archetype?: CardArchetype | null
-  /** Description / lore / passive effect shown in the bottom area. */
-  description?: string | null
   /** CSS `object-position` for the art image (e.g. `'50% 18%'`). */
   artPosition?: string
-  /** Hide the family tag + name band + description stack (art-only mode). */
+  /** Hide the family tag + name band stack (art-only mode). */
   showName?: boolean
   /** Hide just the family/set tag above the name band, independently of
    *  `showName` — for subjects with no set to label (e.g. a raid boss)
-   *  where the name band and description should still render. */
+   *  where the name band should still render. */
   showSetName?: boolean
   /** Show a "NOUVEAU" badge in the top-right corner. Used by the pull reveal to
    *  flag first-time cards without extra external wrappers. */
@@ -192,7 +190,6 @@ export function TcgCardFace({
   stats,
   element,
   archetype,
-  description,
   artPosition,
   showName = true,
   showSetName = true,
@@ -314,7 +311,7 @@ export function TcgCardFace({
         </span>
       )}
 
-      {/* Bottom stack: family tag + name band + description.
+      {/* Bottom stack: family tag + name band.
        *  Stats column floats just above this stack, inset from the frame. */}
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col">
         {!compact && stats && (
@@ -350,10 +347,8 @@ export function TcgCardFace({
               compact={compact}
               frameInset={frameInset}
             />
-            <Description
-              text={isOwned ? (description ?? null) : null}
-              compact={compact}
-            />
+            {/* Souffle sous le nom. */}
+            <div className="relative z-10 min-h-[10px]" />
           </>
         )}
       </div>
@@ -611,34 +606,6 @@ function Band({
       >
         {name}
       </span>
-    </div>
-  )
-}
-
-function Description({
-  text,
-  compact,
-}: {
-  text: string | null
-  compact: boolean
-}) {
-  // Sans texte, la carte ne garde qu'un souffle sous son nom ; avec, la grande
-  // carte réserve une hauteur constante pour que les cartes s'alignent.
-  const minHeight = text ? (compact ? undefined : '78px') : '10px'
-  return (
-    <div
-      className={`relative z-10 ${text ? (compact ? 'px-2 pt-2 pb-2' : 'px-3.25 pt-4 pb-2.75') : 'px-2 py-1'}`}
-      style={minHeight ? { minHeight } : undefined}
-    >
-      {text && (
-        <p
-          className={`m-0 text-white leading-[1.42] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] ${
-            compact ? 'text-[9px]' : 'text-[12px]'
-          }`}
-        >
-          {text}
-        </p>
-      )}
     </div>
   )
 }

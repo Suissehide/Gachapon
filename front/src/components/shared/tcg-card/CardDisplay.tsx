@@ -63,10 +63,9 @@ type Props = {
   stats?: Record<StatKey, number> | null
   element?: CardElement | null
   archetype?: CardArchetype | null
-  description?: string | null
   artPosition?: string
   newBadge?: boolean
-  /** Hide the family tag + name band + description — see `TcgCardFace`. */
+  /** Hide the family tag + name band — see `TcgCardFace`. */
   showName?: boolean
   /** Hide just the family/set tag above the name band — see `TcgCardFace`. */
   showSetName?: boolean
@@ -94,7 +93,6 @@ export function CardDisplay({
   stats,
   element,
   archetype,
-  description,
   artPosition,
   newBadge,
   showName,
@@ -259,7 +257,6 @@ export function CardDisplay({
               stats={stats}
               element={element}
               archetype={archetype}
-              description={description}
               artPosition={artPosition}
               newBadge={newBadge}
               showName={showName}
