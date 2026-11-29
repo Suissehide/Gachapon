@@ -9,11 +9,11 @@ ALTER COLUMN "hp" SET DATA TYPE BIGINT;
 -- Les PV de raid changent d'unité avec le moteur de grille. Les raids en
 -- cours gardent leurs proportions : barre et contributions sont remises à la
 -- même échelle. Un raid tué n'est pas touché.
-UPDATE "RaidAttack" a SET "damage" = round(a."damage" * 4110634.0 / 246000)
+UPDATE "RaidAttack" a SET "damage" = round(a."damage" * 4173384.0 / 246000)
 FROM "TeamRaid" r WHERE a."raidId" = r."id" AND r."killedAt" IS NULL;
 UPDATE "TeamRaid"
-SET "hp" = round("hp" * 4110634.0 / 246000),
-    "maxHp" = round("maxHp" * 4110634.0 / 246000)
+SET "hp" = round("hp" * 4173384.0 / 246000),
+    "maxHp" = round("maxHp" * 4173384.0 / 246000)
 WHERE "killedAt" IS NULL;
 
 -- La configuration suit la même échelle, quelle que soit sa valeur : une clé
@@ -21,11 +21,11 @@ WHERE "killedAt" IS NULL;
 -- trop courte, ou seize fois trop de points d'équipe. Les anciens défauts
 -- prennent exactement les nouveaux.
 UPDATE "GlobalConfig"
-SET "value" = round("value"::numeric * 4110634 / 246000)::text
+SET "value" = round("value"::numeric * 4173384 / 246000)::text
 WHERE "key" = 'raid.baseHpPerMember';
 UPDATE "GlobalConfig"
 SET "value" = CASE
-  WHEN "value" = '405' THEN '6772'
-  ELSE round("value"::numeric * 4110634 / 246000)::text
+  WHEN "value" = '405' THEN '6875'
+  ELSE round("value"::numeric * 4173384 / 246000)::text
 END
 WHERE "key" = 'teamPoints.damagePerPoint';
