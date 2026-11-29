@@ -106,7 +106,7 @@ describe('Collection routes', () => {
     })
     try {
       const inRoster = await postgresOrm.prisma.card.create({
-        data: { nameFr: `CollRoster${suffix}`, nameEn: `CollRoster${suffix}`, rarity: 'RARE', archetype: 'MAGE', element: 'EARTH', dropWeight: 1, setId: set.id, code: 'CEN-026' },
+        data: { nameFr: `CollRoster${suffix}`, nameEn: `CollRoster${suffix}`, rarity: 'RARE', archetype: 'MAGE', element: 'DARK', dropWeight: 1, setId: set.id, code: 'DEM-023' },
       })
       const offRoster = await postgresOrm.prisma.card.create({
         data: { nameFr: `CollFree${suffix}`, nameEn: `CollFree${suffix}`, rarity: 'RARE', dropWeight: 1, setId: set.id },
@@ -128,8 +128,8 @@ describe('Collection routes', () => {
         res.json().cards.map((c: any) => [c.card.id, c.card]),
       )
       const base = ({ baseHp, baseAtk, baseDef, baseSpd }: any) => ({ baseHp, baseAtk, baseDef, baseSpd })
-      expect(base(byCardId.get(inRoster.id))).toEqual(cardBaseStats('CEN-026'))
-      expect(cardBaseStats('CEN-026').baseHp).toBeGreaterThan(0)
+      expect(base(byCardId.get(inRoster.id))).toEqual(cardBaseStats('DEM-023'))
+      expect(cardBaseStats('DEM-023').baseHp).toBeGreaterThan(0)
       expect(base(byCardId.get(offRoster.id))).toEqual({ baseHp: 0, baseAtk: 0, baseDef: 0, baseSpd: 0 })
       expect(byCardId.get(inRoster.id)).not.toHaveProperty('passiveKey')
       expect(byCardId.get(offRoster.id)).not.toHaveProperty('passiveKey')
