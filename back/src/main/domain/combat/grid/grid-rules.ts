@@ -1,6 +1,6 @@
 /**
- * Réglages du combat sur grille. Les valeurs de rythme sont des points de
- * départ : les appelants passeront celles de `GlobalConfig`.
+ * Règles du combat sur grille. Ce sont des constantes du moteur, pas de la
+ * configuration : tout le contenu est réglé sur elles.
  */
 export type GridRules = {
   /** Seuil de défense K de `damageReduction`. */
