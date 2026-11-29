@@ -29,8 +29,7 @@ export function readDummyHistory(userId: string): DummyTry[] {
     const parsed: unknown = JSON.parse(
       localStorage.getItem(storageKey(userId)) ?? '[]',
     )
-    // Un essai sans durée date d'avant le combat de grille : il se comptait
-    // en tours et ne se compare plus aux nouveaux.
+    // Un essai sans durée ne se compare pas aux autres : il est écarté.
     return Array.isArray(parsed)
       ? (parsed as DummyTry[]).filter((t) => typeof t.durationMs === 'number')
       : []
