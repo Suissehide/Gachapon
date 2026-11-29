@@ -60,7 +60,6 @@ import { Route as AdminAdminRaidRouteImport } from './routes/_admin/admin.raid'
 import { Route as AdminAdminMediaRouteImport } from './routes/_admin/admin.media'
 import { Route as AdminAdminHealthRouteImport } from './routes/_admin/admin.health'
 import { Route as AdminAdminConfigRouteImport } from './routes/_admin/admin.config'
-import { Route as AdminAdminCombatDebugRouteImport } from './routes/_admin/admin.combat-debug'
 import { Route as AdminAdminCardsRouteImport } from './routes/_admin/admin.cards'
 import { Route as AdminAdminCapsuleLabRouteImport } from './routes/_admin/admin.capsule-lab'
 import { Route as AuthenticatedTeamIdRaidRouteImport } from './routes/_authenticated/team/$id_.raid'
@@ -325,11 +324,6 @@ const AdminAdminConfigRoute = AdminAdminConfigRouteImport.update({
   path: '/config',
   getParentRoute: () => AdminAdminRoute,
 } as any)
-const AdminAdminCombatDebugRoute = AdminAdminCombatDebugRouteImport.update({
-  id: '/combat-debug',
-  path: '/combat-debug',
-  getParentRoute: () => AdminAdminRoute,
-} as any)
 const AdminAdminCardsRoute = AdminAdminCardsRouteImport.update({
   id: '/cards',
   path: '/cards',
@@ -392,7 +386,6 @@ export interface FileRoutesByFullPath {
   '/oauth/success': typeof OauthSuccessRoute
   '/admin/capsule-lab': typeof AdminAdminCapsuleLabRoute
   '/admin/cards': typeof AdminAdminCardsRoute
-  '/admin/combat-debug': typeof AdminAdminCombatDebugRoute
   '/admin/config': typeof AdminAdminConfigRoute
   '/admin/health': typeof AdminAdminHealthRoute
   '/admin/media': typeof AdminAdminMediaRoute
@@ -448,7 +441,6 @@ export interface FileRoutesByTo {
   '/oauth/success': typeof OauthSuccessRoute
   '/admin/capsule-lab': typeof AdminAdminCapsuleLabRoute
   '/admin/cards': typeof AdminAdminCardsRoute
-  '/admin/combat-debug': typeof AdminAdminCombatDebugRoute
   '/admin/config': typeof AdminAdminConfigRoute
   '/admin/health': typeof AdminAdminHealthRoute
   '/admin/media': typeof AdminAdminMediaRoute
@@ -508,7 +500,6 @@ export interface FileRoutesById {
   '/oauth/success': typeof OauthSuccessRoute
   '/_admin/admin/capsule-lab': typeof AdminAdminCapsuleLabRoute
   '/_admin/admin/cards': typeof AdminAdminCardsRoute
-  '/_admin/admin/combat-debug': typeof AdminAdminCombatDebugRoute
   '/_admin/admin/config': typeof AdminAdminConfigRoute
   '/_admin/admin/health': typeof AdminAdminHealthRoute
   '/_admin/admin/media': typeof AdminAdminMediaRoute
@@ -567,7 +558,6 @@ export interface FileRouteTypes {
     | '/oauth/success'
     | '/admin/capsule-lab'
     | '/admin/cards'
-    | '/admin/combat-debug'
     | '/admin/config'
     | '/admin/health'
     | '/admin/media'
@@ -623,7 +613,6 @@ export interface FileRouteTypes {
     | '/oauth/success'
     | '/admin/capsule-lab'
     | '/admin/cards'
-    | '/admin/combat-debug'
     | '/admin/config'
     | '/admin/health'
     | '/admin/media'
@@ -682,7 +671,6 @@ export interface FileRouteTypes {
     | '/oauth/success'
     | '/_admin/admin/capsule-lab'
     | '/_admin/admin/cards'
-    | '/_admin/admin/combat-debug'
     | '/_admin/admin/config'
     | '/_admin/admin/health'
     | '/_admin/admin/media'
@@ -1085,13 +1073,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminConfigRouteImport
       parentRoute: typeof AdminAdminRoute
     }
-    '/_admin/admin/combat-debug': {
-      id: '/_admin/admin/combat-debug'
-      path: '/combat-debug'
-      fullPath: '/admin/combat-debug'
-      preLoaderRoute: typeof AdminAdminCombatDebugRouteImport
-      parentRoute: typeof AdminAdminRoute
-    }
     '/_admin/admin/cards': {
       id: '/_admin/admin/cards'
       path: '/cards'
@@ -1133,7 +1114,6 @@ declare module '@tanstack/react-router' {
 interface AdminAdminRouteChildren {
   AdminAdminCapsuleLabRoute: typeof AdminAdminCapsuleLabRoute
   AdminAdminCardsRoute: typeof AdminAdminCardsRoute
-  AdminAdminCombatDebugRoute: typeof AdminAdminCombatDebugRoute
   AdminAdminConfigRoute: typeof AdminAdminConfigRoute
   AdminAdminHealthRoute: typeof AdminAdminHealthRoute
   AdminAdminMediaRoute: typeof AdminAdminMediaRoute
@@ -1151,7 +1131,6 @@ interface AdminAdminRouteChildren {
 const AdminAdminRouteChildren: AdminAdminRouteChildren = {
   AdminAdminCapsuleLabRoute: AdminAdminCapsuleLabRoute,
   AdminAdminCardsRoute: AdminAdminCardsRoute,
-  AdminAdminCombatDebugRoute: AdminAdminCombatDebugRoute,
   AdminAdminConfigRoute: AdminAdminConfigRoute,
   AdminAdminHealthRoute: AdminAdminHealthRoute,
   AdminAdminMediaRoute: AdminAdminMediaRoute,

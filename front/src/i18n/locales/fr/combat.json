@@ -50,8 +50,7 @@
     "operations": {
       "loadCombatPoints": "Erreur lors du chargement des points de combat",
       "loadTeam": "Erreur lors du chargement de l'équipe",
-      "loadTeams": "Erreur lors du chargement des équipes",
-      "simulate": "Erreur lors de la simulation de combat"
+      "loadTeams": "Erreur lors du chargement des équipes"
     }
   },
   "elementGuide": {
@@ -250,14 +249,6 @@
     "yourPower": "Ta puissance",
     "recommended": "Recommandé"
   },
-  "floatingNumber": {
-    "elementAdvantage": "Avantage élémentaire",
-    "elementDisadvantage": "Désavantage élémentaire"
-  },
-  "unitPortrait": {
-    "setFallbackAlly": "Combat",
-    "setFallbackEnemy": "Adversaire"
-  },
   "teamDock": {
     "power": "Puissance",
     "noCards": "Aucune carte"
@@ -267,28 +258,6 @@
     "resume": "Reprendre",
     "pause": "Pause",
     "skip": "Passer"
-  },
-  "unitStatus": {
-    "BURN": "Brûlure",
-    "POISON": "Poison",
-    "STUN": "Étourdi",
-    "WEAKEN": "Affaibli",
-    "SUNDER": "Armure brisée",
-    "SHIELD": "Bouclier",
-    "HUNTED": "Traqué",
-    "turns_other": "{{count}} tours restants",
-    "perTurn": "{{value}} dégâts par tour",
-    "pct": "-{{value}} %",
-    "shield": "{{value}} PV absorbés",
-    "turns_one": "{{count}} tour restant",
-    "EMPOWER": "Puissance",
-    "FORTIFY": "Fortification",
-    "BANNER": "Bannière",
-    "FURY": "Furie",
-    "atkUp": "+{{value}} % ATQ",
-    "defUp": "+{{value}} % DEF",
-    "dmgUp": "+{{value}} % dégâts",
-    "ultimateGauge": "Ultime : {{charge}} / {{cadence}} actions"
   },
   "grid": {
     "summon": "Invocation",

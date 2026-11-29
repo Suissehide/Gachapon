@@ -1,30 +1,23 @@
 {
   "TANK": {
-    "name": "Tank",
-    "ultimateName": "Mur de boucliers"
+    "name": "Tank"
   },
   "SUPPORT": {
-    "name": "Soutien",
-    "ultimateName": "Prière"
+    "name": "Soutien"
   },
   "FIGHTER": {
-    "name": "Combattant",
-    "ultimateName": "Coup de boutoir"
+    "name": "Combattant"
   },
   "BALANCED": {
-    "name": "Équilibré",
-    "ultimateName": "Assaut"
+    "name": "Équilibré"
   },
   "RANGER": {
-    "name": "Tireur",
-    "ultimateName": "Tir double"
+    "name": "Tireur"
   },
   "ASSASSIN": {
-    "name": "Assassin",
-    "ultimateName": "Lames jumelles"
+    "name": "Assassin"
   },
   "MAGE": {
-    "name": "Mage",
-    "ultimateName": "Déluge"
+    "name": "Mage"
   }
 }

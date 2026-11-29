@@ -26,10 +26,6 @@ export function archetypeName(archetype: CardArchetype): string {
   return i18n.t(`archetypes:${archetype}.name`)
 }
 
-export function ultimateName(archetype: CardArchetype): string {
-  return i18n.t(`archetypes:${archetype}.ultimateName`)
-}
-
 /** Options `Select` des sept archétypes (admin). */
 export const ARCHETYPE_OPTIONS = CARD_ARCHETYPES.map((archetype) => ({
   value: archetype,
