@@ -1,5 +1,5 @@
 import { damageReduction } from '../combat-stats.domain'
-import { elementMultiplier } from '../element'
+import { elementMultiplier, elementRelation } from '../element'
 import type { GridRules } from './grid-rules'
 
 export type Striker = {
@@ -31,6 +31,7 @@ export const lifestealOf = (lost: number, lifesteal: number): number =>
 
 /**
  * Dégâts d'une attaque de base : critique, puis élément, puis défense.
+ * L'avantage élémentaire ajoute sa part à la chance de critique.
  * `critRoll` est un tirage dans [0, 1[ fourni par l'appelant.
  */
 export function basicHit(
@@ -39,7 +40,11 @@ export function basicHit(
   rules: GridRules,
   critRoll: number,
 ): BasicHit {
-  const crit = critRoll < attacker.critRate / 100
+  const advantage =
+    elementRelation(attacker.element, target.element) === 'ADVANTAGE'
+  const critRate =
+    attacker.critRate + (advantage ? rules.elementAdvantageCritBonus : 0)
+  const crit = critRoll < critRate / 100
   const elementMult = elementMultiplier(
     attacker.element,
     target.element,
