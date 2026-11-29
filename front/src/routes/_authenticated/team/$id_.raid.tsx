@@ -20,7 +20,7 @@ import {
   BattlePrepModal,
   RewardPill,
 } from '../../../components/battle/BattlePrepModal.tsx'
-import { GridBattle } from '../../../components/battle/gridProto/GridBattle.tsx'
+import { GridBattle } from '../../../components/battle/grid/GridBattle.tsx'
 import {
   RESULT_BADGE_TIMEOUT,
   RESULT_BADGE_WIN,

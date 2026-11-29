@@ -25,7 +25,7 @@ import type { BattleResult, WandererView } from '../../api/campaign.api.ts'
 import {
   formatBattleTime,
   GridBattle,
-} from '../../components/battle/gridProto/GridBattle.tsx'
+} from '../../components/battle/grid/GridBattle.tsx'
 import {
   CardDropReward,
   DropRail,
