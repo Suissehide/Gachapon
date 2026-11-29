@@ -96,6 +96,41 @@ describe('admin raid routes', () => {
     expect(res.json().appearance).toBe('monsters/bosses/BOSS-015')
   })
 
+  it('PATCH /admin/raid/bosses/:element refuse une apparence vide', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/admin/raid/bosses/WATER',
+      headers: { cookie: cookies },
+      payload: { appearance: '' },
+    })
+    expect(res.statusCode).toBe(400)
+    const boss = await prisma.raidBoss.findUniqueOrThrow({ where: { element: 'WATER' } })
+    expect(boss.appearance).toBe('monsters/bosses/BOSS-015')
+  })
+
+  it('PATCH /admin/raid/bosses/:element accepte l’apparence seule et ignore une ancienne fiche', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/admin/raid/bosses/WATER',
+      headers: { cookie: cookies },
+      payload: { appearance: 'monsters/bosses/BOSS-012', spec: { baseHp: 1 } },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().appearance).toBe('monsters/bosses/BOSS-012')
+    expect(res.json()).not.toHaveProperty('spec')
+    expect(res.json().name).toBe('Nérée, la Marée')
+  })
+
+  it('PATCH /admin/raid/bosses/:element refuse un corps qui ne porte que l’ancienne fiche', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/admin/raid/bosses/WATER',
+      headers: { cookie: cookies },
+      payload: { spec: { appearance: 'monsters/bosses/BOSS-001' } },
+    })
+    expect(res.statusCode).toBe(400)
+  })
+
   it('PATCH /admin/raid/bosses/LIGHT est refusé (pas de boss hors cycle)', async () => {
     const res = await app.inject({
       method: 'PATCH',

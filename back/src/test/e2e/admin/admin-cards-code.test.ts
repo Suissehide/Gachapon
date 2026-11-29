@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { cardBaseStats } from '../../../main/domain/combat/grid/grid-card-power'
 import { buildTestApp } from '../../helpers/build-test-app'
 
 describe('Code de carte', () => {
@@ -14,7 +15,11 @@ describe('Code de carte', () => {
   const codeOf = async (id: string) =>
     (await prisma().card.findUniqueOrThrow({ where: { id } })).code
 
-  async function createCard(name: string, imageUrl: string) {
+  async function createCard(
+    name: string,
+    imageUrl: string,
+    extra: Record<string, string> = {},
+  ) {
     const FormData = (await import('form-data')).default
     const form = new FormData()
     form.append('nameFr', name)
@@ -24,6 +29,9 @@ describe('Code de carte', () => {
     form.append('dropWeight', '10')
     form.append('archetype', 'MAGE')
     form.append('imageUrl', imageUrl)
+    for (const [field, value] of Object.entries(extra)) {
+      form.append(field, value)
+    }
     return app.inject({
       method: 'POST',
       url: '/admin/cards',
@@ -125,6 +133,78 @@ describe('Code de carte', () => {
       200,
     )
     expect(await codeOf(id)).toBe('HUM-002')
+  })
+
+  it('donne à une carte du roster son élément, son archétype et sa rareté, quoi qu’on envoie', async () => {
+    // CEN-026 : rare, Mage, Terre au roster ; le formulaire envoie COMMON et
+    // MAGE (défauts de `createCard`), on y ajoute un autre élément.
+    const res = await createCard(`Centaure${suffix}`, 'cards/centaurs/CEN-026.png', {
+      element: 'FIRE',
+      archetype: 'TANK',
+    })
+    expect(res.statusCode).toBe(201)
+    const created = res.json()
+    expect(created).toMatchObject({
+      code: 'CEN-026',
+      inRoster: true,
+      rarity: 'RARE',
+      archetype: 'MAGE',
+      element: 'EARTH',
+      ...cardBaseStats('CEN-026'),
+    })
+
+    const patched = await app.inject({
+      method: 'PATCH',
+      url: `/admin/cards/${created.id}`,
+      headers: { cookie: cookies },
+      payload: { rarity: 'LEGENDARY', archetype: 'TANK', element: 'WATER', nameFr: `Centaure bis ${suffix}` },
+    })
+    expect(patched.statusCode).toBe(200)
+    expect(patched.json()).toMatchObject({
+      nameFr: `Centaure bis ${suffix}`,
+      inRoster: true,
+      rarity: 'RARE',
+      archetype: 'MAGE',
+      element: 'EARTH',
+    })
+
+    const list = await app.inject({
+      method: 'GET',
+      url: `/admin/cards?setId=${setId}`,
+      headers: { cookie: cookies },
+    })
+    expect(
+      list.json().cards.find((c: { id: string }) => c.id === created.id).inRoster,
+    ).toBe(true)
+  })
+
+  it('laisse l’élément, l’archétype et la rareté d’une carte hors roster à l’administration, et ignore les stats envoyées', async () => {
+    const res = await createCard(`HorsRoster${suffix}`, 'cards/libre/y.png', {
+      element: 'FIRE',
+      baseHp: '999',
+      passiveKey: 'BANNER',
+    })
+    expect(res.statusCode).toBe(201)
+    const created = res.json()
+    expect(created).toMatchObject({
+      code: null,
+      inRoster: false,
+      rarity: 'COMMON',
+      archetype: 'MAGE',
+      element: 'FIRE',
+      baseHp: 0,
+    })
+    expect(created).not.toHaveProperty('passiveKey')
+
+    const patched = await app.inject({
+      method: 'PATCH',
+      url: `/admin/cards/${created.id}`,
+      headers: { cookie: cookies },
+      payload: { rarity: 'EPIC', baseHp: 999, passiveKey: 'BANNER' },
+    })
+    expect(patched.statusCode).toBe(200)
+    expect(patched.json()).toMatchObject({ rarity: 'EPIC', baseHp: 0, inRoster: false })
+    expect(patched.json()).not.toHaveProperty('passiveKey')
   })
 
   it('refuse une seconde carte au même code', async () => {

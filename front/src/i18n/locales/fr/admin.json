@@ -41,7 +41,7 @@
       "elementPlaceholder": "Aucun",
       "dropWeightLabel": "Poids de drop",
       "archetypeLabel": "Archétype",
-      "passiveKeyLabel": "Passif (clé, optionnel)",
+      "rosterHint": "Si le nom du fichier de l'image est un code du roster (ex. CEN-026), le roster fait foi : l'élément, l'archétype et la rareté de la carte seront les siens.",
       "uploadOption": "Upload",
       "libraryOption": "Bibliothèque",
       "changeImage": "Changer l'image",
@@ -50,6 +50,7 @@
       "submit": "Créer"
     },
     "editSheet": {
+      "rosterLocked": "Carte du roster : son élément, son archétype et sa rareté viennent du roster et ne se modifient pas ici.",
       "imageLabel": "Image",
       "previewAlt": "Aperçu",
       "noImage": "Aucune image",
@@ -425,11 +426,6 @@
       "nameFrLabel": "Nom (français)",
       "nameEnLabel": "Nom (anglais)",
       "appearanceLabel": "Image (clé MinIO, ex. monsters/bosses/BOSS-010)",
-      "baseAtkLabel": "ATK de base",
-      "baseDefLabel": "DEF de base",
-      "baseSpdLabel": "VIT de base",
-      "attackPatternLabel": "Pattern d'attaque",
-      "passiveKeyLabel": "Passif (clé, vide = aucun)",
       "save": "Enregistrer"
     },
     "tier": {
