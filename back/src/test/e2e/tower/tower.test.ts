@@ -90,18 +90,7 @@ describe('routes de tour', () => {
         labelFr: 'Étage 1',
         labelEn: 'Étage 1',
         order: 1,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
+        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -129,18 +118,7 @@ describe('routes de tour', () => {
         labelFr: 'Étage 5',
         labelEn: 'Étage 5',
         order: 5,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
+        enemyTeam: [],
         lootTable: {
           firstClear: { gold: 0, dust: 0, xp: 0, guaranteedEquipment: null },
           farm: { gold: 0, dust: 0, xp: 0, equipmentWeights: {} },
@@ -175,18 +153,7 @@ describe('routes de tour', () => {
         labelFr: 'Étage 1',
         labelEn: 'Étage 1',
         order: 1,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
+        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 200,

@@ -154,8 +154,8 @@ export const MAIN_STAT_SCALE: Record<string, Record<CardRarity, number>> = {
   atkFlat: { COMMON: 18, UNCOMMON: 28, RARE: 45, EPIC: 72, LEGENDARY: 115 },
   defFlat: { COMMON: 8, UNCOMMON: 12, RARE: 20, EPIC: 32, LEGENDARY: 50 },
   // La vitesse ne suit pas le niveau de la carte (base ~100), donc un point
-  // plat vaut un point de %. Au banc (scripts/tower-sim.ts, équipe de référence
-  // face aux étages 10/15/20), +10 % de VIT vaut +10 % d'ATQ ou de PV : le
+  // plat vaut un point de %. Mesuré avec l'équipe de référence face aux
+  // étages 10/15/20 des tours, +10 % de VIT vaut +10 % d'ATQ ou de PV : le
   // barème suit donc celui des stats en %, ni plus ni moins.
   spdFlat: { COMMON: 6, UNCOMMON: 9, RARE: 13, EPIC: 18, LEGENDARY: 24 },
   hpFlat: { COMMON: 80, UNCOMMON: 130, RARE: 210, EPIC: 340, LEGENDARY: 540 },

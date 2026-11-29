@@ -8,19 +8,8 @@ import {
 import { buildTestApp } from '../../helpers/build-test-app'
 import { overrideConfig } from '../../helpers/config-overrides'
 
-const WEAK_BOSS_SPEC = {
-  baseHp: 100,
-  baseAtk: 1,
-  baseDef: 0,
-  baseSpd: 50,
-  level: 1,
-  palier: 1,
-  attackPattern: 'BASIC',
-  passiveKey: null,
-  element: 'FIRE',
-  appearance: 'monsters/bosses/BOSS-010',
- 
-}
+// La fiche d'un boss ne porte que son image.
+const WEAK_BOSS_SPEC = { appearance: 'monsters/bosses/BOSS-010' }
 
 const HP_PER_MEMBER = 1000
 const DAY_MS = 86_400_000
@@ -146,12 +135,12 @@ describe('raid — difficulté progressive', () => {
         element,
         nameFr: 'Boss de difficulté',
         nameEn: 'Boss de difficulté',
-        spec: { ...WEAK_BOSS_SPEC, element },
+        spec: WEAK_BOSS_SPEC,
       },
       update: {
         nameFr: 'Boss de difficulté',
         nameEn: 'Boss de difficulté',
-        spec: { ...WEAK_BOSS_SPEC, element },
+        spec: WEAK_BOSS_SPEC,
       },
     })
     bossId = boss.id

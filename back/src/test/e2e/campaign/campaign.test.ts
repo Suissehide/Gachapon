@@ -151,19 +151,7 @@ describe('Campaign routes', () => {
         labelEn: '1-1',
         isBoss: false,
         order: 1,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-            // Stats écrites à la main (non mises à l'échelle par enemyScale) => 1.
-           
-          },
-        ],
+        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -220,18 +208,7 @@ describe('Campaign routes', () => {
         labelEn: '1-2',
         isBoss: false,
         order: 2,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
+        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 10,
@@ -266,18 +243,7 @@ describe('Campaign routes', () => {
         labelEn: '1-3',
         isBoss: false,
         order: 3,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
+        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 10,

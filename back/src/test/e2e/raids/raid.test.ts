@@ -16,19 +16,8 @@ import { overrideConfig } from '../../helpers/config-overrides'
  * La ligne de boss en base ne donne plus que le nom et l'illustration : le
  * combat joue le boss de raid de l'élément, tel que le contenu le décrit.
  */
-const WEAK_BOSS_SPEC = {
-  baseHp: 100,
-  baseAtk: 1,
-  baseDef: 0,
-  baseSpd: 50,
-  level: 1,
-  palier: 1,
-  attackPattern: 'BASIC',
-  passiveKey: null,
-  element: 'FIRE',
-  appearance: 'monsters/bosses/BOSS-010',
- 
-}
+// La fiche d'un boss ne porte que son image.
+const WEAK_BOSS_SPEC = { appearance: 'monsters/bosses/BOSS-010' }
 
 // PV par membre énormes : aucune attaque de test ne franchit un palier par
 // accident. Les paliers sont testés en forçant `hp` directement en base.
@@ -96,8 +85,8 @@ describe('routes de raid', () => {
     const element = raidElementForWeek(raidWeekKey(new Date()))
     await prisma.raidBoss.upsert({
       where: { element },
-      create: { element, nameFr: 'Boss de test', nameEn: 'Boss de test', spec: { ...WEAK_BOSS_SPEC, element } },
-      update: { nameFr: 'Boss de test', nameEn: 'Boss de test', spec: { ...WEAK_BOSS_SPEC, element } },
+      create: { element, nameFr: 'Boss de test', nameEn: 'Boss de test', spec: WEAK_BOSS_SPEC },
+      update: { nameFr: 'Boss de test', nameEn: 'Boss de test', spec: WEAK_BOSS_SPEC },
     })
     // Paliers de référence pris sur RAID_TIERS
     // (src/main/domain/content/raid.definitions.ts), pas

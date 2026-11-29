@@ -18,19 +18,8 @@ import {
  * leur ordre de grandeur — c'est tout ce dont ce fichier a besoin, il ne
  * teste ni le combat ni les paliers de récompense du raid.
  */
-const WEAK_BOSS_SPEC = {
-  baseHp: 100,
-  baseAtk: 1,
-  baseDef: 0,
-  baseSpd: 50,
-  level: 1,
-  palier: 1,
-  attackPattern: 'BASIC',
-  passiveKey: null,
-  element: 'FIRE',
-  appearance: 'monsters/bosses/BOSS-010',
- 
-}
+// La fiche d'un boss ne porte que son image.
+const WEAK_BOSS_SPEC = { appearance: 'monsters/bosses/BOSS-010' }
 
 describe("progression d'équipe : les quatre sources de points", () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -320,12 +309,12 @@ describe("progression d'équipe : les quatre sources de points", () => {
         element,
         nameFr: 'Boss de progression',
         nameEn: 'Boss de progression',
-        spec: { ...WEAK_BOSS_SPEC, element },
+        spec: WEAK_BOSS_SPEC,
       },
       update: {
         nameFr: 'Boss de progression',
         nameEn: 'Boss de progression',
-        spec: { ...WEAK_BOSS_SPEC, element },
+        spec: WEAK_BOSS_SPEC,
       },
     })
   })

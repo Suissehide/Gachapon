@@ -1,9 +1,9 @@
 import type { PrismaClient } from '../../src/generated/client'
 import {
+  RAID_BOSS_APPEARANCE,
   RAID_BOSS_NAME,
   RAID_BOSS_NAME_EN,
   RAID_TIERS,
-  raidBossSpec,
   raidTierLabelEn,
   raidTierLabelFr,
 } from '../../src/main/domain/content/raid.definitions'
@@ -18,18 +18,21 @@ type Tx = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]
  */
 export async function seedRaid(tx: Tx): Promise<void> {
   for (const element of TOWER_ELEMENTS) {
+    // La fiche du boss ne porte que son image : ses stats de combat viennent
+    // du catalogue de monstres.
+    const spec = { appearance: RAID_BOSS_APPEARANCE[element] }
     await tx.raidBoss.upsert({
       where: { element },
       create: {
         element,
         nameFr: RAID_BOSS_NAME[element],
         nameEn: RAID_BOSS_NAME_EN[element],
-        spec: raidBossSpec(element),
+        spec,
       },
       update: {
         nameFr: RAID_BOSS_NAME[element],
         nameEn: RAID_BOSS_NAME_EN[element],
-        spec: raidBossSpec(element),
+        spec,
       },
     })
   }

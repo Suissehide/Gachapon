@@ -1,5 +1,4 @@
 import Boom from '@hapi/boom'
-import { z } from 'zod/v4'
 
 import type { Prisma } from '../../../generated/client'
 import type { EquipmentSet, EquipmentSlot } from '../../../generated/enums'
@@ -79,38 +78,6 @@ const RARITY_ORDER: Rarity[] = [
   'EPIC',
   'LEGENDARY',
 ]
-
-// Un ennemi stocké dans CampaignStage.enemyTeam (Json). Schéma Zod = source
-// unique du type + parse type-safe du Json Prisma (pas de cast unknown).
-const enemySpecSchema = z.object({
-  baseHp: z.number(),
-  baseAtk: z.number(),
-  baseDef: z.number(),
-  baseSpd: z.number(),
-  level: z.number(),
-  palier: z.number(),
-  attackPattern: z
-    .enum(['BASIC', 'AOE_3', 'MULTI_2', 'MONO_AMPLIFIED', 'MONO_DOUBLE'])
-    .optional(),
-  passiveKey: z.string().nullish(),
-  // Élément (FIRE/WATER/NATURE/EARTH/LIGHT/DARK) ; absent => neutre.
-  element: z.string().nullish(),
-  // Sous-chemin MinIO sans cards/ ni .png, ex. "monsters/slimes/SLIME-001".
-  // Purement cosmétique. Absent => placeholder côté front.
-  appearance: z.string().nullish(),
-  // Stats de stuff : absentes => valeurs de base (GlobalConfig). Point
-  // d'extension pour un seed futur (ex. boss « bourreau » à 40 % de critRate) ;
-  // aucun ennemi ne les surcharge à ce jour.
-  critRate: z.number().optional(),
-  critDmg: z.number().optional(),
-  armorPen: z.number().optional(),
-  lifesteal: z.number().optional(),
-})
-// Exportés pour wandering-monster.domain.ts : même schéma de parsing du Json
-// `enemyTeam`, pour que la vue du monstre errant lise l'ennemi de tête
-// exactement comme getCampaign le fait pour la case d'étage.
-export const enemyTeamSchema = z.array(enemySpecSchema)
-export type EnemySpec = z.infer<typeof enemySpecSchema>
 
 interface FirstClearLoot {
   gold: number
