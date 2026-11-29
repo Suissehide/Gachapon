@@ -8,22 +8,6 @@
  */
 
 import type { TowerElement } from '../tower/tower-slots'
-import { ENEMY_DEF_MULT, RARITY_BASE } from './campaign.definitions'
-
-// Profil épique de campagne, même source unique que les tours.
-const BASE = RARITY_BASE.EPIC
-
-/**
- * Échelle de puissance du boss (même logique que FLOOR_SCALE en tour, où
- * l'étage 10 vaut 16,9). Mesurée le 2026-09-08 (docs/superpowers/mesures/
- * 2026-09-08-raid/rapport.md) : à 12, l'équipe de référence (3 épiques
- * palier 5, gear epic, un contre-pick) subit ~8,7 attaques du boss en
- * moyenne avant d'être anéantie — dans la cible de 7 à 9 tours sur 10 — donc
- * la valeur provisoire est conservée telle quelle plutôt que déplacée à
- * l'aveugle. Elle ne porte que sur l'ATQ : la DEF du boss suit
- * ENEMY_DEF_MULT, comme tous les ennemis.
- */
-export const RAID_BOSS_SCALE = 12
 
 /**
  * Images de boss déjà présentes dans MinIO (monsters/bosses/BOSS-001..019).
@@ -50,24 +34,6 @@ export const RAID_BOSS_NAME_EN: Record<TowerElement, string> = {
   WATER: 'Nereus, the Tide',
   NATURE: 'Sylva, the Bramble',
   EARTH: 'Gorm, the Rock',
-}
-
-/** Même forme que towerEnemyTeam (tower.definitions.ts), une seule unité. */
-export function raidBossSpec(element: TowerElement) {
-  return {
-    // Ignoré en combat (PV simulés infinis, RAID_BOSS_SIM_HP) — gardé pour
-    // rester conforme à enemySpecSchema.
-    baseHp: BASE.hp,
-    baseAtk: Math.round(BASE.atk * RAID_BOSS_SCALE),
-    baseDef: Math.round(BASE.def * ENEMY_DEF_MULT),
-    baseSpd: BASE.spd,
-    level: 1,
-    palier: 1,
-    attackPattern: 'AOE_3',
-    passiveKey: null,
-    element,
-    appearance: RAID_BOSS_APPEARANCE[element],
-  }
 }
 
 export const RAID_TIERS = [

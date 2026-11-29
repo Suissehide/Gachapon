@@ -2,10 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
-import {
-  bossEnemyTeam,
-  bossLoot,
-} from '../../../main/domain/content/campaign.definitions'
+import { bossLoot } from '../../../main/domain/content/campaign.definitions'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { randomTestIpv6 } from '../../helpers/guest'
 
@@ -51,7 +48,7 @@ describe('fin de jeu — déblocage après la migration', () => {
         labelFr: '15-10 Boss',
         labelEn: '15-10 Boss',
         isBoss: true,
-        enemyTeam: bossEnemyTeam(15, 10),
+        enemyTeam: [],
         lootTable: bossLoot(15),
         order: 150,
       },

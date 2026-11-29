@@ -15,11 +15,13 @@ export async function seedTowerFloors(tx: Tx): Promise<void> {
   for (const etage of buildTowerFloors()) {
     await tx.towerFloor.upsert({
       where: { element_index: { element: etage.element, index: etage.index } },
-      create: etage,
+      // Les ennemis d'un étage viennent du catalogue de monstres : la colonne
+      // reste vide.
+      create: { ...etage, enemyTeam: [] },
       update: {
         labelFr: etage.labelFr,
         labelEn: etage.labelEn,
-        enemyTeam: etage.enemyTeam,
+        enemyTeam: [],
         lootTable: etage.lootTable,
         order: etage.order,
       },

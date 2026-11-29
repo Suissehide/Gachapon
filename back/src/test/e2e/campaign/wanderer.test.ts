@@ -160,18 +160,6 @@ describe('GET /campaign/wanderer', () => {
     app = await buildTestApp()
     prisma = (app as any).iocContainer.postgresOrm.prisma
 
-    const enemy = (n: number) => ({
-      baseHp: 100,
-      baseAtk: 10,
-      baseDef: 5,
-      baseSpd: 50,
-      level: 1,
-      palier: 1,
-     
-      attackPattern: 'BASIC',
-      element: 'FIRE',
-      appearance: `monsters/slimes/SLIME-${suffix}-${n}`,
-    })
     const lootTable = {
       firstClear: { gold: 10, dust: 5, xp: 1 },
       farm: {
@@ -201,17 +189,13 @@ describe('GET /campaign/wanderer', () => {
           labelEn: `${chapter}-${index}`,
           isBoss: false,
           order: chapter * 100 + index,
-          enemyTeam: [enemy(index)],
+          enemyTeam: [],
           lootTable,
         },
       })
     }
 
-    const fightStage = (
-      index: number,
-      spec: Record<string, number>,
-      inChapter = chapter,
-    ) =>
+    const fightStage = (index: number, inChapter = chapter) =>
       prisma.campaignStage.create({
         data: {
           chapter: inChapter,
@@ -220,21 +204,12 @@ describe('GET /campaign/wanderer', () => {
           labelEn: `${inChapter}-${index}`,
           isBoss: false,
           order: inChapter * 100 + index,
-          enemyTeam: [{ ...enemy(index), ...spec }],
+          enemyTeam: [],
           lootTable: { ...lootTable, farm: { ...lootTable.farm, ...WEAK_FARM } },
         },
       })
-    stageIds.weak = (
-      await fightStage(5, { baseHp: 1, baseAtk: 1, baseDef: 0, baseSpd: 1 })
-    ).id
-    stageIds.strong = (
-      await fightStage(6, {
-        baseHp: 100_000_000,
-        baseAtk: 10_000_000,
-        baseDef: 100_000,
-        baseSpd: 10_000,
-      }, STRONG_CHAPTER)
-    ).id
+    stageIds.weak = (await fightStage(5)).id
+    stageIds.strong = (await fightStage(6, STRONG_CHAPTER)).id
 
     // La carte de l'équipe sert aussi de pool non vide pour le lot « carte ».
     const set = await prisma.cardSet.create({

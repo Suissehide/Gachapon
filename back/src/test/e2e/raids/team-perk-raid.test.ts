@@ -112,19 +112,7 @@ describe('Bonus équipe `raid` — attaques par jour', () => {
         element,
         nameFr: 'Boss bonus raid',
         nameEn: 'Boss bonus raid',
-        spec: {
-          baseHp: 100,
-          baseAtk: 1,
-          baseDef: 0,
-          baseSpd: 50,
-          level: 1,
-          palier: 1,
-          attackPattern: 'BASIC',
-          passiveKey: null,
-          element,
-          appearance: 'monsters/bosses/BOSS-010',
-         
-        },
+        spec: { appearance: 'monsters/bosses/BOSS-010' },
       },
       update: {},
     })
