@@ -92,8 +92,8 @@ function lootMult(globalStageNumber: number): number {
 }
 
 // Le bestiaire (familles, sprites, élément par famille) vit dans
-// `bestiary.definitions.ts` : les tours y puisent aussi, et une seule table
-// évite qu'un monstre ait un élément en campagne et un autre en tour.
+// `bestiary.definitions.ts` : une seule table, pour qu'un monstre ait le même
+// élément dans tous les modes.
 //
 // Le chapitre 5 (CHAPTER_FAMILIES) n'a que 2 familles (krakens, wyverns) :
 // ses étages ne présentent que 2 éléments, les autres chapitres 3.
