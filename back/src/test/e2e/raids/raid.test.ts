@@ -216,6 +216,7 @@ describe('routes de raid', () => {
     expect(body.weekKey).toBe(raidWeekKey(new Date()))
     expect(body.boss.element).toBe(raidElementForWeek(body.weekKey))
     expect(body.boss.name).toBe('Boss de test')
+    expect(body.boss.imageUrl).toContain(BOSS_APPEARANCE)
     expect(body.memberCountAtStart).toBe(2)
     expect(body.maxHp).toBe(HUGE_HP_PER_MEMBER * 2)
     expect(body.hp).toBe(body.maxHp)

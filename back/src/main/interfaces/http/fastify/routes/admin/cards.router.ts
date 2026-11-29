@@ -4,6 +4,7 @@ import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
 import type { CardRarity } from '../../../../../../generated/enums'
 import { cardBaseStats } from '../../../../../domain/combat/grid/grid-card-power'
+import { rosterIdentity } from '../../../../../domain/content/roster-code'
 import { errorMessage } from '../../../../../infra/i18n/error-messages'
 import {
   adminCardFieldsSchema,
@@ -60,6 +61,8 @@ export const adminCardsRouter: FastifyPluginCallbackZod = (fastify) => {
   ) => ({
     ...card,
     ...cardBaseStats(card.code),
+    // Au roster, l'élément, l'archétype et la rareté ne se modifient pas.
+    inRoster: rosterIdentity(card.code) !== null,
     imageUrl: resolve(card.imageUrl),
   })
 

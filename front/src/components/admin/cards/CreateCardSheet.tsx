@@ -1,6 +1,5 @@
-import { useStore } from '@tanstack/react-form'
 import { Images, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ARCHETYPE_OPTIONS } from '../../../constants/archetypes.constant'
@@ -14,19 +13,7 @@ import { SegmentedControl } from '../../ui/segmentedControl'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../../ui/sheet'
 import { MediaPickerModal } from '../media/MediaPickerModal'
 
-const STATS_BY_RARITY: Record<
-  string,
-  { baseHp: number; baseAtk: number; baseDef: number; baseSpd: number }
-> = {
-  COMMON: { baseHp: 100, baseAtk: 10, baseDef: 5, baseSpd: 90 },
-  UNCOMMON: { baseHp: 140, baseAtk: 14, baseDef: 7, baseSpd: 95 },
-  RARE: { baseHp: 200, baseAtk: 20, baseDef: 10, baseSpd: 100 },
-  EPIC: { baseHp: 320, baseAtk: 32, baseDef: 16, baseSpd: 105 },
-  LEGENDARY: { baseHp: 500, baseAtk: 50, baseDef: 25, baseSpd: 110 },
-}
-
 const DEFAULT_RARITY = 'COMMON'
-const DEFAULT_STATS = STATS_BY_RARITY[DEFAULT_RARITY]
 
 type CardFormValues = {
   nameFr: string
@@ -34,11 +21,6 @@ type CardFormValues = {
   setId: string
   rarity: string
   dropWeight?: number
-  baseHp?: number
-  baseAtk?: number
-  baseDef?: number
-  baseSpd?: number
-  passiveKey: string
   element: string
   archetype: string
   image: File | null
@@ -46,7 +28,7 @@ type CardFormValues = {
 
 /**
  * Sérialise le formulaire en FormData. Extrait de `onSubmit` pour garder ce
- * dernier lisible : les champs optionnels (passif, élément, image) ne sont
+ * dernier lisible : les champs optionnels (élément, image) ne sont
  * envoyés que s'ils sont renseignés, le back distinguant absent de vide.
  */
 function buildCardFormData(
@@ -61,13 +43,6 @@ function buildCardFormData(
   fd.append('rarity', value.rarity)
   fd.append('dropWeight', String(value.dropWeight ?? 1))
   fd.append('archetype', value.archetype)
-  fd.append('baseHp', String(value.baseHp ?? DEFAULT_STATS.baseHp))
-  fd.append('baseAtk', String(value.baseAtk ?? DEFAULT_STATS.baseAtk))
-  fd.append('baseDef', String(value.baseDef ?? DEFAULT_STATS.baseDef))
-  fd.append('baseSpd', String(value.baseSpd ?? DEFAULT_STATS.baseSpd))
-  if (value.passiveKey.trim()) {
-    fd.append('passiveKey', value.passiveKey.trim())
-  }
   if (value.element) {
     fd.append('element', value.element)
   }
@@ -138,7 +113,6 @@ function CreateCardForm({
     defaultImageUrl ?? null,
   )
   const [pickerOpen, setPickerOpen] = useState(false)
-  const userTouchedStatsRef = useRef(false)
   const { t } = useTranslation('admin')
 
   const setOptions = sets.map((s) => ({ value: s.id, label: s.name }))
@@ -150,11 +124,6 @@ function CreateCardForm({
       setId: defaultSetId ?? sets[0]?.id ?? '',
       rarity: DEFAULT_RARITY,
       dropWeight: 1 as number | undefined,
-      baseHp: DEFAULT_STATS.baseHp as number | undefined,
-      baseAtk: DEFAULT_STATS.baseAtk as number | undefined,
-      baseDef: DEFAULT_STATS.baseDef as number | undefined,
-      baseSpd: DEFAULT_STATS.baseSpd as number | undefined,
-      passiveKey: '',
       archetype: 'BALANCED',
       element: '',
       image: null as File | null,
@@ -170,26 +139,6 @@ function CreateCardForm({
       onCreate(buildCardFormData(value, imageMode, pickedUrl))
     },
   })
-
-  // Watch rarity changes to pre-fill stats — only when user hasn't manually edited them.
-  const rarity = useStore(form.store, (s) => s.values.rarity)
-  useEffect(() => {
-    if (userTouchedStatsRef.current) {
-      return
-    }
-    const preset = STATS_BY_RARITY[rarity]
-    if (!preset) {
-      return
-    }
-    form.setFieldValue('baseHp', preset.baseHp)
-    form.setFieldValue('baseAtk', preset.baseAtk)
-    form.setFieldValue('baseDef', preset.baseDef)
-    form.setFieldValue('baseSpd', preset.baseSpd)
-  }, [rarity, form])
-
-  const markStatsTouched = () => {
-    userTouchedStatsRef.current = true
-  }
 
   return (
     <form
@@ -242,24 +191,9 @@ function CreateCardForm({
         {(f) => <f.Number label={t('cards.createSheet.dropWeightLabel')} />}
       </form.AppField>
 
-      <div className="grid grid-cols-2 gap-3" onInput={markStatsTouched}>
-        <form.AppField name="baseHp">
-          {(f) => <f.Number label={t('common:stats.hp')} />}
-        </form.AppField>
-        <form.AppField name="baseAtk">
-          {(f) => <f.Number label={t('common:stats.atk')} />}
-        </form.AppField>
-        <form.AppField name="baseDef">
-          {(f) => <f.Number label={t('common:stats.def')} />}
-        </form.AppField>
-        <form.AppField name="baseSpd">
-          {(f) => <f.Number label={t('common:stats.spd')} />}
-        </form.AppField>
-      </div>
-
-      <form.AppField name="passiveKey">
-        {(f) => <f.Input label={t('cards.createSheet.passiveKeyLabel')} />}
-      </form.AppField>
+      <p className="text-xs text-text-light">
+        {t('cards.createSheet.rosterHint')}
+      </p>
 
       <div className="space-y-2">
         <SegmentedControl

@@ -203,7 +203,8 @@ export type AdminCard = {
   baseAtk: number
   baseDef: number
   baseSpd: number
-  passiveKey: string | null
+  /** Au roster : élément, archétype et rareté viennent de lui, pas du formulaire. */
+  inRoster: boolean
   element: CardElement | null
   archetype: CardArchetype
   set: { id: string; name: string }
