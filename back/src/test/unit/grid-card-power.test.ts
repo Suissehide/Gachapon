@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import {
+  cardBaseStats,
   gridCardPower,
   gridCardStats,
 } from '../../main/domain/combat/grid/grid-card-power'
@@ -49,6 +50,19 @@ describe('stats et puissance de grille d’une carte possédée', () => {
     expect(
       gridCardPower(gridCardStats(card({ pieces: [ATK_PIECE] }))),
     ).toBeGreaterThan(bare)
+  })
+
+  it('les stats de base servies par l’API sont celles du roster, zéro hors roster', () => {
+    const base = gridBaseStats('RARE', 'MAGE')
+    expect(cardBaseStats(CODE)).toEqual({
+      baseHp: base.hp,
+      baseAtk: base.atk,
+      baseDef: base.def,
+      baseSpd: base.spd,
+    })
+    const none = { baseHp: 0, baseAtk: 0, baseDef: 0, baseSpd: 0 }
+    expect(cardBaseStats(null)).toEqual(none)
+    expect(cardBaseStats('XXX-999')).toEqual(none)
   })
 
   it('sans code de roster : pas de stats, puissance nulle', () => {
