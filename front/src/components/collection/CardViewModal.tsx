@@ -332,7 +332,7 @@ export function CardViewModal({
               </div>
             )}
 
-            {/* Combat (stats, level/palier, level-up, ascend, passive) */}
+            {/* Combat (stats, level/palier, level-up, ascend, spell) */}
             {isOwned && entry.userCard && (
               <CombatPanel
                 userCardId={entry.userCard.id}
