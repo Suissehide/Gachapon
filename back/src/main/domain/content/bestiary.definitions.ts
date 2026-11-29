@@ -16,7 +16,7 @@ import type { Element } from '../combat/element'
  * dossier : un count trop haut fait pointer des étages vers des images qui
  * n'existent pas, et l'écran affiche un placeholder sans rien signaler.
  */
-export type MonsterFamily = { count: number; prefix: string }
+type MonsterFamily = { count: number; prefix: string }
 
 export const FAMILIES = {
   slimes: { prefix: 'SLIME', count: 9 },
@@ -60,25 +60,6 @@ export const FAMILY_ELEMENTS: Record<FamilySlug, Element> = {
 }
 
 /**
- * Familles regroupées par élément — DÉRIVÉ de `FAMILY_ELEMENTS`, jamais écrit
- * à la main : une famille ajoutée ci-dessus se range toute seule, et les deux
- * tables ne peuvent pas diverger.
- *
- * L'ordre suit celui de `FAMILIES`, donc il est stable : les tours s'en
- * servent pour choisir leurs sprites, et un ordre qui bougerait redistribuerait
- * silencieusement les monstres de tous les étages déjà en base.
- */
-export const FAMILIES_BY_ELEMENT: Readonly<Record<Element, FamilySlug[]>> =
-  Object.keys(FAMILIES).reduce(
-    (acc, slug) => {
-      const element = FAMILY_ELEMENTS[slug as FamilySlug]
-      acc[element] = [...(acc[element] ?? []), slug as FamilySlug]
-      return acc
-    },
-    {} as Record<Element, FamilySlug[]>,
-  )
-
-/**
  * Sous-chemin MinIO d'un sprite (sans `cards/` ni `.png`) — la forme que
  * `resolveEnemyImageUrl` attend dans `appearance`.
  *
@@ -90,21 +71,4 @@ export function spriteKey(slug: FamilySlug, index: number): string {
   const fam = FAMILIES[slug]
   const num = String((index % fam.count) + 1).padStart(3, '0')
   return `monsters/${slug}/${fam.prefix}-${num}`
-}
-
-/**
- * Un curseur de sprites : chaque appel rend le sprite suivant de la famille
- * demandée, en tournant en boucle sur les fichiers du dossier.
- *
- * Chaque appelant crée le sien — la campagne et les tours avancent
- * indépendamment, sinon ajouter une tour décalerait les sprites de toute la
- * campagne.
- */
-export function makeSpriteCursor(): (slug: FamilySlug) => string {
-  const seen: Partial<Record<FamilySlug, number>> = {}
-  return (slug) => {
-    const index = seen[slug] ?? 0
-    seen[slug] = index + 1
-    return spriteKey(slug, index)
-  }
 }
