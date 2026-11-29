@@ -10,11 +10,11 @@ import {
   makeFighter,
   toAxial,
   toOffset,
-} from '../battle/gridProto/replay.ts'
+} from '../battle/grid/replay.ts'
 
 // La scène 3D pèse lourd : elle n'est chargée qu'à l'ouverture de l'éditeur.
 const GridBattleScene = lazy(() =>
-  import('../battle/gridProto/GridBattleScene.tsx').then((m) => ({
+  import('../battle/grid/GridBattleScene.tsx').then((m) => ({
     default: m.GridBattleScene,
   })),
 )

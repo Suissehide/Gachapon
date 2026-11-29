@@ -25,7 +25,7 @@ const { log, durationMs, won } = simulateGridBattle({
 })
 const out = resolve(
   __dirname,
-  '../../front/src/components/battle/gridProto/__fixtures__/battle.json',
+  '../../front/src/components/battle/grid/__fixtures__/battle.json',
 )
 writeFileSync(out, `${JSON.stringify({ won, durationMs, teamA, teamB, log })}\n`)
 console.log(`${out} : ${log.length} entrées, ${durationMs} ms, vainqueur ${won}`)

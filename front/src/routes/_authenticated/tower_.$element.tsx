@@ -30,7 +30,7 @@ import {
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
-import { GridBattle } from '../../components/battle/gridProto/GridBattle.tsx'
+import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
 import {
   DustLootTile,
   EnergyLootTile,

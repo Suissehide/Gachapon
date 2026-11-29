@@ -416,7 +416,7 @@ function FloatLabel({ fx }: { fx: FloatFx }) {
         WebkitTextStroke: `4px ${style.stroke}`,
         paintOrder: 'stroke fill',
         marginLeft: (fx.slot - 1) * 26,
-        animation: `gridProtoPop 1200ms ${fx.delayMs}ms ease-out both`,
+        animation: `gridPop 1200ms ${fx.delayMs}ms ease-out both`,
       }}
     >
       {Icon && (
@@ -1052,7 +1052,7 @@ export function GridBattleScene({
 
   return (
     <>
-      <style>{`@keyframes gridProtoPop {
+      <style>{`@keyframes gridPop {
         0% { transform: translate(-50%, 10px) scale(0.3); opacity: 0 }
         14% { transform: translate(-50%, -14px) scale(1.3); opacity: 1 }
         28% { transform: translate(-50%, -10px) scale(1); opacity: 1 }

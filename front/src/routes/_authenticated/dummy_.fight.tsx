@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import {
   formatBattleTime,
   GridBattle,
-} from '../../components/battle/gridProto/GridBattle.tsx'
+} from '../../components/battle/grid/GridBattle.tsx'
 import {
   RESULT_BADGE_WIN,
   ResultBadge,
