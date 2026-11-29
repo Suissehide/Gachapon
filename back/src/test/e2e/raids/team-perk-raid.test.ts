@@ -112,7 +112,7 @@ describe('Bonus équipe `raid` — attaques par jour', () => {
         element,
         nameFr: 'Boss bonus raid',
         nameEn: 'Boss bonus raid',
-        spec: { appearance: 'monsters/bosses/BOSS-010' },
+        appearance: 'monsters/bosses/BOSS-010',
       },
       update: {},
     })
@@ -130,10 +130,6 @@ describe('Bonus équipe `raid` — attaques par jour', () => {
         code: 'DRY-034',
         dropWeight: 1,
         setId: raidCardSet.id,
-        baseHp: 5000,
-        baseAtk: 800,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
     raidCardId = raidCard.id

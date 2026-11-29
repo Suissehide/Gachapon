@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from '@jest/globals'
 
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
-import { CARDS as HUMAN_CARDS } from '../../main/domain/content/cards.definitions'
+import { CARDS as SEED_CARDS } from '../../main/domain/content/cards.definitions'
 import { IMPORTED_CARD_NAMES } from '../../main/domain/content/imported-cards.definitions'
+import { rosterIdentity } from '../../main/domain/content/roster-code'
 import { CARD_ARCHETYPES } from '../../main/types/domain/combat/archetype.types'
 
 const cards = Object.values(CARD_ROSTER)
@@ -36,18 +37,29 @@ describe('registre des cartes', () => {
     )
   })
 
-  it('reprend chaque Humain avec sa rareté, son archétype et son élément', () => {
-    for (const card of HUMAN_CARDS) {
-      expect([card.id, CARD_ROSTER[card.id]]).toEqual([
+  it('donne à chaque carte du seed l’élément, l’archétype et la rareté du roster', () => {
+    const seeded = SEED_CARDS.filter((card) => card.id in CARD_ROSTER)
+    expect(seeded).toHaveLength(SEED_CARDS.length)
+    for (const card of seeded) {
+      expect([card.id, rosterIdentity(card.id)]).toEqual([
         card.id,
         {
-          rarity: card.rarity,
-          archetype: card.archetype,
           element: card.element,
-          family: 'humans',
+          archetype: card.archetype,
+          rarity: card.rarity,
         },
       ])
     }
+  })
+
+  it('ne donne pas d’identité hors roster', () => {
+    expect(rosterIdentity(null)).toBeNull()
+    expect(rosterIdentity('XXX-999')).toBeNull()
+    expect(rosterIdentity('CEN-026')).toEqual({
+      element: 'EARTH',
+      archetype: 'MAGE',
+      rarity: 'RARE',
+    })
   })
 
   it('contient chaque carte importée', () => {

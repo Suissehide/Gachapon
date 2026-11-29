@@ -406,7 +406,6 @@ describe('backfill des traductions au démarrage', () => {
           index: 3,
           labelFr: target,
           labelEn: '',
-          enemyTeam: [],
           lootTable: PROBE_LOOT_TABLE,
           order: 0,
         },
@@ -432,7 +431,6 @@ describe('backfill des traductions au démarrage', () => {
           index: 10,
           labelFr: target,
           labelEn: target,
-          enemyTeam: [],
           lootTable: PROBE_LOOT_TABLE,
           order: 0,
         },
@@ -480,7 +478,6 @@ describe('backfill des traductions au démarrage', () => {
           element: 'FIRE',
           nameFr: RAID_BOSS_NAME.FIRE,
           nameEn: RAID_BOSS_NAME.FIRE,
-          spec: {},
         },
       })
 

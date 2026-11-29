@@ -37,10 +37,6 @@ describe('Campaign battle level-up → refill énergie', () => {
         code: 'ELF-035',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
     cardId = card.id
@@ -93,7 +89,6 @@ describe('Campaign battle level-up → refill énergie', () => {
         isBoss: false,
         order: 105,
         // Colonne encore obligatoire, plus lue par le combat.
-        enemyTeam: [],
         lootTable,
       },
     })

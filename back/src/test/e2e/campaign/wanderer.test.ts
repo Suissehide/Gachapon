@@ -189,7 +189,6 @@ describe('GET /campaign/wanderer', () => {
           labelEn: `${chapter}-${index}`,
           isBoss: false,
           order: chapter * 100 + index,
-          enemyTeam: [],
           lootTable,
         },
       })
@@ -204,7 +203,6 @@ describe('GET /campaign/wanderer', () => {
           labelEn: `${inChapter}-${index}`,
           isBoss: false,
           order: inChapter * 100 + index,
-          enemyTeam: [],
           lootTable: { ...lootTable, farm: { ...lootTable.farm, ...WEAK_FARM } },
         },
       })
@@ -225,10 +223,6 @@ describe('GET /campaign/wanderer', () => {
           code: 'DEM-032',
           dropWeight: 1,
           setId: set.id,
-          baseHp: 500,
-          baseAtk: 50,
-          baseDef: 10,
-          baseSpd: 100,
         },
       })
     ).id

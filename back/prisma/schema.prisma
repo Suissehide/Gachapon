@@ -521,13 +521,8 @@ model Card {
   dropWeight Float      @default(1.0)
   createdAt  DateTime   @default(now())
 
-  baseHp     Int           @default(100)
-  baseAtk    Int           @default(10)
-  baseDef    Int           @default(5)
-  baseSpd    Int           @default(100)
-  passiveKey String?
-  element    CardElement?
-  archetype  CardArchetype @default(BALANCED)
+  element   CardElement?
+  archetype CardArchetype @default(BALANCED)
 
   userCards      UserCard[]
   gachaPulls     GachaPull[]
@@ -538,13 +533,13 @@ model Card {
 }
 
 model UserCard {
-  id         String      @id @default(uuid())
+  id         String   @id @default(uuid())
   userId     String
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   cardId     String
-  card       Card        @relation(fields: [cardId], references: [id])
-  quantity   Int         @default(1)
-  obtainedAt DateTime    @default(now())
+  card       Card     @relation(fields: [cardId], references: [id])
+  quantity   Int      @default(1)
+  obtainedAt DateTime @default(now())
 
   /// Vernis débloqués en plus du NORMAL, toujours implicite : BRILLIANT et/ou
   /// HOLOGRAPHIC. Tirer une variante ajoute un exemplaire ET débloque son
@@ -909,7 +904,6 @@ model CampaignStage {
   labelFr   String
   labelEn   String
   isBoss    Boolean @default(false)
-  enemyTeam Json
   lootTable Json
   order     Int
 
@@ -946,14 +940,13 @@ model UserCampaignProgress {
 }
 
 /// Un étage d'une tour élémentaire. Calqué sur CampaignStage : mêmes formes
-/// de enemyTeam et lootTable, donc mêmes helpers de drop réutilisables.
+/// forme de lootTable, donc mêmes helpers de drop réutilisables.
 model TowerFloor {
   id        String      @id @default(uuid())
   element   CardElement // FIRE | WATER | NATURE | EARTH uniquement
   index     Int // 1..20
   labelFr   String
   labelEn   String
-  enemyTeam Json
   lootTable Json
   order     Int
 
@@ -997,16 +990,16 @@ model ActivityEvent {
   @@index([type, createdAt])
 }
 
-/// Boss de raid, un par élément de tour (FIRE/WATER/NATURE/EARTH). `spec` a
-/// le même schéma JSON qu'un ennemi de tour (enemySpecSchema, sim-units.ts) :
-/// baseHp y est ignoré en combat (PV simulés infinis) mais conservé.
+/// Boss de raid, un par élément de tour (FIRE/WATER/NATURE/EARTH). Son
+/// combat vient du contenu en code ; la base porte son nom et son image.
 model RaidBoss {
-  id        String      @id @default(uuid())
-  element   CardElement @unique
-  nameFr    String
-  nameEn    String
-  spec      Json
-  updatedAt DateTime    @updatedAt
+  id         String      @id @default(uuid())
+  element    CardElement @unique
+  nameFr     String
+  nameEn     String
+  /// Clé de l'illustration, ex. « monsters/bosses/BOSS-010 ».
+  appearance String?
+  updatedAt  DateTime    @updatedAt
 
   raids TeamRaid[]
 }

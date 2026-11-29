@@ -63,7 +63,6 @@ export const userCollectionResponseSchema = z.object({
         baseAtk: z.number().int(),
         baseDef: z.number().int(),
         baseSpd: z.number().int(),
-        passiveKey: z.string().nullable(),
         archetype: cardArchetypeEnum,
       }),
       finishes: z.array(cardVariantEnum),

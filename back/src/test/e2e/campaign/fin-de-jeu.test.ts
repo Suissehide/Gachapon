@@ -1,8 +1,12 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
-import { bossLoot } from '../../../main/domain/content/campaign.definitions'
+import {
+  bossLoot,
+  campaignStageLabel,
+  lootTableNormal,
+  STAGES_PER_CHAPTER,
+} from '../../../main/domain/content/campaign.definitions'
+import { buildTowerFloors } from '../../../main/domain/content/tower.definitions'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { randomTestIpv6 } from '../../helpers/guest'
 
@@ -12,15 +16,11 @@ import { randomTestIpv6 } from '../../helpers/guest'
  * Un joueur qui avait tout fini (15-10, étage 10 de chaque tour) doit les
  * voir s'ouvrir sans aucune intervention.
  *
- * La migration est REJOUÉE ici : d'autres suites vident `CampaignStage` au
- * démarrage, si bien que les lignes posées par `migrate deploy` peuvent
- * avoir disparu selon l'ordre des suites. La rejouer vérifie au passage
- * qu'elle est idempotente.
+ * Le contenu est REPOSÉ ici depuis les définitions dont la migration a été
+ * générée : d'autres suites vident `CampaignStage` au démarrage, si bien que
+ * les lignes posées par `migrate deploy` peuvent avoir disparu selon l'ordre
+ * des suites. Seules les lignes manquantes sont créées.
  */
-// Les suites tournent depuis back/ (scripts npm), comme `migrate deploy`.
-const MIGRATION = resolve(
-  'prisma/migrations/20261106120000_fin_de_jeu_chapitres_16_20_tours_20/migration.sql',
-)
 describe('fin de jeu — déblocage après la migration', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
   let prisma: any
@@ -30,14 +30,28 @@ describe('fin de jeu — déblocage après la migration', () => {
   beforeAll(async () => {
     app = await buildTestApp()
     prisma = (app as any).iocContainer.postgresOrm.prisma
-    const statements = readFileSync(MIGRATION, 'utf8')
-      .replace(/^--.*$/gm, '')
-      .split(/;\s*\n/)
-      .map((sql) => sql.trim())
-      .filter(Boolean)
-    for (const sql of statements) {
-      await prisma.$executeRawUnsafe(sql)
-    }
+    await prisma.campaignStage.createMany({
+      skipDuplicates: true,
+      data: [16, 17, 18, 19, 20].flatMap((chapter) =>
+        Array.from({ length: STAGES_PER_CHAPTER }, (_, i) => {
+          const index = i + 1
+          const isBoss = index === STAGES_PER_CHAPTER
+          return {
+            chapter,
+            index,
+            labelFr: campaignStageLabel(chapter, index),
+            labelEn: campaignStageLabel(chapter, index),
+            isBoss,
+            lootTable: isBoss ? bossLoot(chapter) : lootTableNormal(chapter, index),
+            order: (chapter - 1) * STAGES_PER_CHAPTER + index,
+          }
+        }),
+      ),
+    })
+    await prisma.towerFloor.createMany({
+      skipDuplicates: true,
+      data: buildTowerFloors(),
+    })
     // Le déblocage de 16-1 exige que le boss 15-10 existe (et soit battu) :
     // présent en production, il a pu être effacé ici par les mêmes suites.
     await prisma.campaignStage.upsert({
@@ -48,7 +62,6 @@ describe('fin de jeu — déblocage après la migration', () => {
         labelFr: '15-10 Boss',
         labelEn: '15-10 Boss',
         isBoss: true,
-        enemyTeam: [],
         lootTable: bossLoot(15),
         order: 150,
       },

@@ -78,10 +78,6 @@ describe('Campaign routes', () => {
         // Clé de stockage brute, comme en base : c'est le back qui doit la
         // convertir en URL publique avant de la servir (cf. l'étage 1-3).
         imageUrl: `staging/cards/camp/${suffix}.png`,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
 
@@ -151,7 +147,6 @@ describe('Campaign routes', () => {
         labelEn: '1-1',
         isBoss: false,
         order: 1,
-        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -208,7 +203,6 @@ describe('Campaign routes', () => {
         labelEn: '1-2',
         isBoss: false,
         order: 2,
-        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 10,
@@ -243,7 +237,6 @@ describe('Campaign routes', () => {
         labelEn: '1-3',
         isBoss: false,
         order: 3,
-        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 10,
@@ -469,7 +462,6 @@ describe('Campaign routes', () => {
         labelEn: '77-1',
         isBoss: false,
         order: 7701,
-        enemyTeam: [],
         lootTable: {},
       },
     })

@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
+import { cardBaseStats } from '../../../../../domain/combat/grid/grid-card-power'
 import { errorMessage } from '../../../../../infra/i18n/error-messages'
 import type { CardRarity } from '../../../../../types/domain/gacha/gacha.types'
 import {
@@ -116,11 +117,7 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
             rarity: uc.card.rarity,
             element: uc.card.element,
             set: { id: uc.card.set.id, name: uc.card.set.name },
-            baseHp: uc.card.baseHp,
-            baseAtk: uc.card.baseAtk,
-            baseDef: uc.card.baseDef,
-            baseSpd: uc.card.baseSpd,
-            passiveKey: uc.card.passiveKey,
+            ...cardBaseStats(uc.card.code),
             archetype: uc.card.archetype,
           },
           finishes: uc.finishes,

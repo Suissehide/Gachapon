@@ -71,10 +71,6 @@ describe('routes de tour', () => {
         code: 'GOB-035',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
 
@@ -90,7 +86,6 @@ describe('routes de tour', () => {
         labelFr: 'Étage 1',
         labelEn: 'Étage 1',
         order: 1,
-        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -118,7 +113,6 @@ describe('routes de tour', () => {
         labelFr: 'Étage 5',
         labelEn: 'Étage 5',
         order: 5,
-        enemyTeam: [],
         lootTable: {
           firstClear: { gold: 0, dust: 0, xp: 0, guaranteedEquipment: null },
           farm: { gold: 0, dust: 0, xp: 0, equipmentWeights: {} },
@@ -153,7 +147,6 @@ describe('routes de tour', () => {
         labelFr: 'Étage 1',
         labelEn: 'Étage 1',
         order: 1,
-        enemyTeam: [],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -271,10 +264,6 @@ describe('routes de tour', () => {
           code,
           dropWeight: 1,
           setId: set.id,
-          baseHp: 5000,
-          baseAtk: 500,
-          baseDef: 100,
-          baseSpd: 200,
         },
       })
     const card2 = await createTwin('TowerCard2', 'ANG-029')

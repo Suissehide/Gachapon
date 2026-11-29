@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
+import { cardBaseStats } from '../../../main/domain/combat/grid/grid-card-power'
 import { buildTestApp } from '../../helpers/build-test-app'
 
 describe('Collection routes', () => {
@@ -91,6 +92,47 @@ describe('Collection routes', () => {
     expect(res.statusCode).toBe(200)
     const body = res.json()
     expect(Array.isArray(body.cards)).toBe(true)
+  })
+
+  it('GET /users/:id/collection — stats de base du roster, zéro hors roster, pas de passif', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const owner = await postgresOrm.prisma.user.create({
+      data: { username: `collroster${suffix}`, email: `collroster${suffix}@test.com` },
+    })
+    const set = await postgresOrm.prisma.cardSet.findFirstOrThrow({
+      where: { nameFr: `CollSet${suffix}` },
+    })
+    // Le code est unique : une autre suite a pu créer la carte dans cette base.
+    const inRoster = await postgresOrm.prisma.card.upsert({
+      where: { code: 'CEN-026' },
+      update: {},
+      create: { nameFr: `CollRoster${suffix}`, nameEn: `CollRoster${suffix}`, rarity: 'RARE', archetype: 'MAGE', element: 'EARTH', dropWeight: 1, setId: set.id, code: 'CEN-026' },
+    })
+    const offRoster = await postgresOrm.prisma.card.create({
+      data: { nameFr: `CollFree${suffix}`, nameEn: `CollFree${suffix}`, rarity: 'RARE', dropWeight: 1, setId: set.id },
+    })
+    await postgresOrm.prisma.userCard.createMany({
+      data: [
+        { userId: owner.id, cardId: inRoster.id },
+        { userId: owner.id, cardId: offRoster.id },
+      ],
+    })
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/users/${owner.id}/collection`,
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    const byCardId = new Map<string, any>(
+      res.json().cards.map((c: any) => [c.card.id, c.card]),
+    )
+    const base = ({ baseHp, baseAtk, baseDef, baseSpd }: any) => ({ baseHp, baseAtk, baseDef, baseSpd })
+    expect(base(byCardId.get(inRoster.id))).toEqual(cardBaseStats('CEN-026'))
+    expect(cardBaseStats('CEN-026').baseHp).toBeGreaterThan(0)
+    expect(base(byCardId.get(offRoster.id))).toEqual({ baseHp: 0, baseAtk: 0, baseDef: 0, baseSpd: 0 })
+    expect(byCardId.get(inRoster.id)).not.toHaveProperty('passiveKey')
+    expect(byCardId.get(offRoster.id)).not.toHaveProperty('passiveKey')
   })
 
   it('POST /collection/recycle — nécessite quantity > 0', async () => {
