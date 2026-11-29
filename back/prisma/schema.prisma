@@ -939,8 +939,8 @@ model UserCampaignProgress {
   updatedAt      DateTime @updatedAt
 }
 
-/// Un étage d'une tour élémentaire. Calqué sur CampaignStage : mêmes formes
-/// forme de lootTable, donc mêmes helpers de drop réutilisables.
+/// Un étage d'une tour élémentaire. Calqué sur CampaignStage : même forme
+/// de lootTable, donc mêmes helpers de drop réutilisables.
 model TowerFloor {
   id        String      @id @default(uuid())
   element   CardElement // FIRE | WATER | NATURE | EARTH uniquement
