@@ -85,7 +85,11 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
       if (!card) {
         throw Boom.notFound(errorMessage('collection.cardNotFound'))
       }
-      return { ...card, imageUrl: resolveUrl(card.imageUrl) }
+      return {
+        ...card,
+        ...cardBaseStats(card.code),
+        imageUrl: resolveUrl(card.imageUrl),
+      }
     },
   )
 

@@ -20,9 +20,8 @@ import {
   COMBAT_TEAM_KEYS,
   type CombatTeamKey,
 } from './combat-team-keys'
-import { computeEquippedCardStats } from './equipped-card-stats'
 import { formationProblem, resolveFormation } from './grid/formation'
-import { cardBaseStats } from './grid/grid-card-power'
+import { gridCardStats } from './grid/grid-card-power'
 import type { Cell } from './grid/hex'
 import {
   type CombatTeamRow,
@@ -325,11 +324,13 @@ export class CombatTeamTx {
         baseStats,
       }
       // Les stats de l'unité qui entrera en combat ; hors roster, la carte
-      // part de stats de base nulles.
-      const stats = computeEquippedCardStats({
-        ...worn,
-        ...cardBaseStats(uc.card.code),
-      })
+      // ne combat pas et n'en a pas, quel que soit son équipement.
+      const stats = gridCardStats({ ...worn, code: uc.card.code }) ?? {
+        hp: 0,
+        atk: 0,
+        def: 0,
+        spd: 0,
+      }
       const archetype = archetypes[i] as CardArchetype
       return {
         userCardId: uc.id,

@@ -2,7 +2,7 @@ import Boom from '@hapi/boom'
 
 import {
   rosterCodeOf,
-  rosterIdentity,
+  rosterOverrides,
 } from '../../../domain/content/roster-code'
 import {
   ASTRAL_POOL_WHERE,
@@ -138,7 +138,7 @@ export class CardRepository implements ICardRepository {
     const code = rosterCodeOf(data.imageUrl)
     await this.#assertCodeFree(code)
     return this.#prisma.card.create({
-      data: { ...data, ...rosterIdentity(code), code },
+      data: { ...data, ...rosterOverrides(code, data.rarity), code },
       include: WITH_SET,
     }) as Promise<CardWithSet>
   }
@@ -176,7 +176,7 @@ export class CardRepository implements ICardRepository {
       where: { id },
       data: {
         ...data,
-        ...rosterIdentity(current),
+        ...rosterOverrides(current, data.rarity),
         ...(code !== null && { code }),
       },
       include: WITH_SET,
