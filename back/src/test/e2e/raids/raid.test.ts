@@ -16,8 +16,7 @@ import { overrideConfig } from '../../helpers/config-overrides'
  * La ligne de boss en base ne donne plus que le nom et l'illustration : le
  * combat joue le boss de raid de l'élément, tel que le contenu le décrit.
  */
-// La fiche d'un boss ne porte que son image.
-const WEAK_BOSS_SPEC = { appearance: 'monsters/bosses/BOSS-010' }
+const BOSS_APPEARANCE = 'monsters/bosses/BOSS-010'
 
 // PV par membre énormes : aucune attaque de test ne franchit un palier par
 // accident. Les paliers sont testés en forçant `hp` directement en base.
@@ -85,8 +84,8 @@ describe('routes de raid', () => {
     const element = raidElementForWeek(raidWeekKey(new Date()))
     await prisma.raidBoss.upsert({
       where: { element },
-      create: { element, nameFr: 'Boss de test', nameEn: 'Boss de test', spec: WEAK_BOSS_SPEC },
-      update: { nameFr: 'Boss de test', nameEn: 'Boss de test', spec: WEAK_BOSS_SPEC },
+      create: { element, nameFr: 'Boss de test', nameEn: 'Boss de test', appearance: BOSS_APPEARANCE },
+      update: { nameFr: 'Boss de test', nameEn: 'Boss de test', appearance: BOSS_APPEARANCE },
     })
     // Paliers de référence pris sur RAID_TIERS
     // (src/main/domain/content/raid.definitions.ts), pas
@@ -124,10 +123,6 @@ describe('routes de raid', () => {
         code: 'DRE-033',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
 
@@ -163,10 +158,6 @@ describe('routes de raid', () => {
           code,
           dropWeight: 1,
           setId: set.id,
-          baseHp: 5000,
-          baseAtk: 500,
-          baseDef: 100,
-          baseSpd: 200,
         },
       })
       const uc = await prisma.userCard.create({
@@ -375,10 +366,6 @@ describe('routes de raid', () => {
         rarity: 'LEGENDARY',
         dropWeight: 1,
         setId: raidCard.setId,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
     const campaignCard = await prisma.userCard.create({

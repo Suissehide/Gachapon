@@ -34,10 +34,6 @@ describe('Equipment routes', () => {
         rarity: 'RARE',
         dropWeight: 10,
         setId: set.id,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
 
@@ -322,10 +318,6 @@ describe('Equipment routes', () => {
         rarity: 'RARE',
         dropWeight: 10,
         setId: first!.setId,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
     const uc2 = await postgresOrm.prisma.userCard.create({

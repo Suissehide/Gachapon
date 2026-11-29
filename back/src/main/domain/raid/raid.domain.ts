@@ -49,7 +49,6 @@ import {
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { MAX_TEAMS_PER_USER } from '../team/team.domain'
 import type { TowerElement } from '../tower/tower-slots'
-import { raidBossAppearance } from './raid-boss-appearance'
 import {
   attacksRemaining,
   crossedTiers,
@@ -359,9 +358,9 @@ export class RaidDomain implements IRaidDomain {
   }
 
   /** Illustration du boss, lue sur sa ligne en base. */
-  #bossImageUrl(boss: { spec: unknown }): string | null {
+  #bossImageUrl(boss: { appearance: string | null }): string | null {
     return resolveEnemyImageUrl(
-      raidBossAppearance(boss.spec),
+      boss.appearance,
       (key) => this.#storageClient.publicUrl(key),
       this.#config.isDevelopment ? 'staging/' : '',
     )
@@ -372,9 +371,9 @@ export class RaidDomain implements IRaidDomain {
    * vit en base, le combat ne fait que mesurer des dégâts.
    */
   #buildBossUnit(boss: {
-    spec: unknown
     name: string
     element: string
+    appearance: string | null
   }): GridUnit {
     const [unit] = nameEncounter(
       raidEncounter(boss.element as TowerElement, RAID_BOSS_SIM_HP),

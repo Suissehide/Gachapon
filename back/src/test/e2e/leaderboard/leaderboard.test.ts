@@ -181,13 +181,8 @@ describe('Leaderboard routes', () => {
           rarity: 'RARE',
           dropWeight: 10,
           setId: set.id,
-          // Carte du roster : sa puissance vient de ses stats de grille,
-          // pas des colonnes de base ci-dessous.
+          // Carte du roster : sa puissance vient de ses stats de grille.
           code: 'CEN-027',
-          baseHp: 200_000_000,
-          baseAtk: 20_000_000,
-          baseDef: 10_000_000,
-          baseSpd: 100_000_000,
         },
       })
 

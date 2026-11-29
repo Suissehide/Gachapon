@@ -1,6 +1,9 @@
 import Boom from '@hapi/boom'
 
-import { rosterCodeOf } from '../../../domain/content/roster-code'
+import {
+  rosterCodeOf,
+  rosterIdentity,
+} from '../../../domain/content/roster-code'
 import {
   ASTRAL_POOL_WHERE,
   NORMAL_POOL_WHERE,
@@ -129,18 +132,13 @@ export class CardRepository implements ICardRepository {
     rarity: CardRarity
     dropWeight: number
     imageUrl: string
-    baseHp?: number
-    baseAtk?: number
-    baseDef?: number
-    baseSpd?: number
-    passiveKey?: string | null
     element?: CardElement | null
     archetype: CardArchetype
   }): Promise<CardWithSet> {
     const code = rosterCodeOf(data.imageUrl)
     await this.#assertCodeFree(code)
     return this.#prisma.card.create({
-      data: { ...data, code },
+      data: { ...data, ...rosterIdentity(code), code },
       include: WITH_SET,
     }) as Promise<CardWithSet>
   }
@@ -154,11 +152,6 @@ export class CardRepository implements ICardRepository {
       dropWeight: number
       setId: string
       imageUrl: string | null
-      baseHp: number
-      baseAtk: number
-      baseDef: number
-      baseSpd: number
-      passiveKey: string | null
       element: CardElement | null
       archetype: CardArchetype
     }>,
@@ -168,9 +161,24 @@ export class CardRepository implements ICardRepository {
     // fichier au nom libre ne doit pas priver la carte de son sort).
     const code = rosterCodeOf(data.imageUrl ?? null)
     await this.#assertCodeFree(code, id)
+    // Le roster fait foi : la carte garde l'identité de son code, celui que
+    // pose la nouvelle image ou celui qu'elle porte déjà.
+    const current =
+      code ??
+      (
+        await this.#prisma.card.findUnique({
+          where: { id },
+          select: { code: true },
+        })
+      )?.code ??
+      null
     return this.#prisma.card.update({
       where: { id },
-      data: { ...data, ...(code !== null && { code }) },
+      data: {
+        ...data,
+        ...rosterIdentity(current),
+        ...(code !== null && { code }),
+      },
       include: WITH_SET,
     }) as Promise<CardWithSet>
   }

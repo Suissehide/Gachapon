@@ -30,10 +30,6 @@ describe('Combat teams per mode routes', () => {
         code: 'CEN-026',
         dropWeight: 10,
         setId: set.id,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
     const card2 = await postgresOrm.prisma.card.create({
@@ -43,11 +39,6 @@ describe('Combat teams per mode routes', () => {
         rarity: 'EPIC',
         dropWeight: 5,
         setId: set.id,
-        baseHp: 320,
-        baseAtk: 32,
-        baseDef: 16,
-        baseSpd: 105,
-        passiveKey: 'BANNER',
       },
     })
 

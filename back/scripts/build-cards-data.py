@@ -52,7 +52,7 @@ ARCHETYPES = {
 
 DROP_WEIGHT = {'COMMON': 85, 'UNCOMMON': 38, 'RARE': 16, 'EPIC': 4, 'LEGENDARY': 1}
 
-# Les colonnes Élément et Passif sont au format « Libellé (CLÉ) » ; la clé fait foi.
+# La colonne Élément est au format « Libellé (CLÉ) » ; la clé fait foi.
 CLE_ENTRE_PARENTHESES = re.compile(r'\(([A-Z_]+)\)\s*$')
 SUFFIXE_PNG = re.compile(r'_\d{5}_(?=\.png$)', re.I)
 
@@ -126,7 +126,6 @@ def main() -> None:
         rarete = RARETES.get(ligne[col['Rareté']])
         if not rarete:
             raise SystemExit(f'✗ {ident} : rareté inconnue -> {ligne[col["Rareté"]]!r}')
-        passif = cle(ligne[col['Passif']], 'Passif', ident)
         archetype = ARCHETYPES.get(ligne[col['Archétype']])
         if not archetype:
             raise SystemExit(f"✗ {ident} : archétype inconnu -> {ligne[col['Archétype']]!r}")
@@ -134,11 +133,6 @@ def main() -> None:
             'id': ident,
             'name': ligne[col['Nom de la carte']],
             'rarity': rarete,
-            'hp': ligne[col['PV']],
-            'atk': ligne[col['ATQ']],
-            'def': ligne[col['DEF']],
-            'spd': ligne[col['VIT']],
-            'passiveKey': passif,
             'folder': slug,
             'dropWeight': DROP_WEIGHT[rarete],
             'element': cle(ligne[col['Élément']], 'Élément', ident),

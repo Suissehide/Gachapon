@@ -31,10 +31,6 @@ describe('Combat team routes', () => {
         code: 'DEM-022',
         dropWeight: 10,
         setId: set.id,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
     const card2 = await postgresOrm.prisma.card.create({
@@ -44,11 +40,6 @@ describe('Combat team routes', () => {
         rarity: 'EPIC',
         dropWeight: 5,
         setId: set.id,
-        baseHp: 320,
-        baseAtk: 32,
-        baseDef: 16,
-        baseSpd: 105,
-        passiveKey: 'BANNER',
       },
     })
 
@@ -163,9 +154,10 @@ describe('Combat team routes', () => {
     const base = gridBaseStats('RARE', 'MAGE')
     expect(body.team[0].stats.hp).toBe(base.hp)
     expect(body.team[0].stats.atk).toBe(base.atk)
-    // Sans code de roster, la carte garde les stats de sa ligne en base :
-    // épique niveau 5, palier 2, holographique.
-    expect(body.team[1].stats.hp).toBeGreaterThan(550)
+    // Sans code de roster, la carte n'a pas de stats de base : elle ne
+    // combat pas.
+    expect(body.team[1].stats.hp).toBe(0)
+    expect(body.team[1].stats.atk).toBe(0)
   })
 
   it('GET /combat/teams/:key — returns the team set in the previous test', async () => {

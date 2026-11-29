@@ -36,11 +36,6 @@ export interface ICardRepository {
     rarity: CardRarity
     dropWeight: number
     imageUrl: string
-    baseHp?: number
-    baseAtk?: number
-    baseDef?: number
-    baseSpd?: number
-    passiveKey?: string | null
     element?: CardElement | null
     archetype: CardArchetype
   }): Promise<CardWithSet>
@@ -53,11 +48,6 @@ export interface ICardRepository {
       dropWeight: number
       setId: string
       imageUrl: string | null
-      baseHp: number
-      baseAtk: number
-      baseDef: number
-      baseSpd: number
-      passiveKey: string | null
       element: CardElement | null
       archetype: CardArchetype
     }>,

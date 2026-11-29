@@ -37,10 +37,6 @@ describe('Combat points routes & debit', () => {
         code: 'HUM-037',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 9999,
-        baseAtk: 9999,
-        baseDef: 9999,
-        baseSpd: 9999,
       },
     })
 
@@ -73,18 +69,6 @@ describe('Combat points routes & debit', () => {
         labelEn: 'CP-1',
         isBoss: false,
         order: 9801,
-        enemyTeam: [
-          {
-            baseHp: 1,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 1,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: { gold: 0, dust: 0, xp: 0 },
           farm: { gold: 0, dust: 0, xp: 0, equipmentDropChance: 0, equipmentWeights: {}, cardChance: 0 },

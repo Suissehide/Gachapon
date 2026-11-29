@@ -205,7 +205,6 @@ describe('Vues de la section Équipe', () => {
         element: BOSS_ELEMENT,
         nameFr: 'Gardien du Test',
         nameEn: 'Gardien du Test',
-        spec: { baseHp: 1, baseAtk: 1, baseDef: 0, baseSpd: 1, level: 1 },
       },
       update: { nameFr: 'Gardien du Test', nameEn: 'Gardien du Test'},
     })

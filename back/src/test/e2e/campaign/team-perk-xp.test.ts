@@ -118,10 +118,6 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
           code: 'ELF-034',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
     cardId = card.id
@@ -156,7 +152,6 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
         isBoss: false,
         order: 104,
         // Colonne encore obligatoire, plus lue par le combat.
-        enemyTeam: [],
         lootTable,
       },
     })

@@ -26,9 +26,6 @@ export async function seedCampaign(
         labelFr: campaignStageLabel(chapter, i),
         labelEn: campaignStageLabel(chapter, i),
         isBoss,
-        // Les ennemis d'un étage viennent du catalogue de monstres : la
-        // colonne reste vide.
-        enemyTeam: [],
         lootTable: isBoss ? bossLoot(chapter) : lootTableNormal(chapter, i),
         order,
       }
@@ -39,7 +36,6 @@ export async function seedCampaign(
           labelFr: data.labelFr,
           labelEn: data.labelEn,
           isBoss: data.isBoss,
-          enemyTeam: data.enemyTeam,
           lootTable: data.lootTable,
           order: data.order,
         },

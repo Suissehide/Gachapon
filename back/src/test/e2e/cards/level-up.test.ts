@@ -27,10 +27,6 @@ describe('POST /cards/:userCardId/level-up', () => {
         rarity: 'RARE',
         dropWeight: 10,
         setId: set.id,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
 
@@ -123,10 +119,6 @@ describe('POST /cards/:userCardId/level-up', () => {
         rarity: 'RARE',
         dropWeight: 10,
         setId: set!.id,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
     const highUc = await postgresOrm.prisma.userCard.create({
@@ -250,10 +242,6 @@ describe('POST /cards/:userCardId/level-up', () => {
         rarity: 'LEGENDARY',
         dropWeight: 1,
         setId: set2.id,
-        baseHp: 500,
-        baseAtk: 50,
-        baseDef: 30,
-        baseSpd: 80,
       },
     })
     const artisanUc = await postgresOrm.prisma.userCard.create({
