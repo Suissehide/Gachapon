@@ -482,10 +482,6 @@ function toCardCatalogEntry(c: {
 
 // Clés de config lues avant la transaction pour simuler un combat d'étage.
 const STAGE_SIM_CONFIG_KEYS = [
-  'combat.elementAdvantageMult',
-  'combat.elementAdvantageCritBonus',
-  'combat.elementDisadvantageMult',
-  'combat.defMitigationRef',
   'combat.baseCritRate',
   'combat.baseCritDmg',
   'combat.baseArmorPen',

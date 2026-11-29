@@ -10,7 +10,7 @@ import { buildTestApp } from '../helpers/build-test-app'
 describe('ConfigService.bootstrap — cache Redis', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
   let ioc: any
-  const key = 'combat.defMitigationRef'
+  const key = 'combat.pointsMax'
 
   beforeAll(async () => {
     app = await buildTestApp()
@@ -18,13 +18,13 @@ describe('ConfigService.bootstrap — cache Redis', () => {
   })
 
   afterAll(async () => {
-    await ioc.configService.set(key, 1000)
+    await ioc.configService.set(key, 120)
     await app.close()
   })
 
   it('une valeur écrite en base par une migration est lue dès le démarrage', async () => {
-    await ioc.configService.set(key, 1000)
-    expect(await ioc.configService.get(key)).toBe(1000)
+    await ioc.configService.set(key, 120)
+    expect(await ioc.configService.get(key)).toBe(120)
 
     await ioc.postgresOrm.prisma.globalConfig.update({
       where: { key },

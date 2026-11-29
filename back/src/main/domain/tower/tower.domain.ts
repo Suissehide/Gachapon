@@ -335,10 +335,6 @@ export class TowerDomain {
       const [battleCfg, effects, substatRanges] = await Promise.all([
         this.#configService.getMany(
           'combat.battleCost',
-          'combat.elementAdvantageMult',
-          'combat.elementAdvantageCritBonus',
-          'combat.elementDisadvantageMult',
-          'combat.defMitigationRef',
           'combat.baseCritRate',
           'combat.baseCritDmg',
           'combat.baseArmorPen',
