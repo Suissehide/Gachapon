@@ -36,9 +36,9 @@ export type PrepEnemy = {
  * d'aperçu de butin côté serveur) et les actions supplémentaires du pied de
  * page (`extraActions`, les combats multiples de campagne).
  *
- * Le bouton « Combattre » est lui-même optionnel : un niveau déjà terminé ne se
- * rejoue qu'en combat multiple, donc on omet `onFight` et le pied de page ne
- * garde que `extraActions`.
+ * Avec `extraActions`, le bouton de combat passe au second plan : sur un
+ * niveau déjà terminé, le combat multiple est l'action principale et rejouer
+ * le combat à l'écran reste possible à côté.
  */
 export function BattlePrepModal({
   eyebrow,
@@ -87,7 +87,7 @@ export function BattlePrepModal({
   /** Teinte du bouton « Combattre » (violet pour le monstre errant). */
   fightVariant?: ButtonProps['variant']
   canFight?: boolean
-  /** Omis = pas de bouton « Combattre » (niveau déjà terminé). */
+  /** Omis = pas de bouton de combat. */
   onFight?: () => void
   onEditTeam: () => void
   onClose: () => void
@@ -199,22 +199,28 @@ export function BattlePrepModal({
       </PopupBody>
 
       <PopupFooter className="justify-stretch gap-3">
-        <Button variant="outline" size="lg" onClick={onClose}>
-          {t('combat:battle.defeat.back')}
-        </Button>
-        {extraActions}
+        {/* Avec les deux actions, la croix de la fenêtre suffit à la fermer. */}
+        {!(onFight && extraActions) && (
+          <Button variant="outline" size="lg" onClick={onClose}>
+            {t('combat:battle.defeat.back')}
+          </Button>
+        )}
         {onFight && (
           <Button
-            variant={fightVariant}
+            variant={extraActions ? 'outline' : fightVariant}
             size="lg"
             onClick={onFight}
             disabled={!canFight}
-            className="flex-1 gap-2"
+            aria-label={fightLabel}
+            className={extraActions ? 'gap-2 px-3 sm:px-6' : 'flex-1 gap-2'}
           >
             <Swords className="h-4 w-4" />
-            {fightLabel}
+            <span className={extraActions ? 'hidden sm:inline' : undefined}>
+              {fightLabel}
+            </span>
           </Button>
         )}
+        {extraActions}
       </PopupFooter>
     </>
   )
@@ -230,8 +236,7 @@ const MULTI_RUNS = [1, 5] as const
  * le nombre de passages et son coût.
  *
  * Ne s'affiche que sur un niveau déjà terminé : on ne balaye que ce qu'on a
- * déjà battu. C'est l'appelant qui en décide, et qui omet alors `onFight` —
- * un niveau terminé ne se rejoue qu'ici.
+ * déjà battu. C'est l'appelant qui en décide.
  */
 export function MultiRunActions({
   sweepCost,
@@ -248,10 +253,8 @@ export function MultiRunActions({
   onRun: (runs: number) => void
 }) {
   const { t } = useTranslation('combat')
-  // Un niveau terminé ne se rejoue QUE par ici : si aucun passage n'est
-  // payable, ce bloc est la seule action de la fenêtre et doit dire POURQUOI,
-  // comme le bouton « Combattre » le fait sur un niveau non terminé. Sans ce
-  // motif, la fenêtre n'était qu'une rangée de segments gris.
+  // Si aucun passage n'est payable, ce bloc dit POURQUOI, comme le bouton
+  // « Combattre » le fait sur un niveau non terminé.
   const reason = hasTeam
     ? currentPC < sweepCost
       ? t('combat:battlePrep.reason.energyInsufficient')

@@ -479,10 +479,10 @@ function TowerPrepPopup({
     return null
   }
 
-  // Un étage déjà franchi ne se rejoue qu'en combat multiple, comme un niveau
-  // de campagne terminé : le bouton « Combattre » cède sa place au bloc de
-  // passages, et l'animation de combat avec lui.
+  // Un étage déjà franchi se farme en combat multiple ; le rejouer à l'écran
+  // reste possible, au second plan.
   const isCleared = floor.status === 'cleared'
+  const canFight = team.length > 0 && currentPC >= battleCost && !isPending
 
   // Le libellé dit POURQUOI c'est bloqué, comme en campagne.
   const fightLabel = team.length
@@ -530,13 +530,11 @@ function TowerPrepPopup({
               />
             ) : undefined
           }
-          fightLabel={isCleared ? undefined : fightLabel}
-          canFight={
-            isCleared
-              ? undefined
-              : team.length > 0 && currentPC >= battleCost && !isPending
+          fightLabel={
+            isCleared ? t('combat:battlePrep.replayFight') : fightLabel
           }
-          onFight={isCleared ? undefined : onFight}
+          canFight={canFight}
+          onFight={isCleared && !canFight ? undefined : onFight}
           onEditTeam={onEditTeam}
           onClose={onClose}
         />
