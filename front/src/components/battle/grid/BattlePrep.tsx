@@ -124,7 +124,7 @@ export function BattlePrep({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/3] w-full sm:aspect-[3/2]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl sm:aspect-[3/2]">
         <GridBattleScene
           board={data.board}
           fighters={fighters}

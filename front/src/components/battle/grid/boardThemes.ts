@@ -15,8 +15,6 @@ export type ObstacleKind = 'rock' | 'crystal' | 'ice' | 'pillar' | 'stele'
 export type BoardTheme = {
   /** Dessus de la terre, autour des cases. */
   land: string
-  /** Flanc du socle. */
-  cliff: string
   /** Ce qui remplit les vides : herbe basse, eau, lave, néant. */
   gap: string
   /** Vrai si le vide luit de lui-même (lave, néant). */
@@ -35,7 +33,6 @@ export type BoardTheme = {
 
 const MEADOW: BoardTheme = {
   land: '#cfe0b3',
-  cliff: '#c9a888',
   gap: '#b4cf96',
   tile: '#f1ebdf',
   slab: '#a9a0bd',
@@ -50,7 +47,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   meadow: MEADOW,
   lava: {
     land: '#5b4a52',
-    cliff: '#3a2f37',
     gap: '#f2682c',
     gapGlows: true,
     tile: '#d9cfc8',
@@ -63,7 +59,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   },
   water: {
     land: '#e9dcb4',
-    cliff: '#b89f77',
     gap: '#6fc3e0',
     tile: '#f3efe2',
     slab: '#7fa7a6',
@@ -75,7 +70,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   },
   crystal: {
     land: '#8a7bb8',
-    cliff: '#5a4a86',
     gap: '#352659',
     tile: '#e6defa',
     slab: '#6c5ca0',
@@ -87,7 +81,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   },
   snow: {
     land: '#f3f8fc',
-    cliff: '#a9bfd1',
     gap: '#c5e4f5',
     tile: '#ffffff',
     slab: '#b7d3e6',
@@ -99,7 +92,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   },
   sand: {
     land: '#f0dca6',
-    cliff: '#cfa56c',
     gap: '#e3c88a',
     tile: '#faf3dc',
     slab: '#c79a63',
@@ -111,7 +103,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   },
   stone: {
     land: '#c9c6d2',
-    cliff: '#8d8a99',
     gap: '#a5a2b0',
     tile: '#efedf3',
     slab: '#8d8a99',
@@ -123,7 +114,6 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   },
   shadow: {
     land: '#4a4063',
-    cliff: '#2b2440',
     gap: '#1b1530',
     gapGlows: true,
     tile: '#d8d2e8',
