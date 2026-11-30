@@ -59,6 +59,7 @@ import {
   obstacleCells,
   type TickFx,
 } from './replay.ts'
+import { followPath, type Point, passesOver } from './sceneMath.ts'
 
 // ── Repère du plateau ────────────────────────────────────────────────────────
 
@@ -222,6 +223,8 @@ type Effect = {
   at: number
   dur: number
   size: number
+  /** Tir qui passe au-dessus d'un rocher : sa courbe monte plus haut que lui. */
+  high?: boolean
 }
 type FloatFx = FxEvent & { id: number; slot: number; delayMs: number }
 
@@ -591,6 +594,7 @@ function UnitPiece({
   // Posée une seule fois sur sa case : ensuite c'est useFrame qui la déplace,
   // sinon un échange de cartes la téléporterait au lieu de l'animer.
   const spawn = useRef(cellWorld(fighter))
+  const path = useRef<Point[]>([])
   useLayoutEffect(() => {
     root.current?.position.set(spawn.current[0], TILE_TOP, spawn.current[1])
   }, [])
@@ -605,16 +609,23 @@ function UnitPiece({
     const now = nowSec()
     const ease = (rate: number) => 1 - Math.exp(-dt * rate)
 
-    // Déplacement : glisse vers la case visée, avec un petit saut de pion.
-    const [tx, tz] = cellWorld(fighter)
+    // Déplacement : glisse de case en case, avec un petit saut de pion.
+    const leaping = now - anim.leapAt < LEAP_SEC
+    path.current = followPath(
+      path.current,
+      [g.position.x, g.position.z],
+      cellWorld(fighter),
+      leaping,
+    )
+    const [tx, tz] = path.current[0]
     // Un bond prend son temps : c'est l'arc qu'on doit voir, pas l'arrivée.
+    // En retard de plusieurs cases, l'unité presse le pas.
     const k = ease(
-      now - anim.leapAt < LEAP_SEC ? 5 : Math.min(14, 3200 / tickMs),
+      leaping ? 5 : Math.min(14, 3200 / tickMs) * path.current.length,
     )
     g.position.x += (tx - g.position.x) * k
     g.position.z += (tz - g.position.z) * k
     const dist = Math.hypot(tx - g.position.x, tz - g.position.z)
-    const leaping = now - anim.leapAt < LEAP_SEC
     const shoved = now - anim.shoveAt < 0.5
     const hop = leaping
       ? Math.sin(Math.min(1, dist / 5) * Math.PI) * 2.4
@@ -777,7 +788,7 @@ function EffectView({ fx }: { fx: Effect }) {
     if (fx.kind === 'proj') {
       m.position.set(
         fx.from[0] + (fx.to[0] - fx.from[0]) * t,
-        1.1 + Math.sin(t * Math.PI) * 0.9,
+        1.1 + Math.sin(t * Math.PI) * (fx.high ? 2.8 : 0.9),
         fx.from[1] + (fx.to[1] - fx.from[1]) * t,
       )
       return
@@ -909,6 +920,7 @@ export function GridBattleScene({
     // Les gestes durent plus qu'un pas de temps : c'est ce qui lie les coups.
     const beat = Math.max(0.18, (tickMs / 1000) * 1.1)
     const byId = (id: string) => fighters.find((f) => f.id === id)
+    const rocks = obstacles.map(cellWorld)
     const spawned: Effect[] = []
     const delays: Record<string, number> = {}
     const add = (e: Omit<Effect, 'id'>) =>
@@ -940,6 +952,7 @@ export function GridBattleScene({
           at: now,
           dur: travel,
           size: hit.ult ? 0.3 : 0.16,
+          high: passesOver(a, b, rocks),
         })
       }
       if (hit.ult) {
@@ -1063,7 +1076,7 @@ export function GridBattleScene({
     ])
     // Les nombres vivent 1,2 s : on garde ceux des derniers pas de temps.
     setFloats((prev) => [...prev.slice(-30), ...labels])
-  }, [frame, fighters, tickMs])
+  }, [frame, fighters, tickMs, obstacles])
 
   // Annonce d'un ultime : une onde part du lanceur, à la couleur de son élément.
   useEffect(() => {
