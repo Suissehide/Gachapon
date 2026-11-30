@@ -241,6 +241,7 @@ function StageBattlePage() {
           behind the error popup. */}
       {teamReady && result && !attack.isError && (
         <GridBattle
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
@@ -405,6 +406,7 @@ function WandererBattlePage() {
       {teamReady && result && !fight.isError && (
         <GridBattle
           key={attempt}
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}

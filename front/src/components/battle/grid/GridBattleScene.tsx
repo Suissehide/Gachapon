@@ -44,17 +44,19 @@ import {
   Vector3,
 } from 'three'
 
+import type { GridBoard } from '../../../api/combat.api.ts'
 import placeholderImg from '../../../assets/data/not-found.png'
 import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
 import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import {
   ALLY_COLS,
-  BOARD,
+  boardCells,
   type Cell,
   cell,
   type Fighter,
   type FxEvent,
+  obstacleCells,
   type TickFx,
 } from './replay.ts'
 
@@ -378,6 +380,27 @@ function Scenery() {
         </mesh>
       ))}
     </>
+  )
+}
+
+/** Une case bloquée : un rocher sur sa dalle, que personne ne traverse. */
+function Obstacle({ at }: { at: Cell }) {
+  const [x, z] = cellWorld(at)
+  return (
+    <group position={[x, 0, z]}>
+      <mesh rotation-y={Math.PI / 6} receiveShadow>
+        <cylinderGeometry args={[0.95, 0.95, TILE_TOP * 2, 6]} />
+        <meshStandardMaterial color="#b9b1c9" roughness={1} />
+      </mesh>
+      <mesh position={[-0.08, 0.62, 0.05]} rotation-y={0.6} castShadow>
+        <dodecahedronGeometry args={[0.72, 0]} />
+        <meshStandardMaterial color="#cfc8dc" flatShading roughness={1} />
+      </mesh>
+      <mesh position={[0.42, 0.36, 0.38]} rotation-y={1.9} castShadow>
+        <dodecahedronGeometry args={[0.36, 0]} />
+        <meshStandardMaterial color="#cfc8dc" flatShading roughness={1} />
+      </mesh>
+    </group>
   )
 }
 
@@ -835,6 +858,8 @@ function IsoCamera({ shakeAt }: { shakeAt: { current: number } }) {
 // ── Scène ────────────────────────────────────────────────────────────────────
 
 type Props = {
+  /** Le plateau joué : ses cases bloquées portent un rocher. */
+  board: GridBoard
   fighters: Fighter[]
   frame: { tick: number; fx: TickFx | null }
   tickMs: number
@@ -845,6 +870,7 @@ type Props = {
 }
 
 export function GridBattleScene({
+  board,
   fighters,
   frame,
   tickMs,
@@ -859,6 +885,8 @@ export function GridBattleScene({
   const slots = useRef<Record<string, number>>({})
   const [effects, setEffects] = useState<Effect[]>([])
   const [floats, setFloats] = useState<FloatFx[]>([])
+  const cells = useMemo(() => boardCells(board), [board])
+  const obstacles = useMemo(() => obstacleCells(board), [board])
 
   // Traduit les effets du pas de temps en animations, sorts et nombres.
   // `frame` change d'identité à chaque pas de temps, `fighters` est stable
@@ -1084,7 +1112,10 @@ export function GridBattleScene({
         <IsoCamera shakeAt={shakeAt} />
 
         <Scenery />
-        {BOARD.map((at) => (
+        {obstacles.map((at) => (
+          <Obstacle key={`${at.c}-${at.r}`} at={at} />
+        ))}
+        {cells.map((at) => (
           <Tile
             key={`${at.c}-${at.r}`}
             at={at}

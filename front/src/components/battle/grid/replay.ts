@@ -2,6 +2,7 @@
 // serveur ; ici on ne fait que le rejouer, pas à pas, sur l'état que la scène
 // affiche.
 import type {
+  GridBoard,
   GridCell,
   GridLogEntry,
   GridUnit,
@@ -72,10 +73,25 @@ export function hexDist(a: Cell, b: Cell): number {
   return Math.max(Math.abs(dx), Math.abs(dz), Math.abs(dx + dz))
 }
 
-export const BOARD: Cell[] = Array.from(
-  { length: (2 * RADIUS + 1) ** 2 },
-  (_, i) => cell(i % (2 * RADIUS + 1), Math.floor(i / (2 * RADIUS + 1))),
+const HEXAGON: Cell[] = Array.from({ length: (2 * RADIUS + 1) ** 2 }, (_, i) =>
+  cell(i % (2 * RADIUS + 1), Math.floor(i / (2 * RADIUS + 1))),
 ).filter((at) => hexDist(at, CENTER) <= RADIUS)
+
+/** Le plateau sans obstacle : celui d'un combat qui n'en annonce pas. */
+export const PLAIN_BOARD: GridBoard = { id: 'plain', obstacles: [] }
+
+/** Les cases bloquées d'un plateau, en cases de l'écran. */
+export const obstacleCells = (board: GridBoard): Cell[] =>
+  board.obstacles.map(toOffset)
+
+/** Les cases praticables d'un plateau : l'hexagone moins ses obstacles. */
+export function boardCells(board: GridBoard): Cell[] {
+  const blocked = new Set(board.obstacles.map(({ q, r }) => `${q},${r}`))
+  return HEXAGON.filter((at) => {
+    const { q, r } = toAxial(at)
+    return !blocked.has(`${q},${r}`)
+  })
+}
 
 /** Une unité posée pour le placement : ses chiffres viendront du serveur. */
 export function makeFighter(unit: Unit, side: Side, at: Cell): Fighter {

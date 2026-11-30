@@ -36,6 +36,7 @@ export type TowerFloorView = {
   label: string
   isBoss: boolean
   status: TowerFloorStatus
+  boardId: string
   recommendedPower: number
   rewardPreview: {
     gold: number
