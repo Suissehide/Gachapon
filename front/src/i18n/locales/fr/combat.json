@@ -366,6 +366,25 @@
       "hint": "Touche une de tes cartes, puis une case de ta zone pour la déplacer.",
       "changeCards": "Changer les cartes",
       "start": "Lancer le combat"
+    },
+    "log": {
+      "title": "Journal",
+      "close": "Fermer le journal",
+      "empty": "Rien encore.",
+      "attack": "frappe",
+      "damage": "blesse",
+      "cast": "lance",
+      "heal": "soigne",
+      "death": "est vaincu",
+      "summon": "invoque",
+      "revive": "relève",
+      "crit": "critique",
+      "timeout": "Temps écoulé",
+      "win": {
+        "A": "Victoire",
+        "B": "Défaite"
+      },
+      "castPlain": "lance son sort"
     }
   }
 }
