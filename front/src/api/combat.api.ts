@@ -179,13 +179,20 @@ export type GridLogEntry = { t: number } & (
   | { type: 'WIN'; side: 'A' | 'B' }
 )
 /**
- * Le plateau d'un combat : son identifiant, ses rochers et ses cases vides.
- * `holes` manque sur un rejeu gardé d'avant les plateaux rognés.
+ * Le plateau d'un combat. Un rejeu gardé d'avant les silhouettes ne porte que
+ * `id` et `obstacles` : il se lit sur l'hexagone de rayon 3, en prairie.
  */
 export type GridBoard = {
   id: string
+  /** Décor : voir `boardThemes.ts`. */
+  theme?: string
+  /** Cases praticables. */
+  cells?: GridCell[]
   obstacles: GridCell[]
+  /** Cases laissées sans terre : un lac, un bras d'eau. */
   holes?: GridCell[]
+  deployA?: GridCell[]
+  deployB?: GridCell[]
 }
 /** Avant le combat : le plateau et les deux équipes posées. */
 export type BattlePrepView = {

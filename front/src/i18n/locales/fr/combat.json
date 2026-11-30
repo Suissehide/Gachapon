@@ -328,6 +328,38 @@
       "chasm": {
         "name": "Gouffre",
         "hint": "Un trou s'ouvre au milieu du plateau : on passe autour."
+      },
+      "arena": {
+        "name": "Arène",
+        "hint": "Un petit plateau : le contact est immédiat, sans recoin où reculer."
+      },
+      "field": {
+        "name": "Grand champ",
+        "hint": "Un grand plateau : les camps partent loin l'un de l'autre, les tireurs frappent avant le contact."
+      },
+      "grove": {
+        "name": "Bocage",
+        "hint": "Un grand plateau semé de rochers. Les tirs et les sorts passent par-dessus."
+      },
+      "corridor": {
+        "name": "Couloir",
+        "hint": "Une bande de trois cases de large : le front est étroit, la première ligne tient tout."
+      },
+      "colonnade": {
+        "name": "Colonnade",
+        "hint": "Le couloir, coupé par deux piliers. Les tirs et les sorts passent par-dessus."
+      },
+      "isles": {
+        "name": "Deux îles",
+        "hint": "Deux îles reliées par un pont de deux cases : tout passe par là."
+      },
+      "horseshoe": {
+        "name": "Fer à cheval",
+        "hint": "Un lac ferme le centre et le haut : on le contourne par le bas."
+      },
+      "lake": {
+        "name": "Lac",
+        "hint": "Un lac au centre : deux chemins, par le haut et par le bas."
       }
     },
     "prep": {
