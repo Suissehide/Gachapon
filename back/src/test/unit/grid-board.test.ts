@@ -5,7 +5,7 @@ import { cellKey } from '../../main/domain/combat/grid/hex'
 
 describe('plateaux', () => {
   it('le plateau par défaut est un hexagone de rayon 3', () => {
-    expect(DEFAULT_BOARD.id).toBe('hex-3')
+    expect(DEFAULT_BOARD.id).toBe('plain')
     expect(DEFAULT_BOARD.cells).toHaveLength(37)
     expect(DEFAULT_BOARD.deployA).toHaveLength(15)
     expect(DEFAULT_BOARD.deployB).toHaveLength(15)

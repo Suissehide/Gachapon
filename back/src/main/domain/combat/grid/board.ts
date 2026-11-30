@@ -39,4 +39,34 @@ export function hexBoard(radius: number): Board {
   }
 }
 
-export const DEFAULT_BOARD: Board = hexBoard(3)
+export type BoardId = 'plain' | 'gorge' | 'passes' | 'pillar'
+
+/**
+ * Le plateau de rayon 3 avec des obstacles sur sa colonne centrale, donnés
+ * par leur rangée. Cette colonne sépare les deux zones de départ : y poser
+ * des obstacles crée des goulets sans toucher au placement des équipes.
+ */
+function centerBoard(id: BoardId, rows: readonly number[]): Board {
+  const full = hexBoard(3)
+  const obstacles = rows.map((r) => ({ q: 0, r }))
+  const blocked = (c: Cell) => obstacles.some((o) => o.q === c.q && o.r === c.r)
+  return {
+    ...full,
+    id,
+    cells: full.cells.filter((c) => !blocked(c)),
+    ...(obstacles.length > 0 && { obstacles }),
+  }
+}
+
+export const BOARDS: Record<BoardId, Board> = {
+  /** Sans obstacle. */
+  plain: centerBoard('plain', []),
+  /** Un seul couloir de trois cases, au centre. */
+  gorge: centerBoard('gorge', [-3, -2, 2, 3]),
+  /** Le centre est bouché : on passe par les bords. */
+  passes: centerBoard('passes', [-1, 0, 1]),
+  /** Une case bloquée au centre. */
+  pillar: centerBoard('pillar', [0]),
+}
+
+export const DEFAULT_BOARD: Board = BOARDS.plain
