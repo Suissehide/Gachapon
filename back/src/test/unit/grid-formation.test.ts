@@ -3,11 +3,12 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from '@jest/globals'
 
-import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
+import { BOARDS, DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
 import {
   defaultFormation,
   formationProblem,
   resolveFormation,
+  seatUnits,
 } from '../../main/domain/combat/grid/formation'
 import { cellKey } from '../../main/domain/combat/grid/hex'
 import type { CardArchetype } from '../../main/types/domain/combat/archetype.types'
@@ -83,5 +84,36 @@ describe('placement par défaut', () => {
     expect(resolveFormation(saved, two)).toEqual(saved)
     expect(resolveFormation(null, two)).toEqual(defaultFormation(two))
     expect(resolveFormation([saved[0]], two)).toEqual(defaultFormation(two))
+  })
+})
+
+describe('asseoir une équipe sur un plateau', () => {
+  const at = (q: number, r: number) => ({ cell: { q, r } })
+
+  it('ne bouge personne en plaine', () => {
+    const units = defaultFormation(five).map((cell) => ({ cell }))
+    expect(seatUnits(units, DEFAULT_BOARD.deployA)).toEqual(units)
+  })
+
+  it('déplace sur la case libre la plus proche une unité dont la case manque', () => {
+    // (-2, 1) est un rocher des Éboulis ; (-2, 0) est prise par sa voisine.
+    const [moved, kept] = seatUnits([at(-2, 1), at(-2, 0)], BOARDS.scree.deployA)
+    expect(kept).toEqual(at(-2, 0))
+    expect(cellKey(moved.cell)).not.toBe('-2,1')
+    expect(cellKey(moved.cell)).not.toBe('-2,0')
+    expect(BOARDS.scree.deployA.map(cellKey)).toContain(cellKey(moved.cell))
+    expect(
+      Math.max(Math.abs(moved.cell.q + 2), Math.abs(moved.cell.r - 1)),
+    ).toBe(1)
+  })
+
+  it('garde les autres champs de l’unité', () => {
+    const [unit] = seatUnits([{ id: 'B0', cell: { q: 1, r: 0 } }], BOARDS.chasm.deployB)
+    expect(unit.id).toBe('B0')
+    expect(BOARDS.chasm.deployB.map(cellKey)).toContain(cellKey(unit.cell))
+  })
+
+  it('refuse une équipe plus grande que la zone', () => {
+    expect(() => seatUnits([at(-1, 0), at(-1, 1)], [{ q: -1, r: 0 }])).toThrow()
   })
 })

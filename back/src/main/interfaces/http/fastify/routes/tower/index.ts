@@ -1,6 +1,7 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
 import { TOWER_SLOT_BY_ELEMENT } from '../../../../../domain/tower/tower-slots'
+import { battlePrepResponseSchema } from '../../schemas/campaign.schema'
 import {
   towerBattleResponseSchema,
   towerElementParamSchema,
@@ -65,6 +66,24 @@ export const towerRouter: FastifyPluginCallbackZod = (fastify) => {
         request.params.element,
         request.params.floor,
         request.body.runs,
+      ),
+  )
+
+  fastify.get(
+    '/tower/:element/:floor/prep',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Board and seated teams before a tower floor',
+        params: towerFloorParamSchema,
+        response: { 200: battlePrepResponseSchema },
+      },
+    },
+    (request) =>
+      towerDomain.prepare(
+        request.user.userID,
+        request.params.element,
+        request.params.floor,
       ),
   )
 

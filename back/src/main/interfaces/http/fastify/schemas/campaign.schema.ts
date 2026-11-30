@@ -1,8 +1,11 @@
 import { z } from 'zod/v4'
 
+const cellSchema = z.object({ q: z.number().int(), r: z.number().int() })
+
 export const boardViewSchema = z.object({
   id: z.string(),
-  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
+  obstacles: z.array(cellSchema),
+  holes: z.array(cellSchema),
 })
 
 const stageStatusEnum = z.enum(['cleared', 'current', 'locked'])
@@ -109,6 +112,13 @@ export const battleRewardsSchema = z.object({
 // Unités et journal du moteur de grille : leurs types vivent côté domaine,
 // où ils sont testés ; le schéma ne les redécrit pas.
 const gridUnitsSchema = z.array(z.unknown())
+
+/** Avant le combat : le plateau et les deux équipes posées. */
+export const battlePrepResponseSchema = z.object({
+  board: boardViewSchema,
+  teamA: gridUnitsSchema,
+  teamB: gridUnitsSchema,
+})
 
 export const battleResponseSchema = z.object({
   won: z.boolean(),

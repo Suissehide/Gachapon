@@ -1,6 +1,6 @@
 import type { CardArchetype } from '../../../types/domain/combat/archetype.types'
 import { DEFAULT_BOARD } from './board'
-import { type Cell, cellKey } from './hex'
+import { type Cell, cellKey, hexDistance } from './hex'
 
 /** Les archétypes qui se battent au contact : ils ouvrent la formation. */
 const MELEE: ReadonlySet<CardArchetype> = new Set([
@@ -72,6 +72,41 @@ export function resolveFormation(
   return formationProblem(cells, archetypes.length) === null
     ? (cells as Cell[]).map(({ q, r }) => ({ q, r }))
     : defaultFormation(archetypes)
+}
+
+/**
+ * Assoit une équipe sur un plateau : une unité garde sa case si le plateau
+ * l'offre, sinon elle prend la case libre la plus proche de sa zone. Sans
+ * effet en plaine.
+ */
+export function seatUnits<T extends { cell: Cell }>(
+  units: readonly T[],
+  deploy: readonly Cell[],
+): T[] {
+  const free = new Map(deploy.map((c) => [cellKey(c), c]))
+  const seated = units.map((unit) =>
+    free.delete(cellKey(unit.cell)) ? unit : null,
+  )
+  return units.map((unit, i) => {
+    const kept = seated[i]
+    if (kept) {
+      return kept
+    }
+    let best: Cell | undefined
+    for (const candidate of free.values()) {
+      if (
+        !best ||
+        hexDistance(candidate, unit.cell) < hexDistance(best, unit.cell)
+      ) {
+        best = candidate
+      }
+    }
+    if (!best) {
+      throw new Error('Équipe plus grande que la zone de déploiement')
+    }
+    free.delete(cellKey(best))
+    return { ...unit, cell: best }
+  })
 }
 
 /** La même case vue de l'autre camp : le plateau est symétrique par le centre. */

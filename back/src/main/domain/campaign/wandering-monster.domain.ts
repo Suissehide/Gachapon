@@ -80,7 +80,7 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
       imageUrl: this.#resolveEnemyImage(solo.imageUrl),
       element: solo.element ?? null,
       recommendedPower: encounterPower([solo]),
-      boardId: campaignBoardId(wm.stage.chapter),
+      boardId: campaignBoardId(wm.stage.chapter, wm.stage.index),
     }
   }
 

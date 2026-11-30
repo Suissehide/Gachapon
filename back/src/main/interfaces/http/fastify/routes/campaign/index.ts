@@ -1,6 +1,7 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
 import {
+  battlePrepResponseSchema,
   battleResponseSchema,
   campaignResponseSchema,
   stageIdParamSchema,
@@ -42,6 +43,32 @@ export const campaignRouter: FastifyPluginCallbackZod = (fastify) => {
         new Date(),
       ),
     }),
+  )
+
+  fastify.get(
+    '/campaign/wanderer/prep',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Board and seated teams before the wandering monster fight',
+        response: { 200: battlePrepResponseSchema },
+      },
+    },
+    (request) => campaignDomain.prepareWanderer(request.user.userID),
+  )
+
+  fastify.get(
+    '/campaign/stages/:stageId/prep',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Board and seated teams before a campaign stage',
+        params: stageIdParamSchema,
+        response: { 200: battlePrepResponseSchema },
+      },
+    },
+    (request) =>
+      campaignDomain.prepareStage(request.user.userID, request.params.stageId),
   )
 
   fastify.post(

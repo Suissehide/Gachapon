@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { type Cell, cellKey } from '../../../main/domain/combat/grid/hex'
+import { towerBoard } from '../../../main/domain/content/monsters/encounter-boards'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
@@ -479,9 +481,10 @@ describe('routes de tour', () => {
     expect(body.element).toBe('FIRE')
     expect(body.highestFloor).toBe(0)
     expect(body.floors.find((f) => f.index === 1)?.status).toBe('current')
+    // Chaque étage annonce son propre plateau.
     expect(
-      (body.floors as unknown as { boardId: string }[]).every(
-        (f) => f.boardId === 'gorge',
+      (body.floors as unknown as { index: number; boardId: string }[]).every(
+        (f) => f.boardId === towerBoard('FIRE', f.index).id,
       ),
     ).toBe(true)
     expect(body.floors.find((f) => f.index === 5)?.status).toBe('locked')
@@ -563,14 +566,52 @@ describe('routes de tour', () => {
     expect(body.teamB).toHaveLength(5)
     expect(body.teamB.every((u) => u.element === 'FIRE' && u.cell.q > 0)).toBe(true)
     expect(body.teamB.every((u) => u.name)).toBe(true)
-    // La tour de Feu se joue sur le défilé.
+    // Le premier étage de la tour de Feu se joue contre la muraille.
     const board = (res.json() as { board: { id: string; obstacles: { q: number; r: number }[] } }).board
-    expect(board.id).toBe('gorge')
+    expect(board.id).toBe('wall')
     expect(board.obstacles.map((o) => `${o.q},${o.r}`).sort()).toEqual(
-      ['0,-3', '0,-2', '0,2', '0,3'].sort(),
+      ['-2,2', '-1,1', '0,0', '1,-1'].sort(),
     )
     expect(body.log.at(-1)?.type).toBe('WIN')
     expect(body.durationMs).toBeGreaterThan(0)
+  })
+
+  it('GET /tower/FIRE/2/prep — les équipes sont assises sur le plateau de l’étage', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/tower/FIRE/2/prep',
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as {
+      board: { id: string; obstacles: Cell[]; holes: Cell[] }
+      teamA: { cell: Cell }[]
+      teamB: { cell: Cell }[]
+    }
+    const board = towerBoard('FIRE', 2)
+    expect(body.board.id).toBe(board.id)
+    expect(body.board.id).not.toBe('plain')
+    const cells = new Set(board.cells.map(cellKey))
+    expect(body.teamA.length).toBeGreaterThan(0)
+    expect(body.teamB).toHaveLength(5)
+    for (const unit of [...body.teamA, ...body.teamB]) {
+      expect(cells.has(cellKey(unit.cell))).toBe(true)
+    }
+    expect(
+      new Set(body.teamB.map((u) => cellKey(u.cell))).size,
+    ).toBe(5)
+  })
+
+  it('GET .../prep exige une session et un étage qui existe', async () => {
+    expect(
+      (await app.inject({ method: 'GET', url: '/tower/FIRE/1/prep' })).statusCode,
+    ).toBe(401)
+    const res = await app.inject({
+      method: 'GET',
+      url: '/tower/FIRE/99/prep',
+      headers: { cookie: cookies },
+    })
+    expect([400, 404]).toContain(res.statusCode)
   })
 
   it('une tour sans équipe propre joue l’équipe de campagne, placement compris', async () => {

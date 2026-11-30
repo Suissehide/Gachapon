@@ -181,12 +181,12 @@ describe('attaque de raid', () => {
     expect(strong.damage).toBeLessThan(weak.damage)
   })
 
-  it('mesure chaque combat sur le plateau de son chapitre', () => {
-    // Chapitre 8 : les deux passes. La mesure du harnais doit être celle du
+  it('mesure chaque combat sur son plateau', () => {
+    // Niveau 8-5 : le sablier. La mesure du harnais doit être celle du
     // même combat joué sur ce plateau, pas sur la plaine.
     const enemies = campaignEncounter(8, 5)
     const element = counterElementOf(enemies)
-    const direct = (board: 'passes' | 'plain') =>
+    const direct = (board: 'narrows' | 'plain') =>
       gridOutcome({
         player: (seed) =>
           gridReferenceTeam(campaignProfile(8, 5), { size: 5, element, seed }),
@@ -196,7 +196,7 @@ describe('attaque de raid', () => {
         board: BOARDS[board],
       })
     const measured = campaignOutcomeOnGrid(8, 5, undefined, { runs: 60 })
-    expect(measured).toEqual(direct('passes'))
-    expect(direct('passes')).not.toEqual(direct('plain'))
+    expect(measured).toEqual(direct('narrows'))
+    expect(direct('narrows')).not.toEqual(direct('plain'))
   })
 })

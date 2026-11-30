@@ -27,7 +27,10 @@ import {
   DEFAULT_BOARD,
 } from '../../main/domain/combat/grid/board'
 import type { EquippedPiece } from '../../main/domain/combat/equipped-card-stats'
-import { defaultFormation } from '../../main/domain/combat/grid/formation'
+import {
+  defaultFormation,
+  seatUnits,
+} from '../../main/domain/combat/grid/formation'
 import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
 import {
   type GridUnit,
@@ -148,10 +151,11 @@ export function gridOutcome(opts: {
   let win = 0
   let timeout = 0
   for (let i = 0; i < opts.runs; i++) {
+    const board = opts.board ?? DEFAULT_BOARD
     const { won } = simulateGridBattle({
-      board: opts.board ?? DEFAULT_BOARD,
-      teamA: opts.player(i + offset),
-      teamB: opts.enemies,
+      board,
+      teamA: seatUnits(opts.player(i + offset), board.deployA),
+      teamB: seatUnits(opts.enemies, board.deployB),
       seed: `${opts.tag}-${i + offset}`,
     })
     win += won === 'A' ? 1 : 0
@@ -315,7 +319,7 @@ export const campaignOutcomeOnGrid = (
     campaignEncounter(chapter, index, scale),
     `campagne-${chapter}-${index}`,
     opts,
-    campaignBoard(chapter),
+    campaignBoard(chapter, index),
   )
 
 export const wandererOutcomeOnGrid = (
@@ -330,7 +334,7 @@ export const wandererOutcomeOnGrid = (
     wandererEncounter(chapter, index, scale),
     `errant-${chapter}-${index}`,
     opts,
-    campaignBoard(chapter),
+    campaignBoard(chapter, index),
   )
 
 export const towerOutcomeOnGrid = (
@@ -345,7 +349,7 @@ export const towerOutcomeOnGrid = (
     towerEncounter(element, floor, scale),
     `tour-${element}-${floor}`,
     opts,
-    towerBoard(element),
+    towerBoard(element, floor),
   )
 
 export const campaignWinRateOnGrid = (

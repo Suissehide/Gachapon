@@ -29,6 +29,8 @@ import {
   type VictoryDropPreview,
   victoryDropPreview,
 } from '../combat/equipment-drop.domain'
+import type { Board } from '../combat/grid/board'
+import { seatUnits } from '../combat/grid/formation'
 import { gridFlawless } from '../combat/grid/grid-clear-flags'
 import { gridUnitPower } from '../combat/grid/grid-power'
 import {
@@ -193,6 +195,13 @@ export interface TowerSummary {
 /** Plafond de passages par balayage — même limite que la campagne. */
 const SWEEP_MAX_RUNS = 10
 
+const BASE_STAT_CONFIG_KEYS = [
+  'combat.baseCritRate',
+  'combat.baseCritDmg',
+  'combat.baseArmorPen',
+  'combat.baseLifesteal',
+] as const
+
 export class TowerDomain {
   readonly #postgresOrm
   readonly #combatPointsTx
@@ -284,7 +293,7 @@ export class TowerDomain {
         isBoss: false,
         status,
         recommendedPower: encounterPower(enemyTeam),
-        boardId: towerBoardId(element),
+        boardId: towerBoardId(element, f.index),
         rewardPreview: {
           gold: bonused.gold,
           dust: raw.dust,
@@ -322,6 +331,66 @@ export class TowerDomain {
   }
 
   /**
+   * Ce que le joueur voit avant de lancer un étage : le plateau et les deux
+   * équipes posées. Ne débite rien et ne joue rien.
+   */
+  async prepare(
+    userId: string,
+    element: TowerElement,
+    floor: number,
+  ): Promise<{ board: BoardView; teamA: GridUnit[]; teamB: GridUnit[] }> {
+    const cfg = await this.#configService.getMany(
+      ...BASE_STAT_CONFIG_KEYS,
+      ...SET_BONUS_CONFIG_KEYS,
+    )
+    return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
+      const battle = await this.#battleInTx(tx, userId, element, floor, cfg)
+      return { ...battle, board: boardView(battle.board) }
+    })
+  }
+
+  /** Les deux équipes d'un étage, assises sur son plateau. */
+  async #battleInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+    element: TowerElement,
+    floor: number,
+    cfg: Record<
+      | (typeof BASE_STAT_CONFIG_KEYS)[number]
+      | (typeof SET_BONUS_CONFIG_KEYS)[number],
+      number
+    >,
+  ): Promise<{ board: Board; teamA: GridUnit[]; teamB: GridUnit[] }> {
+    if (
+      !(Number.isInteger(floor) && floor >= 1 && floor <= TOWER_FLOOR_COUNT)
+    ) {
+      throw Boom.notFound(errorMessage('tower.floorNotFound'))
+    }
+    const teamUnits = await this.#buildPlayerTeam(tx, userId, element, {
+      baseStats: {
+        critRate: cfg['combat.baseCritRate'],
+        critDmg: cfg['combat.baseCritDmg'],
+        armorPen: cfg['combat.baseArmorPen'],
+        lifesteal: cfg['combat.baseLifesteal'],
+      },
+      setDefs: setBonusesFromConfig(cfg),
+    })
+    const enemyUnits = nameEncounter(
+      towerEncounter(element, floor),
+      getCurrentLocale(),
+    ).map((unit) => ({
+      ...unit,
+      imageUrl: this.#resolveEnemyImage(unit.imageUrl),
+    }))
+    const board = towerBoard(element, floor)
+    return {
+      board,
+      teamA: seatUnits(teamUnits, board.deployA),
+      teamB: seatUnits(enemyUnits, board.deployB),
+    }
+  }
+
+  /**
    * Combat de tour : débite les points de combat, simule le combat, et en
    * cas de victoire crédite les gains + la pièce garantie, atomiquement.
    */
@@ -344,10 +413,7 @@ export class TowerDomain {
       const [battleCfg, effects, substatRanges] = await Promise.all([
         this.#configService.getMany(
           'combat.battleCost',
-          'combat.baseCritRate',
-          'combat.baseCritDmg',
-          'combat.baseArmorPen',
-          'combat.baseLifesteal',
+          ...BASE_STAT_CONFIG_KEYS,
           'xp.base',
           'xp.slope',
           'xp.levelCap',
@@ -358,7 +424,6 @@ export class TowerDomain {
         this.#skillTreeRepository.getEffectsForUser(userId),
         this.#getSubstatRanges(),
       ])
-      const setDefs = setBonusesFromConfig(battleCfg)
 
       return this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {
@@ -382,33 +447,18 @@ export class TowerDomain {
             throw Boom.badRequest(errorMessage('tower.floorLocked'))
           }
 
-          const baseStats: CombatStatsBaseline = {
-            critRate: battleCfg['combat.baseCritRate'],
-            critDmg: battleCfg['combat.baseCritDmg'],
-            armorPen: battleCfg['combat.baseArmorPen'],
-            lifesteal: battleCfg['combat.baseLifesteal'],
-          }
-          const teamUnits = await this.#buildPlayerTeam(tx, userId, element, {
-            baseStats,
-            setDefs,
-          })
-          const enemyUnits = nameEncounter(
-            towerEncounter(element, floor),
-            getCurrentLocale(),
-          ).map((unit) => ({
-            ...unit,
-            imageUrl: this.#resolveEnemyImage(unit.imageUrl),
-          }))
-
+          const { board, teamA, teamB } = await this.#battleInTx(
+            tx,
+            userId,
+            element,
+            floor,
+            battleCfg,
+          )
+          const teamUnits = teamA
+          const enemyUnits = teamB
           const seed = `${userId}:tower:${element}:${floor}:${Date.now()}`
           // Règles par défaut du moteur : celles du réglage du contenu.
-          const board = towerBoard(element)
-          const sim = simulateGridBattle({
-            board,
-            teamA: teamUnits,
-            teamB: enemyUnits,
-            seed,
-          })
+          const sim = simulateGridBattle({ board, teamA, teamB, seed })
 
           // Un combat fini au temps n'est pas une victoire.
           const won = sim.won === 'A'
