@@ -259,7 +259,7 @@ describe('Combat teams per mode routes', () => {
     expect(body.damageByDummy).toHaveLength(2)
     expect(body.damageByDummy[0] + body.damageByDummy[1]).toBeGreaterThan(0)
     expect(body.durationMs).toBeGreaterThan(0)
-    expect(body.board).toEqual({ id: 'plain', obstacles: [] })
+    expect(body.board).toEqual({ id: 'plain', obstacles: [], holes: [] })
   })
 
   it('GET /combat/teams rend les sept modes', async () => {
