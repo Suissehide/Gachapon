@@ -29,7 +29,6 @@ import {
   type VictoryDropPreview,
   victoryDropPreview,
 } from '../combat/equipment-drop.domain'
-import { DEFAULT_BOARD } from '../combat/grid/board'
 import { gridFlawless } from '../combat/grid/grid-clear-flags'
 import { gridUnitPower } from '../combat/grid/grid-power'
 import {
@@ -39,6 +38,12 @@ import {
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import {
+  type BoardView,
+  boardView,
+  towerBoard,
+  towerBoardId,
+} from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, towerEncounter } from '../content/monsters/encounters'
 import {
@@ -143,6 +148,8 @@ export interface TowerFloorView {
   isBoss: boolean
   status: 'cleared' | 'current' | 'locked'
   recommendedPower: number
+  /** Plateau du combat : voir `encounter-boards.ts`. */
+  boardId: string
   /**
    * Butin annoncé avant le combat, comme la campagne le fait pour ses étapes.
    * Le premier passage et le farm n'ont ni les mêmes montants ni la même
@@ -277,6 +284,7 @@ export class TowerDomain {
         isBoss: false,
         status,
         recommendedPower: encounterPower(enemyTeam),
+        boardId: towerBoardId(element),
         rewardPreview: {
           gold: bonused.gold,
           dust: raw.dust,
@@ -323,6 +331,7 @@ export class TowerDomain {
     floor: number,
   ): Promise<{
     won: boolean
+    board: BoardView
     durationMs: number
     log: GridLogEntry[]
     rewards: TowerBattleRewards | null
@@ -393,8 +402,9 @@ export class TowerDomain {
 
           const seed = `${userId}:tower:${element}:${floor}:${Date.now()}`
           // Règles par défaut du moteur : celles du réglage du contenu.
+          const board = towerBoard(element)
           const sim = simulateGridBattle({
-            board: DEFAULT_BOARD,
+            board,
             teamA: teamUnits,
             teamB: enemyUnits,
             seed,
@@ -428,6 +438,7 @@ export class TowerDomain {
 
           return {
             won,
+            board: boardView(board),
             durationMs: sim.durationMs,
             log: sim.log,
             rewards,

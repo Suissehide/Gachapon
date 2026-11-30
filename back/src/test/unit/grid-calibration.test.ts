@@ -1,9 +1,10 @@
 import { describe, expect, it } from '@jest/globals'
 
 import { campaignProfile } from '../../../prisma/seed/balance-calibration'
-import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
+import { BOARDS, DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
 import { simulateGridBattle } from '../../main/domain/combat/grid/grid-simulator'
 import { cellKey } from '../../main/domain/combat/grid/hex'
+import { campaignEncounter } from '../../main/domain/content/monsters/encounters'
 import {
   campaignWinRateOnGrid,
   counterElementOf,
@@ -13,6 +14,7 @@ import {
   gridWinRate,
   raidAttackOnGrid,
   spread,
+  campaignOutcomeOnGrid,
 } from '../helpers/grid-calibration'
 import { dummy, unit } from './grid-fixtures'
 
@@ -177,5 +179,24 @@ describe('attaque de raid', () => {
     const strong = raidAttackOnGrid('FIRE', 200, 6)
     expect(strong.durationMs).toBeLessThan(weak.durationMs)
     expect(strong.damage).toBeLessThan(weak.damage)
+  })
+
+  it('mesure chaque combat sur le plateau de son chapitre', () => {
+    // Chapitre 8 : les deux passes. La mesure du harnais doit être celle du
+    // même combat joué sur ce plateau, pas sur la plaine.
+    const enemies = campaignEncounter(8, 5)
+    const element = counterElementOf(enemies)
+    const direct = (board: 'passes' | 'plain') =>
+      gridOutcome({
+        player: (seed) =>
+          gridReferenceTeam(campaignProfile(8, 5), { size: 5, element, seed }),
+        enemies,
+        runs: 60,
+        tag: 'campagne-8-5',
+        board: BOARDS[board],
+      })
+    const measured = campaignOutcomeOnGrid(8, 5, undefined, { runs: 60 })
+    expect(measured).toEqual(direct('passes'))
+    expect(direct('passes')).not.toEqual(direct('plain'))
   })
 })

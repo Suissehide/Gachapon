@@ -25,7 +25,6 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
-import { DEFAULT_BOARD } from '../combat/grid/board'
 import { gridClearFlags } from '../combat/grid/grid-clear-flags'
 import { gridUnitPower } from '../combat/grid/grid-power'
 import {
@@ -35,6 +34,12 @@ import {
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import {
+  type BoardView,
+  boardView,
+  campaignBoard,
+  campaignBoardId,
+} from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import {
   campaignEncounter,
@@ -201,6 +206,8 @@ export interface CampaignStageView {
   isBoss: boolean
   status: 'cleared' | 'current' | 'locked'
   recommendedPower: number
+  /** Plateau du combat : voir `encounter-boards.ts`. */
+  boardId: string
   /** `farmDrop` : le lot unique d'une victoire de farm sur cet étage. */
   rewardPreview: RewardPreview & { farmDrop: VictoryDropPreview }
   enemies: {
@@ -579,6 +586,7 @@ export class CampaignDomain {
           isBoss: s.isBoss,
           status: stageStatus(s, progress, previousChapterCleared),
           recommendedPower: encounterPower(enemyTeam),
+          boardId: campaignBoardId(s.chapter),
           rewardPreview: {
             ...preview,
             farmEquipmentChance,
@@ -611,6 +619,7 @@ export class CampaignDomain {
     stageId: string,
   ): Promise<{
     won: boolean
+    board: BoardView
     durationMs: number
     log: GridLogEntry[]
     rewards: BattleRewards | null
@@ -719,6 +728,7 @@ export class CampaignDomain {
 
           return {
             won,
+            board: sim.board,
             durationMs: sim.durationMs,
             log: sim.log,
             rewards,
@@ -738,6 +748,7 @@ export class CampaignDomain {
    */
   fightWanderer(userId: string): Promise<{
     won: boolean
+    board: BoardView
     durationMs: number
     log: GridLogEntry[]
     teamA: GridUnit[]
@@ -781,6 +792,7 @@ export class CampaignDomain {
           )
           const battle = {
             won: sim.won,
+            board: sim.board,
             durationMs: sim.durationMs,
             log: sim.log,
             teamA: sim.teamA,
@@ -1627,6 +1639,7 @@ export class CampaignDomain {
   ): Promise<{
     won: boolean
     seed: string
+    board: BoardView
     durationMs: number
     log: GridLogEntry[]
     teamA: GridUnit[]
@@ -1674,8 +1687,10 @@ export class CampaignDomain {
     }))
     const seed = `${userId}:${stage.id}:${Date.now()}`
     // Règles par défaut du moteur : celles sur lesquelles le contenu est réglé.
+    // Le niveau, son boss et son monstre errant jouent le plateau du chapitre.
+    const board = campaignBoard(stage.chapter)
     const sim = simulateGridBattle({
-      board: DEFAULT_BOARD,
+      board,
       teamA: teamUnits,
       teamB: enemyUnits,
       seed,
@@ -1684,6 +1699,7 @@ export class CampaignDomain {
       // Un combat fini au temps n'est pas une victoire.
       won: sim.won === 'A',
       seed,
+      board: boardView(board),
       durationMs: sim.durationMs,
       log: sim.log,
       teamA: teamUnits,

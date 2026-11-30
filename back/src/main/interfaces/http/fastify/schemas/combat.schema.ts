@@ -5,6 +5,11 @@ import { COMBAT_TEAM_KEY_TUPLE } from '../../../../domain/combat/combat-team-key
 import { ELEMENTS } from '../../../../domain/combat/element'
 import { cardArchetypeEnum } from './admin-cards.schema'
 
+const boardViewSchema = z.object({
+  id: z.string(),
+  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
+})
+
 const gridCellSchema = z.object({ q: z.number().int(), r: z.number().int() })
 
 export const combatTeamPutBodySchema = z.object({
@@ -89,5 +94,6 @@ export const combatDummyResponseSchema = z.object({
   teamB: z.array(z.unknown()),
   log: z.array(z.unknown()),
   damageByDummy: z.array(z.number().int()),
+  board: boardViewSchema,
   durationMs: z.number(),
 })

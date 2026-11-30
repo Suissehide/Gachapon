@@ -2,6 +2,11 @@ import { z } from 'zod/v4'
 
 import { towerElementSchema } from './tower.schema'
 
+const boardViewSchema = z.object({
+  id: z.string(),
+  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
+})
+
 export const raidTeamParamSchema = z.object({ id: z.string() })
 
 const raidRewardSchema = z.object({
@@ -64,6 +69,7 @@ export const raidContributionsResponseSchema = z.object({
 const gridUnitsSchema = z.array(z.unknown())
 
 export const raidAttackResponseSchema = z.object({
+  board: boardViewSchema,
   durationMs: z.number(),
   log: z.array(z.unknown()),
   teamA: gridUnitsSchema,

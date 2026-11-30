@@ -3,6 +3,11 @@ import { z } from 'zod/v4'
 import { TOWER_ELEMENTS } from '../../../../domain/tower/tower-slots'
 import { farmDropPreviewSchema } from './campaign.schema'
 
+const boardViewSchema = z.object({
+  id: z.string(),
+  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
+})
+
 // Élément d'une tour — SEULEMENT les 4 du cycle (§6 design spec), jamais
 // l'énumération Prisma `CardElement` complète (6 valeurs, dont LIGHT/DARK
 // qui n'ont pas de tour). Dérivé de `TOWER_ELEMENTS`, la source unique du
@@ -72,6 +77,7 @@ export const towerFloorViewSchema = z.object({
   isBoss: z.boolean(),
   status: towerFloorStatusSchema,
   recommendedPower: z.number(),
+  boardId: z.string(),
   rewardPreview: towerRewardPreviewSchema,
   enemies: z.array(towerFloorEnemySchema),
 })
@@ -158,6 +164,7 @@ const gridUnitsSchema = z.array(z.unknown())
 
 export const towerBattleResponseSchema = z.object({
   won: z.boolean(),
+  board: boardViewSchema,
   durationMs: z.number(),
   log: z.array(z.unknown()),
   rewards: towerBattleRewardsSchema.nullable(),
