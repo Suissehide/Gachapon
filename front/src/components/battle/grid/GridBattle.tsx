@@ -7,7 +7,7 @@ import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import { BattleControls } from '../BattleControls.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
-import { type Fighter, replayWinner } from './replay.ts'
+import { type Fighter, PLAIN_BOARD, replayWinner } from './replay.ts'
 import { useGridReplay } from './useGridReplay.ts'
 
 /** 83 400 ms → « 1:23 ». */
@@ -71,6 +71,7 @@ type Props = GridBattleBase & {
 
 /** Un combat de grille rejoué : la scène, l'annonce des sorts et les commandes. */
 export function GridBattle({
+  board,
   teamA,
   teamB,
   log,
@@ -103,6 +104,7 @@ export function GridBattle({
     <div className="flex flex-col gap-3">
       <div className="relative aspect-[4/3] w-full sm:aspect-[3/2]">
         <GridBattleScene
+          board={board ?? PLAIN_BOARD}
           fighters={replay.fighters}
           frame={replay.frame}
           tickMs={replay.tickMs}

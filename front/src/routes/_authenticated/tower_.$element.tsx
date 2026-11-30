@@ -196,6 +196,7 @@ function TowerFloorsPage() {
 
       {inBattle ? (
         <GridBattle
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}

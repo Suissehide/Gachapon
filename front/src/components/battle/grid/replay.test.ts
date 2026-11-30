@@ -2,21 +2,35 @@ import { describe, expect, it } from 'vitest'
 
 import type { GridBattleBase, GridLogEntry } from '../../../api/combat.api.ts'
 import fixture from './__fixtures__/battle.json'
+import gorgeFixture from './__fixtures__/battle-gorge.json'
 import {
+  boardCells,
   type Fighter,
   initialFighters,
+  obstacleCells,
+  PLAIN_BOARD,
   replayWinner,
   stepReplay,
 } from './replay.ts'
 
 const battle = fixture as unknown as GridBattleBase
+const gorge = gorgeFixture as unknown as GridBattleBase
 
-/** Joue tout le journal par pas de `stepMs` (un seul pas si infini). */
-function play(stepMs: number): Fighter[] {
-  const fighters = initialFighters(battle.teamA, battle.teamB)
+/**
+ * Joue tout le journal par pas de `stepMs` (un seul pas si infini) ;
+ * `onStep` regarde l'état après chaque pas.
+ */
+function play(
+  stepMs: number,
+  of: GridBattleBase = battle,
+  onStep?: (fighters: Fighter[]) => void,
+): Fighter[] {
+  const fighters = initialFighters(of.teamA, of.teamB)
   const cursor = { i: 0 }
   for (let until = stepMs; ; until += stepMs) {
-    if (stepReplay(fighters, battle.log, cursor, until).done) {
+    const { done } = stepReplay(fighters, of.log, cursor, until)
+    onStep?.(fighters)
+    if (done) {
       return fighters
     }
   }
@@ -121,5 +135,47 @@ describe('lecture d’un combat de grille', () => {
     const timeout: GridLogEntry[] = [{ t: 90000, type: 'TIMEOUT' }]
     expect(replayWinner(timeout)).toBeNull()
     expect(replayWinner([])).toBeNull()
+  })
+})
+
+describe('plateau d’un combat', () => {
+  const key = (at: { c: number; r: number }) => `${at.c},${at.r}`
+
+  it('la plaine a ses 37 cases et aucun obstacle', () => {
+    expect(boardCells(PLAIN_BOARD)).toHaveLength(37)
+    expect(obstacleCells(PLAIN_BOARD)).toHaveLength(0)
+  })
+
+  it('un combat sans plateau se lit en plaine', () => {
+    expect(battle.board).toBeUndefined()
+    expect(boardCells(battle.board ?? PLAIN_BOARD)).toHaveLength(37)
+  })
+
+  it('le Défilé perd ses quatre cases d’obstacle', () => {
+    const board = gorge.board
+    if (!board) {
+      throw new Error('le combat de référence du Défilé porte son plateau')
+    }
+    expect(board.id).toBe('gorge')
+    const blocked = new Set(obstacleCells(board).map(key))
+    expect(blocked.size).toBe(4)
+    const cells = boardCells(board)
+    expect(cells).toHaveLength(33)
+    expect(cells.some((at) => blocked.has(key(at)))).toBe(false)
+  })
+
+  it('sur le Défilé, aucune unité ne se tient sur un obstacle, à aucun pas', () => {
+    const blocked = new Set(obstacleCells(gorge.board ?? PLAIN_BOARD).map(key))
+    let steps = 0
+    const end = play(250, gorge, (fighters) => {
+      steps++
+      for (const f of fighters) {
+        if (f.alive) {
+          expect(blocked.has(key(f))).toBe(false)
+        }
+      }
+    })
+    expect(steps).toBeGreaterThan(10)
+    expect(outcome(end)).toEqual(outcome(play(gorge.durationMs + 1, gorge)))
   })
 })

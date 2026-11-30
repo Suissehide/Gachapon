@@ -39,6 +39,7 @@ export type CampaignStage = {
   label: string
   isBoss: boolean
   status: StageStatus
+  boardId: string
   recommendedPower: number
   rewardPreview: RewardPreview
   enemies: {
@@ -98,6 +99,7 @@ export type WandererView = {
   name: string
   imageUrl: string | null
   element: string | null
+  boardId: string
   recommendedPower: number
 }
 

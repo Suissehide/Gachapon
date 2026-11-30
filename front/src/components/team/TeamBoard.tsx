@@ -8,6 +8,7 @@ import type {
 import {
   type Cell,
   makeFighter,
+  PLAIN_BOARD,
   toAxial,
   toOffset,
 } from '../battle/grid/replay.ts'
@@ -60,6 +61,7 @@ export function TeamBoard({ cards, selectedId, onSelect, onMove }: Props) {
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-card">
       <Suspense fallback={null}>
         <GridBattleScene
+          board={PLAIN_BOARD}
           fighters={fighters}
           frame={IDLE_FRAME}
           tickMs={250}

@@ -98,6 +98,7 @@ function DummyFightPage() {
       {result && !fight.isError && (
         <GridBattle
           key={attempt}
+          board={result.board}
           teamA={result.teamA}
           teamB={teamB}
           log={result.log}
