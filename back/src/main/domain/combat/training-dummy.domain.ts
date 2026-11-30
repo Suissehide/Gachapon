@@ -2,6 +2,7 @@ import Boom from '@hapi/boom'
 
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
+import { type BoardView, boardView } from '../content/monsters/encounter-boards'
 import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
@@ -75,6 +76,7 @@ export type DummyFightResult = {
   log: GridLogEntry[]
   /** Dégâts reçus par chaque mannequin, dans l'ordre de la demande. */
   damageByDummy: number[]
+  board: BoardView
   durationMs: number
 }
 
@@ -96,6 +98,7 @@ export function simulateDummyFight(
     teamB,
     log,
     damageByDummy: teamB.map((unit) => gridDamageTo(log, unit.id)),
+    board: boardView(DEFAULT_BOARD),
     durationMs,
   }
 }

@@ -479,6 +479,11 @@ describe('routes de tour', () => {
     expect(body.element).toBe('FIRE')
     expect(body.highestFloor).toBe(0)
     expect(body.floors.find((f) => f.index === 1)?.status).toBe('current')
+    expect(
+      (body.floors as unknown as { boardId: string }[]).every(
+        (f) => f.boardId === 'gorge',
+      ),
+    ).toBe(true)
     expect(body.floors.find((f) => f.index === 5)?.status).toBe('locked')
   })
 
@@ -558,6 +563,12 @@ describe('routes de tour', () => {
     expect(body.teamB).toHaveLength(5)
     expect(body.teamB.every((u) => u.element === 'FIRE' && u.cell.q > 0)).toBe(true)
     expect(body.teamB.every((u) => u.name)).toBe(true)
+    // La tour de Feu se joue sur le défilé.
+    const board = (res.json() as { board: { id: string; obstacles: { q: number; r: number }[] } }).board
+    expect(board.id).toBe('gorge')
+    expect(board.obstacles.map((o) => `${o.q},${o.r}`).sort()).toEqual(
+      ['0,-3', '0,-2', '0,2', '0,3'].sort(),
+    )
     expect(body.log.at(-1)?.type).toBe('WIN')
     expect(body.durationMs).toBeGreaterThan(0)
   })

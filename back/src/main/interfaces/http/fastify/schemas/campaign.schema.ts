@@ -1,5 +1,10 @@
 import { z } from 'zod/v4'
 
+export const boardViewSchema = z.object({
+  id: z.string(),
+  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
+})
+
 const stageStatusEnum = z.enum(['cleared', 'current', 'locked'])
 
 const rewardAmountsSchema = z.object({
@@ -34,6 +39,7 @@ export const campaignStageSchema = z.object({
   isBoss: z.boolean(),
   status: stageStatusEnum,
   recommendedPower: z.number(),
+  boardId: z.string(),
   rewardPreview: rewardPreviewSchema,
   // Un slot d'ennemi par entrée (ordre = équipe). id stable pour la key React,
   // imageUrl null si pas d'apparence, power = puissance réelle de l'ennemi.
@@ -106,6 +112,7 @@ const gridUnitsSchema = z.array(z.unknown())
 
 export const battleResponseSchema = z.object({
   won: z.boolean(),
+  board: boardViewSchema,
   durationMs: z.number(),
   log: z.array(z.unknown()),
   rewards: battleRewardsSchema.nullable(),

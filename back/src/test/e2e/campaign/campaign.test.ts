@@ -424,6 +424,25 @@ describe('Campaign routes', () => {
     expect(body.teamB.every((u) => u.cell.q > 0)).toBe(true)
     // Chaque ennemi porte un nom, et un seul : celui de la langue demandée.
     expect(body.teamB.every((u) => u.name && u.nameEn === undefined)).toBe(true)
+    // Le chapitre 1 se joue en plaine.
+    expect((res.json() as { board: unknown }).board).toEqual({
+      id: 'plain',
+      obstacles: [],
+    })
+    const list = await app.inject({
+      method: 'GET',
+      url: '/campaign',
+      headers: { cookie: cookies },
+    })
+    const stages = (
+      list.json() as {
+        chapters: { stages: { chapter: number; boardId: string }[] }[]
+      }
+    ).chapters.flatMap((c) => c.stages)
+    expect(stages.length).toBeGreaterThan(0)
+    expect(stages.every((s) => typeof s.boardId === 'string')).toBe(true)
+    expect(stages.filter((s) => s.chapter === 1).every((s) => s.boardId === 'plain')).toBe(true)
+    expect(stages.filter((s) => s.chapter === 14).every((s) => s.boardId === 'gorge')).toBe(true)
     expect(body.durationMs).toBeGreaterThan(0)
     expect(body.log.at(-1)?.type).toBe('WIN')
   })

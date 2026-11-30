@@ -40,6 +40,7 @@ import {
   simulateGridBattle,
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
+import { boardView } from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, raidEncounter } from '../content/monsters/encounters'
 import {
@@ -280,6 +281,7 @@ export class RaidDomain implements IRaidDomain {
           )
 
           return {
+            board: boardView(DEFAULT_BOARD),
             durationMs: sim.durationMs,
             log: sim.log,
             teamA: teamUnits,

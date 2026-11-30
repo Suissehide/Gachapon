@@ -53,3 +53,11 @@ export const campaignBoard = (chapter: number): Board =>
 
 export const towerBoard = (element: TowerElement): Board =>
   BOARDS[towerBoardId(element)]
+
+/** Le plateau tel que l'API l'annonce : de quoi le dessiner. */
+export type BoardView = { id: string; obstacles: { q: number; r: number }[] }
+
+export const boardView = (board: Board): BoardView => ({
+  id: board.id,
+  obstacles: (board.obstacles ?? []).map(({ q, r }) => ({ q, r })),
+})

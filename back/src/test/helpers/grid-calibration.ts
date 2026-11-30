@@ -4,6 +4,10 @@
 // Partagé par scripts/grid-fit-content.ts et les tests de garde.
 
 import {
+  campaignBoard,
+  towerBoard,
+} from '../../main/domain/content/monsters/encounter-boards'
+import {
   BASE_STATS,
   campaignProfile,
   mulberry32,
@@ -18,7 +22,10 @@ import {
   type Element,
   elementRelation,
 } from '../../main/domain/combat/element'
-import { DEFAULT_BOARD } from '../../main/domain/combat/grid/board'
+import {
+  type Board,
+  DEFAULT_BOARD,
+} from '../../main/domain/combat/grid/board'
 import type { EquippedPiece } from '../../main/domain/combat/equipped-card-stats'
 import { defaultFormation } from '../../main/domain/combat/grid/formation'
 import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
@@ -134,13 +141,15 @@ export function gridOutcome(opts: {
   runs: number
   tag: string
   fresh?: boolean
+  /** Le plateau du combat ; la plaine si rien n'est dit. */
+  board?: Board
 }): Outcome {
   const offset = opts.fresh ? 1_000_000 : 0
   let win = 0
   let timeout = 0
   for (let i = 0; i < opts.runs; i++) {
     const { won } = simulateGridBattle({
-      board: DEFAULT_BOARD,
+      board: opts.board ?? DEFAULT_BOARD,
       teamA: opts.player(i + offset),
       teamB: opts.enemies,
       seed: `${opts.tag}-${i + offset}`,
@@ -263,6 +272,7 @@ function outcome(
   enemies: GridUnit[],
   tag: string,
   opts: MeasureOptions,
+  board: Board,
 ): Outcome {
   const element = counterElementOf(enemies)
   const results = profiles.map((profile) =>
@@ -271,6 +281,7 @@ function outcome(
       enemies,
       runs: opts.runs ?? RUNS,
       tag,
+      board,
       ...(opts.fresh && { fresh: true }),
     }),
   )
@@ -304,6 +315,7 @@ export const campaignOutcomeOnGrid = (
     campaignEncounter(chapter, index, scale),
     `campagne-${chapter}-${index}`,
     opts,
+    campaignBoard(chapter),
   )
 
 export const wandererOutcomeOnGrid = (
@@ -318,6 +330,7 @@ export const wandererOutcomeOnGrid = (
     wandererEncounter(chapter, index, scale),
     `errant-${chapter}-${index}`,
     opts,
+    campaignBoard(chapter),
   )
 
 export const towerOutcomeOnGrid = (
@@ -332,6 +345,7 @@ export const towerOutcomeOnGrid = (
     towerEncounter(element, floor, scale),
     `tour-${element}-${floor}`,
     opts,
+    towerBoard(element),
   )
 
 export const campaignWinRateOnGrid = (
