@@ -109,7 +109,12 @@ export function BattlePrep({
       ),
     }
     const id = ids[mine.findIndex((f) => f.id === selected)]
-    const next = id ? moveCard(draft, id, toAxial(at)) : draft
+    // Le camp est celui de CE plateau : la scène ne rend cliquables que ses
+    // cases de départ.
+    const to = toAxial(at)
+    const next = id
+      ? moveCard(draft, id, to, new Set([`${to.q},${to.r}`]))
+      : draft
     setSelected(null)
     if (next !== draft) {
       setMoved({ on: data, draft: next })

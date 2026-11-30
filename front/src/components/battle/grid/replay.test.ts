@@ -5,11 +5,13 @@ import fixture from './__fixtures__/battle.json'
 import gorgeFixture from './__fixtures__/battle-gorge.json'
 import {
   boardCells,
+  deployIds,
   type Fighter,
   initialFighters,
   obstacleCells,
   PLAIN_BOARD,
   replayWinner,
+  rimCells,
   stepReplay,
 } from './replay.ts'
 
@@ -162,6 +164,34 @@ describe('plateau d’un combat', () => {
     }
     expect(boardCells(board)).toHaveLength(35)
     expect(obstacleCells(board)).toHaveLength(0)
+  })
+
+  it('un plateau qui annonce ses cases se dessine sur elles, quelle que soit sa taille', () => {
+    const board = {
+      id: 'corridor',
+      obstacles: [],
+      cells: [
+        { q: -5, r: 2 },
+        { q: -4, r: 2 },
+        { q: 4, r: -2 },
+      ],
+      deployA: [{ q: -5, r: 2 }],
+      deployB: [{ q: 4, r: -2 }],
+    }
+    expect(boardCells(board)).toHaveLength(3)
+    expect(deployIds(board, 'A').size).toBe(1)
+    expect(deployIds(board, 'B').size).toBe(1)
+  })
+
+  it('sans annonce, les camps sont les trois colonnes de chaque côté', () => {
+    expect(deployIds(PLAIN_BOARD, 'A').size).toBe(15)
+    expect(deployIds(PLAIN_BOARD, 'B').size).toBe(15)
+  })
+
+  it('le pourtour entoure le terrain sans mordre sur les vides', () => {
+    expect(rimCells(PLAIN_BOARD)).toHaveLength(24)
+    const lake = { id: 'x', obstacles: [], holes: [{ q: 0, r: 0 }] }
+    expect(rimCells(lake)).toHaveLength(24)
   })
 
   it('le Défilé perd ses quatre cases d’obstacle', () => {

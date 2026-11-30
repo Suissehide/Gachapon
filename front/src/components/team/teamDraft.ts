@@ -54,15 +54,17 @@ export function removeCard(draft: TeamDraft, id: string): TeamDraft {
 
 /**
  * Pose la carte sur `to` : une case libre la reçoit, une case occupée échange
- * sa carte avec elle. Une case hors du camp du joueur ne change rien.
+ * sa carte avec elle. Une case hors du camp du joueur ne change rien ;
+ * `deploy` : les cases du camp sur un plateau qui n'est pas la plaine.
  */
 export function moveCard(
   draft: TeamDraft,
   id: string,
   to: GridCell,
+  deploy: ReadonlySet<string> = DEPLOY_KEYS,
 ): TeamDraft {
   const from = draft.cells[id]
-  if (!(from && DEPLOY_KEYS.has(cellKey(to)))) {
+  if (!(from && deploy.has(cellKey(to)))) {
     return draft
   }
   const occupant = draft.ids.find(

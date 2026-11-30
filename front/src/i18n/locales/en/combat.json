@@ -328,6 +328,38 @@
       "chasm": {
         "name": "Chasm",
         "hint": "A pit opens in the middle of the board: go around it."
+      },
+      "arena": {
+        "name": "Arena",
+        "hint": "A small board: contact is immediate, with nowhere to fall back."
+      },
+      "field": {
+        "name": "Open field",
+        "hint": "A large board: both sides start far apart, so ranged units strike before contact."
+      },
+      "grove": {
+        "name": "Grove",
+        "hint": "A large board dotted with rocks. Shots and spells fly over them."
+      },
+      "corridor": {
+        "name": "Corridor",
+        "hint": "A strip three cells wide: the front is narrow and the front line holds everything."
+      },
+      "colonnade": {
+        "name": "Colonnade",
+        "hint": "The corridor, broken by two pillars. Shots and spells fly over them."
+      },
+      "isles": {
+        "name": "Twin isles",
+        "hint": "Two islands joined by a bridge two cells wide: everything goes through it."
+      },
+      "horseshoe": {
+        "name": "Horseshoe",
+        "hint": "A lake closes off the centre and the top: go around the bottom."
+      },
+      "lake": {
+        "name": "Lake",
+        "hint": "A lake in the centre: two paths, over the top and around the bottom."
       }
     },
     "prep": {

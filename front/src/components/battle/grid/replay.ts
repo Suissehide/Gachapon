@@ -24,7 +24,8 @@ export type Unit = {
   rarity: string
   element: CardElement | null
   archetype: CardArchetype
-  level: number
+  /** Niveau de la carte ; un monstre n'en a pas. */
+  level?: number
   /** Boss : une unité comme les autres sur sa case, en carte géante. */
   boss?: boolean
   /** Tourelle : une invocation immobile. */
@@ -84,15 +85,58 @@ export const PLAIN_BOARD: GridBoard = { id: 'plain', obstacles: [] }
 export const obstacleCells = (board: GridBoard): Cell[] =>
   board.obstacles.map(toOffset)
 
-/** Les cases praticables d'un plateau : l'hexagone moins rochers et vides. */
+const axialKey = ({ q, r }: GridCell) => `${q},${r}`
+
+/** Les cases praticables d'un plateau. */
 export function boardCells(board: GridBoard): Cell[] {
+  if (board.cells) {
+    return board.cells.map(toOffset)
+  }
   const blocked = new Set(
-    [...board.obstacles, ...(board.holes ?? [])].map(({ q, r }) => `${q},${r}`),
+    [...board.obstacles, ...(board.holes ?? [])].map(axialKey),
   )
-  return HEXAGON.filter((at) => {
-    const { q, r } = toAxial(at)
-    return !blocked.has(`${q},${r}`)
-  })
+  return HEXAGON.filter((at) => !blocked.has(axialKey(toAxial(at))))
+}
+
+export const cellId = ({ c, r }: Cell) => `${c},${r}`
+
+/** Les cases de départ d'un camp, par identifiant de case d'écran. */
+export function deployIds(board: GridBoard, side: Side): Set<string> {
+  const given = side === 'A' ? board.deployA : board.deployB
+  const cells = given
+    ? given.map(toOffset)
+    : boardCells(board).filter((at) =>
+        side === 'A' ? at.c < ALLY_COLS : at.c > ALLY_COLS,
+      )
+  return new Set(cells.map(cellId))
+}
+
+const AXIAL_NEIGHBORS: readonly GridCell[] = [
+  { q: 1, r: 0 },
+  { q: 1, r: -1 },
+  { q: 0, r: -1 },
+  { q: -1, r: 0 },
+  { q: -1, r: 1 },
+  { q: 0, r: 1 },
+]
+
+/**
+ * Le pourtour d'un plateau : les cases qui touchent le terrain sans en faire
+ * partie, hors des vides. L'écran y pose de la terre et du décor.
+ */
+export function rimCells(board: GridBoard): Cell[] {
+  const ground = [...boardCells(board).map(toAxial), ...board.obstacles]
+  const taken = new Set([...ground, ...(board.holes ?? [])].map(axialKey))
+  const rim = new Map<string, GridCell>()
+  for (const at of ground) {
+    for (const d of AXIAL_NEIGHBORS) {
+      const next = { q: at.q + d.q, r: at.r + d.r }
+      if (!taken.has(axialKey(next))) {
+        rim.set(axialKey(next), next)
+      }
+    }
+  }
+  return [...rim.values()].map(toOffset)
 }
 
 /** Une unité posée pour le placement : ses chiffres viendront du serveur. */
@@ -125,7 +169,7 @@ function toFighter(u: GridUnit, side: Side): Fighter {
         rarity: u.rarity ?? 'COMMON',
         element: u.element as CardElement | null,
         archetype: u.archetype ?? 'BALANCED',
-        level: u.level ?? 1,
+        level: u.level ?? undefined,
         boss: u.boss,
         turret: !u.mobile,
       },

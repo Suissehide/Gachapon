@@ -49,14 +49,17 @@ import placeholderImg from '../../../assets/data/not-found.png'
 import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
 import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
+import { type BoardTheme, themeOf } from './boardThemes.ts'
 import {
-  ALLY_COLS,
   boardCells,
   type Cell,
   cell,
+  cellId,
+  deployIds,
   type Fighter,
   type FxEvent,
   obstacleCells,
+  rimCells,
   type TickFx,
 } from './replay.ts'
 import { followPath, type Point, passesOver } from './sceneMath.ts'
@@ -98,6 +101,12 @@ const CAM_LOOK = new Vector3(0, 1, 0)
 /** Étendue de la scène à l'écran, en unités monde : la caméra s'y ajuste. */
 const VIEW_W = 18.5
 const VIEW_H = 13
+/** Rayon du socle de l'hexagone de rayon 3 : la vue de référence. */
+const BASE_REACH = 8
+/** Ce que le socle dépasse de la case de terre la plus lointaine. */
+const SOCLE_MARGIN = 1.1
+/** Un petit plateau ne grossit pas au-delà : les cartes resteraient lisibles. */
+const MAX_FIT = 1.2
 /** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
 const HUD_FULL_WIDTH = 820
 /** Les cartes font face à la caméra. */
@@ -278,19 +287,21 @@ function useCardTexture(imageUrl: string | null): Texture | null {
 
 // ── Cases ────────────────────────────────────────────────────────────────────
 
-function zoneColor(c: number): string {
-  if (c < ALLY_COLS) {
-    return '#f7dfa3'
-  }
-  return c > ALLY_COLS ? '#f4c3cd' : '#f1ebdf'
-}
+type Zone = 'A' | 'B' | null
+const ZONE_COLOR = { A: '#f7dfa3', B: '#f4c3cd' } as const
 
 function Tile({
   at,
+  zone,
+  neutral,
   placeable,
   onClick,
 }: {
   at: Cell
+  /** Le camp dont c'est une case de départ. */
+  zone: Zone
+  /** Couleur d'une case hors des camps : celle du thème. */
+  neutral: string
   placeable: boolean
   onClick: () => void
 }) {
@@ -322,71 +333,252 @@ function Tile({
     >
       <cylinderGeometry args={[0.95, 0.95, TILE_TOP * 2, 6]} />
       <meshStandardMaterial
-        color={hovered && placeable ? '#fbbf24' : zoneColor(at.c)}
+        color={
+          hovered && placeable ? '#fbbf24' : zone ? ZONE_COLOR[zone] : neutral
+        }
         roughness={0.85}
       />
     </mesh>
   )
 }
 
-// ── Décor : une prairie en plateau, arbres aux couleurs du site ──────────────
+// ── Décor : la terre suit la silhouette du plateau, le thème l'habille ───────
 
-// Le socle est un hexagone, comme le plateau : sommets en haut et en bas.
-const TREES: [number, number, number, string][] = [
-  [-6.3, -3.6, 0.9, '#f6b34a'],
-  [-3.2, -5.6, 1, '#f48fb1'],
-  [0, -7.2, 1.2, '#f6b34a'],
-  [3.2, -5.6, 0.9, '#f48fb1'],
-  [6.3, -3.6, 1.1, '#f6b34a'],
-  [6.5, 0, 0.9, '#f48fb1'],
-  [6.3, 3.6, 1, '#f6b34a'],
-]
-const ROCKS: [number, number, number][] = [
-  [-6.4, 0.2, 0.3],
-  [-6.2, 3.5, 0.4],
-  [-3.2, 5.6, 0.28],
-  [0, 7.1, 0.36],
-  [3.3, 5.5, 0.24],
-]
+/** Un nombre stable dans [0, 1[ pour une case : le décor ne bouge pas. */
+const rand = (at: Cell, salt: number) => {
+  const n = Math.sin(at.c * 127.1 + at.r * 311.7 + salt * 74.7) * 43758.5453
+  return n - Math.floor(n)
+}
 
-function Scenery() {
-  return (
-    <>
-      <mesh position={[0, -0.48, 0]} receiveShadow>
-        <cylinderGeometry args={[8, 8, 0.7, 6]} />
-        <meshStandardMaterial color="#cfe0b3" roughness={1} />
-      </mesh>
-      <mesh position={[0, -1.5, 0]}>
-        <cylinderGeometry args={[7.6, 6.9, 1.4, 6]} />
-        <meshStandardMaterial color="#c9a888" roughness={1} />
-      </mesh>
-      {TREES.map(([x, z, s, color]) => (
-        <group key={`${x}${z}`} position={[x, -0.13, z]} scale={s}>
+function Flat({ color }: { color: string }) {
+  return <meshStandardMaterial color={color} flatShading roughness={0.9} />
+}
+
+/** Ce qui pousse sur le pourtour, bâti de formes simples. */
+function Prop({ theme, pick }: { theme: BoardTheme; pick: number }) {
+  const [a, b] = theme.propColors
+  const color = pick < 0.5 ? a : b
+  switch (theme.prop) {
+    case 'dead':
+      return (
+        <>
+          <mesh position-y={0.8} castShadow>
+            <cylinderGeometry args={[0.07, 0.16, 1.6, 5]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          <mesh position={[0.28, 1.35, 0]} rotation-z={-0.9} castShadow>
+            <cylinderGeometry args={[0.04, 0.07, 0.8, 5]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          <mesh position={[-0.22, 1.1, 0.1]} rotation-z={0.8} castShadow>
+            <cylinderGeometry args={[0.04, 0.06, 0.6, 5]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          <mesh position={[0.3, 0.12, 0.3]}>
+            <dodecahedronGeometry args={[0.16, 0]} />
+            <meshBasicMaterial color={b} />
+          </mesh>
+        </>
+      )
+    case 'reed':
+      return (
+        <>
+          {[-0.2, 0, 0.22].map((dx, i) => (
+            <group key={dx} position={[dx, 0, i * 0.12]}>
+              <mesh position-y={0.55 + i * 0.12} castShadow>
+                <cylinderGeometry args={[0.03, 0.04, 1.1 + i * 0.24, 4]} />
+                <Flat color={theme.trunk} />
+              </mesh>
+              <mesh position-y={1.15 + i * 0.24} castShadow>
+                <icosahedronGeometry args={[0.13, 0]} />
+                <Flat color={i === 1 ? b : a} />
+              </mesh>
+            </group>
+          ))}
+        </>
+      )
+    case 'crystal':
+      return (
+        <>
+          <mesh position-y={0.9} scale={[0.4, 1.1, 0.4]} castShadow>
+            <octahedronGeometry args={[1, 0]} />
+            <Flat color={color} />
+          </mesh>
+          <mesh
+            position={[0.42, 0.45, 0.1]}
+            rotation-z={-0.45}
+            scale={[0.25, 0.6, 0.25]}
+            castShadow
+          >
+            <octahedronGeometry args={[1, 0]} />
+            <Flat color={pick < 0.5 ? b : a} />
+          </mesh>
+        </>
+      )
+    case 'pine':
+      return (
+        <>
+          <mesh position-y={0.3} castShadow>
+            <cylinderGeometry args={[0.1, 0.14, 0.6, 6]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          {[0, 1, 2].map((i) => (
+            <mesh key={i} position-y={0.9 + i * 0.5} castShadow>
+              <coneGeometry args={[0.75 - i * 0.2, 0.8, 6]} />
+              <Flat color={i === 2 ? b : a} />
+            </mesh>
+          ))}
+        </>
+      )
+    case 'cactus':
+      return (
+        <>
+          <mesh position-y={0.8} castShadow>
+            <cylinderGeometry args={[0.2, 0.22, 1.6, 6]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          <mesh position={[0.38, 0.95, 0]} castShadow>
+            <cylinderGeometry args={[0.12, 0.12, 0.7, 6]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          <mesh position={[-0.36, 0.7, 0]} castShadow>
+            <cylinderGeometry args={[0.11, 0.11, 0.5, 6]} />
+            <Flat color={theme.trunk} />
+          </mesh>
+          <mesh position-y={1.66}>
+            <icosahedronGeometry args={[0.12, 0]} />
+            <Flat color={b} />
+          </mesh>
+        </>
+      )
+    case 'column': {
+      // Une colonne sur deux est brisée.
+      const height = pick < 0.5 ? 2.2 : 1.1
+      return (
+        <>
+          <mesh position-y={0.1} castShadow>
+            <boxGeometry args={[0.8, 0.2, 0.8]} />
+            <Flat color={b} />
+          </mesh>
+          <mesh position-y={0.2 + height / 2} castShadow>
+            <cylinderGeometry args={[0.26, 0.3, height, 8]} />
+            <Flat color={a} />
+          </mesh>
+          {pick < 0.5 && (
+            <mesh position-y={0.3 + height} castShadow>
+              <boxGeometry args={[0.76, 0.2, 0.76]} />
+              <Flat color={b} />
+            </mesh>
+          )}
+        </>
+      )
+    }
+    case 'tomb':
+      return (
+        <>
+          <mesh position-y={0.45} castShadow>
+            <boxGeometry args={[0.7, 0.9, 0.2]} />
+            <Flat color={color} />
+          </mesh>
+          <mesh position-y={0.9} rotation-x={Math.PI / 2} castShadow>
+            <cylinderGeometry
+              args={[0.35, 0.35, 0.2, 8, 1, false, 0, Math.PI]}
+            />
+            <Flat color={color} />
+          </mesh>
+        </>
+      )
+    default:
+      return (
+        <>
           <mesh position-y={0.5} castShadow>
             <cylinderGeometry args={[0.1, 0.16, 1, 6]} />
-            <meshStandardMaterial color="#6b587f" roughness={1} />
+            <meshStandardMaterial color={theme.trunk} roughness={1} />
           </mesh>
           <mesh position-y={1.45} castShadow>
             <icosahedronGeometry args={[0.8, 0]} />
-            <meshStandardMaterial color={color} flatShading roughness={0.9} />
+            <Flat color={color} />
           </mesh>
           <mesh position={[0.3, 2.1, -0.1]} castShadow>
             <icosahedronGeometry args={[0.5, 0]} />
-            <meshStandardMaterial color={color} flatShading roughness={0.9} />
+            <Flat color={color} />
           </mesh>
-        </group>
-      ))}
-      {ROCKS.map(([x, z, r]) => (
-        <mesh key={`${x}${z}`} position={[x, -0.05, z]} castShadow>
-          <dodecahedronGeometry args={[r, 0]} />
-          <meshStandardMaterial color="#cfc8dc" flatShading roughness={1} />
-        </mesh>
-      ))}
+        </>
+      )
+  }
+}
+
+/** Le socle, la terre sous chaque case du terrain, et le décor du pourtour. */
+function Scenery({
+  theme,
+  land,
+  rim,
+  reach,
+}: {
+  theme: BoardTheme
+  /** Toutes les cases qui portent de la terre, pourtour compris. */
+  land: Cell[]
+  rim: Cell[]
+  /** Rayon du socle. */
+  reach: number
+}) {
+  return (
+    <>
+      <mesh position={[0, -0.98, 0]} receiveShadow>
+        <cylinderGeometry args={[reach, reach, 0.7, 6]} />
+        {theme.gapGlows ? (
+          <meshBasicMaterial color={theme.gap} />
+        ) : (
+          <meshStandardMaterial color={theme.gap} roughness={1} />
+        )}
+      </mesh>
+      <mesh position={[0, -1.83, 0]}>
+        <cylinderGeometry args={[reach * 0.95, reach * 0.88, 1, 6]} />
+        <meshStandardMaterial color={theme.cliff} roughness={1} />
+      </mesh>
+      {land.map((at) => {
+        const [x, z] = cellWorld(at)
+        return (
+          <mesh
+            key={cellId(at)}
+            position={[x, -0.43, z]}
+            rotation-y={Math.PI / 6}
+            receiveShadow
+          >
+            <cylinderGeometry args={[1.02, 1.02, 0.6, 6]} />
+            <meshStandardMaterial color={theme.land} roughness={1} />
+          </mesh>
+        )
+      })}
+      {rim.map((at) => {
+        const [x, z] = cellWorld(at)
+        const pick = rand(at, 1)
+        // Du côté de la caméra, rien de haut : le décor cacherait le plateau.
+        const tall = z - x < 1 && rand(at, 2) < 0.65
+        if (!tall && rand(at, 3) > 0.4) {
+          return null
+        }
+        return tall ? (
+          <group
+            key={cellId(at)}
+            position={[x, -0.13, z]}
+            rotation-y={pick * 6}
+            scale={0.85 + pick * 0.35}
+          >
+            <Prop theme={theme} pick={pick} />
+          </group>
+        ) : (
+          <mesh key={cellId(at)} position={[x, -0.05, z]} castShadow>
+            <dodecahedronGeometry args={[0.2 + pick * 0.2, 0]} />
+            <Flat color={theme.rock} />
+          </mesh>
+        )
+      })}
     </>
   )
 }
 
-// Un empilement plus haut qu'une carte : le rocher se lit même derrière une
+// Un empilement plus haut qu'une carte : l'obstacle se lit même derrière une
 // unité. [x, y, z, rayon, rotation]
 const BOULDERS: [number, number, number, number, number][] = [
   [-0.05, 0.72, 0, 0.8, 0.6],
@@ -394,21 +586,107 @@ const BOULDERS: [number, number, number, number, number][] = [
   [0.46, 0.38, 0.4, 0.36, 1.9],
 ]
 
-/** Une case bloquée : un rocher sur sa dalle, que personne ne traverse. */
-function Obstacle({ at }: { at: Cell }) {
+function Blocker({ theme }: { theme: BoardTheme }) {
+  switch (theme.obstacle) {
+    case 'crystal':
+      return (
+        <>
+          <mesh position-y={1.1} scale={[0.5, 1.2, 0.5]} castShadow>
+            <octahedronGeometry args={[1, 0]} />
+            <Flat color={theme.rock} />
+          </mesh>
+          <mesh
+            position={[0.45, 0.6, 0.2]}
+            rotation-z={-0.5}
+            scale={[0.3, 0.75, 0.3]}
+            castShadow
+          >
+            <octahedronGeometry args={[1, 0]} />
+            <Flat color={theme.propColors[1]} />
+          </mesh>
+          <mesh
+            position={[-0.4, 0.5, -0.15]}
+            rotation-z={0.5}
+            scale={[0.26, 0.6, 0.26]}
+            castShadow
+          >
+            <octahedronGeometry args={[1, 0]} />
+            <Flat color={theme.rock} />
+          </mesh>
+        </>
+      )
+    case 'ice':
+      return (
+        <>
+          <mesh position-y={0.7} rotation-y={0.4} castShadow>
+            <boxGeometry args={[1.05, 1.2, 0.95]} />
+            <Flat color={theme.rock} />
+          </mesh>
+          <mesh position={[0.1, 1.6, 0]} rotation-y={1} castShadow>
+            <boxGeometry args={[0.65, 0.7, 0.6]} />
+            <Flat color={theme.rock} />
+          </mesh>
+        </>
+      )
+    case 'pillar':
+      return (
+        <>
+          <mesh position-y={0.25} castShadow>
+            <boxGeometry args={[1.1, 0.3, 1.1]} />
+            <Flat color={theme.propColors[1]} />
+          </mesh>
+          <mesh position-y={1.15} castShadow>
+            <cylinderGeometry args={[0.38, 0.44, 1.6, 8]} />
+            <Flat color={theme.rock} />
+          </mesh>
+          <mesh position={[0.5, 0.3, 0.45]} rotation-z={1.3} castShadow>
+            <cylinderGeometry args={[0.3, 0.3, 0.6, 8]} />
+            <Flat color={theme.rock} />
+          </mesh>
+        </>
+      )
+    case 'stele':
+      return (
+        <>
+          <mesh position-y={1} rotation-y={0.5} castShadow>
+            <boxGeometry args={[0.9, 1.9, 0.35]} />
+            <Flat color={theme.rock} />
+          </mesh>
+          <mesh position={[0.4, 0.3, 0.4]} castShadow>
+            <dodecahedronGeometry args={[0.32, 0]} />
+            <Flat color={theme.propColors[1]} />
+          </mesh>
+        </>
+      )
+    default:
+      return (
+        <>
+          {BOULDERS.map(([bx, by, bz, radius, turn]) => (
+            <mesh
+              key={radius}
+              position={[bx, by, bz]}
+              rotation-y={turn}
+              castShadow
+            >
+              <dodecahedronGeometry args={[radius, 0]} />
+              <Flat color={theme.rock} />
+            </mesh>
+          ))}
+        </>
+      )
+  }
+}
+
+/** Une case bloquée : un obstacle sur sa dalle, que personne ne traverse. */
+function Obstacle({ at, theme }: { at: Cell; theme: BoardTheme }) {
   const [x, z] = cellWorld(at)
   return (
     <group position={[x, 0, z]}>
       <mesh rotation-y={Math.PI / 6} receiveShadow>
         <cylinderGeometry args={[0.95, 0.95, TILE_TOP * 2, 6]} />
-        <meshStandardMaterial color="#a9a0bd" roughness={1} />
+        <meshStandardMaterial color={theme.slab} roughness={1} />
       </mesh>
-      {BOULDERS.map(([bx, by, bz, radius, turn]) => (
-        <mesh key={radius} position={[bx, by, bz]} rotation-y={turn} castShadow>
-          <dodecahedronGeometry args={[radius, 0]} />
-          <meshStandardMaterial color="#b9b1c9" flatShading roughness={1} />
-        </mesh>
-      ))}
+      <Blocker theme={theme} />
     </group>
   )
 }
@@ -490,9 +768,12 @@ function UnitHud({
     return (
       <div className="flex items-center gap-1">
         {badge}
-        <div className="whitespace-nowrap rounded-full border border-white bg-[#1b1726] px-2 py-0.5 font-display text-[11px] font-extrabold text-white shadow-[0_2px_6px_rgba(27,23,38,0.35)]">
-          {t('grid.level', { level: fighter.level })}
-        </div>
+        {/* Un monstre n'a pas de niveau : sa pastille suffit. */}
+        {fighter.level !== undefined && (
+          <div className="whitespace-nowrap rounded-full border border-white bg-[#1b1726] px-2 py-0.5 font-display text-[11px] font-extrabold text-white shadow-[0_2px_6px_rgba(27,23,38,0.35)]">
+            {t('grid.level', { level: fighter.level })}
+          </div>
+        )}
       </div>
     )
   }
@@ -855,9 +1136,16 @@ function EffectView({ fx }: { fx: Effect }) {
   )
 }
 
-// ── Caméra : isométrique et fixe, jamais de zoom ─────────────────────────────
+// ── Caméra : isométrique et fixe, cadrée une fois sur le plateau ─────────────
 
-function IsoCamera({ shakeAt }: { shakeAt: { current: number } }) {
+function IsoCamera({
+  shakeAt,
+  fit,
+}: {
+  shakeAt: { current: number }
+  /** Facteur de cadrage : sous 1 pour un grand plateau, au-dessus pour un petit. */
+  fit: number
+}) {
   useFrame(({ camera, size }) => {
     camera.position.copy(CAM_POS)
     // Seul mouvement toléré : une brève secousse latérale quand un ultime touche.
@@ -867,7 +1155,7 @@ function IsoCamera({ shakeAt }: { shakeAt: { current: number } }) {
       camera.position.x += s
       camera.position.z += s
     }
-    camera.zoom = Math.min(size.width / VIEW_W, size.height / VIEW_H)
+    camera.zoom = Math.min(size.width / VIEW_W, size.height / VIEW_H) * fit
     camera.lookAt(CAM_LOOK)
     camera.updateProjectionMatrix()
   })
@@ -906,6 +1194,22 @@ export function GridBattleScene({
   const [floats, setFloats] = useState<FloatFx[]>([])
   const cells = useMemo(() => boardCells(board), [board])
   const obstacles = useMemo(() => obstacleCells(board), [board])
+  const theme = themeOf(board.theme)
+  const layout = useMemo(() => {
+    const rim = rimCells(board)
+    const land = [...cells, ...obstacles, ...rim]
+    // Le socle déborde du terrain ; la vue se règle sur lui.
+    const reach =
+      Math.max(...land.map((at) => Math.hypot(...cellWorld(at)))) + SOCLE_MARGIN
+    return {
+      rim,
+      land,
+      reach,
+      fit: Math.min(MAX_FIT, BASE_REACH / reach),
+      zoneA: deployIds(board, 'A'),
+      zoneB: deployIds(board, 'B'),
+    }
+  }, [board, cells, obstacles])
 
   // Traduit les effets du pas de temps en animations, sorts et nombres.
   // `frame` change d'identité à chaque pas de temps, `fighters` est stable
@@ -1132,17 +1436,30 @@ export function GridBattleScene({
           shadow-camera-top={12}
           shadow-camera-bottom={-12}
         />
-        <IsoCamera shakeAt={shakeAt} />
+        <IsoCamera shakeAt={shakeAt} fit={layout.fit} />
 
-        <Scenery />
+        <Scenery
+          theme={theme}
+          land={layout.land}
+          rim={layout.rim}
+          reach={layout.reach}
+        />
         {obstacles.map((at) => (
-          <Obstacle key={`${at.c}-${at.r}`} at={at} />
+          <Obstacle key={`${at.c}-${at.r}`} at={at} theme={theme} />
         ))}
         {cells.map((at) => (
           <Tile
             key={`${at.c}-${at.r}`}
             at={at}
-            placeable={placing && at.c < ALLY_COLS}
+            zone={
+              layout.zoneA.has(cellId(at))
+                ? 'A'
+                : layout.zoneB.has(cellId(at))
+                  ? 'B'
+                  : null
+            }
+            neutral={theme.tile}
+            placeable={placing && layout.zoneA.has(cellId(at))}
             onClick={() => onCellClick(at)}
           />
         ))}
