@@ -4,13 +4,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import {
-  type BattleResult,
-  CampaignApi,
-  type WandererBattleResult,
-} from '../api/campaign.api.ts'
+import { CampaignApi, type WandererBattleResult } from '../api/campaign.api.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
 
 const CAMPAIGN_KEY = ['campaign']
@@ -68,12 +64,8 @@ export function formatWandererCountdown(msLeft: number): string {
  * user twice — both mounts subscribe to the same in-flight request keyed by
  * stageId, and the result lands once.
  *
- * The last result is also persisted in `sessionStorage` so a full page refresh
- * on /battle/$id replays the same battle instead of consuming another combat
- * point. That replay is gated by `foughtThisSession` (see below) so it only
- * happens on a genuine reload — NOT when the player navigates back onto a stage
- * they already fought this session, which must bill a fresh battle.
- * `refetch()` (called by "Rejouer"/"Réessayer") always fires a fresh battle.
+ * Rien n'est gardé d'un rechargement de page : on y retombe sur la phase de
+ * placement, où rien n'est débité.
  *
  * - `staleTime: Infinity` + `refetchOnWindowFocus: false` keep the battle from
  *   being re-fired by focus events or stale-time expiry.
@@ -82,21 +74,6 @@ export function formatWandererCountdown(msLeft: number): string {
  *   a real navigate-away → navigate-back fires a new battle.
  * - `retry: false` so we don't quietly bill PC twice on network blips.
  */
-const BATTLE_STORAGE_PREFIX = 'battle-result:'
-
-// Stages whose battle has actually been *fetched* from the server during the
-// current app lifetime. This is module scope, so it is wiped on a full page
-// reload but survives client-side navigation. It lets us tell two look-alike
-// cases apart when landing on /battle/$id with a sessionStorage copy present:
-//   • Page refresh (F5) on a battle we just ran — the app rebooted, so the
-//     stage is ABSENT here → replay the cached result without re-billing.
-//   • Navigating back onto a stage already fought this session (e.g. "Rejouer"
-//     then "Combattre") — the stage is PRESENT here → ignore the cache and
-//     fire a fresh, billed battle.
-// We record the stage only inside `queryFn` (a real fetch), never on mount, so
-// StrictMode's mount→unmount→mount cannot flip a replay into a billed fetch.
-const foughtThisSession = new Set<string>()
-
 /**
  * Un combat gardé par le navigateur peut dater d'avant le moteur de grille :
  * il n'a alors pas de durée, et la scène ne sait pas le rejouer.
@@ -104,88 +81,19 @@ const foughtThisSession = new Set<string>()
 const isGridReplay = (battle: { durationMs?: unknown } | null | undefined) =>
   typeof battle?.durationMs === 'number'
 
-function readReplayableBattle(stageId: string): BattleResult | null {
-  // A stage already fought in-memory this session must fight fresh, not replay
-  // a stale sessionStorage copy — otherwise a navigate-back would be free.
-  if (foughtThisSession.has(stageId)) {
-    return null
-  }
-  return readCachedBattle(stageId)
-}
-
-function readCachedBattle(stageId: string): BattleResult | null {
-  try {
-    const raw = sessionStorage.getItem(BATTLE_STORAGE_PREFIX + stageId)
-    const cached = raw ? (JSON.parse(raw) as BattleResult) : null
-    if (cached && !isGridReplay(cached)) {
-      sessionStorage.removeItem(BATTLE_STORAGE_PREFIX + stageId)
-      return null
-    }
-    return cached
-  } catch {
-    return null
-  }
-}
-
-function writeCachedBattle(stageId: string, result: BattleResult): void {
-  try {
-    sessionStorage.setItem(
-      BATTLE_STORAGE_PREFIX + stageId,
-      JSON.stringify(result),
-    )
-  } catch {
-    // sessionStorage full or blocked — silently skip; page still works.
-  }
-}
-
-/** Drop every persisted battle result from sessionStorage. */
-function clearCachedBattles(): void {
-  try {
-    const keys: string[] = []
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const key = sessionStorage.key(i)
-      if (key?.startsWith(BATTLE_STORAGE_PREFIX)) {
-        keys.push(key)
-      }
-    }
-    for (const key of keys) {
-      sessionStorage.removeItem(key)
-    }
-  } catch {
-    // sessionStorage blocked — nothing to clear.
-  }
-}
-
 /**
- * Invalidate every cached battle — both the sessionStorage replay cache (keyed
- * only by stageId) and react-query's own ['battle',*] entries. Call this from
- * any mutation that changes a battle's outcome (team swap, card level-up/ascend,
- * equip/unequip) so a later navigation back to /battle/$id fires a *fresh*
- * battle instead of replaying one fought with the previous stats. Without it the
- * cache would replay a stale battle even after the player strengthened their
- * cards.
+ * Jette les combats que react-query garde en mémoire. À appeler depuis toute
+ * mutation qui change l'issue d'un combat (équipe, niveau, équipement).
  */
 export function invalidateBattleCache(qc: QueryClient): void {
-  clearCachedBattles()
   qc.removeQueries({ queryKey: ['battle'] })
 }
 
 export function useAttackStage(stageId: string, enabled: boolean) {
   const qc = useQueryClient()
-  const cached = useMemo(() => readReplayableBattle(stageId), [stageId])
-
   const query = useQuery({
     queryKey: ['battle', stageId],
-    queryFn: () => {
-      // Mark before awaiting: any fetch means this stage was fought fresh this
-      // session, so a later navigate-back replays nothing (see
-      // `foughtThisSession`).
-      foughtThisSession.add(stageId)
-      return CampaignApi.battle(stageId)
-    },
-    // If we hydrated a result from sessionStorage, seed react-query with it so
-    // the query starts satisfied and no new battle is fired on mount.
-    initialData: cached ?? undefined,
+    queryFn: () => CampaignApi.battle(stageId),
     enabled,
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 1000,
@@ -195,22 +103,12 @@ export function useAttackStage(stageId: string, enabled: boolean) {
     retry: false,
   })
 
-  // Persist every fresh success to sessionStorage so a page refresh replays
-  // the same result instead of firing a new battle.
-  useEffect(() => {
-    if (query.isSuccess && query.data) {
-      writeCachedBattle(stageId, query.data)
-    }
-  }, [query.isSuccess, query.data, stageId])
-
   // Invalidate sibling caches every time a battle *fetch resolves* — success or
   // error. We key off dataUpdatedAt/errorUpdatedAt (which bump once per completed
   // fetch) rather than isSuccess/isError: `refetch()` (the "Rejouer"/"Réessayer"
   // button) keeps status === 'success' throughout, so a transition-into-settled
   // guard would fire only on the first battle and leave combat points, rewards
-  // and campaign progress stale on every retry. A result hydrated from
-  // sessionStorage has updatedAt === 0, so the page-refresh replay stays inert
-  // (no phantom re-invalidation for a battle that wasn't actually re-fought).
+  // and campaign progress stale on every retry.
   const lastSettledAtRef = useRef(0)
   useEffect(() => {
     const settledAt = Math.max(query.dataUpdatedAt, query.errorUpdatedAt)
