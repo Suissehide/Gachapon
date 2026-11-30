@@ -34,6 +34,7 @@ import {
   MultiRunActions,
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
+import { BoardTag } from '../../components/battle/BoardTag.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
 import { FarmResultPopup, XP_TONE } from '../../components/battle/resultKit.tsx'
 import { TeamDock } from '../../components/battle/TeamDock.tsx'
@@ -715,6 +716,7 @@ function LevelCard({
           {stage.label}
           {isBoss ? ` · ${t('combat:campaign.bossLabel')}` : ''}
         </span>
+        {!isLocked && <BoardTag boardId={stage.boardId} />}
         {isCurrent && (
           <span className="ml-auto rounded-full border border-sky-200 bg-sky-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-sky-700">
             {t('combat:campaign.current')}
@@ -839,6 +841,7 @@ function PrepModal({
       }
       enemies={stage.enemies}
       isBoss={isBoss}
+      boardId={stage.boardId}
       recommendedPower={stage.recommendedPower}
       team={team}
       currentPC={currentPC}

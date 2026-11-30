@@ -383,6 +383,14 @@ function Scenery() {
   )
 }
 
+// Un empilement plus haut qu'une carte : le rocher se lit même derrière une
+// unité. [x, y, z, rayon, rotation]
+const BOULDERS: [number, number, number, number, number][] = [
+  [-0.05, 0.72, 0, 0.8, 0.6],
+  [0.12, 1.62, -0.08, 0.52, 1.4],
+  [0.46, 0.38, 0.4, 0.36, 1.9],
+]
+
 /** Une case bloquée : un rocher sur sa dalle, que personne ne traverse. */
 function Obstacle({ at }: { at: Cell }) {
   const [x, z] = cellWorld(at)
@@ -390,16 +398,14 @@ function Obstacle({ at }: { at: Cell }) {
     <group position={[x, 0, z]}>
       <mesh rotation-y={Math.PI / 6} receiveShadow>
         <cylinderGeometry args={[0.95, 0.95, TILE_TOP * 2, 6]} />
-        <meshStandardMaterial color="#b9b1c9" roughness={1} />
+        <meshStandardMaterial color="#a9a0bd" roughness={1} />
       </mesh>
-      <mesh position={[-0.08, 0.62, 0.05]} rotation-y={0.6} castShadow>
-        <dodecahedronGeometry args={[0.72, 0]} />
-        <meshStandardMaterial color="#cfc8dc" flatShading roughness={1} />
-      </mesh>
-      <mesh position={[0.42, 0.36, 0.38]} rotation-y={1.9} castShadow>
-        <dodecahedronGeometry args={[0.36, 0]} />
-        <meshStandardMaterial color="#cfc8dc" flatShading roughness={1} />
-      </mesh>
+      {BOULDERS.map(([bx, by, bz, radius, turn]) => (
+        <mesh key={radius} position={[bx, by, bz]} rotation-y={turn} castShadow>
+          <dodecahedronGeometry args={[radius, 0]} />
+          <meshStandardMaterial color="#b9b1c9" flatShading roughness={1} />
+        </mesh>
+      ))}
     </group>
   )
 }

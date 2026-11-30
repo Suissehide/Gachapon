@@ -65,6 +65,7 @@ export function WandererModal({
           ]}
           enemiesLabel={wanderer.name}
           isBoss
+          boardId={wanderer.boardId}
           recommendedPower={wanderer.recommendedPower}
           team={team}
           currentPC={0}

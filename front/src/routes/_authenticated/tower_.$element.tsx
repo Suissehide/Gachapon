@@ -29,6 +29,7 @@ import {
   MultiRunActions,
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
+import { BoardTag } from '../../components/battle/BoardTag.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
 import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
 import {
@@ -512,6 +513,7 @@ function TowerPrepPopup({
           }
           enemies={floor.enemies}
           isBoss={floor.isBoss}
+          boardId={floor.boardId}
           recommendedPower={floor.recommendedPower}
           team={team}
           currentPC={currentPC}
@@ -734,6 +736,7 @@ function FloorRow({
           >
             {floor.label}
           </span>
+          {!isLocked && <BoardTag boardId={floor.boardId} focusable />}
         </div>
       </div>
 
