@@ -9,10 +9,14 @@ import {
 import { seatUnits } from '../../main/domain/combat/grid/formation'
 import { cellKey } from '../../main/domain/combat/grid/hex'
 import {
+  boardView,
   campaignBoard,
   campaignBoardId,
+  campaignTheme,
   towerBoard,
   towerBoardId,
+  towerTheme,
+  WANDERER_BOARD_ID,
 } from '../../main/domain/content/monsters/encounter-boards'
 import { campaignEncounter } from '../../main/domain/content/monsters/encounters'
 import { gridReferenceTeam } from '../helpers/grid-calibration'
@@ -33,11 +37,12 @@ describe('plateau d’un combat', () => {
     }
   })
 
-  it('les dix niveaux d’un chapitre ont dix plateaux différents', () => {
+  it('les neuf niveaux d’un chapitre ont neuf plateaux différents, le boss un grand', () => {
     for (let chapter = 2; chapter <= 20; chapter++) {
-      const ids = Array.from({ length: 10 }, (_, i) => campaignBoardId(chapter, i + 1))
-      expect(new Set(ids).size).toBe(10)
+      const ids = Array.from({ length: 9 }, (_, i) => campaignBoardId(chapter, i + 1))
+      expect(new Set(ids).size).toBe(9)
       expect(campaignBoard(chapter, 3)).toBe(BOARDS[ids[2] as BoardId])
+      expect(campaignBoard(chapter, 10).cells.length).toBeGreaterThan(40)
     }
   })
 
@@ -48,12 +53,36 @@ describe('plateau d’un combat', () => {
         campaign.add(campaignBoardId(chapter, index))
       }
     }
-    expect(campaign.size).toBe(12)
+    expect(campaign.size).toBe(20)
     for (const element of ['EARTH', 'FIRE', 'WATER', 'NATURE'] as const) {
       const ids = Array.from({ length: 20 }, (_, i) => towerBoardId(element, i + 1))
-      expect(new Set(ids).size).toBe(12)
+      expect(new Set(ids).size).toBe(20)
       expect(towerBoard(element, 1)).toBe(BOARDS[ids[0] as BoardId])
     }
+  })
+
+  it('le monstre errant se bat dans l’arène', () => {
+    expect(BOARDS[WANDERER_BOARD_ID].cells).toHaveLength(19)
+  })
+
+  it('chaque chapitre et chaque tour a son décor', () => {
+    expect(campaignTheme(1)).toBe('meadow')
+    expect(campaignTheme(6)).toBe('lava')
+    expect(campaignTheme(10)).toBe('sand')
+    expect(campaignTheme(19)).toBe('shadow')
+    expect(new Set(Array.from({ length: 20 }, (_, i) => campaignTheme(i + 1))).size).toBe(8)
+    expect(towerTheme('FIRE')).toBe('lava')
+    expect(towerTheme('WATER')).toBe('water')
+  })
+
+  it('la vue d’un plateau donne de quoi le dessiner et y placer', () => {
+    const v = boardView(BOARDS.isles, 'water')
+    expect(v.id).toBe('isles')
+    expect(v.theme).toBe('water')
+    expect(v.cells).toHaveLength(40)
+    expect(v.holes).toHaveLength(4)
+    expect(v.deployA.every((c) => c.q <= -2)).toBe(true)
+    expect(boardView(BOARDS.plain).theme).toBe('meadow')
   })
 
   it('deux tours n’ont pas le même plateau au même étage', () => {

@@ -45,6 +45,7 @@ import {
   boardView,
   towerBoard,
   towerBoardId,
+  towerTheme,
 } from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, towerEncounter } from '../content/monsters/encounters'
@@ -345,7 +346,7 @@ export class TowerDomain {
     )
     return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
       const battle = await this.#battleInTx(tx, userId, element, floor, cfg)
-      return { ...battle, board: boardView(battle.board) }
+      return { ...battle, board: boardView(battle.board, towerTheme(element)) }
     })
   }
 
@@ -488,7 +489,7 @@ export class TowerDomain {
 
           return {
             won,
-            board: boardView(board),
+            board: boardView(board, towerTheme(element)),
             durationMs: sim.durationMs,
             log: sim.log,
             rewards,

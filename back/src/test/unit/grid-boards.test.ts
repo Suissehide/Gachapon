@@ -37,22 +37,44 @@ describe('plateaux de combat', () => {
     expect(BOARDS.plain.holes ?? []).toEqual([])
   })
 
-  it('la bibliothèque compte douze plateaux, tous différents', () => {
-    expect(IDS).toHaveLength(12)
+  it('la bibliothèque compte vingt plateaux, tous différents', () => {
+    expect(IDS).toHaveLength(20)
     const shapes = IDS.map((id) => keys(BOARDS[id].cells).join(' '))
-    expect(new Set(shapes).size).toBe(12)
+    expect(new Set(shapes).size).toBe(20)
   })
 
-  it.each(IDS)('%s : taillé dans l’hexagone, zones de départ de chaque côté', (id) => {
+  it.each(IDS)('%s : cases sans recouvrement, un camp de chaque côté', (id) => {
     const board = BOARDS[id]
     expect(board.id).toBe(id)
-    // Cases, rochers et vides refont ensemble l'hexagone, sans recouvrement.
     const all = [...board.cells, ...(board.obstacles ?? []), ...(board.holes ?? [])]
-    expect(keys(all)).toEqual(keys(hexBoard(3).cells))
-    expect(keys(board.deployA)).toEqual(keys(board.cells.filter((c) => c.q < 0)))
-    expect(keys(board.deployB)).toEqual(keys(board.cells.filter((c) => c.q > 0)))
-    expect(board.deployA.length).toBeGreaterThanOrEqual(8)
-    expect(board.deployB.length).toBeGreaterThanOrEqual(8)
+    expect(new Set(keys(all)).size).toBe(all.length)
+    const cells = new Set(keys(board.cells))
+    for (const c of [...board.deployA, ...board.deployB]) {
+      expect(cells.has(cellKey(c))).toBe(true)
+    }
+    expect(board.deployA.every((c) => c.q < 0)).toBe(true)
+    expect(board.deployB.every((c) => c.q > 0)).toBe(true)
+    // Cinq cartes, ou un boss et ses totems, et de quoi les déplacer.
+    expect(board.deployA.length).toBeGreaterThanOrEqual(7)
+    expect(board.deployB.length).toBeGreaterThanOrEqual(7)
+  })
+
+  it('les douze premiers restent taillés dans l’hexagone de rayon 3', () => {
+    for (const id of IDS.slice(0, 12)) {
+      const board = BOARDS[id]
+      expect(
+        keys([...board.cells, ...(board.obstacles ?? []), ...(board.holes ?? [])]),
+      ).toEqual(keys(hexBoard(3).cells))
+    }
+  })
+
+  it('les silhouettes n’ont pas toutes la même taille', () => {
+    const size = (id: BoardId) => BOARDS[id].cells.length
+    expect(size('arena')).toBe(19)
+    expect(size('field')).toBe(61)
+    expect(size('corridor')).toBe(33)
+    expect(size('lake')).toBe(54)
+    expect(size('isles')).toBe(40)
   })
 
   it.each(IDS)('%s : d’un seul tenant', (id) => {

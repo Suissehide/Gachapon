@@ -446,25 +446,11 @@ describe('GET /campaign/wanderer', () => {
       expect(res.statusCode).toBe(200)
       expect(res.json().won).toBe(false)
       expect(res.json().loot).toBeNull()
-      // L'errant joue le plateau du niveau où il est apparu : le gouffre.
-      expect(res.json().board.id).toBe('chasm')
-      expect(res.json().board.holes).toHaveLength(4)
-      expect((await wanderer(u.cookie)).json().wanderer.boardId).toBe('chasm')
-      const list = await app.inject({
-        method: 'GET',
-        url: '/campaign',
-        headers: { cookie: u.cookie },
-      })
-      const strong = (
-        list.json() as {
-          chapters: { stages: { chapter: number; boardId: string }[] }[]
-        }
-      ).chapters
-        .flatMap((c) => c.stages)
-        .filter((s) => s.chapter === STRONG_CHAPTER)
-      expect(strong.length).toBeGreaterThan(0)
-      // La campagne annonce le même plateau pour ce niveau.
-      expect(strong.some((s) => s.boardId === 'chasm')).toBe(true)
+      // L'errant se bat dans son arène, au décor du chapitre où il est apparu.
+      expect(res.json().board.id).toBe('arena')
+      expect(res.json().board.cells).toHaveLength(19)
+      expect(res.json().board.theme).toBe('stone')
+      expect((await wanderer(u.cookie)).json().wanderer.boardId).toBe('arena')
       expect(await snapshot(u.id)).toEqual(before)
       expect((await wanderer(u.cookie)).json().wanderer).not.toBeNull()
 

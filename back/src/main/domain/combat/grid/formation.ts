@@ -10,6 +10,10 @@ const MELEE: ReadonlySet<CardArchetype> = new Set([
   'ASSASSIN',
 ])
 
+const ORIGIN: Cell = { q: 0, r: 0 }
+/** Aucun plateau ne s'étend plus loin de son centre. */
+const MAX_BOARD_RADIUS = 6
+
 /** Colonnes du camp A, du front vers le fond. */
 const COLUMNS = [-1, -2, -3]
 
@@ -57,8 +61,11 @@ export function formationProblem(cells: unknown, size: number): string | null {
   if (!cells.every(isCell)) {
     return 'case mal formée'
   }
-  const deploy = new Set(DEFAULT_BOARD.deployA.map(cellKey))
-  if (!cells.every((c) => deploy.has(cellKey(c)))) {
+  // Un placement peut venir de n'importe quel plateau : toute case du côté
+  // gauche est admise, et chaque combat rassoit l'équipe sur le sien.
+  if (
+    !cells.every((c) => c.q < 0 && hexDistance(ORIGIN, c) <= MAX_BOARD_RADIUS)
+  ) {
     return 'case hors de la zone de déploiement'
   }
   return new Set(cells.map(cellKey)).size === size ? null : 'case en double'

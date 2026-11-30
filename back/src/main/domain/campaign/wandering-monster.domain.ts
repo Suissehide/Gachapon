@@ -4,7 +4,7 @@ import type {
   WandererView,
 } from '../../types/domain/campaign/wandering-monster.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
-import { campaignBoardId } from '../content/monsters/encounter-boards'
+import { WANDERER_BOARD_ID } from '../content/monsters/encounter-boards'
 import {
   encounterPower,
   hasCampaignEncounter,
@@ -80,7 +80,7 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
       imageUrl: this.#resolveEnemyImage(solo.imageUrl),
       element: solo.element ?? null,
       recommendedPower: encounterPower([solo]),
-      boardId: campaignBoardId(wm.stage.chapter, wm.stage.index),
+      boardId: WANDERER_BOARD_ID,
     }
   }
 
