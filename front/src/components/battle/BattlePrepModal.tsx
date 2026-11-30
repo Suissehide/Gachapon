@@ -65,7 +65,7 @@ export function BattlePrepModal({
   /** Contenu à droite de l'en-tête, juste à gauche de la croix (timer du monstre errant). */
   headerAside?: ReactNode
   enemies: PrepEnemy[]
-  /** Remplace « Adversaires · 1v3 » — pour un adversaire unique (monstre errant). */
+  /** Remplace « Adversaires » — pour un adversaire unique (monstre errant). */
   enemiesLabel?: ReactNode
   isBoss?: boolean
   /** Plateau du combat : nommé près des adversaires s'il a des obstacles. */

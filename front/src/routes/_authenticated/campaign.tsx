@@ -716,7 +716,6 @@ function LevelCard({
           {stage.label}
           {isBoss ? ` · ${t('combat:campaign.bossLabel')}` : ''}
         </span>
-        {!isLocked && <BoardTag boardId={stage.boardId} />}
         {isCurrent && (
           <span className="ml-auto rounded-full border border-sky-200 bg-sky-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-sky-700">
             {t('combat:campaign.current')}
@@ -729,11 +728,9 @@ function LevelCard({
         )}
       </div>
 
-      {isBoss && !isLocked && (
-        <div className="mt-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700">
-          {t('combat:campaign.bossVs')}
-        </div>
-      )}
+      {/* Sous le titre : à côté, l'étiquette poussait « En cours » à la ligne
+          sur un téléphone. */}
+      {!isLocked && <BoardTag boardId={stage.boardId} className="mt-2" />}
 
       {isCurrent && (
         <span

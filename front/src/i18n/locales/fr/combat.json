@@ -108,7 +108,6 @@
     "lockedShort": "Verrou.",
     "current": "Actuel",
     "bossLabel": "Boss",
-    "bossVs": "Boss · 1v3",
     "fight": "Combattre",
     "prepEyebrow": "Préparation",
     "bossPrepEyebrow": "Combat de boss",
@@ -233,8 +232,8 @@
       "ok": "Équilibré",
       "low": "Risqué"
     },
-    "enemiesBoss": "Adversaires · Boss 1v3",
-    "enemiesNormal": "Adversaires · 1v3",
+    "enemiesBoss": "Adversaires · Boss",
+    "enemiesNormal": "Adversaires",
     "energyCostLabel": "Coût",
     "energyBalance": "énergie {{currentPC}}",
     "yourTeam": "Ton équipe",
