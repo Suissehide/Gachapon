@@ -105,6 +105,8 @@ const VIEW_H = 13
 const BASE_REACH = 8
 /** Ce que le socle dépasse de la case de terre la plus lointaine. */
 const SOCLE_MARGIN = 1.1
+/** L'étendue autour du plateau, en rayons de socle : assez pour couvrir la vue. */
+const GAP_SPREAD = 6
 /** Un petit plateau ne grossit pas au-delà : les cartes resteraient lisibles. */
 const MAX_FIT = 1.2
 /** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
@@ -508,7 +510,7 @@ function Prop({ theme, pick }: { theme: BoardTheme; pick: number }) {
   }
 }
 
-/** Le socle, la terre sous chaque case du terrain, et le décor du pourtour. */
+/** L'étendue du thème, la terre sous chaque case, et le décor du pourtour. */
 function Scenery({
   theme,
   land,
@@ -524,17 +526,15 @@ function Scenery({
 }) {
   return (
     <>
-      <mesh position={[0, -0.98, 0]} receiveShadow>
-        <cylinderGeometry args={[reach, reach, 0.7, 6]} />
+      {/* L'étendue du thème (eau, lave, herbe) déborde largement de la vue :
+          on n'en voit jamais le bord. */}
+      <mesh position-y={-0.63} rotation-x={-Math.PI / 2} receiveShadow>
+        <circleGeometry args={[reach * GAP_SPREAD, 6]} />
         {theme.gapGlows ? (
           <meshBasicMaterial color={theme.gap} />
         ) : (
           <meshStandardMaterial color={theme.gap} roughness={1} />
         )}
-      </mesh>
-      <mesh position={[0, -1.83, 0]}>
-        <cylinderGeometry args={[reach * 0.95, reach * 0.88, 1, 6]} />
-        <meshStandardMaterial color={theme.cliff} roughness={1} />
       </mesh>
       {land.map((at) => {
         const [x, z] = cellWorld(at)
