@@ -4,11 +4,7 @@ import { MAX_PALIER } from '../../../../domain/card-leveling/card-leveling.domai
 import { COMBAT_TEAM_KEY_TUPLE } from '../../../../domain/combat/combat-team-keys'
 import { ELEMENTS } from '../../../../domain/combat/element'
 import { cardArchetypeEnum } from './admin-cards.schema'
-
-const boardViewSchema = z.object({
-  id: z.string(),
-  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
-})
+import { boardViewSchema } from './campaign.schema'
 
 const gridCellSchema = z.object({ q: z.number().int(), r: z.number().int() })
 
