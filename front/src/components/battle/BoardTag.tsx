@@ -24,7 +24,10 @@ export function BoardTag({
     return null
   }
   return (
-    <Tooltip content={t(`combat:grid.board.${boardId}.hint`)}>
+    <Tooltip
+      content={t(`combat:grid.board.${boardId}.hint`)}
+      className="max-w-64"
+    >
       <Badge
         size="sm"
         tabIndex={focusable ? 0 : undefined}
@@ -34,5 +37,27 @@ export function BoardTag({
         {t(nameKey)}
       </Badge>
     </Tooltip>
+  )
+}
+
+/**
+ * Le plateau en clair, nom et phrase : là où il y a la place, et pour le
+ * toucher, qui n'ouvre pas d'infobulle.
+ */
+export function BoardNote({ boardId }: { boardId: string | undefined }) {
+  const { t, i18n } = useTranslation('combat')
+  const nameKey = `combat:grid.board.${boardId}.name`
+  if (!boardId || !i18n.exists(nameKey)) {
+    return null
+  }
+  return (
+    <p className="mt-3 flex items-start gap-1.5 text-xs text-text-light">
+      <Mountain className="mt-0.5 h-3 w-3 shrink-0" />
+      <span>
+        <b className="text-text">{t(nameKey)}</b>
+        {' — '}
+        {t(`combat:grid.board.${boardId}.hint`)}
+      </span>
+    </p>
   )
 }
