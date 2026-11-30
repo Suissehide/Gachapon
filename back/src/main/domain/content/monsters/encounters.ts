@@ -256,6 +256,13 @@ export function raidEncounter(
   ]
 }
 
+/**
+ * Les adversaires à présenter avant un combat. Les totems d'un boss sont du
+ * terrain : plantés là, ils ne se battent pas.
+ */
+export const encounterCast = (units: readonly GridUnit[]): GridUnit[] =>
+  units.filter((u) => u.mobile)
+
 /** Puissance recommandée d'un combat : un repère d'affichage. */
 export const encounterPower = (units: readonly GridUnit[]): number =>
   gridTeamPower(units)

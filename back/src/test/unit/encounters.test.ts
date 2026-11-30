@@ -22,6 +22,7 @@ import {
 import {
   campaignEncounter,
   campaignMonsters,
+  encounterCast,
   encounterPower,
   hasCampaignEncounter,
   raidEncounter,
@@ -213,5 +214,21 @@ describe('monstre errant et raid', () => {
       encounterPower(campaignEncounter(8, 5, 2)) * 1.8,
     )
     expect(encounterPower([])).toBe(0)
+  })
+})
+
+describe('adversaires présentés', () => {
+  it('un boss est présenté seul, sans ses totems', () => {
+    let withTotems = 0
+    for (let chapter = 1; chapter <= 20; chapter++) {
+      const units = campaignEncounter(chapter, 10)
+      withTotems += units.length > 1 ? 1 : 0
+      expect(encounterCast(units).map((u) => u.id)).toEqual(['B0'])
+    }
+    expect(withTotems).toBeGreaterThan(0)
+  })
+
+  it('un niveau normal garde tous ses monstres', () => {
+    expect(encounterCast(campaignEncounter(5, 3))).toHaveLength(5)
   })
 })

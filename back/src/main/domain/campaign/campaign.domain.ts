@@ -48,6 +48,7 @@ import {
 import { nameEncounter } from '../content/monsters/encounter-names'
 import {
   campaignEncounter,
+  encounterCast,
   encounterPower,
   hasCampaignEncounter,
   wandererEncounter,
@@ -617,7 +618,7 @@ export class CampaignDomain {
             farmEquipmentChance,
             farmDrop: victoryDropPreview(preview.farm.dust, dropCfg),
           },
-          enemies: enemyTeam.map((e) => ({
+          enemies: encounterCast(enemyTeam).map((e) => ({
             id: e.id,
             imageUrl: this.#resolveEnemyImage(e.imageUrl),
             power: gridUnitPower(e),
