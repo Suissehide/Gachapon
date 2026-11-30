@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 describe('POST /pulls/capsules/:type (élémentaire, Constellation)', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -43,7 +44,7 @@ describe('POST /pulls/capsules/:type (élémentaire, Constellation)', () => {
     ]
     for (const [i, c] of cards.entries()) {
       await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `CapsulePull${suffix}-${i}`,
           nameEn: `CapsulePull${suffix}-${i}`,
           rarity: c.rarity,

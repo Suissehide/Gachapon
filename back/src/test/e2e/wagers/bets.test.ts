@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 // Catalogue controle : COMMON 90 / RARE 8 / EPIC 1 / LEGENDARY 1, total 100.
 // q(RARE+) = 10/100 = 0,1 exactement, ce qui rend la cote previsible.
@@ -174,28 +175,28 @@ describe('cote et placement du pari', () => {
     betSetId = set.id
     await prisma.card.createMany({
       data: [
-        {
+        { code: testCardCode(),
           nameFr: `BetCommon${suffix}`,
           nameEn: `BetCommon${suffix}`,
           rarity: 'COMMON',
           dropWeight: WEIGHT_COMMON,
           setId: betSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `BetRare${suffix}`,
           nameEn: `BetRare${suffix}`,
           rarity: 'RARE',
           dropWeight: WEIGHT_RARE,
           setId: betSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `BetEpic${suffix}`,
           nameEn: `BetEpic${suffix}`,
           rarity: 'EPIC',
           dropWeight: WEIGHT_EPIC,
           setId: betSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `BetLegendary${suffix}`,
           nameEn: `BetLegendary${suffix}`,
           rarity: 'LEGENDARY',
@@ -1116,7 +1117,7 @@ describe('cote et placement du pari', () => {
         data: { nameFr: `BetRareOnly${suffix}`, nameEn: `BetRareOnly${suffix}`, isActive: false },
       })
       const rareCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `BetRareOnlyCard${suffix}`,
           nameEn: `BetRareOnlyCard${suffix}`,
           rarity: 'RARE',
@@ -1131,7 +1132,7 @@ describe('cote et placement du pari', () => {
         data: { nameFr: `BetCommonOnly${suffix}`, nameEn: `BetCommonOnly${suffix}`, isActive: false },
       })
       const commonCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `BetCommonOnlyCard${suffix}`,
           nameEn: `BetCommonOnlyCard${suffix}`,
           rarity: 'COMMON',

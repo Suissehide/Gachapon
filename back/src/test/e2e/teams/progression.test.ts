@@ -11,6 +11,7 @@ import {
   applyTeamXp,
   xpForTeamLevel,
 } from '../../../main/domain/team-progression/team-progression-rules'
+import { testCardCode } from '../../helpers/card-code'
 
 /**
  * Boss sans défense et sans risque pour l'attaquant : les dégâts infligés
@@ -221,7 +222,7 @@ describe("progression d'équipe : les quatre sources de points", () => {
     })
     pullSetId = pullSet.id
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `ProgPullCard${suffix}`,
         nameEn: `ProgPullCard${suffix}`,
         rarity: 'COMMON',
@@ -235,7 +236,7 @@ describe("progression d'équipe : les quatre sources de points", () => {
     })
     hotSetId = hotSet.id
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `ProgHotCard${suffix}`,
         nameEn: `ProgHotCard${suffix}`,
         rarity: 'RARE',
@@ -250,14 +251,14 @@ describe("progression d'équipe : les quatre sources de points", () => {
     mixedSetId = mixedSet.id
     await prisma.card.createMany({
       data: [
-        {
+        { code: testCardCode(),
           nameFr: `ProgMixedCommon${suffix}`,
           nameEn: `ProgMixedCommon${suffix}`,
           rarity: 'COMMON',
           dropWeight: 90,
           setId: mixedSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `ProgMixedRare${suffix}`,
           nameEn: `ProgMixedRare${suffix}`,
           rarity: 'RARE',

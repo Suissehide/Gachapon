@@ -6,6 +6,7 @@ import {
 } from '../../../domain/content/roster-code'
 import {
   ASTRAL_POOL_WHERE,
+  DRAWABLE_WHERE,
   NORMAL_POOL_WHERE,
 } from '../../../domain/gacha/card-pools'
 import type { IocContainer } from '../../../types/application/ioc'
@@ -92,7 +93,7 @@ export class CardRepository implements ICardRepository {
     rarity: CardRarity,
   ): Promise<CardWithSet[]> {
     return tx.card.findMany({
-      where: { set: { isActive: true }, rarity },
+      where: { ...DRAWABLE_WHERE, rarity },
       include: { set: true },
     }) as Promise<CardWithSet[]>
   }

@@ -61,9 +61,9 @@ enum CardElement {
   DARK
 }
 
-/// Archétype du classeur de production : détermine l'ultime de la carte
-/// (domain/combat/ultimates.ts). Le défaut sert de repli aux cartes créées
-/// hors du pipeline d'import ; la route admin exige le champ.
+/// Archétype d'une carte. Pour une carte du roster, celui du roster fait
+/// foi ; le défaut sert de repli aux cartes créées hors du pipeline d'import,
+/// la route admin exige le champ.
 enum CardArchetype {
   TANK
   SUPPORT

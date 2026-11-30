@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 // LIGHT/DARK sont exclues de toutes les sources de production (tirage,
 // boutique du jour, commandes) : voir card-pools.ts (NORMAL_POOL_WHERE).
@@ -33,7 +34,7 @@ describe('Exclusion astrale (LIGHT/DARK) hors production', () => {
     // la boutique du jour sans dépendre de cartes créées par d'autres fichiers.
     for (let i = 0; i < 4; i++) {
       await postgresOrm.prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `AstralFire${suffix}-${i}`,
           nameEn: `AstralFire${suffix}-${i}`,
           rarity: 'COMMON',
@@ -52,7 +53,7 @@ describe('Exclusion astrale (LIGHT/DARK) hors production', () => {
       .rates.find((r: { rarity: string }) => r.rarity === 'COMMON').pct
 
     const light = await postgresOrm.prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `AstralLight${suffix}`,
         nameEn: `AstralLight${suffix}`,
         rarity: 'COMMON',
@@ -63,7 +64,7 @@ describe('Exclusion astrale (LIGHT/DARK) hors production', () => {
     })
     lightCardId = light.id
     const dark = await postgresOrm.prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `AstralDark${suffix}`,
         nameEn: `AstralDark${suffix}`,
         rarity: 'COMMON',

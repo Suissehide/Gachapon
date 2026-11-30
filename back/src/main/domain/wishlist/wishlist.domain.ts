@@ -123,7 +123,8 @@ export class WishlistDomain implements IWishlistDomain {
       }),
       this.#skillTreeRepository.getEffectsForUser(userId),
     ])
-    if (!card || !card.set.isActive) {
+    // Sans code, la carte n'est pas au roster : aucune source ne la donne.
+    if (!card?.code || !card.set.isActive) {
       throw Boom.notFound(errorMessage('wishlist.cardNotFoundOrInactive'))
     }
     if (isAstralElement(card.element)) {
@@ -174,6 +175,10 @@ export class WishlistDomain implements IWishlistDomain {
       throw Boom.badRequest(errorMessage('wishlist.cardNotInWishlist'))
     }
     const card = wish.card
+    // Un vœu posé avant que la carte ne sorte du roster ne s'achète plus.
+    if (!card.code) {
+      throw Boom.notFound(errorMessage('wishlist.cardNotFoundOrInactive'))
+    }
     const finalPrice = wishlistPriceFor(card.rarity, c)
 
     const attempt = async (): Promise<PurchaseWishlistResult> => {

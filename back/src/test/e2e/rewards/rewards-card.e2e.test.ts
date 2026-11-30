@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 /**
  * E2E: claiming a reward that carries a `cardRarity` grants a random active
@@ -57,7 +58,7 @@ describe('Rewards card grant e2e', () => {
     })
     setId = set.id
     const card = await postgresOrm.prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         setId: set.id,
         nameFr: `Reward EPIC ${suffix}`,
         nameEn: `Reward EPIC ${suffix}`,
