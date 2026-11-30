@@ -905,9 +905,9 @@ function PrepModal({
           />
         ) : undefined
       }
-      fightLabel={isCleared ? undefined : fightLabel}
-      canFight={isCleared ? undefined : canBattle}
-      onFight={isCleared ? undefined : onFight}
+      fightLabel={isCleared ? t('combat:battlePrep.replayFight') : fightLabel}
+      canFight={canBattle}
+      onFight={isCleared && !canBattle ? undefined : onFight}
       onEditTeam={onEditTeam}
       onClose={onClose}
     />
