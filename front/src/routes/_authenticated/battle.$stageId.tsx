@@ -131,8 +131,6 @@ function StageBattlePage() {
   // subscribe to the same in-flight request keyed by stageId so the server is
   // hit (and PC billed) exactly once.
   const attack = useAttackStage(stageId, teamReady && started)
-  // Un combat gardé d'un rechargement de page se rejoue sans repasser par le
-  // placement.
   const result = attack.data ?? null
 
   const celebrateLevelUp = useLevelUpCelebration()
