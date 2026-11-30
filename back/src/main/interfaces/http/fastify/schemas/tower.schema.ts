@@ -1,12 +1,7 @@
 import { z } from 'zod/v4'
 
 import { TOWER_ELEMENTS } from '../../../../domain/tower/tower-slots'
-import { farmDropPreviewSchema } from './campaign.schema'
-
-const boardViewSchema = z.object({
-  id: z.string(),
-  obstacles: z.array(z.object({ q: z.number().int(), r: z.number().int() })),
-})
+import { boardViewSchema, farmDropPreviewSchema } from './campaign.schema'
 
 // Élément d'une tour — SEULEMENT les 4 du cycle (§6 design spec), jamais
 // l'énumération Prisma `CardElement` complète (6 valeurs, dont LIGHT/DARK
