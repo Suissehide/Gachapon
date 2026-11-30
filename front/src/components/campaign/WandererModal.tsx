@@ -20,13 +20,11 @@ export function WandererModal({
   open,
   onOpenChange,
   team,
-  onEditTeam,
 }: {
   wanderer: WandererView | null
   open: boolean
   onOpenChange: (open: boolean) => void
   team: TeamUnit[]
-  onEditTeam: () => void
 }) {
   const { t } = useTranslation(['wanderer', 'combat'])
   const navigate = useNavigate()
@@ -110,7 +108,6 @@ export function WandererModal({
               search: { wanderer: true },
             })
           }
-          onEditTeam={onEditTeam}
           onClose={() => onOpenChange(false)}
         />
       </PopupContent>

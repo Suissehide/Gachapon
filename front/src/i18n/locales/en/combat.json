@@ -236,9 +236,7 @@
     "enemiesNormal": "Opponents",
     "energyCostLabel": "Cost",
     "energyBalance": "energy {{currentPC}}",
-    "yourTeam": "Your team",
     "edit": "Edit",
-    "noCards": "No cards. Set up your team before fighting.",
     "reason": {
       "energyInsufficient": "Not enough energy",
       "teamRequired": "Team required"
@@ -298,7 +296,44 @@
       "pillar": {
         "name": "Pillar",
         "hint": "A rock blocks the centre tile. Shots and spells fly over it."
+      },
+      "crescent": {
+        "name": "Crescent",
+        "hint": "The top of the board has collapsed: the enemy side is cramped."
+      },
+      "ledge": {
+        "name": "Ledge",
+        "hint": "The bottom of your zone has fallen away: less room to deploy."
+      },
+      "scree": {
+        "name": "Scree",
+        "hint": "Scattered rocks, even inside the starting zones. Shots and spells fly over them."
+      },
+      "wall": {
+        "name": "Wall",
+        "hint": "A slanted wall cuts the board: go around either end. Shots and spells fly over it."
+      },
+      "narrows": {
+        "name": "Hourglass",
+        "hint": "The board narrows in the middle: three cells wide."
+      },
+      "terrace": {
+        "name": "Terrace",
+        "hint": "The enemy side sits on a narrow ledge, behind a rock."
+      },
+      "ruins": {
+        "name": "Ruins",
+        "hint": "Broken walls shape two lanes. Shots and spells fly over them."
+      },
+      "chasm": {
+        "name": "Chasm",
+        "hint": "A pit opens in the middle of the board: go around it."
       }
+    },
+    "prep": {
+      "hint": "Tap one of your cards, then a cell in your zone to move it.",
+      "changeCards": "Change cards",
+      "start": "Start the fight"
     }
   }
 }

@@ -151,6 +151,19 @@ describe('plateau d’un combat', () => {
     expect(boardCells(battle.board ?? PLAIN_BOARD)).toHaveLength(37)
   })
 
+  it('un plateau rogné perd ses cases vides, sans rocher à leur place', () => {
+    const board = {
+      id: 'chasm',
+      obstacles: [],
+      holes: [
+        { q: 0, r: 0 },
+        { q: 0, r: 1 },
+      ],
+    }
+    expect(boardCells(board)).toHaveLength(35)
+    expect(obstacleCells(board)).toHaveLength(0)
+  })
+
   it('le Défilé perd ses quatre cases d’obstacle', () => {
     const board = gorge.board
     if (!board) {

@@ -178,8 +178,21 @@ export type GridLogEntry = { t: number } & (
   | { type: 'TIMEOUT' }
   | { type: 'WIN'; side: 'A' | 'B' }
 )
-/** Le plateau d'un combat : son identifiant et ses cases bloquées. */
-export type GridBoard = { id: string; obstacles: GridCell[] }
+/**
+ * Le plateau d'un combat : son identifiant, ses rochers et ses cases vides.
+ * `holes` manque sur un rejeu gardé d'avant les plateaux rognés.
+ */
+export type GridBoard = {
+  id: string
+  obstacles: GridCell[]
+  holes?: GridCell[]
+}
+/** Avant le combat : le plateau et les deux équipes posées. */
+export type BattlePrepView = {
+  board: GridBoard
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+}
 /** Ce que toute réponse de combat porte pour être rejouée. */
 export type GridBattleBase = {
   /** Absent d'un rejeu gardé d'avant les plateaux : il se lit en plaine. */
@@ -198,6 +211,15 @@ export const CombatApi = {
         {},
         i18n.t('combat:apiTitles.operations.loadCombatPoints'),
       )
+    }
+    return res.json()
+  },
+
+  /** `path` : la route de préparation du mode, ex. `/tower/FIRE/3/prep`. */
+  getPrep: async (path: string): Promise<BattlePrepView> => {
+    const res = await fetchWithAuth(`${apiUrl}${path}`)
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('combat:apiTitles.battle'))
     }
     return res.json()
   },

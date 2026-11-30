@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod/v4'
 
 import type { BattleResult, WandererView } from '../../api/campaign.api.ts'
+import { BattlePrep } from '../../components/battle/grid/BattlePrep.tsx'
 import {
   formatBattleTime,
   GridBattle,
@@ -121,11 +122,17 @@ function StageBattlePage() {
   const [elapsedMs, setElapsedMs] = useState(0)
 
   const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
+  // Le niveau dont le joueur a lancé le combat : tant que ce n'est pas
+  // celui-ci, il place son équipe et rien n'est débité.
+  const [startedStage, setStartedStage] = useState<string | null>(null)
+  const started = startedStage === stageId
 
   // useQuery handles StrictMode's mount→unmount→mount dedup for us: both mounts
   // subscribe to the same in-flight request keyed by stageId so the server is
   // hit (and PC billed) exactly once.
-  const attack = useAttackStage(stageId, teamReady)
+  const attack = useAttackStage(stageId, teamReady && started)
+  // Un combat gardé d'un rechargement de page se rejoue sans repasser par le
+  // placement.
   const result = attack.data ?? null
 
   const celebrateLevelUp = useLevelUpCelebration()
@@ -224,6 +231,20 @@ function StageBattlePage() {
       )}
 
       {!team.isLoading && !teamReady && <NoTeamNotice />}
+
+      {teamReady && !started && !result && (
+        <BattlePrep
+          path={`/campaign/stages/${stageId}/prep`}
+          teamKey={CAMPAIGN_TEAM_KEY}
+          modeLabel={t('combat:teamLabel.campaign')}
+          energyCost={combatPoints.data?.battleCost}
+          blocked={
+            canReplay ? null : t('combat:battlePrep.reason.energyInsufficient')
+          }
+          onStart={() => setStartedStage(stageId)}
+          onBack={handleBackToCampaign}
+        />
+      )}
 
       {teamReady && attack.isFetching && !result && (
         <ArcadeCard className="py-12 text-center">
@@ -325,7 +346,9 @@ function WandererBattlePage() {
   const [showResult, setShowResult] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
   const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
-  const fight = useFightWanderer(attempt, teamReady)
+  // Tant que le joueur n'a pas lancé, il place son équipe face au monstre.
+  const [started, setStarted] = useState(false)
+  const fight = useFightWanderer(attempt, teamReady && started)
   const result = fight.data ?? null
   // Stable : `useWanderer` rafraîchit la page chaque seconde, et la scène
   // relance son minuteur à chaque nouvelle identité de `onComplete`.
@@ -390,6 +413,17 @@ function WandererBattlePage() {
       )}
 
       {!team.isLoading && !teamReady && <NoTeamNotice />}
+
+      {teamReady && !started && !result && (
+        <BattlePrep
+          path="/campaign/wanderer/prep"
+          teamKey={CAMPAIGN_TEAM_KEY}
+          modeLabel={t('combat:teamLabel.campaign')}
+          blocked={null}
+          onStart={() => setStarted(true)}
+          onBack={handleBack}
+        />
+      )}
 
       {teamReady && fight.isFetching && !result && (
         <ArcadeCard className="py-12 text-center">

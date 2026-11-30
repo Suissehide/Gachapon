@@ -236,9 +236,7 @@
     "enemiesNormal": "Adversaires",
     "energyCostLabel": "Coût",
     "energyBalance": "énergie {{currentPC}}",
-    "yourTeam": "Ton équipe",
     "edit": "Modifier",
-    "noCards": "Aucune carte. Configure ton équipe avant de combattre.",
     "reason": {
       "energyInsufficient": "Énergie insuffisante",
       "teamRequired": "Équipe requise"
@@ -298,7 +296,44 @@
       "pillar": {
         "name": "Pilier",
         "hint": "Un rocher bloque la case centrale. Les tirs et les sorts passent par-dessus."
+      },
+      "crescent": {
+        "name": "Croissant",
+        "hint": "Le haut du plateau s'est effondré : le camp adverse est à l'étroit."
+      },
+      "ledge": {
+        "name": "Corniche",
+        "hint": "Le bas de ta zone est tombé : moins de place pour te déployer."
+      },
+      "scree": {
+        "name": "Éboulis",
+        "hint": "Des rochers épars, jusque dans les zones de départ. Les tirs et les sorts passent par-dessus."
+      },
+      "wall": {
+        "name": "Muraille",
+        "hint": "Un mur en biais coupe le plateau : on le contourne par ses deux bouts. Les tirs et les sorts passent par-dessus."
+      },
+      "narrows": {
+        "name": "Sablier",
+        "hint": "Le plateau se resserre au milieu : trois cases de large."
+      },
+      "terrace": {
+        "name": "Terrasse",
+        "hint": "Le camp adverse est perché sur un rebord étroit, derrière un rocher."
+      },
+      "ruins": {
+        "name": "Ruines",
+        "hint": "Des pans de mur dessinent deux allées. Les tirs et les sorts passent par-dessus."
+      },
+      "chasm": {
+        "name": "Gouffre",
+        "hint": "Un trou s'ouvre au milieu du plateau : on passe autour."
       }
+    },
+    "prep": {
+      "hint": "Touche une de tes cartes, puis une case de ta zone pour la déplacer.",
+      "changeCards": "Changer les cartes",
+      "start": "Lancer le combat"
     }
   }
 }

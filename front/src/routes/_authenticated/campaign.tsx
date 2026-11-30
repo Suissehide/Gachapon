@@ -136,9 +136,8 @@ function CampaignPage() {
   const [editorOpen, setEditorOpen] = useState(false)
   const [elementsOpen, setElementsOpen] = useState(false)
   const [wandererOpen, setWandererOpen] = useState(false)
-  // When the team editor is opened from a prep modal (stage or wandering
-  // monster) we remember how to reopen it, so closing the editor
-  // (Valider/Annuler) returns there instead of the bare campaign.
+  // L'éditeur ouvert depuis un farm interrompu rouvre l'aperçu du niveau en
+  // se fermant, au lieu de retomber sur la campagne nue.
   const [reopenAfterEditor, setReopenAfterEditor] = useState<
     (() => void) | null
   >(null)
@@ -313,11 +312,6 @@ function CampaignPage() {
         open={wandererOpen}
         onOpenChange={setWandererOpen}
         team={teamUnits}
-        onEditTeam={() => {
-          setReopenAfterEditor(() => () => setWandererOpen(true))
-          setEditorEnemies(wanderer ? [wanderer] : undefined)
-          setEditorOpen(true)
-        }}
       />
 
       {/* Persistent team dock */}
@@ -375,11 +369,6 @@ function CampaignPage() {
               sweepPending={sweep.isPending}
               onFight={handleFight}
               onSweep={handleSweep}
-              onEditTeam={() => {
-                setReopenAfterEditor(() => () => setPrep(prep))
-                setEditorEnemies(prep.enemies)
-                setEditorOpen(true)
-              }}
               onClose={() => setPrep(null)}
             />
           </PopupContent>
@@ -405,8 +394,7 @@ function CampaignPage() {
               ? {
                   team: teamUnits,
                   recommendedPower: sweepCtx.stage.recommendedPower,
-                  // Même parcours que « Modifier » dans l'aperçu : l'éditeur
-                  // rouvre l'aperçu de l'étape en se fermant.
+                  // L'éditeur rouvre l'aperçu de l'étape en se fermant.
                   onEditTeam: () => {
                     const stage = sweepCtx.stage
                     setSweepResult(null)
@@ -789,7 +777,6 @@ function PrepModal({
   sweepPending,
   onFight,
   onSweep,
-  onEditTeam,
   onClose,
 }: {
   stage: CampaignStage
@@ -803,7 +790,6 @@ function PrepModal({
   sweepPending: boolean
   onFight: () => void
   onSweep: (runs: number) => void
-  onEditTeam: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation('combat')
@@ -908,7 +894,6 @@ function PrepModal({
       fightLabel={isCleared ? t('combat:battlePrep.replayFight') : fightLabel}
       canFight={canBattle}
       onFight={isCleared && !canBattle ? undefined : onFight}
-      onEditTeam={onEditTeam}
       onClose={onClose}
     />
   )
