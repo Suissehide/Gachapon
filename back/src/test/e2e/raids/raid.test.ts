@@ -307,7 +307,7 @@ describe('routes de raid', () => {
     expect(body.teamB[0].name).toBe('Boss de test')
     expect(body.teamB[0].boss).toBe(true)
     expect(body.teamB[0].hp).toBe(RAID_BOSS_SIM_HP)
-    expect(body.board).toEqual({ id: 'plain', obstacles: [], holes: [] })
+    expect(body.board).toMatchObject({ id: 'plain', theme: 'meadow', obstacles: [], holes: [] })
     expect(body.durationMs).toBeGreaterThan(0)
     expect(body.damage).toBe(
       Math.min(gridDamageTo(body.log, 'B0', { fromSide: 'A' }), body.hpBefore),

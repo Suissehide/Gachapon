@@ -117,3 +117,15 @@ describe('asseoir une équipe sur un plateau', () => {
     expect(() => seatUnits([at(-1, 0), at(-1, 1)], [{ q: -1, r: 0 }])).toThrow()
   })
 })
+
+describe('placement venu d’un autre plateau', () => {
+  it('admet une case du côté gauche hors de l’hexagone de rayon 3', () => {
+    expect(formationProblem([{ q: -5, r: 2 }], 1)).toBeNull()
+  })
+
+  it('refuse toujours le camp adverse, la colonne centrale et le lointain', () => {
+    expect(formationProblem([{ q: 0, r: 0 }], 1)).not.toBeNull()
+    expect(formationProblem([{ q: 2, r: 0 }], 1)).not.toBeNull()
+    expect(formationProblem([{ q: -9, r: 0 }], 1)).not.toBeNull()
+  })
+})

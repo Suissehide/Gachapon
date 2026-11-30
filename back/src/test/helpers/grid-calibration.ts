@@ -6,6 +6,7 @@
 import {
   campaignBoard,
   towerBoard,
+  WANDERER_BOARD_ID,
 } from '../../main/domain/content/monsters/encounter-boards'
 import {
   BASE_STATS,
@@ -23,6 +24,7 @@ import {
   elementRelation,
 } from '../../main/domain/combat/element'
 import {
+  BOARDS,
   type Board,
   DEFAULT_BOARD,
 } from '../../main/domain/combat/grid/board'
@@ -334,7 +336,7 @@ export const wandererOutcomeOnGrid = (
     wandererEncounter(chapter, index, scale),
     `errant-${chapter}-${index}`,
     opts,
-    campaignBoard(chapter, index),
+    BOARDS[WANDERER_BOARD_ID],
   )
 
 export const towerOutcomeOnGrid = (

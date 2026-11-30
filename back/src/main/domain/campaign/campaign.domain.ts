@@ -25,7 +25,7 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
-import type { Board } from '../combat/grid/board'
+import { BOARDS, type Board } from '../combat/grid/board'
 import { seatUnits } from '../combat/grid/formation'
 import { gridClearFlags } from '../combat/grid/grid-clear-flags'
 import { gridUnitPower } from '../combat/grid/grid-power'
@@ -37,10 +37,13 @@ import {
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import {
+  type BoardTheme,
   type BoardView,
   boardView,
   campaignBoard,
   campaignBoardId,
+  campaignTheme,
+  WANDERER_BOARD_ID,
 } from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import {
@@ -485,11 +488,18 @@ export type BattlePrep = {
   teamB: GridUnit[]
 }
 
-const toPrep = (battle: {
+type StageBattle = {
   board: Board
+  theme: BoardTheme
   teamA: GridUnit[]
   teamB: GridUnit[]
-}): BattlePrep => ({ ...battle, board: boardView(battle.board) })
+}
+
+const toPrep = ({ board, theme, teamA, teamB }: StageBattle): BattlePrep => ({
+  board: boardView(board, theme),
+  teamA,
+  teamB,
+})
 
 interface StageSimCtx {
   cfg: Record<(typeof STAGE_SIM_CONFIG_KEYS)[number], number>
@@ -1647,7 +1657,7 @@ export class CampaignDomain {
     stage: { chapter: number; index: number },
     ctx: StageSimCtx,
     imposed?: () => GridUnit[],
-  ): Promise<{ board: Board; teamA: GridUnit[]; teamB: GridUnit[] }> {
+  ): Promise<StageBattle> {
     const { cfg, setDefs } = ctx
     // Une ligne de niveau que le contenu du jeu ne décrit pas n'a pas
     // d'ennemis : elle n'est pas jouable.
@@ -1688,10 +1698,13 @@ export class CampaignDomain {
       ...unit,
       imageUrl: this.#resolveEnemyImage(unit.imageUrl),
     }))
-    // Le niveau, son boss et son monstre errant jouent le plateau du niveau.
-    const board = campaignBoard(stage.chapter, stage.index)
+    // Le monstre errant a son arène ; le niveau et son boss, leur plateau.
+    const board = imposed
+      ? BOARDS[WANDERER_BOARD_ID]
+      : campaignBoard(stage.chapter, stage.index)
     return {
       board,
+      theme: campaignTheme(stage.chapter),
       teamA: seatUnits(teamUnits, board.deployA),
       teamB: seatUnits(enemyUnits, board.deployB),
     }
@@ -1713,7 +1726,7 @@ export class CampaignDomain {
     teamA: GridUnit[]
     teamB: GridUnit[]
   }> {
-    const { board, teamA, teamB } = await this.#stageBattleInTx(
+    const { board, theme, teamA, teamB } = await this.#stageBattleInTx(
       tx,
       userId,
       stage,
@@ -1727,7 +1740,7 @@ export class CampaignDomain {
       // Un combat fini au temps n'est pas une victoire.
       won: sim.won === 'A',
       seed,
-      board: boardView(board),
+      board: boardView(board, theme),
       durationMs: sim.durationMs,
       log: sim.log,
       teamA,

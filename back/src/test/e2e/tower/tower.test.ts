@@ -566,12 +566,10 @@ describe('routes de tour', () => {
     expect(body.teamB).toHaveLength(5)
     expect(body.teamB.every((u) => u.element === 'FIRE' && u.cell.q > 0)).toBe(true)
     expect(body.teamB.every((u) => u.name)).toBe(true)
-    // Le premier étage de la tour de Feu se joue contre la muraille.
-    const board = (res.json() as { board: { id: string; obstacles: { q: number; r: number }[] } }).board
-    expect(board.id).toBe('wall')
-    expect(board.obstacles.map((o) => `${o.q},${o.r}`).sort()).toEqual(
-      ['-2,2', '-1,1', '0,0', '1,-1'].sort(),
-    )
+    // Le plateau de l'étage, au décor de la tour de Feu.
+    const board = (res.json() as { board: { id: string; theme: string } }).board
+    expect(board.id).toBe(towerBoard('FIRE', 1).id)
+    expect(board.theme).toBe('lava')
     expect(body.log.at(-1)?.type).toBe('WIN')
     expect(body.durationMs).toBeGreaterThan(0)
   })

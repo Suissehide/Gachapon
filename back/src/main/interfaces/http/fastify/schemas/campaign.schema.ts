@@ -4,8 +4,12 @@ const cellSchema = z.object({ q: z.number().int(), r: z.number().int() })
 
 export const boardViewSchema = z.object({
   id: z.string(),
+  theme: z.string(),
+  cells: z.array(cellSchema),
   obstacles: z.array(cellSchema),
   holes: z.array(cellSchema),
+  deployA: z.array(cellSchema),
+  deployB: z.array(cellSchema),
 })
 
 const stageStatusEnum = z.enum(['cleared', 'current', 'locked'])

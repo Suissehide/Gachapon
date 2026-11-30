@@ -410,7 +410,8 @@ describe('Campaign routes', () => {
       teamB: { id: string; cell: { q: number } }[]
       log?: unknown
     }
-    expect(body.board).toEqual({ id: 'plain', obstacles: [], holes: [] })
+    expect(body.board).toMatchObject({ id: 'plain', theme: 'meadow', obstacles: [], holes: [] })
+    expect((body.board as unknown as { cells: unknown[] }).cells).toHaveLength(37)
     expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
     expect(body.teamA[0]?.cell.q).toBeLessThan(0)
     expect(body.teamB.length).toBeGreaterThan(0)
@@ -462,11 +463,7 @@ describe('Campaign routes', () => {
     // Chaque ennemi porte un nom, et un seul : celui de la langue demandée.
     expect(body.teamB.every((u) => u.name && u.nameEn === undefined)).toBe(true)
     // Le chapitre 1 se joue en plaine.
-    expect((res.json() as { board: unknown }).board).toEqual({
-      id: 'plain',
-      obstacles: [],
-      holes: [],
-    })
+    expect((res.json() as { board: unknown }).board).toMatchObject({ id: 'plain', theme: 'meadow', obstacles: [], holes: [] })
     const list = await app.inject({
       method: 'GET',
       url: '/campaign',
