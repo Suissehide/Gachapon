@@ -13,7 +13,6 @@ import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button, type ButtonProps } from '../ui/button.tsx'
 import { PopupBody, PopupFooter, PopupHeader } from '../ui/popup.tsx'
 import { BoardNote } from './BoardTag.tsx'
-import { MiniCard } from './MiniCard.tsx'
 
 function fmt(n: number): string {
   return formatNumber(n, currentLocale())
@@ -30,7 +29,7 @@ export type PrepEnemy = {
  * Écran d'avant-combat, partagé par la campagne et les tours.
  *
  * Les deux montrent exactement la même chose — adversaires, verdict de
- * puissance, aperçu d'équipe, coût en énergie — et ne divergent que sur trois
+ * puissance, coût en énergie — et ne divergent que sur trois
  * points, qui sont donc des emplacements : le fil d'ariane de l'en-tête
  * (`eyebrow`), les pastilles de récompense (`rewards`, absentes en tour faute
  * d'aperçu de butin côté serveur) et les actions supplémentaires du pied de
@@ -89,7 +88,11 @@ export function BattlePrepModal({
   canFight?: boolean
   /** Omis = pas de bouton de combat. */
   onFight?: () => void
-  onEditTeam: () => void
+  /**
+   * Ouvre l'éditeur d'équipe : pour les modes sans phase de placement (raid).
+   * Ailleurs, l'équipe se règle sur le plateau, une fois le combat ouvert.
+   */
+  onEditTeam?: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation('combat')
@@ -160,42 +163,6 @@ export function BattlePrepModal({
         </div>
 
         <TeamPowerVerdict team={team} recommendedPower={recommendedPower} />
-
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-text-light/60">
-              {t('combat:battlePrep.yourTeam')}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onClose()
-                onEditTeam()
-              }}
-              className="gap-1"
-            >
-              <Settings className="h-3 w-3" />
-              {t('combat:battlePrep.edit')}
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            {team.length === 0 ? (
-              <p className="text-sm text-text-light">
-                {t('combat:battlePrep.noCards')}
-              </p>
-            ) : (
-              team.map((u) => (
-                <MiniCard
-                  key={u.userCardId}
-                  unit={u}
-                  width="w-[80px]"
-                  showName={false}
-                />
-              ))
-            )}
-          </div>
-        </div>
       </PopupBody>
 
       <PopupFooter className="justify-stretch gap-3">
@@ -203,6 +170,20 @@ export function BattlePrepModal({
         {!(onFight && extraActions) && (
           <Button variant="outline" size="lg" onClick={onClose}>
             {t('combat:battle.defeat.back')}
+          </Button>
+        )}
+        {onEditTeam && (
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => {
+              onClose()
+              onEditTeam()
+            }}
+            className="gap-2"
+          >
+            <Settings className="h-4 w-4" />
+            {t('combat:battlePrep.edit')}
           </Button>
         )}
         {onFight && (

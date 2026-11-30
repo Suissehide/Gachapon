@@ -84,9 +84,11 @@ export const PLAIN_BOARD: GridBoard = { id: 'plain', obstacles: [] }
 export const obstacleCells = (board: GridBoard): Cell[] =>
   board.obstacles.map(toOffset)
 
-/** Les cases praticables d'un plateau : l'hexagone moins ses obstacles. */
+/** Les cases praticables d'un plateau : l'hexagone moins rochers et vides. */
 export function boardCells(board: GridBoard): Cell[] {
-  const blocked = new Set(board.obstacles.map(({ q, r }) => `${q},${r}`))
+  const blocked = new Set(
+    [...board.obstacles, ...(board.holes ?? [])].map(({ q, r }) => `${q},${r}`),
+  )
   return HEXAGON.filter((at) => {
     const { q, r } = toAxial(at)
     return !blocked.has(`${q},${r}`)
