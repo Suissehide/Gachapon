@@ -390,6 +390,43 @@ describe('Campaign routes', () => {
     expect(stage?.status).toBe('current')
   })
 
+  it('GET /prep — le plateau et les deux équipes posées, sans débit d’énergie', async () => {
+    const prisma = (app as any).iocContainer.postgresOrm.prisma
+    const energy = async () =>
+      (await prisma.userCard.findUniqueOrThrow({
+        where: { id: userCardId },
+        include: { user: true },
+      })).user.combatPoints
+    const before = await energy()
+    const res = await app.inject({
+      method: 'GET',
+      url: `/campaign/stages/${stage1Id}/prep`,
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as {
+      board: { id: string; obstacles: unknown[]; holes: unknown[] }
+      teamA: { id: string; cell: { q: number } }[]
+      teamB: { id: string; cell: { q: number } }[]
+      log?: unknown
+    }
+    expect(body.board).toEqual({ id: 'plain', obstacles: [], holes: [] })
+    expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
+    expect(body.teamA[0]?.cell.q).toBeLessThan(0)
+    expect(body.teamB.length).toBeGreaterThan(0)
+    expect(body.teamB.every((u) => u.cell.q > 0)).toBe(true)
+    expect(body.log).toBeUndefined()
+    expect(await energy()).toBe(before)
+  })
+
+  it('GET /prep exige une session', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/campaign/stages/${stage1Id}/prep`,
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
   it('POST /battle — wins stage 1 with firstClear rewards', async () => {
     const res = await app.inject({
       method: 'POST',
@@ -428,6 +465,7 @@ describe('Campaign routes', () => {
     expect((res.json() as { board: unknown }).board).toEqual({
       id: 'plain',
       obstacles: [],
+      holes: [],
     })
     const list = await app.inject({
       method: 'GET',

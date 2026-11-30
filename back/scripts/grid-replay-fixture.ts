@@ -6,12 +6,13 @@ import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { towerFloorProfile } from '../prisma/seed/balance-calibration'
-import { type Board, DEFAULT_BOARD } from '../src/main/domain/combat/grid/board'
-import { simulateGridBattle } from '../src/main/domain/combat/grid/grid-simulator'
 import {
-  boardView,
-  campaignBoard,
-} from '../src/main/domain/content/monsters/encounter-boards'
+  BOARDS,
+  type Board,
+  DEFAULT_BOARD,
+} from '../src/main/domain/combat/grid/board'
+import { simulateGridBattle } from '../src/main/domain/combat/grid/grid-simulator'
+import { boardView } from '../src/main/domain/content/monsters/encounter-boards'
 import { nameEncounter } from '../src/main/domain/content/monsters/encounter-names'
 import { campaignEncounter } from '../src/main/domain/content/monsters/encounters'
 import { gridReferenceTeam } from '../src/test/helpers/grid-calibration'
@@ -54,4 +55,4 @@ function write(file: string, chapter: number, board?: Board) {
 
 // Sans plateau : c'est aussi le rejeu d'avant les plateaux, lu en plaine.
 write('battle.json', 9)
-write('battle-gorge.json', 12, campaignBoard(12))
+write('battle-gorge.json', 12, BOARDS.gorge)

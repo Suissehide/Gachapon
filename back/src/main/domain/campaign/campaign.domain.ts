@@ -25,6 +25,8 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
+import type { Board } from '../combat/grid/board'
+import { seatUnits } from '../combat/grid/formation'
 import { gridClearFlags } from '../combat/grid/grid-clear-flags'
 import { gridUnitPower } from '../combat/grid/grid-power'
 import {
@@ -476,6 +478,19 @@ export type WandererLootView =
   | { kind: 'GOLD' | 'DUST' | 'TOKENS'; amount: number }
   | { kind: 'CARD'; amount: 1; card: CardDropPayload }
 
+/** Un combat prêt à être lancé : le plateau et les deux équipes posées. */
+export type BattlePrep = {
+  board: BoardView
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+}
+
+const toPrep = (battle: {
+  board: Board
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+}): BattlePrep => ({ ...battle, board: boardView(battle.board) })
+
 interface StageSimCtx {
   cfg: Record<(typeof STAGE_SIM_CONFIG_KEYS)[number], number>
   setDefs: Record<SetKey, SetDefinition>
@@ -586,7 +601,7 @@ export class CampaignDomain {
           isBoss: s.isBoss,
           status: stageStatus(s, progress, previousChapterCleared),
           recommendedPower: encounterPower(enemyTeam),
-          boardId: campaignBoardId(s.chapter),
+          boardId: campaignBoardId(s.chapter, s.index),
           rewardPreview: {
             ...preview,
             farmEquipmentChance,
@@ -1622,29 +1637,17 @@ export class CampaignDomain {
   }
 
   /**
-   * Équipe de campagne contre l'équipe ennemie d'un étage : résout l'équipe,
-   * construit les unités et lance la simulation. Partagé par le combat
-   * d'étage et le combat contre le monstre errant.
+   * Bâtit les deux équipes d'un niveau et les assoit sur son plateau. Les
+   * ennemis sont ceux du niveau, sauf si l'appelant en impose (monstre
+   * errant). Partagé par la préparation et le combat.
    */
-  /**
-   * Bâtit les deux équipes et joue le combat sur la grille. Les ennemis sont
-   * ceux du niveau, sauf si l'appelant en impose (monstre errant).
-   */
-  async #simulateStageInTx(
+  async #stageBattleInTx(
     tx: PrimaTransactionClient,
     userId: string,
-    stage: { id: string; chapter: number; index: number },
+    stage: { chapter: number; index: number },
     ctx: StageSimCtx,
     imposed?: () => GridUnit[],
-  ): Promise<{
-    won: boolean
-    seed: string
-    board: BoardView
-    durationMs: number
-    log: GridLogEntry[]
-    teamA: GridUnit[]
-    teamB: GridUnit[]
-  }> {
+  ): Promise<{ board: Board; teamA: GridUnit[]; teamB: GridUnit[] }> {
     const { cfg, setDefs } = ctx
     // Une ligne de niveau que le contenu du jeu ne décrit pas n'a pas
     // d'ennemis : elle n'est pas jouable.
@@ -1685,16 +1688,41 @@ export class CampaignDomain {
       ...unit,
       imageUrl: this.#resolveEnemyImage(unit.imageUrl),
     }))
+    // Le niveau, son boss et son monstre errant jouent le plateau du niveau.
+    const board = campaignBoard(stage.chapter, stage.index)
+    return {
+      board,
+      teamA: seatUnits(teamUnits, board.deployA),
+      teamB: seatUnits(enemyUnits, board.deployB),
+    }
+  }
+
+  /** Joue le combat d'un niveau sur la grille. */
+  async #simulateStageInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+    stage: { id: string; chapter: number; index: number },
+    ctx: StageSimCtx,
+    imposed?: () => GridUnit[],
+  ): Promise<{
+    won: boolean
+    seed: string
+    board: BoardView
+    durationMs: number
+    log: GridLogEntry[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
+  }> {
+    const { board, teamA, teamB } = await this.#stageBattleInTx(
+      tx,
+      userId,
+      stage,
+      ctx,
+      imposed,
+    )
     const seed = `${userId}:${stage.id}:${Date.now()}`
     // Règles par défaut du moteur : celles sur lesquelles le contenu est réglé.
-    // Le niveau, son boss et son monstre errant jouent le plateau du chapitre.
-    const board = campaignBoard(stage.chapter)
-    const sim = simulateGridBattle({
-      board,
-      teamA: teamUnits,
-      teamB: enemyUnits,
-      seed,
-    })
+    const sim = simulateGridBattle({ board, teamA, teamB, seed })
     return {
       // Un combat fini au temps n'est pas une victoire.
       won: sim.won === 'A',
@@ -1702,9 +1730,54 @@ export class CampaignDomain {
       board: boardView(board),
       durationMs: sim.durationMs,
       log: sim.log,
-      teamA: teamUnits,
-      teamB: enemyUnits,
+      teamA,
+      teamB,
     }
+  }
+
+  async #stageSimCtx(): Promise<StageSimCtx> {
+    const cfg = await this.#configService.getMany(
+      ...STAGE_SIM_CONFIG_KEYS,
+      ...SET_BONUS_CONFIG_KEYS,
+    )
+    return { cfg, setDefs: setBonusesFromConfig(cfg) }
+  }
+
+  /**
+   * Ce que le joueur voit avant de lancer un niveau : le plateau et les deux
+   * équipes posées. Ne débite rien et ne joue rien.
+   */
+  async prepareStage(userId: string, stageId: string): Promise<BattlePrep> {
+    const ctx = await this.#stageSimCtx()
+    return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
+      const stage = await tx.campaignStage.findUnique({
+        where: { id: stageId },
+      })
+      if (!stage) {
+        throw Boom.notFound(errorMessage('campaign.stageNotFound'))
+      }
+      return toPrep(await this.#stageBattleInTx(tx, userId, stage, ctx))
+    })
+  }
+
+  /** La même vue pour le monstre errant en cours. */
+  async prepareWanderer(userId: string): Promise<BattlePrep> {
+    const ctx = await this.#stageSimCtx()
+    return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
+      const monster = await tx.wanderingMonster.findFirst({
+        ...activeWandererQuery(userId, new Date()),
+        include: { stage: true },
+      })
+      if (!monster) {
+        throw Boom.notFound(errorMessage('campaign.wandererNotFound'))
+      }
+      const { stage } = monster
+      return toPrep(
+        await this.#stageBattleInTx(tx, userId, stage, ctx, () =>
+          wandererEncounter(stage.chapter, stage.index),
+        ),
+      )
+    })
   }
 
   // Résout l'apparence d'un ennemi en URL publique MinIO (préfixe env comme les
