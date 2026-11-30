@@ -4,6 +4,7 @@ import type { WebSocket } from '@fastify/websocket'
 import type { PostgresPrismaClient } from '../../main/infra/orm/postgres-client'
 import type { WsManager } from '../../main/interfaces/ws/ws-manager'
 import { buildTestApp } from '../helpers/build-test-app'
+import { testCardCode } from '../helpers/card-code'
 
 /**
  * Tâche 12 : la diffusion `feed:pull` (`wsManager.broadcast`) part vers
@@ -61,7 +62,7 @@ describe('frontière WebSocket bilingue (feed:pull)', () => {
     })
     setId = set.id
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: cardNameFr,
         nameEn: cardNameEn,
         rarity: 'COMMON',

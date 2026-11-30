@@ -55,17 +55,10 @@ export const SET_LABEL_FR: Record<EquipmentSet, string> = {
 }
 
 /**
- * Traduction anglaise de `SET_LABEL_FR`. Choisie pour ne PAS entrer en
- * collision avec un libellé de passif déjà traduit dans ce lot :
- * - FUREUR -> "Wrath" (pas "Fury", déjà pris par le passif FURY) — la
- *   thématique des pièces (Axe of Wrath, Amulet of Rage) le confirme.
- * - AFFUT -> "Vigilance" (pas "Precision", déjà pris par le passif CRIT) —
- *   les pièces (Watcher's Blade, Ring of the True Eye) confirment le thème
- *   du guet, pas de la certitude du coup.
- * - CELERITE -> "Celerity" (le passif HASTE, dont le libellé français est
- *   LUI AUSSI « Célérité », est traduit "Haste" — donc pas de collision une
- *   fois en anglais, alors qu'il y en a une en français, déjà présente
- *   avant cette tâche).
+ * Traduction anglaise de `SET_LABEL_FR`, d'après le thème des pièces :
+ * - FUREUR -> "Wrath" (Axe of Wrath, Amulet of Rage).
+ * - AFFUT -> "Vigilance" : le guet, pas la certitude du coup (Watcher's
+ *   Blade, Ring of the True Eye).
  * Les autres suivent directement le thème des pièces du set
  * (`PIECE_NAME_EN` ci-dessous) : Breakthrough, Leech, Assault, Colossus.
  */

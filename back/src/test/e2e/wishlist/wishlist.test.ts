@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 describe('Wishlist routes', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -39,7 +40,7 @@ describe('Wishlist routes', () => {
     // Six cartes RARE : de quoi dépasser les 2 emplacements de base et les 5 du plafond.
     for (let i = 0; i < 6; i++) {
       const card = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           setId: set.id,
           nameFr: `RARE-wishlist-${suffix}-${i}`,
           nameEn: `RARE-wishlist-${suffix}-${i}`,
@@ -50,7 +51,7 @@ describe('Wishlist routes', () => {
       cardIds.push(card.id)
     }
     darkCard = await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         setId: set.id,
         nameFr: `DARK-wishlist-${suffix}`,
         nameEn: `DARK-wishlist-${suffix}`,
@@ -252,5 +253,24 @@ describe('Wishlist routes', () => {
       headers: auth(),
     })
     expect(res.statusCode).toBe(400)
+  })
+
+  it('PUT /wishlist/:cardId — refuse une carte sans code (hors roster)', async () => {
+    const prisma = app.iocContainer.postgresOrm.prisma
+    const bare = await prisma.card.create({
+      data: {
+        setId: (await prisma.card.findUniqueOrThrow({ where: { id: darkCard.id } })).setId,
+        nameFr: `Nue-wishlist-${suffix}`,
+        nameEn: `Nue-wishlist-${suffix}`,
+        rarity: 'RARE',
+        element: 'FIRE',
+      },
+    })
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/wishlist/${bare.id}`,
+      headers: auth(),
+    })
+    expect(res.statusCode).toBe(404)
   })
 })

@@ -61,7 +61,7 @@ import {
   type SetKey,
   setBonusesFromConfig,
 } from '../equipment/set-bonuses'
-import { NORMAL_POOL_WHERE } from '../gacha/card-pools'
+import { DRAWABLE_WHERE, NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { pickVariant, pickWeightedRandom } from '../gacha/gacha.domain'
 import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
 import { retryOnSerialization } from '../shared/retry-serialization'
@@ -1279,13 +1279,13 @@ export class CampaignDomain {
     // Prefer the rolled rarity; fall back to any allowed.
     let cardsRaw = fcCardRarity
       ? await tx.card.findMany({
-          where: { rarity: fcCardRarity, set: { isActive: true } },
+          where: { ...DRAWABLE_WHERE, rarity: fcCardRarity },
           select: CARD_CATALOG_SELECT,
         })
       : []
     if (cardsRaw.length === 0) {
       cardsRaw = await tx.card.findMany({
-        where: { rarity: { in: allowedRarities }, set: { isActive: true } },
+        where: { ...DRAWABLE_WHERE, rarity: { in: allowedRarities } },
         select: CARD_CATALOG_SELECT,
       })
     }

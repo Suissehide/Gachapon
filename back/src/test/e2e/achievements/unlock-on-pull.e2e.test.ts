@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 describe('Achievement unlock on pull', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -21,7 +22,7 @@ describe('Achievement unlock on pull', () => {
       data: { nameFr: `AchPullSet${suffix}`, nameEn: `AchPullSet${suffix}`, isActive: true },
     })
     await postgresOrm.prisma.card.create({
-      data: { nameFr: `AchPullCard${suffix}`, nameEn: `AchPullCard${suffix}`, rarity: 'COMMON', dropWeight: 10, setId: set.id },
+      data: { code: testCardCode(), nameFr: `AchPullCard${suffix}`, nameEn: `AchPullCard${suffix}`, rarity: 'COMMON', dropWeight: 10, setId: set.id },
     })
 
     // Create an achievement with PULL_COUNT criterion, threshold=1, with a reward

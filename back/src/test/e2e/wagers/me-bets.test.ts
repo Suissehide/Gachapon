@@ -8,6 +8,7 @@ import {
 } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 /**
  * `GET /me/bets` : les paris en cours places SUR moi, toutes equipes
@@ -125,14 +126,14 @@ describe('GET /me/bets', () => {
     betSetId = set.id
     await prisma.card.createMany({
       data: [
-        {
+        { code: testCardCode(),
           nameFr: `MeBetCommon${suffix}`,
           nameEn: `MeBetCommon${suffix}`,
           rarity: 'COMMON',
           dropWeight: 90,
           setId: betSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `MeBetRare${suffix}`,
           nameEn: `MeBetRare${suffix}`,
           rarity: 'RARE',
