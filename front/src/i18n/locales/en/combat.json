@@ -366,6 +366,25 @@
       "hint": "Tap one of your cards, then a cell in your zone to move it.",
       "changeCards": "Change cards",
       "start": "Start the fight"
+    },
+    "log": {
+      "title": "Log",
+      "close": "Close the log",
+      "empty": "Nothing yet.",
+      "attack": "hits",
+      "damage": "wounds",
+      "cast": "casts",
+      "heal": "heals",
+      "death": "is defeated",
+      "summon": "summons",
+      "revive": "revives",
+      "crit": "critical",
+      "timeout": "Time is up",
+      "win": {
+        "A": "Victory",
+        "B": "Defeat"
+      },
+      "castPlain": "casts a spell"
     }
   }
 }

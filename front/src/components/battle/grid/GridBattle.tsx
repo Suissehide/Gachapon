@@ -6,6 +6,7 @@ import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
 import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import { BattleControls } from '../BattleControls.tsx'
+import { BattleLogPanel } from './BattleLogPanel.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
 import { type Fighter, PLAIN_BOARD, replayWinner } from './replay.ts'
 import { useGridReplay } from './useGridReplay.ts'
@@ -114,6 +115,12 @@ export function GridBattle({
           onCellClick={NO_CELL_CLICK}
         />
         <CastBanner fighter={replay.casting} />
+        <BattleLogPanel
+          log={log}
+          teamA={teamA}
+          teamB={teamB}
+          elapsedMs={elapsedMs}
+        />
       </div>
       <div className="flex items-center gap-3 text-xs text-text-light tabular-nums">
         <div
