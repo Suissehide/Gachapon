@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { WandererView } from '../../api/campaign.api.ts'
 import { formatWandererCountdown } from '../../queries/useCampaign.ts'
 import { EnemyCard } from '../battle/BattlePrepModal.tsx'
+import { BoardTag } from '../battle/BoardTag.tsx'
 import { buttonVariants } from '../ui/button.tsx'
 
 /**
@@ -67,6 +68,7 @@ export function WandererLevelCard({
             <Gift className="h-3.5 w-3.5" />
             {t('wanderer:levelCard.surpriseLoot')}
           </span>
+          <BoardTag boardId={wanderer.boardId} className="mt-1 self-start" />
         </div>
       </div>
       <span

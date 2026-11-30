@@ -285,6 +285,20 @@
       "SHIELD": "Bouclier",
       "DOT": "Brûlure",
       "BOMB": "Bombe"
+    },
+    "board": {
+      "gorge": {
+        "name": "Défilé",
+        "hint": "Des rochers ferment le centre : il ne reste qu'un couloir de trois cases. Les tirs et les sorts passent par-dessus."
+      },
+      "passes": {
+        "name": "Deux passes",
+        "hint": "Des rochers bouchent le centre : on ne passe que par les bords. Les tirs et les sorts passent par-dessus."
+      },
+      "pillar": {
+        "name": "Pilier",
+        "hint": "Un rocher bloque la case centrale. Les tirs et les sorts passent par-dessus."
+      }
     }
   }
 }

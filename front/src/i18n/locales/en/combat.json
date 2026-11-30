@@ -285,6 +285,20 @@
       "SHIELD": "Shield",
       "DOT": "Burn",
       "BOMB": "Bomb"
+    },
+    "board": {
+      "gorge": {
+        "name": "Gorge",
+        "hint": "Rocks close off the centre, leaving a single three-tile corridor. Shots and spells fly over them."
+      },
+      "passes": {
+        "name": "Two Passes",
+        "hint": "Rocks block the centre: the only way through is along the edges. Shots and spells fly over them."
+      },
+      "pillar": {
+        "name": "Pillar",
+        "hint": "A rock blocks the centre tile. Shots and spells fly over it."
+      }
     }
   }
 }

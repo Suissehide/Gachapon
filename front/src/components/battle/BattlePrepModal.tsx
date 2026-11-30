@@ -12,6 +12,7 @@ import { computePower } from '../../utils/cardStats.ts'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button, type ButtonProps } from '../ui/button.tsx'
 import { PopupBody, PopupFooter, PopupHeader } from '../ui/popup.tsx'
+import { BoardTag } from './BoardTag.tsx'
 import { MiniCard } from './MiniCard.tsx'
 
 function fmt(n: number): string {
@@ -45,6 +46,7 @@ export function BattlePrepModal({
   enemies,
   enemiesLabel,
   isBoss = false,
+  boardId,
   recommendedPower,
   team,
   currentPC,
@@ -66,6 +68,8 @@ export function BattlePrepModal({
   /** Remplace « Adversaires · 1v3 » — pour un adversaire unique (monstre errant). */
   enemiesLabel?: ReactNode
   isBoss?: boolean
+  /** Plateau du combat : nommé près des adversaires s'il a des obstacles. */
+  boardId?: string
   recommendedPower: number
   team: TeamUnit[]
   currentPC: number
@@ -110,6 +114,11 @@ export function BattlePrepModal({
                 (isBoss
                   ? t('combat:battlePrep.enemiesBoss')
                   : t('combat:battlePrep.enemiesNormal'))}
+              <BoardTag
+                boardId={boardId}
+                focusable
+                className="ml-auto tracking-normal normal-case"
+              />
             </div>
             <div
               className={`flex flex-wrap justify-center gap-2.5 ${
