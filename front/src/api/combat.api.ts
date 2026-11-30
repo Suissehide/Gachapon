@@ -178,7 +178,6 @@ export type GridLogEntry = { t: number } & (
   | { type: 'TIMEOUT' }
   | { type: 'WIN'; side: 'A' | 'B' }
 )
-export type BoardId = 'plain' | 'gorge' | 'passes' | 'pillar'
 /** Le plateau d'un combat : son identifiant et ses cases bloquées. */
 export type GridBoard = { id: string; obstacles: GridCell[] }
 /** Ce que toute réponse de combat porte pour être rejouée. */

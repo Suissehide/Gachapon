@@ -970,7 +970,9 @@ export function GridBattleScene({
       }
       const to = cellWorld(moved)
       const anim = animOf(moved.id)
-      if (shove.kind === 'LEAP') {
+      // Un échange de places n'a pas de trajet : en arc, comme un bond, pour
+      // passer au-dessus d'un rocher plutôt qu'au travers.
+      if (shove.kind === 'LEAP' || shove.kind === 'SWAP') {
         anim.leapAt = now
         // L'onde part quand la carte retombe.
         add({
