@@ -699,8 +699,10 @@ function UnitPiece({
           color={selected ? '#f59e0b' : SIDE_COLOR[fighter.side]}
         />
       </mesh>
-      <group ref={body} {...pick}>
-        <group rotation-y={FACING}>
+      <group ref={body}>
+        {/* Seule la carte se clique : la bulle du bouclier, invisible et plus
+            large qu'elle, cacherait les cases de derrière. */}
+        <group rotation-y={FACING} {...pick}>
           <group ref={tilt}>
             {fighter.turret ? (
               <mesh position-y={0.85} castShadow>
