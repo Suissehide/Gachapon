@@ -1,23 +1,27 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { DEFAULTS } from '../../../main/infra/config/config.service'
+import type { ConfigKey } from '../../../main/types/infra/config/config.service.interface'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { EQUIPMENT_PROGRESSION } from '../../helpers/equipment-fixture-slots'
 
+/** Plages lues dans les défauts de config, pour ne jamais diverger du barème. */
+const range = (stat: string, pct = stat) => ({
+  min: DEFAULTS[`equip.substat${pct}Min` as ConfigKey],
+  max: DEFAULTS[`equip.substat${pct}Max` as ConfigKey],
+})
 const SUBSTAT_RANGES: Record<string, { min: number; max: number }> = {
-  hpFlat: { min: 20, max: 60 },
-  hpPct: { min: 3, max: 8 },
-  atkFlat: { min: 5, max: 15 },
-  atkPct: { min: 3, max: 8 },
-  defFlat: { min: 5, max: 15 },
-  defPct: { min: 3, max: 8 },
-  spdFlat: { min: 3, max: 8 },
-  // Stats de stuff ajoutées avec les 11 clés de sous-stats : sans elles, ce test
-  // échoue dès que le tirage tombe sur l'une d'elles, soit environ une fois sur
-  // trois. Valeurs alignées sur les défauts `equip.substat*` de config.service.ts.
-  critRatePct: { min: 2, max: 5 },
-  critDmgPct: { min: 4, max: 10 },
-  armorPenPct: { min: 2, max: 6 },
-  lifestealPct: { min: 1, max: 2 },
+  hpFlat: range('HpFlat'),
+  hpPct: range('Pct'),
+  atkFlat: range('AtkFlat'),
+  atkPct: range('Pct'),
+  defFlat: range('DefFlat'),
+  defPct: range('Pct'),
+  spdFlat: range('SpdFlat'),
+  critRatePct: range('CritRatePct'),
+  critDmgPct: range('CritDmgPct'),
+  armorPenPct: range('ArmorPenPct'),
+  lifestealPct: range('LifestealPct'),
 }
 
 describe('Equipment upgrade route', () => {

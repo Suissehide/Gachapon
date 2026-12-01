@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { RAID_TIERS } from '../../../main/domain/content/raid.definitions'
 import type { PostgresPrismaClient } from '../../../main/infra/orm/postgres-client'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { overrideConfig } from '../../helpers/config-overrides'
 
 // Palier 50 % de référence pris sur RAID_TIERS
 // (src/main/domain/content/raid.definitions.ts), pas recopié : une copie
@@ -139,7 +140,11 @@ describe('admin raid routes', () => {
     // partagés par les suites src/test/e2e/raids/*.ts.
     const pct = 61
     const bonusPct = 5
-    await configService.set('raid.levelRewardPct', bonusPct)
+    // Restaurée dans le `finally` : GlobalConfig est partagée par tout le run,
+    // et economy-config.e2e.test.ts lirait sinon ce 5 au lieu du défaut.
+    const restoreConfig = await overrideConfig(configService, {
+      'raid.levelRewardPct': bonusPct,
+    })
 
     const baseReward = await prisma.reward.create({
       data: { tokens: 20, gold: 800, dust: 200 },
@@ -203,6 +208,7 @@ describe('admin raid routes', () => {
       expect(regeneratedTier.rewardId).not.toBe(rewardId1)
       rewardIds.add(regeneratedTier.rewardId)
     } finally {
+      await restoreConfig()
       await prisma.raidTier.deleteMany({ where: { pct } })
       await prisma.reward.deleteMany({ where: { id: { in: [...rewardIds] } } })
     }
