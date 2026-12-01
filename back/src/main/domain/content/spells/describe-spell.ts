@@ -332,3 +332,18 @@ export function describeSpell(spell: Spell, locale: SpellLocale): string[] {
     ...spell.effects.map((effect) => line(effect, locale)),
   ]
 }
+
+/**
+ * La nature de chaque ligne de `describeSpell`, dans le même ordre : `SHAPE`
+ * pour la zone, puis le type de chaque effet (`STATUS:<statut>` pour un
+ * statut). L'écran s'en sert pour choisir une icône, pas pour le texte.
+ */
+export function describeSpellKinds(spell: Spell): string[] {
+  const shape = SHAPES[spell.shape.type](spell.shape, 'fr')
+  return [
+    ...(shape ? ['SHAPE'] : []),
+    ...spell.effects.map((e) =>
+      e.type === 'STATUS' ? `STATUS:${e.status}` : e.type,
+    ),
+  ]
+}

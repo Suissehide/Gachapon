@@ -52,6 +52,8 @@ export type CardSpellView = {
   startEnergy: number
   linesFr: string[]
   linesEn: string[]
+  /** Nature de chaque ligne, pour son icône. */
+  kinds?: string[]
 }
 
 /** Case en coordonnées axiales, celles du moteur. */
