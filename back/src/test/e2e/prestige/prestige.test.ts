@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import { EN_MESSAGES } from '../../../main/infra/i18n/error-messages'
+import { PRESTIGE } from '../../helpers/equipment-fixture-slots'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
 import { xpThresholds } from '../../helpers/xp-thresholds'
@@ -162,20 +163,14 @@ describe('Prestige', () => {
         posY: 0,
       },
     })
-    const equipment = await prisma.equipment.upsert({
-      where: {
-        slot_setKey_rarity_mainStat: { slot: 'WEAPON', setKey: 'FUREUR', rarity: 'COMMON', mainStat: 'atkFlat' },
-      },
-      create: {
-        nameFr: 'PrestigeEq',
-        nameEn: 'PrestigeEq',
-        slot: 'WEAPON',
-        setKey: 'FUREUR',
+    const equipment = await prisma.equipment.create({
+      data: {
+        nameFr: `PrestigeEq${suffix}`,
+        nameEn: `PrestigeEq${suffix}`,
+        ...PRESTIGE,
         rarity: 'COMMON',
-        mainStat: 'atkFlat',
         bonuses: { atkFlat: 5 },
       },
-      update: {},
     })
     const achievement = await prisma.achievement.create({
       data: {

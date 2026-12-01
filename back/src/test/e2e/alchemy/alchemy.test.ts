@@ -31,15 +31,17 @@ describe('Alchemy routes', () => {
       where: { email },
       data: { emailVerifiedAt: new Date() },
     })
+    // Débloquer AVANT la connexion : elle matérialise le tirage hebdo, figé
+    // ensuite, et une quête d'alchimie verrouillée n'y entrerait jamais.
+    if (unlocked) {
+      await grantUnlockNode(prisma, user.id, 'UNLOCK_ALCHEMY')
+    }
     const login = await app.inject({
       method: 'POST',
       url: '/auth/login',
       headers: { 'x-forwarded-for': randomTestIpv6() },
       payload: { email, password: 'Password123!' },
     })
-    if (unlocked) {
-      await grantUnlockNode(prisma, user.id, 'UNLOCK_ALCHEMY')
-    }
     return { id: user.id as string, cookie: login.headers['set-cookie'] as string }
   }
 
@@ -66,6 +68,7 @@ describe('Alchemy routes', () => {
   let rareA: { id: string }
   let questId: string
   let transmuteQuestId: string
+  let pausedQuestIds: string[] = []
   const questKey = `test_alchemy_recycle_${suffix}`
 
   beforeAll(async () => {
@@ -76,6 +79,17 @@ describe('Alchemy routes', () => {
     // vide au boot de l'app. La quête de test doit exister en base AVANT le
     // premier trackInTx (déclenché par la première transmutation), sans quoi
     // le pool mis en cache ne la verra jamais pendant toute la durée du run.
+    // Le tirage hebdo ne garde que 3 quêtes du pool : les autres quêtes
+    // hebdomadaires sont mises en pause pour que les deux de test soient tirées.
+    const activeWeekly = await prisma.quest.findMany({
+      where: { period: 'WEEKLY', isActive: true },
+      select: { id: true },
+    })
+    pausedQuestIds = activeWeekly.map((q) => q.id)
+    await prisma.quest.updateMany({
+      where: { id: { in: pausedQuestIds } },
+      data: { isActive: false },
+    })
     const quest = await prisma.quest.create({
       data: {
         key: questKey,
@@ -137,6 +151,10 @@ describe('Alchemy routes', () => {
     const questIds = [questId, transmuteQuestId]
     await prisma.userQuest.deleteMany({ where: { questId: { in: questIds } } })
     await prisma.quest.deleteMany({ where: { id: { in: questIds } } })
+    await prisma.quest.updateMany({
+      where: { id: { in: pausedQuestIds } },
+      data: { isActive: true },
+    })
     await app.close()
   })
 

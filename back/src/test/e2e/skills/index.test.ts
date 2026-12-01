@@ -116,7 +116,10 @@ describe('Skills routes', () => {
     expect(res.statusCode).toBe(200)
     const body = res.json()
     expect(Array.isArray(body.branches)).toBe(true)
-    expect(body.branches.length).toBe(3)
+    // La base e2e est partagée entre suites (la branche « Test déblocages » du
+    // helper feature-unlock y reste) : on vérifie les branches de cette suite.
+    const names = body.branches.map((b: { nameFr: string }) => b.nameFr)
+    expect(names).toEqual(expect.arrayContaining(['Flux', 'Fortune', 'Collection']))
     expect(body.skillPoints).toBe(10)
     expect(body.totalInvested).toBe(0)
   })

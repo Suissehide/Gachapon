@@ -138,6 +138,9 @@ export const EQUIPMENT_TEAM_PERK_FORGE = reservation('BOOTS', 'AFFUT')
 // coût d'amélioration (Forgeron) et or de recyclage (Ferrailleur).
 export const EQUIPMENT_SKILL_EFFECTS = reservation('AMULET', 'AFFUT')
 
+// prestige.test.ts — 1 pièce équipée puis effacée par le prestige.
+export const PRESTIGE = reservation('WEAPON', 'PERCEE')
+
 const ALL_RESERVATIONS = [
   EQUIPMENT_TEST_WEAPON,
   EQUIPMENT_TEST_ARMOR,
@@ -152,6 +155,7 @@ const ALL_RESERVATIONS = [
   EQUIPMENT_QUESTS,
   EQUIPMENT_TEAM_PERK_FORGE,
   EQUIPMENT_SKILL_EFFECTS,
+  PRESTIGE,
   ...TOWER_WATER_ALL_SETS,
 ]
 
