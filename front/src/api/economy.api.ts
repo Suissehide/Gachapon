@@ -134,6 +134,9 @@ export interface EconomyConfig {
     salvageGold: Record<CardRarityKey, number>
     substatRanges: Record<SubstatRangeKey, { min: number; max: number }>
   }
+  prestige: {
+    pointsPerRank: number
+  }
   alchemy: {
     costCommon: number
     costUncommon: number

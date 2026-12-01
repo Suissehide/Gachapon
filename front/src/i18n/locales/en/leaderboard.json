@@ -3,7 +3,8 @@
     "operations": {
       "loadCollectors": "Error loading the Collectors leaderboard",
       "loadTeams": "Error loading the Teams leaderboard",
-      "loadCombat": "Error loading the Combat leaderboard"
+      "loadCombat": "Error loading the Combat leaderboard",
+      "loadPrestige": "Error loading the Prestige leaderboard"
     }
   },
   "page": {
@@ -34,7 +35,15 @@
     "entriesCountHeader": "{{count}} {{tabTitle}}",
     "entriesRangeHeader": "{{from}}–{{to}} of {{total}} {{tabTitle}}",
     "loading": "Loading…",
-    "emptyState": "No ranking yet — check back after the first pulls."
+    "emptyState": "No ranking yet — check back after the first pulls.",
+    "headRightPrestige": "PRESTIGE RANK",
+    "rankedPrestigeCount_one": "prestiged player",
+    "rankedPrestigeCount_other": "prestiged players",
+    "tabTitlePrestige": "Prestige",
+    "leaderMetricPrestige": "Prestige {{rank}}",
+    "mineSubPrestige": "Prestige {{rank}}",
+    "noRankYetPrestige": "Start a prestige to enter the leaderboard",
+    "emptyStatePrestige": "Nobody has started a prestige yet."
   },
   "scopeCard": {
     "inTheLead": "IN THE LEAD",
@@ -43,6 +52,7 @@
     "viewThisLeaderboard": "VIEW THIS LEADERBOARD ›"
   },
   "leaderRow": {
+    "prestigeRankLabel": "PRESTIGE RANK",
     "me": "you",
     "memberCount_one": "{{count}} member",
     "memberCount_other": "{{count}} members",

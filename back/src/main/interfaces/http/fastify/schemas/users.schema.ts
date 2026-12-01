@@ -13,6 +13,7 @@ export const userProfileResponseSchema = z.object({
   banner: z.string().nullable(),
   level: z.number().int(),
   xp: z.number().int(),
+  prestigeRank: z.number().int(),
   dust: z.number().int(),
   createdAt: z.date(),
   lastLoginAt: z.date().nullable(),

@@ -8,6 +8,7 @@ import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
+import { FeatureLocked } from '../../components/skill-tree/FeatureLocked.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import {
@@ -134,6 +135,8 @@ function AlchemyPage() {
           </Button>
         }
       />
+
+      {data?.locked && <FeatureLocked feature="alchemy" />}
 
       {activeTier && (
         <>

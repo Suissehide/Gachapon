@@ -119,6 +119,7 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
       lifestealPct: { min: 1, max: 2 },
     },
   },
+  prestige: { pointsPerRank: 15 },
   alchemy: { costCommon: 5, costUncommon: 6, costRare: 8, costEpic: 6 },
 }
 

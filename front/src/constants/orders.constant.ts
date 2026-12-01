@@ -75,6 +75,7 @@ export type OrdersBoard = {
   slots: OrderSlotView[]
   deliveriesLeft: number
   freeDismissAvailable: boolean
+  locked: boolean
 }
 
 export const ORDERS_ROUTES = {

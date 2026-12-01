@@ -116,7 +116,10 @@ describe('Skills routes', () => {
     expect(res.statusCode).toBe(200)
     const body = res.json()
     expect(Array.isArray(body.branches)).toBe(true)
-    expect(body.branches.length).toBe(3)
+    // La base e2e est partagée entre suites (la branche « Test déblocages » du
+    // helper feature-unlock y reste) : on vérifie les branches de cette suite.
+    const names = body.branches.map((b: { nameFr: string }) => b.nameFr)
+    expect(names).toEqual(expect.arrayContaining(['Flux', 'Fortune', 'Collection']))
     expect(body.skillPoints).toBe(10)
     expect(body.totalInvested).toBe(0)
   })
@@ -248,11 +251,17 @@ describe('Skills routes', () => {
       .flatMap((b: any) => b.nodes)
       .find((n: any) => n.edgesTo.length === 0)
 
+    const { prisma } = (app as any).iocContainer.postgresOrm
+    await prisma.user.update({ where: { email }, data: { skillPoints: 1 } })
     const res = await app.inject({
       method: 'POST',
       url: '/skills/invest-batch',
       headers: { cookie: cookies },
-      payload: { allocations: [{ nodeId: root.id, levels: 999 }] },
+      payload: { allocations: [{ nodeId: root.id, levels: 2 }] },
+    })
+    await prisma.user.update({
+      where: { email },
+      data: { skillPoints: before.skillPoints },
     })
     expect(res.statusCode).toBe(402)
 
@@ -261,6 +270,22 @@ describe('Skills routes', () => {
     ).json()
     expect(after.skillPoints).toBe(before.skillPoints)
     expect(after.totalInvested).toBe(before.totalInvested)
+  })
+
+  it('POST /skills/invest-batch — 409 si le niveau demandé dépasse le maximum', async () => {
+    const tree = (
+      await app.inject({ method: 'GET', url: '/skills', headers: { cookie: cookies } })
+    ).json()
+    const root = tree.branches
+      .flatMap((b: any) => b.nodes)
+      .find((n: any) => n.edgesTo.length === 0)
+    const res = await app.inject({
+      method: 'POST',
+      url: '/skills/invest-batch',
+      headers: { cookie: cookies },
+      payload: { allocations: [{ nodeId: root.id, levels: 999 }] },
+    })
+    expect(res.statusCode).toBe(409)
   })
 
   it('POST /skills/invest-batch — sans cookie → 401', async () => {
@@ -322,5 +347,58 @@ describe('Skills routes', () => {
     await prisma.userSkill.deleteMany({ where: { nodeId: vault.id } })
     await prisma.skillNode.delete({ where: { id: vault.id } })
     await prisma.skillBranch.delete({ where: { id: branch.id } })
+  })
+
+  it('expose le message de remise à zéro et son acquittement est idempotent', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const prisma = postgresOrm.prisma
+    await prisma.user.update({
+      where: { email },
+      data: { skillTreeResetNoticePending: true },
+    })
+
+    const me = await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: cookies } })
+    expect(me.json().skillTreeResetNoticePending).toBe(true)
+
+    for (let i = 0; i < 2; i++) {
+      const ack = await app.inject({
+        method: 'POST',
+        url: '/skills/reset-notice/ack',
+        headers: { cookie: cookies },
+      })
+      expect(ack.statusCode).toBe(204)
+    }
+
+    const after = await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: cookies } })
+    expect(after.json().skillTreeResetNoticePending).toBe(false)
+  })
+
+  it('deux investissements simultanés ne rendent jamais le solde négatif', async () => {
+    const { prisma } = (app as any).iocContainer.postgresOrm
+    const user = await prisma.user.findUnique({ where: { email } })
+    await prisma.userSkill.deleteMany({ where: { userId: user.id } })
+    await prisma.user.update({ where: { email }, data: { skillPoints: 1 } })
+    const tree = (
+      await app.inject({ method: 'GET', url: '/skills', headers: { cookie: cookies } })
+    ).json()
+    const roots = tree.branches
+      .flatMap((b: any) => b.nodes)
+      .filter((n: any) => n.edgesTo.length === 0)
+      .slice(0, 2)
+    expect(roots).toHaveLength(2)
+
+    const results = await Promise.all(
+      roots.map((n: any) =>
+        app.inject({
+          method: 'POST',
+          url: `/skills/${n.id}/invest`,
+          headers: { cookie: cookies },
+        }),
+      ),
+    )
+    const ok = results.filter((r) => r.statusCode === 200).length
+    expect(ok).toBeLessThanOrEqual(1)
+    const after = await prisma.user.findUnique({ where: { email } })
+    expect(after.skillPoints).toBe(1 - ok)
   })
 })

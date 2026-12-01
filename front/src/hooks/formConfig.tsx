@@ -3,6 +3,7 @@ import { Github } from '@uiw/react-color'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { Eye, EyeOff, ImageIcon, X } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -469,9 +470,11 @@ function FileField({
 // Composants de formulaire génériques
 function SubmitButton({
   label,
+  variant,
   children,
 }: {
   label?: string
+  variant?: ComponentProps<typeof Button>['variant']
   children: React.ReactNode
 }) {
   const form = useFormContext()
@@ -483,7 +486,11 @@ function SubmitButton({
       })}
     >
       {({ isSubmitting, canSubmit }) => (
-        <Button type="submit" disabled={isSubmitting || !canSubmit}>
+        <Button
+          type="submit"
+          variant={variant}
+          disabled={isSubmitting || !canSubmit}
+        >
           {children}
           {isSubmitting ? i18n.t('common:form.submitting') : label}
         </Button>

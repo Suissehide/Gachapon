@@ -8,6 +8,8 @@ import type { SkillNode as SkillNodeType } from '../../../api/skills.api.ts'
 import {
   EFFECT_DESCRIPTIONS,
   formatEffect,
+  formatMalus,
+  levelCost,
 } from '../../../constants/skills.constant.ts'
 
 export type SkillNodeData = {
@@ -44,6 +46,14 @@ function NodeTooltip({
   const currentEffect = node.levels.find((l) => l.level === userLevel)
   const nextEffect = node.levels.find((l) => l.level === userLevel + 1)
   const isMaxed = userLevel >= node.maxLevel
+  const currentMalus =
+    currentEffect?.malus != null
+      ? formatMalus(node.effectType, currentEffect.malus)
+      : ''
+  const nextMalus =
+    nextEffect?.malus != null
+      ? formatMalus(node.effectType, nextEffect.malus)
+      : ''
   // La description du nœud PRIME : c'est la donnée, editable depuis l'admin.
   // `EFFECT_DESCRIPTIONS` ne sert plus que de repli — les deux disaient la
   // même chose sur 21 nœuds sur 27, parfois mot pour mot.
@@ -64,6 +74,9 @@ function NodeTooltip({
             </span>
           </p>
         )}
+        {currentMalus && userLevel > 0 && (
+          <p className="mt-0.5 text-destructive">{currentMalus}</p>
+        )}
         {!isMaxed && nextEffect && (
           <p className="mt-0.5">
             {t('skills:nodeTooltip.nextLevel', { level: userLevel + 1 })}{' '}
@@ -71,6 +84,16 @@ function NodeTooltip({
               {formatEffect(node.effectType, nextEffect.effect)}
             </span>
           </p>
+        )}
+        {!isMaxed && nextEffect && levelCost(node, userLevel + 1) > 1 && (
+          <p className="mt-0.5">
+            {t('skills:nodeTooltip.cost', {
+              count: levelCost(node, userLevel + 1),
+            })}
+          </p>
+        )}
+        {nextMalus && !isMaxed && (
+          <p className="mt-0.5 text-destructive">{nextMalus}</p>
         )}
         {isMaxed && (
           <p className="mt-0.5 font-semibold text-yellow-400">

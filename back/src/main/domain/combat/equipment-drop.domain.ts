@@ -1,3 +1,5 @@
+import { withPct } from './free-battle'
+
 type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
 
 const RARITY_ORDER: Rarity[] = [
@@ -169,13 +171,15 @@ export interface VictoryDropPreview {
 export function victoryDropPreview(
   baseDust: number,
   cfg: VictoryDropConfig,
+  /** % de poussière de farm, le même que `rollVictoryDrop`. */
+  dustPct = 0,
 ): VictoryDropPreview {
   const energyPct = victoryEnergyPct(cfg)
   const equipmentPct = victoryEquipmentPct(cfg)
   return {
     equipmentPct,
     dustPct: 100 - energyPct - equipmentPct,
-    dustAmount: victoryDustAmount(baseDust, cfg),
+    dustAmount: withPct(victoryDustAmount(baseDust, cfg), dustPct),
     energyPct,
     energyAmount: cfg['loot.energyAmount'],
   }
@@ -189,6 +193,8 @@ export function rollVictoryDrop(
   baseDust: number,
   cfg: VictoryDropConfig,
   prng: PRNG,
+  /** % de poussière de farm (Prospection, malus de compromis). */
+  dustPct = 0,
 ): VictoryDrop {
   const energyPct = victoryEnergyPct(cfg)
   const equipmentPct = victoryEquipmentPct(cfg)
@@ -201,7 +207,7 @@ export function rollVictoryDrop(
   }
   return {
     equipment: false,
-    dust: victoryDustAmount(baseDust, cfg),
+    dust: withPct(victoryDustAmount(baseDust, cfg), dustPct),
     energy: 0,
   }
 }

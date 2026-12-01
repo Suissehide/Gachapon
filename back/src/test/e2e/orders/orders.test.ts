@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { randomTestIpv6 } from '../../helpers/guest'
 
 describe('Orders routes', () => {
@@ -11,7 +12,7 @@ describe('Orders routes', () => {
   // Le fichier enregistre et connecte plus de comptes que les quotas de
   // /auth/register et /auth/login : une IP distincte par appel évite de se
   // faire bloquer par son propre test.
-  async function registerUser(name: string) {
+  async function registerUser(name: string, unlocked = true) {
     const email = `${name}${suffix}@test.com`
     await app.inject({
       method: 'POST',
@@ -26,6 +27,9 @@ describe('Orders routes', () => {
       headers: { 'x-forwarded-for': randomTestIpv6() },
       payload: { email, password: 'Password123!' },
     })
+    if (unlocked) {
+      await grantUnlockNode(prisma, user.id, 'UNLOCK_ORDERS')
+    }
     return { id: user.id as string, cookie: login.headers['set-cookie'] as string }
   }
 
@@ -79,6 +83,27 @@ describe('Orders routes', () => {
     await prisma.userQuest.deleteMany({ where: { questId } })
     await prisma.quest.deleteMany({ where: { id: questId } })
     await app.close()
+  })
+
+  it('verrouillé sans le nœud : GET vide sans rien générer, actions en 403, puis débloqué', async () => {
+    const { id, cookie } = await registerUser('ordlocked', false)
+    const res = await getBoard(cookie)
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toMatchObject({ locked: true, slots: [] })
+    expect(await prisma.customerOrder.count({ where: { userId: id } })).toBe(0)
+    const deliver = await app.inject({
+      method: 'POST',
+      url: `/orders/00000000-0000-4000-8000-000000000000/deliver`,
+      headers: { cookie },
+      payload: { picks: [{ lineIndex: 0, userCardId: '00000000-0000-4000-8000-000000000000', amount: 1 }] },
+    })
+    expect(deliver.statusCode).toBe(403)
+    const dismiss = await app.inject({ method: 'POST', url: `/orders/00000000-0000-4000-8000-000000000000/dismiss`, headers: { cookie } })
+    expect(dismiss.statusCode).toBe(403)
+    await grantUnlockNode(prisma, id, 'UNLOCK_ORDERS')
+    const unlocked = await getBoard(cookie)
+    expect(unlocked.json().locked).toBe(false)
+    expect(unlocked.json().slots).toHaveLength(3)
   })
 
   it('GET /orders — génère 3 emplacements, idempotent', async () => {

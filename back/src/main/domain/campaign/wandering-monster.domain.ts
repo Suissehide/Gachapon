@@ -11,6 +11,7 @@ import {
   wandererEncounter,
 } from '../content/monsters/encounters'
 import { retryOnSerialization } from '../shared/retry-serialization'
+import { isFeatureUnlocked } from '../skills/feature-unlocks'
 import {
   enemyNameFromAppearance,
   genericEnemyName,
@@ -28,28 +29,46 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
   readonly #configService: IocContainer['configService']
   readonly #storageClient: IocContainer['storageClient']
   readonly #config: IocContainer['config']
+  readonly #skillTreeRepository: IocContainer['skillTreeRepository']
 
   constructor({
     postgresOrm,
     configService,
     storageClient,
     config,
+    skillTreeRepository,
   }: Pick<
     IocContainer,
-    'postgresOrm' | 'configService' | 'storageClient' | 'config'
+    | 'postgresOrm'
+    | 'configService'
+    | 'storageClient'
+    | 'config'
+    | 'skillTreeRepository'
   >) {
     this.#postgresOrm = postgresOrm
     this.#configService = configService
     this.#storageClient = storageClient
     this.#config = config
+    this.#skillTreeRepository = skillTreeRepository
   }
 
   async findActive(userId: string, now: Date): Promise<WandererView | null> {
+    // Verrouillé : rien n'est planifié ni montré, les passages existants
+    // restent en base.
+    const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+    if (!isFeatureUnlocked(effects, 'wanderer')) {
+      return null
+    }
     // Serializable : deux lectures simultanées ne planifient qu'un passage.
     const wm = await retryOnSerialization(() =>
       this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {
-          await this.#scheduleNextInTx(tx, userId, now)
+          await this.#scheduleNextInTx(
+            tx,
+            userId,
+            now,
+            effects.wandererDurationBonus,
+          )
           return tx.wanderingMonster.findFirst({
             ...activeWandererQuery(userId, now),
             include: { stage: true },
@@ -93,6 +112,7 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
     tx: PrimaTransactionClient,
     userId: string,
     now: Date,
+    durationBonusMinutes: number,
   ): Promise<void> {
     const last = await tx.wanderingMonster.findFirst({
       where: { userId },
@@ -124,7 +144,8 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
       'wanderer.maxDelayMinutes',
       'wanderer.durationMinutes',
     )
-    const durationMinutes = cfg['wanderer.durationMinutes']
+    const durationMinutes =
+      cfg['wanderer.durationMinutes'] + durationBonusMinutes
     const appearsAt = nextWandererAppearsAt(
       last ? (last.defeatedAt ?? last.expiresAt) : null,
       now,

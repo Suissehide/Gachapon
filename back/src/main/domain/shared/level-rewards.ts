@@ -15,14 +15,24 @@ export const MILESTONE_PACKS: MilestonePack[] = [
   { level: 100, bonusPoints: 2, tokens: 30, dust: 3000 },
 ]
 
-/** Paliers franchis en passant de oldLevel (exclu) à newLevel (inclus). */
+/**
+ * Paliers franchis en passant de oldLevel (exclu) à newLevel (inclus).
+ * `bonusPct` (« Héritage ») relève les jetons et la poussière du pack, jamais
+ * ses points de compétence.
+ */
 export function milestonesCrossed(
   oldLevel: number,
   newLevel: number,
+  bonusPct = 0,
 ): MilestonePack[] {
+  const mult = 1 + bonusPct / 100
   return MILESTONE_PACKS.filter(
     (m) => m.level > oldLevel && m.level <= newLevel,
-  )
+  ).map((m) => ({
+    ...m,
+    tokens: Math.round(m.tokens * mult),
+    dust: Math.round(m.dust * mult),
+  }))
 }
 
 /** Points de compétence gagnés : 1 par niveau + bonus des paliers franchis. */
@@ -35,4 +45,13 @@ export function skillPointsGained(oldLevel: number, newLevel: number): number {
     0,
   )
   return (newLevel - oldLevel) * SKILL_POINTS_PER_LEVEL + bonus
+}
+
+/**
+ * sourceId d'un palier : unique par (palier, rang de prestige), pour que
+ * chaque partie repaie les paliers. Le rang 0 garde la forme
+ * `level-N`, celle des lignes déjà en base.
+ */
+export function milestoneSourceId(level: number, prestigeRank: number): string {
+  return prestigeRank > 0 ? `p${prestigeRank}:level-${level}` : `level-${level}`
 }

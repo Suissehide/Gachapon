@@ -5,6 +5,7 @@ export type LeaderboardUserMini = {
   username: string
   level: number
   avatar: string | null
+  prestigeRank: number
 }
 
 export type CollectorEntry = {
@@ -32,6 +33,12 @@ export type CombatEntry = {
   stage: string | null
   maxPalier: number
   combatPower: number
+}
+
+export type PrestigeEntry = {
+  rank: number
+  user: LeaderboardUserMini
+  prestigeRank: number
 }
 
 export type LeaderboardResponse<E> = {
@@ -62,6 +69,10 @@ export interface ILeaderboardDomain {
     currentUserId: string,
     page: number,
   ): Promise<LeaderboardResponse<CombatEntry>>
+  getPrestigeLeaderboard(
+    currentUserId: string,
+    page: number,
+  ): Promise<LeaderboardResponse<PrestigeEntry>>
   /**
    * Rang de l'équipe dans le classement d'équipes ci-dessus — même barème,
    * même tri, jamais un second classement. `null` si l'équipe n'existe plus.

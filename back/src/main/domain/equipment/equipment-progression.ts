@@ -150,7 +150,10 @@ export function discountedUpgradeGoldCost(
   forgeBonusPct: number,
 ): number {
   const rawCost = upgradeGoldCost(currentLevel, base, exp, rarityMult)
-  return Math.round(rawCost * (1 - forgeBonusPct / 100))
+  // Remise bornée : 90 % au plus (jamais gratuit), surcoût de 100 % au pire
+  // quand les malus de compromis dépassent les remises.
+  const pct = Math.min(90, Math.max(-100, forgeBonusPct))
+  return Math.max(0, Math.round(rawCost * (1 - pct / 100)))
 }
 
 export function isSubstatMilestone(level: number): boolean {

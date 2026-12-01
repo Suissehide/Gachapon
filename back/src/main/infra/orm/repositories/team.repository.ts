@@ -20,7 +20,14 @@ export class TeamRepository implements ITeamRepository {
       include: {
         members: {
           include: {
-            user: { select: { id: true, username: true, avatar: true } },
+            user: {
+              select: {
+                id: true,
+                username: true,
+                avatar: true,
+                prestigeRank: true,
+              },
+            },
           },
         },
       },
@@ -64,7 +71,14 @@ export class TeamRepository implements ITeamRepository {
       include: {
         members: {
           include: {
-            user: { select: { id: true, username: true, avatar: true } },
+            user: {
+              select: {
+                id: true,
+                username: true,
+                avatar: true,
+                prestigeRank: true,
+              },
+            },
           },
         },
       },
@@ -88,7 +102,14 @@ export class TeamRepository implements ITeamRepository {
       include: {
         members: {
           include: {
-            user: { select: { id: true, username: true, avatar: true } },
+            user: {
+              select: {
+                id: true,
+                username: true,
+                avatar: true,
+                prestigeRank: true,
+              },
+            },
           },
         },
       },

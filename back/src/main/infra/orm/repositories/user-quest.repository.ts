@@ -14,19 +14,24 @@ export class UserQuestRepository implements IUserQuestRepository {
   findByUserAndPeriodKeys(
     userId: string,
     periodKeys: string[],
+    tx?: PrimaTransactionClient,
   ): Promise<UserQuest[]> {
-    return this.#prisma.userQuest.findMany({
+    return (tx ?? this.#prisma).userQuest.findMany({
       where: { userId, periodKey: { in: periodKeys } },
     })
   }
 
   async createManySkipDuplicates(
     data: Array<{ userId: string; questId: string; periodKey: string }>,
+    tx?: PrimaTransactionClient,
   ): Promise<void> {
     if (data.length === 0) {
       return
     }
-    await this.#prisma.userQuest.createMany({ data, skipDuplicates: true })
+    await (tx ?? this.#prisma).userQuest.createMany({
+      data,
+      skipDuplicates: true,
+    })
   }
 
   upsertInTx(

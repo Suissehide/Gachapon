@@ -132,6 +132,7 @@ const teamUserMiniSchema = z.object({
   id: z.string(),
   username: z.string(),
   avatar: z.string().nullable(),
+  prestigeRank: z.number().int(),
 })
 
 const teamMemberSchema = z.object({

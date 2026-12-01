@@ -22,6 +22,12 @@ describe('level-rewards', () => {
   })
 
   describe('milestonesCrossed', () => {
+    it('Héritage relève jetons et poussière, jamais les points', () => {
+      expect(milestonesCrossed(9, 10, 50)).toEqual([
+        { level: 10, bonusPoints: 2, tokens: 8, dust: 150 },
+      ])
+      expect(skillPointsGained(9, 10)).toBe(3)
+    })
     it('retourne les packs des paliers franchis, bornes (old, new]', () => {
       expect(milestonesCrossed(9, 10)).toEqual([
         { level: 10, bonusPoints: 2, tokens: 5, dust: 100 },

@@ -45,7 +45,7 @@ export const QUEST_DEFINITIONS: QuestDefinition[] = [
   // par les succès (achievements) ; les quêtes ne les doublonnent plus.
   //
   // Jetons : 1 jeton = 1 tirage (gacha.pullTokenCost), et la régénération
-  // naturelle plafonne à 10 en stock. La chaîne complète vaut 41 jetons, soit
+  // naturelle plafonne à 10 en stock. La chaîne complète vaut 46 jetons, soit
   // ~4 stocks pleins étalés sur les premières heures — assez pour que le
   // débutant ouvre sa collection sans attendre l'horloge, sans pour autant
   // dépasser d'un cran la cadence quotidienne visée.
@@ -167,6 +167,64 @@ export const QUEST_DEFINITIONS: QuestDefinition[] = [
     period: 'ONESHOT',
     rewardTokens: 3,
     rewardDust: 25,
+  },
+  // Arbre de compétences : un premier point, puis l'ouverture d'une
+  // fonctionnalité, puis sa pratique. Les trois dernières n'apparaissent
+  // qu'une fois leur fonctionnalité débloquée (quest-eligibility.ts).
+  {
+    key: 'first_skill_point',
+    nameFr: 'Premier Talent',
+    nameEn: 'First Talent',
+    descriptionFr: 'Dépense un point dans l’arbre de compétences.',
+    descriptionEn: 'Spend a point in the skill tree.',
+    criterion: { event: 'SKILL_INVESTED', target: 1 },
+    period: 'ONESHOT',
+    rewardTokens: 1,
+    rewardDust: 25,
+  },
+  {
+    key: 'first_unlock',
+    nameFr: 'Porte Ouverte',
+    nameEn: 'Open Door',
+    descriptionFr: 'Débloque une fonctionnalité dans l’arbre de compétences.',
+    descriptionEn: 'Unlock a feature in the skill tree.',
+    criterion: { event: 'FEATURE_UNLOCKED', target: 1 },
+    period: 'ONESHOT',
+    rewardTokens: 1,
+    rewardDust: 50,
+  },
+  {
+    key: 'first_order',
+    nameFr: 'Première Livraison',
+    nameEn: 'First Delivery',
+    descriptionFr: 'Livre ta première commande client.',
+    descriptionEn: 'Deliver your first customer order.',
+    criterion: { event: 'ORDER_DELIVERED', target: 1 },
+    period: 'ONESHOT',
+    rewardTokens: 1,
+    rewardDust: 25,
+  },
+  {
+    key: 'first_alchemy',
+    nameFr: 'Première Transmutation',
+    nameEn: 'First Transmutation',
+    descriptionFr: 'Réalise ta première transmutation d’alchimie.',
+    descriptionEn: 'Perform your first alchemy transmutation.',
+    criterion: { event: 'ALCHEMY_TRANSMUTED', target: 1 },
+    period: 'ONESHOT',
+    rewardTokens: 1,
+    rewardDust: 25,
+  },
+  {
+    key: 'first_wanderer',
+    nameFr: 'Chasseur de Monstres',
+    nameEn: 'Monster Hunter',
+    descriptionFr: 'Bats le monstre errant pour la première fois.',
+    descriptionEn: 'Defeat the wandering monster for the first time.',
+    criterion: { event: 'WANDERER_DEFEATED', target: 1 },
+    period: 'ONESHOT',
+    rewardTokens: 1,
+    rewardDust: 50,
   },
 
   // -------------------------------------------------------------------------
@@ -333,6 +391,16 @@ export const QUEST_DEFINITIONS: QuestDefinition[] = [
     descriptionFr: 'Réalise 5 transmutations d’alchimie cette semaine.',
     descriptionEn: 'Perform 5 alchemy transmutations this week.',
     criterion: { event: 'ALCHEMY_TRANSMUTED', target: 5 },
+    period: 'WEEKLY',
+    ...WEEKLY_REWARD,
+  },
+  {
+    key: 'weekly_wanderer_3',
+    nameFr: 'Traqueur',
+    nameEn: 'Tracker',
+    descriptionFr: 'Bats 3 monstres errants cette semaine.',
+    descriptionEn: 'Defeat 3 wandering monsters this week.',
+    criterion: { event: 'WANDERER_DEFEATED', target: 3 },
     period: 'WEEKLY',
     ...WEEKLY_REWARD,
   },

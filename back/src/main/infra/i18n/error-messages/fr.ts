@@ -246,6 +246,8 @@ export const FR_MESSAGES = {
   'skills.nodeNotFoundWithId': 'Nœud de compétence introuvable : {{nodeId}}',
   'skills.nodeExceedsMaxLevel': 'Le nœud {{nodeId}} dépasse le niveau maximum',
   'skills.noPointsInvested': 'Aucun point de compétence investi',
+  'skills.featureLocked':
+    'Fonctionnalité verrouillée : débloque-la dans l’arbre de compétences',
   'tower.floorNotFound': 'Étage de tour introuvable',
   'tower.floorLocked': 'Étage de tour verrouillé',
   'combat.cardNotPlayable':
@@ -278,6 +280,15 @@ export const FR_MESSAGES = {
 
   // --- return bonus ---
   'returnBonus.notFound': 'Aucun coffre de retour à récupérer',
+
+  // --- prestige ---
+  'prestige.usernameMismatch': 'Le pseudo saisi ne correspond pas au tien',
+  'prestige.noFreeToken': "Tu n'as plus de prestige offert",
+  'prestige.blocked.level': 'Atteins le niveau maximum',
+  'prestige.blocked.campaign': "Termine l'étape 20-10",
+  'prestige.blocked.duel': 'Termine ton duel en cours',
+  'prestige.blocked.bet': 'Attends la fin de tes paris en cours',
+  'prestige.blocked.pendingRewards': "Réclame d'abord tes récompenses",
 
   // --- orders ---
   'orders.notFound': 'Commande introuvable',

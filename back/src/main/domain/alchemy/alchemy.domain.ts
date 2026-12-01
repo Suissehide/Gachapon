@@ -18,6 +18,10 @@ import { pickVariant } from '../gacha/gacha.domain'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { weightedPick } from '../shared/weighted-pick'
 import {
+  assertFeatureUnlocked,
+  isFeatureUnlocked,
+} from '../skills/feature-unlocks'
+import {
   ALCHEMY_BATCH_SIZE,
   ALCHEMY_COST_KEYS,
   ALCHEMY_FROM_RARITIES,
@@ -44,6 +48,7 @@ export class AlchemyDomain implements IAlchemyDomain {
   readonly #achievementsDomain
   readonly #duelDomain: IDuelDomain
   readonly #userCardRepository
+  readonly #skillTreeRepository
 
   constructor({
     postgresOrm,
@@ -51,12 +56,14 @@ export class AlchemyDomain implements IAlchemyDomain {
     achievementsDomain,
     duelDomain,
     userCardRepository,
+    skillTreeRepository,
   }: Pick<
     IocContainer,
     | 'postgresOrm'
     | 'configService'
     | 'achievementsDomain'
     | 'userCardRepository'
+    | 'skillTreeRepository'
   > & {
     duelDomain: IDuelDomain
   }) {
@@ -65,9 +72,14 @@ export class AlchemyDomain implements IAlchemyDomain {
     this.#achievementsDomain = achievementsDomain
     this.#duelDomain = duelDomain
     this.#userCardRepository = userCardRepository
+    this.#skillTreeRepository = skillTreeRepository
   }
 
   async board(userId: string): Promise<AlchemyBoard> {
+    const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+    if (!isFeatureUnlocked(effects, 'alchemy')) {
+      return { tiers: [], locked: true }
+    }
     const prisma = this.#postgresOrm.prisma
     const [costs, owned, engaged] = await Promise.all([
       this.#configService.getMany(...Object.values(ALCHEMY_COST_KEYS)),
@@ -92,6 +104,7 @@ export class AlchemyDomain implements IAlchemyDomain {
         available: u.quantity - 1,
       }))
     return {
+      locked: false,
       tiers: ALCHEMY_FROM_RARITIES.map((fromRarity) => {
         const cost = costs[ALCHEMY_COST_KEYS[fromRarity]]
         const candidates = stacks.filter((s) => s.rarity === fromRarity)
@@ -191,6 +204,10 @@ export class AlchemyDomain implements IAlchemyDomain {
     count: number,
   ): Promise<TransmuteResult> {
     return retryOnSerialization(async () => {
+      assertFeatureUnlocked(
+        await this.#skillTreeRepository.getEffectsForUser(userId),
+        'alchemy',
+      )
       const toRarity = nextRarity(fromRarity)
       if (!toRarity) {
         throw Boom.badRequest(errorMessage('alchemy.noTierFromLegendary'))

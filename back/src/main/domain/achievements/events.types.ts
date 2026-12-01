@@ -50,9 +50,14 @@ export type AchievementEvent =
   | { kind: 'EQUIPMENT_SALVAGED'; amount: number }
   /** Une commande client livrée. */
   | { kind: 'ORDER_DELIVERED' }
-  /** Une transmutation d'alchimie réussie. */
   /** `amount` = transmutations réalisées en un seul appel. */
   | { kind: 'ALCHEMY_TRANSMUTED'; amount: number }
+  /** `amount` = niveaux d'arbre de compétences achetés en un appel. */
+  | { kind: 'SKILL_INVESTED'; amount: number }
+  /** Un niveau de nœud UNLOCK_* acheté : une fonctionnalité s'ouvre. */
+  | { kind: 'FEATURE_UNLOCKED' }
+  /** Une victoire contre le monstre errant. */
+  | { kind: 'WANDERER_DEFEATED' }
 
 export type AchievementEventKind = AchievementEvent['kind']
 

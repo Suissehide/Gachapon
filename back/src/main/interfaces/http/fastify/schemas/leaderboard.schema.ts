@@ -7,6 +7,7 @@ const leaderboardUserSchema = z.object({
   username: z.string(),
   level: z.number().int(),
   avatar: z.string().nullable(),
+  prestigeRank: z.number().int(),
 })
 
 const collectorEntrySchema = z.object({
@@ -60,6 +61,20 @@ export const teamsLeaderboardResponseSchema = z.object({
 export const combatLeaderboardResponseSchema = z.object({
   entries: z.array(combatEntrySchema),
   currentUserEntry: combatEntrySchema.nullable(),
+  totalCount: z.number().int(),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+})
+
+const prestigeEntrySchema = z.object({
+  rank: z.number().int(),
+  user: leaderboardUserSchema,
+  prestigeRank: z.number().int(),
+})
+
+export const prestigeLeaderboardResponseSchema = z.object({
+  entries: z.array(prestigeEntrySchema),
+  currentUserEntry: prestigeEntrySchema.nullable(),
   totalCount: z.number().int(),
   page: z.number().int(),
   pageSize: z.number().int(),

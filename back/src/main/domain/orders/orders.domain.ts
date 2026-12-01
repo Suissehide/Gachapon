@@ -28,7 +28,12 @@ import {
 } from '../economy/economy.domain'
 import { isAstralElement, NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { retryOnSerialization } from '../shared/retry-serialization'
+import {
+  assertFeatureUnlocked,
+  isFeatureUnlocked,
+} from '../skills/feature-unlocks'
 import { RARITY_ORDER } from '../wagers/wager-rules'
+import { effectiveBoardConfig } from './order-board-config'
 import { generateOrderLines, pickClient } from './order-generation'
 import {
   cardMatchesLine,
@@ -81,10 +86,33 @@ export class OrdersDomain implements IOrdersDomain {
   }
 
   async list(userId: string): Promise<OrdersBoard> {
-    const cfg = await this.#configService.getMany(
+    const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+    if (!isFeatureUnlocked(effects, 'orders')) {
+      return {
+        slots: [],
+        deliveriesLeft: 0,
+        freeDismissAvailable: false,
+        locked: true,
+      }
+    }
+    const baseCfg = await this.#configService.getMany(
       ...BOARD_KEYS,
       ...REWARD_CONFIG_KEYS,
     )
+    const board = effectiveBoardConfig(
+      {
+        slots: baseCfg['orders.slots'],
+        cooldownMinutes: baseCfg['orders.cooldownMinutes'],
+        freeDismissPerDay: baseCfg['orders.freeDismissPerDay'],
+      },
+      effects,
+    )
+    const cfg = {
+      ...baseCfg,
+      'orders.slots': board.slots,
+      'orders.cooldownMinutes': board.cooldownMinutes,
+      'orders.freeDismissPerDay': board.freeDismissPerDay,
+    }
     const now = new Date()
     const dayStart = startOfUtcDay(now)
     const cooldownMs = cfg['orders.cooldownMinutes'] * 60_000
@@ -386,6 +414,7 @@ export class OrdersDomain implements IOrdersDomain {
       slots,
       deliveriesLeft,
       freeDismissAvailable: freeUsed < cfg['orders.freeDismissPerDay'],
+      locked: false,
     }
   }
 
@@ -495,6 +524,10 @@ export class OrdersDomain implements IOrdersDomain {
     picks: DeliveryPick[],
   ): Promise<{ reward: OrderReward }> {
     return retryOnSerialization(async () => {
+      assertFeatureUnlocked(
+        await this.#skillTreeRepository.getEffectsForUser(userId),
+        'orders',
+      )
       const cap = await this.#configService.get('orders.dailyCap')
       return this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {
@@ -540,9 +573,11 @@ export class OrdersDomain implements IOrdersDomain {
 
   dismiss(userId: string, orderId: string): Promise<{ free: boolean }> {
     return retryOnSerialization(async () => {
-      const freePerDay = await this.#configService.get(
-        'orders.freeDismissPerDay',
-      )
+      const effects = await this.#skillTreeRepository.getEffectsForUser(userId)
+      assertFeatureUnlocked(effects, 'orders')
+      const freePerDay =
+        (await this.#configService.get('orders.freeDismissPerDay')) +
+        effects.orderFreeDismiss
       return this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {
           const order = await this.#loadOpenOrder(tx, userId, orderId)

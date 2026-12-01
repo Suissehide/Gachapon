@@ -28,7 +28,8 @@ const SALVAGE_BATCH_SIZE = 200
 
 /**
  * Or rendu par le recyclage de pièces, bonus SALVAGE_BONUS compris. Même règle
- * que le serveur (`salvageGoldWithBonus`) : bonus par pièce puis arrondi.
+ * que le serveur (`salvageGoldWithBonus`) : bonus par pièce, arrondi, jamais
+ * sous 0 (le bonus peut être un malus).
  */
 export function useSalvageGold() {
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
@@ -38,7 +39,11 @@ export function useSalvageGold() {
   return (items: { rarity: string }[]) =>
     items.reduce(
       (sum, i) =>
-        sum + Math.round((byRarity[i.rarity] ?? 0) * (1 + bonusPct / 100)),
+        sum +
+        Math.max(
+          0,
+          Math.round((byRarity[i.rarity] ?? 0) * (1 + bonusPct / 100)),
+        ),
       0,
     )
 }

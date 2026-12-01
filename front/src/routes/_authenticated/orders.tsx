@@ -8,6 +8,7 @@ import {
 } from '../../components/orders/OrderRow'
 import { PageHeader } from '../../components/shared/PageHeader'
 import { PageShell } from '../../components/shared/PageShell'
+import { FeatureLocked } from '../../components/skill-tree/FeatureLocked'
 import type { OrderSlotView } from '../../constants/orders.constant'
 import { useOrders } from '../../queries/useOrders'
 
@@ -31,7 +32,8 @@ function OrdersPage() {
         title={t('page.title')}
         subtitle={t('page.subtitle')}
         right={
-          data && (
+          data &&
+          !data.locked && (
             <div className="flex items-center gap-3.5 rounded-[18px] border border-border bg-card py-3 pr-[18px] pl-3.5 text-left shadow-card">
               <span className="grid h-11 min-w-11 place-items-center rounded-xl border border-amber-soft bg-primary/10 px-1 font-display text-[34px] leading-none font-extrabold text-primary-dark">
                 {data.deliveriesLeft}
@@ -46,6 +48,7 @@ function OrdersPage() {
           )
         }
       />
+      {data?.locked && <FeatureLocked feature="orders" />}
       <div className="mt-3.5 flex flex-col gap-3.5">
         {slots.map((slot) =>
           slot.order ? (

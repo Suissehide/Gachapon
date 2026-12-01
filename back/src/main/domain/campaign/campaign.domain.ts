@@ -35,6 +35,7 @@ import {
   simulateGridBattle,
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
+import { freeRuns, withPct } from '../combat/free-battle'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import {
   type BoardTheme,
@@ -69,9 +70,14 @@ import {
 } from '../equipment/set-bonuses'
 import { DRAWABLE_WHERE, NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { pickVariant, pickWeightedRandom } from '../gacha/gacha.domain'
-import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
+import {
+  milestoneSourceId,
+  milestonesCrossed,
+  skillPointsGained,
+} from '../shared/level-rewards'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
+import { assertFeatureUnlocked } from '../skills/feature-unlocks'
 import { CAMPAIGN_EQUIPMENT_SLOTS } from '../tower/tower-slots'
 import { resolveEnemyImageUrl } from './enemy-appearance'
 import {
@@ -289,10 +295,33 @@ export function applyCombatBonuses(
   }
 }
 
+/**
+ * « Déjà-vu » : le bonus de premier passage s'ajoute aux bonus d'or et d'XP.
+ * À n'appliquer qu'au butin de PREMIER passage (campagne et tour).
+ */
+export function withFirstClearBonus<
+  T extends {
+    goldBonus: number
+    combatXpBonus: number
+    firstClearBonus?: number
+  },
+>(effects: T): T {
+  const bonus = effects.firstClearBonus ?? 0
+  return {
+    ...effects,
+    goldBonus: effects.goldBonus + bonus,
+    combatXpBonus: effects.combatXpBonus + bonus,
+  }
+}
+
 type SkillEffects = Awaited<
   ReturnType<ISkillTreeRepository['getEffectsForUser']>
 >
-type CombatBonusEffects = Parameters<typeof applyCombatBonuses>[1]
+type CombatBonusEffects = Parameters<typeof applyCombatBonuses>[1] & {
+  firstClearBonus?: number
+  /** Malus d'or de farm des nœuds à compromis (≤ 0), jamais au premier passage. */
+  farmGoldPct?: number
+}
 
 interface StagePosition {
   chapter: number
@@ -346,7 +375,11 @@ function stageStatus(
   return stage.index === progress.highestIndex + 1 ? 'current' : 'locked'
 }
 
-/** Butin de farm après bonus skill-tree puis bonus d'équipe `xp` (dust exclu). */
+/**
+ * Butin de farm après bonus skill-tree puis bonus d'équipe `xp`. La poussière
+ * n'est pas touchée ici : son % de farm s'applique au lot tiré
+ * (`rollVictoryDrop`).
+ */
 function farmLootWithBonuses(
   rawFarm: FarmLoot,
   effects: CombatBonusEffects,
@@ -364,6 +397,7 @@ function farmLootWithBonuses(
   return {
     ...rawFarm,
     ...bonusedFarm,
+    gold: withPct(bonusedFarm.gold, effects.farmGoldPct ?? 0),
     equipmentWeights: boostRarityWeights(
       rawFarm.equipmentWeights,
       effects.dropBonus,
@@ -384,12 +418,13 @@ function battleLootWithBonuses(
   teamXpBonusPct: number,
 ): LootTable {
   const teamXpMult = 1 + teamXpBonusPct / 100
+  const fc = withFirstClearBonus(effects)
   return {
     firstClear: {
       ...rawLoot.firstClear,
-      gold: Math.round(rawLoot.firstClear.gold * (1 + effects.goldBonus / 100)),
+      gold: Math.round(rawLoot.firstClear.gold * (1 + fc.goldBonus / 100)),
       xp: Math.round(
-        rawLoot.firstClear.xp * (1 + effects.combatXpBonus / 100) * teamXpMult,
+        rawLoot.firstClear.xp * (1 + fc.combatXpBonus / 100) * teamXpMult,
       ),
     },
     farm: farmLootWithBonuses(rawLoot.farm, effects, teamXpBonusPct),
@@ -616,7 +651,11 @@ export class CampaignDomain {
           rewardPreview: {
             ...preview,
             farmEquipmentChance,
-            farmDrop: victoryDropPreview(preview.farm.dust, dropCfg),
+            farmDrop: victoryDropPreview(
+              preview.farm.dust,
+              dropCfg,
+              effects.farmDustPct,
+            ),
           },
           enemies: encounterCast(enemyTeam).map((e) => ({
             id: e.id,
@@ -742,6 +781,20 @@ export class CampaignDomain {
             })
           }
 
+          // Endurant : un combat de farm (étage déjà franchi) peut être
+          // remboursé, quelle que soit l'issue.
+          if (
+            access.isAlreadyCleared &&
+            freeRuns(1, effects.freeBattleChance, Math.random) === 1
+          ) {
+            await this.#combatPointsTx.creditInTx(
+              tx,
+              userId,
+              battleCost,
+              effects,
+            )
+          }
+
           await tx.battleResult.create({
             data: {
               userId,
@@ -769,7 +822,7 @@ export class CampaignDomain {
 
   /**
    * Combat contre le monstre errant actif : gratuit, sans progression ni
-   * butin de farm, ni XP, ni événement de quête ou de succès. Une victoire
+   * butin de farm, ni XP, ni événement de succès (seule la victoire alimente les quêtes). Une victoire
    * marque le monstre vaincu et crédite un seul lot tiré au hasard.
    */
   fightWanderer(userId: string): Promise<{
@@ -796,6 +849,7 @@ export class CampaignDomain {
         this.#skillTreeRepository.getEffectsForUser(userId),
         this.#teamProgressionDomain.effectsForUser(userId),
       ])
+      assertFeatureUnlocked(upgrades, 'wanderer')
       const setDefs = setBonusesFromConfig(c)
       return this.#postgresOrm.executeWithTransactionClient(
         async (tx) => {
@@ -835,6 +889,10 @@ export class CampaignDomain {
           if (count === 0) {
             throw Boom.notFound(errorMessage('campaign.wandererNotFound'))
           }
+
+          await this.#achievementsDomain.track(tx, userId, {
+            kind: 'WANDERER_DEFEATED',
+          })
 
           const rawLoot = computeLoot(
             pickLootKind(Math.random),
@@ -992,7 +1050,8 @@ export class CampaignDomain {
           }
 
           // Même bonus d'équipe `xp`, appliqué après le bonus skill-tree,
-          // que le chemin combat unique (`attackStage`). Dust exclu par design.
+          // que le chemin combat unique (`attackStage`). Le % de poussière de farm
+          // s'applique au lot tiré (`rollDrop`).
           const loot = farmLootWithBonuses(
             (stage.lootTable as unknown as LootTable).farm,
             effects,
@@ -1015,7 +1074,8 @@ export class CampaignDomain {
             loot,
             runs,
             substatRanges,
-            (dust) => rollVictoryDrop(dust, sweepCfg, Math.random),
+            (dust) =>
+              rollVictoryDrop(dust, sweepCfg, Math.random, effects.farmDustPct),
           )
 
           // Bump XP and recompute level (parity with applyRewards / gacha).
@@ -1031,10 +1091,14 @@ export class CampaignDomain {
             sweepCfg['levelup.refillEnergy'],
             effects,
           )
+          // Endurant : chaque passage peut être remboursé.
+          const energyRefunded =
+            sweepCostPerRun *
+            freeRuns(runs, effects.freeBattleChance, Math.random)
           await this.#combatPointsTx.creditInTx(
             tx,
             userId,
-            totalEnergy,
+            totalEnergy + energyRefunded,
             effects,
           )
 
@@ -1052,7 +1116,7 @@ export class CampaignDomain {
             cardDrops,
             runLots,
             energySpent: sweepCostPerRun * runs,
-            energyRefunded: 0,
+            energyRefunded,
           }
         },
         { isolationLevel: 'Serializable' },
@@ -1178,7 +1242,12 @@ export class CampaignDomain {
     // Le premier passage garde son butin fixe ; le farm tire UN lot.
     const drop = isFirstClear
       ? null
-      : rollVictoryDrop(loot.farm.dust, dropCfg, Math.random)
+      : rollVictoryDrop(
+          loot.farm.dust,
+          dropCfg,
+          Math.random,
+          effects.farmDustPct,
+        )
     const { gold, xp } = isFirstClear ? loot.firstClear : loot.farm
     const dust = drop ? drop.dust : loot.firstClear.dust
     const { equipmentDrop, cardDrop } = drop
@@ -1451,7 +1520,7 @@ export class CampaignDomain {
   ): Promise<{ xpBefore: number; levelBefore: number }> {
     const userBefore = await tx.user.findUnique({
       where: { id: userId },
-      select: { xp: true, level: true },
+      select: { xp: true, level: true, prestigeRank: true },
     })
     const oldLevel = userBefore?.level ?? 1
     const newXp = (userBefore?.xp ?? 0) + gains.xp
@@ -1479,7 +1548,11 @@ export class CampaignDomain {
         kind: 'LEVEL_UP',
         newLevel,
       })
-      for (const pack of milestonesCrossed(oldLevel, newLevel)) {
+      for (const pack of milestonesCrossed(
+        oldLevel,
+        newLevel,
+        effects.milestoneBonus,
+      )) {
         const milestoneReward = await tx.reward.create({
           data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
         })
@@ -1487,7 +1560,10 @@ export class CampaignDomain {
           userId,
           rewardId: milestoneReward.id,
           source: 'LEVEL_UP',
-          sourceId: `level-${pack.level}`,
+          sourceId: milestoneSourceId(
+            pack.level,
+            userBefore?.prestigeRank ?? 0,
+          ),
         })
       }
       if (refillEnergy === 1) {

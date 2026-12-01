@@ -53,20 +53,21 @@ describe('Admin bulk rewards', () => {
   it('POST /admin/rewards/bulk target ALL — exclut les suspendus', async () => {
     const prisma = app.iocContainer.postgresOrm.prisma
     const activeCountBefore = await prisma.user.count({ where: { suspended: false } })
+    // Libellé propre au test : la base e2e garde les récompenses ADMIN des autres suites.
+    const label = `Compensation ${Date.now()}`
 
     const res = await app.inject({
       method: 'POST', url: '/admin/rewards/bulk',
       headers: { cookie: adminCookies },
-      payload: { target: 'ALL', reward: { tokens: 5 }, labelFr: 'Compensation', labelEn: 'Compensation' },
+      payload: { target: 'ALL', reward: { tokens: 5 }, labelFr: label, labelEn: label },
     })
     expect(res.statusCode).toBe(201)
     expect(res.json().count).toBe(activeCountBefore)
     const rewards = await prisma.userReward.findMany({
-      where: { source: 'ADMIN' }, include: { reward: true },
+      where: { source: 'ADMIN', reward: { labelFr: label } }, include: { reward: true },
     })
-    expect(rewards.length).toBeGreaterThanOrEqual(activeCountBefore)
-    expect(rewards[0].reward.tokens).toBe(5)
-    expect(rewards[0].reward.label).toBe('Compensation')
+    expect(rewards).toHaveLength(activeCountBefore)
+    expect(rewards.every((r: any) => r.reward.tokens === 5)).toBe(true)
   })
 
   it('POST /admin/rewards/bulk userIds ciblés', async () => {

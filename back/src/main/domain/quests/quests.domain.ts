@@ -34,6 +34,7 @@ import type {
 } from '../../types/domain/quests/quests.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { LocalizedQuest } from '../../types/infra/orm/localized'
+import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { IUserQuestRepository } from '../../types/infra/orm/repositories/user-quest.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
 import type { Logger } from '../../types/utils/logger'
@@ -42,11 +43,12 @@ import type {
   AchievementEventKind,
 } from '../achievements/events.types'
 import { isPrismaSerializationError } from '../shared/retry-serialization'
+import { type Feature, isFeatureUnlocked } from '../skills/feature-unlocks'
 import { QUEST_DEFINITIONS, type QuestDefinition } from './quest-definitions'
+import { isQuestEligible, weeklyQuestsForUser } from './quest-eligibility'
 import type { QuestCriterion } from './quest-matching'
 import {
   mondayOfUtcWeek,
-  pickWeeklyQuests,
   questIncrement,
   WEEKLY_BONUS_REWARD,
 } from './quest-matching'
@@ -88,10 +90,27 @@ function isCardRarity(value: unknown): value is CardRarity {
   return typeof value === 'string' && Object.hasOwn(CardRarity, value)
 }
 
+const weeklyBonusSourceId = (weeklyPeriodKey: string) =>
+  `weekly-bonus:${weeklyPeriodKey}`
+
+/** sourceIds des récompenses QUEST que la page des quêtes expose. */
+function questSourceIds(
+  weeklyQuests: QuestWithReward[],
+  oneshotQuests: QuestWithReward[],
+  weeklyPeriodKey: string,
+): string[] {
+  return [
+    ...weeklyQuests.map((q) => `${q.key}:${weeklyPeriodKey}`),
+    ...oneshotQuests.map((q) => `${q.key}:oneshot`),
+    weeklyBonusSourceId(weeklyPeriodKey),
+  ]
+}
+
 export class QuestsDomain implements IQuestsDomain {
   readonly #postgresOrm: PostgresOrm
   readonly #userQuestRepository: IUserQuestRepository
   readonly #userRewardRepository: UserRewardRepositoryInterface
+  readonly #skillTreeRepository: ISkillTreeRepository
   readonly #logger: Logger | undefined
 
   /** Process-level cache keyed by `${locale}:${periodKey}`. TTL = 60 s (see module doc). */
@@ -102,14 +121,20 @@ export class QuestsDomain implements IQuestsDomain {
     postgresOrm,
     userQuestRepository,
     userRewardRepository,
+    skillTreeRepository,
     logger,
   }: Pick<
     IocContainer,
-    'postgresOrm' | 'userQuestRepository' | 'userRewardRepository' | 'logger'
+    | 'postgresOrm'
+    | 'userQuestRepository'
+    | 'userRewardRepository'
+    | 'skillTreeRepository'
+    | 'logger'
   >) {
     this.#postgresOrm = postgresOrm
     this.#userQuestRepository = userQuestRepository
     this.#userRewardRepository = userRewardRepository
+    this.#skillTreeRepository = skillTreeRepository
     this.#logger = logger
   }
 
@@ -146,8 +171,8 @@ export class QuestsDomain implements IQuestsDomain {
   async getStateForUser(userId: string): Promise<QuestState> {
     const weeklyPeriodKey = mondayOfUtcWeek(new Date())
     const pool = await this.#getActiveQuestPool(weeklyPeriodKey)
-    const weeklyQuests = pickWeeklyQuests(pool.weekly, weeklyPeriodKey)
-    const oneshotQuests = pool.oneshot
+    const { weekly: weeklyQuests, oneshot: oneshotQuests } =
+      await this.#questsForUser(userId, pool, weeklyPeriodKey)
 
     // Load existing UserQuests
     const existing = await this.#userQuestRepository.findByUserAndPeriodKeys(
@@ -188,12 +213,12 @@ export class QuestsDomain implements IQuestsDomain {
 
     // Batch-load the QUEST UserRewards backing every quest + the weekly bonus,
     // so the front can claim each completed quest's reward directly.
-    const bonusSourceId = `weekly-bonus:${weeklyPeriodKey}`
-    const sourceIds = [
-      ...weeklyQuests.map((q) => `${q.key}:${weeklyPeriodKey}`),
-      ...oneshotQuests.map((q) => `${q.key}:oneshot`),
-      bonusSourceId,
-    ]
+    const bonusSourceId = weeklyBonusSourceId(weeklyPeriodKey)
+    const sourceIds = questSourceIds(
+      weeklyQuests,
+      oneshotQuests,
+      weeklyPeriodKey,
+    )
     const rewardRows =
       await this.#userRewardRepository.findManyByUserSourceAndSourceIds(
         userId,
@@ -247,6 +272,17 @@ export class QuestsDomain implements IQuestsDomain {
       weeklyBonusClaim,
       oneshot,
     }
+  }
+
+  async claimableSourceIds(userId: string): Promise<string[]> {
+    const weeklyPeriodKey = mondayOfUtcWeek(new Date())
+    const pool = await this.#getActiveQuestPool(weeklyPeriodKey)
+    const { weekly, oneshot } = await this.#questsForUser(
+      userId,
+      pool,
+      weeklyPeriodKey,
+    )
+    return questSourceIds(weekly, oneshot, weeklyPeriodKey)
   }
 
   /**
@@ -364,11 +400,22 @@ export class QuestsDomain implements IQuestsDomain {
     const periodKey = mondayOfUtcWeek(new Date())
     const pool = await this.#getActiveQuestPool(periodKey)
 
-    const weeklyQuests = pickWeeklyQuests(pool.weekly, periodKey)
+    const {
+      weekly: weeklyQuests,
+      oneshot,
+      isUnlocked,
+    } = await this.#questsForUser(userId, pool, periodKey, tx)
 
+    // Une hebdo figée dont la fonctionnalité s'est reverrouillée reste dans le
+    // tirage mais n'avance pas tant qu'elle est verrouillée.
     const candidates = [
-      ...pool.oneshot.map((q) => ({ quest: q, questPeriodKey: 'oneshot' })),
-      ...weeklyQuests.map((q) => ({ quest: q, questPeriodKey: periodKey })),
+      ...oneshot.map((q) => ({ quest: q, questPeriodKey: 'oneshot' })),
+      ...weeklyQuests
+        .filter((q) => {
+          const criterion = this.#parseCriterion(q.criterion)
+          return criterion && isQuestEligible(criterion.event, isUnlocked)
+        })
+        .map((q) => ({ quest: q, questPeriodKey: periodKey })),
     ]
 
     let anyWeeklyCompleted = false
@@ -403,6 +450,80 @@ export class QuestsDomain implements IQuestsDomain {
     // that didn't advance any weekly quest to completion.
     if (anyWeeklyCompleted && weeklyQuests.length > 0) {
       await this.#checkAndGrantWeeklyBonus(tx, userId, weeklyQuests, periodKey)
+    }
+  }
+
+  /**
+   * Quêtes visibles pour ce joueur : les hebdos de son tirage et les uniques
+   * éligibles. Le tirage hebdo est figé dès sa première matérialisation (les
+   * lignes UserQuest de la période) : un (dé)verrouillage en cours de semaine ne
+   * le change plus. Sans ligne, il est calculé sur les déblocages courants
+   * (une quête verrouillée est remplacée) puis matérialisé aussitôt.
+   * Avec `tx`, toutes les lectures passent par la transaction.
+   */
+  async #questsForUser(
+    userId: string,
+    pool: ActiveQuestPool,
+    periodKey: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<ActiveQuestPool & { isUnlocked: (feature: Feature) => boolean }> {
+    const effects = await this.#skillTreeRepository.getEffectsForUser(
+      userId,
+      tx,
+    )
+    const isUnlocked = (f: Feature) => isFeatureUnlocked(effects, f)
+
+    const rows = await this.#userQuestRepository.findByUserAndPeriodKeys(
+      userId,
+      [periodKey],
+      tx,
+    )
+    const materializedIds = new Set(rows.map((r) => r.questId))
+    const materialized = new Set(
+      pool.weekly.filter((q) => materializedIds.has(q.id)).map((q) => q.key),
+    )
+    const weeklyView = pool.weekly.flatMap((quest) => {
+      const criterion = this.#parseCriterion(quest.criterion)
+      return criterion ? [{ key: quest.key, criterion, quest }] : []
+    })
+    const weekly = weeklyQuestsForUser(
+      weeklyView,
+      periodKey,
+      isUnlocked,
+      3,
+      materialized,
+    ).map((w) => w.quest)
+    if (materialized.size === 0) {
+      await this.#userQuestRepository.createManySkipDuplicates(
+        weekly.map((q) => ({ userId, questId: q.id, periodKey })),
+        tx,
+      )
+    }
+
+    // Une unique gagnée et non réclamée reste visible même si sa
+    // fonctionnalité s'est reverrouillée depuis : elle reste réclamable et
+    // bloque le prestige. Seule la progression reste masquée.
+    const earnedRows =
+      await this.#userRewardRepository.findManyByUserSourceAndSourceIds(
+        userId,
+        'QUEST',
+        pool.oneshot.map((q) => `${q.key}:oneshot`),
+        tx,
+      )
+    const earned = new Set(
+      earnedRows.filter((r) => r.claimedAt === null).map((r) => r.sourceId),
+    )
+    return {
+      weekly,
+      oneshot: pool.oneshot.filter((q) => {
+        const criterion = this.#parseCriterion(q.criterion)
+        return (
+          criterion !== null &&
+          (earned.has(`${q.key}:oneshot`) ||
+            isQuestEligible(criterion.event, isUnlocked))
+        )
+      }),
+      isUnlocked,
     }
   }
 
@@ -485,7 +606,7 @@ export class QuestsDomain implements IQuestsDomain {
       return
     }
 
-    const bonusSourceId = `weekly-bonus:${periodKey}`
+    const bonusSourceId = weeklyBonusSourceId(periodKey)
 
     // Idempotency check — skip if already granted
     const existingBonus = await tx.userReward.findUnique({

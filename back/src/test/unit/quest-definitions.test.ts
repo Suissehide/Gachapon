@@ -34,10 +34,10 @@ describe('définitions de quêtes', () => {
 // ---------------------------------------------------------------------------
 describe('pool hebdomadaire', () => {
   // Le tirage prend 3 quêtes parmi le pool. La taille du pool est ce qui
-  // produit la variation semaine à semaine : 13 quêtes = 286 combinaisons
+  // produit la variation semaine à semaine : 14 quêtes = 364 combinaisons
   // possibles contre 35 avec les 7 quêtes d'origine.
-  it('compte 13 quêtes', () => {
-    expect(weekly()).toHaveLength(13)
+  it('compte 14 quêtes', () => {
+    expect(weekly()).toHaveLength(14)
   })
 
   // Une quête « cartes jamais possédées » devient infaisable à collection
@@ -111,8 +111,22 @@ describe('pool hebdomadaire', () => {
 // Chaîne one-shot
 // ---------------------------------------------------------------------------
 describe('chaîne one-shot', () => {
-  it('compte 10 quêtes', () => {
-    expect(oneshot()).toHaveLength(10)
+  it('compte 15 quêtes', () => {
+    expect(oneshot()).toHaveLength(15)
+  })
+
+  it('vaut 46 jetons au total, au plus 2 par quête de l\'arbre', () => {
+    expect(oneshot().reduce((n, q) => n + q.rewardTokens, 0)).toBe(46)
+    for (const key of [
+      'first_skill_point',
+      'first_unlock',
+      'first_order',
+      'first_alchemy',
+      'first_wanderer',
+    ]) {
+      expect(byKey(key).rewardTokens).toBeLessThanOrEqual(2)
+      expect(byKey(key).criterion.target).toBe(1)
+    }
   })
 
   // La chaîne one-shot enseigne une boucle de jeu à la fois : chaque quête
