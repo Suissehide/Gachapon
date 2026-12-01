@@ -47,7 +47,7 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   meadow: MEADOW,
   lava: {
     land: '#5b4a52',
-    gap: '#f2682c',
+    gap: '#8f2f17',
     gapGlows: true,
     tile: '#d9cfc8',
     slab: '#4a3d45',
