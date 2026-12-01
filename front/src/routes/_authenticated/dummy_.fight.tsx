@@ -4,10 +4,7 @@ import { Dialog } from 'radix-ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  formatBattleTime,
-  GridBattle,
-} from '../../components/battle/grid/GridBattle.tsx'
+import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
 import {
   RESULT_BADGE_WIN,
   ResultBadge,
@@ -39,7 +36,6 @@ function DummyFightPage() {
   const [attempt, setAttempt] = useState(0)
   const [sceneDone, setSceneDone] = useState(false)
   const [showResult, setShowResult] = useState(false)
-  const [elapsedMs, setElapsedMs] = useState(0)
   const fight = useTrainingDummy(search.dummies, attempt)
   const result = fight.data ?? null
   const handleSceneDone = useCallback(() => setSceneDone(true), [])
@@ -65,7 +61,6 @@ function DummyFightPage() {
   const handleRetry = () => {
     setShowResult(false)
     setSceneDone(false)
-    setElapsedMs(0)
     setAttempt((a) => a + 1)
   }
 
@@ -80,11 +75,6 @@ function DummyFightPage() {
           <ArrowLeft className="h-4 w-4" />
           {t('combat:dummy.settings')}
         </Link>
-        {result && (
-          <div className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-widest text-amber-700">
-            {formatBattleTime(elapsedMs)}
-          </div>
-        )}
       </div>
 
       {fight.isFetching && !result && (
@@ -104,7 +94,6 @@ function DummyFightPage() {
           log={result.log}
           durationMs={result.durationMs}
           onComplete={handleSceneDone}
-          onProgress={setElapsedMs}
         />
       )}
 

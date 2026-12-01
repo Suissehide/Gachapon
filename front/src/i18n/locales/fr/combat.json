@@ -154,7 +154,6 @@
   "battle": {
     "loading": "Chargement…",
     "inProgress": "Combat en cours…",
-    "clashing": "Les forces s'affrontent.",
     "backToCampaign": "Retour à la campagne",
     "result": {
       "victory": "Victoire",
@@ -252,10 +251,10 @@
     "noCards": "Aucune carte"
   },
   "controls": {
-    "done": "Terminé",
     "resume": "Reprendre",
     "pause": "Pause",
-    "skip": "Passer"
+    "skip": "Passer",
+    "speed": "Vitesse ×{{speed}}"
   },
   "grid": {
     "summon": "Invocation",
@@ -396,6 +395,7 @@
         "strong": "Avantage élémentaire",
         "weak": "Désavantage élémentaire"
       }
-    }
+    },
+    "seconds": "{{value}} s"
   }
 }
