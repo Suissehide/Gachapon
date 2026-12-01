@@ -4,9 +4,14 @@ import type {
   WandererView,
 } from '../../types/domain/campaign/wandering-monster.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
+import { WANDERER_BOARD_ID } from '../content/monsters/encounter-boards'
+import {
+  encounterPower,
+  hasCampaignEncounter,
+  wandererEncounter,
+} from '../content/monsters/encounters'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { isFeatureUnlocked } from '../skills/feature-unlocks'
-import { computeTeamPower } from './campaign-power'
 import {
   enemyNameFromAppearance,
   genericEnemyName,
@@ -17,7 +22,6 @@ import {
   nextWandererAppearsAt,
   pickMonsterStage,
   pickSpawnDelayMinutes,
-  wandererSoloEnemy,
 } from './wandering-monster-rules'
 
 export class WanderingMonsterDomain implements IWanderingMonsterDomain {
@@ -77,17 +81,25 @@ export class WanderingMonsterDomain implements IWanderingMonsterDomain {
       return null
     }
 
-    const solo = wandererSoloEnemy(wm.stage)
+    // Un niveau que le contenu du jeu ne décrit pas n'a pas d'errant.
+    if (!hasCampaignEncounter(wm.stage.chapter, wm.stage.index)) {
+      return null
+    }
+    const [solo] = wandererEncounter(wm.stage.chapter, wm.stage.index)
+    if (!solo) {
+      throw new Error('Monstre errant sans unité')
+    }
     return {
       stageId: wm.stageId,
       chapter: wm.stage.chapter,
       index: wm.stage.index,
       stageLabel: wm.stage.label,
       expiresAt: wm.expiresAt.toISOString(),
-      name: enemyNameFromAppearance(solo.appearance) ?? genericEnemyName(1),
-      imageUrl: this.#resolveEnemyImage(solo.appearance),
+      name: enemyNameFromAppearance(solo.imageUrl) ?? genericEnemyName(1),
+      imageUrl: this.#resolveEnemyImage(solo.imageUrl),
       element: solo.element ?? null,
-      recommendedPower: computeTeamPower([solo]),
+      recommendedPower: encounterPower([solo]),
+      boardId: WANDERER_BOARD_ID,
     }
   }
 

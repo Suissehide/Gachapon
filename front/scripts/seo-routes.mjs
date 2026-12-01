@@ -53,8 +53,8 @@ export const SEO_ROUTES = [
         en: 'Pull capsules. Keep the cards.',
       },
       lead: {
-        fr: 'Tes jetons se rechargent au fil de la journée. Chaque jeton te donne une capsule avec une carte dedans, de commune à légendaire. Tu les collectionnes, tu les fais monter en niveau, et tu les fais combattre au tour par tour.',
-        en: 'Tokens refill through the day. Each one gets you a capsule with a card inside, from common to legendary. Collect them, level them up, and put them to work in turn-based fights.',
+        fr: 'Tes jetons se rechargent au fil de la journée. Chaque jeton te donne une capsule avec une carte dedans, de commune à légendaire. Tu les collectionnes, tu les fais monter en niveau, et tu les places sur le plateau pour les faire combattre.',
+        en: 'Tokens refill through the day. Each one gets you a capsule with a card inside, from common to legendary. Collect them, level them up, and place them on the board to make them fight.',
       },
       faq: true,
     },
@@ -90,8 +90,8 @@ export const SEO_ROUTES = [
               en: 'Capsule pulls with a rarity system (Common → Legendary) and Brilliant & Holographic variants',
             },
             {
-              fr: 'Campagne et combats au tour par tour avec ton équipe de cartes',
-              en: 'Turn-based campaign and battles with your card team',
+              fr: 'Campagne et combats automatiques, avec ton équipe de cartes placée sur le plateau',
+              en: 'Campaign and auto-battles, with your card team placed on the board',
             },
             {
               fr: 'Amélioration des cartes : niveau, ascension par palier et équipement',

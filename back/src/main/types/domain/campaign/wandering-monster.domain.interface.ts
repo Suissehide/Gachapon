@@ -9,6 +9,7 @@ export type WandererView = {
   imageUrl: string | null
   element: string | null
   recommendedPower: number
+  boardId: string
 }
 
 export interface IWanderingMonsterDomain {

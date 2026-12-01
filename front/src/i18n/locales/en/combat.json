@@ -11,26 +11,18 @@
     "def": "DEF",
     "atk": "ATK",
     "atkHint": "0: it just takes hits",
-    "pattern": "Attack",
-    "patterns": {
-      "BASIC": "Single hit",
-      "AOE_3": "Area (3 targets)",
-      "MULTI_2": "2 targets",
-      "MONO_AMPLIFIED": "Heavy hit (×2.5)",
-      "MONO_DOUBLE": "Double hit"
-    },
     "fight": "Strike",
     "settings": "Settings",
     "damage": "{{value}} damage",
-    "detail": "Over {{turns}} turns · ≈ {{perTurn}} per turn",
+    "detail": "Over {{seconds}} s · ≈ {{perSecond}} per second",
     "perDummy": "{{name}}: {{value}}",
     "history": {
       "title": "Recent tries",
-      "legend": "damage · /turn",
+      "legend": "damage · /s",
       "record": "Record",
-      "recordDetail": "{{perTurn}} per turn · try #{{n}}",
-      "turns": "{{count}} turns",
-      "perTurn": "{{value}}/t",
+      "recordDetail": "{{perSecond}} per second · try #{{n}}",
+      "seconds": "{{count}} s",
+      "perSecond": "{{value}}/s",
       "reload": "Reload",
       "empty": "Your tries will show up here."
     }
@@ -58,8 +50,7 @@
     "operations": {
       "loadCombatPoints": "Error loading the combat points",
       "loadTeam": "Error loading the team",
-      "loadTeams": "Error loading the teams",
-      "simulate": "Error simulating the battle"
+      "loadTeams": "Error loading the teams"
     }
   },
   "elementGuide": {
@@ -117,7 +108,6 @@
     "lockedShort": "Locked",
     "current": "Current",
     "bossLabel": "Boss",
-    "bossVs": "Boss · 1v3",
     "fight": "Fight",
     "prepEyebrow": "Preparation",
     "bossPrepEyebrow": "Boss battle",
@@ -162,20 +152,18 @@
     }
   },
   "battle": {
-    "actionCounter": "Action {{count}}",
     "loading": "Loading…",
     "inProgress": "Battle in progress…",
-    "clashing": "The forces clash.",
     "backToCampaign": "Back to the campaign",
     "result": {
       "victory": "Victory",
-      "draw": "Draw",
+      "draw": "Time's up",
       "defeat": "Defeat"
     },
     "reviewResult": "Review the result",
     "noTeam": {
       "title": "No team deployed",
-      "description": "Before you fight, pick up to 3 cards on the Combat page. If you don't have any cards yet, do a few pulls on the Play page first.",
+      "description": "Before you fight, build a team of up to 5 cards and place them on the board, from the Combat page. If you don't have any cards yet, do a few pulls on the Play page first.",
       "configureTeam": "Set up my team",
       "doAPull": "Do a pull",
       "backToCampaign": "Back to the campaign"
@@ -192,7 +180,7 @@
     "nextFloor": "Next floor",
     "notEnoughCombatPoints": "Not enough combat points",
     "defeat": {
-      "timeoutDescription": "Neither team gained the upper hand before the battle limit. Strengthen your lineup to win faster — the energy was still spent.",
+      "timeoutDescription": "The 90 seconds are up: it's a defeat, and the battle's energy is spent anyway. Strengthen your lineup to win faster.",
       "lossDescription": "Your team couldn't hold the line. Improve your lineup or level up your cards before heading back to the front.",
       "reviewTeam": "Review my team",
       "reviewTeamHint": "Pick a better lineup",
@@ -243,60 +231,172 @@
       "ok": "Balanced",
       "low": "Risky"
     },
-    "enemiesBoss": "Opponents · Boss 1v3",
-    "enemiesNormal": "Opponents · 1v3",
+    "enemiesBoss": "Opponents · Boss",
+    "enemiesNormal": "Opponents",
     "energyCostLabel": "Cost",
     "energyBalance": "energy {{currentPC}}",
-    "yourTeam": "Your team",
     "edit": "Edit",
-    "noCards": "No cards. Set up your team before fighting.",
     "reason": {
       "energyInsufficient": "Not enough energy",
       "teamRequired": "Team required"
     },
+    "replayFight": "Replay",
     "combat": "Battle",
     "multiple": "multiple",
     "yourPower": "Your power",
     "recommended": "Recommended"
-  },
-  "floatingNumber": {
-    "elementAdvantage": "Elemental advantage",
-    "elementDisadvantage": "Elemental disadvantage"
-  },
-  "unitPortrait": {
-    "setFallbackAlly": "Battle",
-    "setFallbackEnemy": "Opponent"
   },
   "teamDock": {
     "power": "Power",
     "noCards": "No cards"
   },
   "controls": {
-    "done": "Done",
     "resume": "Resume",
     "pause": "Pause",
-    "skip": "Skip"
+    "skip": "Skip",
+    "speed": "Speed ×{{speed}}"
   },
-  "unitStatus": {
-    "BURN": "Burn",
-    "POISON": "Poison",
-    "STUN": "Stunned",
-    "WEAKEN": "Weakened",
-    "SUNDER": "Sundered",
-    "SHIELD": "Shield",
-    "HUNTED": "Hunted",
-    "turns_other": "{{count}} turns left",
-    "perTurn": "{{value}} damage per turn",
-    "pct": "-{{value}}%",
-    "shield": "absorbs {{value}} HP",
-    "turns_one": "{{count}} turn left",
-    "EMPOWER": "Empowerment",
-    "FORTIFY": "Fortification",
-    "BANNER": "Banner",
-    "FURY": "Fury",
-    "atkUp": "+{{value}}% ATK",
-    "defUp": "+{{value}}% DEF",
-    "dmgUp": "+{{value}}% damage",
-    "ultimateGauge": "Ultimate: {{charge}} / {{cadence}} actions"
+  "grid": {
+    "summon": "Summon",
+    "elapsed": "Battle time elapsed",
+    "level": "Lv. {{level}}",
+    "status": {
+      "ATK_UP": "ATK +",
+      "DEF_UP": "DEF +",
+      "SPD_UP": "SPD +",
+      "ATK_DOWN": "ATK −",
+      "DEF_DOWN": "DEF −",
+      "SPD_DOWN": "SPD −",
+      "MARK": "Marked",
+      "ANTI_HEAL": "Anti-heal",
+      "STUN": "Stunned",
+      "FREEZE": "Frozen",
+      "SILENCE": "Silenced",
+      "TAUNT": "Taunted",
+      "IMMUNITY": "Immune",
+      "INVINCIBLE": "Invincible",
+      "ENDURE": "Last breath",
+      "REGEN": "Regen",
+      "COUNTER": "Counter",
+      "REFLECT": "Reflect",
+      "SHIELD": "Shield",
+      "DOT": "Burn",
+      "BOMB": "Bomb"
+    },
+    "board": {
+      "gorge": {
+        "name": "Gorge",
+        "hint": "Rocks close off the centre, leaving a single three-tile corridor. Shots and spells fly over them."
+      },
+      "passes": {
+        "name": "Two Passes",
+        "hint": "Rocks block the centre: the only way through is along the edges. Shots and spells fly over them."
+      },
+      "pillar": {
+        "name": "Pillar",
+        "hint": "A rock blocks the centre tile. Shots and spells fly over it."
+      },
+      "crescent": {
+        "name": "Crescent",
+        "hint": "The top of the board has collapsed: the enemy side is cramped."
+      },
+      "ledge": {
+        "name": "Ledge",
+        "hint": "The bottom of your zone has fallen away: less room to deploy."
+      },
+      "scree": {
+        "name": "Scree",
+        "hint": "Scattered rocks, even inside the starting zones. Shots and spells fly over them."
+      },
+      "wall": {
+        "name": "Wall",
+        "hint": "A slanted wall cuts the board: go around either end. Shots and spells fly over it."
+      },
+      "narrows": {
+        "name": "Hourglass",
+        "hint": "The board narrows in the middle: three cells wide."
+      },
+      "terrace": {
+        "name": "Terrace",
+        "hint": "The enemy side sits on a narrow ledge, behind a rock."
+      },
+      "ruins": {
+        "name": "Ruins",
+        "hint": "Broken walls shape two lanes. Shots and spells fly over them."
+      },
+      "chasm": {
+        "name": "Chasm",
+        "hint": "A pit opens in the middle of the board: go around it."
+      },
+      "arena": {
+        "name": "Arena",
+        "hint": "A small board: contact is immediate, with nowhere to fall back."
+      },
+      "field": {
+        "name": "Open field",
+        "hint": "A large board: both sides start far apart, so ranged units strike before contact."
+      },
+      "grove": {
+        "name": "Grove",
+        "hint": "A large board dotted with rocks. Shots and spells fly over them."
+      },
+      "corridor": {
+        "name": "Corridor",
+        "hint": "A strip three cells wide: the front is narrow and the front line holds everything."
+      },
+      "colonnade": {
+        "name": "Colonnade",
+        "hint": "The corridor, broken by two pillars. Shots and spells fly over them."
+      },
+      "isles": {
+        "name": "Twin isles",
+        "hint": "Two islands joined by a bridge two cells wide: everything goes through it."
+      },
+      "horseshoe": {
+        "name": "Horseshoe",
+        "hint": "A lake closes off the centre and the top: go around the bottom."
+      },
+      "lake": {
+        "name": "Lake",
+        "hint": "A lake in the centre: two paths, over the top and around the bottom."
+      }
+    },
+    "prep": {
+      "hint": "Tap one of your cards, then a cell in your zone to move it.",
+      "changeCards": "Change cards",
+      "start": "Start the fight"
+    },
+    "log": {
+      "title": "Log",
+      "close": "Close the log",
+      "empty": "Nothing yet.",
+      "attack": "hits",
+      "damage": "wounds",
+      "cast": "casts",
+      "heal": "heals",
+      "death": "is defeated",
+      "summon": "summons",
+      "revive": "revives",
+      "crit": "critical",
+      "timeout": "Time is up",
+      "win": {
+        "A": "Victory",
+        "B": "Defeat"
+      },
+      "castPlain": "casts a spell",
+      "resisted": "resisted",
+      "via": {
+        "DOT": "burns",
+        "REFLECT": "reflects the hit onto",
+        "EXECUTE": "executes",
+        "BOMB": "blows up"
+      },
+      "edge": {
+        "strong": "Elemental advantage",
+        "weak": "Elemental disadvantage"
+      }
+    },
+    "seconds": "{{value}}s",
+    "begin": "Battle begins"
   }
 }

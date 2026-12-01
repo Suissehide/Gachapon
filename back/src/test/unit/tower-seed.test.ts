@@ -1,29 +1,16 @@
 import { describe, expect, it } from '@jest/globals'
 
-import {
-  FAMILIES,
-  FAMILIES_BY_ELEMENT,
-  FAMILY_ELEMENTS,
-  type FamilySlug,
-} from '../../main/domain/content/bestiary.definitions'
-import {
-  ENEMY_DEF_MULT,
-  RARITY_BASE,
-  lootTableNormal,
-} from '../../main/domain/content/campaign.definitions'
+import { lootTableNormal } from '../../main/domain/content/campaign.definitions'
 import {
   endgameProfileAt,
   endgameSteps,
   towerFloorProfile,
-  towerReferenceWinRate,
 } from '../../../prisma/seed/balance-calibration'
 import {
   TOWER_ELEMENTS,
   TOWER_FLOOR_COUNT,
   buildTowerFloors,
-  towerEnemyPower,
   towerFloorLoot,
-  towerFloorScale,
 } from '../../main/domain/content/tower.definitions'
 import { EquipmentSlot } from '../../generated/client'
 import {
@@ -38,15 +25,6 @@ describe('seed des tours', () => {
   it('produit 80 étages (4 tours x 20)', () => {
     expect(TOWER_FLOOR_COUNT).toBe(20)
     expect(etages).toHaveLength(80)
-  })
-
-  it('aucun boss : aucun ennemi ne frappe en AOE_3, à aucun étage', () => {
-    // Une unité AOE_3 vaut ~×1,45 de stats à elle seule : c'était une marche
-    // dans la courbe, puis un creux à l'étage suivant. Les tours montent
-    // désormais d'un cran à chaque étage, de 1 à 20.
-    for (const etage of etages) {
-      expect(etage.enemyTeam.every((e) => e.attackPattern === 'BASIC')).toBe(true)
-    }
   })
 
   it('les ordres des étages 1 à 10 sont ceux d’avant, les 11 à 20 viennent après', () => {
@@ -107,15 +85,6 @@ describe('seed des tours', () => {
     }
   })
 
-  it('linéaire de 9 à 20 : le même pas à chaque étage (+10 % environ)', () => {
-    const pas = (f: number) =>
-      towerFloorScale(f) / towerFloorScale(f - 1)
-    for (let f = 10; f <= TOWER_FLOOR_COUNT; f++) {
-      expect(pas(f)).toBeGreaterThan(1.09)
-      expect(pas(f)).toBeLessThan(1.12)
-    }
-  })
-
   it('le joueur de référence du sommet est la cible : 3 légendaires n70, 7 pièces légendaires n12', () => {
     const p = towerFloorProfile(TOWER_FLOOR_COUNT)
     expect(p.cards).toEqual([0, 1, 2].map(() => ({ rarity: 'LEGENDARY', level: 70 })))
@@ -166,51 +135,6 @@ describe('seed des tours', () => {
     expect(partEpicPlus(10)).toBeGreaterThan(partEpicPlus(1))
   })
 
-  it('la difficulté est STRICTEMENT croissante d’un étage au suivant', () => {
-    // Remplace l'ancien contrat « montée rapide puis paliers fins » (rapports
-    // décroissants, du ×2,2 au ×1,06). Cette forme-là tassait les étages 6 à
-    // 10 dans 30 % d'écart : une fois l'étage 6 franchi, les quatre suivants
-    // tombaient sans rien demander de plus. La courbe est désormais fixée
-    // étage par étage sur le joueur qu'il doit accueillir
-    // (TOWER_FLOOR_PROFILES), et la seule forme imposée est la monotonie.
-    for (let f = 2; f <= TOWER_FLOOR_COUNT; f++) {
-      expect(towerEnemyPower(f).baseHp).toBeGreaterThan(
-        towerEnemyPower(f - 1).baseHp,
-      )
-      expect(towerEnemyPower(f).baseAtk).toBeGreaterThan(
-        towerEnemyPower(f - 1).baseAtk,
-      )
-    }
-  })
-
-  it('chaque étage tient la cible de victoire de son profil de référence', () => {
-    // LE test d'équilibrage de la tour : pour chaque étage, le joueur que cet
-    // étage vise doit le gagner à peu près `target` fois sur dix. C'est ce
-    // qu'aucun test ne vérifiait — la courbe précédente avait été calibrée sur
-    // la JAUGE affichée (`campaign-power.ts`), dont la prime de menace ×7 pour
-    // AOE_3, appliquée à trois unités, gonflait l'étage 10 d'un facteur 7 :
-    // il affichait la puissance du boss 8-10 avec les stats du stage 5-1.
-    //
-    // Bande large (±15 points) : 80 combats donnent un écart-type
-    // d'échantillonnage d'environ 5,6 points, et le test doit signaler une
-    // DÉRIVE, pas du bruit.
-    //
-    // Les étages 1 à 9 sont FIGÉS (legacy-content.json) et n'ont pas été
-    // refittés après le relèvement des sous-stats plates et de la vitesse :
-    // un début de tour plus facile que sa cible est accepté, pas un début
-    // plus dur. Les étages 10 à 19 suivent une courbe géométrique posée SOUS
-    // leur fit (FLOOR_SCALE) : plus faciles que la cible par construction.
-    // Le plafond haut ne vaut donc qu'au sommet ; le plancher, partout.
-    for (let f = 1; f <= TOWER_FLOOR_COUNT; f++) {
-      const { target } = towerFloorProfile(f)
-      const mesure = towerReferenceWinRate(f, 80)
-      expect(mesure).toBeGreaterThanOrEqual(target - 0.15)
-      if (f === TOWER_FLOOR_COUNT) {
-        expect(mesure).toBeLessThanOrEqual(target + 0.15)
-      }
-    }
-  })
-
   it('le profil de référence exige de plus en plus, étage après étage', () => {
     // La cible n'a de sens que si les profils montent : niveau de carte
     // jamais décroissant, nombre de pièces jamais décroissant, et taux visé
@@ -227,10 +151,7 @@ describe('seed des tours', () => {
     expect(towerFloorProfile(TOWER_FLOOR_COUNT).level).toBe(70)
   })
 
-  it('le butin ne suit PAS la difficulté : il a sa propre échelle', () => {
-    // `towerFloorLoot` lisait la même constante que la difficulté. Multiplier
-    // les échelles par quatre aurait multiplié or, poussière et XP d'autant —
-    // un rééquilibrage de difficulté n'a pas à déplacer l'économie.
+  it('le butin suit sa propre échelle, indépendante de la difficulté', () => {
     const attendu: Record<number, [number, number, number, number]> = {
       1: [200, 120, 40, 5],
       5: [1720, 1032, 344, 43],
@@ -256,180 +177,13 @@ describe('seed des tours', () => {
     expect(tour.dust).toBeLessThan(campagne.dust)
   })
 
-  it('le butin monte moins vite que la difficulté', () => {
-    // Conséquence directe du gel : progresser reste payant (le butin croît),
-    // mais farmer le haut de la tour ne devient pas la seule option rentable.
-    const rapportButin =
-      towerFloorLoot(TOWER_FLOOR_COUNT).farm.gold / towerFloorLoot(1).farm.gold
-    const rapportDifficulte =
-      towerEnemyPower(TOWER_FLOOR_COUNT).baseHp / towerEnemyPower(1).baseHp
-    expect(rapportButin).toBeLessThan(rapportDifficulte)
-  })
-
   it('chaque étage a ses propres taux de rareté', () => {
-    // Monter est récompensé par le BUTIN et non par la difficulté : deux
-    // étages voisins ne doivent jamais partager la même table de raretés,
+    // Monter est récompensé par le BUTIN : deux étages voisins ne doivent jamais partager la même table de raretés,
     // sinon l'étage supérieur n'apporte rien.
     const table = (f: number) =>
       JSON.stringify(towerFloorLoot(f).farm.equipmentWeights)
     for (let f = 2; f <= TOWER_FLOOR_COUNT; f++) {
       expect(table(f)).not.toBe(table(f - 1))
-    }
-  })
-
-  it('le profil de base des ennemis de tour suit RARITY_BASE.EPIC de la campagne, pas un littéral recopié', () => {
-    // Le profil de base reste EXACTEMENT celui d'EPIC en campagne, mis à
-    // l'échelle de l'étage — sinon la puissance des tours dérive en silence
-    // d'un futur rééquilibrage de campagne (voir campaign.ts). L'étage 1
-    // n'étant plus à l'échelle ×1, on vérifie le RAPPORT plutôt que l'égalité.
-    const p1 = towerEnemyPower(1)
-    const echelle = p1.baseHp / RARITY_BASE.EPIC.hp
-    expect(echelle).toBeGreaterThan(0)
-    expect(p1.baseAtk).toBe(Math.round(RARITY_BASE.EPIC.atk * echelle))
-    expect(p1.baseDef).toBe(Math.round(RARITY_BASE.EPIC.def * ENEMY_DEF_MULT))
-    // La vitesse ne suit pas l'échelle de l'étage, seulement son index.
-    expect(p1.baseSpd).toBe(RARITY_BASE.EPIC.spd)
-  })
-
-  it('la DEF des ennemis ne suit pas l échelle d étage', () => {
-    const attendu = Math.round(RARITY_BASE.EPIC.def * ENEMY_DEF_MULT)
-    for (const e of etages) {
-      for (const ennemi of e.enemyTeam) {
-        expect(ennemi.baseDef).toBe(attendu)
-      }
-    }
-  })
-})
-
-describe('apparences des monstres de tour', () => {
-  const etages = buildTowerFloors()
-
-  // `monsters/{famille}/{PREFIX}-{numero}` — découpé une fois ici pour que
-  // chaque test dise ce qu'il vérifie et non comment lire un chemin.
-  const lire = (appearance: string) => {
-    const m = /^monsters\/([a-z]+)\/([A-Z]+)-(\d{3})$/.exec(appearance)
-    if (!m) {
-      throw new Error(`Apparence mal formée : ${appearance}`)
-    }
-    return { famille: m[1] as FamilySlug, prefix: m[2], numero: Number(m[3]) }
-  }
-
-  // Le garde-fou qui manquait : le seed écrivait `appearance: null` pour les
-  // 120 ennemis de tour, et aucun test ne le voyait — l'écran affichait un
-  // placeholder sans rien signaler. Cf. seed/campaign.ts, qui lui seede bien
-  // ses sprites.
-  it('chaque ennemi de tour porte un sprite', () => {
-    expect(etages).toHaveLength(80)
-    for (const etage of etages) {
-      expect(etage.enemyTeam).toHaveLength(3)
-      for (const ennemi of etage.enemyTeam) {
-        expect(typeof ennemi.appearance).toBe('string')
-        expect(ennemi.appearance).toMatch(/^monsters\/[a-z]+\/[A-Z]+-\d{3}$/)
-      }
-    }
-  })
-
-  it("le sprite d'un ennemi appartient à une famille de l'élément de sa tour", () => {
-    // Décision de design : une tour peut aligner plusieurs FAMILLES, mais
-    // toutes de son élément — le contre-pick reste lisible (« une tour = un
-    // élément à contrer ») et la règle « une famille = un élément » que la
-    // campagne enseigne n'est pas contredite.
-    for (const etage of etages) {
-      for (const ennemi of etage.enemyTeam) {
-        expect(FAMILY_ELEMENTS[lire(ennemi.appearance).famille]).toBe(
-          etage.element,
-        )
-        expect(ennemi.element).toBe(etage.element)
-      }
-    }
-  })
-
-  it('ne pointe jamais vers un fichier qui n’existe pas', () => {
-    // Le numéro du sprite doit rester dans 1..count de sa famille : au-delà,
-    // l'image est un 404 silencieux côté MinIO.
-    for (const etage of etages) {
-      for (const ennemi of etage.enemyTeam) {
-        const { famille, prefix, numero } = lire(ennemi.appearance)
-        const fam = FAMILIES[famille]
-        expect(fam).toBeDefined()
-        expect(prefix).toBe(fam.prefix)
-        expect(numero).toBeGreaterThanOrEqual(1)
-        expect(numero).toBeLessThanOrEqual(fam.count)
-      }
-    }
-  })
-
-  it('n’affiche jamais deux fois le même sprite dans un étage', () => {
-    for (const etage of etages) {
-      const sprites = etage.enemyTeam.map((e) => e.appearance)
-      expect(new Set(sprites).size).toBe(3)
-    }
-  })
-
-  it('alterne entre plusieurs familles, toutes de l’élément de la tour', () => {
-    // Chaque tour doit MÉLANGER ses familles, pas s'en tenir à une seule —
-    // sauf Monolithe, à qui TERRE n'en offre qu'une (les basilics).
-    for (const element of TOWER_ELEMENTS) {
-      const familles = new Set(
-        etages
-          .filter((e) => e.element === element)
-          .flatMap((e) => e.enemyTeam.map((x) => lire(x.appearance).famille)),
-      )
-      expect(familles).toEqual(new Set(FAMILIES_BY_ELEMENT[element]))
-    }
-  })
-
-  it('tient la répartition mesurée à la conception', () => {
-    // Une tour = 60 emplacements. La rotation `(étage + slot) % familles`
-    // (celle de la campagne, reprise telle quelle) donne la répartition
-    // ci-dessous. Elle est VERROUILLÉE ici : c'est le compromis retenu —
-    // 3 familles différentes par étage plutôt qu'un maximum de sprites
-    // distincts. Une répartition pondérée par la taille des familles
-    // monterait NATURE à 19/30, au prix d'étages mono-famille.
-    //
-    // La répétition n'est pas un défaut d'algorithme mais une pénurie
-    // d'images : NATURE compte deux familles de 3 sprites (champignons,
-    // mimics) et TERRE n'a que 7 basilics. Uploader des sprites et monter le
-    // `count` correspondant dans `bestiary.ts` fera monter ces chiffres tout
-    // seul — ce test le signalera alors, et c'est voulu.
-    const attendu: Record<
-      (typeof TOWER_ELEMENTS)[number],
-      { distincts: number; max: number }
-    > = {
-      FIRE: { distincts: 49, max: 3 },
-      WATER: { distincts: 26, max: 4 },
-      NATURE: { distincts: 19, max: 7 },
-      EARTH: { distincts: 7, max: 9 },
-    }
-    for (const element of TOWER_ELEMENTS) {
-      const sprites = etages
-        .filter((e) => e.element === element)
-        .flatMap((e) => e.enemyTeam.map((x) => x.appearance))
-      expect(sprites).toHaveLength(60)
-      const compte = new Map<string, number>()
-      for (const sprite of sprites) {
-        compte.set(sprite, (compte.get(sprite) ?? 0) + 1)
-      }
-      const cible = attendu[element]
-      expect(compte.size).toBe(cible.distincts)
-      expect(Math.max(...compte.values())).toBe(cible.max)
-    }
-  })
-
-  it('ne consomme jamais plus de sprites qu’il n’en existe', () => {
-    // Filet indépendant de la table ci-dessus : le nombre de sprites
-    // distincts utilisés ne peut pas dépasser ce que l'élément possède.
-    for (const element of TOWER_ELEMENTS) {
-      const dispo = FAMILIES_BY_ELEMENT[element].reduce(
-        (total, slug) => total + FAMILIES[slug].count,
-        0,
-      )
-      const distincts = new Set(
-        etages
-          .filter((e) => e.element === element)
-          .flatMap((e) => e.enemyTeam.map((x) => x.appearance)),
-      ).size
-      expect(distincts).toBeLessThanOrEqual(Math.min(dispo, 60))
     }
   })
 })

@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import {
-  AdminRaidApi,
-  type RaidBossSpec,
-  type RaidTierPatch,
-} from '../api/admin-raid.api.ts'
+import { AdminRaidApi, type RaidTierPatch } from '../api/admin-raid.api.ts'
 import type { TowerElement } from '../api/tower.api.ts'
 import { TOAST_SEVERITY } from '../constants/ui.constant.ts'
 import { useToast } from '../hooks/useToast.ts'
@@ -31,7 +27,7 @@ export function useAdminPatchRaidBoss() {
       data,
     }: {
       element: TowerElement
-      data: { nameFr?: string; nameEn?: string; spec?: RaidBossSpec }
+      data: { nameFr?: string; nameEn?: string; appearance?: string }
     }) => AdminRaidApi.patchBoss(element, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: BOSSES_KEY })

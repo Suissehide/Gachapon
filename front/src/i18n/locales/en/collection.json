@@ -106,13 +106,16 @@
     "ascend": "Ascend (1 duplicate)",
     "duplicateRequired": "Duplicate required",
     "maxReached": "Max level and tier reached",
-    "passiveLabel": "Passive",
-    "ultimateLabel": "Ultimate",
     "levelUpPending": "Working…",
     "levelUp": "Level up",
     "missingGold": "Not enough gold",
     "missingDust": "Not enough dust",
-    "missingBoth": "Not enough gold and dust"
+    "missingBoth": "Not enough gold and dust",
+    "spellLabel": "Spell",
+    "spellDemo": "Watch",
+    "spellDemoLoading": "Setting up the demo…",
+    "spellDemoError": "The demo could not be loaded.",
+    "spellDemoAlly": "Ally"
   },
   "slotsPanel": {
     "title": "Equipment",
@@ -144,10 +147,10 @@
     "prioReset": "Back to the advice",
     "adviceLabel": "Advice for {{name}}:",
     "advice": {
-      "fast": "The card acts often: more SPD gives it even more turns, and crit raises the damage of each one.",
+      "fast": "The card attacks often: more SPD shortens the time between its attacks even further, and crit raises the damage of each one.",
       "striker": "The card hits hard: ATK and crit multiply damage that is already high.",
-      "tank": "The card soaks damage: HP and DEF keep it alive longer, SPD gives it more turns.",
-      "balanced": "Balanced profile: ATK, SPD and crit rate all raise its damage per turn."
+      "tank": "The card soaks damage: HP and DEF keep it alive longer, SPD shortens the time between its attacks.",
+      "balanced": "Balanced profile: ATK, SPD and crit rate all raise its damage per second."
     },
     "empty": "Empty",
     "count_one": "{{count}} piece · sorted by your target stats",

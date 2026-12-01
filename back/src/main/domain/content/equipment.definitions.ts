@@ -55,17 +55,10 @@ export const SET_LABEL_FR: Record<EquipmentSet, string> = {
 }
 
 /**
- * Traduction anglaise de `SET_LABEL_FR`. Choisie pour ne PAS entrer en
- * collision avec un libellé de passif déjà traduit dans ce lot :
- * - FUREUR -> "Wrath" (pas "Fury", déjà pris par le passif FURY) — la
- *   thématique des pièces (Axe of Wrath, Amulet of Rage) le confirme.
- * - AFFUT -> "Vigilance" (pas "Precision", déjà pris par le passif CRIT) —
- *   les pièces (Watcher's Blade, Ring of the True Eye) confirment le thème
- *   du guet, pas de la certitude du coup.
- * - CELERITE -> "Celerity" (le passif HASTE, dont le libellé français est
- *   LUI AUSSI « Célérité », est traduit "Haste" — donc pas de collision une
- *   fois en anglais, alors qu'il y en a une en français, déjà présente
- *   avant cette tâche).
+ * Traduction anglaise de `SET_LABEL_FR`, d'après le thème des pièces :
+ * - FUREUR -> "Wrath" (Axe of Wrath, Amulet of Rage).
+ * - AFFUT -> "Vigilance" : le guet, pas la certitude du coup (Watcher's
+ *   Blade, Ring of the True Eye).
  * Les autres suivent directement le thème des pièces du set
  * (`PIECE_NAME_EN` ci-dessous) : Breakthrough, Leech, Assault, Colossus.
  */
@@ -142,7 +135,7 @@ const SLOT_MAIN_STATS: Record<EquipmentSlot, (keyof EquipmentBonuses)[]> = {
 //
 // Les barèmes en pourcentage (hpPct/atkPct/defPct) valent 24 % à légendaire
 // niveau 1, 50 % au niveau 12. Avec les stats de base différenciées par
-// archétype (scripts/rebalance-cards.py), le % bat le plat vers le palier
+// archétype, le % bat le plat vers le palier
 // 3-4 pour le rôle qui porte la stat — un Mage veut de l'ATQ %, un Tank des
 // PV et de la DEF %, une carte de bas niveau du plat.
 //
@@ -154,8 +147,8 @@ export const MAIN_STAT_SCALE: Record<string, Record<CardRarity, number>> = {
   atkFlat: { COMMON: 18, UNCOMMON: 28, RARE: 45, EPIC: 72, LEGENDARY: 115 },
   defFlat: { COMMON: 8, UNCOMMON: 12, RARE: 20, EPIC: 32, LEGENDARY: 50 },
   // La vitesse ne suit pas le niveau de la carte (base ~100), donc un point
-  // plat vaut un point de %. Au banc (scripts/tower-sim.ts, équipe de référence
-  // face aux étages 10/15/20), +10 % de VIT vaut +10 % d'ATQ ou de PV : le
+  // plat vaut un point de %. Mesuré avec l'équipe de référence face aux
+  // étages 10/15/20 des tours, +10 % de VIT vaut +10 % d'ATQ ou de PV : le
   // barème suit donc celui des stats en %, ni plus ni moins.
   spdFlat: { COMMON: 6, UNCOMMON: 9, RARE: 13, EPIC: 18, LEGENDARY: 24 },
   hpFlat: { COMMON: 80, UNCOMMON: 130, RARE: 210, EPIC: 340, LEGENDARY: 540 },

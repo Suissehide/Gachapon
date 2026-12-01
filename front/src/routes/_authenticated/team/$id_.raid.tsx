@@ -20,7 +20,7 @@ import {
   BattlePrepModal,
   RewardPill,
 } from '../../../components/battle/BattlePrepModal.tsx'
-import { BattleScene } from '../../../components/battle/BattleScene.tsx'
+import { GridBattle } from '../../../components/battle/grid/GridBattle.tsx'
 import {
   RESULT_BADGE_TIMEOUT,
   RESULT_BADGE_WIN,
@@ -236,10 +236,12 @@ function RaidAttackPageContent() {
       />
 
       {inBattle ? (
-        <BattleScene
+        <GridBattle
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={() => setSceneDone(true)}
         />
       ) : (

@@ -64,6 +64,10 @@ const buttonVariants = cva(
           'border-[color-mix(in_srgb,var(--cur)_30%,transparent)] ' +
           'bg-[color-mix(in_srgb,var(--cur)_9%,var(--card))] text-(--cur-ink) ' +
           'hover:bg-[color-mix(in_srgb,var(--cur)_18%,var(--card))] [&_svg]:size-[15px] [&_svg]:text-(--cur)',
+        // Commande posée sur une scène (combat) : verre sombre, lisible sur
+        // n'importe quel décor sans le masquer.
+        glass:
+          'border border-white/15 bg-foreground/65 text-white backdrop-blur-sm hover:bg-foreground/85',
         mono: 'rounded-full border border-foreground/10 bg-surface-2 font-mono font-bold tracking-[0.1em] text-foreground/45 hover:border-foreground/25 hover:text-text',
       },
       size: {

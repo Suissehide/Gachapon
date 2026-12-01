@@ -11,26 +11,18 @@
     "def": "DEF",
     "atk": "ATK",
     "atkHint": "0 : il encaisse",
-    "pattern": "Attaque",
-    "patterns": {
-      "BASIC": "Coup simple",
-      "AOE_3": "Zone (3 cibles)",
-      "MULTI_2": "2 cibles",
-      "MONO_AMPLIFIED": "Coup puissant (×2,5)",
-      "MONO_DOUBLE": "Double coup"
-    },
     "fight": "Frapper",
     "settings": "Réglages",
     "damage": "{{value}} dégâts",
-    "detail": "En {{turns}} tours · ≈ {{perTurn}} par tour",
+    "detail": "En {{seconds}} s · ≈ {{perSecond}} par seconde",
     "perDummy": "{{name}} : {{value}}",
     "history": {
       "title": "Derniers essais",
-      "legend": "dégâts · /tour",
+      "legend": "dégâts · /s",
       "record": "Record",
-      "recordDetail": "{{perTurn}} par tour · essai #{{n}}",
-      "turns": "{{count}} tours",
-      "perTurn": "{{value}}/t",
+      "recordDetail": "{{perSecond}} par seconde · essai #{{n}}",
+      "seconds": "{{count}} s",
+      "perSecond": "{{value}}/s",
       "reload": "Recharger",
       "empty": "Tes essais apparaîtront ici."
     }
@@ -58,8 +50,7 @@
     "operations": {
       "loadCombatPoints": "Erreur lors du chargement des points de combat",
       "loadTeam": "Erreur lors du chargement de l'équipe",
-      "loadTeams": "Erreur lors du chargement des équipes",
-      "simulate": "Erreur lors de la simulation de combat"
+      "loadTeams": "Erreur lors du chargement des équipes"
     }
   },
   "elementGuide": {
@@ -117,7 +108,6 @@
     "lockedShort": "Verrou.",
     "current": "Actuel",
     "bossLabel": "Boss",
-    "bossVs": "Boss · 1v3",
     "fight": "Combattre",
     "prepEyebrow": "Préparation",
     "bossPrepEyebrow": "Combat de boss",
@@ -162,20 +152,18 @@
     }
   },
   "battle": {
-    "actionCounter": "Action {{count}}",
     "loading": "Chargement…",
     "inProgress": "Combat en cours…",
-    "clashing": "Les forces s'affrontent.",
     "backToCampaign": "Retour à la campagne",
     "result": {
       "victory": "Victoire",
-      "draw": "Match nul",
+      "draw": "Temps écoulé",
       "defeat": "Défaite"
     },
     "reviewResult": "Revoir le résultat",
     "noTeam": {
       "title": "Aucune équipe déployée",
-      "description": "Avant de combattre, sélectionne jusqu'à 3 cartes dans la page Combat. Si tu n'as pas encore de cartes, fais d'abord quelques tirages sur la page Jouer.",
+      "description": "Avant de combattre, compose une équipe de 5 cartes au plus et place-les sur le plateau, depuis la page Combat. Si tu n'as pas encore de cartes, fais d'abord quelques tirages sur la page Jouer.",
       "configureTeam": "Configurer mon équipe",
       "doAPull": "Faire un tirage",
       "backToCampaign": "Retour campagne"
@@ -192,7 +180,7 @@
     "nextFloor": "Etage suivant",
     "notEnoughCombatPoints": "Plus assez de points de combat",
     "defeat": {
-      "timeoutDescription": "Aucune équipe n'a pris l'avantage avant la limite de combat. Renforce ta composition pour l'emporter plus vite — l'énergie a quand même été dépensée.",
+      "timeoutDescription": "Les 90 secondes sont écoulées : c'est une défaite, et l'énergie du combat est quand même dépensée. Renforce ta composition pour l'emporter plus vite.",
       "lossDescription": "Ton équipe n'a pas tenu le choc. Améliore ta composition ou monte tes cartes avant de retourner au front.",
       "reviewTeam": "Revoir mon équipe",
       "reviewTeamHint": "Choisis une meilleure composition",
@@ -243,60 +231,172 @@
       "ok": "Équilibré",
       "low": "Risqué"
     },
-    "enemiesBoss": "Adversaires · Boss 1v3",
-    "enemiesNormal": "Adversaires · 1v3",
+    "enemiesBoss": "Adversaires · Boss",
+    "enemiesNormal": "Adversaires",
     "energyCostLabel": "Coût",
     "energyBalance": "énergie {{currentPC}}",
-    "yourTeam": "Ton équipe",
     "edit": "Modifier",
-    "noCards": "Aucune carte. Configure ton équipe avant de combattre.",
     "reason": {
       "energyInsufficient": "Énergie insuffisante",
       "teamRequired": "Équipe requise"
     },
+    "replayFight": "Rejouer",
     "combat": "Combat",
     "multiple": "multiple",
     "yourPower": "Ta puissance",
     "recommended": "Recommandé"
-  },
-  "floatingNumber": {
-    "elementAdvantage": "Avantage élémentaire",
-    "elementDisadvantage": "Désavantage élémentaire"
-  },
-  "unitPortrait": {
-    "setFallbackAlly": "Combat",
-    "setFallbackEnemy": "Adversaire"
   },
   "teamDock": {
     "power": "Puissance",
     "noCards": "Aucune carte"
   },
   "controls": {
-    "done": "Terminé",
     "resume": "Reprendre",
     "pause": "Pause",
-    "skip": "Passer"
+    "skip": "Passer",
+    "speed": "Vitesse ×{{speed}}"
   },
-  "unitStatus": {
-    "BURN": "Brûlure",
-    "POISON": "Poison",
-    "STUN": "Étourdi",
-    "WEAKEN": "Affaibli",
-    "SUNDER": "Armure brisée",
-    "SHIELD": "Bouclier",
-    "HUNTED": "Traqué",
-    "turns_other": "{{count}} tours restants",
-    "perTurn": "{{value}} dégâts par tour",
-    "pct": "-{{value}} %",
-    "shield": "{{value}} PV absorbés",
-    "turns_one": "{{count}} tour restant",
-    "EMPOWER": "Puissance",
-    "FORTIFY": "Fortification",
-    "BANNER": "Bannière",
-    "FURY": "Furie",
-    "atkUp": "+{{value}} % ATQ",
-    "defUp": "+{{value}} % DEF",
-    "dmgUp": "+{{value}} % dégâts",
-    "ultimateGauge": "Ultime : {{charge}} / {{cadence}} actions"
+  "grid": {
+    "summon": "Invocation",
+    "elapsed": "Temps de combat écoulé",
+    "level": "Niv. {{level}}",
+    "status": {
+      "ATK_UP": "ATQ +",
+      "DEF_UP": "DEF +",
+      "SPD_UP": "VIT +",
+      "ATK_DOWN": "ATQ −",
+      "DEF_DOWN": "DEF −",
+      "SPD_DOWN": "VIT −",
+      "MARK": "Marqué",
+      "ANTI_HEAL": "Anti-soin",
+      "STUN": "Étourdi",
+      "FREEZE": "Gelé",
+      "SILENCE": "Silence",
+      "TAUNT": "Provoqué",
+      "IMMUNITY": "Immunité",
+      "INVINCIBLE": "Invincible",
+      "ENDURE": "Dernier souffle",
+      "REGEN": "Régén.",
+      "COUNTER": "Riposte",
+      "REFLECT": "Renvoi",
+      "SHIELD": "Bouclier",
+      "DOT": "Brûlure",
+      "BOMB": "Bombe"
+    },
+    "board": {
+      "gorge": {
+        "name": "Défilé",
+        "hint": "Des rochers ferment le centre : il ne reste qu'un couloir de trois cases. Les tirs et les sorts passent par-dessus."
+      },
+      "passes": {
+        "name": "Deux passes",
+        "hint": "Des rochers bouchent le centre : on ne passe que par les bords. Les tirs et les sorts passent par-dessus."
+      },
+      "pillar": {
+        "name": "Pilier",
+        "hint": "Un rocher bloque la case centrale. Les tirs et les sorts passent par-dessus."
+      },
+      "crescent": {
+        "name": "Croissant",
+        "hint": "Le haut du plateau s'est effondré : le camp adverse est à l'étroit."
+      },
+      "ledge": {
+        "name": "Corniche",
+        "hint": "Le bas de ta zone est tombé : moins de place pour te déployer."
+      },
+      "scree": {
+        "name": "Éboulis",
+        "hint": "Des rochers épars, jusque dans les zones de départ. Les tirs et les sorts passent par-dessus."
+      },
+      "wall": {
+        "name": "Muraille",
+        "hint": "Un mur en biais coupe le plateau : on le contourne par ses deux bouts. Les tirs et les sorts passent par-dessus."
+      },
+      "narrows": {
+        "name": "Sablier",
+        "hint": "Le plateau se resserre au milieu : trois cases de large."
+      },
+      "terrace": {
+        "name": "Terrasse",
+        "hint": "Le camp adverse est perché sur un rebord étroit, derrière un rocher."
+      },
+      "ruins": {
+        "name": "Ruines",
+        "hint": "Des pans de mur dessinent deux allées. Les tirs et les sorts passent par-dessus."
+      },
+      "chasm": {
+        "name": "Gouffre",
+        "hint": "Un trou s'ouvre au milieu du plateau : on passe autour."
+      },
+      "arena": {
+        "name": "Arène",
+        "hint": "Un petit plateau : le contact est immédiat, sans recoin où reculer."
+      },
+      "field": {
+        "name": "Grand champ",
+        "hint": "Un grand plateau : les camps partent loin l'un de l'autre, les tireurs frappent avant le contact."
+      },
+      "grove": {
+        "name": "Bocage",
+        "hint": "Un grand plateau semé de rochers. Les tirs et les sorts passent par-dessus."
+      },
+      "corridor": {
+        "name": "Couloir",
+        "hint": "Une bande de trois cases de large : le front est étroit, la première ligne tient tout."
+      },
+      "colonnade": {
+        "name": "Colonnade",
+        "hint": "Le couloir, coupé par deux piliers. Les tirs et les sorts passent par-dessus."
+      },
+      "isles": {
+        "name": "Deux îles",
+        "hint": "Deux îles reliées par un pont de deux cases : tout passe par là."
+      },
+      "horseshoe": {
+        "name": "Fer à cheval",
+        "hint": "Un lac ferme le centre et le haut : on le contourne par le bas."
+      },
+      "lake": {
+        "name": "Lac",
+        "hint": "Un lac au centre : deux chemins, par le haut et par le bas."
+      }
+    },
+    "prep": {
+      "hint": "Touche une de tes cartes, puis une case de ta zone pour la déplacer.",
+      "changeCards": "Changer les cartes",
+      "start": "Lancer le combat"
+    },
+    "log": {
+      "title": "Journal",
+      "close": "Fermer le journal",
+      "empty": "Rien encore.",
+      "attack": "frappe",
+      "damage": "blesse",
+      "cast": "lance",
+      "heal": "soigne",
+      "death": "est vaincu",
+      "summon": "invoque",
+      "revive": "relève",
+      "crit": "critique",
+      "timeout": "Temps écoulé",
+      "win": {
+        "A": "Victoire",
+        "B": "Défaite"
+      },
+      "castPlain": "lance son sort",
+      "resisted": "résisté",
+      "via": {
+        "DOT": "brûle",
+        "REFLECT": "renvoie le coup à",
+        "EXECUTE": "exécute",
+        "BOMB": "fait exploser"
+      },
+      "edge": {
+        "strong": "Avantage élémentaire",
+        "weak": "Désavantage élémentaire"
+      }
+    },
+    "seconds": "{{value}} s",
+    "begin": "Au combat !"
   }
 }

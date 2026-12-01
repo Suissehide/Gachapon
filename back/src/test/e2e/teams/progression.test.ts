@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { overrideConfig } from '../../helpers/config-overrides'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
 import {
   raidElementForWeek,
@@ -10,6 +11,7 @@ import {
   applyTeamXp,
   xpForTeamLevel,
 } from '../../../main/domain/team-progression/team-progression-rules'
+import { testCardCode } from '../../helpers/card-code'
 
 /**
  * Boss sans défense et sans risque pour l'attaquant : les dégâts infligés
@@ -17,19 +19,7 @@ import {
  * leur ordre de grandeur — c'est tout ce dont ce fichier a besoin, il ne
  * teste ni le combat ni les paliers de récompense du raid.
  */
-const WEAK_BOSS_SPEC = {
-  baseHp: 100,
-  baseAtk: 1,
-  baseDef: 0,
-  baseSpd: 50,
-  level: 1,
-  palier: 1,
-  attackPattern: 'BASIC',
-  passiveKey: null,
-  element: 'FIRE',
-  appearance: 'monsters/bosses/BOSS-010',
- 
-}
+const BOSS_APPEARANCE = 'monsters/bosses/BOSS-010'
 
 describe("progression d'équipe : les quatre sources de points", () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -232,7 +222,7 @@ describe("progression d'équipe : les quatre sources de points", () => {
     })
     pullSetId = pullSet.id
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `ProgPullCard${suffix}`,
         nameEn: `ProgPullCard${suffix}`,
         rarity: 'COMMON',
@@ -246,7 +236,7 @@ describe("progression d'équipe : les quatre sources de points", () => {
     })
     hotSetId = hotSet.id
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `ProgHotCard${suffix}`,
         nameEn: `ProgHotCard${suffix}`,
         rarity: 'RARE',
@@ -261,14 +251,14 @@ describe("progression d'équipe : les quatre sources de points", () => {
     mixedSetId = mixedSet.id
     await prisma.card.createMany({
       data: [
-        {
+        { code: testCardCode(),
           nameFr: `ProgMixedCommon${suffix}`,
           nameEn: `ProgMixedCommon${suffix}`,
           rarity: 'COMMON',
           dropWeight: 90,
           setId: mixedSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `ProgMixedRare${suffix}`,
           nameEn: `ProgMixedRare${suffix}`,
           rarity: 'RARE',
@@ -291,12 +281,9 @@ describe("progression d'équipe : les quatre sources de points", () => {
         nameFr: `ProgRaidCard${suffix}`,
         nameEn: `ProgRaidCard${suffix}`,
         rarity: 'LEGENDARY',
+        code: 'FEE-036',
         dropWeight: 1,
         setId: raidCardSet.id,
-        baseHp: 5000,
-        baseAtk: 800,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
     raidCardId = raidCard.id
@@ -318,12 +305,12 @@ describe("progression d'équipe : les quatre sources de points", () => {
         element,
         nameFr: 'Boss de progression',
         nameEn: 'Boss de progression',
-        spec: { ...WEAK_BOSS_SPEC, element },
+        appearance: BOSS_APPEARANCE,
       },
       update: {
         nameFr: 'Boss de progression',
         nameEn: 'Boss de progression',
-        spec: { ...WEAK_BOSS_SPEC, element },
+        appearance: BOSS_APPEARANCE,
       },
     })
   })
@@ -397,29 +384,36 @@ describe("progression d'équipe : les quatre sources de points", () => {
     const before1 = await weeklyPoints(team1Id, userIdP)
     const before2 = await weeklyPoints(team2Id, userIdP)
 
-    const res = await app.inject({
-      method: 'POST',
-      url: `/teams/${team1Id}/raid/attack`,
-      headers: { cookie: cookiesP },
+    // Une carte seule tient peu face au boss de raid : le diviseur est
+    // abaissé le temps de l'attaque pour que ses dégâts valent des points.
+    const damagePerPoint = 10
+    const restore = await overrideConfig(configService, {
+      'teamPoints.damagePerPoint': damagePerPoint,
     })
-    expect(res.statusCode).toBe(200)
-    const damage = res.json().damage as number
-    expect(damage).toBeGreaterThan(0)
+    try {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/teams/${team1Id}/raid/attack`,
+        headers: { cookie: cookiesP },
+      })
+      expect(res.statusCode).toBe(200)
+      const damage = res.json().damage as number
+      expect(damage).toBeGreaterThan(0)
 
-    const damagePerPoint = (
-      await configService.getMany('teamPoints.damagePerPoint')
-    )['teamPoints.damagePerPoint']
-    const expectedGain = Math.floor(damage / damagePerPoint)
-    // Un boss sans défense doit produire assez de dégâts pour qu'au moins un
-    // point tombe — sinon ce test ne distinguerait pas « crédité de 0 » de
-    // « jamais appelé ».
-    expect(expectedGain).toBeGreaterThan(0)
+      const expectedGain = Math.floor(damage / damagePerPoint)
+      // Au moins un point doit tomber — sinon ce test ne distinguerait pas « crédité de 0 » de
+      // « jamais appelé ».
+      expect(expectedGain).toBeGreaterThan(0)
 
-    const after1 = await waitFor(
-      () => weeklyPoints(team1Id, userIdP),
-      (v) => v >= before1 + expectedGain,
-    )
-    expect(after1 - before1).toBe(expectedGain)
+      const after1 = await waitFor(
+        () => weeklyPoints(team1Id, userIdP),
+        (v) => v >= before1 + expectedGain,
+      )
+      expect(after1 - before1).toBe(expectedGain)
+    } finally {
+      // Le crédit est asynchrone : la valeur n'est rendue qu'une fois lu.
+      await restore()
+    }
 
     // team2 : le joueur y est membre, mais son raid n'a pas été attaqué.
     // On laisse une petite marge de temps pour qu'un branchement cassé

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { type Cell, cellKey } from '../../../main/domain/combat/grid/hex'
+import { towerBoard } from '../../../main/domain/content/monsters/encounter-boards'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
@@ -67,12 +69,10 @@ describe('routes de tour', () => {
         nameFr: `TowerCard${suffix}`,
         nameEn: `TowerCard${suffix}`,
         rarity: 'LEGENDARY',
+        // Carte du roster : sans code, elle ne peut pas combattre.
+        code: 'GOB-035',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
 
@@ -88,18 +88,6 @@ describe('routes de tour', () => {
         labelFr: 'Étage 1',
         labelEn: 'Étage 1',
         order: 1,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -127,18 +115,6 @@ describe('routes de tour', () => {
         labelFr: 'Étage 5',
         labelEn: 'Étage 5',
         order: 5,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: { gold: 0, dust: 0, xp: 0, guaranteedEquipment: null },
           farm: { gold: 0, dust: 0, xp: 0, equipmentWeights: {} },
@@ -173,18 +149,6 @@ describe('routes de tour', () => {
         labelFr: 'Étage 1',
         labelEn: 'Étage 1',
         order: 1,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -293,21 +257,18 @@ describe('routes de tour', () => {
 
     // Une ligne UserCard par (joueur, carte) : les deux autres équipes
     // reposent sur des cartes distinctes, aux stats de base identiques.
-    const createTwin = (name: string) =>
+    const createTwin = (name: string, code: string) =>
       postgresOrm.prisma.card.create({
         data: {
           nameFr: `${name}${suffix}`,
           nameEn: `${name}${suffix}`,
           rarity: 'LEGENDARY',
+          code,
           dropWeight: 1,
           setId: set.id,
-          baseHp: 5000,
-          baseAtk: 500,
-          baseDef: 100,
-          baseSpd: 200,
         },
       })
-    const card2 = await createTwin('TowerCard2')
+    const card2 = await createTwin('TowerCard2', 'ANG-029')
     const uc2 = await postgresOrm.prisma.userCard.create({
       data: {
         userId: user.id,
@@ -324,7 +285,7 @@ describe('routes de tour', () => {
     // Équipe dédiée à la tour de l'ONDE, niveau et vernis affiché distincts
     // des deux autres (30/BRILLIANT vs 60/NORMAL et 1/HOLOGRAPHIC) pour
     // qu'aucune paire ne puisse se confondre.
-    const card3 = await createTwin('TowerCard3')
+    const card3 = await createTwin('TowerCard3', 'DRA-029')
     const uc3 = await postgresOrm.prisma.userCard.create({
       data: {
         userId: user.id,
@@ -520,6 +481,12 @@ describe('routes de tour', () => {
     expect(body.element).toBe('FIRE')
     expect(body.highestFloor).toBe(0)
     expect(body.floors.find((f) => f.index === 1)?.status).toBe('current')
+    // Chaque étage annonce son propre plateau.
+    expect(
+      (body.floors as unknown as { index: number; boardId: string }[]).every(
+        (f) => f.boardId === towerBoard('FIRE', f.index).id,
+      ),
+    ).toBe(true)
     expect(body.floors.find((f) => f.index === 5)?.status).toBe('locked')
   })
 
@@ -580,8 +547,10 @@ describe('routes de tour', () => {
         isFirstClear: boolean
         equipmentDrop: { userEquipmentId: string; rarity: string } | null
       } | null
-      teamA: unknown[]
-      teamB: unknown[]
+      durationMs: number
+      log: { type: string }[]
+      teamA: { id: string; cell: { q: number; r: number } }[]
+      teamB: { id: string; name?: string; element: string; cell: { q: number; r: number } }[]
     }
     expect(body.won).toBe(true)
     expect(body.rewards?.isFirstClear).toBe(true)
@@ -591,8 +560,82 @@ describe('routes de tour', () => {
     expect(body.rewards?.equipmentDrop?.rarity).toBe('LEGENDARY')
     expect(typeof body.rewards?.equipmentDrop?.userEquipmentId).toBe('string')
     expect(Array.isArray(body.log)).toBe(true)
-    expect(body.teamA).toHaveLength(1)
-    expect(body.teamB).toHaveLength(1)
+    // Le combat est celui du moteur de grille : cinq monstres de l'élément
+    // de la tour, placés en face.
+    expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
+    expect(body.teamB).toHaveLength(5)
+    expect(body.teamB.every((u) => u.element === 'FIRE' && u.cell.q > 0)).toBe(true)
+    expect(body.teamB.every((u) => u.name)).toBe(true)
+    // Le plateau de l'étage, au décor de la tour de Feu.
+    const board = (res.json() as { board: { id: string; theme: string } }).board
+    expect(board.id).toBe(towerBoard('FIRE', 1).id)
+    expect(board.theme).toBe('lava')
+    expect(body.log.at(-1)?.type).toBe('WIN')
+    expect(body.durationMs).toBeGreaterThan(0)
+  })
+
+  it('GET /tower/FIRE/2/prep — les équipes sont assises sur le plateau de l’étage', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/tower/FIRE/2/prep',
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as {
+      board: { id: string; obstacles: Cell[]; holes: Cell[] }
+      teamA: { cell: Cell }[]
+      teamB: { cell: Cell }[]
+    }
+    const board = towerBoard('FIRE', 2)
+    expect(body.board.id).toBe(board.id)
+    expect(body.board.id).not.toBe('plain')
+    const cells = new Set(board.cells.map(cellKey))
+    expect(body.teamA.length).toBeGreaterThan(0)
+    expect(body.teamB).toHaveLength(5)
+    for (const unit of [...body.teamA, ...body.teamB]) {
+      expect(cells.has(cellKey(unit.cell))).toBe(true)
+    }
+    expect(
+      new Set(body.teamB.map((u) => cellKey(u.cell))).size,
+    ).toBe(5)
+  })
+
+  it('GET .../prep exige une session et un étage qui existe', async () => {
+    expect(
+      (await app.inject({ method: 'GET', url: '/tower/FIRE/1/prep' })).statusCode,
+    ).toBe(401)
+    const res = await app.inject({
+      method: 'GET',
+      url: '/tower/FIRE/99/prep',
+      headers: { cookie: cookies },
+    })
+    expect([400, 404]).toContain(res.statusCode)
+  })
+
+  it('une tour sans équipe propre joue l’équipe de campagne, placement compris', async () => {
+    const cell = { q: -3, r: 2 }
+    const put = await app.inject({
+      method: 'PUT',
+      url: '/combat/teams/campaign',
+      headers: { cookie: cookies },
+      payload: { userCardIds: [userCardId], cells: [cell] },
+    })
+    expect(put.statusCode).toBe(200)
+    await app.inject({
+      method: 'DELETE',
+      url: '/combat/teams/tower:FIRE',
+      headers: { cookie: cookies },
+    })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/tower/FIRE/1/battle',
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(
+      (res.json() as { teamA: { cell: unknown }[] }).teamA.map((u) => u.cell),
+    ).toEqual([cell])
+    await setCombatTeam(app, cookies, 'tower:FIRE', [userCardId])
   })
 
   it('le combat de tour ci-dessus compte pour la quête mais pas pour le compteur de campagne (G2)', async () => {
@@ -636,7 +679,7 @@ describe('routes de tour', () => {
       headers: { cookie: cookies },
     })
     expect(res.statusCode).toBe(200)
-    // `SimulatorUnit.id` n'est qu'un label de bataille ('A0', 'A1', …), pas
+    // L'identifiant d'unité n'est qu'un label de bataille ('A0', 'A1', …), pas
     // le userCardId — impossible de distinguer les deux équipes dessus. On
     // épingle donc DEUX champs qui divergent entre les deux UserCard de la
     // fixture ci-dessus (mêmes stats de base et rareté — ces champs-là ne

@@ -53,6 +53,7 @@ export const userCollectionResponseSchema = z.object({
       id: z.string(),
       card: z.object({
         id: z.string(),
+        code: z.string().nullable(),
         name: z.string(),
         imageUrl: z.string().nullable(),
         rarity: z.string(),
@@ -62,7 +63,6 @@ export const userCollectionResponseSchema = z.object({
         baseAtk: z.number().int(),
         baseDef: z.number().int(),
         baseSpd: z.number().int(),
-        passiveKey: z.string().nullable(),
         archetype: cardArchetypeEnum,
       }),
       finishes: z.array(cardVariantEnum),

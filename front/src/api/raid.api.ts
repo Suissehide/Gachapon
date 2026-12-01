@@ -2,7 +2,7 @@ import type { CardRarity } from '../constants/card.constant.ts'
 import { apiUrl } from '../constants/config.constant.ts'
 import i18n from '../i18n/index.ts'
 import { handleHttpErrorFromServer } from '../libs/httpErrorHandler.ts'
-import type { BattleLogEntry, SimulatorUnit } from './combat.api.ts'
+import type { GridBattleBase } from './combat.api.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 import type { TowerElement } from './tower.api.ts'
 
@@ -54,10 +54,7 @@ export type RaidView = {
   contributions: RaidContribution[]
 }
 
-export type RaidAttackResult = {
-  log: BattleLogEntry[]
-  teamA: SimulatorUnit[]
-  teamB: SimulatorUnit[]
+export type RaidAttackResult = GridBattleBase & {
   damage: number
   hpBefore: number
   hpAfter: number

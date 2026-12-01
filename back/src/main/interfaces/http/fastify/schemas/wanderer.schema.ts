@@ -12,6 +12,7 @@ export const wandererViewSchema = z.object({
   imageUrl: z.string().nullable(),
   element: z.string().nullable(),
   recommendedPower: z.number(),
+  boardId: z.string(),
 })
 
 export const wandererResponseSchema = z.object({

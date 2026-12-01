@@ -2,10 +2,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CombatApi } from '../api/combat.api'
+import { CombatApi, type GridCell } from '../api/combat.api'
 import { CAMPAIGN_TEAM_KEY } from '../constants/combatTeam.constant'
 import { TOAST_SEVERITY } from '../constants/ui.constant.ts'
 import { useToast } from '../hooks/useToast.ts'
+import { BATTLE_PREP_KEY } from './useBattlePrep.ts'
 import { invalidateBattleCache } from './useCampaign.ts'
 
 const teamKeyFor = (key: string) => ['combat', 'team', key]
@@ -25,6 +26,8 @@ function invalidateAfterWrite(qc: QueryClient, key: string) {
     queryKey: key === CAMPAIGN_TEAM_KEY ? ['combat', 'team'] : teamKeyFor(key),
   })
   void qc.invalidateQueries({ queryKey: ALL_TEAMS_KEY })
+  // Une préparation ouverte montre l'équipe posée : elle se relit.
+  void qc.invalidateQueries({ queryKey: BATTLE_PREP_KEY })
   // L'équipe vient de changer : tout combat en cache a été livré par
   // l'ancienne, on le jette pour que la navigation suivante en refasse un.
   invalidateBattleCache(qc)
@@ -46,7 +49,8 @@ export function useSetCombatTeam(key: string) {
   const { toast } = useToast()
   const { t } = useTranslation('combat')
   return useMutation({
-    mutationFn: (userCardIds: string[]) => CombatApi.setTeam(key, userCardIds),
+    mutationFn: (team: { userCardIds: string[]; cells?: GridCell[] }) =>
+      CombatApi.setTeam(key, team),
     onSuccess: (data) => {
       qc.setQueryData(teamKeyFor(key), data)
       invalidateAfterWrite(qc, key)

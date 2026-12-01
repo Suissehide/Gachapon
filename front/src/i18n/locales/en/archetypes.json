@@ -1,37 +1,23 @@
 {
   "TANK": {
-    "name": "Tank",
-    "ultimateName": "Shield Wall",
-    "ultimateDescribe": "Every {{cadence}} actions, instead of attacking, grants every ally a shield worth {{value}}% of their max HP."
+    "name": "Tank"
   },
   "SUPPORT": {
-    "name": "Support",
-    "ultimateName": "Prayer",
-    "ultimateDescribe": "Every {{cadence}} actions, instead of attacking, heals every ally for {{value}}% of their max HP."
+    "name": "Support"
   },
   "FIGHTER": {
-    "name": "Fighter",
-    "ultimateName": "Crushing Blow",
-    "ultimateDescribe": "Every {{cadence}} actions, lands a single blow for {{value}}% of its damage."
+    "name": "Fighter"
   },
   "BALANCED": {
-    "name": "Balanced",
-    "ultimateName": "Onslaught",
-    "ultimateDescribe": "Every {{cadence}} actions, lands a single blow for {{value}}% of its damage."
+    "name": "Balanced"
   },
   "RANGER": {
-    "name": "Ranger",
-    "ultimateName": "Twin Shot",
-    "ultimateDescribe": "Every {{cadence}} actions, hits two enemies for {{value}}% of its damage."
+    "name": "Ranger"
   },
   "ASSASSIN": {
-    "name": "Assassin",
-    "ultimateName": "Twin Blades",
-    "ultimateDescribe": "Every {{cadence}} actions, hits the same target twice for {{value}}% of its damage."
+    "name": "Assassin"
   },
   "MAGE": {
-    "name": "Mage",
-    "ultimateName": "Deluge",
-    "ultimateDescribe": "Every {{cadence}} actions, hits every enemy for {{value}}% of its damage."
+    "name": "Mage"
   }
 }

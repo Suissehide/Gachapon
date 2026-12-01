@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { gridDamageTo } from '../../../main/domain/combat/grid/grid-damage-log'
 import { RAID_TIERS } from '../../../main/domain/content/raid.definitions'
 import { MAX_TEAMS_PER_USER } from '../../../main/domain/team/team.domain'
 import {
+  RAID_BOSS_SIM_HP,
   raidElementForWeek,
   raidWeekKey,
 } from '../../../main/domain/raid/raid-rules'
@@ -11,23 +13,10 @@ import { setCombatTeam } from '../../helpers/combat-team-fixture'
 import { overrideConfig } from '../../helpers/config-overrides'
 
 /**
- * Boss volontairement inoffensif et sans défense : le joueur ne meurt
- * jamais et inflige des dégâts à chaque tour, ce qui rend les assertions
- * sur `damage > 0` déterministes quelle que soit la seed.
+ * La ligne de boss en base ne donne plus que le nom et l'illustration : le
+ * combat joue le boss de raid de l'élément, tel que le contenu le décrit.
  */
-const WEAK_BOSS_SPEC = {
-  baseHp: 100,
-  baseAtk: 1,
-  baseDef: 0,
-  baseSpd: 50,
-  level: 1,
-  palier: 1,
-  attackPattern: 'BASIC',
-  passiveKey: null,
-  element: 'FIRE',
-  appearance: 'monsters/bosses/BOSS-010',
- 
-}
+const BOSS_APPEARANCE = 'monsters/bosses/BOSS-010'
 
 // PV par membre énormes : aucune attaque de test ne franchit un palier par
 // accident. Les paliers sont testés en forçant `hp` directement en base.
@@ -47,6 +36,7 @@ describe('routes de raid', () => {
   let cardIdA: string
   let cardIdB: string
   let cardIdC: string
+  let extraCardIdsA: string[]
 
   const suffix = Date.now()
   const password = 'Password123!'
@@ -94,8 +84,8 @@ describe('routes de raid', () => {
     const element = raidElementForWeek(raidWeekKey(new Date()))
     await prisma.raidBoss.upsert({
       where: { element },
-      create: { element, nameFr: 'Boss de test', nameEn: 'Boss de test', spec: { ...WEAK_BOSS_SPEC, element } },
-      update: { nameFr: 'Boss de test', nameEn: 'Boss de test', spec: { ...WEAK_BOSS_SPEC, element } },
+      create: { element, nameFr: 'Boss de test', nameEn: 'Boss de test', appearance: BOSS_APPEARANCE },
+      update: { nameFr: 'Boss de test', nameEn: 'Boss de test', appearance: BOSS_APPEARANCE },
     })
     // Paliers de référence pris sur RAID_TIERS
     // (src/main/domain/content/raid.definitions.ts), pas
@@ -129,12 +119,10 @@ describe('routes de raid', () => {
         nameFr: `RaidCard${suffix}`,
         nameEn: `RaidCard${suffix}`,
         rarity: 'LEGENDARY',
+        // Carte du roster : sans code, elle ne peut pas combattre.
+        code: 'DRE-033',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
 
@@ -157,6 +145,25 @@ describe('routes de raid', () => {
         data: { userId: uid, cardId: card.id, quantity: 1, level: 60, palier: 6 },
       })
       setter(uc.id)
+    }
+
+    // Quatre cartes de plus pour A : une équipe de raid en aligne cinq.
+    extraCardIdsA = []
+    for (const code of ['DEM-031', 'DRA-030', 'DRY-033', 'CEN-035']) {
+      const extra = await prisma.card.create({
+        data: {
+          nameFr: `RaidCard${code}${suffix}`,
+          nameEn: `RaidCard${code}${suffix}`,
+          rarity: 'LEGENDARY',
+          code,
+          dropWeight: 1,
+          setId: set.id,
+        },
+      })
+      const uc = await prisma.userCard.create({
+        data: { userId: userIdA, cardId: extra.id, quantity: 1, level: 60, palier: 6 },
+      })
+      extraCardIdsA.push(uc.id)
     }
 
     const team = await app.inject({
@@ -209,6 +216,7 @@ describe('routes de raid', () => {
     expect(body.weekKey).toBe(raidWeekKey(new Date()))
     expect(body.boss.element).toBe(raidElementForWeek(body.weekKey))
     expect(body.boss.name).toBe('Boss de test')
+    expect(body.boss.imageUrl).toContain(BOSS_APPEARANCE)
     expect(body.memberCountAtStart).toBe(2)
     expect(body.maxHp).toBe(HUGE_HP_PER_MEMBER * 2)
     expect(body.hp).toBe(body.maxHp)
@@ -233,6 +241,42 @@ describe('routes de raid', () => {
     expect(second.json().id).toBe(body.id)
   })
 
+  it('une barre au-delà d’un entier 32 bits se lit et s’attaque sans perte', async () => {
+    const big = 5_000_000_000
+    const raid = await prisma.teamRaid.findFirst({ where: { teamId } })
+    await prisma.teamRaid.update({
+      where: { id: raid.id },
+      data: { maxHp: big, hp: big - 3_000_000_000 },
+    })
+    const attack = await prisma.raidAttack.create({
+      data: {
+        raidId: raid.id,
+        userId: userIdA,
+        damage: 3_000_000_000,
+        seed: 'grand-entier',
+        userCardIds: [],
+      },
+    })
+    try {
+      const view = await app.inject({
+        method: 'GET',
+        url: `/teams/${teamId}/raid`,
+        headers: { cookie: cookiesA },
+      })
+      expect(view.statusCode).toBe(200)
+      expect(view.json().maxHp).toBe(big)
+      expect(view.json().hp).toBe(2_000_000_000)
+      expect(view.json().damageDone).toBe(3_000_000_000)
+      expect(view.json().me.damage).toBe(3_000_000_000)
+    } finally {
+      await prisma.raidAttack.delete({ where: { id: attack.id } })
+      await prisma.teamRaid.update({
+        where: { id: raid.id },
+        data: { maxHp: HUGE_HP_PER_MEMBER * 2, hp: HUGE_HP_PER_MEMBER * 2 },
+      })
+    }
+  })
+
   it('GET /teams/:id/raid/contributions renvoie une liste vide au départ', async () => {
     const res = await app.inject({
       method: 'GET',
@@ -244,7 +288,7 @@ describe('routes de raid', () => {
   })
 
   it('POST attack : inflige des dégâts, décrémente hp, enregistre la contribution', async () => {
-    await setCombatTeam(app, cookiesA, 'raid', [cardIdA])
+    await setCombatTeam(app, cookiesA, 'raid', [cardIdA, ...extraCardIdsA])
     const res = await app.inject({
       method: 'POST',
       url: `/teams/${teamId}/raid/attack`,
@@ -258,10 +302,16 @@ describe('routes de raid', () => {
     expect(body.killed).toBe(false)
     expect(body.newTiers).toEqual([])
     expect(body.attacksRemainingToday).toBe(1)
-    expect(body.teamA).toHaveLength(1)
+    expect(body.teamA).toHaveLength(5)
     expect(body.teamB).toHaveLength(1)
     expect(body.teamB[0].name).toBe('Boss de test')
-    expect(Array.isArray(body.log)).toBe(true)
+    expect(body.teamB[0].boss).toBe(true)
+    expect(body.teamB[0].hp).toBe(RAID_BOSS_SIM_HP)
+    expect(body.board).toMatchObject({ id: 'plain', theme: 'meadow', obstacles: [], holes: [] })
+    expect(body.durationMs).toBeGreaterThan(0)
+    expect(body.damage).toBe(
+      Math.min(gridDamageTo(body.log, 'B0', { fromSide: 'A' }), body.hpBefore),
+    )
 
     const view = await app.inject({
       method: 'GET',
@@ -318,10 +368,6 @@ describe('routes de raid', () => {
         rarity: 'LEGENDARY',
         dropWeight: 1,
         setId: raidCard.setId,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
     const campaignCard = await prisma.userCard.create({

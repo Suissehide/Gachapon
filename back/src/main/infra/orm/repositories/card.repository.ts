@@ -1,5 +1,12 @@
+import Boom from '@hapi/boom'
+
+import {
+  rosterCodeOf,
+  rosterOverrides,
+} from '../../../domain/content/roster-code'
 import {
   ASTRAL_POOL_WHERE,
+  DRAWABLE_WHERE,
   NORMAL_POOL_WHERE,
 } from '../../../domain/gacha/card-pools'
 import type { IocContainer } from '../../../types/application/ioc'
@@ -12,6 +19,7 @@ import type {
 } from '../../../types/domain/gacha/gacha.types'
 import type { PrimaTransactionClient } from '../../../types/infra/orm/client'
 import type { ICardRepository } from '../../../types/infra/orm/repositories/card.repository.interface'
+import { errorMessage } from '../../i18n/error-messages'
 import { localizedNameOrder } from '../../i18n/locale-order'
 import type { PostgresPrismaClient } from '../postgres-client'
 
@@ -85,7 +93,7 @@ export class CardRepository implements ICardRepository {
     rarity: CardRarity,
   ): Promise<CardWithSet[]> {
     return tx.card.findMany({
-      where: { set: { isActive: true }, rarity },
+      where: { ...DRAWABLE_WHERE, rarity },
       include: { set: true },
     }) as Promise<CardWithSet[]>
   }
@@ -104,28 +112,39 @@ export class CardRepository implements ICardRepository {
     }) as Promise<CardWithSet[]>
   }
 
-  create(data: {
+  /** Deux cartes ne partagent pas un code : la seconde est refusée. */
+  async #assertCodeFree(code: string | null, exceptId?: string) {
+    if (code === null) {
+      return
+    }
+    const holder = await this.#prisma.card.findUnique({
+      where: { code },
+      select: { id: true },
+    })
+    if (holder && holder.id !== exceptId) {
+      throw Boom.conflict(errorMessage('cards.codeAlreadyUsed', { code }))
+    }
+  }
+
+  async create(data: {
     nameFr: string
     nameEn: string
     setId: string
     rarity: CardRarity
     dropWeight: number
     imageUrl: string
-    baseHp?: number
-    baseAtk?: number
-    baseDef?: number
-    baseSpd?: number
-    passiveKey?: string | null
     element?: CardElement | null
     archetype: CardArchetype
   }): Promise<CardWithSet> {
+    const code = rosterCodeOf(data.imageUrl)
+    await this.#assertCodeFree(code)
     return this.#prisma.card.create({
-      data,
+      data: { ...data, ...rosterOverrides(code, data.rarity), code },
       include: WITH_SET,
     }) as Promise<CardWithSet>
   }
 
-  update(
+  async update(
     id: string,
     data: Partial<{
       nameFr: string
@@ -134,18 +153,33 @@ export class CardRepository implements ICardRepository {
       dropWeight: number
       setId: string
       imageUrl: string | null
-      baseHp: number
-      baseAtk: number
-      baseDef: number
-      baseSpd: number
-      passiveKey: string | null
       element: CardElement | null
       archetype: CardArchetype
     }>,
   ): Promise<CardWithSet> {
+    // Le code est l'identité de la carte dans le roster : une nouvelle image
+    // peut le poser, jamais l'effacer (une illustration remplacée par un
+    // fichier au nom libre ne doit pas priver la carte de son sort).
+    const code = rosterCodeOf(data.imageUrl ?? null)
+    await this.#assertCodeFree(code, id)
+    // Le roster fait foi : la carte garde l'identité de son code, celui que
+    // pose la nouvelle image ou celui qu'elle porte déjà.
+    const current =
+      code ??
+      (
+        await this.#prisma.card.findUnique({
+          where: { id },
+          select: { code: true },
+        })
+      )?.code ??
+      null
     return this.#prisma.card.update({
       where: { id },
-      data,
+      data: {
+        ...data,
+        ...rosterOverrides(current, data.rarity),
+        ...(code !== null && { code }),
+      },
       include: WITH_SET,
     }) as Promise<CardWithSet>
   }

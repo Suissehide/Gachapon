@@ -22,7 +22,8 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod/v4'
 
 import type { BattleResult, WandererView } from '../../api/campaign.api.ts'
-import { BattleScene } from '../../components/battle/BattleScene.tsx'
+import { BattlePrep } from '../../components/battle/grid/BattlePrep.tsx'
+import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
 import {
   CardDropReward,
   DropRail,
@@ -115,14 +116,17 @@ function StageBattlePage() {
   // dock so it only appears after a *dismissed* result — never in the 300ms gap
   // between the scene ending and the popup sliding in.
   const [resultSeen, setResultSeen] = useState(false)
-  const [round, setRound] = useState({ current: 1, total: 1 })
 
   const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
+  // Le niveau dont le joueur a lancé le combat : tant que ce n'est pas
+  // celui-ci, il place son équipe et rien n'est débité.
+  const [startedStage, setStartedStage] = useState<string | null>(null)
+  const started = startedStage === stageId
 
   // useQuery handles StrictMode's mount→unmount→mount dedup for us: both mounts
   // subscribe to the same in-flight request keyed by stageId so the server is
   // hit (and PC billed) exactly once.
-  const attack = useAttackStage(stageId, teamReady)
+  const attack = useAttackStage(stageId, teamReady && started)
   const result = attack.data ?? null
 
   const celebrateLevelUp = useLevelUpCelebration()
@@ -181,7 +185,6 @@ function StageBattlePage() {
     setShowResult(false)
     setResultSeen(false)
     setSceneDone(false)
-    setRound({ current: 1, total: 1 })
     attack.refetch()
   }
 
@@ -207,11 +210,6 @@ function StageBattlePage() {
           <ArrowLeft className="h-4 w-4" />
           {t('combat:teamLabel.campaign')}
         </Link>
-        {result && (
-          <div className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-widest text-amber-700">
-            {t('combat:battle.actionCounter', { count: round.current })}
-          </div>
-        )}
       </div>
 
       {team.isLoading && (
@@ -222,27 +220,41 @@ function StageBattlePage() {
 
       {!team.isLoading && !teamReady && <NoTeamNotice />}
 
-      {teamReady && attack.isFetching && !result && (
-        <ArcadeCard className="py-12 text-center">
-          <p className="font-display text-lg text-text">
-            {t('combat:battle.inProgress')}
-          </p>
-          <p className="mt-1 text-sm text-text-light">
-            {t('combat:battle.clashing')}
-          </p>
-        </ArcadeCard>
+      {/* La préparation reste à l'écran le temps que le serveur réponde. */}
+      {teamReady && !result && !attack.isError && (
+        <BattlePrep
+          path={`/campaign/stages/${stageId}/prep`}
+          teamKey={CAMPAIGN_TEAM_KEY}
+          modeLabel={t('combat:teamLabel.campaign')}
+          energyCost={combatPoints.data?.battleCost}
+          blocked={
+            started
+              ? t('combat:battle.inProgress')
+              : canReplay
+                ? null
+                : t('combat:battlePrep.reason.energyInsufficient')
+          }
+          onStart={() => setStartedStage(stageId)}
+          onBack={handleBackToCampaign}
+        />
       )}
 
       {/* A failed (re)fetch keeps the previous battle's data around, so gate the
           scene + result overlay on !isError to avoid a stale result lingering
           behind the error popup. */}
       {teamReady && result && !attack.isError && (
-        <BattleScene
+        <GridBattle
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={() => setSceneDone(true)}
-          onRoundChange={(current, total) => setRound({ current, total })}
+          onReplay={() => {
+            setSceneDone(false)
+            setShowResult(false)
+            setResultSeen(false)
+          }}
         />
       )}
 
@@ -318,9 +330,10 @@ function WandererBattlePage() {
   const [attempt, setAttempt] = useState(0)
   const [sceneDone, setSceneDone] = useState(false)
   const [showResult, setShowResult] = useState(false)
-  const [round, setRound] = useState({ current: 1, total: 1 })
   const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
-  const fight = useFightWanderer(attempt, teamReady)
+  // Tant que le joueur n'a pas lancé, il place son équipe face au monstre.
+  const [started, setStarted] = useState(false)
+  const fight = useFightWanderer(attempt, teamReady && started)
   const result = fight.data ?? null
   // Stable : `useWanderer` rafraîchit la page chaque seconde, et la scène
   // relance son minuteur à chaque nouvelle identité de `onComplete`.
@@ -350,7 +363,6 @@ function WandererBattlePage() {
   const handleRetry = () => {
     setShowResult(false)
     setSceneDone(false)
-    setRound({ current: 1, total: 1 })
     setAttempt((a) => a + 1)
   }
 
@@ -371,11 +383,6 @@ function WandererBattlePage() {
           <ArrowLeft className="h-4 w-4" />
           {t('combat:teamLabel.campaign')}
         </Link>
-        {result && (
-          <div className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-4 py-1.5 font-mono text-[12px] font-bold uppercase tracking-widest text-amber-700">
-            {t('combat:battle.actionCounter', { count: round.current })}
-          </div>
-        )}
       </div>
 
       {team.isLoading && (
@@ -386,26 +393,27 @@ function WandererBattlePage() {
 
       {!team.isLoading && !teamReady && <NoTeamNotice />}
 
-      {teamReady && fight.isFetching && !result && (
-        <ArcadeCard className="py-12 text-center">
-          <p className="font-display text-lg text-text">
-            {t('combat:battle.inProgress')}
-          </p>
-          <p className="mt-1 text-sm text-text-light">
-            {t('combat:battle.clashing')}
-          </p>
-        </ArcadeCard>
+      {teamReady && !result && !fight.isError && (
+        <BattlePrep
+          path="/campaign/wanderer/prep"
+          teamKey={CAMPAIGN_TEAM_KEY}
+          modeLabel={t('combat:teamLabel.campaign')}
+          blocked={started ? t('combat:battle.inProgress') : null}
+          onStart={() => setStarted(true)}
+          onBack={handleBack}
+        />
       )}
 
       {/* `key` remonte la scène à chaque tentative, depuis le premier coup. */}
       {teamReady && result && !fight.isError && (
-        <BattleScene
+        <GridBattle
           key={attempt}
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={handleSceneDone}
-          onRoundChange={(current, total) => setRound({ current, total })}
         />
       )}
 

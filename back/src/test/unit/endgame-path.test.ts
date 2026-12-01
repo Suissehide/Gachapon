@@ -4,12 +4,21 @@ import {
   campaignProfile,
   endgameProfileAt,
   endgameSteps,
-  referenceTeam,
+  mulberry32,
+  profileCards,
+  type ReferenceProfile,
+  referencePieces,
   towerFloorProfile,
 } from '../../../prisma/seed/balance-calibration'
 
-const team = (p: Parameters<typeof referenceTeam>[0]) =>
-  referenceTeam(p, { element: 'WATER', seed: 7 })
+/** Le joueur d'un profil : ses trois cartes et l'équipement de chacune. */
+const team = (p: ReferenceProfile) => {
+  const rng = mulberry32(7)
+  return profileCards(p).map((card) => ({
+    ...card,
+    pieces: referencePieces(p, rng),
+  }))
+}
 
 describe('profil de référence carte par carte', () => {
   it('trois cartes explicites EPIC n70 = le profil en bloc équivalent', () => {
@@ -21,7 +30,7 @@ describe('profil de référence carte par carte', () => {
     expect(team(cartes)).toEqual(team(bloc))
   })
 
-  it('le palier de chaque carte suit son propre niveau', () => {
+  it('chaque carte garde son propre niveau', () => {
     const p = {
       ...towerFloorProfile(10),
       cards: [
@@ -30,9 +39,11 @@ describe('profil de référence carte par carte', () => {
         { rarity: 'EPIC' as const, level: 70 },
       ],
     }
-    const [a, b] = team(p)
-    expect(a?.palier).toBe(3)
-    expect(b?.palier).toBe(7)
+    expect(team(p).map((c) => [c.rarity, c.level])).toEqual([
+      ['LEGENDARY', 30],
+      ['EPIC', 70],
+      ['EPIC', 70],
+    ])
   })
 })
 

@@ -94,6 +94,7 @@ export const FR_MESSAGES = {
   'media.imageTooLarge': 'Image trop volumineuse (5 Mo max)',
   'media.uploadFailed': "Échec de l'upload",
   'cards.imageOrUrlRequired': 'Un fichier image ou une URL d’image est requis',
+  'cards.codeAlreadyUsed': 'Une autre carte porte déjà le code {{code}}',
   'cards.noImageProvided': 'Aucune image fournie',
 
   // --- gacha ---
@@ -221,6 +222,8 @@ export const FR_MESSAGES = {
     'L’équipe doit contenir de 1 à {{max}} cartes (reçu {{got}})',
   'combatTeam.cardsMustBeDistinct':
     'Les cartes de l’équipe doivent être distinctes',
+  'combatTeam.invalidFormation':
+    'Placement invalide : une case distincte par carte, dans ta zone de déploiement',
   'combatTeam.cardsNotOwned':
     'Une ou plusieurs cartes n’appartiennent pas à cet utilisateur',
   'combatTeam.campaignCannotInherit':
@@ -247,6 +250,8 @@ export const FR_MESSAGES = {
     'Fonctionnalité verrouillée : débloque-la dans l’arbre de compétences',
   'tower.floorNotFound': 'Étage de tour introuvable',
   'tower.floorLocked': 'Étage de tour verrouillé',
+  'combat.cardNotPlayable':
+    '{{name}} ne peut pas encore combattre : cette carte n’a pas de profil de combat',
   'combat.noTeamComposed':
     "Composez une équipe dans l'éditeur avant de combattre",
   'combat.cardsNotOwnedByPlayer':

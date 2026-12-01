@@ -1,6 +1,6 @@
+import { RAID_HP_PER_MEMBER } from '../../../main/domain/content/monsters/encounter-scales'
 import { describe, expect, it } from '@jest/globals'
 
-import type { LogEntry } from '../../../main/domain/combat/battle-simulator.domain'
 import {
   RAID_EPIC_CARD_MIN_LEVEL,
   RAID_TIERS,
@@ -9,7 +9,6 @@ import { DEFAULTS } from '../../../main/infra/config/config.service'
 import {
   attacksRemaining,
   crossedTiers,
-  damageDealtToBoss,
   nextRaidLevel,
   RAID_EPOCH_WEEK_KEY,
   raidElementForWeek,
@@ -101,50 +100,19 @@ describe('raid-rules — PV', () => {
     expect(raidMaxHp(164000, 10, { ...base, levelBonusPct: 25, level: 3 })).toBe(2870000)
     expect(raidMaxHp(12345, 10, { ...base, levelBonusPct: 15, level: 2 })).toBe(160485)
   })
-})
 
-describe('raid-rules — dégâts', () => {
-  const log: LogEntry[] = [
-    {
-      type: 'ATTACK',
-      attackerId: 'A0',
-      targetIds: ['B0'],
-      damages: [{ id: 'B0', raw: 120, final: 100, dodged: false, crit: false }],
-    },
-    // Multi-cible : seule la part sur B0 compte.
-    {
-      type: 'ATTACK',
-      attackerId: 'A1',
-      targetIds: ['B0', 'B1'],
-      damages: [
-        { id: 'B0', raw: 60, final: 50, dodged: false, crit: true },
-        { id: 'B1', raw: 60, final: 50, dodged: false, crit: false },
-      ],
-    },
-    // Esquive : final 0.
-    {
-      type: 'ATTACK',
-      attackerId: 'A2',
-      targetIds: ['B0'],
-      damages: [{ id: 'B0', raw: 80, final: 0, dodged: true, crit: false }],
-    },
-    // Attaque du boss sur le joueur : ignorée.
-    {
-      type: 'ATTACK',
-      attackerId: 'B0',
-      targetIds: ['A0'],
-      damages: [{ id: 'A0', raw: 500, final: 400, dodged: false, crit: false }],
-    },
-    { type: 'TURN_END', turn: 1 },
-    { type: 'TIMEOUT' },
-  ]
-
-  it('additionne les dégâts finaux des alliés sur B0 uniquement', () => {
-    expect(damageDealtToBoss(log)).toBe(150)
+  it('une barre de fin de jeu dépasse un entier 32 bits et reste exacte', () => {
+    const hp = raidMaxHp(RAID_HP_PER_MEMBER, 35, {
+      minMembers: 10,
+      levelBonusPct: 100,
+      level: 30,
+    })
+    expect(hp).toBeGreaterThan(2 ** 31)
+    expect(Number.isSafeInteger(hp)).toBe(true)
   })
 
-  it('journal vide → 0', () => {
-    expect(damageDealtToBoss([])).toBe(0)
+  it('le défaut de PV par membre est celui que la calibration a mesuré', () => {
+    expect(DEFAULTS['raid.baseHpPerMember']).toBe(RAID_HP_PER_MEMBER)
   })
 })
 

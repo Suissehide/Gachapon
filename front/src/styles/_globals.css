@@ -1593,6 +1593,121 @@ h6 {
   }
 }
 
+/* COMBAT — annonce d'un sort et ouverture du combat (BattleHud.tsx) */
+
+@keyframes spellBandIn {
+  from {
+    transform: skewY(-2deg) scaleX(0);
+  }
+  to {
+    transform: skewY(-2deg) scaleX(1);
+  }
+}
+
+@keyframes spellSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--spell-dx, -60px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes battleIntroVeil {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes battleIntroSideA {
+  0% {
+    transform: translateX(-105%);
+  }
+  18%,
+  80% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-105%);
+  }
+}
+
+@keyframes battleIntroSideB {
+  0% {
+    transform: translateX(105%);
+  }
+  18%,
+  80% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(105%);
+  }
+}
+
+@keyframes battleIntroFlash {
+  0%,
+  24% {
+    opacity: 1;
+    transform: rotate(-6deg) scaleX(0);
+  }
+  34% {
+    opacity: 1;
+    transform: rotate(-6deg) scaleX(1);
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: rotate(-6deg) scaleX(1);
+  }
+}
+
+@keyframes battleIntroRing {
+  0%,
+  30% {
+    opacity: 0.9;
+    transform: scale(0);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes battleIntroText {
+  0%,
+  26% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(3.4);
+  }
+  36% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.9);
+  }
+  43% {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  50%,
+  82% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.35);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

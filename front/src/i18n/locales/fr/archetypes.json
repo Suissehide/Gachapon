@@ -1,37 +1,23 @@
 {
   "TANK": {
-    "name": "Tank",
-    "ultimateName": "Mur de boucliers",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, au lieu d'attaquer, donne à chaque allié un bouclier de {{value}} % de ses PV max."
+    "name": "Tank"
   },
   "SUPPORT": {
-    "name": "Soutien",
-    "ultimateName": "Prière",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, au lieu d'attaquer, soigne chaque allié de {{value}} % de ses PV max."
+    "name": "Soutien"
   },
   "FIGHTER": {
-    "name": "Combattant",
-    "ultimateName": "Coup de boutoir",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, porte un coup à {{value}} % de ses dégâts."
+    "name": "Combattant"
   },
   "BALANCED": {
-    "name": "Équilibré",
-    "ultimateName": "Assaut",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, porte un coup à {{value}} % de ses dégâts."
+    "name": "Équilibré"
   },
   "RANGER": {
-    "name": "Tireur",
-    "ultimateName": "Tir double",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, frappe deux ennemis à {{value}} % de ses dégâts."
+    "name": "Tireur"
   },
   "ASSASSIN": {
-    "name": "Assassin",
-    "ultimateName": "Lames jumelles",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, frappe deux fois la même cible à {{value}} % de ses dégâts."
+    "name": "Assassin"
   },
   "MAGE": {
-    "name": "Mage",
-    "ultimateName": "Déluge",
-    "ultimateDescribe": "Toutes les {{cadence}} actions, frappe tous les ennemis à {{value}} % de ses dégâts."
+    "name": "Mage"
   }
 }

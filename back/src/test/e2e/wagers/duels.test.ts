@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 describe('cycle de vie du duel', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -557,7 +558,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `DuelLegendarySet${suffix}`, nameEn: `DuelLegendarySet${suffix}`, isActive: false },
       })
       const legendaryCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `DuelLegendaryCard${suffix}`,
           nameEn: `DuelLegendaryCard${suffix}`,
           rarity: 'LEGENDARY',
@@ -569,7 +570,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `DuelCommonSet${suffix}`, nameEn: `DuelCommonSet${suffix}`, isActive: false },
       })
       const commonCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `DuelCommonCard${suffix}`,
           nameEn: `DuelCommonCard${suffix}`,
           rarity: 'COMMON',
@@ -928,7 +929,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `DuelEquipSet${suffix}`, nameEn: `DuelEquipSet${suffix}`, isActive: false },
       })
       const equipCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `DuelEquipCard${suffix}`,
           nameEn: `DuelEquipCard${suffix}`,
           rarity: 'COMMON',
@@ -1070,7 +1071,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `DuelFinishSet${suffix}`, nameEn: `DuelFinishSet${suffix}`, isActive: false },
       })
       const rareCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `DuelFinishRare${suffix}`,
           nameEn: `DuelFinishRare${suffix}`,
           rarity: 'RARE',
@@ -1079,7 +1080,7 @@ describe('cycle de vie du duel', () => {
         },
       })
       const legendaryCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `DuelFinishLegendary${suffix}`,
           nameEn: `DuelFinishLegendary${suffix}`,
           rarity: 'LEGENDARY',
@@ -1199,7 +1200,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `LockEngagedSet${suffix}`, nameEn: `LockEngagedSet${suffix}`, isActive: false },
       })
       const engagedCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `LockEngagedCard${suffix}`,
           nameEn: `LockEngagedCard${suffix}`,
           // UNCOMMON, pas LEGENDARY : seules RARE, EPIC et LEGENDARY sont
@@ -1218,7 +1219,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `LockExtraSet${suffix}`, nameEn: `LockExtraSet${suffix}`, isActive: false },
       })
       const extraCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `LockExtraCard${suffix}`,
           nameEn: `LockExtraCard${suffix}`,
           rarity: 'COMMON',
@@ -1233,7 +1234,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `LockLoserSet${suffix}`, nameEn: `LockLoserSet${suffix}`, isActive: false },
       })
       await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `LockLoserCard${suffix}`,
           nameEn: `LockLoserCard${suffix}`,
           rarity: 'COMMON',
@@ -1354,7 +1355,7 @@ describe('cycle de vie du duel', () => {
         data: { nameFr: `LockDupSet${suffix}`, nameEn: `LockDupSet${suffix}`, isActive: false },
       })
       const dupCard = await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `LockDupCard${suffix}`,
           nameEn: `LockDupCard${suffix}`,
           rarity: 'COMMON',
@@ -1475,14 +1476,14 @@ describe('cycle de vie du duel', () => {
       delSetId = set.id
       await prisma.card.createMany({
         data: [
-          {
+          { code: testCardCode(),
             nameFr: `DuelDelCommon${suffix}`,
             nameEn: `DuelDelCommon${suffix}`,
             rarity: 'COMMON',
             dropWeight: 90,
             setId: delSetId,
           },
-          {
+          { code: testCardCode(),
             nameFr: `DuelDelRare${suffix}`,
             nameEn: `DuelDelRare${suffix}`,
             rarity: 'RARE',
@@ -1504,7 +1505,7 @@ describe('cycle de vie du duel', () => {
       })
       delRareOnlySetId = rareOnly.id
       await prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           nameFr: `DuelDelRareOnlyCard${suffix}`,
           nameEn: `DuelDelRareOnlyCard${suffix}`,
           rarity: 'RARE',
@@ -1521,7 +1522,7 @@ describe('cycle de vie du duel', () => {
       // posseder d'exemplaire.
       delLoserCardId = (
         await prisma.card.create({
-          data: {
+          data: { code: testCardCode(),
             nameFr: `DuelDelLoserCard${suffix}`,
             nameEn: `DuelDelLoserCard${suffix}`,
             rarity: 'COMMON',

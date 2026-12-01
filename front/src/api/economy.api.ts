@@ -86,7 +86,6 @@ export interface EconomyConfig {
   // vit dans GlobalConfig, lu ici plutôt que codé en dur, comme `duel`/`bet`.
   raid: {
     attacksPerDay: number
-    timeoutTurns: number
     minMembers: number
     levelHpBonusPct: number
     levelRewardPct: number

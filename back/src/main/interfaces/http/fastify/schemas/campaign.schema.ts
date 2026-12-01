@@ -1,6 +1,16 @@
 import { z } from 'zod/v4'
 
-import { cardArchetypeEnum } from './admin-cards.schema'
+const cellSchema = z.object({ q: z.number().int(), r: z.number().int() })
+
+export const boardViewSchema = z.object({
+  id: z.string(),
+  theme: z.string(),
+  cells: z.array(cellSchema),
+  obstacles: z.array(cellSchema),
+  holes: z.array(cellSchema),
+  deployA: z.array(cellSchema),
+  deployB: z.array(cellSchema),
+})
 
 const stageStatusEnum = z.enum(['cleared', 'current', 'locked'])
 
@@ -36,6 +46,7 @@ export const campaignStageSchema = z.object({
   isBoss: z.boolean(),
   status: stageStatusEnum,
   recommendedPower: z.number(),
+  boardId: z.string(),
   rewardPreview: rewardPreviewSchema,
   // Un slot d'ennemi par entrée (ordre = équipe). id stable pour la key React,
   // imageUrl null si pas d'apparence, power = puissance réelle de l'ennemi.
@@ -102,31 +113,25 @@ export const battleRewardsSchema = z.object({
   cardDrop: cardDropSchema.nullable(),
 })
 
-const simulatorUnitSchema = z.object({
-  id: z.string(),
-  name: z.string().optional(),
-  imageUrl: z.string().nullable().optional(),
-  rarity: z.string().nullable().optional(),
-  variant: z.string().nullable().optional(),
-  setName: z.string().nullable().optional(),
-  level: z.number().int().nullable().optional(),
-  hp: z.number().int(),
-  atk: z.number().int(),
-  def: z.number().int(),
-  spd: z.number().int(),
-  attackPattern: z.string(),
-  passiveKey: z.string().nullable(),
-  archetype: cardArchetypeEnum.nullable().optional(),
-  element: z.string().nullable().optional(),
-  palier: z.number().int(),
+// Unités et journal du moteur de grille : leurs types vivent côté domaine,
+// où ils sont testés ; le schéma ne les redécrit pas.
+const gridUnitsSchema = z.array(z.unknown())
+
+/** Avant le combat : le plateau et les deux équipes posées. */
+export const battlePrepResponseSchema = z.object({
+  board: boardViewSchema,
+  teamA: gridUnitsSchema,
+  teamB: gridUnitsSchema,
 })
 
 export const battleResponseSchema = z.object({
   won: z.boolean(),
+  board: boardViewSchema,
+  durationMs: z.number(),
   log: z.array(z.unknown()),
   rewards: battleRewardsSchema.nullable(),
-  teamA: z.array(simulatorUnitSchema),
-  teamB: z.array(simulatorUnitSchema),
+  teamA: gridUnitsSchema,
+  teamB: gridUnitsSchema,
 })
 
 export const sweepBodySchema = z.object({

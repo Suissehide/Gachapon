@@ -326,14 +326,7 @@ export class LeaderboardRepository implements ILeaderboardRepository {
         level: true,
         palier: true,
         finishes: true,
-        card: {
-          select: {
-            baseHp: true,
-            baseAtk: true,
-            baseDef: true,
-            baseSpd: true,
-          },
-        },
+        card: { select: { code: true } },
         equipment: {
           select: {
             level: true,

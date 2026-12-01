@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 // Catalogue normal : COMMON 90 / RARE 8 / EPIC 1 / LEGENDARY 1, plus une
 // unique carte LIGHT RARE dans le pool astral. Étant la seule candidate de
@@ -129,28 +130,28 @@ describe('fenêtre des paris : les tirages astraux restent invisibles', () => {
     mixedSetId = mixedSet.id
     await prisma.card.createMany({
       data: [
-        {
+        { code: testCardCode(),
           nameFr: `AWCommon${suffix}`,
           nameEn: `AWCommon${suffix}`,
           rarity: 'COMMON',
           dropWeight: WEIGHT_COMMON,
           setId: mixedSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `AWRare${suffix}`,
           nameEn: `AWRare${suffix}`,
           rarity: 'RARE',
           dropWeight: WEIGHT_RARE,
           setId: mixedSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `AWEpic${suffix}`,
           nameEn: `AWEpic${suffix}`,
           rarity: 'EPIC',
           dropWeight: WEIGHT_EPIC,
           setId: mixedSetId,
         },
-        {
+        { code: testCardCode(),
           nameFr: `AWLegendary${suffix}`,
           nameEn: `AWLegendary${suffix}`,
           rarity: 'LEGENDARY',
@@ -162,7 +163,7 @@ describe('fenêtre des paris : les tirages astraux restent invisibles', () => {
     // Unique candidate du pool astral : chaque tirage astral rend cette
     // RARE LIGHT, quelle que soit la rareté tirée aux poids ci-dessus.
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `AWAstral${suffix}`,
         nameEn: `AWAstral${suffix}`,
         rarity: 'RARE',
@@ -181,7 +182,7 @@ describe('fenêtre des paris : les tirages astraux restent invisibles', () => {
     })
     pureRareSetId = pureRareSet.id
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `AWPureRare${suffix}`,
         nameEn: `AWPureRare${suffix}`,
         rarity: 'RARE',
@@ -295,7 +296,7 @@ describe('fenêtre des paris : les tirages astraux restent invisibles', () => {
     // compter dans la fenêtre, sinon elle avancerait la garantie gelée par la
     // cote sans être vue par le pari.
     await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `AWFireRare${suffix}`,
         nameEn: `AWFireRare${suffix}`,
         rarity: 'RARE',

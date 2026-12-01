@@ -149,6 +149,8 @@ export type CardArchetype = (typeof CARD_ARCHETYPES)[number]
 
 export type Card = {
   id: string
+  /** Clé du roster et du catalogue de sorts ; absente pour une carte hors roster. */
+  code: string | null
   name: string
   imageUrl: string | null
   rarity: CardRarity
@@ -158,7 +160,6 @@ export type Card = {
   baseAtk: number
   baseDef: number
   baseSpd: number
-  passiveKey: string | null
   archetype: CardArchetype
 }
 
@@ -201,7 +202,8 @@ export type AdminCard = {
   baseAtk: number
   baseDef: number
   baseSpd: number
-  passiveKey: string | null
+  /** Au roster : élément, archétype et rareté viennent de lui, pas du formulaire. */
+  inRoster: boolean
   element: CardElement | null
   archetype: CardArchetype
   set: { id: string; name: string }

@@ -5,35 +5,14 @@ import { handleHttpError } from '../libs/httpErrorHandler.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 import type { TowerElement } from './tower.api.ts'
 
-export type RaidBossSpec = {
-  baseHp: number
-  baseAtk: number
-  baseDef: number
-  baseSpd: number
-  level: number
-  palier: number
-  attackPattern?:
-    | 'BASIC'
-    | 'AOE_3'
-    | 'MULTI_2'
-    | 'MONO_AMPLIFIED'
-    | 'MONO_DOUBLE'
-  passiveKey?: string | null
-  element?: string | null
-  appearance?: string | null
-  critRate?: number
-  critDmg?: number
-  armorPen?: number
-  lifesteal?: number
-}
-
 export type AdminRaidBoss = {
   id: string
   element: TowerElement
   name: string
   nameFr: string
   nameEn: string
-  spec: RaidBossSpec
+  /** Clé de l'illustration, ex. « monsters/bosses/BOSS-010 ». */
+  appearance: string | null
   updatedAt: string
 }
 
@@ -59,7 +38,7 @@ export const AdminRaidApi = {
   },
   patchBoss: async (
     element: TowerElement,
-    data: { nameFr?: string; nameEn?: string; spec?: RaidBossSpec },
+    data: { nameFr?: string; nameEn?: string; appearance?: string },
   ): Promise<AdminRaidBoss> => {
     const res = await fetchWithAuth(`${apiUrl}/admin/raid/bosses/${element}`, {
       method: 'PATCH',

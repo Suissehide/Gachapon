@@ -41,22 +41,9 @@ import { buildTestApp } from '../helpers/build-test-app'
 // sondes de cette suite et supprimé à la fin.
 const PROBE_CHAPTER = 777
 
-// Charges utiles minimales mais VALIDES pour les colonnes JSON de
-// `CampaignStage`. Voir le commentaire du bloc CampaignStage plus bas : la
-// forme compte, parce que `GET /campaign` lit toute la table.
-const PROBE_ENEMY_TEAM = [
-  {
-    baseHp: 10,
-    baseAtk: 1,
-    baseDef: 0,
-    baseSpd: 50,
-    level: 1,
-    palier: 1,
-    attackPattern: 'BASIC',
-   
-  },
-]
-
+// Charge utile minimale mais VALIDE pour le butin de `CampaignStage`. Voir le
+// commentaire du bloc CampaignStage plus bas : la forme compte, parce que
+// `GET /campaign` lit toute la table.
 const PROBE_LOOT_TABLE = {
   firstClear: { gold: 1, dust: 1, xp: 1 },
   farm: { gold: 1, dust: 1, xp: 1 },
@@ -382,13 +369,11 @@ describe('backfill des traductions au démarrage', () => {
     })
   })
 
-  // `enemyTeam` et `lootTable` doivent être **bien formés**, pas seulement
-  // présents : `GET /campaign` lit TOUTES les étapes de la table, quel que
-  // soit leur chapitre, et les fait passer par `enemyTeamSchema.parse()` et
-  // `extractRewardPreview()`. Des `{}` — ce qu'écrivaient ces sondes — y
-  // levaient une ZodError « expected array, received object » et un
-  // « malformed lootTable », qui sortaient en HTTP 500 dans les suites de
-  // campagne selon l'ordre de passage de Jest.
+  // `lootTable` doit être **bien formé**, pas seulement présent : `GET
+  // /campaign` lit TOUTES les étapes de la table, quel que soit leur chapitre,
+  // et les fait passer par `extractRewardPreview()`. Un `{}` y lève un
+  // « malformed lootTable », qui sort en HTTP 500 dans les suites de campagne
+  // selon l'ordre de passage de Jest.
   //
   // L'isolation par `chapter: 777` raisonnait sur les identifiants : aucune
   // autre suite n'emploie ce numéro. Mais l'isolation utile porte sur **qui
@@ -421,7 +406,6 @@ describe('backfill des traductions au démarrage', () => {
           index: 3,
           labelFr: target,
           labelEn: '',
-          enemyTeam: PROBE_ENEMY_TEAM,
           lootTable: PROBE_LOOT_TABLE,
           order: 0,
         },
@@ -447,7 +431,6 @@ describe('backfill des traductions au démarrage', () => {
           index: 10,
           labelFr: target,
           labelEn: target,
-          enemyTeam: PROBE_ENEMY_TEAM,
           lootTable: PROBE_LOOT_TABLE,
           order: 0,
         },
@@ -495,7 +478,6 @@ describe('backfill des traductions au démarrage', () => {
           element: 'FIRE',
           nameFr: RAID_BOSS_NAME.FIRE,
           nameEn: RAID_BOSS_NAME.FIRE,
-          spec: {},
         },
       })
 

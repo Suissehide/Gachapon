@@ -1,19 +1,14 @@
 import Boom from '@hapi/boom'
-import { z } from 'zod/v4'
 
 import type { Prisma } from '../../../generated/client'
 import type { EquipmentSet, EquipmentSlot } from '../../../generated/enums'
 import { errorMessage } from '../../infra/i18n/error-messages'
+import { getCurrentLocale } from '../../infra/i18n/locale-context'
 import type { IocContainer } from '../../types/application/ioc'
 import type { ITeamProgressionDomain } from '../../types/domain/team-progression/team-progression.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
-import {
-  type LogEntry,
-  type SimulatorUnit,
-  simulateBattle,
-} from '../combat/battle-simulator.domain'
 import type { CombatStatsBaseline } from '../combat/combat-stats.domain'
 import { CAMPAIGN_TEAM_KEY } from '../combat/combat-team-keys'
 import {
@@ -30,9 +25,35 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
+import { BOARDS, type Board } from '../combat/grid/board'
+import { seatUnits } from '../combat/grid/formation'
+import { gridClearFlags } from '../combat/grid/grid-clear-flags'
+import { gridUnitPower } from '../combat/grid/grid-power'
+import {
+  type GridLogEntry,
+  type GridUnit,
+  simulateGridBattle,
+} from '../combat/grid/grid-simulator'
+import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { freeRuns, withPct } from '../combat/free-battle'
-import { buildEnemySimUnits, buildPlayerSimUnits } from '../combat/sim-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
+import {
+  type BoardTheme,
+  type BoardView,
+  boardView,
+  campaignBoard,
+  campaignBoardId,
+  campaignTheme,
+  WANDERER_BOARD_ID,
+} from '../content/monsters/encounter-boards'
+import { nameEncounter } from '../content/monsters/encounter-names'
+import {
+  campaignEncounter,
+  encounterCast,
+  encounterPower,
+  hasCampaignEncounter,
+  wandererEncounter,
+} from '../content/monsters/encounters'
 import { creditTokensInTx } from '../economy/token-credit'
 import {
   INITIAL_SUBSTATS_BY_RARITY,
@@ -47,7 +68,7 @@ import {
   type SetKey,
   setBonusesFromConfig,
 } from '../equipment/set-bonuses'
-import { NORMAL_POOL_WHERE } from '../gacha/card-pools'
+import { DRAWABLE_WHERE, NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { pickVariant, pickWeightedRandom } from '../gacha/gacha.domain'
 import {
   milestoneSourceId,
@@ -58,14 +79,11 @@ import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
 import { assertFeatureUnlocked } from '../skills/feature-unlocks'
 import { CAMPAIGN_EQUIPMENT_SLOTS } from '../tower/tower-slots'
-import { deriveClearFlags } from './campaign-clear-flags'
-import { computeTeamPower, unitPower } from './campaign-power'
 import { resolveEnemyImageUrl } from './enemy-appearance'
 import {
   activeWandererQuery,
   computeLoot,
   pickLootKind,
-  wandererSoloEnemy,
 } from './wandering-monster-rules'
 
 type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
@@ -77,38 +95,6 @@ const RARITY_ORDER: Rarity[] = [
   'EPIC',
   'LEGENDARY',
 ]
-
-// Un ennemi stocké dans CampaignStage.enemyTeam (Json). Schéma Zod = source
-// unique du type + parse type-safe du Json Prisma (pas de cast unknown).
-const enemySpecSchema = z.object({
-  baseHp: z.number(),
-  baseAtk: z.number(),
-  baseDef: z.number(),
-  baseSpd: z.number(),
-  level: z.number(),
-  palier: z.number(),
-  attackPattern: z
-    .enum(['BASIC', 'AOE_3', 'MULTI_2', 'MONO_AMPLIFIED', 'MONO_DOUBLE'])
-    .optional(),
-  passiveKey: z.string().nullish(),
-  // Élément (FIRE/WATER/NATURE/EARTH/LIGHT/DARK) ; absent => neutre.
-  element: z.string().nullish(),
-  // Sous-chemin MinIO sans cards/ ni .png, ex. "monsters/slimes/SLIME-001".
-  // Purement cosmétique. Absent => placeholder côté front.
-  appearance: z.string().nullish(),
-  // Stats de stuff : absentes => valeurs de base (GlobalConfig). Point
-  // d'extension pour un seed futur (ex. boss « bourreau » à 40 % de critRate) ;
-  // aucun ennemi ne les surcharge à ce jour.
-  critRate: z.number().optional(),
-  critDmg: z.number().optional(),
-  armorPen: z.number().optional(),
-  lifesteal: z.number().optional(),
-})
-// Exportés pour wandering-monster.domain.ts : même schéma de parsing du Json
-// `enemyTeam`, pour que la vue du monstre errant lise l'ennemi de tête
-// exactement comme getCampaign le fait pour la case d'étage.
-export const enemyTeamSchema = z.array(enemySpecSchema)
-export type EnemySpec = z.infer<typeof enemySpecSchema>
 
 interface FirstClearLoot {
   gold: number
@@ -232,6 +218,8 @@ export interface CampaignStageView {
   isBoss: boolean
   status: 'cleared' | 'current' | 'locked'
   recommendedPower: number
+  /** Plateau du combat : voir `encounter-boards.ts`. */
+  boardId: string
   /** `farmDrop` : le lot unique d'une victoire de farm sur cet étage. */
   rewardPreview: RewardPreview & { farmDrop: VictoryDropPreview }
   enemies: {
@@ -509,10 +497,6 @@ function toCardCatalogEntry(c: {
 
 // Clés de config lues avant la transaction pour simuler un combat d'étage.
 const STAGE_SIM_CONFIG_KEYS = [
-  'combat.elementAdvantageMult',
-  'combat.elementAdvantageCritBonus',
-  'combat.elementDisadvantageMult',
-  'combat.defMitigationRef',
   'combat.baseCritRate',
   'combat.baseCritDmg',
   'combat.baseArmorPen',
@@ -532,6 +516,26 @@ const VARIANT_RATE_KEYS = [
 export type WandererLootView =
   | { kind: 'GOLD' | 'DUST' | 'TOKENS'; amount: number }
   | { kind: 'CARD'; amount: 1; card: CardDropPayload }
+
+/** Un combat prêt à être lancé : le plateau et les deux équipes posées. */
+export type BattlePrep = {
+  board: BoardView
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+}
+
+type StageBattle = {
+  board: Board
+  theme: BoardTheme
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+}
+
+const toPrep = ({ board, theme, teamA, teamB }: StageBattle): BattlePrep => ({
+  board: boardView(board, theme),
+  teamA,
+  teamB,
+})
 
 interface StageSimCtx {
   cfg: Record<(typeof STAGE_SIM_CONFIG_KEYS)[number], number>
@@ -605,6 +609,11 @@ export class CampaignDomain {
 
     const byChapter = new Map<number, typeof stages>()
     for (const s of stages) {
+      // Un niveau hors du contenu du jeu n'a pas d'ennemis : il n'est pas
+      // jouable, donc pas montré.
+      if (!hasCampaignEncounter(s.chapter, s.index)) {
+        continue
+      }
       const arr = byChapter.get(s.chapter) ?? []
       arr.push(s)
       byChapter.set(s.chapter, arr)
@@ -624,7 +633,7 @@ export class CampaignDomain {
     const chapters: CampaignView['chapters'] = []
     for (const [chapter, ss] of byChapter) {
       const stageViews = ss.map((s): CampaignStageView => {
-        const enemyTeam = enemyTeamSchema.parse(s.enemyTeam)
+        const enemyTeam = campaignEncounter(s.chapter, s.index)
         const preview = extractRewardPreview(
           s.lootTable,
           effects,
@@ -637,7 +646,8 @@ export class CampaignDomain {
           label: s.label,
           isBoss: s.isBoss,
           status: stageStatus(s, progress, previousChapterCleared),
-          recommendedPower: computeTeamPower(enemyTeam),
+          recommendedPower: encounterPower(enemyTeam),
+          boardId: campaignBoardId(s.chapter, s.index),
           rewardPreview: {
             ...preview,
             farmEquipmentChance,
@@ -647,10 +657,10 @@ export class CampaignDomain {
               effects.farmDustPct,
             ),
           },
-          enemies: enemyTeam.map((e, idx) => ({
-            id: `B${idx}`,
-            imageUrl: this.#resolveEnemyImage(e.appearance),
-            power: unitPower(e),
+          enemies: encounterCast(enemyTeam).map((e) => ({
+            id: e.id,
+            imageUrl: this.#resolveEnemyImage(e.imageUrl),
+            power: gridUnitPower(e),
             element: e.element ?? null,
           })),
         }
@@ -674,10 +684,12 @@ export class CampaignDomain {
     stageId: string,
   ): Promise<{
     won: boolean
-    log: unknown[]
+    board: BoardView
+    durationMs: number
+    log: GridLogEntry[]
     rewards: BattleRewards | null
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
   }> {
     return retryOnSerialization(async () => {
       // Lire la config ET les effets AVANT la transaction (évite les I/O async dans un tx Serializable)
@@ -754,9 +766,9 @@ export class CampaignDomain {
               await this.#advanceProgress(tx, userId, stage, access)
             }
 
-            const { flawless, understaffed } = deriveClearFlags(
+            const { flawless, understaffed } = gridClearFlags(
               sim.log,
-              teamUnits,
+              teamUnits.map((u) => u.id),
               stage,
             )
             await this.#achievementsDomain.track(tx, userId, {
@@ -795,6 +807,8 @@ export class CampaignDomain {
 
           return {
             won,
+            board: sim.board,
+            durationMs: sim.durationMs,
             log: sim.log,
             rewards,
             teamA: teamUnits,
@@ -813,9 +827,11 @@ export class CampaignDomain {
    */
   fightWanderer(userId: string): Promise<{
     won: boolean
-    log: unknown[]
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
+    board: BoardView
+    durationMs: number
+    log: GridLogEntry[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
     loot: WandererLootView | null
   }> {
     return retryOnSerialization(async () => {
@@ -846,18 +862,18 @@ export class CampaignDomain {
             throw Boom.notFound(errorMessage('campaign.wandererNotFound'))
           }
 
-          // Le monstre combat seul : l'équipe de l'étage fondue en un ennemi.
+          // Le monstre combat seul : un monstre offensif de l'étage, en boss.
           const sim = await this.#simulateStageInTx(
             tx,
             userId,
-            {
-              id: monster.stage.id,
-              enemyTeam: [wandererSoloEnemy(monster.stage)],
-            },
+            monster.stage,
             { cfg: c, setDefs },
+            () => wandererEncounter(monster.stage.chapter, monster.stage.index),
           )
           const battle = {
             won: sim.won,
+            board: sim.board,
+            durationMs: sim.durationMs,
             log: sim.log,
             teamA: sim.teamA,
             teamB: sim.teamB,
@@ -1358,13 +1374,13 @@ export class CampaignDomain {
     // Prefer the rolled rarity; fall back to any allowed.
     let cardsRaw = fcCardRarity
       ? await tx.card.findMany({
-          where: { rarity: fcCardRarity, set: { isActive: true } },
+          where: { ...DRAWABLE_WHERE, rarity: fcCardRarity },
           select: CARD_CATALOG_SELECT,
         })
       : []
     if (cardsRaw.length === 0) {
       cardsRaw = await tx.card.findMany({
-        where: { rarity: { in: allowedRarities }, set: { isActive: true } },
+        where: { ...DRAWABLE_WHERE, rarity: { in: allowedRarities } },
         select: CARD_CATALOG_SELECT,
       })
     }
@@ -1708,24 +1724,28 @@ export class CampaignDomain {
   }
 
   /**
-   * Équipe de campagne contre l'équipe ennemie d'un étage : résout l'équipe,
-   * construit les unités et lance la simulation. Partagé par le combat
-   * d'étage et le combat contre le monstre errant.
+   * Bâtit les deux équipes d'un niveau et les assoit sur son plateau. Les
+   * ennemis sont ceux du niveau, sauf si l'appelant en impose (monstre
+   * errant). Partagé par la préparation et le combat.
    */
-  async #simulateStageInTx(
+  async #stageBattleInTx(
     tx: PrimaTransactionClient,
     userId: string,
-    stage: { id: string; enemyTeam: Prisma.JsonValue },
+    stage: { chapter: number; index: number },
     ctx: StageSimCtx,
-  ): Promise<{
-    won: boolean
-    seed: string
-    log: LogEntry[]
-    teamA: SimulatorUnit[]
-    teamB: SimulatorUnit[]
-  }> {
+    imposed?: () => GridUnit[],
+  ): Promise<StageBattle> {
     const { cfg, setDefs } = ctx
-    const { userCardIds } = await this.#combatTeamTx.resolveIdsInTx(
+    // Une ligne de niveau que le contenu du jeu ne décrit pas n'a pas
+    // d'ennemis : elle n'est pas jouable.
+    if (!hasCampaignEncounter(stage.chapter, stage.index)) {
+      throw Boom.notFound(errorMessage('campaign.stageNotFound'))
+    }
+    const enemies = nameEncounter(
+      imposed ? imposed() : campaignEncounter(stage.chapter, stage.index),
+      getCurrentLocale(),
+    )
+    const { userCardIds, cells } = await this.#combatTeamTx.resolveIdsInTx(
       tx,
       userId,
       CAMPAIGN_TEAM_KEY,
@@ -1740,37 +1760,114 @@ export class CampaignDomain {
       armorPen: cfg['combat.baseArmorPen'],
       lifesteal: cfg['combat.baseLifesteal'],
     }
-    const teamUnits = await buildPlayerSimUnits(tx, {
+    const teamUnits = await buildPlayerGridUnits(tx, {
       userId,
       userCardIds,
+      cells,
       baseStats,
       setDefs,
       publicUrl: (key) => this.#storageClient.publicUrl(key),
     })
-    const enemyUnits = buildEnemySimUnits(
-      enemyTeamSchema.parse(stage.enemyTeam),
-      {
-        baseStats,
-        resolveImage: (appearance) => this.#resolveEnemyImage(appearance),
-      },
+    if (teamUnits.length === 0) {
+      throw Boom.badRequest(errorMessage('combat.cardsNotOwnedByPlayer'))
+    }
+    const enemyUnits = enemies.map((unit) => ({
+      ...unit,
+      imageUrl: this.#resolveEnemyImage(unit.imageUrl),
+    }))
+    // Le monstre errant a son arène ; le niveau et son boss, leur plateau.
+    const board = imposed
+      ? BOARDS[WANDERER_BOARD_ID]
+      : campaignBoard(stage.chapter, stage.index)
+    return {
+      board,
+      theme: campaignTheme(stage.chapter),
+      teamA: seatUnits(teamUnits, board.deployA),
+      teamB: seatUnits(enemyUnits, board.deployB),
+    }
+  }
+
+  /** Joue le combat d'un niveau sur la grille. */
+  async #simulateStageInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+    stage: { id: string; chapter: number; index: number },
+    ctx: StageSimCtx,
+    imposed?: () => GridUnit[],
+  ): Promise<{
+    won: boolean
+    seed: string
+    board: BoardView
+    durationMs: number
+    log: GridLogEntry[]
+    teamA: GridUnit[]
+    teamB: GridUnit[]
+  }> {
+    const { board, theme, teamA, teamB } = await this.#stageBattleInTx(
+      tx,
+      userId,
+      stage,
+      ctx,
+      imposed,
     )
     const seed = `${userId}:${stage.id}:${Date.now()}`
-    const sim = simulateBattle({
-      teamA: teamUnits,
-      teamB: enemyUnits,
-      seed,
-      elementAdvantageMult: cfg['combat.elementAdvantageMult'],
-      elementAdvantageCritBonus: cfg['combat.elementAdvantageCritBonus'],
-      elementDisadvantageMult: cfg['combat.elementDisadvantageMult'],
-      defenseK: cfg['combat.defMitigationRef'],
-    })
+    // Règles par défaut du moteur : celles sur lesquelles le contenu est réglé.
+    const sim = simulateGridBattle({ board, teamA, teamB, seed })
     return {
+      // Un combat fini au temps n'est pas une victoire.
       won: sim.won === 'A',
       seed,
+      board: boardView(board, theme),
+      durationMs: sim.durationMs,
       log: sim.log,
-      teamA: teamUnits,
-      teamB: enemyUnits,
+      teamA,
+      teamB,
     }
+  }
+
+  async #stageSimCtx(): Promise<StageSimCtx> {
+    const cfg = await this.#configService.getMany(
+      ...STAGE_SIM_CONFIG_KEYS,
+      ...SET_BONUS_CONFIG_KEYS,
+    )
+    return { cfg, setDefs: setBonusesFromConfig(cfg) }
+  }
+
+  /**
+   * Ce que le joueur voit avant de lancer un niveau : le plateau et les deux
+   * équipes posées. Ne débite rien et ne joue rien.
+   */
+  async prepareStage(userId: string, stageId: string): Promise<BattlePrep> {
+    const ctx = await this.#stageSimCtx()
+    return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
+      const stage = await tx.campaignStage.findUnique({
+        where: { id: stageId },
+      })
+      if (!stage) {
+        throw Boom.notFound(errorMessage('campaign.stageNotFound'))
+      }
+      return toPrep(await this.#stageBattleInTx(tx, userId, stage, ctx))
+    })
+  }
+
+  /** La même vue pour le monstre errant en cours. */
+  async prepareWanderer(userId: string): Promise<BattlePrep> {
+    const ctx = await this.#stageSimCtx()
+    return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
+      const monster = await tx.wanderingMonster.findFirst({
+        ...activeWandererQuery(userId, new Date()),
+        include: { stage: true },
+      })
+      if (!monster) {
+        throw Boom.notFound(errorMessage('campaign.wandererNotFound'))
+      }
+      const { stage } = monster
+      return toPrep(
+        await this.#stageBattleInTx(tx, userId, stage, ctx, () =>
+          wandererEncounter(stage.chapter, stage.index),
+        ),
+      )
+    })
   }
 
   // Résout l'apparence d'un ennemi en URL publique MinIO (préfixe env comme les

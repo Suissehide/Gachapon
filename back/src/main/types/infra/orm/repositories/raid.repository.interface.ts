@@ -1,7 +1,6 @@
 import type {
   CardElement,
   CardRarity,
-  Prisma,
   RaidTier,
   TeamRaid,
 } from '../../../../../generated/client'
@@ -32,7 +31,7 @@ export interface IRaidRepository {
     data: {
       nameFr?: string
       nameEn?: string
-      spec?: Prisma.InputJsonValue
+      appearance?: string
     },
   ): Promise<LocalizedRaidBoss>
   /** Paliers d'un niveau donné (défaut 0), triés par pct croissant. */

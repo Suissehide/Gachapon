@@ -51,7 +51,7 @@ export const ELEMENT_OPTIONS = [
   })),
 ]
 
-const ARCHETYPE_FILTER_OPTIONS = [
+export const ARCHETYPE_FILTER_OPTIONS = [
   { value: 'all', label: i18n.t('collection:filters.allMasculine') },
   ...CARD_ARCHETYPES.map((archetype) => {
     const Icon = ARCHETYPE_ICONS[archetype]

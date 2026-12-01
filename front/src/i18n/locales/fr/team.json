@@ -191,7 +191,9 @@
     "saving": "Enregistrement…",
     "validate": "Valider l'équipe",
     "slotLabel": "Slot {{n}}",
-    "removeCardAriaLabel": "Retirer la carte"
+    "removeCardAriaLabel": "Retirer la carte",
+    "placeHint": "Choisis une carte, puis une case de ton camp pour la placer.",
+    "moveCardAriaLabel": "Déplacer {{name}}"
   },
   "settingsPopup": {
     "subtitle": "Le nom et la description sont visibles par tous les membres.",
@@ -377,7 +379,7 @@
     "breadcrumbRaid": "Raid",
     "pageTitle": "Raid · {{bossName}}",
     "pageTitleFallback": "Raid",
-    "subtitle": "Une bataille de 10 tours : tout ce que tu infliges est retiré de la barre commune.",
+    "subtitle": "Une attaque dure jusqu'à la chute de ton équipe, 90 secondes au plus : tout ce que tu infliges est retiré de la barre commune.",
     "prepEyebrow_one": "Raid d'équipe · boss {{element}} · {{count}} attaque restante",
     "prepEyebrow_other": "Raid d'équipe · boss {{element}} · {{count}} attaques restantes",
     "nextTier": "Prochain palier",

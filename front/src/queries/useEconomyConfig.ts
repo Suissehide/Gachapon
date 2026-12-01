@@ -63,7 +63,6 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
   },
   raid: {
     attacksPerDay: 2,
-    timeoutTurns: 10,
     minMembers: 10,
     levelHpBonusPct: 100,
     levelRewardPct: 50,

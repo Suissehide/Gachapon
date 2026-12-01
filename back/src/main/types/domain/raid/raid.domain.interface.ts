@@ -1,8 +1,9 @@
 import type { CardRarity } from '../../../../generated/client'
 import type {
-  LogEntry,
-  SimulatorUnit,
-} from '../../../domain/combat/battle-simulator.domain'
+  GridLogEntry,
+  GridUnit,
+} from '../../../domain/combat/grid/grid-simulator'
+import type { BoardView } from '../../../domain/content/monsters/encounter-boards'
 import type { TowerElement } from '../../../domain/tower/tower-slots'
 import type { TeamWithMembers } from '../team/team.types'
 
@@ -98,9 +99,11 @@ export type RaidMemberStatsView = {
 }
 
 export type RaidAttackResult = {
-  log: LogEntry[]
-  teamA: SimulatorUnit[]
-  teamB: SimulatorUnit[]
+  board: BoardView
+  durationMs: number
+  log: GridLogEntry[]
+  teamA: GridUnit[]
+  teamB: GridUnit[]
   damage: number
   hpBefore: number
   hpAfter: number

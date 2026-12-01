@@ -1,8 +1,7 @@
 import { z } from 'zod/v4'
 
 import { TOWER_ELEMENTS } from '../../../../domain/tower/tower-slots'
-import { cardArchetypeEnum } from './admin-cards.schema'
-import { farmDropPreviewSchema } from './campaign.schema'
+import { boardViewSchema, farmDropPreviewSchema } from './campaign.schema'
 
 // Élément d'une tour — SEULEMENT les 4 du cycle (§6 design spec), jamais
 // l'énumération Prisma `CardElement` complète (6 valeurs, dont LIGHT/DARK
@@ -73,6 +72,7 @@ export const towerFloorViewSchema = z.object({
   isBoss: z.boolean(),
   status: towerFloorStatusSchema,
   recommendedPower: z.number(),
+  boardId: z.string(),
   rewardPreview: towerRewardPreviewSchema,
   enemies: z.array(towerFloorEnemySchema),
 })
@@ -154,32 +154,15 @@ export const towerSweepResponseSchema = z.object({
   energyRefunded: z.number().int(),
 })
 
-// Même forme que `simulatorUnitSchema` de campaign.schema.ts (type
-// `SimulatorUnit` partagé, battle-simulator.domain.ts) — non exporté
-// là-bas, donc redéfini ici plutôt qu'importé.
-const simulatorUnitSchema = z.object({
-  id: z.string(),
-  name: z.string().optional(),
-  imageUrl: z.string().nullable().optional(),
-  rarity: z.string().nullable().optional(),
-  variant: z.string().nullable().optional(),
-  setName: z.string().nullable().optional(),
-  level: z.number().int().nullable().optional(),
-  hp: z.number().int(),
-  atk: z.number().int(),
-  def: z.number().int(),
-  spd: z.number().int(),
-  attackPattern: z.string(),
-  passiveKey: z.string().nullable(),
-  archetype: cardArchetypeEnum.nullable().optional(),
-  element: z.string().nullable().optional(),
-  palier: z.number().int(),
-})
+// Unités et journal du moteur de grille : typés et testés côté domaine.
+const gridUnitsSchema = z.array(z.unknown())
 
 export const towerBattleResponseSchema = z.object({
   won: z.boolean(),
+  board: boardViewSchema,
+  durationMs: z.number(),
   log: z.array(z.unknown()),
   rewards: towerBattleRewardsSchema.nullable(),
-  teamA: z.array(simulatorUnitSchema),
-  teamB: z.array(simulatorUnitSchema),
+  teamA: gridUnitsSchema,
+  teamB: gridUnitsSchema,
 })

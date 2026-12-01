@@ -78,6 +78,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'media.imageTooLarge': 'Image too large (max 5 MB)',
   'media.uploadFailed': 'Upload failed',
   'cards.imageOrUrlRequired': 'Either an image file or imageUrl is required',
+  'cards.codeAlreadyUsed': 'Another card already uses the code {{code}}',
   'cards.noImageProvided': 'No image provided',
 
   // --- gacha ---
@@ -192,6 +193,8 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'combatTeam.sizeOutOfRange':
     'Team must contain 1 to {{max}} cards (got {{got}})',
   'combatTeam.cardsMustBeDistinct': 'Team cards must be distinct',
+  'combatTeam.invalidFormation':
+    'Invalid formation: one distinct cell per card, inside your deployment zone',
   'combatTeam.cardsNotOwned': 'One or more cards are not owned by the user',
   'combatTeam.campaignCannotInherit':
     'The campaign team cannot inherit from another mode',
@@ -216,6 +219,8 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'skills.featureLocked': 'Feature locked: unlock it in the skill tree',
   'tower.floorNotFound': 'Tower floor not found',
   'tower.floorLocked': 'Tower floor locked',
+  'combat.cardNotPlayable':
+    '{{name}} cannot fight yet: this card has no combat profile',
   'combat.noTeamComposed': 'Build a team in the editor before fighting',
   'combat.cardsNotOwnedByPlayer':
     'None of the provided cards belong to this player',

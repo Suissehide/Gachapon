@@ -20,7 +20,6 @@ export type AlchemyStack = {
   /** Nom localisé du set (client Prisma étendu). */
   setName: string
   archetype: CardArchetype
-  passiveKey: string | null
   palier: number
   available: number
 }
