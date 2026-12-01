@@ -17,6 +17,19 @@ const sheet = (shape: Spell['shape'], effects: Spell['effects']): Spell => ({
 })
 
 describe('describeSpell', () => {
+  it('arrondit les pourcentages : entier dès 10, une décimale en dessous', () => {
+    const s = sheet({ type: 'TARGET' }, [
+      { type: 'DAMAGE', atkPct: 46.4 },
+      { type: 'STATUS', status: 'ATK_UP', pct: 10.8, durationMs: 3000 },
+      { type: 'HEAL', maxHpPct: 2.36 },
+    ])
+    const fr = describeSpell(s, 'fr').join(' ')
+    expect(fr).toContain('46 %')
+    expect(fr).toContain('11 %')
+    expect(fr).toContain('2,4 %')
+    expect(fr).not.toMatch(/46,4|10,8|2,36/)
+  })
+
   it('décrit un dégât de zone conditionnel', () => {
     const s = sheet({ type: 'CONE', length: 3 }, [
       { type: 'DAMAGE', atkPct: 150 },

@@ -23,7 +23,12 @@ import {
 } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import { Button } from '../../ui/button.tsx'
-import { battleLogLines, type LogLine, type Who } from './battleLog.ts'
+import {
+  battleLogLines,
+  type LogLine,
+  roundPct,
+  type Who,
+} from './battleLog.ts'
 import { STATUS_ICON } from './statusIcons.ts'
 
 const SIDE_TEXT = { A: 'text-emerald-600', B: 'text-rose-500' } as const
@@ -91,7 +96,7 @@ function Line({ line }: { line: LogLine }) {
           )}
         >
           {label}
-          {line.pct !== undefined && ` ${line.pct} %`}
+          {line.pct !== undefined && ` ${roundPct(line.pct)} %`}
           {line.amount !== undefined && ` ${line.amount}`}
         </span>
         {line.resisted && ` ${t('grid.log.resisted')}`}
