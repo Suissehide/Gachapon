@@ -1,5 +1,5 @@
 import { ScrollText } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { GridBattleBase } from '../../../api/combat.api.ts'
@@ -18,6 +18,8 @@ type Props = GridBattleBase & {
   onComplete: (winner: 'A' | 'B' | null) => void
   /** La même lecture repart du début, depuis la scène. */
   onReplay?: () => void
+  /** Une sortie posée en haut à gauche, pour un écran sans bandeau de résultat. */
+  exit?: ReactNode
 }
 
 /** Un combat de grille rejoué : la scène, l'annonce des sorts et les commandes. */
@@ -29,6 +31,7 @@ export function GridBattle({
   durationMs,
   onComplete,
   onReplay,
+  exit,
 }: Props) {
   const { t } = useTranslation('combat')
   const [ready, setReady] = useState(false)
@@ -67,6 +70,7 @@ export function GridBattle({
         onReady={() => setReady(true)}
       />
       <SpellCutIn fighter={replay.casting} />
+      {exit && <div className="absolute top-3 left-3 z-40">{exit}</div>}
       {ready && !done && (
         <BattleIntro
           key={replay.run}
