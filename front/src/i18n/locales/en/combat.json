@@ -396,6 +396,7 @@
         "weak": "Elemental disadvantage"
       }
     },
-    "seconds": "{{value}}s"
+    "seconds": "{{value}}s",
+    "begin": "Battle begins"
   }
 }

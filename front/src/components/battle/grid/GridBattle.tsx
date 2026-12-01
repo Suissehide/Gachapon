@@ -3,60 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { GridBattleBase } from '../../../api/combat.api.ts'
-import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
-import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
-import { cn } from '../../../libs/utils.ts'
 import { BattleControls, StageButton } from '../BattleControls.tsx'
+import { BattleIntro, SpellCutIn, TeamBar } from './BattleHud.tsx'
 import { BattleLogPanel } from './BattleLogPanel.tsx'
 import { BattleStage } from './BattleStage.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
-import { type Fighter, PLAIN_BOARD, replayWinner } from './replay.ts'
+import { PLAIN_BOARD, replayWinner } from './replay.ts'
 import { useGridReplay } from './useGridReplay.ts'
-
-/** Annonce de sort : un cartouche en haut du plateau, du côté du lanceur. */
-function CastBanner({ fighter }: { fighter: Fighter | null }) {
-  // Le dernier lanceur reste affiché pendant la sortie du cartouche.
-  const last = useRef(fighter)
-  if (fighter) {
-    last.current = fighter
-  }
-  const shown = last.current
-  if (!shown) {
-    return null
-  }
-  const Icon = ARCHETYPE_ICONS[shown.archetype]
-  const color = shown.element ? ELEMENT_COLOR[shown.element] : 'var(--primary)'
-  return (
-    <div
-      aria-live="polite"
-      className={cn(
-        'pointer-events-none absolute top-12 z-40 flex items-stretch overflow-hidden rounded-xl border border-border bg-card shadow-lg transition-all duration-300',
-        shown.side === 'A' ? 'left-3' : 'right-3 flex-row-reverse',
-        fighter ? 'translate-y-0 opacity-100' : '-translate-y-6 opacity-0',
-      )}
-    >
-      <div
-        className="flex w-10 items-center justify-center text-white sm:w-12"
-        style={{ backgroundColor: color }}
-      >
-        <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
-      </div>
-      <div
-        className={cn(
-          'px-3 py-1.5 sm:px-4 sm:py-2',
-          shown.side === 'B' && 'text-right',
-        )}
-      >
-        <div className="font-display text-base leading-tight font-extrabold text-text sm:text-xl">
-          {shown.spellName || shown.name}
-        </div>
-        {shown.spellName && (
-          <div className="text-xs text-text-light">{shown.name}</div>
-        )}
-      </div>
-    </div>
-  )
-}
 
 const NO_CELL_CLICK = () => undefined
 
@@ -91,6 +44,10 @@ export function GridBattle({
   }, [done, log])
 
   const [logOpen, setLogOpen] = useState(false)
+  // Les cartes du joueur, dans l'ordre de l'équipe et sans les invocations.
+  const mine = teamA.flatMap(
+    (u) => replay.fighters.find((f) => f.id === u.id) ?? [],
+  )
   return (
     <BattleStage>
       <GridBattleScene
@@ -103,41 +60,42 @@ export function GridBattle({
         casting={replay.casting}
         onCellClick={NO_CELL_CLICK}
       />
-      <CastBanner fighter={replay.casting} />
-      <div
-        role="timer"
-        aria-label={t('grid.elapsed')}
-        className="pointer-events-none absolute top-3 right-3 z-40 rounded-full bg-foreground/60 px-2.5 py-1 font-display text-sm font-bold text-white tabular-nums backdrop-blur-sm"
-      >
-        {t('grid.seconds', { value: Math.floor(elapsedMs / 1000) })}
+      <SpellCutIn fighter={replay.casting} />
+      {!done && <BattleIntro key={replay.run} />}
+      <div className="absolute top-3 right-3 z-40 flex items-center gap-2">
+        <div
+          role="timer"
+          aria-label={t('grid.elapsed')}
+          className="pointer-events-none rounded-full bg-foreground/60 px-2.5 py-1 font-display text-sm font-bold text-white tabular-nums backdrop-blur-sm"
+        >
+          {t('grid.seconds', { value: Math.floor(elapsedMs / 1000) })}
+        </div>
+        <BattleControls
+          speed={replay.speed}
+          onSpeedChange={replay.setSpeed}
+          onSkip={replay.skip}
+          onReplay={replay.replay}
+          isPaused={replay.paused}
+          onTogglePause={replay.togglePause}
+          isDone={done}
+          extra={
+            <StageButton
+              label={t('grid.log.title')}
+              pressed={logOpen}
+              onClick={() => setLogOpen((open) => !open)}
+            >
+              <ScrollText className="h-4 w-4" />
+            </StageButton>
+          }
+        />
       </div>
-      <BattleControls
-        speed={replay.speed}
-        onSpeedChange={replay.setSpeed}
-        onSkip={replay.skip}
-        onReplay={replay.replay}
-        isPaused={replay.paused}
-        onTogglePause={replay.togglePause}
-        isDone={done}
-        extra={
-          <StageButton
-            label={t('grid.log.title')}
-            pressed={logOpen}
-            onClick={() => setLogOpen((open) => !open)}
-          >
-            <ScrollText className="h-4 w-4" />
-          </StageButton>
-        }
-      />
+      {/* Combat fini : le bandeau de résultat prend le bas de l'écran. */}
+      {!done && <TeamBar fighters={mine} casting={replay.casting} />}
       {logOpen && (
-        // Par-dessus le décor, entre le temps et les commandes ; sur un écran
-        // étroit, la moitié basse seulement, pour laisser voir le plateau.
+        // Par-dessus le décor, entre les commandes et les cartes ; sur un
+        // écran étroit, la moitié basse seulement, pour laisser voir le plateau.
         <BattleLogPanel
-          className={cn(
-            'absolute top-1/2 right-3 z-40 w-72 max-w-[calc(100%-1.5rem)] shadow-lg sm:top-12',
-            // Combat fini : les commandes remontent au-dessus du bandeau de résultat.
-            done ? 'bottom-36' : 'bottom-16',
-          )}
+          className="absolute top-1/2 right-3 bottom-28 z-40 w-72 max-w-[calc(100%-1.5rem)] shadow-lg sm:top-14 sm:bottom-32"
           log={log}
           teamA={teamA}
           teamB={teamB}
