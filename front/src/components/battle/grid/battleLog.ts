@@ -156,3 +156,7 @@ export function battleLogLines(
   }
   return lines
 }
+
+/** Un pourcentage lisible : entier dès 10, une décimale en dessous. */
+export const roundPct = (value: number): number =>
+  Math.abs(value) >= 10 ? Math.round(value) : Math.round(value * 10) / 10

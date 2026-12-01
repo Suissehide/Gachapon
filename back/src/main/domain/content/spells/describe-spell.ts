@@ -15,8 +15,11 @@ const t = (fr: string, en: string): Text => ({ fr, en })
 
 const num = (value: number, l: SpellLocale): string =>
   l === 'fr' ? String(value).replace('.', ',') : String(value)
+/** Lisible d'un coup d'œil : entier dès 10 %, une décimale en dessous. */
+const rounded = (value: number): number =>
+  Math.abs(value) >= 10 ? Math.round(value) : Math.round(value * 10) / 10
 const pct = (value: number, l: SpellLocale): string =>
-  l === 'fr' ? `${num(value, l)} %` : `${num(value, l)}%`
+  l === 'fr' ? `${num(rounded(value), l)} %` : `${num(rounded(value), l)}%`
 const secs = (ms: number, l: SpellLocale): string =>
   l === 'fr' ? `${num(ms / 1000, l)} s` : `${num(ms / 1000, l)}s`
 const cells = (n: number, l: SpellLocale): string =>

@@ -35,6 +35,7 @@ import {
   deployIds,
   type Fighter,
   type FxEvent,
+  hexDist,
   obstacleCells,
   rimCells,
   type TickFx,
@@ -89,6 +90,8 @@ const GAP_SPREAD = 12
 const MAX_FIT = 1.2
 /** Part de la hauteur dont le plateau remonte, pour dégager le bas de l'écran. */
 const LIFT = 0.06
+/** Retard d'allumage d'une case de zone, par case de distance au lanceur. */
+const ZONE_WAVE = 0.09
 const CAM_BACK = 40
 /** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
 const HUD_FULL_WIDTH = 820
@@ -1244,7 +1247,9 @@ export function GridBattleScene({
           from: to,
           to,
           color: caster ? elementColor(caster) : HIT_COLOR,
-          at: now,
+          // La zone part du lanceur : chaque case s'allume à son tour, de
+          // la plus proche à la plus lointaine.
+          at: now + (caster ? hexDist(caster, at) * ZONE_WAVE : 0),
           dur: 0.9,
           size: 1,
         })

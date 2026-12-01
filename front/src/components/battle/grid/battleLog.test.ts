@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { GridLogEntry, GridUnit } from '../../../api/combat.api.ts'
-import { battleLogLines } from './battleLog.ts'
+import { battleLogLines, roundPct } from './battleLog.ts'
 
 const unit = (id: string, name: string, spellName?: string, element?: string) =>
   ({ id, name, spellName, element }) as GridUnit
@@ -166,5 +166,13 @@ describe('journal de combat : statuts et éléments', () => {
       edge: 'strong',
     })
     expect(lines[5]).toMatchObject({ kind: 'attack', edge: 'weak' })
+  })
+})
+
+describe('roundPct', () => {
+  it('arrondit à l’entier dès 10, à une décimale en dessous', () => {
+    expect(roundPct(23.2)).toBe(23)
+    expect(roundPct(10.8)).toBe(11)
+    expect(roundPct(2.36)).toBe(2.4)
   })
 })
