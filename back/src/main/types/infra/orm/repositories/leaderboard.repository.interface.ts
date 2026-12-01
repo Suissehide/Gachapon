@@ -32,7 +32,8 @@ export type CombatTeamCardForPower = {
   level: number
   palier: number
   finishes: CardVariant[]
-  card: { baseHp: number; baseAtk: number; baseDef: number; baseSpd: number }
+  /** Code de roster de la carte ; `null` : elle ne combat pas. */
+  card: { code: string | null }
   equipmentBonuses: Record<string, number | undefined>[]
   /** Clés de set des pièces portées par cette carte — comptage par carte. */
   setKeys: string[]

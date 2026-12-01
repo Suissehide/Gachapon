@@ -41,8 +41,7 @@ export function enemyNameFromAppearance(
 
 /**
  * Repli générique d'un ennemi sans nom résoluble — "Ennemi 3" / "Enemy 3".
- * Source UNIQUE du gabarit : avant cette tâche, `sim-units.ts` et
- * `campaign.domain.ts` recopiaient chacun `Ennemi ${idx + 1}` en dur.
+ * Source UNIQUE du gabarit.
  */
 export function genericEnemyName(index: number): string {
   const label =

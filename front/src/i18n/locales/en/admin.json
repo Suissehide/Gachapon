@@ -41,7 +41,7 @@
       "elementPlaceholder": "None",
       "dropWeightLabel": "Drop weight",
       "archetypeLabel": "Archetype",
-      "passiveKeyLabel": "Passive (key, optional)",
+      "rosterHint": "If the image file name is a roster code (e.g. CEN-026), the roster wins: the card takes its element, archetype and rarity from it.",
       "uploadOption": "Upload",
       "libraryOption": "Library",
       "changeImage": "Change image",
@@ -50,6 +50,7 @@
       "submit": "Create"
     },
     "editSheet": {
+      "rosterLocked": "Roster card: its element, archetype and rarity come from the roster and cannot be changed here.",
       "imageLabel": "Image",
       "previewAlt": "Preview",
       "noImage": "No image",
@@ -425,11 +426,6 @@
       "nameFrLabel": "Name (French)",
       "nameEnLabel": "Name (English)",
       "appearanceLabel": "Image (MinIO key, e.g. monsters/bosses/BOSS-010)",
-      "baseAtkLabel": "Base ATK",
-      "baseDefLabel": "Base DEF",
-      "baseSpdLabel": "Base SPD",
-      "attackPatternLabel": "Attack pattern",
-      "passiveKeyLabel": "Passive (key, empty = none)",
       "save": "Save"
     },
     "tier": {
@@ -639,34 +635,6 @@
     "uptimeHours": "{{h}}h {{m}}min",
     "uptimeMinutes": "{{m}}min",
     "mbUnit": "{{value}} MB"
-  },
-  "combatDebug": {
-    "pageTitle": "Combat — Debug Battle",
-    "pageSubtitle": "Simulates a free battle to test balancing.",
-    "teamALabel": "Team A",
-    "teamBLabel": "Team B",
-    "seedLabel": "Seed",
-    "timeoutLabel": "Timeout (turns)",
-    "simulating": "Simulating…",
-    "run": "Run",
-    "errorPrefix": "Error: {{message}}",
-    "addUnit": "Add",
-    "removeUnit": "Remove",
-    "patternLabel": "Pattern",
-    "passiveLabel": "Passive",
-    "passiveNone": "(none)",
-    "tierLabel": "Tier",
-    "emptyTeam": "No unit — add at least one.",
-    "result": {
-      "teamAWins": "Team A wins",
-      "teamBWins": "Team B wins",
-      "timeout": "Timeout",
-      "animationTab": "Animation",
-      "logTab": "Log JSON",
-      "actionsCount_one": "{{count}} action",
-      "actionsCount_other": "{{count}} actions"
-    },
-    "defaultUnitName": "Player {{n}}"
   },
   "config": {
     "pageTitle": "Configuration",

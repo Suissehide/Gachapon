@@ -33,12 +33,10 @@ describe('Combat points routes & debit', () => {
         nameFr: `CPCard${suffix}`,
         nameEn: `CPCard${suffix}`,
         rarity: 'LEGENDARY',
+        // Carte du roster : sans code, elle ne peut pas combattre.
+        code: 'HUM-037',
         dropWeight: 1,
         setId: set.id,
-        baseHp: 9999,
-        baseAtk: 9999,
-        baseDef: 9999,
-        baseSpd: 9999,
       },
     })
 
@@ -63,28 +61,14 @@ describe('Combat points routes & debit', () => {
     // Weak stage with easy-to-win enemy + minimal loot table
     const stage = await postgresOrm.prisma.campaignStage.create({
       data: {
-        // Chapitre 98 et non 99 : campaign/levelup-refill.test.ts utilise 99-1
-        // avec un butin réel, alors que ce stage-ci a un butin à zéro. Partager
-        // la clé faisait hériter l'un du butin de l'autre selon l'ordre
-        // d'exécution — un fichier de test = son propre chapitre.
-        chapter: 98,
+        // Niveau 1-1 : les ennemis viennent du contenu du jeu, par chapitre et
+        // niveau. La table vient d'être vidée, le niveau est à ce fichier.
+        chapter: 1,
         index: 1,
         labelFr: 'CP-1',
         labelEn: 'CP-1',
         isBoss: false,
         order: 9801,
-        enemyTeam: [
-          {
-            baseHp: 1,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 1,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: { gold: 0, dust: 0, xp: 0 },
           farm: { gold: 0, dust: 0, xp: 0, equipmentDropChance: 0, equipmentWeights: {}, cardChance: 0 },

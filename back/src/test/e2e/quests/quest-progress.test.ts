@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
+import { testCardCode } from '../../helpers/card-code'
 
 /**
  * Cache note: QuestsDomain caches active quests with a 60s TTL per periodKey.
@@ -33,7 +34,7 @@ describe('Quest progress e2e', () => {
       data: { nameFr: `QuestSet${suffix}`, nameEn: `QuestSet${suffix}`, isActive: true },
     })
     await postgresOrm.prisma.card.create({
-      data: { nameFr: `QuestCard${suffix}`, nameEn: `QuestCard${suffix}`, rarity: 'COMMON', dropWeight: 10, setId: set.id },
+      data: { code: testCardCode(), nameFr: `QuestCard${suffix}`, nameEn: `QuestCard${suffix}`, rarity: 'COMMON', dropWeight: 10, setId: set.id },
     })
 
     // Seed a Reward template for the quest

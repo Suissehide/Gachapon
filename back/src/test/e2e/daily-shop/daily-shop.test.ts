@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 describe('Daily shop routes', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -46,7 +47,7 @@ describe('Daily shop routes', () => {
     })
     for (const rarity of ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY']) {
       await postgresOrm.prisma.card.create({
-        data: {
+        data: { code: testCardCode(),
           setId: set.id,
           nameFr: `${rarity}-card-${suffix}`,
           nameEn: `${rarity}-card-${suffix}`,

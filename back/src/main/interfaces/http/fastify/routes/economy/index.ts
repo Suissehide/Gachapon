@@ -7,6 +7,7 @@ import {
 } from '../../../../../domain/card-leveling/card-leveling.domain'
 import { FINISH_MULT } from '../../../../../domain/collection/finishes'
 import { ASCENSION_STAT_BONUS } from '../../../../../domain/combat/combat-stats.domain'
+import { DEFAULT_GRID_RULES } from '../../../../../domain/combat/grid/grid-rules'
 import {
   EQUIP_LEVEL_SCALE,
   EQUIP_MAX_LEVEL,
@@ -104,7 +105,6 @@ const economyConfigResponseSchema = z.object({
   }),
   raid: z.object({
     attacksPerDay: z.number(),
-    timeoutTurns: z.number(),
     minMembers: z.number(),
     levelHpBonusPct: z.number(),
     levelRewardPct: z.number(),
@@ -181,14 +181,10 @@ export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
         'combat.regenSeconds',
         'combat.battleCost',
         'combat.sweepCost',
-        'combat.elementAdvantageMult',
-        'combat.elementAdvantageCritBonus',
-        'combat.elementDisadvantageMult',
         'combat.baseCritRate',
         'combat.baseCritDmg',
         'combat.baseArmorPen',
         'combat.baseLifesteal',
-        'combat.defMitigationRef',
         'equip.goldCostBase',
         'equip.goldCostExp',
         'equip.salvageGoldCommon',
@@ -197,7 +193,6 @@ export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
         'equip.salvageGoldEpic',
         'equip.salvageGoldLegendary',
         'raid.attacksPerDay',
-        'raid.timeoutTurns',
         'raid.minMembers',
         'raid.levelHpBonusPct',
         'raid.levelRewardPct',
@@ -277,14 +272,16 @@ export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
           regenSeconds: c['combat.regenSeconds'],
           battleCost: c['combat.battleCost'],
           sweepCost: c['combat.sweepCost'],
-          elementAdvantageMult: c['combat.elementAdvantageMult'],
-          elementAdvantageCritBonus: c['combat.elementAdvantageCritBonus'],
-          elementDisadvantageMult: c['combat.elementDisadvantageMult'],
+          // Les règles du moteur de combat : des constantes, pas des réglages.
+          elementAdvantageMult: DEFAULT_GRID_RULES.elementAdvantageMult,
+          elementAdvantageCritBonus:
+            DEFAULT_GRID_RULES.elementAdvantageCritBonus,
+          elementDisadvantageMult: DEFAULT_GRID_RULES.elementDisadvantageMult,
           baseCritRate: c['combat.baseCritRate'],
           baseCritDmg: c['combat.baseCritDmg'],
           baseArmorPen: c['combat.baseArmorPen'],
           baseLifesteal: c['combat.baseLifesteal'],
-          defenseK: c['combat.defMitigationRef'],
+          defenseK: DEFAULT_GRID_RULES.defenseK,
         },
         equip: {
           goldCostBase: c['equip.goldCostBase'],
@@ -305,7 +302,6 @@ export const economyRouter: FastifyPluginCallbackZod = (fastify) => {
         },
         raid: {
           attacksPerDay: c['raid.attacksPerDay'],
-          timeoutTurns: c['raid.timeoutTurns'],
           minMembers: c['raid.minMembers'],
           levelHpBonusPct: c['raid.levelHpBonusPct'],
           levelRewardPct: c['raid.levelRewardPct'],

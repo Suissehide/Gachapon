@@ -29,8 +29,10 @@ import {
   MultiRunActions,
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
-import { BattleScene } from '../../components/battle/BattleScene.tsx'
+import { BoardTag } from '../../components/battle/BoardTag.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
+import { BattlePrep } from '../../components/battle/grid/BattlePrep.tsx'
+import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
 import {
   DustLootTile,
   EnergyLootTile,
@@ -90,9 +92,12 @@ function TowerFloorsPage() {
 
   const [editorOpen, setEditorOpen] = useState(false)
   const [elementsOpen, setElementsOpen] = useState(false)
-  // Étage dont la préparation a ouvert l'éditeur : on y revient à sa fermeture.
+  // Étage dont un farm interrompu a ouvert l'éditeur : on y revient à sa
+  // fermeture.
   const [prepBeforeEditor, setPrepBeforeEditor] =
     useState<TowerFloorView | null>(null)
+  // Étage en cours de placement : le plateau remplace la liste des étages.
+  const [placing, setPlacing] = useState<number | null>(null)
   const [result, setResult] = useState<TowerBattleResult | null>(null)
   // Le combat se joue d'abord en animation (comme la campagne), et seulement
   // ensuite la fenêtre de résultat s'ouvre. `sceneDone` sépare les deux temps.
@@ -114,6 +119,7 @@ function TowerFloorsPage() {
   // sur sa propre route : tout ce qui appartient à l'écran de sélection doit
   // donc se retirer explicitement pendant l'animation.
   const inBattle = result !== null && !sceneDone
+  const onBoard = inBattle || placing !== null
 
   const currentPC = combatPoints.data?.combatPoints ?? 0
   const battleCost = combatPoints.data?.battleCost ?? 0
@@ -121,11 +127,11 @@ function TowerFloorsPage() {
   const hasTeam = (team.data?.team.length ?? 0) > 0
 
   const handleFight = (floor: number) => {
-    setPrep(null)
     battle.mutate(
       { element, floor },
       {
         onSuccess: (res) => {
+          setPlacing(null)
           setSceneDone(false)
           setResult(res)
         },
@@ -194,11 +200,31 @@ function TowerFloorsPage() {
       />
       <ElementGuidePopup open={elementsOpen} onOpenChange={setElementsOpen} />
 
-      {inBattle ? (
-        <BattleScene
+      {placing !== null && !inBattle ? (
+        <BattlePrep
+          path={`/tower/${element}/${placing}/prep`}
+          teamKey={teamKey}
+          modeLabel={towerName}
+          energyCost={battleCost}
+          blocked={
+            hasTeam
+              ? currentPC < battleCost
+                ? t('combat:battlePrep.reason.energyInsufficient')
+                : battle.isPending
+                  ? t('combat:battle.inProgress')
+                  : null
+              : t('combat:battlePrep.reason.teamRequired')
+          }
+          onStart={() => handleFight(placing)}
+          onBack={() => setPlacing(null)}
+        />
+      ) : inBattle ? (
+        <GridBattle
+          board={result.board}
           teamA={result.teamA}
           teamB={result.teamB}
           log={result.log}
+          durationMs={result.durationMs}
           onComplete={() => setSceneDone(true)}
         />
       ) : (
@@ -235,13 +261,13 @@ function TowerFloorsPage() {
         sweepCost={sweepCost}
         sweepPending={sweep.isPending}
         hasTeam={hasTeam}
-        onFight={() => prep && handleFight(prep.index)}
-        onSweep={(runs) => prep && handleSweep(prep, runs)}
-        onEditTeam={() => {
-          setPrepBeforeEditor(prep)
-          setPrep(null)
-          setEditorOpen(true)
+        onFight={() => {
+          if (prep) {
+            setPlacing(prep.index)
+            setPrep(null)
+          }
         }}
+        onSweep={(runs) => prep && handleSweep(prep, runs)}
         onClose={() => setPrep(null)}
       />
 
@@ -250,11 +276,10 @@ function TowerFloorsPage() {
           bandeau le signale). Il remplace le résumé d'équipe local, qui
           disait moins pour la même place.
 
-          Masqué pendant l'animation de combat : il servait à composer son
-          équipe AVANT de lancer, et son bouton « Modifier » n'a plus de sens
-          une fois le combat parti. La campagne n'a pas ce cas — elle quitte
+          Masqué pendant le placement et l'animation de combat : le plateau
+          porte alors ses propres commandes. La campagne n'a pas ce cas — elle quitte
           la page pour combattre. */}
-      {!inBattle && (
+      {!onBoard && (
         <TeamDock
           team={team.data?.team ?? []}
           onEdit={() => setEditorOpen(true)}
@@ -454,7 +479,6 @@ function TowerPrepPopup({
   hasTeam,
   onFight,
   onSweep,
-  onEditTeam,
   onClose,
 }: {
   floor: TowerFloorView | null
@@ -468,7 +492,6 @@ function TowerPrepPopup({
   hasTeam: boolean
   onFight: () => void
   onSweep: (runs: number) => void
-  onEditTeam: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation('combat')
@@ -476,10 +499,10 @@ function TowerPrepPopup({
     return null
   }
 
-  // Un étage déjà franchi ne se rejoue qu'en combat multiple, comme un niveau
-  // de campagne terminé : le bouton « Combattre » cède sa place au bloc de
-  // passages, et l'animation de combat avec lui.
+  // Un étage déjà franchi se farme en combat multiple ; le rejouer à l'écran
+  // reste possible, au second plan.
   const isCleared = floor.status === 'cleared'
+  const canFight = team.length > 0 && currentPC >= battleCost && !isPending
 
   // Le libellé dit POURQUOI c'est bloqué, comme en campagne.
   const fightLabel = team.length
@@ -510,6 +533,7 @@ function TowerPrepPopup({
           }
           enemies={floor.enemies}
           isBoss={floor.isBoss}
+          boardId={floor.boardId}
           recommendedPower={floor.recommendedPower}
           team={team}
           currentPC={currentPC}
@@ -526,14 +550,11 @@ function TowerPrepPopup({
               />
             ) : undefined
           }
-          fightLabel={isCleared ? undefined : fightLabel}
-          canFight={
-            isCleared
-              ? undefined
-              : team.length > 0 && currentPC >= battleCost && !isPending
+          fightLabel={
+            isCleared ? t('combat:battlePrep.replayFight') : fightLabel
           }
-          onFight={isCleared ? undefined : onFight}
-          onEditTeam={onEditTeam}
+          canFight={canFight}
+          onFight={isCleared && !canFight ? undefined : onFight}
           onClose={onClose}
         />
       </PopupContent>
@@ -732,6 +753,7 @@ function FloorRow({
           >
             {floor.label}
           </span>
+          {!isLocked && <BoardTag boardId={floor.boardId} focusable />}
         </div>
       </div>
 

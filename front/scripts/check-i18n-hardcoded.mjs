@@ -1110,7 +1110,12 @@ async function main() {
     }
   }
   const targets = [...collected].filter(
-    (f) => !isUnder(f, LOCALES_DIR) && path.basename(f) !== 'routeTree.gen.ts',
+    (f) =>
+      !isUnder(f, LOCALES_DIR) &&
+      path.basename(f) !== 'routeTree.gen.ts' &&
+      // Un test n'est pas affiché : ses intitulés sont en français, comme
+      // les commentaires.
+      !/\.test\.tsx?$/.test(f),
   )
 
   let violationCount = 0

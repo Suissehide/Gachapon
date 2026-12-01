@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
+import { cardBaseStats } from '../../../../../domain/combat/grid/grid-card-power'
 import { errorMessage } from '../../../../../infra/i18n/error-messages'
 import type { CardRarity } from '../../../../../types/domain/gacha/gacha.types'
 import {
@@ -58,6 +59,7 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
       return {
         cards: cards.map((c) => ({
           id: c.id,
+          code: c.code,
           name: c.name,
           imageUrl: resolveUrl(c.imageUrl),
           rarity: c.rarity,
@@ -83,7 +85,11 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
       if (!card) {
         throw Boom.notFound(errorMessage('collection.cardNotFound'))
       }
-      return { ...card, imageUrl: resolveUrl(card.imageUrl) }
+      return {
+        ...card,
+        ...cardBaseStats(card.code),
+        imageUrl: resolveUrl(card.imageUrl),
+      }
     },
   )
 
@@ -109,16 +115,13 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
           id: uc.id,
           card: {
             id: uc.card.id,
+            code: uc.card.code,
             name: uc.card.name,
             imageUrl: resolveUrl(uc.card.imageUrl),
             rarity: uc.card.rarity,
             element: uc.card.element,
             set: { id: uc.card.set.id, name: uc.card.set.name },
-            baseHp: uc.card.baseHp,
-            baseAtk: uc.card.baseAtk,
-            baseDef: uc.card.baseDef,
-            baseSpd: uc.card.baseSpd,
-            passiveKey: uc.card.passiveKey,
+            ...cardBaseStats(uc.card.code),
             archetype: uc.card.archetype,
           },
           finishes: uc.finishes,

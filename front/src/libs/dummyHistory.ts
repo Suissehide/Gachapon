@@ -10,9 +10,14 @@ export type DummyTry = {
   /** Élément de chaque carte de l'équipe (null = neutre). */
   team: (string | null)[]
   totalDamage: number
-  turns: number
+  /** Durée du combat, en millisecondes. */
+  durationMs: number
   damageByDummy: number[]
 }
+
+/** Dégâts par seconde d'un essai, arrondis. */
+export const damagePerSecond = (totalDamage: number, durationMs: number) =>
+  durationMs > 0 ? Math.round(totalDamage / (durationMs / 1000)) : 0
 
 const MAX_TRIES = 20
 const storageKey = (userId: string) => `dummy-history:${userId}`
@@ -24,7 +29,10 @@ export function readDummyHistory(userId: string): DummyTry[] {
     const parsed: unknown = JSON.parse(
       localStorage.getItem(storageKey(userId)) ?? '[]',
     )
-    return Array.isArray(parsed) ? (parsed as DummyTry[]) : []
+    // Un essai sans durée ne se compare pas aux autres : il est écarté.
+    return Array.isArray(parsed)
+      ? (parsed as DummyTry[]).filter((t) => typeof t.durationMs === 'number')
+      : []
   } catch {
     return []
   }

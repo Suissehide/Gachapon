@@ -1,12 +1,17 @@
+import Boom from '@hapi/boom'
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 import { z } from 'zod/v4'
 
+import { cardSpellView } from '../../../../../domain/content/spells/card-spell-view'
 import {
-  combatDebugBattleBodySchema,
-  combatDebugBattleResponseSchema,
   combatDummyBodySchema,
   combatDummyResponseSchema,
   combatPointsResponseSchema,
+  combatSpellDemoQuerySchema,
+  combatSpellDemoResponseSchema,
+  combatSpellParamSchema,
+  combatSpellQuerySchema,
+  combatSpellResponseSchema,
   combatTeamKeyParamSchema,
   combatTeamPutBodySchema,
   combatTeamResponseSchema,
@@ -14,13 +19,8 @@ import {
 } from '../../schemas/combat.schema'
 
 export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
-  const {
-    combatTeamTx,
-    combatDebugDomain,
-    combatPointsTx,
-    storageClient,
-    trainingDummyDomain,
-  } = fastify.iocContainer
+  const { combatTeamTx, combatPointsTx, storageClient, trainingDummyDomain } =
+    fastify.iocContainer
 
   // The team query returns raw image storage keys; front-end consumers expect
   // resolved public URLs (same as /collection and /gacha). Wrap once here.
@@ -102,6 +102,7 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
         request.user.userID,
         request.params.key,
         request.body.userCardIds,
+        request.body.cells,
       )
       return { team: team.map(withPublicImage), inherited }
     },
@@ -137,19 +138,47 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
       trainingDummyDomain.fight(request.user.userID, request.body.dummies),
   )
 
-  fastify.post(
-    '/combat/debug/battle',
+  // Donnée de catalogue, comme /economy/config : lisible sans session.
+  fastify.get(
+    '/combat/spells/:code',
     {
-      onRequest: [
-        fastify.verifySessionCookie,
-        fastify.requireRole('SUPER_ADMIN'),
-      ],
       schema: {
-        hide: true,
-        body: combatDebugBattleBodySchema,
-        response: { 200: combatDebugBattleResponseSchema },
+        summary: 'Spell of a card, described at a given palier',
+        params: combatSpellParamSchema,
+        querystring: combatSpellQuerySchema,
+        response: { 200: combatSpellResponseSchema },
       },
     },
-    (request) => combatDebugDomain.run(request.body),
+    (request) => {
+      const view = cardSpellView(request.params.code, request.query.palier)
+      if (!view) {
+        throw Boom.notFound('Sort introuvable')
+      }
+      return view
+    },
+  )
+
+  // Catalogue aussi : la démo ne dépend d'aucun joueur.
+  fastify.get(
+    '/combat/spells/:code/demo',
+    {
+      schema: {
+        summary: 'A card casting its spell once on training dummies',
+        params: combatSpellParamSchema,
+        querystring: combatSpellDemoQuerySchema,
+        response: { 200: combatSpellDemoResponseSchema },
+      },
+    },
+    async (request) => {
+      const demo = await trainingDummyDomain.spellDemo(
+        request.params.code,
+        request.query.palier,
+        request.query.level,
+      )
+      if (!demo) {
+        throw Boom.notFound('Sort introuvable')
+      }
+      return demo
+    },
   )
 }

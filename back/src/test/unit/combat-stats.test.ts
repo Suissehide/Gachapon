@@ -7,7 +7,6 @@ import {
   effectiveEquipmentBonuses,
 } from '../../main/domain/equipment/equipment-progression'
 import { computeSetBonuses, setBonusesFromConfig } from '../../main/domain/equipment/set-bonuses'
-import { PROFILS } from '../helpers/passive-power'
 
 const BASE = {
   baseHp: 200,
@@ -17,6 +16,9 @@ const BASE = {
 }
 
 const BASES_COMBAT = { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 }
+
+// Stats de base d'un tank épique : la carte dont la DEF pèse le plus.
+const TANK = { baseHp: 408, baseAtk: 31, baseDef: 55, baseSpd: 88 }
 
 describe('combat-stats: computeFinalStats', () => {
   it('returns base stats at level 1, palier 1, NORMAL, no equipment', () => {
@@ -350,7 +352,7 @@ describe('défense : repères de fin de jeu', () => {
   const DEFENSE_K = 1000
   const defTank = (finishes: ('BRILLIANT' | 'HOLOGRAPHIC')[], equipment = [{}]) =>
     computeFinalStats({
-      ...PROFILS.Tank, level: 70, palier: 7, finishes, equipment, baseStats: BASES_COMBAT,
+      ...TANK, level: 70, palier: 7, finishes, equipment, baseStats: BASES_COMBAT,
     }).def
   const mainStat = (stat: 'defFlat' | 'defPct', rarity: string) => {
     const piece = buildEquipmentCatalog().find(
@@ -378,7 +380,7 @@ describe('défense : repères de fin de jeu', () => {
     // (plastron, gants, ceinture), légendaires au niveau max, et sur chacune
     // des 7 pièces une sous-stat DEF % de 12 (tirage moyen de 3-8 % plus un
     // palier). Mesuré à ~79,9 % au seuil K = 1 000 : le plafond se règle par
-    // K (GlobalConfig `combat.defMitigationRef`), pas en touchant ce test.
+    // K (`defenseK` des règles du moteur), pas en touchant ce test.
     const principale = () =>
       effectiveEquipmentBonuses(
         mainStat('defPct', 'LEGENDARY'), EQUIP_MAX_LEVEL, [{ key: 'defPct', value: 12 }],

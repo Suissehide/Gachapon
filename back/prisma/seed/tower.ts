@@ -19,7 +19,6 @@ export async function seedTowerFloors(tx: Tx): Promise<void> {
       update: {
         labelFr: etage.labelFr,
         labelEn: etage.labelEn,
-        enemyTeam: etage.enemyTeam,
         lootTable: etage.lootTable,
         order: etage.order,
       },

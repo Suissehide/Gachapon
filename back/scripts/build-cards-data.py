@@ -23,7 +23,6 @@ ART_ROOT = Path('/Volumes/Elements/Gachapon/cards_final')
 SCRIPTS = Path(__file__).resolve().parent
 FAMILIES_PATH = SCRIPTS / 'families.json'
 JSON_PATH = SCRIPTS / 'import-cards' / 'cards-data.json'
-PASSIVES_TS = SCRIPTS.parent / 'src/main/domain/combat/passives.ts'
 
 RARETES = {
     'Commun': 'COMMON',
@@ -53,7 +52,7 @@ ARCHETYPES = {
 
 DROP_WEIGHT = {'COMMON': 85, 'UNCOMMON': 38, 'RARE': 16, 'EPIC': 4, 'LEGENDARY': 1}
 
-# Les colonnes Élément et Passif sont au format « Libellé (CLÉ) » ; la clé fait foi.
+# La colonne Élément est au format « Libellé (CLÉ) » ; la clé fait foi.
 CLE_ENTRE_PARENTHESES = re.compile(r'\(([A-Z_]+)\)\s*$')
 SUFFIXE_PNG = re.compile(r'_\d{5}_(?=\.png$)', re.I)
 
@@ -66,13 +65,6 @@ def cle(valeur, colonne, ident):
     if not trouve:
         raise SystemExit(f'✗ {ident} : colonne {colonne} illisible -> {valeur!r}')
     return trouve.group(1)
-
-
-def passifs_valides() -> set[str]:
-    """Clés du type PassiveKey (passives.ts), pour refuser un passif inventé."""
-    source = PASSIVES_TS.read_text(encoding='utf-8')
-    union = source.split('export type PassiveKey =', 1)[1].split('export ', 1)[0]
-    return set(re.findall(r"'([A-Z_]+)'", union))
 
 
 def ids_avec_image(dossier: str) -> set[str] | None:
@@ -111,7 +103,6 @@ def main() -> None:
         if not slug.startswith('_') and f.get('sheet')
     }
     par_onglet = {f['sheet']: (slug, f) for slug, f in familles.items()}
-    passifs = passifs_valides()
 
     wb = openpyxl.load_workbook(XLSX, data_only=True, read_only=True)
     ws = wb['Production']
@@ -135,21 +126,13 @@ def main() -> None:
         rarete = RARETES.get(ligne[col['Rareté']])
         if not rarete:
             raise SystemExit(f'✗ {ident} : rareté inconnue -> {ligne[col["Rareté"]]!r}')
-        passif = cle(ligne[col['Passif']], 'Passif', ident)
         archetype = ARCHETYPES.get(ligne[col['Archétype']])
         if not archetype:
             raise SystemExit(f"✗ {ident} : archétype inconnu -> {ligne[col['Archétype']]!r}")
-        if passif and passif not in passifs:
-            raise SystemExit(f'✗ {ident} : passif absent de passives.ts -> {passif}')
         cartes.setdefault(onglet, []).append({
             'id': ident,
             'name': ligne[col['Nom de la carte']],
             'rarity': rarete,
-            'hp': ligne[col['PV']],
-            'atk': ligne[col['ATQ']],
-            'def': ligne[col['DEF']],
-            'spd': ligne[col['VIT']],
-            'passiveKey': passif,
             'folder': slug,
             'dropWeight': DROP_WEIGHT[rarete],
             'element': cle(ligne[col['Élément']], 'Élément', ident),

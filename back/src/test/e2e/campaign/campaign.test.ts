@@ -2,6 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { CAMPAIGN_TEAM_KEY } from '../../../main/domain/combat/combat-team-keys'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
+import { CARD_ROSTER } from '../../../main/domain/content/card-roster'
+import {
+  campaignEncounter,
+  encounterPower,
+  stageSize,
+} from '../../../main/domain/content/monsters/encounters'
+import { cardSpell } from '../../../main/domain/content/spells/catalog'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { setCombatTeam } from '../../helpers/combat-team-fixture'
 import {
@@ -64,15 +71,13 @@ describe('Campaign routes', () => {
         nameFr: `CampCard${suffix}`,
         nameEn: `CampCard${suffix}`,
         rarity: 'LEGENDARY',
+          // Carte du roster : sans code, elle ne peut pas combattre.
+          code: 'ANG-030',
         dropWeight: 1,
         setId: set.id,
         // Clé de stockage brute, comme en base : c'est le back qui doit la
         // convertir en URL publique avant de la servir (cf. l'étage 1-3).
         imageUrl: `staging/cards/camp/${suffix}.png`,
-        baseHp: 5000,
-        baseAtk: 500,
-        baseDef: 100,
-        baseSpd: 200,
       },
     })
 
@@ -142,19 +147,6 @@ describe('Campaign routes', () => {
         labelEn: '1-1',
         isBoss: false,
         order: 1,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-            // Stats écrites à la main (non mises à l'échelle par enemyScale) => 1.
-           
-          },
-        ],
         lootTable: {
           firstClear: {
             gold: 200,
@@ -211,18 +203,6 @@ describe('Campaign routes', () => {
         labelEn: '1-2',
         isBoss: false,
         order: 2,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: {
             gold: 10,
@@ -257,18 +237,6 @@ describe('Campaign routes', () => {
         labelEn: '1-3',
         isBoss: false,
         order: 3,
-        enemyTeam: [
-          {
-            baseHp: 10,
-            baseAtk: 1,
-            baseDef: 0,
-            baseSpd: 50,
-            level: 1,
-            palier: 1,
-            attackPattern: 'BASIC',
-           
-          },
-        ],
         lootTable: {
           firstClear: {
             gold: 10,
@@ -422,6 +390,44 @@ describe('Campaign routes', () => {
     expect(stage?.status).toBe('current')
   })
 
+  it('GET /prep — le plateau et les deux équipes posées, sans débit d’énergie', async () => {
+    const prisma = (app as any).iocContainer.postgresOrm.prisma
+    const energy = async () =>
+      (await prisma.userCard.findUniqueOrThrow({
+        where: { id: userCardId },
+        include: { user: true },
+      })).user.combatPoints
+    const before = await energy()
+    const res = await app.inject({
+      method: 'GET',
+      url: `/campaign/stages/${stage1Id}/prep`,
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as {
+      board: { id: string; obstacles: unknown[]; holes: unknown[] }
+      teamA: { id: string; cell: { q: number } }[]
+      teamB: { id: string; cell: { q: number } }[]
+      log?: unknown
+    }
+    expect(body.board).toMatchObject({ id: 'plain', theme: 'meadow', obstacles: [], holes: [] })
+    expect((body.board as unknown as { cells: unknown[] }).cells).toHaveLength(37)
+    expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
+    expect(body.teamA[0]?.cell.q).toBeLessThan(0)
+    expect(body.teamB.length).toBeGreaterThan(0)
+    expect(body.teamB.every((u) => u.cell.q > 0)).toBe(true)
+    expect(body.log).toBeUndefined()
+    expect(await energy()).toBe(before)
+  })
+
+  it('GET /prep exige une session', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/campaign/stages/${stage1Id}/prep`,
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
   it('POST /battle — wins stage 1 with firstClear rewards', async () => {
     const res = await app.inject({
       method: 'POST',
@@ -432,35 +438,152 @@ describe('Campaign routes', () => {
     const body = res.json() as {
       won: boolean
       rewards: { isFirstClear: boolean; gold: number; dust: number; xp: number } | null
-      teamA: { archetype?: string | null }[]
-      teamB: { archetype?: string | null }[]
-      log: { type: string; attackerId?: string; ultimate?: string }[]
+      durationMs: number
+      teamA: { id: string; cell: { q: number; r: number }; spell?: { id: string }; archetype?: string | null }[]
+      teamB: { id: string; name?: string; nameEn?: string; cell: { q: number; r: number } }[]
+      log: { type: string }[]
     }
     expect(body.won).toBe(true)
     expect(body.rewards?.isFirstClear).toBe(true)
     expect(body.rewards?.gold).toBe(200)
     expect(body.rewards?.dust).toBe(50)
     expect(body.rewards?.xp).toBe(30)
-    expect(Array.isArray(body.teamA)).toBe(true)
-    expect(Array.isArray(body.teamB)).toBe(true)
-    expect(body.teamA.length).toBe(1)
-    expect(body.teamB.length).toBe(1)
-    // L'archétype (défaut BALANCED pour une carte créée hors import) arrive
-    // au simulateur : l'unité alliée le porte, l'ennemi non.
-    expect(body.teamA[0].archetype).toBe('BALANCED')
-    expect(body.teamB[0].archetype ?? null).toBeNull()
-    const ultimes = body.log.filter(
-      (e) => e.type === 'ATTACK' && e.attackerId === 'A0' && e.ultimate,
+    // Le combat est celui du moteur de grille : la carte du joueur placée,
+    // avec le sort et le rôle de sa fiche de roster, face aux monstres du
+    // niveau 1-1.
+    expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
+    expect(body.teamA[0]?.cell.q).toBeLessThan(0)
+    expect(body.teamA[0]?.spell?.id).toBe(cardSpell('ANG-030').spell.id)
+    // Le sort porte son nom, dans la langue de la requête : l'anglais par défaut.
+    expect((body.teamA[0] as { spellName?: string }).spellName).toBe(
+      cardSpell('ANG-030').nameEn,
     )
-    const actionsA0 = body.log.filter(
-      (e) => e.type === 'ATTACK' && e.attackerId === 'A0',
+    expect(body.teamA[0]?.archetype).toBe(CARD_ROSTER['ANG-030']?.archetype)
+    expect(body.teamB.map((u) => u.id)).toEqual(
+      campaignEncounter(1, 1).map((u) => u.id),
     )
-    // Dès la 3e action de la carte, un coup est marqué ultime.
-    if (actionsA0.length >= 3) {
-      expect(ultimes.length).toBeGreaterThan(0)
-      expect(ultimes.every((e) => e.ultimate === 'BALANCED')).toBe(true)
+    expect(body.teamB).toHaveLength(stageSize(1))
+    expect(body.teamB.every((u) => u.cell.q > 0)).toBe(true)
+    // Chaque ennemi porte un nom, et un seul : celui de la langue demandée.
+    expect(body.teamB.every((u) => u.name && u.nameEn === undefined)).toBe(true)
+    // Le chapitre 1 se joue en plaine.
+    expect((res.json() as { board: unknown }).board).toMatchObject({ id: 'plain', theme: 'meadow', obstacles: [], holes: [] })
+    const list = await app.inject({
+      method: 'GET',
+      url: '/campaign',
+      headers: { cookie: cookies },
+    })
+    const stages = (
+      list.json() as {
+        chapters: { stages: { chapter: number; boardId: string }[] }[]
+      }
+    ).chapters.flatMap((c) => c.stages)
+    expect(stages.length).toBeGreaterThan(0)
+    expect(stages.every((s) => typeof s.boardId === 'string')).toBe(true)
+    const first = stages.filter((s) => s.chapter === 1)
+    expect(first.length).toBeGreaterThan(0)
+    expect(first.every((s) => s.boardId === 'plain')).toBe(true)
+    expect(body.durationMs).toBeGreaterThan(0)
+    expect(body.log.at(-1)?.type).toBe('WIN')
+  })
+
+  it('GET /campaign — les ennemis et la puissance d’un niveau viennent du contenu de grille', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/campaign',
+      headers: { cookie: cookies },
+    })
+    const stage = (
+      res.json() as {
+        chapters: {
+          stages: {
+            id: string
+            recommendedPower: number
+            enemies: { id: string; power: number }[]
+          }[]
+        }[]
+      }
+    ).chapters
+      .flatMap((c) => c.stages)
+      .find((s) => s.id === stage1Id)
+    const encounter = campaignEncounter(1, 1)
+    expect(stage?.enemies.map((e) => e.id)).toEqual(encounter.map((u) => u.id))
+    expect(stage?.recommendedPower).toBe(encounterPower(encounter))
+  })
+
+  it('un niveau que le contenu du jeu ne décrit pas n’est ni montré ni jouable', async () => {
+    const prisma = (app as any).iocContainer.postgresOrm.prisma
+    const stray = await prisma.campaignStage.create({
+      data: {
+        chapter: 77,
+        index: 1,
+        labelFr: '77-1',
+        labelEn: '77-1',
+        isBoss: false,
+        order: 7701,
+        lootTable: {},
+      },
+    })
+    try {
+      const view = await app.inject({
+        method: 'GET',
+        url: '/campaign',
+        headers: { cookie: cookies },
+      })
+      expect(view.statusCode).toBe(200)
+      expect(
+        (view.json() as { chapters: { chapter: number }[] }).chapters.map(
+          (c) => c.chapter,
+        ),
+      ).not.toContain(77)
+      const fight = await app.inject({
+        method: 'POST',
+        url: `/campaign/stages/${stray.id}/battle`,
+        headers: { cookie: cookies },
+      })
+      // Verrouillé (403) ou introuvable (404) selon la progression du joueur :
+      // dans les deux cas un refus net, jamais une erreur serveur.
+      expect([403, 404]).toContain(fight.statusCode)
+    } finally {
+      await prisma.campaignStage.delete({ where: { id: stray.id } })
     }
-    expect(body.log.some((e) => e.type === 'ATTACK' && e.attackerId !== 'A0' && e.ultimate)).toBe(false)
+  })
+
+  it('POST /battle — une carte sans code de roster est refusée, sans débit d’énergie', async () => {
+    const prisma = (app as any).iocContainer.postgresOrm.prisma
+    const owner = await prisma.userCard.findUniqueOrThrow({
+      where: { id: userCardId },
+      include: { card: true },
+    })
+    // Dans un set inactif : la carte ne doit pas entrer dans le butin.
+    const shelf = await prisma.cardSet.create({
+      data: { nameFr: `SansCode${suffix}`, nameEn: `NoCode${suffix}`, isActive: false },
+    })
+    const loose = await prisma.card.create({
+      data: {
+        nameFr: `SansCode${suffix}`,
+        nameEn: `NoCode${suffix}`,
+        rarity: 'COMMON',
+        setId: shelf.id,
+      },
+    })
+    const uc = await prisma.userCard.create({
+      data: { userId: owner.userId, cardId: loose.id },
+    })
+    await setCombatTeam(app, cookies, CAMPAIGN_TEAM_KEY, [userCardId, uc.id])
+    const energy = async () =>
+      (await prisma.user.findUniqueOrThrow({ where: { id: owner.userId } }))
+        .combatPoints
+    const before = await energy()
+    const res = await app.inject({
+      method: 'POST',
+      url: `/campaign/stages/${stage1Id}/battle`,
+      headers: { cookie: cookies },
+    })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().message).toContain(`NoCode${suffix}`)
+    expect(await energy()).toBe(before)
+    await setCombatTeam(app, cookies, CAMPAIGN_TEAM_KEY, [userCardId])
   })
 
   it('la pièce de premier passage ci-dessus fait progresser une quête EQUIPMENT_OBTAINED', async () => {

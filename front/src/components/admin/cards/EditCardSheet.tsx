@@ -22,11 +22,6 @@ export type EditCardPayload = {
   nameEn: string
   rarity: string
   dropWeight: number
-  baseHp: number
-  baseAtk: number
-  baseDef: number
-  baseSpd: number
-  passiveKey: string | null
   element: CardElement | null
   archetype: CardArchetype
   imageUrl?: string | null
@@ -110,27 +105,16 @@ function EditCardForm({
       nameEn: item.nameEn,
       rarity: item.rarity,
       dropWeight: item.dropWeight as number | undefined,
-      baseHp: item.baseHp as number | undefined,
-      baseAtk: item.baseAtk as number | undefined,
-      baseDef: item.baseDef as number | undefined,
-      baseSpd: item.baseSpd as number | undefined,
-      passiveKey: item.passiveKey ?? '',
       element: (item.element ?? '') as CardElement | '',
       archetype: item.archetype,
       image: null as File | null,
     },
     onSubmit: ({ value }) => {
-      const trimmedPassive = value.passiveKey.trim()
       onSave({
         nameFr: value.nameFr,
         nameEn: value.nameEn,
         rarity: value.rarity,
         dropWeight: value.dropWeight ?? 1,
-        baseHp: value.baseHp ?? item.baseHp,
-        baseAtk: value.baseAtk ?? item.baseAtk,
-        baseDef: value.baseDef ?? item.baseDef,
-        baseSpd: value.baseSpd ?? item.baseSpd,
-        passiveKey: trimmedPassive === '' ? null : trimmedPassive,
         element: value.element === '' ? null : value.element,
         archetype: value.archetype,
         ...resolveImageFields({
@@ -164,6 +148,7 @@ function EditCardForm({
           <f.Select
             label={t('cards.createSheet.rarityLabel')}
             options={RARITY_OPTIONS}
+            disabled={item.inRoster}
           />
         )}
       </form.AppField>
@@ -173,6 +158,7 @@ function EditCardForm({
             label={t('cards.createSheet.elementLabel')}
             options={ELEMENT_SELECT_OPTIONS}
             placeholder={t('cards.createSheet.elementPlaceholder')}
+            disabled={item.inRoster}
           />
         )}
       </form.AppField>
@@ -181,30 +167,17 @@ function EditCardForm({
           <f.Select
             label={t('cards.createSheet.archetypeLabel')}
             options={ARCHETYPE_OPTIONS}
+            disabled={item.inRoster}
           />
         )}
       </form.AppField>
+      {item.inRoster && (
+        <p className="text-xs text-text-light">
+          {t('cards.editSheet.rosterLocked')}
+        </p>
+      )}
       <form.AppField name="dropWeight">
         {(f) => <f.Number label={t('cards.createSheet.dropWeightLabel')} />}
-      </form.AppField>
-
-      <div className="grid grid-cols-2 gap-3">
-        <form.AppField name="baseHp">
-          {(f) => <f.Number label={t('common:stats.hp')} />}
-        </form.AppField>
-        <form.AppField name="baseAtk">
-          {(f) => <f.Number label={t('common:stats.atk')} />}
-        </form.AppField>
-        <form.AppField name="baseDef">
-          {(f) => <f.Number label={t('common:stats.def')} />}
-        </form.AppField>
-        <form.AppField name="baseSpd">
-          {(f) => <f.Number label={t('common:stats.spd')} />}
-        </form.AppField>
-      </div>
-
-      <form.AppField name="passiveKey">
-        {(f) => <f.Input label={t('cards.createSheet.passiveKeyLabel')} />}
       </form.AppField>
 
       {/* Image section */}

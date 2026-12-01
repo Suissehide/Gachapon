@@ -24,7 +24,6 @@ import {
   DUMMY_TEAM_LABEL,
 } from '../../constants/combatTeam.constant.ts'
 import {
-  ATTACK_PATTERNS,
   DEFAULT_DUMMY,
   dummySetupSearchSchema,
   MAX_DUMMIES,
@@ -32,6 +31,7 @@ import {
 import { currentLocale } from '../../i18n/index.ts'
 import {
   type DummyTry,
+  damagePerSecond,
   readDummyHistory,
   readDummySettings,
   saveDummySettings,
@@ -68,7 +68,7 @@ function elementColor(element: string | null): string {
     : NEUTRAL_COLOR
 }
 
-const perTurn = (t: DummyTry) => Math.round(t.totalDamage / t.turns)
+const perSecond = (t: DummyTry) => damagePerSecond(t.totalDamage, t.durationMs)
 
 function DummySetupPage() {
   const { t } = useTranslation('combat')
@@ -294,26 +294,6 @@ function DummyCard({
           )}
         </div>
       </div>
-
-      {dummy.atk > 0 && (
-        <div>
-          <label htmlFor={`${id}-pattern`} className={LABEL}>
-            {t('combat:dummy.pattern')}
-          </label>
-          <Select
-            id={`${id}-pattern`}
-            clearable={false}
-            value={dummy.attackPattern}
-            onValueChange={(v) =>
-              onChange({ attackPattern: v as DummySpec['attackPattern'] })
-            }
-            options={ATTACK_PATTERNS.map((p) => ({
-              value: p,
-              label: t(`combat:dummy.patterns.${p}`),
-            }))}
-          />
-        </div>
-      )}
     </Card>
   )
 }
@@ -353,7 +333,7 @@ function HistoryPanel({
           </b>
           <small className="mt-1 block text-[12.5px] text-foreground/60">
             {t('combat:dummy.history.recordDetail', {
-              perTurn: fmt(perTurn(record)),
+              perSecond: fmt(perSecond(record)),
               n: record.n,
             })}
           </small>
@@ -390,12 +370,16 @@ function HistoryPanel({
                     />
                   ))}
                 </span>
-                {t('combat:dummy.history.turns', { count: x.turns })}
+                {t('combat:dummy.history.seconds', {
+                  count: Math.round(x.durationMs / 1000),
+                })}
               </div>
             </div>
             <div className="flex flex-col items-end gap-0.5 text-right">
               <span className="font-mono text-[13px] font-bold">
-                {t('combat:dummy.history.perTurn', { value: fmt(perTurn(x)) })}
+                {t('combat:dummy.history.perSecond', {
+                  value: fmt(perSecond(x)),
+                })}
               </span>
               {delta !== null && (
                 <span

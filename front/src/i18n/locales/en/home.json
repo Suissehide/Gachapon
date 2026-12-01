@@ -3,7 +3,7 @@
     "tagline": "Card collecting game",
     "titleLine1": "Pull capsules.",
     "titleLine2": "Keep the cards.",
-    "subtitle": "Tokens refill through the day. Each one gets you a capsule with a card inside, from common to legendary. Collect them, level them up, and put them to work in turn-based fights.",
+    "subtitle": "Tokens refill through the day. Each one gets you a capsule with a card inside, from common to legendary. Collect them, level them up, and place them on the board to make them fight.",
     "joinButton": "Play",
     "scrollAriaLabel": "Scroll down"
   },
@@ -53,7 +53,7 @@
     },
     "campaign": {
       "title": "Campaign",
-      "description": "Twenty chapters of turn-based fights with a team of up to three cards. Stats, passives, gear and elements all count."
+      "description": "Twenty chapters of auto-battles, with a team of up to five cards to place on the board. Stats, spells, gear and elements all count."
     },
     "progression": {
       "title": "Progression",

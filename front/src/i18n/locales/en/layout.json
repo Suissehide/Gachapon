@@ -22,7 +22,6 @@
       "users": "Players",
       "stats": "Stats",
       "health": "Health",
-      "combatDebug": "Combat — Debug",
       "capsuleLab": "Capsule lab"
     }
   },

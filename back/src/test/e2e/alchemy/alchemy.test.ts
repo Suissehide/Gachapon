@@ -5,6 +5,7 @@ import type { PostgresPrismaClient } from '../../../main/infra/orm/postgres-clie
 import { buildTestApp } from '../../helpers/build-test-app'
 import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
+import { testCardCode } from '../../helpers/card-code'
 
 const periodKey = mondayOfUtcWeek(new Date())
 
@@ -122,28 +123,28 @@ describe('Alchemy routes', () => {
     })
     setId = set.id
     commonA = await prisma.card.create({
-      data: { setId: set.id, nameFr: `AC1${suffix}`, nameEn: `AC1${suffix}`, rarity: 'COMMON', element: 'EARTH' },
+      data: { code: testCardCode(), setId: set.id, nameFr: `AC1${suffix}`, nameEn: `AC1${suffix}`, rarity: 'COMMON', element: 'EARTH' },
     })
     commonB = await prisma.card.create({
-      data: { setId: set.id, nameFr: `AC2${suffix}`, nameEn: `AC2${suffix}`, rarity: 'COMMON', element: 'WATER' },
+      data: { code: testCardCode(), setId: set.id, nameFr: `AC2${suffix}`, nameEn: `AC2${suffix}`, rarity: 'COMMON', element: 'WATER' },
     })
     // dropWeight écrasant : les tirages de cible UNCOMMON de ce test doivent
     // (quasi) toujours tomber sur ces deux cartes, dont la possession est
     // contrôlée par le test (Review Focus 3).
     uncommonA = await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         setId: set.id, nameFr: `AU1${suffix}`, nameEn: `AU1${suffix}`, rarity: 'UNCOMMON', element: 'FIRE',
         dropWeight: 1_000_000,
       },
     })
     uncommonB = await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         setId: set.id, nameFr: `AU2${suffix}`, nameEn: `AU2${suffix}`, rarity: 'UNCOMMON', element: 'LIGHT',
         dropWeight: 1_000_000,
       },
     })
     rareA = await prisma.card.create({
-      data: { setId: set.id, nameFr: `AR1${suffix}`, nameEn: `AR1${suffix}`, rarity: 'RARE', element: 'EARTH' },
+      data: { code: testCardCode(), setId: set.id, nameFr: `AR1${suffix}`, nameEn: `AR1${suffix}`, rarity: 'RARE', element: 'EARTH' },
     })
   })
 
@@ -455,7 +456,7 @@ describe('Alchemy routes', () => {
   it('GET /alchemy — aucune pile LIGHT/DARK parmi les candidats', async () => {
     const { id, cookie } = await registerUser('alcastral')
     const darkCard = await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         setId,
         nameFr: `ADark${suffix}`,
         nameEn: `ADark${suffix}`,
@@ -475,7 +476,7 @@ describe('Alchemy routes', () => {
   it('POST /alchemy/transmute — refuse un ingrédient LIGHT/DARK, rien n’est consommé', async () => {
     const { id, cookie } = await registerUser('alcastraltrans')
     const lightCard = await prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         setId,
         nameFr: `ALight${suffix}`,
         nameEn: `ALight${suffix}`,

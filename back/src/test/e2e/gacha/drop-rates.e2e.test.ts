@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 describe('GET /pulls/rates', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>
@@ -15,7 +16,7 @@ describe('GET /pulls/rates', () => {
       data: { nameFr: `RatesSet${suffix}`, nameEn: `RatesSet${suffix}`, isActive: true },
     })
     await postgresOrm.prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `RatesLegendary${suffix}`,
         nameEn: `RatesLegendary${suffix}`,
         rarity: 'LEGENDARY',
@@ -28,7 +29,7 @@ describe('GET /pulls/rates', () => {
       data: { nameFr: `RatesInactive${suffix}`, nameEn: `RatesInactive${suffix}`, isActive: false },
     })
     await postgresOrm.prisma.card.create({
-      data: {
+      data: { code: testCardCode(),
         nameFr: `RatesGhost${suffix}`,
         nameEn: `RatesGhost${suffix}`,
         rarity: 'COMMON',

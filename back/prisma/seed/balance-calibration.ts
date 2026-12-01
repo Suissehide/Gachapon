@@ -1,10 +1,10 @@
-// Harnais d'équilibrage de la CAMPAGNE et des TOURS : le profil de joueur que
-// chaque étage vise, et de quoi MESURER s'il tient sa promesse.
+// Le joueur de référence de la CAMPAGNE et des TOURS : les cartes et
+// l'équipement que chaque étage vise, et le taux de victoire qu'il lui promet.
 //
-// Module pur, partagé par `scripts/tower-sim.ts` (l'outil qu'on relance en
-// changeant une courbe) et les tests d'équilibrage (`tower-seed.test.ts`,
-// `campaign-balance.test.ts`). Tous doivent lire la MÊME définition de
-// « joueur de référence », sinon un test valide un joueur que le simulateur
+// Module pur, lu par la calibration du moteur de grille
+// (`src/test/helpers/grid-calibration.ts`, `scripts/grid-fit-content.ts`) et
+// par les tests d'équilibrage. Tous doivent lire la MÊME définition de
+// « joueur de référence », sinon un test valide un joueur que la calibration
 // n'a jamais mesuré.
 //
 // UN SEUL barème d'équipement (GEAR_LADDER) sert aux deux courbes : l'étage N
@@ -13,46 +13,20 @@
 // (arme/armure/anneau), la tour les 4 autres — et les calibrer sur deux
 // barèmes différents reviendrait à nier cette boucle.
 //
-// Pourquoi un harnais plutôt que les profils de `scripts/balance-sim.ts` :
-// `GEAR_PROFILES` y modélise l'équipement par trois pourcentages
-// (hpPct/atkPct/defPct) et ignore le bloc crit / pénétration, lequel ne
-// dépend NI du niveau, NI du palier, NI de la variante. Or c'est justement
-// ce bloc qui pèse le plus lourd sur une carte de bas niveau : un set épique
-// n12 y ajoute +78 points de taux critique, +161 de dégâts critiques et
-// +72 % de pénétration, identiques au niveau 1 et au niveau 70. Ici,
-// l'équipement vient du VRAI catalogue et passe par les VRAIES règles de
-// sous-stats.
+// L'équipement vient du VRAI catalogue et passe par les VRAIES règles de
+// sous-stats : le bloc crit / pénétration ne dépend ni du niveau ni du palier
+// de la carte, et pèse le plus lourd sur une carte de bas niveau.
 
 import { type CardRarity, EquipmentSlot } from '../../src/generated/client'
-import { soloWandererSpec } from '../../src/main/domain/campaign/wandering-monster-rules'
 import {
-  type SimulatorUnit,
-  simulateBattle,
-} from '../../src/main/domain/combat/battle-simulator.domain'
-import {
-  ELEMENTS,
-  type Element,
-  elementRelation,
-} from '../../src/main/domain/combat/element'
-import { computeEquippedCardStats } from '../../src/main/domain/combat/equipped-card-stats'
-import { buildEnemySimUnits } from '../../src/main/domain/combat/sim-units'
-import {
-  bossEnemyTeam,
   CHAPTER_COUNT,
   curvePosition,
   LEGACY_CHAPTERS,
-  normalEnemyTeam,
-  RARITY_BASE,
   REFERENCE_CHAPTERS,
   STAGES_PER_CHAPTER,
-  wandererSoloScale,
 } from '../../src/main/domain/content/campaign.definitions'
 import { buildEquipmentCatalog } from '../../src/main/domain/content/equipment.definitions'
-import {
-  TOWER_FLOOR_COUNT,
-  towerEnemyStatsAtScale,
-  towerFloorScale,
-} from '../../src/main/domain/content/tower.definitions'
+import { TOWER_FLOOR_COUNT } from '../../src/main/domain/content/tower.definitions'
 import {
   EQUIP_MAX_LEVEL,
   EQUIP_SUBSTAT_MILESTONE,
@@ -68,13 +42,14 @@ import { setBonusesFromConfig } from '../../src/main/domain/equipment/set-bonuse
 // Recopiées des DEFAULTS de `config.service.ts` : un module pur ne lit pas la
 // config, et la calibration doit se faire contre les valeurs par défaut, pas
 // contre le réglage d'une base particulière.
-const BASE_STATS = { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 }
-/** Seuil de défense K (GlobalConfig `combat.defMitigationRef`). */
-const DEFENSE_K = 1000
-const ELEMENT_ADVANTAGE_MULT = 1.25
-const ELEMENT_DISADVANTAGE_MULT = 1 / 1.3
+export const BASE_STATS = {
+  critRate: 5,
+  critDmg: 150,
+  armorPen: 0,
+  lifesteal: 0,
+}
 
-const SET_DEFS = setBonusesFromConfig({
+export const SET_DEFS = setBonusesFromConfig({
   'set.fureurCritDmgPct': 55,
   'set.affutCritRatePct': 25,
   'set.perceeArmorPenPct': 25,
@@ -99,7 +74,7 @@ const SUBSTAT_RANGES: SubstatRanges = {
 }
 
 /** PRNG déterministe — le harnais ne doit jamais dépendre de Math.random. */
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) >>> 0
@@ -194,13 +169,13 @@ export interface ReferenceProfile {
    * Rareté des cartes. Défaut EPIC — le roster d'un joueur qui grimpe une
    * tour. La campagne passe par `cardRarities`.
    */
-  cardRarity?: keyof typeof RARITY_BASE
+  cardRarity?: CardRarity
   /**
    * Rareté carte par carte (3 entrées), prioritaire sur `cardRarity`. Sert à
    * la campagne, où le joueur remplace ses cartes UNE à la fois plutôt qu'en
    * bloc au changement de chapitre.
    */
-  cardRarities?: readonly (keyof typeof RARITY_BASE)[]
+  cardRarities?: readonly (CardRarity)[]
   /**
    * Rareté ET niveau carte par carte (3 entrées), prioritaire sur `level`,
    * `cardRarity` et `cardRarities`. Sert au chemin de fin de jeu, où une
@@ -235,7 +210,7 @@ export interface ReferenceProfile {
 }
 
 export interface ProfileCard {
-  rarity: keyof typeof RARITY_BASE
+  rarity: CardRarity
   level: number
 }
 
@@ -245,7 +220,7 @@ export interface ProfilePiece {
 }
 
 /** Les trois cartes d'un profil, quelle que soit la façon dont il les décrit. */
-function profileCards(profile: ReferenceProfile): ProfileCard[] {
+export function profileCards(profile: ReferenceProfile): ProfileCard[] {
   return [0, 1, 2].map(
     (idx) =>
       profile.cards?.[idx] ?? {
@@ -296,7 +271,7 @@ export interface GearTier {
  * emplacements que droppe la campagne (arme, armure, anneau —
  * `CAMPAIGN_EQUIPMENT_SLOTS`) et chaque étage de tour franchi en ouvre un
  * autre, jusqu'aux 7. Les raretés suivent les tables de drop des tours
- * (`RARITY_WEIGHTS` dans `seed/tower.ts`) : du commun en bas, de l'épique
+ * (`RARITY_WEIGHTS` dans `tower.definitions.ts`) : du commun en bas, de l'épique
  * seulement au sommet.
  *
  * Le palier 10 n'existe que pour la tour — la campagne s'arrête au 9.
@@ -328,115 +303,22 @@ export function gearTier(tier: number): GearTier {
 }
 
 /**
- * Archétypes du joueur de référence : la composition « mixte » du banc des
- * passifs. Ses stats restent la ligne moyenne de rareté (RARITY_BASE), seuls
- * les ultimes s'ajoutent — la bande d'équilibre des ultimes garantit que la
- * composition pèse peu sur la mesure.
+ * L'équipement d'une carte du joueur de référence. Chaque appel tire ses
+ * sous-stats dans `rng` : une équipe l'appelle une fois par carte, dans l'ordre.
  */
-const REFERENCE_ARCHETYPES = ['MAGE', 'FIGHTER', 'SUPPORT'] as const
-
-export function referenceTeam(
-  profile: ReferenceProfile,
-  opts: { element: string | null; seed: number },
-): SimulatorUnit[] {
-  const rng = mulberry32(opts.seed)
+export function referencePieces(profile: ReferenceProfile, rng: () => number) {
   const worn = wornPieces(profile)
-  const build = REFERENCE_BUILD.slice(0, worn.length)
-  return profileCards(profile).map((card, idx) => {
-    const base = RARITY_BASE[card.rarity]
-    const palier = Math.min(7, Math.ceil(card.level / 10))
-    const pieces = build.map((b, i) => {
-      const { rarity, level } = worn[i] ?? { rarity: 'COMMON', level: 0 }
-      const row = catalogPiece(b.slot, b.setKey, rarity, b.mainStat)
-      return {
-        bonuses: row.bonuses as Record<string, number>,
-        level,
-        substats: substatsFor(rarity, level, rng),
-        baseBoost: 0,
-        setKey: row.setKey as string,
-      }
-    })
-    const stats = computeEquippedCardStats({
-      baseHp: base.hp,
-      baseAtk: base.atk,
-      baseDef: base.def,
-      baseSpd: base.spd,
-      level: card.level,
-      palier,
-      finishes: [],
-      pieces,
-      setDefs: SET_DEFS,
-      baseStats: BASE_STATS,
-    })
+  return REFERENCE_BUILD.slice(0, worn.length).map((b, i) => {
+    const { rarity, level } = worn[i] ?? { rarity: 'COMMON', level: 0 }
+    const row = catalogPiece(b.slot, b.setKey, rarity, b.mainStat)
     return {
-      id: `A${idx}`,
-      ...stats,
-      attackPattern: 'BASIC' as const,
-      passiveKey: null,
-      archetype: REFERENCE_ARCHETYPES[idx],
-      element: opts.element,
-      palier,
+      bonuses: row.bonuses as Record<string, number>,
+      level,
+      substats: substatsFor(rarity, level, rng),
+      baseBoost: 0,
+      setKey: row.setKey as string,
     }
   })
-}
-
-/**
- * Les trois ennemis d'un étage à une échelle et un compte d'AOE donnés.
- * Les stats viennent de `towerEnemyStatsAtScale` (le seed), jamais d'une
- * copie de la formule.
- */
-export function towerEnemiesAtScale(
-  floor: number,
-  scale: number,
-  aoeUnits: number,
-): SimulatorUnit[] {
-  const stats = towerEnemyStatsAtScale(scale, floor)
-  const specs = [0, 1, 2].map((slot) => ({
-    ...stats,
-    level: 1,
-    palier: 1,
-    attackPattern: slot < aoeUnits ? 'AOE_3' : 'BASIC',
-    element: 'FIRE',
-    appearance: null,
-  }))
-  return buildEnemySimUnits(specs as never, {
-    baseStats: BASE_STATS,
-    resolveImage: () => null,
-  })
-}
-
-/**
- * Taux de victoire d'un profil sur un étage, à une échelle donnée.
- *
- * La graine de bataille ne dépend PAS de l'échelle : sinon le taux devient
- * une fonction bruitée de l'échelle et toute recherche par dichotomie
- * converge sur le bruit.
- */
-export function towerWinRate(opts: {
-  floor: number
-  scale: number
-  aoeUnits: number
-  profile: ReferenceProfile
-  runs: number
-  /** Élément des cartes du joueur. Défaut : le contre de FIRE. */
-  element?: string | null
-}): number {
-  const element = opts.element === undefined ? 'WATER' : opts.element
-  let wins = 0
-  for (let k = 0; k < opts.runs; k++) {
-    const sim = simulateBattle({
-      teamA: referenceTeam(opts.profile, { element, seed: 1000 + k }),
-      teamB: towerEnemiesAtScale(opts.floor, opts.scale, opts.aoeUnits),
-      seed: `tower-calib-${opts.floor}-${k}`,
-      elementAdvantageMult: ELEMENT_ADVANTAGE_MULT,
-      elementDisadvantageMult: ELEMENT_DISADVANTAGE_MULT,
-      defenseK: DEFENSE_K,
-    })
-    if (sim.won === 'A') {
-      wins++
-    }
-  }
-  return wins / opts.runs
 }
 
 /**
@@ -478,9 +360,8 @@ const TOWER_FLOOR_TARGETS: Record<number, number> = {
  * plafond de 70, équipement du palier N.
  *
  * Au-delà du 7e étage le joueur est plafonné en niveau : la tour ne demande
- * plus que de l'ÉQUIPEMENT — exactement la phase 2 de la courbe de campagne
- * (`seed/campaign.ts`), où le joueur au plafond ne progresse plus que par son
- * stuff.
+ * plus que de l'ÉQUIPEMENT, comme en fin de campagne, où le joueur au plafond
+ * ne progresse plus que par son stuff.
  */
 export function towerFloorProfile(floor: number): ReferenceProfile {
   const target = TOWER_FLOOR_TARGETS[floor]
@@ -515,29 +396,9 @@ export function towerFloorProfile(floor: number): ReferenceProfile {
   }
 }
 
-/**
- * Taux de victoire du profil de référence d'un étage contre l'étage TEL QU'IL
- * EST SEEDÉ. C'est la mesure que le test d'équilibrage surveille.
- */
-export function towerReferenceWinRate(floor: number, runs = 80): number {
-  return towerWinRate({
-    floor,
-    scale: towerFloorScale(floor),
-    aoeUnits: 0,
-    profile: towerFloorProfile(floor),
-    runs,
-  })
-}
-
 // --- Campagne --------------------------------------------------------------
 
-/**
- * Cibles de la campagne. Ce sont celles que le design visait DÉJÀ (mesures du
- * 2026-08-07 : « calibrer sur counterpick, 92 % global, boss 70 % ») — elles
- * n'avaient simplement jamais été mesurées contre un joueur réellement
- * équipé, `GEAR_PROFILES` de `balance-sim.ts` ignorant le bloc crit /
- * pénétration.
- */
+/** Taux de victoire visés en campagne : étage normal et boss. */
 export const CAMPAIGN_TARGETS = { normal: 0.88, boss: 0.7 } as const
 
 /**
@@ -558,7 +419,7 @@ const CAMPAIGN_CARD_STEPS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC'] as const
 export function campaignCardRarities(
   chapter: number,
   index: number,
-): (keyof typeof RARITY_BASE)[] {
+): (CardRarity)[] {
   return [0, 1, 2].map((card) => {
     const remplacee = chapter <= 3 && index >= 3 * (card + 1)
     const step = Math.min(
@@ -572,8 +433,8 @@ export function campaignCardRarities(
 /**
  * Rareté des 3 emplacements que droppe la CAMPAGNE, pour un joueur qui ENTRE
  * dans le chapitre N — donc ce que le boss du chapitre N-1 lui a garanti
- * (`bossFloor` dans `campaign.ts` : RARE jusqu'au chapitre 3, EPIC jusqu'au
- * 8, LEGENDARY au 9). C'est un plancher GARANTI au premier passage, pas une
+ * (`bossFloor` dans `campaign.definitions.ts` : RARE jusqu'au chapitre 3,
+ * EPIC jusqu'au 8, LEGENDARY au 9). C'est un plancher GARANTI au premier passage, pas une
  * chance de drop : le joueur les a forcément.
  *
  * Le chapitre 1 n'a pas de boss précédent : son joueur n'a que les pièces des
@@ -673,139 +534,8 @@ export function campaignProfile(
   }
 }
 
-/**
- * Ennemis d'un étage de campagne, éventuellement mis à l'échelle par `mult`.
- * `mult` ne sert QU'AU FIT (chercher la compensation d'équipement) et ne touche
- * que PV et ATQ, comme l'échelle d'étage du seed : à 1, ce sont exactement les
- * ennemis que le seed écrit.
- */
-export function campaignEnemies(
-  chapter: number,
-  index: number,
-  mult = 1,
-): SimulatorUnit[] {
-  const team =
-    index === 10
-      ? bossEnemyTeam(chapter, index)
-      : normalEnemyTeam(chapter, index)
-  const scaled = (team as unknown as Record<string, number>[]).map((e) => ({
-    ...e,
-    baseHp: Math.round(e.baseHp * mult),
-    baseAtk: Math.round(e.baseAtk * mult),
-  }))
-  return buildEnemySimUnits(scaled as never, {
-    baseStats: BASE_STATS,
-    resolveImage: () => null,
-  })
-}
-
-/**
- * L'élément qui BAT le plus fréquent d'en face, via `elementRelation` — la
- * source de vérité de la roue. Une table recopiée à la main renvoie vite
- * l'élément battu au lieu du contre, et fait alors jouer le joueur en
- * DÉSAVANTAGE sans que rien ne le signale.
- */
-export function counterPickElement(enemies: SimulatorUnit[]): Element | null {
-  const counts = new Map<Element, number>()
-  for (const e of enemies) {
-    if (e.element && (ELEMENTS as readonly string[]).includes(e.element)) {
-      const el = e.element as Element
-      counts.set(el, (counts.get(el) ?? 0) + 1)
-    }
-  }
-  let dominant: Element | null = null
-  let best = 0
-  for (const el of ELEMENTS) {
-    const n = counts.get(el) ?? 0
-    if (n > best) {
-      best = n
-      dominant = el
-    }
-  }
-  if (!dominant) {
-    return null
-  }
-  const cible = dominant
-  return (
-    ELEMENTS.find((el) => elementRelation(el, cible) === 'ADVANTAGE') ?? null
-  )
-}
-
-/**
- * Taux de victoire du profil de référence sur un étage de campagne. `mult`
- * à 1 mesure l'étage TEL QU'IL EST SEEDÉ — c'est ce que surveille
- * `campaign-balance.test.ts`.
- */
-export function campaignWinRate(opts: {
-  chapter: number
-  index: number
-  runs: number
-  mult?: number
-  profile?: ReferenceProfile
-}): number {
-  const profile = opts.profile ?? campaignProfile(opts.chapter, opts.index)
-  let wins = 0
-  for (let k = 0; k < opts.runs; k++) {
-    const enemies = campaignEnemies(opts.chapter, opts.index, opts.mult ?? 1)
-    const sim = simulateBattle({
-      teamA: referenceTeam(profile, {
-        element: counterPickElement(enemies),
-        seed: 1000 + k,
-      }),
-      teamB: enemies,
-      seed: `camp-calib-${opts.chapter}-${opts.index}-${k}`,
-      elementAdvantageMult: ELEMENT_ADVANTAGE_MULT,
-      elementDisadvantageMult: ELEMENT_DISADVANTAGE_MULT,
-      defenseK: DEFENSE_K,
-    })
-    if (sim.won === 'A') {
-      wins++
-    }
-  }
-  return wins / opts.runs
-}
-
 /** Taux de victoire visé par le joueur de référence face au monstre errant. */
 export const WANDERER_TARGET = 0.75
-
-/**
- * Taux de victoire du profil de référence d'un étage normal face au monstre
- * errant qui y apparaîtrait : l'équipe de l'étage fondue en un monstre solo
- * (`soloWandererSpec`). `scale` absent = l'échelle livrée
- * (`wandererSoloScale`) ; le fit de `SIM_MODE=wanderer` la fait varier.
- */
-export function wandererWinRate(opts: {
-  chapter: number
-  index: number
-  runs: number
-  scale?: number
-}): number {
-  const team = normalEnemyTeam(opts.chapter, opts.index)
-  const scale = opts.scale ?? wandererSoloScale(opts.chapter, opts.index)
-  const enemies = buildEnemySimUnits([soloWandererSpec(team, scale)] as never, {
-    baseStats: BASE_STATS,
-    resolveImage: () => null,
-  })
-  const profile = campaignProfile(opts.chapter, opts.index)
-  let wins = 0
-  for (let k = 0; k < opts.runs; k++) {
-    const sim = simulateBattle({
-      teamA: referenceTeam(profile, {
-        element: counterPickElement(enemies),
-        seed: 1000 + k,
-      }),
-      teamB: enemies,
-      seed: `wanderer-${opts.chapter}-${opts.index}-${k}`,
-      elementAdvantageMult: ELEMENT_ADVANTAGE_MULT,
-      elementDisadvantageMult: ELEMENT_DISADVANTAGE_MULT,
-      defenseK: DEFENSE_K,
-    })
-    if (sim.won === 'A') {
-      wins++
-    }
-  }
-  return wins / opts.runs
-}
 
 // --- Fin de jeu ------------------------------------------------------------
 

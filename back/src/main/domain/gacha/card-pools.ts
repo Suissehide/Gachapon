@@ -11,15 +11,22 @@ export function isAstralElement(element: string | null | undefined): boolean {
   return (ASTRAL_ELEMENTS as readonly string[]).includes(element ?? '')
 }
 
+/** Une carte qu'on peut donner : d'un set actif, et au roster. Sans code,
+ * elle n'a ni stats ni sort et ne peut pas combattre. */
+export const DRAWABLE_WHERE = {
+  set: { isActive: true },
+  code: { not: null },
+} satisfies Prisma.CardWhereInput
+
 // `OR` sur `element: null` voulu : en SQL, `NOT IN` écarte aussi les NULL,
 // ce qui exclurait à tort les cartes sans élément du pool normal.
 export const NORMAL_POOL_WHERE: Prisma.CardWhereInput = {
-  set: { isActive: true },
+  ...DRAWABLE_WHERE,
   OR: [{ element: null }, { element: { notIn: [...ASTRAL_ELEMENTS] } }],
 }
 
 export const ASTRAL_POOL_WHERE: Prisma.CardWhereInput = {
-  set: { isActive: true },
+  ...DRAWABLE_WHERE,
   element: { in: [...ASTRAL_ELEMENTS] },
 }
 

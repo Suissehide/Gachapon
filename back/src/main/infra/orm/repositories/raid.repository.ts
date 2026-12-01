@@ -1,8 +1,4 @@
-import type {
-  CardElement,
-  Prisma,
-  TeamRaid,
-} from '../../../../generated/client'
+import type { CardElement, TeamRaid } from '../../../../generated/client'
 import {
   raidTierLabelEn,
   raidTierLabelFr,
@@ -42,7 +38,7 @@ export class RaidRepository implements IRaidRepository {
     data: {
       nameFr?: string
       nameEn?: string
-      spec?: Prisma.InputJsonValue
+      appearance?: string
     },
   ): Promise<LocalizedRaidBoss> {
     return this.#prisma.raidBoss.update({ where: { element }, data })
@@ -171,7 +167,7 @@ export class RaidRepository implements IRaidRepository {
     })
     return rows.map((r) => ({
       userId: r.userId,
-      damage: r._sum.damage ?? 0,
+      damage: Number(r._sum.damage ?? 0),
       attacks: r._count._all,
     }))
   }

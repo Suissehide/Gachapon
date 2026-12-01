@@ -3,7 +3,6 @@ import type { CampaignDomain } from '../../domain/campaign/campaign.domain'
 import type { CardAscensionTx } from '../../domain/card-ascension/card-ascension.tx'
 import type { CardDustConversionDomain } from '../../domain/card-dust-conversion/card-dust-conversion.domain'
 import type { CardLevelingTx } from '../../domain/card-leveling/card-leveling.tx'
-import type { CombatDebugDomain } from '../../domain/combat/combat-debug.domain'
 import type { CombatTeamTx } from '../../domain/combat/combat-team.tx'
 import type { TrainingDummyDomain } from '../../domain/combat/training-dummy.domain'
 import type { CombatPointsTx } from '../../domain/combat-points/combat-points.tx'
@@ -119,7 +118,6 @@ export interface IocContainer {
   readonly cardLevelingTx: CardLevelingTx
   readonly cardAscensionTx: CardAscensionTx
   readonly combatTeamTx: CombatTeamTx
-  readonly combatDebugDomain: CombatDebugDomain
   readonly trainingDummyDomain: TrainingDummyDomain
   readonly combatPointsTx: CombatPointsTx
   readonly campaignDomain: CampaignDomain

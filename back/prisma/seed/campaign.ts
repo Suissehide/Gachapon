@@ -1,11 +1,9 @@
 import type { PrismaClient } from '../../src/generated/client'
 import {
-  bossEnemyTeam,
   bossLoot,
   CHAPTER_COUNT,
   campaignStageLabel,
   lootTableNormal,
-  normalEnemyTeam,
   STAGES_PER_CHAPTER,
 } from '../../src/main/domain/content/campaign.definitions'
 
@@ -28,9 +26,6 @@ export async function seedCampaign(
         labelFr: campaignStageLabel(chapter, i),
         labelEn: campaignStageLabel(chapter, i),
         isBoss,
-        enemyTeam: isBoss
-          ? bossEnemyTeam(chapter, i)
-          : normalEnemyTeam(chapter, i),
         lootTable: isBoss ? bossLoot(chapter) : lootTableNormal(chapter, i),
         order,
       }
@@ -41,7 +36,6 @@ export async function seedCampaign(
           labelFr: data.labelFr,
           labelEn: data.labelEn,
           isBoss: data.isBoss,
-          enemyTeam: data.enemyTeam,
           lootTable: data.lootTable,
           order: data.order,
         },

@@ -1,3 +1,4 @@
+import { RAID_HP_PER_MEMBER } from '../../domain/content/monsters/encounter-scales'
 import type { IocContainer } from '../../types/application/ioc'
 import type {
   ConfigKey,
@@ -36,15 +37,6 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'combat.regenSeconds': 300,
   'combat.battleCost': 5,
   'combat.sweepCost': 5,
-  // Roue élémentaire : dégâts ×1,30 en avantage, ×0,75 en désavantage, ×1 neutre.
-  'combat.elementAdvantageMult': 1.25,
-  // Points de taux critique ajoutés à l'attaquant en avantage élémentaire.
-  'combat.elementAdvantageCritBonus': 15,
-  'combat.elementDisadvantageMult': 0.75,
-  // Seuil K de la réduction de dégâts `DEF / (K + DEF)`, commun à toutes les
-  // unités : la DEF a un sens absolu (plus de DEF = toujours moins de dégâts)
-  // avec des rendements décroissants — 1 000 de DEF divise les dégâts par deux.
-  'combat.defMitigationRef': 1000,
   // Valeurs de base des stats de stuff, communes aux alliés ET aux ennemis.
   // Sans base, critDmg seul ne ferait rien et le set correspondant paraîtrait cassé.
   'combat.baseCritRate': 5,
@@ -171,7 +163,7 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   //    critRatePct), pas de sa propre magnitude — la monter ne corrige rien,
   //    même à 280 % il restait sous Affût à 25 %.
   //  - Percée (pénétration d'armure) ronge une DÉF ennemie aujourd'hui
-  //    petite devant `combat.defMitigationRef`. Elle prendra sa valeur quand
+  //    petite devant le seuil de défense du moteur. Elle prendra sa valeur quand
   //    la campagne et les tours auront des ennemis lourdement blindés ; la
   //    gonfler d'ici là ne ferait que la rendre absurde contre tout le reste.
   'set.fureurCritDmgPct': 55,
@@ -190,31 +182,15 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'set.colosseHpPct': 10,
   'set.celeriteSpdPct': 10,
   // Raid d'équipe. attacksPerDay = quota journalier UTC, tous raids
-  // confondus. baseHpPerMember : PV du boss par membre au lancement de la
-  // semaine — 11 × D_ref (D_ref = dégâts moyens d'une attaque de l'équipe de
-  // référence : 3 épiques au plafond du palier 5, gear epic, un contre-pick,
-  // moyenné sur les 4 boss), mesuré le 2026-09-08 via
-  // `SIM_MODE=raid SIM_GEAR=epic npx tsx scripts/balance-sim.ts`
-  // (docs/superpowers/mesures/2026-09-08-raid/rapport.md). Rappel : cette
-  // valeur DEFAULTS est create-only en base — une instance déjà bootstrapée
-  // garde l'ancienne valeur. Impossible à corriger depuis l'écran
-  // /admin/config : son schéma (adminConfigUpdateBodySchema) et son
-  // formulaire front (admin.config.tsx) sont des listes blanches figées qui
-  // ne connaissent pas les clés raid.*, alors que CONFIG_KEYS ci-dessous les
-  // liste bien. Seule voie actuelle : UPDATE direct de la table
-  // GlobalConfig (clé = 'raid.xxx'), ou élargir ces deux listes blanches.
+  // confondus. Ces valeurs sont create-only en base : une instance déjà
+  // démarrée garde les siennes, et l'écran /admin/config ne connaît pas les
+  // clés raid.* (listes blanches de adminConfigUpdateBodySchema et de
+  // admin.config.tsx). Seule voie : une migration, ou un UPDATE de
+  // GlobalConfig.
   'raid.attacksPerDay': 2,
-  'raid.timeoutTurns': 10,
-  // Baissé de 30 % le 2026-10-02 (162000 avant) : le boss tombait trop
-  // rarement. La carte épique du palier 100 % ne vient plus qu'aux niveaux
-  // difficiles (RAID_EPIC_CARD_MIN_LEVEL, raid.definitions.ts).
-  // Calé sur les dégâts de l'équipe de référence (épiques palier 5,
-  // équipement réel du harnais balance-calibration.ts), ultimes d'archétype
-  // compris : ils ajoutent ~7 % de dégâts au boss (scripts/balance-sim.ts).
-  // Compté pour 3 attaques par jour, pas 2 : le bonus d'équipe `raid` au
-  // rang 2 (+1 attaque) s'obtient vite, et les PV par membre valent donc
-  // 16,5 × D_ref (3 × 5,5 jours) au lieu de 11 × D_ref.
-  'raid.baseHpPerMember': 246000,
+  // PV du boss par membre au lancement de la semaine, mesurés sur le moteur
+  // de grille par `scripts/grid-fit-content.ts raid`.
+  'raid.baseHpPerMember': RAID_HP_PER_MEMBER,
   // Effectif MINIMUM facturé dans les PV du boss, même pour une équipe plus
   // petite : sans lui, monter une équipe à un joueur donnait un boss à sa
   // taille et les quatre paliers toutes les semaines.
@@ -255,16 +231,11 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // chacun des quatre perks (loot, raid, xp, forge). Le plafond est PAR perk :
   // `raid` est le seul dont l'effet mord sur des PV de boss calibrés à la main,
   // et il plafonne plus bas que les trois autres (voir sa ligne).
-  // Diviseur des degats de raid. Cale sur l'echelle REELLE du jeu, pas sur les
-  // chiffres de la maquette : raid.baseHpPerMember valait 162000 PAR MEMBRE, donc
-  // la part d'un membre sur sa semaine representait 162000 degats (113400 depuis
-  // le 2026-10-02 : les points de raid d'une equipe qui tue le boss baissent d'autant). A 300, cela fait
-  // 540 points, soit ~1060 avec les tirages et les duels — l'ordre de grandeur de
-  // la maquette (1180 pour le meilleur contributeur). A 2, un membre marquait
-  // 81000 points et l'equipe touchait le niveau 50 en moins de deux semaines.
-  // Suit raid.baseHpPerMember : la part de raid d'un membre vaut ~540
-  // points.
-  'teamPoints.damagePerPoint': 405,
+  // Diviseur des dégâts de raid : autant de dégâts pour un point d'équipe.
+  // Suit raid.baseHpPerMember, pour que la part de raid d'un membre reste du
+  // même ordre que ses tirages et ses duels.
+  // Un membre qui fait sa part de la barre marque ~607 points.
+  'teamPoints.damagePerPoint': Math.round(RAID_HP_PER_MEMBER / 607),
   // Duels et paris rapportent DÉLIBÉRÉMENT peu. Ils sont bon marché à
   // lancer : un duel se règle dès que les deux joueurs ont fait leurs 5
   // tirages — quelques minutes pour qui en fait 60 par jour — et un parieur

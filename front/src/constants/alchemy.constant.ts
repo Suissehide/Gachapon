@@ -19,7 +19,6 @@ export type AlchemyStack = {
   element: CardElement | null
   setName: string
   archetype: CardArchetype
-  passiveKey: string | null
   palier: number
   available: number
 }

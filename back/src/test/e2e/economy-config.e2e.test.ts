@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
 import { buildTestApp } from '../helpers/build-test-app'
 
 describe('GET /economy/config', () => {
@@ -54,7 +55,7 @@ describe('GET /economy/config', () => {
     expect(body.combat.baseArmorPen).toBe(0)
     expect(body.combat.baseLifesteal).toBe(0)
     // Seuil K de la réduction de dégâts : le front affiche DEF / (K + DEF).
-    expect(body.combat.defenseK).toBe(1000)
+    expect(body.combat.defenseK).toBe(DEFAULT_GRID_RULES.defenseK)
     expect(body.equip.goldCostBase).toBe(25)
     expect(body.equip.goldCostExp).toBe(1.35)
     expect(body.equip.levelScale).toBe(0.1)
@@ -79,13 +80,37 @@ describe('GET /economy/config', () => {
     expect(body.equip.substatRanges.lifestealPct).toEqual({ min: 1, max: 2 })
   })
 
+  it('sert les règles élémentaires du moteur, quoi que dise la base', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    // Une ligne de configuration de l'ancien combat, restée en base : elle
+    // ne doit ni gêner le démarrage ni changer ce que le jeu annonce.
+    const stale = { key: 'combat.elementAdvantageMult', value: '9' }
+    await postgresOrm.prisma.globalConfig.upsert({
+      where: { key: stale.key },
+      create: stale,
+      update: { value: stale.value },
+    })
+    try {
+      await (app as any).iocContainer.configService.bootstrap()
+      const res = await app.inject({ method: 'GET', url: '/economy/config' })
+      expect(res.statusCode).toBe(200)
+      expect(res.json().combat).toMatchObject({
+        elementAdvantageMult: DEFAULT_GRID_RULES.elementAdvantageMult,
+        elementAdvantageCritBonus: DEFAULT_GRID_RULES.elementAdvantageCritBonus,
+        elementDisadvantageMult: DEFAULT_GRID_RULES.elementDisadvantageMult,
+        defenseK: DEFAULT_GRID_RULES.defenseK,
+      })
+    } finally {
+      await postgresOrm.prisma.globalConfig.delete({ where: { key: stale.key } })
+    }
+  })
+
   it('expose les tunables de raid', async () => {
     const res = await app.inject({ method: 'GET', url: '/economy/config' })
     expect(res.statusCode).toBe(200)
     const body = res.json()
     expect(body.raid).toEqual({
       attacksPerDay: 2,
-      timeoutTurns: 10,
       minMembers: 10,
       levelHpBonusPct: 100,
       levelRewardPct: 50,

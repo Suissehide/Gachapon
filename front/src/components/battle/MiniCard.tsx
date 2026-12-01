@@ -34,10 +34,7 @@ export function MiniCard({
 }) {
   const power = computePower(unit.stats)
   return (
-    <Tooltip
-      content={`${archetypeName(unit.archetype)} · ${unit.ultimateLabel} — ${unit.ultimateDescription}`}
-      side="top"
-    >
+    <Tooltip content={archetypeName(unit.archetype)} side="top">
       <div className={`relative aspect-[2/3] ${width}`}>
         <TcgCardFace
           rarity={unit.rarity}

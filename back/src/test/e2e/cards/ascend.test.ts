@@ -32,10 +32,6 @@ describe('POST /cards/:userCardId/ascend', () => {
         rarity: 'RARE',
         dropWeight: 10,
         setId: set.id,
-        baseHp: 200,
-        baseAtk: 20,
-        baseDef: 10,
-        baseSpd: 100,
       },
     })
     cardId = card.id

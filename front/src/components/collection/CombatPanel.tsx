@@ -6,6 +6,7 @@ import {
   Heart,
   Loader2,
   Lock,
+  Play,
   Shield,
   Sparkles,
   Star,
@@ -13,23 +14,18 @@ import {
   Swords,
   Target,
   TrendingUp,
+  Wand2,
   Zap,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  ARCHETYPE_ICONS,
-  archetypeName,
-  describeUltimate,
-  ultimateName,
-} from '../../constants/archetypes.constant'
 import type { Card, CardVariant } from '../../constants/card.constant'
-import { PASSIVE_LABELS } from '../../constants/passives.constant'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import { useAscendCard } from '../../queries/useAscendCard'
+import { useCardSpell, useSpellDemo } from '../../queries/useCardSpell.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -53,7 +49,10 @@ import {
   maxLevelInPalier,
   statColorVar,
 } from '../../utils/cardStats'
+import { SpellDemo } from '../battle/grid/SpellDemo.tsx'
+import { SpellLines } from '../battle/grid/SpellLines.tsx'
 import { Button } from '../ui/button'
+import { Popup, PopupContent, PopupTitle } from '../ui/popup.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
 
 type Props = {
@@ -77,7 +76,7 @@ export function CombatPanel({
   level,
   palier,
 }: Props) {
-  const { t } = useTranslation(['collection', 'common'])
+  const { t } = useTranslation(['collection', 'common', 'combat'])
   const locale = currentLocale()
   const user = useAuthStore((s) => s.user)
   const fetchMe = useAuthStore((s) => s.fetchMe)
@@ -110,8 +109,26 @@ export function CombatPanel({
   const canLevel = !atTop && goldOk && dustOk
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
-  const passive = card.passiveKey ? PASSIVE_LABELS[card.passiveKey] : null
-  const ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
+  const { data: spell } = useCardSpell(card.code, palier)
+  const [demoOpen, setDemoOpen] = useState(false)
+  const demo = useSpellDemo(card.code, palier, level, demoOpen)
+  // Le serveur ne connaît que le code de la carte : on l'habille ici.
+  const demoBattle = useMemo(
+    () =>
+      demo.data && {
+        ...demo.data,
+        teamA: demo.data.teamA.map((u, i) =>
+          i === 0
+            ? { ...u, name: card.name, imageUrl: card.imageUrl }
+            : { ...u, name: t('collection:combatPanel.spellDemoAlly') },
+        ),
+        teamB: demo.data.teamB.map((u, i) => ({
+          ...u,
+          name: t('combat:dummy.name', { n: i + 1 }),
+        })),
+      },
+    [demo.data, card.name, card.imageUrl, t],
+  )
 
   // Bonus de set (2/4 pièces) inclus, pas seulement catalogue+substats — la
   // fiche de carte doit afficher les mêmes stats que le combat réel
@@ -324,34 +341,54 @@ export function CombatPanel({
         </div>
       )}
 
-      {/* Passive */}
-      {passive && (
+      {spell && (
         <div className="mt-4 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-4 py-3">
           <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
-            <Sparkles className="h-3 w-3" />{' '}
-            {t('collection:combatPanel.passiveLabel')}
+            <Wand2 className="h-3 w-3" />{' '}
+            {t('collection:combatPanel.spellLabel')}
           </p>
-          <p className="mt-1 text-sm font-bold text-text">{passive.name}</p>
-          <p className="mt-0.5 text-[12px] text-text-light">
-            {passive.describe(palier)}
-          </p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-text">
+              {locale === 'fr' ? spell.nameFr : spell.nameEn}
+            </p>
+            <Button
+              variant="amberSoft"
+              size="sm"
+              onClick={() => setDemoOpen(true)}
+            >
+              <Play className="h-3.5 w-3.5" />
+              {t('collection:combatPanel.spellDemo')}
+            </Button>
+          </div>
+          <SpellLines
+            className="mt-2"
+            lines={locale === 'fr' ? spell.linesFr : spell.linesEn}
+            kinds={spell.kinds}
+          />
+          <Popup open={demoOpen} onOpenChange={setDemoOpen}>
+            <PopupContent size="xl" className="p-4 sm:p-6">
+              <PopupTitle>
+                {locale === 'fr' ? spell.nameFr : spell.nameEn}
+              </PopupTitle>
+              <div className="mt-3">
+                {demoBattle ? (
+                  <SpellDemo
+                    battle={demoBattle}
+                    lines={locale === 'fr' ? spell.linesFr : spell.linesEn}
+                    kinds={spell.kinds}
+                  />
+                ) : (
+                  <p className="py-16 text-center text-sm text-text-light">
+                    {demo.isError
+                      ? t('collection:combatPanel.spellDemoError')
+                      : t('collection:combatPanel.spellDemoLoading')}
+                  </p>
+                )}
+              </div>
+            </PopupContent>
+          </Popup>
         </div>
       )}
-
-      {/* Ultime d'archétype : toute carte en a un */}
-      <div className="mt-4 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-4 py-3">
-        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
-          <ArchetypeIcon className="h-3 w-3" />{' '}
-          {t('collection:combatPanel.ultimateLabel')} ·{' '}
-          {archetypeName(card.archetype)}
-        </p>
-        <p className="mt-1 text-sm font-bold text-text">
-          {ultimateName(card.archetype)}
-        </p>
-        <p className="mt-0.5 text-[12px] text-text-light">
-          {describeUltimate(card.archetype, palier)}
-        </p>
-      </div>
     </>
   )
 }

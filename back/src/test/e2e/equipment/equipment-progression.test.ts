@@ -1,28 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
+import { substatRangesFromConfig } from '../../../main/domain/equipment/equipment-progression'
 import { DEFAULTS } from '../../../main/infra/config/config.service'
-import type { ConfigKey } from '../../../main/types/infra/config/config.service.interface'
 import { buildTestApp } from '../../helpers/build-test-app'
 import { EQUIPMENT_PROGRESSION } from '../../helpers/equipment-fixture-slots'
 
-/** Plages lues dans les défauts de config, pour ne jamais diverger du barème. */
-const range = (stat: string, pct = stat) => ({
-  min: DEFAULTS[`equip.substat${pct}Min` as ConfigKey],
-  max: DEFAULTS[`equip.substat${pct}Max` as ConfigKey],
-})
-const SUBSTAT_RANGES: Record<string, { min: number; max: number }> = {
-  hpFlat: range('HpFlat'),
-  hpPct: range('Pct'),
-  atkFlat: range('AtkFlat'),
-  atkPct: range('Pct'),
-  defFlat: range('DefFlat'),
-  defPct: range('Pct'),
-  spdFlat: range('SpdFlat'),
-  critRatePct: range('CritRatePct'),
-  critDmgPct: range('CritDmgPct'),
-  armorPenPct: range('ArmorPenPct'),
-  lifestealPct: range('LifestealPct'),
-}
+// Les plages que le jeu livre, lues à la source : une copie ici se périme au
+// premier réglage, et le test tombe quand le tirage choisit la sous-stat
+// concernée.
+const SUBSTAT_RANGES: Record<string, { min: number; max: number }> =
+  substatRangesFromConfig(DEFAULTS)
 
 describe('Equipment upgrade route', () => {
   let app: Awaited<ReturnType<typeof buildTestApp>>

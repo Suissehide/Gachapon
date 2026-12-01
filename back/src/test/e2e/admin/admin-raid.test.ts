@@ -46,20 +46,12 @@ describe('admin raid routes', () => {
         element: 'WATER',
         nameFr: 'Nérée',
         nameEn: 'Nérée',
-        spec: {
-          baseHp: 100, baseAtk: 10, baseDef: 5, baseSpd: 100, level: 1, palier: 1,
-          attackPattern: 'BASIC', passiveKey: null, element: 'WATER',
-          appearance: 'monsters/bosses/BOSS-011',
-        },
+        appearance: 'monsters/bosses/BOSS-011',
       },
       update: {
         nameFr: 'Nérée',
         nameEn: 'Nérée',
-        spec: {
-          baseHp: 100, baseAtk: 10, baseDef: 5, baseSpd: 100, level: 1, palier: 1,
-          attackPattern: 'BASIC', passiveKey: null, element: 'WATER',
-          appearance: 'monsters/bosses/BOSS-011',
-        },
+        appearance: 'monsters/bosses/BOSS-011',
       },
     })
     const existing = await prisma.raidTier.findUnique({
@@ -73,17 +65,19 @@ describe('admin raid routes', () => {
     }
   })
 
-  afterAll(() => app.close())
+  afterAll(async () => {
+    await app.close()
+  })
 
-  it('GET /admin/raid/bosses liste les boss avec leur spec', async () => {
+  it('GET /admin/raid/bosses liste les boss avec leur apparence', async () => {
     const res = await app.inject({ method: 'GET', url: '/admin/raid/bosses', headers: { cookie: cookies } })
     expect(res.statusCode).toBe(200)
     const water = res.json().bosses.find((b: any) => b.element === 'WATER')
     expect(water.name).toBe('Nérée')
-    expect(water.spec.appearance).toBe('monsters/bosses/BOSS-011')
+    expect(water.appearance).toBe('monsters/bosses/BOSS-011')
   })
 
-  it('PATCH /admin/raid/bosses/:element met à jour nom et spec', async () => {
+  it('PATCH /admin/raid/bosses/:element met à jour nom et apparence', async () => {
     const res = await app.inject({
       method: 'PATCH',
       url: '/admin/raid/bosses/WATER',
@@ -91,17 +85,47 @@ describe('admin raid routes', () => {
       payload: {
         nameFr: 'Nérée, la Marée',
         nameEn: 'Nérée, la Marée',
-        spec: {
-          baseHp: 100, baseAtk: 20, baseDef: 5, baseSpd: 100, level: 1, palier: 1,
-          attackPattern: 'AOE_3', passiveKey: null, element: 'WATER',
-          appearance: 'monsters/bosses/BOSS-015',
-        },
+        appearance: 'monsters/bosses/BOSS-015',
       },
     })
     expect(res.statusCode).toBe(200)
     expect(res.json().name).toBe('Nérée, la Marée')
-    expect(res.json().spec.baseAtk).toBe(20)
-    expect(res.json().spec.appearance).toBe('monsters/bosses/BOSS-015')
+    expect(res.json().appearance).toBe('monsters/bosses/BOSS-015')
+  })
+
+  it('PATCH /admin/raid/bosses/:element refuse une apparence vide', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/admin/raid/bosses/WATER',
+      headers: { cookie: cookies },
+      payload: { appearance: '' },
+    })
+    expect(res.statusCode).toBe(400)
+    const boss = await prisma.raidBoss.findUniqueOrThrow({ where: { element: 'WATER' } })
+    expect(boss.appearance).toBe('monsters/bosses/BOSS-015')
+  })
+
+  it('PATCH /admin/raid/bosses/:element accepte l’apparence seule et ignore une ancienne fiche', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/admin/raid/bosses/WATER',
+      headers: { cookie: cookies },
+      payload: { appearance: 'monsters/bosses/BOSS-012', spec: { baseHp: 1 } },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().appearance).toBe('monsters/bosses/BOSS-012')
+    expect(res.json()).not.toHaveProperty('spec')
+    expect(res.json().name).toBe('Nérée, la Marée')
+  })
+
+  it('PATCH /admin/raid/bosses/:element refuse un corps qui ne porte que l’ancienne fiche', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/admin/raid/bosses/WATER',
+      headers: { cookie: cookies },
+      payload: { spec: { appearance: 'monsters/bosses/BOSS-001' } },
+    })
+    expect(res.statusCode).toBe(400)
   })
 
   it('PATCH /admin/raid/bosses/LIGHT est refusé (pas de boss hors cycle)', async () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod/v4'
 
-import { cardArchetypeEnum } from './admin-cards.schema'
+import { boardViewSchema } from './campaign.schema'
 import { towerElementSchema } from './tower.schema'
 
 export const raidTeamParamSchema = z.object({ id: z.string() })
@@ -61,30 +61,15 @@ export const raidContributionsResponseSchema = z.object({
   contributions: z.array(raidContributionSchema),
 })
 
-// Même forme que simulatorUnitSchema de tower.schema.ts (non exporté là-bas).
-const simulatorUnitSchema = z.object({
-  id: z.string(),
-  name: z.string().optional(),
-  imageUrl: z.string().nullable().optional(),
-  rarity: z.string().nullable().optional(),
-  variant: z.string().nullable().optional(),
-  setName: z.string().nullable().optional(),
-  level: z.number().int().nullable().optional(),
-  hp: z.number().int(),
-  atk: z.number().int(),
-  def: z.number().int(),
-  spd: z.number().int(),
-  attackPattern: z.string(),
-  passiveKey: z.string().nullable(),
-  archetype: cardArchetypeEnum.nullable().optional(),
-  element: z.string().nullable().optional(),
-  palier: z.number().int(),
-})
+// Unités du moteur de grille : leur forme est celle du domaine.
+const gridUnitsSchema = z.array(z.unknown())
 
 export const raidAttackResponseSchema = z.object({
+  board: boardViewSchema,
+  durationMs: z.number(),
   log: z.array(z.unknown()),
-  teamA: z.array(simulatorUnitSchema),
-  teamB: z.array(simulatorUnitSchema),
+  teamA: gridUnitsSchema,
+  teamB: gridUnitsSchema,
   damage: z.number().int(),
   hpBefore: z.number().int(),
   hpAfter: z.number().int(),
