@@ -55,12 +55,13 @@ export class PrestigeDomain implements IPrestigeDomain {
   async status(userId: string): Promise<PrestigeStatus> {
     const cfg = await this.#config()
     const state = await this.#readState(this.#postgresOrm.prisma, userId, cfg)
-    return this.#toStatus(state.rank, state.blocker, cfg)
+    return this.#toStatus(state, cfg)
   }
 
   async prestige(
     userId: string,
     confirmUsername: string,
+    useFreeToken = false,
   ): Promise<PrestigeStatus> {
     const cfg = await this.#config()
     await retryOnSerialization(() =>
@@ -70,9 +71,15 @@ export class PrestigeDomain implements IPrestigeDomain {
           if (confirmUsername.trim() !== state.username) {
             throw Boom.badRequest(errorMessage('prestige.usernameMismatch'))
           }
-          if (state.blocker) {
-            throw Boom.conflict(errorMessage(BLOCKER_ERROR[state.blocker]))
+          if (useFreeToken && state.freeTokens < 1) {
+            throw Boom.conflict(errorMessage('prestige.noFreeToken'))
           }
+          const blocker = useFreeToken ? state.tokenBlocker : state.blocker
+          if (blocker) {
+            throw Boom.conflict(errorMessage(BLOCKER_ERROR[blocker]))
+          }
+          // Un joueur déjà éligible n'a pas besoin du jeton : il le garde.
+          const consumesToken = useFreeToken && state.blocker !== null
           const newRank = state.rank + 1
           await tx.prestigeArchive.create({
             data: {
@@ -97,6 +104,7 @@ export class PrestigeDomain implements IPrestigeDomain {
               tokens: cfg.tokenMaxStock,
               skillPoints: prestigePoints(newRank, cfg.pointsPerRank),
               prestigeRank: { increment: 1 },
+              ...(consumesToken && { freePrestigeTokens: { decrement: 1 } }),
             },
           })
         },
@@ -104,6 +112,13 @@ export class PrestigeDomain implements IPrestigeDomain {
       ),
     )
     return this.status(userId)
+  }
+
+  async clearGiftNotice(userId: string): Promise<void> {
+    await this.#postgresOrm.prisma.user.update({
+      where: { id: userId },
+      data: { prestigeGiftNoticePending: false },
+    })
   }
 
   async #config() {
@@ -120,15 +135,21 @@ export class PrestigeDomain implements IPrestigeDomain {
   }
 
   #toStatus(
-    rank: number,
-    blocker: PrestigeBlocker | null,
+    state: {
+      rank: number
+      blocker: PrestigeBlocker | null
+      tokenBlocker: PrestigeBlocker | null
+      freeTokens: number
+    },
     cfg: { pointsPerRank: number },
   ): PrestigeStatus {
     return {
-      rank,
-      points: prestigePoints(rank, cfg.pointsPerRank),
+      rank: state.rank,
+      points: prestigePoints(state.rank, cfg.pointsPerRank),
       pointsPerRank: cfg.pointsPerRank,
-      blocker,
+      blocker: state.blocker,
+      freeTokens: state.freeTokens,
+      tokenBlocker: state.tokenBlocker,
     }
   }
 
@@ -142,7 +163,12 @@ export class PrestigeDomain implements IPrestigeDomain {
       await Promise.all([
         db.user.findUniqueOrThrow({
           where: { id: userId },
-          select: { username: true, level: true, prestigeRank: true },
+          select: {
+            username: true,
+            level: true,
+            prestigeRank: true,
+            freePrestigeTokens: true,
+          },
         }),
         db.userCampaignProgress.findUnique({
           where: { userId },
@@ -178,17 +204,20 @@ export class PrestigeDomain implements IPrestigeDomain {
           },
         }),
       ])
+    const input = {
+      level: user.level,
+      levelCap: cfg.levelCap,
+      campaign,
+      activeDuels,
+      activeBets,
+      pendingRewards,
+    }
     return {
       username: user.username,
       rank: user.prestigeRank,
-      blocker: prestigeBlocker({
-        level: user.level,
-        levelCap: cfg.levelCap,
-        campaign,
-        activeDuels,
-        activeBets,
-        pendingRewards,
-      }),
+      freeTokens: user.freePrestigeTokens,
+      blocker: prestigeBlocker(input),
+      tokenBlocker: prestigeBlocker({ ...input, freeToken: true }),
     }
   }
 

@@ -18,17 +18,22 @@ export type PrestigeEligibilityInput = {
   activeDuels: number
   activeBets: number
   pendingRewards: number
+  /** Prestige offert : lève les conditions de niveau et de campagne. */
+  freeToken?: boolean
 }
 
 /** Premier obstacle au prestige, dans l'ordre d'affichage, ou null si éligible. */
 export function prestigeBlocker(
   input: PrestigeEligibilityInput,
 ): PrestigeBlocker | null {
-  if (input.level < input.levelCap) {
+  if (!input.freeToken && input.level < input.levelCap) {
     return 'LEVEL'
   }
   const lastStage = { chapter: CHAPTER_COUNT, index: STAGES_PER_CHAPTER }
-  if (!input.campaign || !isStageCleared(lastStage, input.campaign)) {
+  if (
+    !input.freeToken &&
+    (!input.campaign || !isStageCleared(lastStage, input.campaign))
+  ) {
     return 'CAMPAIGN'
   }
   if (input.activeDuels > 0) {

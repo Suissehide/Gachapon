@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { getPrestigeStatus, prestige } from '../api/prestige.api.ts'
+import {
+  ackPrestigeGiftNotice,
+  getPrestigeStatus,
+  prestige,
+} from '../api/prestige.api.ts'
 import { TOAST_SEVERITY } from '../constants/ui.constant.ts'
 import { useToast } from '../hooks/useToast.ts'
 import i18n from '../i18n/index.ts'
@@ -30,3 +34,6 @@ export function usePrestige() {
     },
   })
 }
+
+export const useAckPrestigeGiftNotice = () =>
+  useMutation({ mutationFn: ackPrestigeGiftNotice })

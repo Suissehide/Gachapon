@@ -42,5 +42,17 @@
     "title": "Prestige",
     "message": "Prestige {{rank}} atteint : tu repars de zéro."
   },
-  "balance": "+{{count}} de prestige par partie"
+  "balance": "+{{count}} de prestige par partie",
+  "free": {
+    "title": "Prestige offert",
+    "popupTitle": "Utiliser mon prestige offert",
+    "body": "Les combats vont être entièrement repensés. Pour repartir sur de bonnes bases, tu peux lancer un prestige sans avoir atteint le niveau maximum ni terminé l'étape 20-10. Comme un prestige classique, tu repars de zéro (cartes, équipement, monnaies, arbre, campagne, tours) et tu gagnes un rang de prestige, soit +{{points}} points de compétence dès le niveau 1. Rien ne presse : il reste disponible tant que tu ne l'utilises pas.",
+    "later": "Disponible quand tu veux",
+    "button": "Utiliser mon prestige offert"
+  },
+  "gift": {
+    "title": "Un prestige offert",
+    "body": "Les combats vont être entièrement repensés : on t'offre un prestige pour repartir de zéro avec +{{points}} points de compétence, sans condition de niveau ni de campagne. Utilise-le quand tu veux depuis ton profil.",
+    "cta": "Voir mon profil"
+  }
 }

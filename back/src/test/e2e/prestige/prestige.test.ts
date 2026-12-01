@@ -200,7 +200,14 @@ describe('Prestige', () => {
     await makeEligible(u.id)
     const status = await getStatus(u.cookie)
     expect(status.statusCode).toBe(200)
-    expect(status.json()).toEqual({ rank: 0, points: 0, pointsPerRank: 15, blocker: null })
+    expect(status.json()).toEqual({
+      rank: 0,
+      points: 0,
+      pointsPerRank: 15,
+      blocker: null,
+      freeTokens: 0,
+      tokenBlocker: null,
+    })
   })
 
   it('POST /prestige : remise à zéro complète', async () => {
@@ -214,7 +221,7 @@ describe('Prestige', () => {
 
     const res = await post(u.cookie, `  ${u.username} `)
     expect(res.statusCode).toBe(200)
-    expect(res.json()).toEqual({ rank: 1, points: 15, pointsPerRank: 15, blocker: 'LEVEL' })
+    expect(res.json()).toMatchObject({ rank: 1, points: 15, pointsPerRank: 15, blocker: 'LEVEL' })
 
     const fresh = await registerUser()
     const freshUser = await prisma.user.findUnique({ where: { id: fresh.id } })
@@ -247,6 +254,74 @@ describe('Prestige', () => {
 
     expect(await prisma.teamMember.count({ where: { userId: u.id } })).toBe(1)
     expect(await prisma.userAchievement.count({ where: { userId: u.id } })).toBe(1)
+  })
+
+  const postWithToken = (cookie: string, username: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/prestige',
+      headers: { cookie },
+      payload: { username, useFreeToken: true },
+    })
+
+  it('prestige offert : lève niveau et campagne, consomme le jeton', async () => {
+    const u = await registerUser()
+    await prisma.userReward.updateMany({ where: { userId: u.id, claimedAt: null }, data: { claimedAt: new Date() } })
+    await prisma.user.update({ where: { id: u.id }, data: { freePrestigeTokens: 1 } })
+    expect((await getStatus(u.cookie)).json()).toMatchObject({
+      blocker: 'LEVEL',
+      tokenBlocker: null,
+      freeTokens: 1,
+    })
+    const res = await postWithToken(u.cookie, u.username)
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toMatchObject({ rank: 1, points: 15, freeTokens: 0 })
+    const user = await prisma.user.findUnique({ where: { id: u.id } })
+    expect(user.prestigeRank).toBe(1)
+    expect(user.skillPoints).toBe(15)
+  })
+
+  it('prestige offert sans jeton → 409 prestige.noFreeToken', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    expectBlocked(await postWithToken(u.cookie, u.username), 'prestige.noFreeToken')
+    await expectUntouched(u.id)
+  })
+
+  it('prestige offert alors que déjà éligible → le jeton est gardé', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await prisma.user.update({ where: { id: u.id }, data: { freePrestigeTokens: 1 } })
+    expect((await postWithToken(u.cookie, u.username)).statusCode).toBe(200)
+    const user = await prisma.user.findUnique({ where: { id: u.id } })
+    expect(user.prestigeRank).toBe(1)
+    expect(user.freePrestigeTokens).toBe(1)
+  })
+
+  it('prestige offert : une récompense en attente bloque toujours', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await prisma.user.update({ where: { id: u.id }, data: { level: 5, freePrestigeTokens: 1 } })
+    const reward = await prisma.reward.create({ data: { tokens: 1 } })
+    await prisma.userReward.create({
+      data: { userId: u.id, rewardId: reward.id, source: 'ADMIN', sourceId: `pt${suffix}` },
+    })
+    expectBlocked(await postWithToken(u.cookie, u.username), 'prestige.blocked.pendingRewards')
+    await expectUntouched(u.id, 5)
+    expect((await prisma.user.findUnique({ where: { id: u.id } })).freePrestigeTokens).toBe(1)
+  })
+
+  it('POST /prestige/gift-notice/ack efface le message', async () => {
+    const u = await registerUser()
+    await prisma.user.update({ where: { id: u.id }, data: { prestigeGiftNoticePending: true } })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/prestige/gift-notice/ack',
+      headers: { cookie: u.cookie },
+    })
+    expect(res.statusCode).toBe(204)
+    const user = await prisma.user.findUnique({ where: { id: u.id } })
+    expect(user.prestigeGiftNoticePending).toBe(false)
   })
 
   it('mauvais pseudo → 400, rien ne change', async () => {

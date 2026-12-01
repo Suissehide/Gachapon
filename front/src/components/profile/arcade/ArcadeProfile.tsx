@@ -7,6 +7,7 @@ import {
 } from '../../../queries/useProfile'
 import { useAuthStore } from '../../../stores/auth.store'
 import { PageShell } from '../../shared/PageShell'
+import { FreePrestigeCard } from '../FreePrestigeCard'
 import { AchievementsCard } from './AchievementsCard'
 import { ArcadeHero } from './ArcadeHero'
 import { ArcadeTopbar } from './ArcadeTopbar'
@@ -78,6 +79,7 @@ export function ArcadeProfile({ username }: Props) {
 
       <SetsProgressionCard sets={progression.data?.sets ?? []} />
 
+      {isOwnProfile && <FreePrestigeCard />}
       {isOwnProfile && <QuestsCard />}
       {isOwnProfile && <AchievementsCard />}
 

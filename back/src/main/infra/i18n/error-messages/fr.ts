@@ -278,6 +278,7 @@ export const FR_MESSAGES = {
 
   // --- prestige ---
   'prestige.usernameMismatch': 'Le pseudo saisi ne correspond pas au tien',
+  'prestige.noFreeToken': "Tu n'as plus de prestige offert",
   'prestige.blocked.level': 'Atteins le niveau maximum',
   'prestige.blocked.campaign': "Termine l'étape 20-10",
   'prestige.blocked.duel': 'Termine ton duel en cours',

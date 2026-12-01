@@ -32,6 +32,22 @@ export const prestigeRouter: FastifyPluginCallbackZod = (fastify) => {
       },
     },
     async (request) =>
-      prestigeDomain.prestige(request.user.userID, request.body.username),
+      prestigeDomain.prestige(
+        request.user.userID,
+        request.body.username,
+        request.body.useFreeToken,
+      ),
+  )
+
+  fastify.post(
+    '/prestige/gift-notice/ack',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: { summary: 'Dismiss the free prestige announcement' },
+    },
+    async (request, reply) => {
+      await prestigeDomain.clearGiftNotice(request.user.userID)
+      return reply.status(204).send()
+    },
   )
 }

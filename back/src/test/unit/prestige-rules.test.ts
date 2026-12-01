@@ -40,6 +40,19 @@ describe('prestigeBlocker', () => {
     ).toBe('LEVEL'))
 })
 
+describe('prestigeBlocker avec un prestige offert', () => {
+  const free = { ...ok, freeToken: true }
+  it('lève le niveau et la campagne', () =>
+    expect(prestigeBlocker({ ...free, level: 1, campaign: null })).toBeNull())
+  it('garde les obstacles qui protègent le joueur', () => {
+    expect(prestigeBlocker({ ...free, level: 1, activeDuels: 1 })).toBe('DUEL')
+    expect(prestigeBlocker({ ...free, activeBets: 1 })).toBe('BET')
+    expect(prestigeBlocker({ ...free, pendingRewards: 1 })).toBe(
+      'PENDING_REWARDS',
+    )
+  })
+})
+
 describe('prestigePoints', () => {
   it('rang × pointsPerRank', () => {
     expect(prestigePoints(0, 15)).toBe(0)

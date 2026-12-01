@@ -280,25 +280,28 @@ model User {
   combatPoints      Int       @default(60)
   lastCombatPointAt DateTime?
 
-  oauthAccounts       OAuthAccount[]
-  apiKeys             ApiKey[]
-  ownedTeams          Team[]                    @relation("TeamOwner")
-  teamMemberships     TeamMember[]
-  sentInvitations     Invitation[]              @relation("InvitedByUser")
-  receivedInvitations Invitation[]              @relation("InvitedUser")
-  joinRequests        JoinRequest[]             @relation("JoinRequestCandidate")
-  joinRequestsDecided JoinRequest[]             @relation("JoinRequestDecider")
-  userCards           UserCard[]
-  gachaPulls          GachaPull[]
-  purchases           Purchase[]
-  achievements        UserAchievement[]
-  achievementProgress UserAchievementProgress[]
-  userQuests          UserQuest[]
-  skillPoints         Int                       @default(0)
-  skillTreeResetNoticePending Boolean @default(false)
-  skills              UserSkill[]
-  userRewards         UserReward[]
-  dailyShops          DailyShop[]
+  oauthAccounts               OAuthAccount[]
+  apiKeys                     ApiKey[]
+  ownedTeams                  Team[]                    @relation("TeamOwner")
+  teamMemberships             TeamMember[]
+  sentInvitations             Invitation[]              @relation("InvitedByUser")
+  receivedInvitations         Invitation[]              @relation("InvitedUser")
+  joinRequests                JoinRequest[]             @relation("JoinRequestCandidate")
+  joinRequestsDecided         JoinRequest[]             @relation("JoinRequestDecider")
+  userCards                   UserCard[]
+  gachaPulls                  GachaPull[]
+  purchases                   Purchase[]
+  achievements                UserAchievement[]
+  achievementProgress         UserAchievementProgress[]
+  userQuests                  UserQuest[]
+  skillPoints                 Int                       @default(0)
+  skillTreeResetNoticePending Boolean                   @default(false)
+  /// Prestiges offerts : lèvent les conditions de niveau et de campagne.
+  freePrestigeTokens          Int                       @default(0)
+  prestigeGiftNoticePending   Boolean                   @default(false)
+  skills                      UserSkill[]
+  userRewards                 UserReward[]
+  dailyShops                  DailyShop[]
 
   userEquipment    UserEquipment[]
   campaignProgress UserCampaignProgress?
@@ -550,13 +553,13 @@ model Card {
 }
 
 model UserCard {
-  id         String      @id @default(uuid())
+  id         String   @id @default(uuid())
   userId     String
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   cardId     String
-  card       Card        @relation(fields: [cardId], references: [id])
-  quantity   Int         @default(1)
-  obtainedAt DateTime    @default(now())
+  card       Card     @relation(fields: [cardId], references: [id])
+  quantity   Int      @default(1)
+  obtainedAt DateTime @default(now())
 
   /// Vernis débloqués en plus du NORMAL, toujours implicite : BRILLIANT et/ou
   /// HOLOGRAPHIC. Tirer une variante ajoute un exemplaire ET débloque son

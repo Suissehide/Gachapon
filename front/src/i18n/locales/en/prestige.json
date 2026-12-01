@@ -42,5 +42,17 @@
     "title": "Prestige",
     "message": "Prestige {{rank}} reached: you start over."
   },
-  "balance": "+{{count}} from prestige each run"
+  "balance": "+{{count}} from prestige each run",
+  "free": {
+    "title": "Free prestige",
+    "popupTitle": "Use my free prestige",
+    "body": "Combat is about to be completely reworked. To start fresh, you can prestige without reaching the maximum level or clearing stage 20-10. Like a regular prestige, you start over (cards, gear, currencies, skill tree, campaign, towers) and gain a prestige rank, worth +{{points}} skill points from level 1. No rush: it stays available until you use it.",
+    "later": "Available whenever you want",
+    "button": "Use my free prestige"
+  },
+  "gift": {
+    "title": "A free prestige",
+    "body": "Combat is about to be completely reworked: here is a free prestige to start over with +{{points}} skill points, with no level or campaign requirement. Use it whenever you want from your profile.",
+    "cta": "Go to my profile"
+  }
 }

@@ -16,6 +16,8 @@ export type PrestigeStatus = {
   points: number
   pointsPerRank: number
   blocker: PrestigeBlocker | null
+  freeTokens: number
+  tokenBlocker: PrestigeBlocker | null
 }
 
 export async function getPrestigeStatus(): Promise<PrestigeStatus> {
@@ -26,11 +28,14 @@ export async function getPrestigeStatus(): Promise<PrestigeStatus> {
   return res.json()
 }
 
-export async function prestige(username: string): Promise<PrestigeStatus> {
+export async function prestige(body: {
+  username: string
+  useFreeToken: boolean
+}): Promise<PrestigeStatus> {
   const res = await fetchWithAuth(`${apiUrl}/prestige`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username }),
+    body: JSON.stringify(body),
   })
   if (!res.ok) {
     // 400 (pseudo) et 409 (blocage) : messages du catalogue serveur.
@@ -38,6 +43,15 @@ export async function prestige(username: string): Promise<PrestigeStatus> {
     await handleHttpErrorFromServer(res, { 400: title, 409: title }, title)
   }
   return res.json()
+}
+
+export async function ackPrestigeGiftNotice(): Promise<void> {
+  const res = await fetchWithAuth(`${apiUrl}/prestige/gift-notice/ack`, {
+    method: 'POST',
+  })
+  if (!res.ok) {
+    await handleHttpErrorFromServer(res, {}, i18n.t('prestige:apiTitle'))
+  }
 }
 
 export const getPrestigeLeaderboard = LeaderboardApi.getPrestige
