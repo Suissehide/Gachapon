@@ -55,3 +55,22 @@ describe('noms des ennemis', () => {
     }
   })
 })
+
+describe('nom du sort d’un boss', () => {
+  it('suit la langue du joueur, sans laisser fuir le nom anglais', () => {
+    const boss = (locale: 'FR' | 'EN') =>
+      nameEncounter(campaignEncounter(1, 10), locale)[0] as {
+        spellName?: string
+        spellNameEn?: string
+      }
+    expect(boss('FR').spellName).toBeTruthy()
+    expect(boss('EN').spellName).toBeTruthy()
+    expect(boss('FR').spellName).not.toBe(boss('EN').spellName)
+    expect(boss('EN').spellNameEn).toBeUndefined()
+  })
+
+  it('un monstre sans nom de sort n’en reçoit pas', () => {
+    const [monster] = nameEncounter(campaignEncounter(1, 1), 'FR')
+    expect(monster?.spellName).toBeUndefined()
+  })
+})
