@@ -72,6 +72,23 @@ export const combatSpellResponseSchema = z.object({
   linesEn: z.array(z.string()),
 })
 
+export const combatSpellDemoQuerySchema = z.object({
+  palier: z.coerce.number().int().min(1).max(MAX_PALIER).default(1),
+  level: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_PALIER * 10)
+    .default(1),
+})
+export const combatSpellDemoResponseSchema = z.object({
+  teamA: z.array(z.unknown()),
+  teamB: z.array(z.unknown()),
+  log: z.array(z.unknown()),
+  board: boardViewSchema,
+  durationMs: z.number(),
+})
+
 export const combatDummyBodySchema = z.object({
   dummies: z
     .array(

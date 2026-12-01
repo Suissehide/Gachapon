@@ -289,6 +289,20 @@ export const CombatApi = {
     return res.json()
   },
 
+  /** Une carte qui lance son sort une fois sur des mannequins. */
+  spellDemo: async (
+    code: string,
+    palier: number,
+    level: number,
+  ): Promise<GridBattleBase> => {
+    const res = await fetchWithAuth(
+      `${apiUrl}/combat/spells/${encodeURIComponent(code)}/demo?palier=${palier}&level=${level}`,
+    )
+    if (!res.ok) {
+      throw new Error(String(res.status))
+    }
+    return res.json()
+  },
   cardSpell: async (code: string, palier: number): Promise<CardSpellView> => {
     const res = await fetchWithAuth(
       `${apiUrl}/combat/spells/${encodeURIComponent(code)}?palier=${palier}`,

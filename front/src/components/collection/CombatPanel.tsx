@@ -6,6 +6,7 @@ import {
   Heart,
   Loader2,
   Lock,
+  Play,
   Shield,
   Sparkles,
   Star,
@@ -17,14 +18,14 @@ import {
   Zap,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Card, CardVariant } from '../../constants/card.constant'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import { useAscendCard } from '../../queries/useAscendCard'
-import { useCardSpell } from '../../queries/useCardSpell.ts'
+import { useCardSpell, useSpellDemo } from '../../queries/useCardSpell.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -48,7 +49,9 @@ import {
   maxLevelInPalier,
   statColorVar,
 } from '../../utils/cardStats'
+import { SpellDemo } from '../battle/grid/SpellDemo.tsx'
 import { Button } from '../ui/button'
+import { Popup, PopupContent, PopupTitle } from '../ui/popup.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
 
 type Props = {
@@ -68,7 +71,7 @@ export function CombatPanel({
   level,
   palier,
 }: Props) {
-  const { t } = useTranslation(['collection', 'common'])
+  const { t } = useTranslation(['collection', 'common', 'combat'])
   const locale = currentLocale()
   const user = useAuthStore((s) => s.user)
   const fetchMe = useAuthStore((s) => s.fetchMe)
@@ -101,6 +104,25 @@ export function CombatPanel({
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
   const { data: spell } = useCardSpell(card.code, palier)
+  const [demoOpen, setDemoOpen] = useState(false)
+  const demo = useSpellDemo(card.code, palier, level, demoOpen)
+  // Le serveur ne connaît que le code de la carte : on l'habille ici.
+  const demoBattle = useMemo(
+    () =>
+      demo.data && {
+        ...demo.data,
+        teamA: demo.data.teamA.map((u, i) =>
+          i === 0
+            ? { ...u, name: card.name, imageUrl: card.imageUrl }
+            : { ...u, name: t('collection:combatPanel.spellDemoAlly') },
+        ),
+        teamB: demo.data.teamB.map((u, i) => ({
+          ...u,
+          name: t('combat:dummy.name', { n: i + 1 }),
+        })),
+      },
+    [demo.data, card.name, card.imageUrl, t],
+  )
 
   // Bonus de set (2/4 pièces) inclus, pas seulement catalogue+substats — la
   // fiche de carte doit afficher les mêmes stats que le combat réel
@@ -319,14 +341,49 @@ export function CombatPanel({
             <Wand2 className="h-3 w-3" />{' '}
             {t('collection:combatPanel.spellLabel')}
           </p>
-          <p className="mt-1 text-sm font-bold text-text">
-            {locale === 'fr' ? spell.nameFr : spell.nameEn}
-          </p>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-text">
+              {locale === 'fr' ? spell.nameFr : spell.nameEn}
+            </p>
+            <Button
+              variant="amberSoft"
+              size="sm"
+              onClick={() => setDemoOpen(true)}
+            >
+              <Play className="h-3.5 w-3.5" />
+              {t('collection:combatPanel.spellDemo')}
+            </Button>
+          </div>
           <ul className="mt-0.5 space-y-0.5 text-[12px] text-text-light">
             {(locale === 'fr' ? spell.linesFr : spell.linesEn).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
+          <Popup open={demoOpen} onOpenChange={setDemoOpen}>
+            <PopupContent size="xl" className="p-4 sm:p-6">
+              <PopupTitle>
+                {locale === 'fr' ? spell.nameFr : spell.nameEn}
+              </PopupTitle>
+              <div className="mt-3">
+                {demoBattle ? (
+                  <SpellDemo battle={demoBattle} />
+                ) : (
+                  <p className="py-16 text-center text-sm text-text-light">
+                    {demo.isError
+                      ? t('collection:combatPanel.spellDemoError')
+                      : t('collection:combatPanel.spellDemoLoading')}
+                  </p>
+                )}
+              </div>
+              <ul className="mt-3 space-y-0.5 text-[13px] text-text-light">
+                {(locale === 'fr' ? spell.linesFr : spell.linesEn).map(
+                  (line) => (
+                    <li key={line}>{line}</li>
+                  ),
+                )}
+              </ul>
+            </PopupContent>
+          </Popup>
         </div>
       )}
     </>
