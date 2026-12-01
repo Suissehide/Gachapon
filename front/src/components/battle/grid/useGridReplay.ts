@@ -15,7 +15,7 @@ const STEP_MS = 250
 const CAST_MS = 900
 const MIN_CAST_MS = 450
 /** Durée de l'ouverture, pendant laquelle le combat attend. */
-const INTRO_MS = 1300
+const INTRO_MS = 1700
 
 type Frame = { tick: number; fx: TickFx | null }
 type Clock = {

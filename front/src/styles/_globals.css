@@ -1619,42 +1619,92 @@ h6 {
   0% {
     opacity: 0;
   }
-  12%,
-  78% {
+  10%,
+  82% {
     opacity: 1;
   }
   100% {
     opacity: 0;
+  }
+}
+
+@keyframes battleIntroSideA {
+  0% {
+    transform: translateX(-105%);
+  }
+  18%,
+  80% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-105%);
+  }
+}
+
+@keyframes battleIntroSideB {
+  0% {
+    transform: translateX(105%);
+  }
+  18%,
+  80% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(105%);
+  }
+}
+
+@keyframes battleIntroFlash {
+  0%,
+  24% {
+    opacity: 1;
+    transform: rotate(-6deg) scaleX(0);
+  }
+  34% {
+    opacity: 1;
+    transform: rotate(-6deg) scaleX(1);
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: rotate(-6deg) scaleX(1);
+  }
+}
+
+@keyframes battleIntroRing {
+  0%,
+  30% {
+    opacity: 0.9;
+    transform: scale(0);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
   }
 }
 
 @keyframes battleIntroText {
-  0% {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-  22%,
-  78% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15);
-  }
-}
-
-@keyframes battleIntroRule {
   0%,
-  12% {
-    transform: scaleX(0);
+  26% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(3.4);
   }
-  34%,
-  78% {
-    transform: scaleX(1);
+  36% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.9);
+  }
+  43% {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  50%,
+  82% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
   }
   100% {
-    transform: scaleX(1.2);
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.35);
   }
 }
 
