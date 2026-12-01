@@ -242,6 +242,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
 
   // --- prestige ---
   'prestige.usernameMismatch': 'The username you typed does not match yours',
+  'prestige.noFreeToken': 'You have no free prestige left',
   'prestige.blocked.level': 'Reach the maximum level',
   'prestige.blocked.campaign': 'Clear stage 20-10',
   'prestige.blocked.duel': 'Finish your ongoing duel',

@@ -4,6 +4,7 @@ import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { cn } from '../../libs/utils.ts'
+import { usePrestigeGiftNoticePending } from '../profile/PrestigeGiftNotice.tsx'
 import { useSkillTreeResetNoticePending } from '../skill-tree/SkillTreeResetNotice.tsx'
 import { Button } from '../ui/button.tsx'
 import {
@@ -117,10 +118,11 @@ const PLAY_TUTORIAL_STEPS: readonly TutorialStep[] = [
 export function PlayTutorialPopup({ open: requested, onClose }: Props) {
   const { t } = useTranslation('gacha')
   const [stepIndex, setStepIndex] = useState(0)
-  // Le message de remise à zéro de l'arbre passe d'abord : le tutoriel attend
-  // qu'il soit fermé, pour ne pas empiler deux popups.
+  // Les annonces (remise à zéro de l'arbre, prestige offert) passent d'abord :
+  // le tutoriel attend qu'elles soient fermées, pour ne pas empiler les popups.
   const resetNoticePending = useSkillTreeResetNoticePending()
-  const open = requested && !resetNoticePending
+  const giftNoticePending = usePrestigeGiftNoticePending()
+  const open = requested && !resetNoticePending && !giftNoticePending
 
   // Repart de la première étape à chaque ouverture (bouton « ? » inclus)
   useEffect(() => {

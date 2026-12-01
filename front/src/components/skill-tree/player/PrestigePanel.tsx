@@ -42,10 +42,12 @@ function ItemList({ title, items }: { title: string; items: string[] }) {
 function PrestigeForm({
   rank,
   pointsPerRank,
+  useFreeToken,
   onDone,
 }: {
   rank: number
   pointsPerRank: number
+  useFreeToken: boolean
   onDone: () => void
 }) {
   const { t } = useTranslation('prestige')
@@ -57,7 +59,10 @@ function PrestigeForm({
     defaultValues: { username: '' },
     onSubmit: async ({ value }) => {
       try {
-        await mutation.mutateAsync(value.username.trim())
+        await mutation.mutateAsync({
+          username: value.username.trim(),
+          useFreeToken,
+        })
       } catch {
         // Le toast d'erreur est émis par la mutation.
         return
@@ -123,6 +128,40 @@ function PrestigeForm({
   )
 }
 
+/** Confirmation du prestige ; `useFreeToken` lève les conditions de niveau et de campagne. */
+export function PrestigeDialog({
+  open,
+  onOpenChange,
+  rank,
+  pointsPerRank,
+  useFreeToken = false,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  rank: number
+  pointsPerRank: number
+  useFreeToken?: boolean
+}) {
+  const { t } = useTranslation('prestige')
+  return (
+    <Popup open={open} onOpenChange={onOpenChange}>
+      <PopupContent size="lg">
+        <PopupHeader>
+          <PopupTitle icon={<Crown className="h-4 w-4" />}>
+            {t(useFreeToken ? 'free.popupTitle' : 'popup.title')}
+          </PopupTitle>
+        </PopupHeader>
+        <PrestigeForm
+          rank={rank}
+          pointsPerRank={pointsPerRank}
+          useFreeToken={useFreeToken}
+          onDone={() => onOpenChange(false)}
+        />
+      </PopupContent>
+    </Popup>
+  )
+}
+
 export function PrestigePanel() {
   const { t } = useTranslation('prestige')
   const { data } = usePrestigeStatus()
@@ -155,20 +194,12 @@ export function PrestigePanel() {
           {t('panel.button')}
         </Button>
       )}
-      <Popup open={open} onOpenChange={setOpen}>
-        <PopupContent size="lg">
-          <PopupHeader>
-            <PopupTitle icon={<Crown className="h-4 w-4" />}>
-              {t('popup.title')}
-            </PopupTitle>
-          </PopupHeader>
-          <PrestigeForm
-            rank={data.rank}
-            pointsPerRank={data.pointsPerRank}
-            onDone={() => setOpen(false)}
-          />
-        </PopupContent>
-      </Popup>
+      <PrestigeDialog
+        open={open}
+        onOpenChange={setOpen}
+        rank={data.rank}
+        pointsPerRank={data.pointsPerRank}
+      />
     </Card>
   )
 }
