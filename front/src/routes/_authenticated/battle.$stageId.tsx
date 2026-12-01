@@ -250,6 +250,11 @@ function StageBattlePage() {
           log={result.log}
           durationMs={result.durationMs}
           onComplete={() => setSceneDone(true)}
+          onReplay={() => {
+            setSceneDone(false)
+            setShowResult(false)
+            setResultSeen(false)
+          }}
         />
       )}
 

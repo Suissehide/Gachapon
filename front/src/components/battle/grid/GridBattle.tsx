@@ -16,6 +16,8 @@ const NO_CELL_CLICK = () => undefined
 type Props = GridBattleBase & {
   /** Appelé une fois par lecture ; `null` : combat fini au temps. */
   onComplete: (winner: 'A' | 'B' | null) => void
+  /** La même lecture repart du début, depuis la scène. */
+  onReplay?: () => void
 }
 
 /** Un combat de grille rejoué : la scène, l'annonce des sorts et les commandes. */
@@ -26,11 +28,14 @@ export function GridBattle({
   log,
   durationMs,
   onComplete,
+  onReplay,
 }: Props) {
   const { t } = useTranslation('combat')
+  const [ready, setReady] = useState(false)
   const replay = useGridReplay(
     { teamA, teamB, log, durationMs },
     t('grid.summon'),
+    ready,
   )
   const { done, elapsedMs } = replay
 
@@ -59,9 +64,10 @@ export function GridBattle({
         selected={null}
         casting={replay.casting}
         onCellClick={NO_CELL_CLICK}
+        onReady={() => setReady(true)}
       />
       <SpellCutIn fighter={replay.casting} />
-      {!done && <BattleIntro key={replay.run} />}
+      {ready && !done && <BattleIntro key={replay.run} />}
       <div className="absolute top-3 right-3 z-40 flex items-center gap-2">
         <div
           role="timer"
@@ -74,7 +80,10 @@ export function GridBattle({
           speed={replay.speed}
           onSpeedChange={replay.setSpeed}
           onSkip={replay.skip}
-          onReplay={replay.replay}
+          onReplay={() => {
+            replay.replay()
+            onReplay?.()
+          }}
           isPaused={replay.paused}
           onTogglePause={replay.togglePause}
           isDone={done}
