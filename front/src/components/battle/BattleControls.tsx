@@ -2,7 +2,6 @@ import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '../../libs/utils.ts'
 import { Button } from '../ui/button.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
 
@@ -51,7 +50,7 @@ export function StageButton({
   )
 }
 
-/** Les commandes de lecture, posées dans un coin de la scène. */
+/** Les commandes de lecture ; l'écran les pose où il veut sur la scène. */
 export function BattleControls({
   speed,
   onSpeedChange,
@@ -64,15 +63,7 @@ export function BattleControls({
 }: Props) {
   const { t } = useTranslation('combat')
   return (
-    <div
-      className={cn(
-        'absolute right-3 z-40 flex gap-2 opacity-70 transition-opacity focus-within:opacity-100 hover:opacity-100',
-        // Combat fini : le bandeau de résultat occupe le bas de l'écran.
-        isDone
-          ? 'bottom-24'
-          : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
-      )}
-    >
+    <div className="flex gap-2 opacity-70 transition-opacity focus-within:opacity-100 hover:opacity-100">
       {isDone ? (
         <StageButton label={t('battle.replay')} onClick={onReplay}>
           <RotateCcw className="h-4 w-4" />

@@ -14,6 +14,8 @@ const STEP_MS = 250
 /** Durée de l'annonce d'un sort, pendant laquelle le combat retient son souffle. */
 const CAST_MS = 900
 const MIN_CAST_MS = 450
+/** Durée de l'ouverture, pendant laquelle le combat attend. */
+const INTRO_MS = 1300
 
 type Frame = { tick: number; fx: TickFx | null }
 type Clock = {
@@ -47,7 +49,7 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
       fighters: initialFighters(teamA, teamB),
       cursor: { i: 0 },
       tick: 0,
-      heldUntil: 0,
+      heldUntil: Date.now() + INTRO_MS,
     }),
     [teamA, teamB],
   )
@@ -65,6 +67,8 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
   const done = doneLog === log
   const [frame, setFrame] = useState<Frame>({ tick: 0, fx: null })
   const [casting, setCasting] = useState<Fighter | null>(null)
+  // Compte les lectures : l'ouverture rejoue à chacune.
+  const [run, setRun] = useState(0)
   const tickMs = STEP_MS / speed
 
   const replay = useCallback(() => {
@@ -74,6 +78,7 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
     setCasting(null)
     setPaused(false)
     setDoneLog(null)
+    setRun((r) => r + 1)
   }, [fresh])
 
   // Un autre combat arrive (nouvelle attaque) : la lecture repart de lui.
@@ -152,5 +157,6 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
     skip,
     replay,
     done,
+    run,
   }
 }
