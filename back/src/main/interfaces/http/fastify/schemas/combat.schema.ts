@@ -70,6 +70,7 @@ export const combatSpellResponseSchema = z.object({
   startEnergy: z.number(),
   linesFr: z.array(z.string()),
   linesEn: z.array(z.string()),
+  kinds: z.array(z.string()),
 })
 
 export const combatSpellDemoQuerySchema = z.object({

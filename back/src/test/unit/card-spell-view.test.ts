@@ -16,6 +16,16 @@ describe('cardSpellView', () => {
     expect(view?.linesEn).toHaveLength(view?.linesFr.length ?? 0)
   })
 
+  it('nomme la nature de chaque ligne, dans le même ordre', () => {
+    // HUM-037 : zone autour de la cible, dégâts, bonus d'ATQ, dernier souffle.
+    expect(cardSpellView('HUM-037', 1)?.kinds).toEqual([
+      'SHAPE',
+      'DAMAGE',
+      'STATUS:ATK_UP',
+      'STATUS:ENDURE',
+    ])
+  })
+
   it('donne les chiffres du palier demandé', () => {
     expect(cardSpellView('HUM-001', 7)?.linesFr).not.toEqual(
       cardSpellView('HUM-001', 1)?.linesFr,

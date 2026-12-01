@@ -1,7 +1,7 @@
 import { DEFAULT_GRID_RULES } from '../../combat/grid/grid-rules'
 import { scaleSpell } from '../../combat/grid/spell-scale'
 import { CARD_SPELLS } from './catalog'
-import { describeSpell } from './describe-spell'
+import { describeSpell, describeSpellKinds } from './describe-spell'
 
 /** Le sort d'une carte tel que l'écran le montre, aux chiffres d'un palier. */
 export type CardSpellView = {
@@ -11,6 +11,8 @@ export type CardSpellView = {
   startEnergy: number
   linesFr: string[]
   linesEn: string[]
+  /** Nature de chaque ligne, pour son icône. */
+  kinds: string[]
 }
 
 export function cardSpellView(
@@ -29,5 +31,6 @@ export function cardSpellView(
     startEnergy: spell.startEnergy ?? 0,
     linesFr: describeSpell(spell, 'fr'),
     linesEn: describeSpell(spell, 'en'),
+    kinds: describeSpellKinds(spell),
   }
 }

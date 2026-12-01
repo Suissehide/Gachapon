@@ -50,6 +50,7 @@ import {
   statColorVar,
 } from '../../utils/cardStats'
 import { SpellDemo } from '../battle/grid/SpellDemo.tsx'
+import { SpellLines } from '../battle/grid/SpellLines.tsx'
 import { Button } from '../ui/button'
 import { Popup, PopupContent, PopupTitle } from '../ui/popup.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
@@ -354,11 +355,11 @@ export function CombatPanel({
               {t('collection:combatPanel.spellDemo')}
             </Button>
           </div>
-          <ul className="mt-0.5 space-y-0.5 text-[12px] text-text-light">
-            {(locale === 'fr' ? spell.linesFr : spell.linesEn).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
+          <SpellLines
+            className="mt-2"
+            lines={locale === 'fr' ? spell.linesFr : spell.linesEn}
+            kinds={spell.kinds}
+          />
           <Popup open={demoOpen} onOpenChange={setDemoOpen}>
             <PopupContent size="xl" className="p-4 sm:p-6">
               <PopupTitle>
@@ -366,7 +367,11 @@ export function CombatPanel({
               </PopupTitle>
               <div className="mt-3">
                 {demoBattle ? (
-                  <SpellDemo battle={demoBattle} />
+                  <SpellDemo
+                    battle={demoBattle}
+                    lines={locale === 'fr' ? spell.linesFr : spell.linesEn}
+                    kinds={spell.kinds}
+                  />
                 ) : (
                   <p className="py-16 text-center text-sm text-text-light">
                     {demo.isError
@@ -375,13 +380,6 @@ export function CombatPanel({
                   </p>
                 )}
               </div>
-              <ul className="mt-3 space-y-0.5 text-[13px] text-text-light">
-                {(locale === 'fr' ? spell.linesFr : spell.linesEn).map(
-                  (line) => (
-                    <li key={line}>{line}</li>
-                  ),
-                )}
-              </ul>
             </PopupContent>
           </Popup>
         </div>
