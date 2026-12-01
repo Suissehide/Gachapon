@@ -1128,6 +1128,8 @@ type Props = {
   selected: string | null
   casting: Fighter | null
   onCellClick: (at: Cell) => void
+  /** Appelé quand le canevas est prêt à dessiner. */
+  onReady?: () => void
 }
 
 export function GridBattleScene({
@@ -1139,6 +1141,7 @@ export function GridBattleScene({
   selected,
   casting,
   onCellClick,
+  onReady,
 }: Props) {
   const anims = useRef(new Map<string, Anim>())
   const nextId = useRef(0)
@@ -1375,6 +1378,7 @@ export function GridBattleScene({
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
         camera={{ position: CAM_POS.toArray(), near: 0.1, far: 120 }}
+        onCreated={onReady}
         // Hors flux : un canevas dans le flux garde sa hauteur en pixels et
         // empêche son conteneur de rétrécir avec la fenêtre.
         style={{ background: 'transparent', position: 'absolute', inset: 0 }}

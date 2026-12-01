@@ -42,7 +42,12 @@ const QUIET_FX: TickFx = {
  * curseur du journal et les unités vivent hors de l'état React : changer de
  * vitesse ou mettre en pause ne rejoue jamais une entrée.
  */
-export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
+export function useGridReplay(
+  battle: GridBattleBase,
+  summonLabel: string,
+  /** Faux tant que la scène n'est pas à l'écran : la lecture attend. */
+  ready: boolean,
+) {
   const { teamA, teamB, log, durationMs } = battle
   const fresh = useCallback(
     (): Clock => ({
@@ -92,8 +97,15 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
 
   useEffect(() => () => clearTimeout(castTimer.current), [])
 
+  // La scène vient d'apparaître : l'ouverture commence seulement maintenant.
   useEffect(() => {
-    if (paused || done) {
+    if (ready && clock.current) {
+      clock.current.heldUntil = Date.now() + INTRO_MS
+    }
+  }, [ready])
+
+  useEffect(() => {
+    if (paused || done || !ready) {
       return
     }
     const castMs = Math.max(MIN_CAST_MS, CAST_MS / speed)
@@ -126,7 +138,7 @@ export function useGridReplay(battle: GridBattleBase, summonLabel: string) {
       }
     }, tickMs)
     return () => clearInterval(timer)
-  }, [paused, done, speed, tickMs, log, summonLabel])
+  }, [paused, done, ready, speed, tickMs, log, summonLabel])
 
   const skip = useCallback(() => {
     const c = clock.current
