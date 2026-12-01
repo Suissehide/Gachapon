@@ -384,7 +384,18 @@
         "A": "Victory",
         "B": "Defeat"
       },
-      "castPlain": "casts a spell"
+      "castPlain": "casts a spell",
+      "resisted": "resisted",
+      "via": {
+        "DOT": "burns",
+        "REFLECT": "reflects the hit onto",
+        "EXECUTE": "executes",
+        "BOMB": "blows up"
+      },
+      "edge": {
+        "strong": "Elemental advantage",
+        "weak": "Elemental disadvantage"
+      }
     }
   }
 }

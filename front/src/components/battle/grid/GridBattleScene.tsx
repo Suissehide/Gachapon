@@ -4,30 +4,7 @@
 // nets. Fond transparent : la scène se pose sur la page.
 import { Html, Trail } from '@react-three/drei'
 import { Canvas, type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
-import {
-  Bomb,
-  ChevronDown,
-  ChevronUp,
-  CircleHelp,
-  Crosshair,
-  Flame,
-  FlipHorizontal2,
-  HeartOff,
-  HeartPulse,
-  type LucideIcon,
-  Megaphone,
-  Shield,
-  ShieldCheck,
-  ShieldOff,
-  ShieldPlus,
-  Snowflake,
-  Sprout,
-  Sword,
-  Undo2,
-  VolumeX,
-  Wind,
-  Zap,
-} from 'lucide-react'
+import { CircleHelp, HeartPulse, Shield, ShieldOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -63,6 +40,7 @@ import {
   type TickFx,
 } from './replay.ts'
 import { followPath, type Point, passesOver } from './sceneMath.ts'
+import { STATUS_ICON } from './statusIcons.ts'
 
 // ── Repère du plateau ────────────────────────────────────────────────────────
 
@@ -127,30 +105,6 @@ const ARRIVAL_COLOR = '#a855f7'
 const DUST_COLOR = '#d6c7a8'
 /** Durée de l'arc d'un bond, en secondes. */
 const LEAP_SEC = 0.7
-
-/** Pastille d'un statut : son icône, et une flèche pour un bonus ou un malus de stat. */
-const STATUS_ICON: Record<string, [LucideIcon, LucideIcon?]> = {
-  ATK_UP: [Sword, ChevronUp],
-  DEF_UP: [Shield, ChevronUp],
-  SPD_UP: [Wind, ChevronUp],
-  ATK_DOWN: [Sword, ChevronDown],
-  DEF_DOWN: [Shield, ChevronDown],
-  SPD_DOWN: [Wind, ChevronDown],
-  MARK: [Crosshair],
-  ANTI_HEAL: [HeartOff],
-  STUN: [Zap],
-  FREEZE: [Snowflake],
-  SILENCE: [VolumeX],
-  TAUNT: [Megaphone],
-  IMMUNITY: [ShieldCheck],
-  INVINCIBLE: [ShieldPlus],
-  ENDURE: [HeartPulse],
-  REGEN: [Sprout],
-  COUNTER: [Undo2],
-  REFLECT: [FlipHorizontal2],
-  DOT: [Flame],
-  BOMB: [Bomb],
-}
 
 /** Les statuts qui servent leur porteur ; les autres sont des malus. */
 const BUFFS = new Set([
