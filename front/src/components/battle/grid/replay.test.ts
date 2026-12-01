@@ -222,3 +222,25 @@ describe('plateau d’un combat', () => {
     expect(outcome(end)).toEqual(outcome(play(gorge.durationMs + 1, gorge)))
   })
 })
+
+describe('provocation', () => {
+  it('garde le provocateur sur le statut de l’unité provoquée', () => {
+    const fighters = initialFighters(battle.teamA, battle.teamB)
+    const [taunter] = battle.teamA
+    const [taunted] = battle.teamB
+    const log = [
+      {
+        t: 100,
+        type: 'STATUS',
+        sourceId: taunter?.id,
+        targetId: taunted?.id,
+        status: 'TAUNT',
+        durationMs: 2000,
+      },
+    ] as GridLogEntry[]
+    stepReplay(fighters, log, { i: 0 }, 250)
+    expect(fighters.find((f) => f.id === taunted?.id)?.statuses).toEqual([
+      { id: 'TAUNT', until: 2100, source: taunter?.id },
+    ])
+  })
+})

@@ -45,7 +45,8 @@ export type Fighter = Unit &
     spellCost: number
     spellName: string
     /** Statuts en cours, hors bouclier, avec leur échéance en ms de combat. */
-    statuses: { id: string; until: number }[]
+    /** `source` : l'unité qui l'a posé. */
+    statuses: { id: string; until: number; source?: string }[]
     alive: boolean
   }
 
@@ -374,7 +375,7 @@ export function stepReplay(
         }
         target.statuses = [
           ...target.statuses.filter((s) => s.id !== e.status),
-          { id: e.status, until: e.t + e.durationMs },
+          { id: e.status, until: e.t + e.durationMs, source: e.sourceId },
         ]
         break
       }
