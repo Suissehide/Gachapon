@@ -5,6 +5,7 @@ export type UserProfile = {
   avatar: string | null
   banner: string | null
   level: number
+  prestigeRank: number
   xp: number
   dust: number
   createdAt: string

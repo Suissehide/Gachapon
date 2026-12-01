@@ -193,11 +193,12 @@ export class UserRewardRepository implements UserRewardRepositoryInterface {
     userId: string,
     source: RewardSource,
     sourceIds: string[],
+    tx?: PrimaTransactionClient,
   ): Promise<Pick<UserReward, 'id' | 'sourceId' | 'claimedAt'>[]> {
     if (sourceIds.length === 0) {
       return Promise.resolve([])
     }
-    return this.#prisma.userReward.findMany({
+    return (tx ?? this.#prisma).userReward.findMany({
       where: { userId, source, sourceId: { in: sourceIds } },
       select: { id: true, sourceId: true, claimedAt: true },
     })

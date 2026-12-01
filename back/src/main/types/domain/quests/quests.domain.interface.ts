@@ -59,6 +59,13 @@ export interface IQuestsDomain {
   getStateForUser(userId: string): Promise<QuestState>
 
   /**
+   * sourceIds des récompenses QUEST réclamables depuis la page des quêtes
+   * pour ce joueur (quêtes de son tirage de la semaine courante, quêtes uniques, bonus hebdomadaire).
+   * Une récompense QUEST hors de cette liste n'a plus aucune surface de réclamation.
+   */
+  claimableSourceIds(userId: string): Promise<string[]>
+
+  /**
    * Crée en base les quêtes de `QUEST_DEFINITIONS` qui manquent, sans jamais
    * toucher à celles déjà présentes. Appelé au démarrage : c'est le seul
    * chemin par lequel une nouvelle quête atteint une base déjà peuplée, le

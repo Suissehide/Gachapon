@@ -37,6 +37,7 @@ import type { IDailyShopDomain } from '../domain/daily-shop/daily-shop.domain.in
 import type { GachaDomainInterface } from '../domain/gacha/gacha.domain.interface'
 import type { ILeaderboardDomain } from '../domain/leaderboard/leaderboard.domain.interface'
 import type { IOrdersDomain } from '../domain/orders/orders.domain.interface'
+import type { IPrestigeDomain } from '../domain/prestige/prestige.domain.interface'
 import type { ProfileDomainInterface } from '../domain/profile/profile.domain.interface'
 import type { IQuestsDomain } from '../domain/quests/quests.domain.interface'
 import type { IRecruitmentDomain } from '../domain/recruitment/recruitment.domain.interface'
@@ -162,6 +163,7 @@ export interface IocContainer {
   readonly dailyShopDomain: IDailyShopDomain
   readonly ordersDomain: IOrdersDomain
   readonly returnBonusDomain: IReturnBonusDomain
+  readonly prestigeDomain: IPrestigeDomain
   readonly alchemyDomain: IAlchemyDomain
   readonly skillTreeDomain: ISkillTreeDomain
   readonly skillInvestDomain: ISkillInvestDomain

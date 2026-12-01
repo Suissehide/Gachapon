@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -12,6 +13,7 @@ import type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  PrestigeEntry,
   TeamEntry,
 } from '../../constants/leaderboard.constant'
 import { currentLocale } from '../../i18n/index.ts'
@@ -19,6 +21,7 @@ import { cn, formatNumber } from '../../libs/utils.ts'
 import {
   useCollectorsLeaderboard,
   useCombatLeaderboard,
+  usePrestigeLeaderboard,
   useTeamsLeaderboard,
 } from '../../queries/useLeaderboard'
 import { useAuthStore } from '../../stores/auth.store'
@@ -27,24 +30,28 @@ export const Route = createFileRoute('/_authenticated/leaderboard')({
   component: LeaderboardPage,
 })
 
-type Tab = 'collectors' | 'teams' | 'combat'
+type Tab = 'collectors' | 'teams' | 'combat' | 'prestige'
+const TABS: Tab[] = ['collectors', 'teams', 'combat', 'prestige']
 
 const HEAD_RIGHT_KEY: Record<Tab, string> = {
   collectors: 'page.headRightCollectors',
   teams: 'page.headRightTeams',
   combat: 'page.headRightCombat',
+  prestige: 'page.headRightPrestige',
 }
 
 const COUNT_LABEL_KEY: Record<Tab, string> = {
   collectors: 'page.rankedPlayersCount',
   teams: 'page.rankedTeamsCount',
   combat: 'page.rankedCombatantsCount',
+  prestige: 'page.rankedPrestigeCount',
 }
 
 const TAB_TITLE_KEY: Record<Tab, string> = {
   collectors: 'page.tabTitleCollectors',
   teams: 'page.tabTitleTeams',
   combat: 'page.tabTitleCombat',
+  prestige: 'page.tabTitlePrestige',
 }
 
 function totalKnown<E>(data: LeaderboardResponse<E> | undefined): number {
@@ -72,6 +79,37 @@ function pageWindow(
   }
 }
 
+function prestigeScope(
+  q: {
+    data: LeaderboardResponse<PrestigeEntry> | undefined
+    isLoading: boolean
+  },
+  meId: string | undefined,
+  t: TFunction<'leaderboard'>,
+) {
+  const first = q.data?.entries[0]
+  const mine =
+    q.data?.currentUserEntry ?? q.data?.entries.find((x) => x.user.id === meId)
+  return {
+    data: q.data,
+    loading: q.isLoading,
+    leader: first
+      ? {
+          name: first.user.username,
+          metric: t('page.leaderMetricPrestige', { rank: first.prestigeRank }),
+        }
+      : null,
+    mine: q.data
+      ? {
+          rank: mine?.rank ?? null,
+          sub: mine
+            ? t('page.mineSubPrestige', { rank: mine.prestigeRank })
+            : t('page.noRankYetPrestige'),
+        }
+      : null,
+  }
+}
+
 function LeaderboardPage() {
   const { t } = useTranslation('leaderboard')
   const locale = currentLocale()
@@ -87,16 +125,19 @@ function LeaderboardPage() {
   const collectorsQ = useCollectorsLeaderboard()
   const teamsQ = useTeamsLeaderboard()
   const combatQ = useCombatLeaderboard()
+  const prestigeQ = usePrestigeLeaderboard()
   const [pages, setPages] = useState<Record<Tab, number>>({
     collectors: 1,
     teams: 1,
     combat: 1,
+    prestige: 1,
   })
   const setPage = (page: number) =>
     setPages((prev) => ({ ...prev, [activeTab]: page }))
   const collectorsPageQ = useCollectorsLeaderboard(pages.collectors)
   const teamsPageQ = useTeamsLeaderboard(pages.teams)
   const combatPageQ = useCombatLeaderboard(pages.combat)
+  const prestigePageQ = usePrestigeLeaderboard(pages.prestige)
 
   const scopes = useMemo(
     () => ({
@@ -195,6 +236,11 @@ function LeaderboardPage() {
             })()
           : null,
       },
+      prestige: prestigeScope(
+        { data: prestigeQ.data, isLoading: prestigeQ.isLoading },
+        me?.id,
+        t,
+      ),
     }),
     [
       collectorsQ.data,
@@ -203,18 +249,20 @@ function LeaderboardPage() {
       teamsQ.isLoading,
       combatQ.data,
       combatQ.isLoading,
+      prestigeQ.data,
+      prestigeQ.isLoading,
       me?.id,
       locale,
       t,
     ],
   )
 
-  const activePageQ =
-    activeTab === 'collectors'
-      ? collectorsPageQ
-      : activeTab === 'teams'
-        ? teamsPageQ
-        : combatPageQ
+  const activePageQ = {
+    collectors: collectorsPageQ,
+    teams: teamsPageQ,
+    combat: combatPageQ,
+    prestige: prestigePageQ,
+  }[activeTab]
   const activeData = activePageQ.data as
     | LeaderboardResponse<unknown>
     | undefined
@@ -226,7 +274,9 @@ function LeaderboardPage() {
   // « Y aller » de la barre « toi » : ouvre la page où tombe mon rang.
   const jumpToRank = (rank: number) => setPage(Math.ceil(rank / pageSize))
 
-  const isMe = (entry: CollectorEntry | TeamEntry | CombatEntry) => {
+  const isMe = (
+    entry: CollectorEntry | TeamEntry | CombatEntry | PrestigeEntry,
+  ) => {
     if (!me) {
       return false
     }
@@ -243,12 +293,12 @@ function LeaderboardPage() {
       <div
         role="tablist"
         aria-label={t('page.tabsAriaLabel')}
-        className="grid grid-cols-1 gap-[14px] md:grid-cols-3"
+        className="grid grid-cols-1 gap-[14px] md:grid-cols-2 xl:grid-cols-4"
         onKeyDown={(ev) => {
           if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') {
             return
           }
-          const order: Tab[] = ['collectors', 'teams', 'combat']
+          const order = TABS
           const i = order.indexOf(activeTab)
           const next =
             ev.key === 'ArrowRight'
@@ -265,7 +315,7 @@ function LeaderboardPage() {
           target?.focus()
         }}
       >
-        {(['collectors', 'teams', 'combat'] as const).map((mode) => {
+        {TABS.map((mode) => {
           const s = scopes[mode]
           return (
             <ScopeCard
@@ -322,7 +372,11 @@ function LeaderboardPage() {
         )}
         {activeData?.totalCount === 0 && !activeLoading && (
           <div className="rounded-[16px] border border-[rgba(27,23,38,0.06)] bg-white p-10 text-center text-sm text-[rgba(27,23,38,0.5)]">
-            {t('page.emptyState')}
+            {t(
+              activeTab === 'prestige'
+                ? 'page.emptyStatePrestige'
+                : 'page.emptyState',
+            )}
           </div>
         )}
 
@@ -343,6 +397,15 @@ function LeaderboardPage() {
         {activeTab === 'combat' &&
           combatPageQ.data?.entries.map((e) => (
             <LeaderRow key={e.user.id} mode="combat" entry={e} isMe={isMe(e)} />
+          ))}
+        {activeTab === 'prestige' &&
+          prestigePageQ.data?.entries.map((e) => (
+            <LeaderRow
+              key={e.user.id}
+              mode="prestige"
+              entry={e}
+              isMe={isMe(e)}
+            />
           ))}
       </div>
 

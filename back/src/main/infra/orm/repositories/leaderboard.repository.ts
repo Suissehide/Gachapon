@@ -9,16 +9,81 @@ import type {
   CollectorRankingRowWithLevel,
   CombatTeamCardForPower,
   ILeaderboardRepository,
+  PrestigeRankingRow,
   TeamForRanking,
   UserCardForScoring,
 } from '../../../types/infra/orm/repositories/leaderboard.repository.interface'
 import type { PostgresPrismaClient } from '../postgres-client'
+
+const PRESTIGE_ROW_SELECT = {
+  id: true,
+  username: true,
+  level: true,
+  avatar: true,
+  prestigeRank: true,
+} as const
 
 export class LeaderboardRepository implements ILeaderboardRepository {
   readonly #prisma: PostgresPrismaClient
 
   constructor({ postgresOrm }: IocContainer) {
     this.#prisma = postgresOrm.prisma
+  }
+
+  /** Ordre total (`id` en dernier) : même départage que `countPrestigedAhead`. */
+  getPrestigeRanking(
+    limit: number,
+    offset: number,
+  ): Promise<PrestigeRankingRow[]> {
+    return this.#prisma.user.findMany({
+      where: { prestigeRank: { gt: 0 } },
+      select: PRESTIGE_ROW_SELECT,
+      orderBy: [
+        { prestigeRank: 'desc' },
+        { level: 'desc' },
+        { xp: 'desc' },
+        { id: 'asc' },
+      ],
+      take: limit,
+      skip: offset,
+    })
+  }
+
+  getPrestigeRow(userId: string): Promise<PrestigeRankingRow | null> {
+    return this.#prisma.user.findFirst({
+      where: { id: userId, prestigeRank: { gt: 0 } },
+      select: PRESTIGE_ROW_SELECT,
+    })
+  }
+
+  countPrestiged(): Promise<number> {
+    return this.#prisma.user.count({ where: { prestigeRank: { gt: 0 } } })
+  }
+
+  async countPrestigedAhead(row: PrestigeRankingRow): Promise<number> {
+    const me = await this.#prisma.user.findUniqueOrThrow({
+      where: { id: row.id },
+      select: { xp: true },
+    })
+    return this.#prisma.user.count({
+      where: {
+        OR: [
+          { prestigeRank: { gt: row.prestigeRank } },
+          { prestigeRank: row.prestigeRank, level: { gt: row.level } },
+          {
+            prestigeRank: row.prestigeRank,
+            level: row.level,
+            xp: { gt: me.xp },
+          },
+          {
+            prestigeRank: row.prestigeRank,
+            level: row.level,
+            xp: me.xp,
+            id: { lt: row.id },
+          },
+        ],
+      },
+    })
   }
 
   async countActiveCards(): Promise<ActiveCardCounts> {

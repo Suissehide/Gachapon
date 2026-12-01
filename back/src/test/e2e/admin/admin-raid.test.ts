@@ -21,8 +21,6 @@ describe('admin raid routes', () => {
   const suffix = Date.now()
   const email = `raidadmin${suffix}@test.com`
 
-  let restoreConfig: () => Promise<void> = async () => {}
-
   beforeAll(async () => {
     app = await buildTestApp()
     prisma = app.iocContainer.postgresOrm.prisma
@@ -68,7 +66,6 @@ describe('admin raid routes', () => {
   })
 
   afterAll(async () => {
-    await restoreConfig()
     await app.close()
   })
 
@@ -167,8 +164,9 @@ describe('admin raid routes', () => {
     // partagés par les suites src/test/e2e/raids/*.ts.
     const pct = 61
     const bonusPct = 5
-    // `GlobalConfig` est partagée par tout le run : rendue dans l'`afterAll`.
-    restoreConfig = await overrideConfig(configService, {
+    // Restaurée dans le `finally` : GlobalConfig est partagée par tout le run,
+    // et economy-config.e2e.test.ts lirait sinon ce 5 au lieu du défaut.
+    const restoreConfig = await overrideConfig(configService, {
       'raid.levelRewardPct': bonusPct,
     })
 
@@ -234,6 +232,7 @@ describe('admin raid routes', () => {
       expect(regeneratedTier.rewardId).not.toBe(rewardId1)
       rewardIds.add(regeneratedTier.rewardId)
     } finally {
+      await restoreConfig()
       await prisma.raidTier.deleteMany({ where: { pct } })
       await prisma.reward.deleteMany({ where: { id: { in: [...rewardIds] } } })
     }

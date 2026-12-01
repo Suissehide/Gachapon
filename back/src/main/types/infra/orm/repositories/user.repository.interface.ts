@@ -42,6 +42,7 @@ export type UserExportRow = {
 
 export interface UserRepositoryInterface {
   findById(id: string): Promise<UserEntity | null>
+  clearSkillTreeResetNotice(id: string): Promise<void>
   findByEmail(email: string): Promise<UserEntity | null>
   findByUsername(username: string): Promise<UserEntity | null>
   create(input: CreateUserInput): Promise<UserEntity>
@@ -131,6 +132,7 @@ export interface UserRepositoryInterface {
       id: string
       username: string
       level: number
+      prestigeRank: number
       avatar: string | null
       lastLoginAt: Date | null
     }[]

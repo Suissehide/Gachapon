@@ -3,7 +3,13 @@ import i18n from '../i18n/index.ts'
 import { handleHttpError } from '../libs/httpErrorHandler.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 
-export type SkillNodeLevel = { nodeId: string; level: number; effect: number }
+export type SkillNodeLevel = {
+  nodeId: string
+  level: number
+  effect: number
+  cost: number
+  malus: number | null
+}
 export type SkillEdge = {
   fromNodeId: string
   toNodeId: string
@@ -107,6 +113,15 @@ export const SkillsApi = {
       handleHttpError(res, {}, i18n.t('skills:apiTitles.operations.saveSkills'))
     }
     return res.json()
+  },
+
+  ackResetNotice: async (): Promise<void> => {
+    const res = await fetchWithAuth(`${apiUrl}/skills/reset-notice/ack`, {
+      method: 'POST',
+    })
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('skills:apiTitles.operations.loadTree'))
+    }
   },
 
   reset: async (): Promise<{ skillPoints: number; dustSpent: number }> => {

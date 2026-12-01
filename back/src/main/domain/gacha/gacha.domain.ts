@@ -35,7 +35,11 @@ import {
   effectiveRegenInterval,
   overflowDust,
 } from '../economy/economy.domain'
-import { milestonesCrossed, skillPointsGained } from '../shared/level-rewards'
+import {
+  milestoneSourceId,
+  milestonesCrossed,
+  skillPointsGained,
+} from '../shared/level-rewards'
 import { levelAfterXpGain } from '../shared/xp'
 import { pickCapsuleCard } from './capsule-pick'
 import { capsulePoolOf } from './card-pools'
@@ -752,7 +756,15 @@ export class GachaDomain implements GachaDomainInterface {
     if (newLevel <= oldLevel) {
       return
     }
-    for (const pack of milestonesCrossed(oldLevel, newLevel)) {
+    const { prestigeRank } = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { prestigeRank: true },
+    })
+    for (const pack of milestonesCrossed(
+      oldLevel,
+      newLevel,
+      cfg.upgrades.milestoneBonus,
+    )) {
       const milestoneReward = await tx.reward.create({
         data: { tokens: pack.tokens, dust: pack.dust, xp: 0 },
       })
@@ -760,7 +772,7 @@ export class GachaDomain implements GachaDomainInterface {
         userId,
         rewardId: milestoneReward.id,
         source: 'LEVEL_UP',
-        sourceId: `level-${pack.level}`,
+        sourceId: milestoneSourceId(pack.level, prestigeRank),
       })
     }
     if (cfg.refillEnergyOnLevelUp) {

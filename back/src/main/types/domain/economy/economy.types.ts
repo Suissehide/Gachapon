@@ -48,4 +48,30 @@ export type UserUpgradeEffects = {
   energyPackCapBonus: number
   /** « Vœu exaucé » : % de chance de réorienter un tirage vers un vœu de MÊME rareté. */
   wishlistPullChance: number
+  /** « Déjà-vu » : bonus (%) d'or et d'XP sur le butin de PREMIER passage (campagne, tour). */
+  firstClearBonus: number
+  /** « Héritage » : bonus (%) de jetons et de poussière des paliers de niveau. */
+  milestoneBonus: number
+  /** Déblocage (0/1) des commandes. */
+  unlockOrders: number
+  /** Déblocage (0/1) de l'alchimie. */
+  unlockAlchemy: number
+  /** Déblocage (0/1) du monstre errant. */
+  unlockWanderer: number
+  /** Emplacements de commande SUPPLÉMENTAIRES. */
+  orderSlots: number
+  /** Minutes retirées au délai entre deux commandes. */
+  orderCooldownReduction: number
+  /** Renvois de commande gratuits par jour. */
+  orderFreeDismiss: number
+  /** Minutes ajoutées à la durée du monstre errant. */
+  wandererDurationBonus: number
+  /** Bonus (%) de poussière au farm ; négatif = malus de compromis. */
+  farmDustPct: number
+  /** Bonus (%) d'or au farm ; ne reçoit que des malus de compromis. */
+  farmGoldPct: number
+  /** Remise (%) sur le coût en or d'amélioration d'une carte. */
+  cardLevelGoldDiscount: number
+  /** « Routine » : % de chance qu'un combat ne coûte pas d'énergie. */
+  freeBattleChance: number
 }

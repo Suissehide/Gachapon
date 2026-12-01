@@ -3,7 +3,8 @@
     "operations": {
       "loadCollectors": "Erreur lors de la récupération du classement Collectionneurs",
       "loadTeams": "Erreur lors de la récupération du classement Équipes",
-      "loadCombat": "Erreur lors de la récupération du classement Combats"
+      "loadCombat": "Erreur lors de la récupération du classement Combats",
+      "loadPrestige": "Erreur lors de la récupération du classement Prestige"
     }
   },
   "page": {
@@ -34,7 +35,15 @@
     "entriesCountHeader": "{{count}} {{tabTitle}}",
     "entriesRangeHeader": "{{from}}–{{to}} sur {{total}} {{tabTitle}}",
     "loading": "Chargement…",
-    "emptyState": "Pas encore de classement — reviens après les premiers tirages."
+    "emptyState": "Pas encore de classement — reviens après les premiers tirages.",
+    "headRightPrestige": "RANG DE PRESTIGE",
+    "rankedPrestigeCount_one": "joueur prestigié",
+    "rankedPrestigeCount_other": "joueurs prestigiés",
+    "tabTitlePrestige": "Prestige",
+    "leaderMetricPrestige": "Prestige {{rank}}",
+    "mineSubPrestige": "Prestige {{rank}}",
+    "noRankYetPrestige": "Lance un prestige pour entrer au classement",
+    "emptyStatePrestige": "Personne n'a encore lancé de prestige."
   },
   "scopeCard": {
     "inTheLead": "EN TÊTE",
@@ -43,6 +52,7 @@
     "viewThisLeaderboard": "VOIR CE CLASSEMENT ›"
   },
   "leaderRow": {
+    "prestigeRankLabel": "RANG DE PRESTIGE",
     "me": "moi",
     "memberCount_one": "{{count}} membre",
     "memberCount_other": "{{count}} membres",

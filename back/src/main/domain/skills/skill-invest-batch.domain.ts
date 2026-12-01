@@ -15,12 +15,14 @@ import type {
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
 import { settleRegenInTx } from './settle-regen'
+import { levelRangeCost } from './skill-cost'
 
 export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
   readonly #skillTreeRepository: ISkillTreeRepository
   readonly #userRepository: UserRepositoryInterface
   readonly #postgresOrm: PostgresOrm
   readonly #combatPointsTx: IocContainer['combatPointsTx']
+  readonly #achievementsDomain: IocContainer['achievementsDomain']
   readonly #regenDeps: Parameters<typeof loadTokenCreditCtx>[0]
 
   constructor({
@@ -30,11 +32,13 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
     combatPointsTx,
     configService,
     teamProgressionDomain,
+    achievementsDomain,
   }: IocContainer) {
     this.#skillTreeRepository = skillTreeRepository
     this.#userRepository = userRepository
     this.#postgresOrm = postgresOrm
     this.#combatPointsTx = combatPointsTx
+    this.#achievementsDomain = achievementsDomain
     this.#regenDeps = {
       skillTreeRepository,
       configService,
@@ -52,8 +56,8 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
       addByNode.set(nodeId, (addByNode.get(nodeId) ?? 0) + levels)
     }
 
-    const totalPoints = [...addByNode.values()].reduce((a, b) => a + b, 0)
-    if (totalPoints < 1) {
+    const requestedLevels = [...addByNode.values()].reduce((a, b) => a + b, 0)
+    if (requestedLevels < 1) {
       throw Boom.badRequest(errorMessage('skills.noAllocationsProvided'))
     }
 
@@ -61,10 +65,6 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
     if (!user) {
       throw Boom.notFound(errorMessage('user.notFound'))
     }
-    if (user.skillPoints < totalPoints) {
-      throw Boom.paymentRequired(errorMessage('skills.notEnoughSkillPoints'))
-    }
-
     const [tree, userSkills] = await Promise.all([
       this.#skillTreeRepository.getFullTree(),
       this.#skillTreeRepository.getUserSkills(userId),
@@ -73,6 +73,20 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
 
     const finalLevel = this.#computeFinalLevels(addByNode, nodeById, userSkills)
     this.#assertPrerequisites(addByNode, nodeById, finalLevel)
+
+    const startLevel = new Map(userSkills.map((s) => [s.nodeId, s.level]))
+    let totalPoints = 0
+    for (const nodeId of addByNode.keys()) {
+      const node = nodeById.get(nodeId)
+      totalPoints += levelRangeCost(
+        node?.levels ?? [],
+        startLevel.get(nodeId) ?? 0,
+        finalLevel.get(nodeId) ?? 0,
+      )
+    }
+    if (user.skillPoints < totalPoints) {
+      throw Boom.paymentRequired(errorMessage('skills.notEnoughSkillPoints'))
+    }
 
     const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
     const result = await this.#postgresOrm.executeWithTransactionClient(
@@ -86,10 +100,32 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
             finalLevel.get(nodeId) ?? 0,
           )
         }
-        const updated = await tx.user.update({
-          where: { id: userId },
+        // Débit gardé dans la transaction : deux investissements simultanés
+        // ne peuvent pas rendre le solde négatif.
+        const debited = await tx.user.updateMany({
+          where: { id: userId, skillPoints: { gte: totalPoints } },
           data: { skillPoints: { decrement: totalPoints } },
         })
+        if (debited.count === 0) {
+          throw Boom.paymentRequired(
+            errorMessage('skills.notEnoughSkillPoints'),
+          )
+        }
+        const updated = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { skillPoints: true },
+        })
+        await this.#achievementsDomain.track(tx, userId, {
+          kind: 'SKILL_INVESTED',
+          amount: requestedLevels,
+        })
+        for (const nodeId of addByNode.keys()) {
+          if (nodeById.get(nodeId)?.effectType.startsWith('UNLOCK_')) {
+            await this.#achievementsDomain.track(tx, userId, {
+              kind: 'FEATURE_UNLOCKED',
+            })
+          }
+        }
         return updated
       },
       { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },

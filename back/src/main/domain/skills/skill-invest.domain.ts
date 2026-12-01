@@ -11,12 +11,14 @@ import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/sk
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
 import { settleRegenInTx } from './settle-regen'
+import { levelCost } from './skill-cost'
 
 export class SkillInvestDomain implements ISkillInvestDomain {
   readonly #skillTreeRepository: ISkillTreeRepository
   readonly #userRepository: UserRepositoryInterface
   readonly #postgresOrm: PostgresOrm
   readonly #combatPointsTx: IocContainer['combatPointsTx']
+  readonly #achievementsDomain: IocContainer['achievementsDomain']
   readonly #regenDeps: Parameters<typeof loadTokenCreditCtx>[0]
 
   constructor({
@@ -26,11 +28,13 @@ export class SkillInvestDomain implements ISkillInvestDomain {
     combatPointsTx,
     configService,
     teamProgressionDomain,
+    achievementsDomain,
   }: IocContainer) {
     this.#skillTreeRepository = skillTreeRepository
     this.#userRepository = userRepository
     this.#postgresOrm = postgresOrm
     this.#combatPointsTx = combatPointsTx
+    this.#achievementsDomain = achievementsDomain
     this.#regenDeps = {
       skillTreeRepository,
       configService,
@@ -43,10 +47,6 @@ export class SkillInvestDomain implements ISkillInvestDomain {
     if (!user) {
       throw Boom.notFound(errorMessage('user.notFound'))
     }
-    if (user.skillPoints < 1) {
-      throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
-    }
-
     const tree = await this.#skillTreeRepository.getFullTree()
     const node = tree.flatMap((b) => b.nodes).find((n) => n.id === nodeId)
     if (!node) {
@@ -61,6 +61,11 @@ export class SkillInvestDomain implements ISkillInvestDomain {
     const currentLevel = skillMap[nodeId] ?? 0
     if (currentLevel >= node.maxLevel) {
       throw Boom.conflict(errorMessage('skills.nodeAlreadyMaxLevel'))
+    }
+
+    const cost = levelCost(node.levels, currentLevel + 1)
+    if (user.skillPoints < cost) {
+      throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
     }
 
     // Verify prerequisites: all parent nodes must have >= minLevel
@@ -86,10 +91,28 @@ export class SkillInvestDomain implements ISkillInvestDomain {
           nodeId,
           currentLevel + 1,
         )
-        const updated = await tx.user.update({
-          where: { id: userId },
-          data: { skillPoints: { decrement: 1 } },
+        // Débit gardé dans la transaction : deux investissements simultanés
+        // ne peuvent pas rendre le solde négatif.
+        const debited = await tx.user.updateMany({
+          where: { id: userId, skillPoints: { gte: cost } },
+          data: { skillPoints: { decrement: cost } },
         })
+        if (debited.count === 0) {
+          throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
+        }
+        const updated = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { skillPoints: true },
+        })
+        await this.#achievementsDomain.track(tx, userId, {
+          kind: 'SKILL_INVESTED',
+          amount: 1,
+        })
+        if (node.effectType.startsWith('UNLOCK_')) {
+          await this.#achievementsDomain.track(tx, userId, {
+            kind: 'FEATURE_UNLOCKED',
+          })
+        }
         return { skill, skillPoints: updated.skillPoints }
       },
       { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },

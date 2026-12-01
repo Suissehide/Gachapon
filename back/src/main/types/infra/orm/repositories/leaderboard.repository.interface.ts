@@ -39,7 +39,22 @@ export type CombatTeamCardForPower = {
   setKeys: string[]
 }
 
+export type PrestigeRankingRow = {
+  id: string
+  username: string
+  level: number
+  avatar: string | null
+  prestigeRank: number
+}
+
 export interface ILeaderboardRepository {
+  getPrestigeRanking(
+    limit: number,
+    offset: number,
+  ): Promise<PrestigeRankingRow[]>
+  getPrestigeRow(userId: string): Promise<PrestigeRankingRow | null>
+  countPrestiged(): Promise<number>
+  countPrestigedAhead(row: PrestigeRankingRow): Promise<number>
   countActiveCards(): Promise<ActiveCardCounts>
   getCollectorRankingWithLevel(
     limit: number,

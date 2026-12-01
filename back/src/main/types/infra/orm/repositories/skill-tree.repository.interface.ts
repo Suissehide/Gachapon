@@ -20,7 +20,10 @@ export type SkillBranchWithNodes = LocalizedSkillBranch & {
 }
 
 export interface ISkillTreeRepository {
-  getEffectsForUser(userId: string): Promise<UserUpgradeEffects>
+  getEffectsForUser(
+    userId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<UserUpgradeEffects>
   getFullTree(): Promise<SkillBranchWithNodes[]>
   getUserSkills(userId: string): Promise<UserSkill[]>
   getSkillConfig(): Promise<SkillConfig>
@@ -69,7 +72,12 @@ export interface ISkillTreeRepository {
     effectType: SkillEffectType
     posX: number
     posY: number
-    levels: { level: number; effect: number }[]
+    levels: {
+      level: number
+      effect: number
+      cost?: number
+      malus?: number | null
+    }[]
   }): Promise<LocalizedSkillNode>
   updateNode(
     id: string,
@@ -84,7 +92,12 @@ export interface ISkillTreeRepository {
       effectType: SkillEffectType
       posX: number
       posY: number
-      levels: { level: number; effect: number }[]
+      levels: {
+        level: number
+        effect: number
+        cost?: number
+        malus?: number | null
+      }[]
     }>,
   ): Promise<LocalizedSkillNode>
   deleteNode(id: string): Promise<void>

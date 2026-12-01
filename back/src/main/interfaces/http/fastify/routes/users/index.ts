@@ -77,6 +77,7 @@ export const usersRouter: FastifyPluginCallbackZod = (fastify) => {
         banner: user.banner,
         level: user.level,
         xp: user.xp,
+        prestigeRank: user.prestigeRank,
         dust: user.dust,
         createdAt: user.createdAt,
         lastLoginAt: user.lastLoginAt,

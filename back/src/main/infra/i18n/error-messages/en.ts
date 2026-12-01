@@ -216,6 +216,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'skills.nodeNotFoundWithId': 'Skill node not found: {{nodeId}}',
   'skills.nodeExceedsMaxLevel': 'Node {{nodeId}} exceeds max level',
   'skills.noPointsInvested': 'No skill points invested',
+  'skills.featureLocked': 'Feature locked: unlock it in the skill tree',
   'tower.floorNotFound': 'Tower floor not found',
   'tower.floorLocked': 'Tower floor locked',
   'combat.cardNotPlayable':
@@ -243,6 +244,15 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
 
   // --- return bonus ---
   'returnBonus.notFound': 'No return chest to claim',
+
+  // --- prestige ---
+  'prestige.usernameMismatch': 'The username you typed does not match yours',
+  'prestige.noFreeToken': 'You have no free prestige left',
+  'prestige.blocked.level': 'Reach the maximum level',
+  'prestige.blocked.campaign': 'Clear stage 20-10',
+  'prestige.blocked.duel': 'Finish your ongoing duel',
+  'prestige.blocked.bet': 'Wait for your ongoing bets to end',
+  'prestige.blocked.pendingRewards': 'Claim your rewards first',
 
   // --- orders ---
   'orders.notFound': 'Order not found',

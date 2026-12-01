@@ -64,4 +64,11 @@ describe('lot unique d’une victoire de farm', () => {
       energyAmount: 10,
     })
   })
+
+  it('l’aperçu applique le même % de poussière de farm que le tirage', () => {
+    expect(victoryDropPreview(40, CFG, 25).dustAmount).toBe(
+      rollVictoryDrop(40, CFG, () => 0.7, 25).dust,
+    )
+    expect(victoryDropPreview(40, CFG, 25).dustAmount).toBe(150)
+  })
 })

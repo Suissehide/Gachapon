@@ -151,6 +151,7 @@ export const CONFIG_KEYS = [
   'alchemy.costUncommon',
   'alchemy.costRare',
   'alchemy.costEpic',
+  'prestige.pointsPerRank',
   'wanderer.minDelayMinutes',
   'wanderer.maxDelayMinutes',
   'wanderer.durationMinutes',

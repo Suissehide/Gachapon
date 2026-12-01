@@ -1,4 +1,5 @@
 import type { SkillEffectType } from '../../../../generated/client'
+import { levelRangeCost } from '../../../domain/skills/skill-cost'
 import { getSkillEffects } from '../../../domain/skills/skill-effects.domain'
 import type { IocContainer } from '../../../types/application/ioc'
 import type { UserUpgradeEffects } from '../../../types/domain/economy/economy.types'
@@ -16,8 +17,11 @@ export class SkillTreeRepository implements ISkillTreeRepository {
     this.#prisma = postgresOrm.prisma
   }
 
-  async getEffectsForUser(userId: string): Promise<UserUpgradeEffects> {
-    const userSkills = await this.#prisma.userSkill.findMany({
+  async getEffectsForUser(
+    userId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<UserUpgradeEffects> {
+    const userSkills = await (tx ?? this.#prisma).userSkill.findMany({
       where: { userId },
       include: { node: { include: { levels: true } } },
     })
@@ -26,6 +30,7 @@ export class SkillTreeRepository implements ISkillTreeRepository {
       return {
         effectType: us.node.effectType,
         effect: levelConfig?.effect ?? 0,
+        malus: levelConfig?.malus ?? null,
       }
     })
     return getSkillEffects(rows)
@@ -59,8 +64,14 @@ export class SkillTreeRepository implements ISkillTreeRepository {
   }
 
   async getTotalInvestedPoints(userId: string): Promise<number> {
-    const skills = await this.#prisma.userSkill.findMany({ where: { userId } })
-    return skills.reduce((sum, s) => sum + s.level, 0)
+    const skills = await this.#prisma.userSkill.findMany({
+      where: { userId },
+      include: { node: { select: { levels: true } } },
+    })
+    return skills.reduce(
+      (sum, s) => sum + levelRangeCost(s.node.levels, 0, s.level),
+      0,
+    )
   }
 
   upsertUserSkillInTx(
@@ -127,7 +138,12 @@ export class SkillTreeRepository implements ISkillTreeRepository {
     effectType: SkillEffectType
     posX: number
     posY: number
-    levels: { level: number; effect: number }[]
+    levels: {
+      level: number
+      effect: number
+      cost?: number
+      malus?: number | null
+    }[]
   }) {
     const { levels, ...nodeData } = data
     return this.#prisma.skillNode.create({
@@ -151,7 +167,12 @@ export class SkillTreeRepository implements ISkillTreeRepository {
       effectType: SkillEffectType
       posX: number
       posY: number
-      levels: { level: number; effect: number }[]
+      levels: {
+        level: number
+        effect: number
+        cost?: number
+        malus?: number | null
+      }[]
     }>,
   ) {
     const { levels, ...rest } = data
@@ -173,11 +194,16 @@ export class SkillTreeRepository implements ISkillTreeRepository {
       where: { nodeId: id },
     })
     if (investedSkills.length > 0) {
+      const levels = await this.#prisma.skillNodeLevel.findMany({
+        where: { nodeId: id },
+      })
       await Promise.all(
         investedSkills.map((s) =>
           this.#prisma.user.update({
             where: { id: s.userId },
-            data: { skillPoints: { increment: s.level } },
+            data: {
+              skillPoints: { increment: levelRangeCost(levels, 0, s.level) },
+            },
           }),
         ),
       )

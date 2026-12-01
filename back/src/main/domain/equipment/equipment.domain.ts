@@ -10,6 +10,7 @@ import type { ConfigServiceInterface } from '../../types/infra/config/config.ser
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { AchievementsDomainInterface } from '../achievements/achievements.domain.interface'
 import type { EquipmentBonuses } from '../combat/combat-stats.domain'
+import { withPct } from '../combat/free-battle'
 import { SET_LABEL_EN, SET_LABEL_FR } from '../content/equipment.definitions'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import {
@@ -148,12 +149,13 @@ export interface EquipmentSalvageResult {
  * Or rendu par UNE pièce recyclée, skill Ferrailleur (SALVAGE_BONUS) appliqué
  * pièce par pièce et arrondi — la prévisualisation front (useSalvageGold)
  * fait la même somme d'arrondis, le total affiché égale le total crédité.
+ * Le bonus peut être négatif (malus de Maître forgeron) : jamais sous 0.
  */
 export function salvageGoldWithBonus(
   baseGold: number,
   salvageBonusPct: number,
 ): number {
-  return Math.round(baseGold * (1 + salvageBonusPct / 100))
+  return withPct(baseGold, salvageBonusPct)
 }
 
 const SALVAGE_GOLD_KEY = {

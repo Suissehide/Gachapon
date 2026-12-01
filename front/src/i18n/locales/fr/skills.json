@@ -34,7 +34,22 @@
     "SALVAGE_BONUS": "Plus d'or au recyclage des équipements",
     "TOKEN_OVERFLOW_DUST": "Poussière rendue par jeton régénéré au-delà du plafond",
     "ENERGY_PACK_CAP": "Relève la limite journalière d'achat de packs d'énergie",
-    "WISHLIST_PULL_CHANCE": "Chance qu’un tirage donne une carte souhaitée de même rareté"
+    "WISHLIST_PULL_CHANCE": "Chance qu’un tirage donne une carte souhaitée de même rareté",
+    "FIRST_CLEAR_BONUS": "Bonus d’or et d’XP au premier passage d’un étage",
+    "MILESTONE_BONUS": "Bonus de jetons et de poussière des paliers de niveau",
+    "UNLOCK_ORDERS": "Débloque les commandes",
+    "UNLOCK_ALCHEMY": "Débloque l’alchimie",
+    "UNLOCK_WANDERER": "Débloque le monstre errant",
+    "ORDER_SLOTS": "Emplacements de commande supplémentaires",
+    "ORDER_COOLDOWN": "Réduit le délai entre deux commandes",
+    "ORDER_FREE_DISMISS": "Renvois de commande gratuits par jour",
+    "WANDERER_DURATION": "Allonge la durée du monstre errant",
+    "FARM_DUST_BONUS": "Bonus de poussière au farm",
+    "CARD_LEVEL_GOLD_DISCOUNT": "Réduit le coût en or de montée de niveau des cartes",
+    "TRADE_SALVAGE": "Plus d’or au recyclage d’équipement",
+    "TRADE_FORGE": "Réduit le coût en or d’amélioration d’équipement",
+    "TRADE_PILLAGE": "Relève la rareté de l’équipement gagné en combat",
+    "TRADE_ENDURANCE": "Chance qu’un combat ne coûte pas d’énergie"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -67,7 +82,23 @@
     "TOKEN_OVERFLOW_DUST": "{{value}} poussière / jeton",
     "ENERGY_PACK_CAP_one": "+{{value}} achat / jour",
     "ENERGY_PACK_CAP_other": "+{{value}} achats / jour",
-    "WISHLIST_PULL_CHANCE": "+{{value}} %"
+    "WISHLIST_PULL_CHANCE": "+{{value}} %",
+    "FIRST_CLEAR_BONUS": "+{{value}} %",
+    "MILESTONE_BONUS": "+{{value}} %",
+    "UNLOCK_ORDERS": "Débloqué",
+    "UNLOCK_ALCHEMY": "Débloquée",
+    "UNLOCK_WANDERER": "Débloqué",
+    "ORDER_SLOTS_one": "+{{value}} emplacement",
+    "ORDER_SLOTS_other": "+{{value}} emplacements",
+    "ORDER_COOLDOWN": "−{{value}} min",
+    "ORDER_FREE_DISMISS": "+{{value}} / jour",
+    "WANDERER_DURATION": "+{{value}} min",
+    "FARM_DUST_BONUS": "+{{value}} %",
+    "CARD_LEVEL_GOLD_DISCOUNT": "−{{value}} %",
+    "TRADE_SALVAGE": "+{{value}} %",
+    "TRADE_FORGE": "−{{value}} %",
+    "TRADE_PILLAGE": "+{{value}} %",
+    "TRADE_ENDURANCE": "{{value}} %"
   },
   "page": {
     "breadcrumb": "Compétences",
@@ -95,6 +126,7 @@
   "nodeTooltip": {
     "current": "Actuel :",
     "nextLevel": "Niv. {{level}} :",
+    "cost": "Coût : {{count}} points",
     "maxLevel": "Niveau max",
     "missingPrereqs": "Prérequis : {{list}}"
   },
@@ -129,5 +161,22 @@
       "adminCreateLink": "Erreur lors de la création de la connexion",
       "adminDeleteLink": "Erreur lors de la suppression de la connexion"
     }
+  },
+  "malus": {
+    "TRADE_SALVAGE": "+{{value}} % coût d’amélioration d’équipement",
+    "TRADE_FORGE": "−{{value}} % or au recyclage",
+    "TRADE_PILLAGE": "−{{value}} % or et poussière au farm",
+    "TRADE_ENDURANCE": "−{{value}} % or et poussière au farm"
+  },
+  "featureLocked": {
+    "title": "Verrouillé",
+    "orders": "Débloque les commandes dans l’arbre de compétences pour servir les clients.",
+    "alchemy": "Débloque l’alchimie dans l’arbre de compétences pour transmuter tes doublons.",
+    "cta": "Ouvrir l’arbre de compétences"
+  },
+  "resetNotice": {
+    "title": "Arbre de compétences refait",
+    "body": "L'arbre de compétences a été refait : tous tes points t'ont été rendus, gratuitement. Commandes, alchimie et monstre errant se débloquent maintenant dans l'arbre.",
+    "cta": "Voir l'arbre"
   }
 }

@@ -142,6 +142,21 @@ enum SkillEffectType {
   ENERGY_PACK_CAP
   WISHLIST_PULL_CHANCE
   WISHLIST_SLOTS
+  FIRST_CLEAR_BONUS
+  MILESTONE_BONUS
+  UNLOCK_ORDERS
+  UNLOCK_ALCHEMY
+  UNLOCK_WANDERER
+  ORDER_SLOTS
+  ORDER_COOLDOWN
+  ORDER_FREE_DISMISS
+  WANDERER_DURATION
+  FARM_DUST_BONUS
+  CARD_LEVEL_GOLD_DISCOUNT
+  TRADE_SALVAGE
+  TRADE_FORGE
+  TRADE_PILLAGE
+  TRADE_ENDURANCE
 }
 
 enum RewardSource {
@@ -244,6 +259,7 @@ model User {
   dustGenerated                   Int        @default(0)
   lastTokenAt                     DateTime?
   xp                              Int        @default(0)
+  prestigeRank                    Int        @default(0)
   level                           Int        @default(1)
   pityCurrent                     Int        @default(0)
   streakDays                      Int        @default(0)
@@ -264,24 +280,28 @@ model User {
   combatPoints      Int       @default(60)
   lastCombatPointAt DateTime?
 
-  oauthAccounts       OAuthAccount[]
-  apiKeys             ApiKey[]
-  ownedTeams          Team[]                    @relation("TeamOwner")
-  teamMemberships     TeamMember[]
-  sentInvitations     Invitation[]              @relation("InvitedByUser")
-  receivedInvitations Invitation[]              @relation("InvitedUser")
-  joinRequests        JoinRequest[]             @relation("JoinRequestCandidate")
-  joinRequestsDecided JoinRequest[]             @relation("JoinRequestDecider")
-  userCards           UserCard[]
-  gachaPulls          GachaPull[]
-  purchases           Purchase[]
-  achievements        UserAchievement[]
-  achievementProgress UserAchievementProgress[]
-  userQuests          UserQuest[]
-  skillPoints         Int                       @default(0)
-  skills              UserSkill[]
-  userRewards         UserReward[]
-  dailyShops          DailyShop[]
+  oauthAccounts               OAuthAccount[]
+  apiKeys                     ApiKey[]
+  ownedTeams                  Team[]                    @relation("TeamOwner")
+  teamMemberships             TeamMember[]
+  sentInvitations             Invitation[]              @relation("InvitedByUser")
+  receivedInvitations         Invitation[]              @relation("InvitedUser")
+  joinRequests                JoinRequest[]             @relation("JoinRequestCandidate")
+  joinRequestsDecided         JoinRequest[]             @relation("JoinRequestDecider")
+  userCards                   UserCard[]
+  gachaPulls                  GachaPull[]
+  purchases                   Purchase[]
+  achievements                UserAchievement[]
+  achievementProgress         UserAchievementProgress[]
+  userQuests                  UserQuest[]
+  skillPoints                 Int                       @default(0)
+  skillTreeResetNoticePending Boolean                   @default(false)
+  /// Prestiges offerts : lèvent les conditions de niveau et de campagne.
+  freePrestigeTokens          Int                       @default(0)
+  prestigeGiftNoticePending   Boolean                   @default(false)
+  skills                      UserSkill[]
+  userRewards                 UserReward[]
+  dailyShops                  DailyShop[]
 
   userEquipment    UserEquipment[]
   campaignProgress UserCampaignProgress?
@@ -303,6 +323,7 @@ model User {
   customerOrders    CustomerOrder[]
   returnChest       ReturnChest?
   wanderingMonsters WanderingMonster[]
+  prestigeArchives  PrestigeArchive[]
 
   @@index([role, lastLoginAt])
 }
@@ -858,6 +879,8 @@ model SkillNodeLevel {
   nodeId String
   level  Int
   effect Float
+  cost   Int       @default(1)
+  malus  Float?
   node   SkillNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
 
   @@id([nodeId, level])
@@ -1218,4 +1241,16 @@ model ReturnChest {
   tokens     Int
   energy     Int
   createdAt  DateTime @default(now())
+}
+
+/// Instantané de la progression d'un joueur au moment d'un prestige.
+model PrestigeArchive {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rank      Int
+  snapshot  Json
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

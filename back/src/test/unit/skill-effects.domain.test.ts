@@ -171,4 +171,72 @@ describe('skill-effects nouveaux effets Collection', () => {
     const fx = getSkillEffects([{ effectType: 'ENERGY_PACK_CAP', effect: 3 }])
     expect(fx.energyPackCapBonus).toBe(3)
   })
+  it('FIRST_CLEAR_BONUS et MILESTONE_BONUS : additionnent les %', () => {
+    const fx = getSkillEffects([
+      { effectType: 'FIRST_CLEAR_BONUS', effect: 20 },
+      { effectType: 'MILESTONE_BONUS', effect: 30 },
+    ])
+    expect(fx.firstClearBonus).toBe(20)
+    expect(fx.milestoneBonus).toBe(30)
+    expect(getSkillEffects([]).firstClearBonus).toBe(0)
+    expect(getSkillEffects([]).milestoneBonus).toBe(0)
+  })
+
+  it('compromis : le malus va au champ opposé', () => {
+    const fx = getSkillEffects([
+      { effectType: 'TRADE_SALVAGE', effect: 25, malus: 10 },
+      { effectType: 'TRADE_PILLAGE', effect: 15, malus: 15 },
+      { effectType: 'FARM_DUST_BONUS', effect: 30 },
+    ])
+    expect(fx.salvageBonus).toBe(25)
+    expect(fx.equipUpgradeDiscount).toBe(-10)
+    expect(fx.dropBonus).toBe(15)
+    expect(fx.farmGoldPct).toBe(-15)
+    expect(fx.farmDustPct).toBe(15)
+  })
+
+  it('TRADE_FORGE : remise de forge, malus sur le recyclage', () => {
+    const fx = getSkillEffects([
+      { effectType: 'TRADE_FORGE', effect: 20, malus: 8 },
+    ])
+    expect(fx.equipUpgradeDiscount).toBe(20)
+    expect(fx.salvageBonus).toBe(-8)
+  })
+
+  it('déblocages et Routine additionnent', () => {
+    const fx = getSkillEffects([
+      { effectType: 'UNLOCK_ORDERS', effect: 1 },
+      { effectType: 'ORDER_SLOTS', effect: 2 },
+      { effectType: 'TRADE_ENDURANCE', effect: 10, malus: 12 },
+    ])
+    expect(fx.unlockOrders).toBe(1)
+    expect(fx.orderSlots).toBe(2)
+    expect(fx.freeBattleChance).toBe(10)
+    expect(fx.farmDustPct).toBe(-12)
+    expect(fx.farmGoldPct).toBe(-12)
+  })
+
+  it('un malus null compte pour zéro', () => {
+    const fx = getSkillEffects([
+      { effectType: 'TRADE_SALVAGE', effect: 5, malus: null },
+    ])
+    expect(fx.equipUpgradeDiscount).toBe(0)
+  })
+
+  it('champs simples du lot 3', () => {
+    const fx = getSkillEffects([
+      { effectType: 'UNLOCK_ALCHEMY', effect: 1 },
+      { effectType: 'UNLOCK_WANDERER', effect: 1 },
+      { effectType: 'ORDER_COOLDOWN', effect: 30 },
+      { effectType: 'ORDER_FREE_DISMISS', effect: 1 },
+      { effectType: 'WANDERER_DURATION', effect: 15 },
+      { effectType: 'CARD_LEVEL_GOLD_DISCOUNT', effect: 10 },
+    ])
+    expect(fx.unlockAlchemy).toBe(1)
+    expect(fx.unlockWanderer).toBe(1)
+    expect(fx.orderCooldownReduction).toBe(30)
+    expect(fx.orderFreeDismiss).toBe(1)
+    expect(fx.wandererDurationBonus).toBe(15)
+    expect(fx.cardLevelGoldDiscount).toBe(10)
+  })
 })

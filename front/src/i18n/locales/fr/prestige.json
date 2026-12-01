@@ -1,0 +1,58 @@
+{
+  "badge": "Prestige {{rank}}",
+  "apiTitle": "Prestige",
+  "panel": {
+    "title": "Prestige",
+    "rank": "Rang de prestige : {{rank}}",
+    "points": "Points de prestige : {{points}}",
+    "button": "Lancer un prestige"
+  },
+  "blocker": {
+    "LEVEL": "Atteins le niveau maximum",
+    "CAMPAIGN": "Termine l'étape 20-10",
+    "DUEL": "Termine ton duel en cours",
+    "BET": "Attends la fin de tes paris en cours",
+    "PENDING_REWARDS": "Réclame d'abord tes récompenses"
+  },
+  "popup": {
+    "title": "Lancer un prestige",
+    "lose": "Tu perds",
+    "keep": "Tu gardes",
+    "gain": "+{{extra}} points de compétence dès le niveau 1 (total {{total}})",
+    "irreversible": "Cette action est définitive.",
+    "usernameLabel": "Tape ton pseudo « {{username}} » pour confirmer",
+    "usernameMismatch": "Le pseudo ne correspond pas",
+    "confirm": "Lancer le prestige",
+    "lose0": "Ton niveau",
+    "lose1": "Tes cartes",
+    "lose2": "Ton équipement",
+    "lose3": "Ton or, ta poussière, tes jetons et ton énergie",
+    "lose4": "Ton arbre de compétences",
+    "lose5": "Ta progression en campagne et dans les tours",
+    "lose6": "Ta liste de souhaits",
+    "lose7": "Tes commandes en cours",
+    "lose8": "Tes capsules, boosts, coffre de retour et ta boutique du jour",
+    "keep0": "Ton équipe",
+    "keep1": "Tes succès",
+    "keep2": "Ta série",
+    "keep3": "Tes machines",
+    "keep4": "Ton historique"
+  },
+  "toast": {
+    "title": "Prestige",
+    "message": "Prestige {{rank}} atteint : tu repars de zéro."
+  },
+  "balance": "+{{count}} de prestige par partie",
+  "free": {
+    "title": "Prestige offert",
+    "popupTitle": "Utiliser mon prestige offert",
+    "body": "Les combats vont être entièrement repensés. Pour repartir sur de bonnes bases, tu peux lancer un prestige sans avoir atteint le niveau maximum ni terminé l'étape 20-10. Comme un prestige classique, tu repars de zéro (cartes, équipement, monnaies, arbre, campagne, tours) et tu gagnes un rang de prestige, soit +{{points}} points de compétence dès le niveau 1. Rien ne presse : il reste disponible tant que tu ne l'utilises pas.",
+    "later": "Disponible quand tu veux",
+    "button": "Utiliser mon prestige offert"
+  },
+  "gift": {
+    "title": "Un prestige offert",
+    "body": "Les combats vont être entièrement repensés : on t'offre un prestige pour repartir de zéro avec +{{points}} points de compétence, sans condition de niveau ni de campagne. Utilise-le quand tu veux depuis ton profil.",
+    "cta": "Voir mon profil"
+  }
+}

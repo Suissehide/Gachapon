@@ -48,7 +48,7 @@ export type AlchemyTier = {
 /** Transmutations enchaînées par le bouton « ×10 » (miroir du back). */
 export const ALCHEMY_BATCH_SIZE = 10
 
-export type AlchemyBoard = { tiers: AlchemyTier[] }
+export type AlchemyBoard = { tiers: AlchemyTier[]; locked: boolean }
 
 export type TransmutedCard = {
   card: {

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { mondayOfUtcWeek } from '../../../main/domain/quests/quest-matching'
 import type { PostgresPrismaClient } from '../../../main/infra/orm/postgres-client'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
 import { testCardCode } from '../../helpers/card-code'
 
@@ -15,7 +16,7 @@ describe('Alchemy routes', () => {
 
   // Même rengaine que orders.test.ts : une IP distincte par appel évite de
   // se faire bloquer par son propre test sur les quotas register/login.
-  async function registerUser(name: string) {
+  async function registerUser(name: string, unlocked = true) {
     const email = `${name}${suffix}@test.com`
     await app.inject({
       method: 'POST',
@@ -31,6 +32,11 @@ describe('Alchemy routes', () => {
       where: { email },
       data: { emailVerifiedAt: new Date() },
     })
+    // Débloquer AVANT la connexion : elle matérialise le tirage hebdo, figé
+    // ensuite, et une quête d'alchimie verrouillée n'y entrerait jamais.
+    if (unlocked) {
+      await grantUnlockNode(prisma, user.id, 'UNLOCK_ALCHEMY')
+    }
     const login = await app.inject({
       method: 'POST',
       url: '/auth/login',
@@ -63,6 +69,7 @@ describe('Alchemy routes', () => {
   let rareA: { id: string }
   let questId: string
   let transmuteQuestId: string
+  let pausedQuestIds: string[] = []
   const questKey = `test_alchemy_recycle_${suffix}`
 
   beforeAll(async () => {
@@ -73,6 +80,17 @@ describe('Alchemy routes', () => {
     // vide au boot de l'app. La quête de test doit exister en base AVANT le
     // premier trackInTx (déclenché par la première transmutation), sans quoi
     // le pool mis en cache ne la verra jamais pendant toute la durée du run.
+    // Le tirage hebdo ne garde que 3 quêtes du pool : les autres quêtes
+    // hebdomadaires sont mises en pause pour que les deux de test soient tirées.
+    const activeWeekly = await prisma.quest.findMany({
+      where: { period: 'WEEKLY', isActive: true },
+      select: { id: true },
+    })
+    pausedQuestIds = activeWeekly.map((q) => q.id)
+    await prisma.quest.updateMany({
+      where: { id: { in: pausedQuestIds } },
+      data: { isActive: false },
+    })
     const quest = await prisma.quest.create({
       data: {
         key: questKey,
@@ -134,7 +152,29 @@ describe('Alchemy routes', () => {
     const questIds = [questId, transmuteQuestId]
     await prisma.userQuest.deleteMany({ where: { questId: { in: questIds } } })
     await prisma.quest.deleteMany({ where: { id: { in: questIds } } })
+    await prisma.quest.updateMany({
+      where: { id: { in: pausedQuestIds } },
+      data: { isActive: true },
+    })
     await app.close()
+  })
+
+  it('verrouillé sans le nœud : GET vide, transmutation en 403, puis débloqué', async () => {
+    const { id, cookie } = await registerUser('alclocked', false)
+    const res = await app.inject({ method: 'GET', url: '/alchemy', headers: { cookie } })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ locked: true, tiers: [] })
+    const transmute = await app.inject({
+      method: 'POST',
+      url: '/alchemy/transmute',
+      headers: { cookie },
+      payload: { fromRarity: 'COMMON', picks: [{ userCardId: '00000000-0000-4000-8000-000000000000', amount: 1 }], count: 1 },
+    })
+    expect(transmute.statusCode).toBe(403)
+    await grantUnlockNode(prisma, id, 'UNLOCK_ALCHEMY')
+    const unlocked = await app.inject({ method: 'GET', url: '/alchemy', headers: { cookie } })
+    expect(unlocked.json().locked).toBe(false)
+    expect(unlocked.json().tiers.length).toBeGreaterThan(0)
   })
 
   it('GET /alchemy — 4 crans C/U/R/E avec les coûts 5/6/8/6 ; cran C plein avec 7 doublons', async () => {

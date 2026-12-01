@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "SkillNodeLevel" ADD COLUMN     "cost" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN     "malus" DOUBLE PRECISION;

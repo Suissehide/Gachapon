@@ -475,6 +475,7 @@ describe('Vues de la section Équipe', () => {
     expect(mine.weekPoints).toBe(10)
     expect(mine.isMe).toBe(true)
     expect(mine.user.username).toBe(`tviewMe${suffix}`)
+    expect(mine.user.prestigeRank).toBe(0)
 
     expect(veteran.raidDamage).toBe(300)
     expect(veteran.raidAttacksLeft).toBe(attacksPerDay - 2)

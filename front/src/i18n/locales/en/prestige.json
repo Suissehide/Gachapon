@@ -1,0 +1,58 @@
+{
+  "badge": "Prestige {{rank}}",
+  "apiTitle": "Prestige",
+  "panel": {
+    "title": "Prestige",
+    "rank": "Prestige rank: {{rank}}",
+    "points": "Prestige points: {{points}}",
+    "button": "Start a prestige"
+  },
+  "blocker": {
+    "LEVEL": "Reach the maximum level",
+    "CAMPAIGN": "Clear stage 20-10",
+    "DUEL": "Finish your ongoing duel",
+    "BET": "Wait for your ongoing bets to end",
+    "PENDING_REWARDS": "Claim your rewards first"
+  },
+  "popup": {
+    "title": "Start a prestige",
+    "lose": "You lose",
+    "keep": "You keep",
+    "gain": "+{{extra}} skill points from level 1 (total {{total}})",
+    "irreversible": "This cannot be undone.",
+    "usernameLabel": "Type your username \"{{username}}\" to confirm",
+    "usernameMismatch": "The username does not match",
+    "confirm": "Start the prestige",
+    "lose0": "Your level",
+    "lose1": "Your cards",
+    "lose2": "Your equipment",
+    "lose3": "Your gold, dust, tokens and energy",
+    "lose4": "Your skill tree",
+    "lose5": "Your campaign and tower progress",
+    "lose6": "Your wishlist",
+    "lose7": "Your ongoing orders",
+    "lose8": "Your capsules, boosts, return chest and daily shop",
+    "keep0": "Your team",
+    "keep1": "Your achievements",
+    "keep2": "Your streak",
+    "keep3": "Your machines",
+    "keep4": "Your history"
+  },
+  "toast": {
+    "title": "Prestige",
+    "message": "Prestige {{rank}} reached: you start over."
+  },
+  "balance": "+{{count}} from prestige each run",
+  "free": {
+    "title": "Free prestige",
+    "popupTitle": "Use my free prestige",
+    "body": "Combat is about to be completely reworked. To start fresh, you can prestige without reaching the maximum level or clearing stage 20-10. Like a regular prestige, you start over (cards, gear, currencies, skill tree, campaign, towers) and gain a prestige rank, worth +{{points}} skill points from level 1. No rush: it stays available until you use it.",
+    "later": "Available whenever you want",
+    "button": "Use my free prestige"
+  },
+  "gift": {
+    "title": "A free prestige",
+    "body": "Combat is about to be completely reworked: here is a free prestige to start over with +{{points}} skill points, with no level or campaign requirement. Use it whenever you want from your profile.",
+    "cta": "Go to my profile"
+  }
+}

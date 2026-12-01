@@ -332,6 +332,7 @@ const NAMESPACES = [
   'orders',
   'alchemy',
   'returnBonus',
+  'prestige',
   'wanderer',
 ]
 // keySeparator ('.') et nsSeparator (':') : src/i18n/index.ts ne les

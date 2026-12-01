@@ -59,5 +59,6 @@ export interface UserRewardRepositoryInterface {
     userId: string,
     source: RewardSource,
     sourceIds: string[],
+    tx?: PrimaTransactionClient,
   ): Promise<Pick<UserReward, 'id' | 'sourceId' | 'claimedAt'>[]>
 }

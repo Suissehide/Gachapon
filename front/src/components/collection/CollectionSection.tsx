@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Card, CardVariant } from '../../api/collection.api.ts'
@@ -53,6 +54,43 @@ type Props = {
   engagedCardIds?: Set<string>
 }
 
+// Monter les centaines de cartes d'un coup bloque la page ~0,5 s : une tuile
+// garde un cadre vide tant qu'elle n'approche pas de l'écran, puis monte sa
+// carte pour de bon. Un seul observateur partagé par toutes les tuiles.
+const mountCallbacks = new WeakMap<Element, () => void>()
+const mountObserver =
+  typeof IntersectionObserver === 'undefined'
+    ? null
+    : new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              mountCallbacks.get(entry.target)?.()
+            }
+          }
+        },
+        { rootMargin: '800px 0px' },
+      )
+
+function useMountWhenNear() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(mountObserver === null)
+  useEffect(() => {
+    const el = ref.current
+    if (near || !(el && mountObserver)) {
+      return
+    }
+    const observer = mountObserver
+    mountCallbacks.set(el, () => setNear(true))
+    observer.observe(el)
+    return () => {
+      observer.unobserve(el)
+      mountCallbacks.delete(el)
+    }
+  }, [near])
+  return { ref, near }
+}
+
 /** Une tuile : la carte, et sous elle ses vernis si elle en a. */
 function EntryTile({
   entry,
@@ -68,6 +106,12 @@ function EntryTile({
   onPickFinish?: Props['onPickFinish']
 }) {
   const uc = entry.userCard
+  const { ref, near } = useMountWhenNear()
+  if (!near) {
+    return (
+      <div ref={ref} className="aspect-[2/3] w-full rounded-[8px] bg-text/5" />
+    )
+  }
   // -m-4 p-4 : content-visibility coupe le rendu à la boîte, les pastilles et
   // le survol débordent. pointer-events-none : la marge chevauche les voisines.
   return (

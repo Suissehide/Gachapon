@@ -31,6 +31,9 @@ function invalidateSkillDependents(qc: QueryClient): void {
     ['wishlist'],
     ['campaign'],
     ['tower'],
+    ['orders'],
+    ['alchemy'],
+    ['quests'],
   ]) {
     void qc.invalidateQueries({ queryKey })
   }
@@ -83,6 +86,9 @@ export const useInvestBatch = () => {
     },
   })
 }
+
+export const useAckSkillTreeResetNotice = () =>
+  useMutation({ mutationFn: SkillsApi.ackResetNotice })
 
 export const useResetSkills = () => {
   const qc = useQueryClient()

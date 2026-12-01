@@ -359,6 +359,8 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'alchemy.costUncommon': 6,
   'alchemy.costRare': 8,
   'alchemy.costEpic': 6,
+  // Points de prestige gagnés par rang atteint.
+  'prestige.pointsPerRank': 15,
   // Monstre errant (spec 2026-10-19) : une apparition par jour UTC, sur un
   // étage déjà battu du chapitre le plus avancé, fenêtre de durationMinutes.
   // Butin à la victoire = farm de l'étage × lootMult (or/poussière) ou tokens
