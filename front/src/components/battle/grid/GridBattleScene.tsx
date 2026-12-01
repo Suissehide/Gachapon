@@ -84,9 +84,12 @@ const BASE_REACH = 8
 /** Ce que le socle dépasse de la case de terre la plus lointaine. */
 const SOCLE_MARGIN = 1.1
 /** L'étendue autour du plateau, en rayons de socle : assez pour couvrir la vue. */
-const GAP_SPREAD = 6
+const GAP_SPREAD = 12
 /** Un petit plateau ne grossit pas au-delà : les cartes resteraient lisibles. */
 const MAX_FIT = 1.2
+/** Part de la hauteur dont le plateau remonte, pour dégager le bas de l'écran. */
+const LIFT = 0.06
+const CAM_BACK = 40
 /** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
 const HUD_FULL_WIDTH = 820
 /** Les cartes font face à la caméra. */
@@ -1109,8 +1112,16 @@ function IsoCamera({
       camera.position.x += s
       camera.position.z += s
     }
-    camera.zoom = Math.min(size.width / VIEW_W, size.height / VIEW_H) * fit
+    const zoom = Math.min(size.width / VIEW_W, size.height / VIEW_H) * fit
+    camera.zoom = zoom
     camera.lookAt(CAM_LOOK)
+    // Le plateau remonte dans le cadre : le bas de l'écran porte les cartes du
+    // joueur, et un écran plus haut que le plateau ne laisse pas de vide en haut.
+    const spare = Math.max(0, size.height - (VIEW_H / fit) * zoom)
+    camera.translateY(-(size.height * LIFT + spare * 0.3) / zoom)
+    // Reculée sur son axe (vue orthographique : rien ne change de taille), pour
+    // que le sol au bas d'un écran haut ne passe pas derrière la caméra.
+    camera.translateZ(CAM_BACK)
     camera.updateProjectionMatrix()
   })
   return null
@@ -1377,7 +1388,7 @@ export function GridBattleScene({
         shadows
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
-        camera={{ position: CAM_POS.toArray(), near: 0.1, far: 120 }}
+        camera={{ position: CAM_POS.toArray(), near: 0.1, far: 120 + CAM_BACK }}
         onCreated={onReady}
         // Hors flux : un canevas dans le flux garde sa hauteur en pixels et
         // empêche son conteneur de rétrécir avec la fenêtre.

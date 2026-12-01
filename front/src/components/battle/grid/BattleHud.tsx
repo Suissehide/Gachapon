@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import { TcgCardFace } from '../../shared/tcg-card/TcgCardFace.tsx'
-import type { Fighter } from './replay.ts'
+import type { Fighter, Unit } from './replay.ts'
 
-function Portrait({ fighter }: { fighter: Fighter }) {
+function Portrait({ fighter }: { fighter: Unit }) {
   return (
     <TcgCardFace
       rarity={fighter.rarity}
@@ -156,19 +156,69 @@ export function SpellCutIn({ fighter }: { fighter: Fighter | null }) {
   )
 }
 
-/** L'ouverture d'un combat : joue une fois, puis s'efface d'elle-même. */
-export function BattleIntro() {
+/** Un camp qui entre : sa bande inclinée et ses cartes, depuis son bord. */
+function IntroSide({ units, enemy }: { units: Unit[]; enemy: boolean }) {
+  return (
+    <div
+      className={cn(
+        'absolute flex h-[24%] w-[78%] items-center sm:w-[58%]',
+        enemy
+          ? 'right-0 bottom-[17%] justify-start pl-[9%] animate-[battleIntroSideB_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]'
+          : 'top-[17%] left-0 justify-end pr-[9%] animate-[battleIntroSideA_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]',
+      )}
+    >
+      <div
+        className={cn(
+          'absolute inset-0 -skew-y-6',
+          enemy
+            ? 'origin-right bg-linear-to-l from-rose-500 to-rose-500/0'
+            : 'origin-left bg-linear-to-r from-emerald-500 to-emerald-500/0',
+        )}
+      />
+      <div
+        className={cn('relative flex gap-1.5 sm:gap-3', enemy && '-mt-[10%]')}
+      >
+        {units.map((u, i) => (
+          <div
+            key={u.id}
+            className="relative aspect-[2/3] w-11 drop-shadow-[0_8px_14px_rgba(0,0,0,0.55)] sm:w-20"
+            style={{ rotate: `${(i - (units.length - 1) / 2) * 3}deg` }}
+          >
+            <Portrait fighter={u} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * L'ouverture d'un combat : les deux équipes entrent chacune de son bord,
+ * un éclair les sépare, le cri tombe au centre, puis tout se retire. Joue
+ * une fois et s'efface de lui-même.
+ */
+export function BattleIntro({
+  allies,
+  enemies,
+}: {
+  allies: Unit[]
+  enemies: Unit[]
+}) {
   const { t } = useTranslation('combat')
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-50 flex animate-[battleIntroVeil_1.3s_ease-out_both] flex-col items-center justify-center gap-2 bg-foreground/60 sm:gap-4"
+      className="pointer-events-none absolute inset-0 z-50 overflow-hidden bg-foreground/65 animate-[battleIntroVeil_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]"
     >
-      <span className="h-[3px] w-[min(70%,36rem)] animate-[battleIntroRule_1.3s_ease-out_both] bg-primary" />
-      <span className="animate-[battleIntroText_1.3s_cubic-bezier(0.2,0.9,0.2,1)_both] font-display text-5xl font-extrabold text-white italic [text-shadow:0_4px_0_var(--primary)] sm:text-8xl">
-        {t('grid.begin')}
-      </span>
-      <span className="h-[3px] w-[min(70%,36rem)] animate-[battleIntroRule_1.3s_ease-out_both] bg-primary" />
+      <IntroSide units={allies} enemy={false} />
+      <IntroSide units={enemies} enemy />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="absolute h-1.5 w-[140%] -rotate-6 bg-white shadow-[0_0_30px_8px_var(--primary)] animate-[battleIntroFlash_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]" />
+        <span className="absolute aspect-square w-[min(120vw,56rem)] rounded-full border-[6px] border-white/80 animate-[battleIntroRing_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]" />
+        <span className="relative px-4 font-display text-5xl whitespace-nowrap leading-none font-extrabold text-white italic [text-shadow:0_5px_0_var(--primary),0_11px_0_rgba(0,0,0,0.4)] sm:text-9xl animate-[battleIntroText_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]">
+          {t('grid.begin')}
+        </span>
+      </div>
     </div>
   )
 }

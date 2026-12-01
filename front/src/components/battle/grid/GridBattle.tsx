@@ -50,9 +50,9 @@ export function GridBattle({
 
   const [logOpen, setLogOpen] = useState(false)
   // Les cartes du joueur, dans l'ordre de l'équipe et sans les invocations.
-  const mine = teamA.flatMap(
-    (u) => replay.fighters.find((f) => f.id === u.id) ?? [],
-  )
+  const onBoard = (team: typeof teamA) =>
+    team.flatMap((u) => replay.fighters.find((f) => f.id === u.id) ?? [])
+  const mine = onBoard(teamA)
   return (
     <BattleStage>
       <GridBattleScene
@@ -67,7 +67,13 @@ export function GridBattle({
         onReady={() => setReady(true)}
       />
       <SpellCutIn fighter={replay.casting} />
-      {ready && !done && <BattleIntro key={replay.run} />}
+      {ready && !done && (
+        <BattleIntro
+          key={replay.run}
+          allies={mine}
+          enemies={onBoard(teamB).slice(0, 5)}
+        />
+      )}
       <div className="absolute top-3 right-3 z-40 flex items-center gap-2">
         <div
           role="timer"
