@@ -44,22 +44,28 @@ export function SpellDemo({
   )
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-foreground">
-        <GridBattleScene
-          board={battle.board ?? PLAIN_BOARD}
-          fighters={replay.fighters}
-          frame={replay.frame}
-          tickMs={replay.tickMs}
-          placing={false}
-          selected={null}
-          casting={replay.casting}
-          onCellClick={NO_CELL_CLICK}
-          onReady={() => setReady(true)}
-        />
-        <SpellCutIn fighter={replay.casting} />
-      </div>
-      <SpellLines lines={lines} kinds={kinds} active={active} />
+    // Sur un écran étroit le cadre est plus haut : le plateau en haut, le
+    // texte en bas, sans se recouvrir.
+    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-foreground sm:aspect-[16/9]">
+      <GridBattleScene
+        board={battle.board ?? PLAIN_BOARD}
+        fighters={replay.fighters}
+        frame={replay.frame}
+        tickMs={replay.tickMs}
+        placing={false}
+        selected={null}
+        casting={replay.casting}
+        onCellClick={NO_CELL_CLICK}
+        onReady={() => setReady(true)}
+      />
+      <SpellCutIn fighter={replay.casting} />
+      <SpellLines
+        dark
+        className="absolute bottom-3 left-3 z-40 max-w-[min(20rem,calc(100%-1.5rem))] rounded-xl bg-foreground/70 px-3 py-2 backdrop-blur-sm"
+        lines={lines}
+        kinds={kinds}
+        active={active}
+      />
     </div>
   )
 }

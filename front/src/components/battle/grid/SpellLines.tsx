@@ -79,6 +79,8 @@ type Props = {
   kinds?: string[]
   /** Natures dont l'effet se joue en ce moment : leur ligne s'allume. */
   active?: ReadonlySet<string>
+  /** Posé sur une scène sombre : texte clair. */
+  dark?: boolean
   className?: string
 }
 
@@ -87,7 +89,7 @@ type Props = {
  * (dégâts, soin, bonus, malus), les chiffres ressortent, le destinataire est
  * mis à part.
  */
-export function SpellLines({ lines, kinds, active, className }: Props) {
+export function SpellLines({ lines, kinds, active, dark, className }: Props) {
   return (
     <ul className={cn('flex flex-col gap-1', className)}>
       {lines.map((line, i) => {
@@ -99,7 +101,7 @@ export function SpellLines({ lines, kinds, active, className }: Props) {
             key={line}
             className={cn(
               '-mx-1.5 flex items-start gap-2 rounded-lg px-1.5 py-1 transition-colors duration-200',
-              active?.has(kind) && 'bg-primary/15',
+              active?.has(kind) && (dark ? 'bg-white/20' : 'bg-primary/15'),
             )}
           >
             <span
@@ -110,7 +112,12 @@ export function SpellLines({ lines, kinds, active, className }: Props) {
             >
               <Icon className="h-3 w-3" strokeWidth={2.5} />
             </span>
-            <span className="min-w-0 text-[13px] leading-snug text-text-light">
+            <span
+              className={cn(
+                'min-w-0 text-[13px] leading-snug',
+                dark ? 'text-white/80' : 'text-text-light',
+              )}
+            >
               {parts.condition && (
                 <span className="italic">{parts.condition} </span>
               )}
@@ -118,7 +125,10 @@ export function SpellLines({ lines, kinds, active, className }: Props) {
                 part.strong ? (
                   <b
                     key={part.text}
-                    className="font-bold whitespace-nowrap text-text tabular-nums"
+                    className={cn(
+                      'font-bold whitespace-nowrap tabular-nums',
+                      dark ? 'text-white' : 'text-text',
+                    )}
                   >
                     {part.text}
                   </b>
@@ -127,7 +137,12 @@ export function SpellLines({ lines, kinds, active, className }: Props) {
                 ),
               )}
               {parts.recipient && (
-                <span className="ml-1.5 rounded bg-border/60 px-1 py-px text-[11px] font-semibold whitespace-nowrap text-text">
+                <span
+                  className={cn(
+                    'ml-1.5 rounded px-1 py-px text-[11px] font-semibold whitespace-nowrap',
+                    dark ? 'bg-white/20 text-white' : 'bg-border/60 text-text',
+                  )}
+                >
                   {parts.recipient}
                 </span>
               )}
