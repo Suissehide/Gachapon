@@ -154,7 +154,6 @@
   "battle": {
     "loading": "Loading…",
     "inProgress": "Battle in progress…",
-    "clashing": "The forces clash.",
     "backToCampaign": "Back to the campaign",
     "result": {
       "victory": "Victory",
@@ -252,10 +251,10 @@
     "noCards": "No cards"
   },
   "controls": {
-    "done": "Done",
     "resume": "Resume",
     "pause": "Pause",
-    "skip": "Skip"
+    "skip": "Skip",
+    "speed": "Speed ×{{speed}}"
   },
   "grid": {
     "summon": "Summon",
@@ -396,6 +395,7 @@
         "strong": "Elemental advantage",
         "weak": "Elemental disadvantage"
       }
-    }
+    },
+    "seconds": "{{value}}s"
   }
 }

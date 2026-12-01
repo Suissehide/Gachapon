@@ -12,6 +12,7 @@ import { ArcadeCard } from '../../shared/ArcadeCard.tsx'
 import { TeamEditorPopup } from '../../team/TeamEditorPopup.tsx'
 import { draftPayload, moveCard, type TeamDraft } from '../../team/teamDraft.ts'
 import { Button } from '../../ui/button.tsx'
+import { BattleStage } from './BattleStage.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
 import { type Cell, initialFighters, toAxial } from './replay.ts'
 
@@ -123,28 +124,26 @@ export function BattlePrep({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl sm:aspect-[3/2]">
-        <GridBattleScene
-          board={data.board}
-          fighters={fighters}
-          frame={IDLE_FRAME}
-          tickMs={250}
-          placing
-          selected={selected}
-          casting={null}
-          onCellClick={clickCell}
-        />
-      </div>
-      <p className="text-center text-sm text-text-light">
+    <BattleStage>
+      <GridBattleScene
+        board={data.board}
+        fighters={fighters}
+        frame={IDLE_FRAME}
+        tickMs={250}
+        placing
+        selected={selected}
+        casting={null}
+        onCellClick={clickCell}
+      />
+      <p className="pointer-events-none absolute inset-x-3 top-3 z-40 mx-auto w-fit rounded-full bg-foreground/60 px-3 py-1 text-center text-xs text-white backdrop-blur-sm sm:text-sm">
         {t('combat:grid.prep.hint')}
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <Button variant="outline" onClick={onBack}>
+      <div className="absolute inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <Button variant="glass" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
           {t('combat:battle.defeat.back')}
         </Button>
-        <Button variant="outline" onClick={() => setEditorOpen(true)}>
+        <Button variant="glass" onClick={() => setEditorOpen(true)}>
           <Users className="h-4 w-4" />
           {t('combat:grid.prep.changeCards')}
         </Button>
@@ -152,7 +151,7 @@ export function BattlePrep({
           size="lg"
           onClick={onStart}
           disabled={blocked !== null || save.isPending}
-          className="gap-2"
+          className="gap-2 shadow-lg disabled:opacity-80"
         >
           <Swords className="h-4 w-4" />
           {blocked ?? t('combat:grid.prep.start')}
@@ -171,6 +170,6 @@ export function BattlePrep({
         modeLabel={modeLabel}
         enemies={data.teamB.map((u) => ({ element: u.element ?? null }))}
       />
-    </div>
+    </BattleStage>
   )
 }
