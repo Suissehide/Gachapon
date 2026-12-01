@@ -2,9 +2,15 @@
 // plateau d'hexagones vu en isométrie, cartes dressées comme des figurines,
 // effets de sorts en WebGL, barres et nombres en HTML par-dessus pour rester
 // nets. Fond transparent : la scène se pose sur la page.
-import { Html, Trail } from '@react-three/drei'
+import { Html, Line, Trail } from '@react-three/drei'
 import { Canvas, type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
-import { CircleHelp, HeartPulse, Shield, ShieldOff } from 'lucide-react'
+import {
+  CircleHelp,
+  HeartPulse,
+  Megaphone,
+  Shield,
+  ShieldOff,
+} from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -105,6 +111,7 @@ const SIDE_COLOR = { A: '#34d399', B: '#fb7185' } as const
 const HEAL_COLOR = '#10b981'
 const SHIELD_COLOR = '#0ea5e9'
 const HIT_COLOR = '#f43f5e'
+const TAUNT_COLOR = '#f97316'
 const HIT_TINT = new Color('#ff5a78')
 const BLAST_COLOR = '#f97316'
 const ARRIVAL_COLOR = '#a855f7'
@@ -746,6 +753,16 @@ function UnitHud({
       {floats.map((fx) => (
         <FloatLabel key={fx.id} fx={fx} />
       ))}
+      {fighter.alive && chips.some((s) => s.id === 'TAUNT') && (
+        // La provocation change la cible : elle se lit de loin, pas en pastille.
+        <span
+          className="absolute bottom-full left-1/2 mb-1 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-white px-1.5 py-px font-display text-[10px] font-extrabold whitespace-nowrap text-white shadow-[0_2px_6px_rgba(27,23,38,0.4)]"
+          style={{ backgroundColor: TAUNT_COLOR }}
+        >
+          <Megaphone className="h-[10px] w-[10px]" strokeWidth={2.75} />
+          {t('grid.status.TAUNT')}
+        </span>
+      )}
       {fighter.alive && chips.length > 0 && (
         <div className="absolute top-full left-0 mt-0.5 flex w-max max-w-[6rem] flex-wrap gap-0.5">
           {chips.map((s) => {
@@ -1002,6 +1019,37 @@ function UnitPiece({
       </Html>
     </group>
   )
+}
+
+// ── Provocation ──────────────────────────────────────────────────────────────
+
+/** Un trait tendu au sol entre chaque unité provoquée et celle qui la force à la viser. */
+function TauntLinks({ fighters }: { fighters: Fighter[] }) {
+  return fighters.flatMap((f) => {
+    const taunt = f.alive && f.statuses.find((s) => s.id === 'TAUNT')
+    const by = taunt && fighters.find((o) => o.id === taunt.source && o.alive)
+    if (!by) {
+      return []
+    }
+    const [ax, az] = cellWorld(f)
+    const [bx, bz] = cellWorld(by)
+    return (
+      <Line
+        key={f.id}
+        points={[
+          [ax, TILE_TOP + 0.06, az],
+          [bx, TILE_TOP + 0.06, bz],
+        ]}
+        color={TAUNT_COLOR}
+        lineWidth={4}
+        dashed
+        dashSize={0.35}
+        gapSize={0.2}
+        transparent
+        opacity={0.9}
+      />
+    )
+  })
 }
 
 // ── Effets de sorts ──────────────────────────────────────────────────────────
@@ -1455,6 +1503,7 @@ export function GridBattleScene({
             }
           />
         ))}
+        <TauntLinks fighters={fighters} />
         {effects.map((fx) => (
           <EffectView key={fx.id} fx={fx} />
         ))}
