@@ -1,8 +1,11 @@
 import Boom from '@hapi/boom'
 
 import { errorMessage } from '../../infra/i18n/error-messages'
+import { getCurrentLocale } from '../../infra/i18n/locale-context'
 import type { IocContainer } from '../../types/application/ioc'
+import { CARD_ROSTER } from '../content/card-roster'
 import { type BoardView, boardView } from '../content/monsters/encounter-boards'
+import { CARD_SPELLS } from '../content/spells/catalog'
 import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
@@ -10,14 +13,18 @@ import {
 import { DUMMY_TEAM_KEY } from './combat-team-keys'
 import type { Element } from './element'
 import { DEFAULT_BOARD } from './grid/board'
+import { defaultFormation } from './grid/formation'
 import { gridDamageTo } from './grid/grid-damage-log'
+import { DEFAULT_GRID_RULES } from './grid/grid-rules'
 import {
   type GridLogEntry,
   type GridUnit,
   simulateGridBattle,
 } from './grid/grid-simulator'
+import { toGridUnit } from './grid/grid-unit-builder'
 import type { Cell } from './grid/hex'
 import { buildPlayerGridUnits } from './grid/player-units'
+import { type SpellDemo, simulateSpellDemo } from './spell-demo'
 
 /** Un mannequin tel que le joueur le règle. */
 export interface DummySpec {
@@ -153,5 +160,47 @@ export class TrainingDummyDomain {
       throw Boom.badRequest(errorMessage('combat.cardsNotOwnedByPlayer'))
     }
     return simulateDummyFight(teamA, dummies, `${userId}:dummy:${Date.now()}`)
+  }
+
+  /**
+   * Le sort d'une carte du catalogue montré seul, sans équipement, au niveau
+   * et au palier demandés. `null` : la carte n'a pas de sort.
+   */
+  async spellDemo(
+    code: string,
+    palier: number,
+    level: number,
+  ): Promise<SpellDemo | null> {
+    const roster = CARD_ROSTER[code]
+    const sheet = CARD_SPELLS[code]
+    if (!(roster && sheet)) {
+      return null
+    }
+    const c = await this.#configService.getMany(...DUMMY_CONFIG_KEYS)
+    const [cell] = defaultFormation([roster.archetype])
+    const caster = toGridUnit(
+      {
+        id: 'A0',
+        cell: cell as Cell,
+        code,
+        level,
+        palier,
+        finishes: [],
+        pieces: [],
+        setDefs: setBonusesFromConfig(c),
+        baseStats: {
+          critRate: c['combat.baseCritRate'],
+          critDmg: c['combat.baseCritDmg'],
+          armorPen: c['combat.baseArmorPen'],
+          lifesteal: c['combat.baseLifesteal'],
+        },
+        spell: sheet.spell,
+      },
+      DEFAULT_GRID_RULES,
+    )
+    return simulateSpellDemo({
+      ...caster,
+      spellName: getCurrentLocale() === 'EN' ? sheet.nameEn : sheet.nameFr,
+    })
   }
 }

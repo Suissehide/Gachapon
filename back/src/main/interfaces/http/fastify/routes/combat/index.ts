@@ -7,6 +7,8 @@ import {
   combatDummyBodySchema,
   combatDummyResponseSchema,
   combatPointsResponseSchema,
+  combatSpellDemoQuerySchema,
+  combatSpellDemoResponseSchema,
   combatSpellParamSchema,
   combatSpellQuerySchema,
   combatSpellResponseSchema,
@@ -153,6 +155,30 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
         throw Boom.notFound('Sort introuvable')
       }
       return view
+    },
+  )
+
+  // Catalogue aussi : la démo ne dépend d'aucun joueur.
+  fastify.get(
+    '/combat/spells/:code/demo',
+    {
+      schema: {
+        summary: 'A card casting its spell once on training dummies',
+        params: combatSpellParamSchema,
+        querystring: combatSpellDemoQuerySchema,
+        response: { 200: combatSpellDemoResponseSchema },
+      },
+    },
+    async (request) => {
+      const demo = await trainingDummyDomain.spellDemo(
+        request.params.code,
+        request.query.palier,
+        request.query.level,
+      )
+      if (!demo) {
+        throw Boom.notFound('Sort introuvable')
+      }
+      return demo
     },
   )
 }

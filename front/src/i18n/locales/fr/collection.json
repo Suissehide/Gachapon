@@ -111,7 +111,11 @@
     "missingGold": "Pas assez d'or",
     "missingDust": "Pas assez de poussière",
     "missingBoth": "Pas assez d'or et de poussière",
-    "spellLabel": "Sort"
+    "spellLabel": "Sort",
+    "spellDemo": "Voir",
+    "spellDemoLoading": "Préparation de la démonstration…",
+    "spellDemoError": "La démonstration n’a pas pu être chargée.",
+    "spellDemoAlly": "Allié"
   },
   "slotsPanel": {
     "title": "Équipement",

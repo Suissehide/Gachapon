@@ -111,7 +111,11 @@
     "missingGold": "Not enough gold",
     "missingDust": "Not enough dust",
     "missingBoth": "Not enough gold and dust",
-    "spellLabel": "Spell"
+    "spellLabel": "Spell",
+    "spellDemo": "Watch",
+    "spellDemoLoading": "Setting up the demo…",
+    "spellDemoError": "The demo could not be loaded.",
+    "spellDemoAlly": "Ally"
   },
   "slotsPanel": {
     "title": "Equipment",

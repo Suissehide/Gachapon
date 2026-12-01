@@ -13,3 +13,19 @@ export function useCardSpell(code: string | null, palier: number) {
     retry: false,
   })
 }
+
+/** La démo du sort d'une carte ; chargée seulement quand on la demande. */
+export function useSpellDemo(
+  code: string | null,
+  palier: number,
+  level: number,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: ['card-spell-demo', code, palier, level],
+    queryFn: () => CombatApi.spellDemo(code ?? '', palier, level),
+    enabled: enabled && !!code,
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  })
+}

@@ -47,6 +47,8 @@ export function useGridReplay(
   summonLabel: string,
   /** Faux tant que la scène n'est pas à l'écran : la lecture attend. */
   ready: boolean,
+  /** Attente avant le premier coup : la durée de l'ouverture de l'écran. */
+  introMs = INTRO_MS,
 ) {
   const { teamA, teamB, log, durationMs } = battle
   const fresh = useCallback(
@@ -54,9 +56,9 @@ export function useGridReplay(
       fighters: initialFighters(teamA, teamB),
       cursor: { i: 0 },
       tick: 0,
-      heldUntil: Date.now() + INTRO_MS,
+      heldUntil: Date.now() + introMs,
     }),
-    [teamA, teamB],
+    [teamA, teamB, introMs],
   )
   const clock = useRef<Clock>(null)
   if (clock.current === null) {
@@ -100,9 +102,9 @@ export function useGridReplay(
   // La scène vient d'apparaître : l'ouverture commence seulement maintenant.
   useEffect(() => {
     if (ready && clock.current) {
-      clock.current.heldUntil = Date.now() + INTRO_MS
+      clock.current.heldUntil = Date.now() + introMs
     }
-  }, [ready])
+  }, [ready, introMs])
 
   useEffect(() => {
     if (paused || done || !ready) {
