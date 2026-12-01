@@ -94,6 +94,14 @@ function DummyFightPage() {
           log={result.log}
           durationMs={result.durationMs}
           onComplete={handleSceneDone}
+          exit={
+            <Button variant="glass" size="sm" asChild>
+              <Link to="/dummy" search={search}>
+                <ArrowLeft className="h-4 w-4" />
+                {t('combat:dummy.settings')}
+              </Link>
+            </Button>
+          }
         />
       )}
 
