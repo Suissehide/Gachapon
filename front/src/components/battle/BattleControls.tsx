@@ -14,6 +14,8 @@ type Props = {
   isPaused: boolean
   onTogglePause: () => void
   isDone: boolean
+  /** Commandes propres à l'écran, à la suite des autres. */
+  extra?: React.ReactNode
 }
 
 const SPEED_OPTIONS: {
@@ -34,6 +36,7 @@ export function BattleControls({
   isPaused,
   onTogglePause,
   isDone,
+  extra,
 }: Props) {
   const { t } = useTranslation('combat')
   return (
@@ -78,6 +81,7 @@ export function BattleControls({
       <Button type="button" variant="outline" onClick={onReplay} size="default">
         <RotateCcw className="h-4 w-4" /> {t('combat:battle.replay')}
       </Button>
+      {extra}
     </div>
   )
 }

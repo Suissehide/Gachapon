@@ -1,9 +1,10 @@
 // Le journal du moteur, réduit à ce qui se raconte : qui frappe, qui lance,
-// qui soigne, qui tombe. Les déplacements et la jauge restent à la scène.
+// qui soigne, quel statut tombe sur qui, qui meurt. Les déplacements et la
+// jauge restent à la scène.
 import type { GridLogEntry, GridUnit } from '../../../api/combat.api.ts'
 import type { Side } from './replay.ts'
 
-type Who = { name: string; side: Side }
+export type Who = { name: string; side: Side; element: string | null }
 export type LogLine = {
   /** Rang de l'entrée dans le journal du moteur. */
   id: number
@@ -14,6 +15,7 @@ export type LogLine = {
     | 'damage'
     | 'cast'
     | 'heal'
+    | 'status'
     | 'death'
     | 'summon'
     | 'revive'
@@ -24,11 +26,25 @@ export type LogLine = {
   amount?: number
   crit?: boolean
   spell?: string
+  /** Un dégât qui n'est pas un coup : sort, brûlure, renvoi, exécution, bombe. */
+  via?: 'SPELL' | 'DOT' | 'REFLECT' | 'EXECUTE' | 'BOMB'
+  /** L'élément de l'attaquant a pesé, pour ou contre lui. */
+  edge?: 'strong' | 'weak'
+  /** Statut posé, avec sa force en % pour un bonus ou un malus de stat. */
+  status?: string
+  pct?: number
+  /** La cible y a résisté : rien n'a été posé. */
+  resisted?: boolean
   /** Camp vainqueur, pour `win`. */
   side?: Side
 }
 
 const sideOf = (id: string): Side => (id.startsWith('A') ? 'A' : 'B')
+
+const edgeOf = (mult: number | undefined) =>
+  mult === undefined || mult === 1
+    ? {}
+    : { edge: mult > 1 ? ('strong' as const) : ('weak' as const) }
 
 /** Les lignes du journal jusqu'à l'instant `untilMs` du combat. */
 export function battleLogLines(
@@ -41,6 +57,7 @@ export function battleLogLines(
   const who = (id: string): Who => ({
     name: units.get(id)?.name ?? id,
     side: sideOf(id),
+    element: units.get(id)?.element ?? null,
   })
   const lines: LogLine[] = []
   for (const [id, e] of log.entries()) {
@@ -57,6 +74,7 @@ export function battleLogLines(
           target: who(e.targetId),
           amount: e.damage,
           crit: e.crit,
+          ...edgeOf(e.elementMult),
         })
         break
       case 'DAMAGE':
@@ -68,6 +86,8 @@ export function battleLogLines(
           target: who(e.targetId),
           amount: e.damage,
           crit: e.crit ?? false,
+          via: e.kind,
+          ...edgeOf(e.elementMult),
         })
         break
       case 'CAST':
@@ -87,6 +107,19 @@ export function battleLogLines(
           actor: who(e.sourceId),
           target: who(e.targetId),
           amount: e.healed,
+        })
+        break
+      case 'STATUS':
+        lines.push({
+          id,
+          t: e.t,
+          kind: 'status',
+          actor: who(e.sourceId),
+          target: who(e.targetId),
+          status: e.status,
+          ...(e.amount !== undefined && { amount: e.amount }),
+          ...(e.pct !== undefined && { pct: e.pct }),
+          ...(e.resisted && { resisted: true }),
         })
         break
       case 'SUMMON':

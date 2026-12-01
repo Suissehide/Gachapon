@@ -384,7 +384,18 @@
         "A": "Victoire",
         "B": "Défaite"
       },
-      "castPlain": "lance son sort"
+      "castPlain": "lance son sort",
+      "resisted": "résisté",
+      "via": {
+        "DOT": "brûle",
+        "REFLECT": "renvoie le coup à",
+        "EXECUTE": "exécute",
+        "BOMB": "fait exploser"
+      },
+      "edge": {
+        "strong": "Avantage élémentaire",
+        "weak": "Désavantage élémentaire"
+      }
     }
   }
 }

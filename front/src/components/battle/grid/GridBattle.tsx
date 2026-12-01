@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { ScrollText } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { GridBattleBase } from '../../../api/combat.api.ts'
 import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
 import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
+import { Button } from '../../ui/button.tsx'
 import { BattleControls } from '../BattleControls.tsx'
 import { BattleLogPanel } from './BattleLogPanel.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
@@ -99,56 +101,82 @@ export function GridBattle({
     callbacks.current.onProgress?.(elapsedMs, durationMs)
   }, [elapsedMs, durationMs])
 
+  const [logOpen, setLogOpen] = useState(false)
   const pct =
     durationMs > 0 ? Math.min(100, (elapsedMs / durationMs) * 100) : 100
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl sm:aspect-[3/2]">
-        <GridBattleScene
-          board={board ?? PLAIN_BOARD}
-          fighters={replay.fighters}
-          frame={replay.frame}
-          tickMs={replay.tickMs}
-          placing={false}
-          selected={null}
-          casting={replay.casting}
-          onCellClick={NO_CELL_CLICK}
-        />
-        <CastBanner fighter={replay.casting} />
-        <BattleLogPanel
-          log={log}
-          teamA={teamA}
-          teamB={teamB}
-          elapsedMs={elapsedMs}
+    <div
+      className={cn(
+        'grid gap-3',
+        logOpen && 'lg:grid-cols-[minmax(0,1fr)_19rem]',
+      )}
+    >
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl sm:aspect-[3/2]">
+          <GridBattleScene
+            board={board ?? PLAIN_BOARD}
+            fighters={replay.fighters}
+            frame={replay.frame}
+            tickMs={replay.tickMs}
+            placing={false}
+            selected={null}
+            casting={replay.casting}
+            onCellClick={NO_CELL_CLICK}
+          />
+          <CastBanner fighter={replay.casting} />
+        </div>
+        <div className="flex items-center gap-3 text-xs text-text-light tabular-nums">
+          <div
+            role="progressbar"
+            aria-label={t('grid.elapsed')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-200 ease-linear"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <span>
+            {formatBattleTime(elapsedMs)} / {formatBattleTime(durationMs)}
+          </span>
+        </div>
+        <BattleControls
+          speed={replay.speed}
+          onSpeedChange={replay.setSpeed}
+          onSkip={replay.skip}
+          onReplay={replay.replay}
+          isPaused={replay.paused}
+          onTogglePause={replay.togglePause}
+          isDone={done}
+          extra={
+            <Button
+              type="button"
+              variant={logOpen ? 'secondary' : 'outline'}
+              aria-pressed={logOpen}
+              onClick={() => setLogOpen((open) => !open)}
+            >
+              <ScrollText className="h-4 w-4" /> {t('grid.log.title')}
+            </Button>
+          }
         />
       </div>
-      <div className="flex items-center gap-3 text-xs text-text-light tabular-nums">
-        <div
-          role="progressbar"
-          aria-label={t('grid.elapsed')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(pct)}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"
-        >
-          <div
-            className="h-full rounded-full bg-primary transition-[width] duration-200 ease-linear"
-            style={{ width: `${pct}%` }}
+      {logOpen && (
+        // Hors du plateau : à sa droite sur grand écran, dessous sinon. La
+        // liste défile dans la hauteur de la colonne sans l'étirer.
+        <div className="relative h-64 lg:h-auto">
+          <BattleLogPanel
+            className="absolute inset-0"
+            log={log}
+            teamA={teamA}
+            teamB={teamB}
+            elapsedMs={elapsedMs}
+            onClose={() => setLogOpen(false)}
           />
         </div>
-        <span>
-          {formatBattleTime(elapsedMs)} / {formatBattleTime(durationMs)}
-        </span>
-      </div>
-      <BattleControls
-        speed={replay.speed}
-        onSpeedChange={replay.setSpeed}
-        onSkip={replay.skip}
-        onReplay={replay.replay}
-        isPaused={replay.paused}
-        onTogglePause={replay.togglePause}
-        isDone={done}
-      />
+      )}
     </div>
   )
 }

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import type { GridLogEntry, GridUnit } from '../../../api/combat.api.ts'
 import { battleLogLines } from './battleLog.ts'
 
-const unit = (id: string, name: string, spellName?: string) =>
-  ({ id, name, spellName }) as GridUnit
+const unit = (id: string, name: string, spellName?: string, element?: string) =>
+  ({ id, name, spellName, element }) as GridUnit
 
-const teamA = [unit('A0', 'Aria', 'Éclat')]
+const teamA = [unit('A0', 'Aria', 'Éclat', 'FIRE')]
 const teamB = [unit('B0', 'Gobelin')]
 const hit = { targetId: 'B0', damage: 120, targetHp: 0 }
 const log = [
@@ -53,7 +53,7 @@ describe('journal de combat', () => {
     ])
     expect(lines[0]).toMatchObject({
       t: 500,
-      actor: { name: 'Aria', side: 'A' },
+      actor: { name: 'Aria', side: 'A', element: 'FIRE' },
       target: { name: 'Gobelin', side: 'B' },
       amount: 120,
       crit: true,
@@ -84,5 +84,87 @@ describe('journal de combat', () => {
     const lines = battleLogLines(summon, teamA, teamB, 500)
     expect(lines[0]).toMatchObject({ kind: 'summon', target: { name: 'Loup' } })
     expect(lines[1]?.actor).toMatchObject({ name: 'Loup', side: 'A' })
+  })
+})
+
+describe('journal de combat : statuts et éléments', () => {
+  const entries = [
+    {
+      t: 100,
+      type: 'STATUS',
+      sourceId: 'A0',
+      targetId: 'B0',
+      status: 'STUN',
+      durationMs: 1000,
+    },
+    {
+      t: 200,
+      type: 'STATUS',
+      sourceId: 'A0',
+      targetId: 'A0',
+      status: 'SHIELD',
+      amount: 80,
+      durationMs: 1000,
+    },
+    {
+      t: 300,
+      type: 'STATUS',
+      sourceId: 'A0',
+      targetId: 'B0',
+      status: 'ATK_DOWN',
+      pct: 20,
+      durationMs: 1000,
+    },
+    {
+      t: 400,
+      type: 'STATUS',
+      sourceId: 'A0',
+      targetId: 'B0',
+      status: 'FREEZE',
+      durationMs: 0,
+      resisted: 'IMMUNITY',
+    },
+    { t: 500, type: 'STATUS_END', targetId: 'B0', status: 'STUN' },
+    {
+      t: 600,
+      type: 'DAMAGE',
+      sourceId: 'A0',
+      kind: 'DOT',
+      ...hit,
+      elementMult: 1.25,
+    },
+    {
+      t: 700,
+      type: 'ATTACK',
+      attackerId: 'B0',
+      crit: false,
+      targetId: 'A0',
+      damage: 10,
+      targetHp: 5,
+      elementMult: 0.8,
+    },
+  ] as GridLogEntry[]
+  const lines = battleLogLines(entries, teamA, teamB, 1000)
+
+  it('raconte un statut posé, avec son montant, et un statut résisté', () => {
+    expect(lines.slice(0, 4)).toMatchObject([
+      { kind: 'status', status: 'STUN', target: { name: 'Gobelin' } },
+      { kind: 'status', status: 'SHIELD', amount: 80 },
+      { kind: 'status', status: 'ATK_DOWN', pct: 20 },
+      { kind: 'status', status: 'FREEZE', resisted: true },
+    ])
+  })
+
+  it('tait la fin d’un statut', () => {
+    expect(lines).toHaveLength(6)
+  })
+
+  it('dit d’où vient un dégât et si l’élément a pesé', () => {
+    expect(lines[4]).toMatchObject({
+      kind: 'damage',
+      via: 'DOT',
+      edge: 'strong',
+    })
+    expect(lines[5]).toMatchObject({ kind: 'attack', edge: 'weak' })
   })
 })
