@@ -454,6 +454,10 @@ describe('Campaign routes', () => {
     expect(body.teamA.map((u) => u.id)).toEqual(['A0'])
     expect(body.teamA[0]?.cell.q).toBeLessThan(0)
     expect(body.teamA[0]?.spell?.id).toBe(cardSpell('ANG-030').spell.id)
+    // Le sort porte son nom, dans la langue du joueur.
+    expect((body.teamA[0] as { spellName?: string }).spellName).toBe(
+      cardSpell('ANG-030').nameFr,
+    )
     expect(body.teamA[0]?.archetype).toBe(CARD_ROSTER['ANG-030']?.archetype)
     expect(body.teamB.map((u) => u.id)).toEqual(
       campaignEncounter(1, 1).map((u) => u.id),

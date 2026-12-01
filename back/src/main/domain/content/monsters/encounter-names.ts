@@ -18,8 +18,11 @@ function familyName(unit: GridUnit, locale: Locale): string | undefined {
  * appeler avant de résoudre les illustrations : le nom se lit sur l'apparence.
  */
 export function nameEncounter(units: GridUnit[], locale: Locale): GridUnit[] {
-  return units.map(({ nameEn, ...unit }, i) => ({
+  return units.map(({ nameEn, spellNameEn, ...unit }, i) => ({
     ...unit,
+    ...(unit.spellName && {
+      spellName: (locale === 'EN' ? spellNameEn : undefined) ?? unit.spellName,
+    }),
     name:
       (locale === 'EN' ? nameEn : undefined) ??
       unit.name ??

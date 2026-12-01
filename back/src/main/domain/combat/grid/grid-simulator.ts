@@ -42,6 +42,10 @@ export type GridUnit = {
   name?: string
   /** Nom anglais d'une unité de contenu ; retiré avant la réponse. */
   nameEn?: string
+  /** Nom du sort, pour l'annonce et le journal. */
+  spellName?: string
+  /** Nom anglais du sort d'une unité de contenu ; retiré avant la réponse. */
+  spellNameEn?: string
   imageUrl?: string | null
   rarity?: string | null
   /** Vernis affiché de la carte. */

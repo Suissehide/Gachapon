@@ -40,6 +40,8 @@ export function toBossUnit(input: BossUnitInput): GridUnit {
     spell,
     name: input.boss.nameFr,
     nameEn: input.boss.nameEn,
+    spellName: input.boss.spellNameFr,
+    spellNameEn: input.boss.spellNameEn,
     imageUrl: input.appearance ?? null,
   }
 }

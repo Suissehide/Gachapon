@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 
 import { errorMessage } from '../../../infra/i18n/error-messages'
+import { getCurrentLocale } from '../../../infra/i18n/locale-context'
 import type { CardArchetype } from '../../../types/domain/combat/archetype.types'
 import type { CardVariant } from '../../../types/domain/gacha/gacha.types'
 import type { PrimaTransactionClient } from '../../../types/infra/orm/client'
@@ -61,13 +62,14 @@ export function toPlayerGridUnits(
         errorMessage('combat.cardNotPlayable', { name: row.card.name }),
       )
     }
-    return { row, code, archetype: roster.archetype, spell: sheet.spell }
+    return { row, code, archetype: roster.archetype, sheet }
   })
   const cells = resolveFormation(
     opts.cells,
     playable.map((p): CardArchetype => p.archetype),
   )
-  return playable.map(({ row, code, spell }, i) => ({
+  const english = getCurrentLocale() === 'EN'
+  return playable.map(({ row, code, sheet }, i) => ({
     ...toGridUnit(
       {
         id: `A${i}`,
@@ -85,13 +87,14 @@ export function toPlayerGridUnits(
         })),
         setDefs: opts.setDefs,
         baseStats: opts.baseStats,
-        spell,
+        spell: sheet.spell,
         name: row.card.name,
         imageUrl: row.card.imageUrl ? opts.publicUrl(row.card.imageUrl) : null,
       },
       DEFAULT_GRID_RULES,
     ),
     variant: row.displayedFinish,
+    spellName: english ? sheet.nameEn : sheet.nameFr,
   }))
 }
 
