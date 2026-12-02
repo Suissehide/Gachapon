@@ -40,7 +40,8 @@
     "campaign": {
       "load": "Error loading the campaign",
       "sweep": "Error during the sweep",
-      "wanderer": "Error loading the wandering monster"
+      "wanderer": "Error loading the wandering monster",
+      "weeklyChallenge": "Error loading the weekly challenge"
     },
     "tower": {
       "loadTowers": "Error loading the towers",

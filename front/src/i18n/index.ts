@@ -38,6 +38,7 @@ import teamEn from './locales/en/team.json'
 import teamPerksEn from './locales/en/teamPerks.json'
 import wagersEn from './locales/en/wagers.json'
 import wandererEn from './locales/en/wanderer.json'
+import weeklyChallengeEn from './locales/en/weeklyChallenge.json'
 import wishlistEn from './locales/en/wishlist.json'
 import aboutFr from './locales/fr/about.json'
 import achievementsFr from './locales/fr/achievements.json'
@@ -76,6 +77,7 @@ import teamFr from './locales/fr/team.json'
 import teamPerksFr from './locales/fr/teamPerks.json'
 import wagersFr from './locales/fr/wagers.json'
 import wandererFr from './locales/fr/wanderer.json'
+import weeklyChallengeFr from './locales/fr/weeklyChallenge.json'
 import wishlistFr from './locales/fr/wishlist.json'
 
 /** Langues supportées, dans l'ordre d'affichage voulu pour un futur sélecteur. */
@@ -391,6 +393,7 @@ void i18next.use(initReactI18next).init({
       orders: ordersFr,
       alchemy: alchemyFr,
       wanderer: wandererFr,
+      weeklyChallenge: weeklyChallengeFr,
     },
     en: {
       about: aboutEn,
@@ -431,6 +434,7 @@ void i18next.use(initReactI18next).init({
       orders: ordersEn,
       alchemy: alchemyEn,
       wanderer: wandererEn,
+      weeklyChallenge: weeklyChallengeEn,
     },
   },
   lng: localeFromPath(window.location.pathname),
@@ -474,6 +478,7 @@ void i18next.use(initReactI18next).init({
     'orders',
     'alchemy',
     'wanderer',
+    'weeklyChallenge',
   ],
   interpolation: {
     // React échappe déjà le rendu — un double échappement casserait les

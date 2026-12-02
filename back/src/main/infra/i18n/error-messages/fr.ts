@@ -266,6 +266,8 @@ export const FR_MESSAGES = {
   'campaign.sweepRunsOutOfRange': 'Le balayage doit être compris entre 1 et 10',
   'campaign.stageNotClearedYet': 'Étape pas encore terminée — rien à balayer',
   'campaign.wandererNotFound': 'Aucun monstre errant à combattre',
+  'campaign.weeklyChallengeLocked':
+    'Bats un premier niveau de campagne pour débloquer le défi de la semaine',
   'raid.notFound': 'Raid introuvable',
   'raid.bossAlreadyDefeated':
     'Le boss est déjà vaincu, rendez-vous la semaine prochaine',

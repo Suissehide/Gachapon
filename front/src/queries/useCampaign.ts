@@ -46,6 +46,36 @@ export function useWanderer() {
   return { ...query, data: { wanderer } }
 }
 
+/** Le défi de la semaine, ou `null` tant qu'aucun niveau n'est battu. */
+export function useWeeklyChallenge() {
+  const enabled = useAuthStore((s) => Boolean(s.user))
+  return useQuery({
+    queryKey: ['campaign', 'weekly-challenge'],
+    queryFn: CampaignApi.weeklyChallenge,
+    select: (data) => data.challenge,
+    enabled,
+  })
+}
+
+/**
+ * Combat du défi de la semaine, mêmes réglages que `useFightWanderer` sans
+ * reprise depuis `sessionStorage` : la récompense est versée au combat, et
+ * le défi reste jouable après.
+ */
+export function useFightWeeklyChallenge(attempt: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['battle', 'weekly-challenge', attempt],
+    queryFn: CampaignApi.fightWeeklyChallenge,
+    enabled,
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
 /** `h h mm` au-delà d'une heure, sinon `m:ss` (maquette). */
 export function formatWandererCountdown(msLeft: number): string {
   const totalSeconds = Math.max(0, Math.round(msLeft / 1000))

@@ -113,6 +113,34 @@ export type WandererBattleResult = Omit<BattleResult, 'rewards'> & {
   loot: WandererLootView | null
 }
 
+export type WeeklyChallengeModifier =
+  | 'SWIFT'
+  | 'GIANTS'
+  | 'CHARGED'
+  | 'ELEMENTAL'
+  | 'VAMPIRIC'
+
+/** Le défi de la semaine : le niveau le plus avancé battu, modificateurs
+    communs à tous les joueurs. */
+export type WeeklyChallengeView = {
+  weekKey: string
+  endsAt: string
+  stageId: string
+  stageLabel: string
+  modifiers: WeeklyChallengeModifier[]
+  enemies: CampaignStage['enemies']
+  recommendedPower: number
+  boardId: string
+  reward: { capsules: number; flawlessBonus: number }
+  cleared: { flawless: boolean; capsules: number } | null
+}
+
+export type WeeklyChallengeBattleResult = Omit<BattleResult, 'rewards'> & {
+  flawless: boolean
+  /** Capsules astrales versées : null hors première victoire de la semaine. */
+  reward: { capsules: number } | null
+}
+
 /**
  * Ce qu'un passage de balayage a rapporté, dans l'ordre des passages. Les
  * index pointent dans `equipmentDrops` / `cardDrops` du même résultat.
@@ -184,6 +212,31 @@ export const CampaignApi = {
     const res = await fetchWithAuth(`${apiUrl}/campaign/wanderer/battle`, {
       method: 'POST',
     })
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('combat:apiTitles.battle'))
+    }
+    return res.json()
+  },
+
+  weeklyChallenge: async (): Promise<{
+    challenge: WeeklyChallengeView | null
+  }> => {
+    const res = await fetchWithAuth(`${apiUrl}/campaign/weekly-challenge`)
+    if (!res.ok) {
+      handleHttpError(
+        res,
+        {},
+        i18n.t('combat:apiTitles.campaign.weeklyChallenge'),
+      )
+    }
+    return res.json()
+  },
+
+  fightWeeklyChallenge: async (): Promise<WeeklyChallengeBattleResult> => {
+    const res = await fetchWithAuth(
+      `${apiUrl}/campaign/weekly-challenge/battle`,
+      { method: 'POST' },
+    )
     if (!res.ok) {
       handleHttpError(res, {}, i18n.t('combat:apiTitles.battle'))
     }

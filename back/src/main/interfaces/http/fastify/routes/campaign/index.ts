@@ -12,6 +12,10 @@ import {
   wandererBattleResponseSchema,
   wandererResponseSchema,
 } from '../../schemas/wanderer.schema'
+import {
+  weeklyChallengeBattleResponseSchema,
+  weeklyChallengeResponseSchema,
+} from '../../schemas/weekly-challenge.schema'
 
 export const campaignRouter: FastifyPluginCallbackZod = (fastify) => {
   const { campaignDomain, wanderingMonsterDomain } = fastify.iocContainer
@@ -55,6 +59,44 @@ export const campaignRouter: FastifyPluginCallbackZod = (fastify) => {
       },
     },
     (request) => campaignDomain.prepareWanderer(request.user.userID),
+  )
+
+  fastify.get(
+    '/campaign/weekly-challenge',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: "This week's challenge, if a campaign stage is cleared",
+        response: { 200: weeklyChallengeResponseSchema },
+      },
+    },
+    async (request) => ({
+      challenge: await campaignDomain.getWeeklyChallenge(request.user.userID),
+    }),
+  )
+
+  fastify.get(
+    '/campaign/weekly-challenge/prep',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Board and seated teams before the weekly challenge',
+        response: { 200: battlePrepResponseSchema },
+      },
+    },
+    (request) => campaignDomain.prepareWeeklyChallenge(request.user.userID),
+  )
+
+  fastify.post(
+    '/campaign/weekly-challenge/battle',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Fight the weekly challenge',
+        response: { 200: weeklyChallengeBattleResponseSchema },
+      },
+    },
+    (request) => campaignDomain.fightWeeklyChallenge(request.user.userID),
   )
 
   fastify.get(

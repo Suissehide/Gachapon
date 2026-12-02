@@ -373,6 +373,11 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'wanderer.durationMinutes': 180,
   'wanderer.lootMult': 5,
   'wanderer.tokens': 5,
+  // Défi de la semaine : capsules astrales à la première victoire de la
+  // semaine, plus un bonus si aucune carte n'est tombée. Hors jetons : la
+  // cible de tirages par jour n'en dépend pas (800 poussière la capsule).
+  'weeklyChallenge.astralCapsules': 3,
+  'weeklyChallenge.flawlessBonus': 2,
 }
 
 export class ConfigService implements ConfigServiceInterface {

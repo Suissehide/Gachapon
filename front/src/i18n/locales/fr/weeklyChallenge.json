@@ -1,0 +1,59 @@
+{
+  "eyebrow": "Défi de la semaine",
+  "eyebrowStage": "Défi de la semaine · Étage {{stage}}",
+  "endsIn": "Encore {{time}}",
+  "daysHours": "{{days}} j {{hours}} h",
+  "card": {
+    "title": "Étage {{stage}}, règles changées",
+    "ariaLabel": "Défi de la semaine sur l'étage {{stage}}",
+    "cleared": "Réussi cette semaine",
+    "clearedFlawless": "Réussi sans perte"
+  },
+  "reward": {
+    "capsules_one": "{{count}} capsule astrale",
+    "capsules_other": "{{count}} capsules astrales",
+    "flawlessBonus": "+{{count}} sans perte",
+    "astral": "capsules astrales"
+  },
+  "pre": {
+    "modifiersLabel": "Modificateurs de la semaine",
+    "freeNoEnergy": "Gratuit, sans énergie",
+    "unlimitedAttempts": "Tentatives illimitées",
+    "rewardOnce": "Récompense à la première victoire de la semaine",
+    "alreadyCleared": "Déjà réussi : tu peux rejouer, sans récompense"
+  },
+  "modifiers": {
+    "SWIFT": {
+      "name": "Rapides",
+      "description": "Ennemis +30 % de vitesse, -20 % de PV."
+    },
+    "GIANTS": {
+      "name": "Géants",
+      "description": "Ennemis +60 % de PV, -33 % d'attaque."
+    },
+    "CHARGED": {
+      "name": "Chargés",
+      "description": "Les sorts ennemis partent dès le début, sur des ennemis à -15 % de PV."
+    },
+    "ELEMENTAL": {
+      "name": "Élémentaire",
+      "description": "Avantage et désavantage d'élément doublés, ennemis +10 % de PV."
+    },
+    "VAMPIRIC": {
+      "name": "Vampires",
+      "description": "Les ennemis se soignent de 20 % des dégâts infligés."
+    }
+  },
+  "result": {
+    "winTitle": "Défi réussi",
+    "flawless": "Sans perte !",
+    "rewardTitle": "Tu obtiens",
+    "alreadyRewarded": "Déjà récompensé cette semaine. Reviens lundi pour un nouveau défi.",
+    "loseTitle": "Le défi tient bon",
+    "loseBody": "Change d'équipe ou de placement selon les modificateurs, et réessaie.",
+    "claim": "Récupérer"
+  },
+  "toast": {
+    "claimed": "Capsules astrales récupérées"
+  }
+}
