@@ -95,13 +95,15 @@ export class PrestigeDomain implements IPrestigeDomain {
             UPDATE "User" SET
               "dust" = DEFAULT, "gold" = DEFAULT, "xp" = DEFAULT,
               "level" = DEFAULT, "pityCurrent" = DEFAULT,
-              "combatPoints" = DEFAULT, "lastTokenAt" = DEFAULT,
+              "lastTokenAt" = DEFAULT,
               "lastCombatPointAt" = DEFAULT, "featuredCardIds" = DEFAULT
             WHERE "id" = ${userId}`
           await tx.user.update({
             where: { id: userId },
             data: {
+              // On repart plein, jetons comme énergie.
               tokens: cfg.tokenMaxStock,
+              combatPoints: cfg.combatPointsMax,
               skillPoints: prestigePoints(newRank, cfg.pointsPerRank),
               prestigeRank: { increment: 1 },
               ...(consumesToken && { freePrestigeTokens: { decrement: 1 } }),
@@ -125,11 +127,14 @@ export class PrestigeDomain implements IPrestigeDomain {
     const cfg = await this.#configService.getMany(
       'xp.levelCap',
       'tokenMaxStock',
+      'combat.pointsMax',
       'prestige.pointsPerRank',
     )
     return {
       levelCap: cfg['xp.levelCap'],
       tokenMaxStock: cfg.tokenMaxStock,
+      // L'arbre est vidé au prestige : pas de bonus de réserve à ajouter.
+      combatPointsMax: cfg['combat.pointsMax'],
       pointsPerRank: cfg['prestige.pointsPerRank'],
     }
   }
@@ -297,5 +302,12 @@ export class PrestigeDomain implements IPrestigeDomain {
     await tx.userCapsule.deleteMany({ where })
     await tx.wanderingMonster.deleteMany({ where })
     await tx.returnChest.deleteMany({ where })
+    // Les quêtes uniques se refont : leur bonus de départ est repayé. Une
+    // récompense non réclamée bloque le prestige, seules partent des
+    // récompenses déjà touchées.
+    await tx.userQuest.deleteMany({ where: { userId, periodKey: 'oneshot' } })
+    await tx.userReward.deleteMany({
+      where: { userId, source: 'QUEST', sourceId: { endsWith: ':oneshot' } },
+    })
   }
 }
