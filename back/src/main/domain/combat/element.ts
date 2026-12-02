@@ -30,6 +30,11 @@ const BEATS: Record<Element, Element> = {
   DARK: 'LIGHT',
 }
 
+/** Lumière et Ténèbres : hors de la roue, réservées à la capsule astrale. */
+export function isAstralElement(value: string | null | undefined): boolean {
+  return value === 'LIGHT' || value === 'DARK'
+}
+
 function isElement(value: string | null | undefined): value is Element {
   return value != null && value in BEATS
 }
@@ -55,14 +60,14 @@ export function elementRelation(
 
 /**
  * Multiplicateur de dégâts appliqué selon la relation élémentaire.
- * @param advantageMult   dégâts en avantage (défaut 1.25)
- * @param disadvantageMult dégâts en désavantage (défaut 0.75)
+ * @param advantageMult   dégâts en avantage (défaut 1.15)
+ * @param disadvantageMult dégâts en désavantage (défaut 0.85)
  */
 export function elementMultiplier(
   attacker: string | null | undefined,
   target: string | null | undefined,
-  advantageMult = 1.25,
-  disadvantageMult = 0.75,
+  advantageMult = 1.15,
+  disadvantageMult = 0.85,
 ): number {
   switch (elementRelation(attacker, target)) {
     case 'ADVANTAGE':

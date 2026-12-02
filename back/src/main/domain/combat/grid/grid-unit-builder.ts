@@ -58,7 +58,7 @@ export function toGridUnit(input: GridUnitInput, rules: GridRules): GridUnit {
     range: base.range,
     mobile: true,
     element: card.element,
-    spell: scaleSpell(input.spell, input.palier, rules),
+    spell: scaleSpell(input.spell, input.palier, rules, card.element),
     rarity: card.rarity,
     archetype: card.archetype,
     level: input.level,

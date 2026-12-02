@@ -40,13 +40,15 @@ export type GridRules = {
   spellCost: number
   /** Ce que chaque palier ajoute aux chiffres d'un sort, en %. */
   spellPalierPct: number
+  /** Ce qu'une carte Lumière ou Ténèbres ajoute aux chiffres de son sort, en %. */
+  astralSpellPct: number
 }
 
 export const DEFAULT_GRID_RULES: GridRules = {
   defenseK: 1000,
-  elementAdvantageMult: 1.25,
+  elementAdvantageMult: 1.15,
   elementAdvantageCritBonus: 15,
-  elementDisadvantageMult: 0.75,
+  elementDisadvantageMult: 0.85,
   attackIntervalMs: 1500,
   minAttackIntervalMs: 100,
   spdRef: 100,
@@ -64,4 +66,5 @@ export const DEFAULT_GRID_RULES: GridRules = {
   minStatusMs: 100,
   spellCost: 100,
   spellPalierPct: 8,
+  astralSpellPct: 25,
 }

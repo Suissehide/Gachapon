@@ -29,17 +29,17 @@ describe('dégâts d’une attaque de base', () => {
     expect(
       basicHit(atk({ element: 'FIRE' }), def({ element: 'NATURE' }), R, 0.9)
         .damage,
-    ).toBe(125)
+    ).toBe(115)
     expect(
       basicHit(atk({ element: 'FIRE' }), def({ element: 'WATER' }), R, 0.9)
         .damage,
-    ).toBe(75)
+    ).toBe(85)
   })
-  it('les règles par défaut : ×1,25 et +15 de critique en avantage, ×0,75 en désavantage', () => {
+  it('les règles par défaut : ×1,15 et +15 de critique en avantage, ×0,85 en désavantage', () => {
     expect(R).toMatchObject({
-      elementAdvantageMult: 1.25,
+      elementAdvantageMult: 1.15,
       elementAdvantageCritBonus: 15,
-      elementDisadvantageMult: 0.75,
+      elementDisadvantageMult: 0.85,
     })
   })
   it('l’avantage ajoute sa chance de critique à celle de l’attaquant', () => {
@@ -48,8 +48,8 @@ describe('dégâts d’une attaque de base', () => {
     // 5 + 15 = 20 % : le tirage 0,19 critique, 0,20 non.
     expect(basicHit(fire, nature, R, 0.19).crit).toBe(true)
     expect(basicHit(fire, nature, R, 0.2).crit).toBe(false)
-    // Critique et avantage se multiplient : 100 × 1,5 × 1,25.
-    expect(basicHit(fire, nature, R, 0.19).damage).toBe(188)
+    // Critique et avantage se multiplient : 100 × 1,5 × 1,15.
+    expect(basicHit(fire, nature, R, 0.19).damage).toBe(173)
   })
   it('sans avantage, la chance de critique ne bouge pas', () => {
     const fire = atk({ element: 'FIRE', critRate: 5 })

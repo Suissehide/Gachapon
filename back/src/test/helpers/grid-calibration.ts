@@ -22,6 +22,7 @@ import {
   ELEMENTS,
   type Element,
   elementRelation,
+  isAstralElement,
 } from '../../main/domain/combat/element'
 import {
   BOARDS,
@@ -81,13 +82,18 @@ export function spread<T>(three: readonly T[], size: number): T[] {
   )
 }
 
-/** La première carte du roster de ce rôle à cette rareté, ou à la suivante. */
+/**
+ * La première carte du roster de ce rôle à cette rareté, ou à la suivante.
+ * Jamais une carte Lumière ou Ténèbres : leur sort renforcé rendrait le
+ * joueur de référence plus fort que celui qui n'en a pas.
+ */
 function rosterCode(rarity: CardRarity, archetype: CardArchetype): string {
   for (const r of RARITIES.slice(RARITIES.indexOf(rarity))) {
     const found = Object.keys(CARD_ROSTER).find(
       (code) =>
         CARD_ROSTER[code]?.rarity === r &&
-        CARD_ROSTER[code]?.archetype === archetype,
+        CARD_ROSTER[code]?.archetype === archetype &&
+        !isAstralElement(CARD_ROSTER[code]?.element),
     )
     if (found) {
       return found
