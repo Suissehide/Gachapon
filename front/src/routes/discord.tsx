@@ -477,6 +477,9 @@ client.login(process.env.DISCORD_TOKEN)`}
               <EndpointRef method="get" path="/leaderboard/combat" auth="key">
                 {t('endpoints.leaderboardCombat')}
               </EndpointRef>
+              <EndpointRef method="get" path="/leaderboard/prestige" auth="key">
+                {t('endpoints.leaderboardPrestige')}
+              </EndpointRef>
               <EndpointRef method="get" path="/stats" auth="public">
                 {t('endpoints.stats')}
               </EndpointRef>

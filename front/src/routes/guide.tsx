@@ -20,6 +20,7 @@ import {
   ListChecks,
   Network,
   Package,
+  RotateCcw,
   Shield,
   Skull,
   Sparkles,
@@ -120,6 +121,7 @@ const SECTIONS: SectionSpec[] = [
     icon: Network,
     blocks: [intro, { kind: 'cards', key: 'cards' }, info],
   },
+  { id: 'prestige', icon: RotateCcw, blocks: [intro, list(), info] },
   {
     id: 'campagne',
     icon: Swords,

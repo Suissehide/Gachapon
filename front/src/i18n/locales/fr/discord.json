@@ -87,6 +87,7 @@
     "rewardsClaimAll": "Réclame toutes les récompenses en attente d'un coup.",
     "userProfile": "Profil public d'un joueur : niveau, cartes vedettes, statistiques.",
     "leaderboardCombat": "Classement combat : palier atteint et puissance d'équipe.",
+    "leaderboardPrestige": "Classement prestige : rang de prestige, puis niveau.",
     "stats": "Statistiques globales : joueurs, tirages, cartes, tirages du jour…",
     "pullsRates": "Taux de drop de base par rareté.",
     "economyConfig": "Toute la config d'économie : coûts, pitié, taux de variantes, XP."

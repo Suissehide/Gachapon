@@ -22,6 +22,7 @@
     "alchimie": "Alchemy",
     "niveaux": "Account level",
     "competences": "Skill tree",
+    "prestige": "Prestige",
     "campagne": "Campaign & battles",
     "errant": "Wandering monster",
     "elements": "Elements",
@@ -107,7 +108,7 @@
         "i2": "<pill>BRILLIANT</pill> rarer, with an animated shine.",
         "i3": "<pill>HOLOGRAPHIC</pill> the rarest of the three, with a rainbow sheen."
       },
-      "outro": "The higher the rarity, the more often variants drop: a legendary is more likely to be holographic than a rare. Each variant counts as a separate card: pulling the brilliant version of a card you own in normal is not a duplicate."
+      "outro": "The higher the rarity, the more often variants drop: a legendary is more likely to be holographic than a rare. A variant is a <strong>finish</strong> of the card, not a separate card: pulling it adds a copy to your stack and unlocks that finish. Each unlocked finish makes the card stronger (×1.08 for brilliant, ×1.15 for holographic, stacking), and you pick which one is displayed."
     },
     "piete": {
       "intro": "Pity guarantees a legendary after a set number of pulls. A counter goes up with every pull that doesn't give one.",
@@ -120,11 +121,11 @@
       "info": "Your counter is shown on the <strong>Play</strong> page and in the rate details. The <strong>Fate</strong> skill lowers the threshold."
     },
     "doublon": {
-      "intro": "When you pull a card you already own, in the same variant, it's a <strong>duplicate</strong>: the copy goes on your stack, nothing is lost.",
+      "intro": "When you pull a card you already own, it's a <strong>duplicate</strong>: the copy goes on your stack, nothing is lost. If it comes out in a finish you didn't have, that finish is unlocked too.",
       "list": {
         "i1": "Duplicates are used for <strong>ascension</strong>: moving a card up to the next tier costs one.",
         "i2": "You can also <strong>recycle</strong> a duplicate into dust from the collection. The amount depends on rarity.",
-        "i3": "<strong>Recycle everything</strong> converts all your spare copies at once, up to the rarity you pick (normal variant only).",
+        "i3": "<strong>Recycle everything</strong> converts all your spare copies at once, up to the rarity you pick.",
         "i4": "Deliver them to customers at the <strong>Counter</strong>, or pour them into <strong>Alchemy</strong> to get a card of the next rarity."
       },
       "uses": "Dust is spent in the <strong>market</strong>, on <strong>wishes</strong>, on <strong>levelling your cards</strong>, on energy packs and boosts, and on <strong>resetting</strong> the skill tree.",
@@ -139,7 +140,7 @@
         },
         "i2": {
           "title": "Wishes",
-          "text": "Set aside the cards you want and buy them with dust whenever you like, with no wait. It's full price: more expensive than the market, no discounts, and always the normal variant. You start with <strong>2 slots</strong>, up to 5 with the Collector skill."
+          "text": "Set aside the cards you want and buy them with dust whenever you like, with no wait. It's full price: more expensive than the market, no discounts, and always without a finish. You start with <strong>2 slots</strong>, up to 5 with the Collector skill."
         },
         "i3": {
           "title": "Packs & boosts",
@@ -152,20 +153,20 @@
       }
     },
     "commandes": {
-      "intro": "At the <strong>Counter</strong>, customers are looking for cards. Hand them your <strong>duplicates</strong> for gold, dust and tokens.",
+      "intro": "At the <strong>Counter</strong>, customers are looking for cards. Hand them your <strong>duplicates</strong> for gold, dust and tokens. The Counter is unlocked by the <strong>Order Book</strong> node of the skill tree.",
       "list": {
         "i1": "Up to <strong>three customers</strong> wait at once. Each one asks for cards of a given rarity, sometimes from a specific set or element.",
-        "i2": "Only your normal-variant duplicates go: you always keep one copy of each card.",
+        "i2": "Only your duplicates go: you always keep one copy of each card.",
         "i3": "You can deliver <strong>four orders a day</strong>. A served customer frees their spot, and the next one shows up a few hours later.",
         "i4": "Customer not working for you? <strong>Dismiss</strong> them. Your first dismissal of the day is free and a new customer arrives at once; after that, the spot stays empty until the next customer."
       },
       "tip": "The higher the requested rarity, the more the order pays. Two customers out of three usually ask for cards you already have duplicates of."
     },
     "alchimie": {
-      "intro": "<strong>Alchemy</strong> turns duplicates into a <strong>random</strong> card of the next rarity.",
+      "intro": "<strong>Alchemy</strong> turns duplicates into a <strong>random</strong> card of the next rarity. It is unlocked by the <strong>Laboratory</strong> node of the skill tree.",
       "list": {
         "i1": "Recipes: 5 commons → 1 uncommon, 6 uncommons → 1 rare, 8 rares → 1 epic, 6 epics → 1 legendary. You can mix different cards of the same rarity.",
-        "i2": "Only normal-variant duplicates count, and you always keep one copy of each card. The card you get can come out in a variant.",
+        "i2": "Only duplicates count, and you always keep one copy of each card. The card you get can come out in a variant.",
         "i3": "Cards committed to an ongoing duel cannot be transmuted."
       },
       "tip": "In dust terms, recycling your duplicates pays more than recycling the card you get: Alchemy is for reaching higher rarities, not for making dust."
@@ -180,7 +181,7 @@
       "info": "Don't mix up your <strong>account level</strong> (your progress) and a <strong>card's level</strong> (its combat power, see \"Upgrading your cards\")."
     },
     "competences": {
-      "intro": "You spend <strong>skill points</strong> in the tree; each node gives a <strong>permanent bonus</strong>. The full tree costs exactly what you earn up to level 100. It has four branches:",
+      "intro": "You spend <strong>skill points</strong> in the tree; each node gives a <strong>permanent bonus</strong>. Some levels cost more than one point, and a few nodes trade a bonus for a drawback. The full tree is worth 234 points: you have 109 at level 100, plus 15 per prestige rank, so you have to choose. It has four branches:",
       "cards": {
         "i1": {
           "title": "Flux",
@@ -192,14 +193,24 @@
         },
         "i3": {
           "title": "Collection",
-          "text": "Dust and the shop: recycling, discounts, the dust cost of card levels, gold prices, market rarities and slots, wish slots."
+          "text": "Dust and the shop: recycling, discounts, the dust cost of card levels, gold prices, market rarities and slots, wish slots. This is where orders (Order Book) and Alchemy (Laboratory) are unlocked."
         },
         "i4": {
           "title": "Combat",
-          "text": "Energy (cap and regeneration), gold earned, multiple battle cost, combat XP, drops, and equipment (upgrades and selling)."
+          "text": "Energy (cap and regeneration), gold earned, multiple battle cost, combat XP, drops, and equipment (upgrades and selling). This is where the wandering monster (Hunt) is unlocked."
         }
       },
       "info": "You can <strong>reset</strong> the tree at any time for dust, based on how many points you've invested: every point comes back to you."
+    },
+    "prestige": {
+      "intro": "At level 100, once stage 20-10 is beaten, <strong>prestige</strong> lets you start over from scratch in exchange for extra skill points. You start it from the skill tree.",
+      "list": {
+        "i1": "You lose your level, cards, equipment, gold, dust, tokens and energy, your skill tree, your campaign and tower progress, your wishlist, your ongoing orders, your capsules and your boosts.",
+        "i2": "You keep your account, your player team, your achievements, your login streak, your machines and your history.",
+        "i3": "Each rank gives <strong>15 more skill points</strong> from level 1. Your rank shows as a badge and on the Prestige leaderboard.",
+        "i4": "No prestige during an ongoing duel or bet, or while rewards are waiting in the bell."
+      },
+      "info": "For the combat redesign, every registered player got a <strong>free prestige</strong>, with no level or campaign requirement: use it whenever you want from your profile."
     },
     "campagne": {
       "intro": "The <strong>campaign</strong> has twenty chapters (Plains, Whispering Forest, Ashes, Ocean, Crystals, Volcano, Tundra, Abyss, Marsh, Desert, Ruins, Peaks, Storm, Citadel, Rift, Void, Eclipse, Sanctum, Necropolis, Throne of Chaos), each with 10 stages that get harder as you go.",
@@ -210,11 +221,11 @@
         "i4": "Each card has eight stats: HP, ATK, DEF, SPD, crit rate, crit damage, armor penetration and lifesteal. On top of that come its archetype, which sets its role and range, its spell, its element and its equipment. The spell is described on the card's sheet.",
         "i5": "You have a separate team for the campaign, each of the four towers and the raid. Any mode you haven't set up uses your campaign team."
       },
-      "firstClear": "Your <strong>first clear</strong> of a stage gives guaranteed rewards (gold, dust, XP, sometimes a piece of equipment or a card). Replaying a stage you've already won gives repeatable rewards, with a chance of drops.",
+      "firstClear": "Your <strong>first clear</strong> of a stage gives guaranteed rewards (gold, dust, XP, sometimes a piece of equipment or a card). Replaying a stage you've already won gives gold, XP and <strong>a single lot</strong> drawn at random: a piece of equipment (60%), dust (30%) or energy (10%).",
       "info": "On a stage you've already won, <strong>Multiple battle</strong> chains several fights at once (×1 or ×5) for the matching energy."
     },
     "errant": {
-      "intro": "A <strong>wandering monster</strong> shows up on an already-cleared stage of your furthest campaign chapter. It stays <strong>three hours</strong>, then leaves.",
+      "intro": "A <strong>wandering monster</strong> shows up on an already-cleared stage of your furthest campaign chapter. It stays <strong>three hours</strong>, then leaves. It appears once the <strong>Hunt</strong> node is unlocked in the skill tree.",
       "list": {
         "i1": "It comes back one to six hours after it leaves or is defeated, several times a day, right on the campaign map.",
         "i2": "The fight is <strong>free</strong>, with no energy cost, and attempts are unlimited while it is there.",
@@ -223,13 +234,13 @@
       "tip": "Check the campaign map throughout the day so you don't miss it."
     },
     "elements": {
-      "intro": "Every card and every monster has an <strong>element</strong>. Attacking with the advantage deals more damage; attacking at a disadvantage deals less.",
+      "intro": "Every card and every monster has an <strong>element</strong>. With the advantage, an attack deals ×1.15 damage and gains 15 crit chance points; at a disadvantage, it deals ×0.85.",
       "list": {
         "i1": "Fire beats Nature, Nature beats Earth, Earth beats Water, Water beats Fire.",
         "i2": "Light and Dark sit outside the cycle: each one has the advantage over the other.",
-        "i3": "Your cards go for enemies weak to their element first.",
+        "i3": "Your cards go for the nearest enemy; at equal distance, the most wounded one. Element doesn't change their target: your placement decides the match-ups.",
         "i4": "A chapter's boss has an element that none of the chapter's monsters have: plan a different team for it.",
-        "i5": "Light and Dark cards only come from the <strong>astral token</strong>. They can't be used as ingredients (orders, Alchemy) or added to your wishes."
+        "i5": "Light and Dark cards only come from the <strong>astral token</strong>, and their spells are 25% stronger. They can't be used as ingredients (orders, Alchemy) or added to your wishes."
       },
       "tip": "The element guide opens from the campaign and tower headers, and the collection can be filtered by element."
     },
@@ -237,13 +248,13 @@
       "intro": "There are four <strong>towers</strong>, one per element: Ember (fire), Prism (water), Sap (nature) and Monolith (earth). Each has 20 floors that unlock in order.",
       "list": {
         "i1": "Each tower drops one type of equipment the campaign doesn't: Gloves (Ember), Boots (Prism), Amulet (Sap), Belt (Monolith).",
-        "i2": "Every win gives you a piece; the higher the floor, the better the rarity.",
+        "i2": "Your first clear of a floor gives a piece. When farming, each win gives a single lot: usually a piece, otherwise dust or energy. The higher the floor, the better the rarity of the pieces.",
         "i3": "Battles cost energy. A floor you've already cleared can be replayed with multiple battle, as in the campaign.",
         "i4": "A tower's monsters share its element: a team that counters it starts with a big advantage."
       }
     },
     "combat-points": {
-      "intro": "<strong>Energy</strong> (combat points) is to battles what tokens are to pulls: it refills on its own up to a cap, shown in the top bar.",
+      "intro": "<strong>Energy</strong> (combat points) is to battles what tokens are to pulls: you start with 120, and it refills one point every 5 minutes up to that cap, shown in the top bar.",
       "list": {
         "i1": "Every campaign or tower battle costs some. Without energy, the button reads <strong>\"Not enough energy\"</strong>.",
         "i2": "Every account level-up refills it to the max.",
@@ -318,7 +329,7 @@
       "info": "The badge on the bell shows how many rewards are waiting for you."
     },
     "classements": {
-      "intro": "Three <strong>leaderboards</strong>:",
+      "intro": "Four <strong>leaderboards</strong>:",
       "cards": {
         "i1": {
           "title": "Collectors",
@@ -331,11 +342,15 @@
         "i3": {
           "title": "Combat",
           "text": "Campaign progress; ties are broken by your campaign team's power."
+        },
+        "i4": {
+          "title": "Prestige",
+          "text": "Prestige rank; on a tie, account level."
         }
       }
     },
     "collection": {
-      "intro": "Your <strong>collection</strong> holds the cards you own, one entry per card and per variant.",
+      "intro": "Your <strong>collection</strong> gathers the cards you own, one entry per card with its unlocked finishes.",
       "list": {
         "i1": "Filter by rarity, variant, set or element, group by rarity, element or set, and sort by power, level, duplicates or name.",
         "i2": "You can show every card in the game, including the ones you're missing.",

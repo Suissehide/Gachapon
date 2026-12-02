@@ -14,12 +14,12 @@
     "title": "Features",
     "items": {
       "pulls": "Capsule pulls with a rarity system (Common → Legendary) and Brilliant & Holographic variants",
-      "campaign": "Campaign and auto-battles, with your card team placed on the board",
+      "campaign": "Campaign, towers and raid in auto-battles, with your five-card team placed on the board",
       "cardProgression": "Card progression: leveling, tiered ascension, and equipment",
-      "skillTree": "A skill tree for permanent passive bonuses",
+      "skillTree": "A skill tree for permanent bonuses, and prestige to start over stronger",
       "questsAndRewards": "Quests, achievements, a login streak, and rewards to claim",
       "dailyShopAndWish": "Market and Wish to target the cards you're missing",
-      "leaderboards": "Collector, team, and battle leaderboards",
+      "leaderboards": "Collector, team, battle and prestige leaderboards",
       "teams": "Teams to play with your friends",
       "publicApi": "A public API to build your own Discord bot"
     }

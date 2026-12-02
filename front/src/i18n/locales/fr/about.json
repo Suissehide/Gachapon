@@ -14,12 +14,12 @@
     "title": "Fonctionnalités",
     "items": {
       "pulls": "Tirage de capsules avec système de rareté (Common → Legendary) et variantes Brillantes & Holographiques",
-      "campaign": "Campagne et combats automatiques, avec ton équipe de cartes placée sur le plateau",
+      "campaign": "Campagne, tours et raid en combats automatiques, avec ton équipe de cinq cartes placée sur le plateau",
       "cardProgression": "Amélioration des cartes : niveau, ascension par palier et équipement",
-      "skillTree": "Arbre de compétences pour des bonus passifs permanents",
+      "skillTree": "Arbre de compétences pour des bonus permanents, et prestige pour repartir de zéro plus fort",
       "questsAndRewards": "Quêtes, succès, chaîne de connexion et récompenses à récupérer",
       "dailyShopAndWish": "Marché et Vœu pour cibler les cartes qui te manquent",
-      "leaderboards": "Classements collectionneurs, équipes et combats",
+      "leaderboards": "Classements collectionneurs, équipes, combats et prestige",
       "teams": "Équipes pour jouer avec tes amis",
       "publicApi": "API publique pour créer ton propre bot Discord"
     }
