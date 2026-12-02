@@ -18,6 +18,7 @@ import {
   ELEMENT_LABELS,
   isAstralElement,
 } from '../../constants/card.constant.ts'
+import { cn } from '../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -31,6 +32,7 @@ import { CardDisplay } from '../shared/tcg-card/CardDisplay.tsx'
 import type { CardStats } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../ui/button.tsx'
 import { Card } from '../ui/card.tsx'
+import { Tooltip } from '../ui/tooltip.tsx'
 import { RARITY_LABELS } from './CollectionCard.tsx'
 import { CombatPanel } from './CombatPanel.tsx'
 import { type DisplayEntry, hasFinishes } from './collectionEntries.ts'
@@ -76,23 +78,86 @@ function WishlistButton({
   if (isAstralElement(element)) {
     return null
   }
+  const label = isWishlisted
+    ? t('collection:detail.removeWish')
+    : t('collection:detail.setWish')
+  // Icône à côté de la croix plutôt qu'un bouton sur sa propre ligne : le vœu
+  // est une bascule secondaire, l'infobulle en donne le libellé.
   return (
-    <div className="mt-3 flex">
+    <Tooltip content={label}>
       <Button
-        variant={isWishlisted ? 'secondary' : 'outline'}
-        size="sm"
+        variant="ghost"
+        size="icon"
         disabled={loading}
         onClick={onToggle}
-        className="h-auto gap-1.5 rounded-[11px] border-[rgba(27,23,38,0.14)] px-[15px] py-[9px] text-[13.5px] font-semibold"
+        aria-label={label}
+        aria-pressed={isWishlisted}
+        className={cn(
+          'shrink-0 rounded-[10px] bg-[rgba(27,23,38,0.06)] text-[rgba(27,23,38,0.55)] hover:bg-[rgba(27,23,38,0.12)] hover:text-text',
+          isWishlisted &&
+            'bg-primary/12 text-primary-dark shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_45%,transparent)] hover:bg-primary/18 hover:text-primary-dark',
+        )}
       >
         <Star
-          className="h-[15px] w-[15px]"
+          className="h-4 w-4"
           fill={isWishlisted ? 'currentColor' : 'none'}
         />
-        {isWishlisted
-          ? t('collection:detail.removeWish')
-          : t('collection:detail.setWish')}
       </Button>
+    </Tooltip>
+  )
+}
+
+/**
+ * Bandeau sous l'en-tête : vernis à gauche, exemplaires possédés et recyclage
+ * à droite. Hors composant : `CardViewModal` frôle le seuil de complexité.
+ */
+function OwnedStrip({
+  entry,
+  onPickFinish,
+  onRecycle,
+}: {
+  entry: DisplayEntry
+  onPickFinish: (userCard: UserCard, finish: CardVariant) => void
+  onRecycle: () => void
+}) {
+  const { t } = useTranslation('collection')
+  const { card, quantity, userCard } = entry
+  if (!userCard) {
+    return null
+  }
+  return (
+    <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[14px] border border-[rgba(27,23,38,0.06)] bg-surface-2 px-3 py-2.5">
+      {hasFinishes(card.rarity) ? (
+        <FinishRow
+          className="mt-0 justify-start px-0"
+          finishes={userCard.finishes}
+          shown={userCard.displayedFinish}
+          onPick={(finish) => onPickFinish(userCard, finish)}
+        />
+      ) : (
+        <span />
+      )}
+      <div className="flex items-center gap-2.5">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-text-light/70">
+          {t('collection:detail.ownedLabel')}
+        </span>
+        <b className="font-display text-lg font-extrabold tabular-nums text-text">
+          ×{quantity}
+        </b>
+        {quantity > 1 && (
+          <Tooltip content={t('collection:detail.recycle')}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={onRecycle}
+              aria-label={t('collection:detail.recycle')}
+              className="rounded-[9px] bg-[rgba(27,23,38,0.06)] text-[rgba(27,23,38,0.55)] hover:bg-[rgba(27,23,38,0.12)] hover:text-text"
+            >
+              <Recycle className="h-[15px] w-[15px]" />
+            </Button>
+          </Tooltip>
+        )}
+      </div>
     </div>
   )
 }
@@ -274,62 +339,37 @@ export function CardViewModal({
                   {card.element && <ElementChip element={card.element} />}
                   <ArchetypeChip archetype={card.archetype} />
                 </div>
-                {userCard && hasFinishes(card.rarity) && (
-                  <div className="w-full min-w-[180px]">
-                    <FinishRow
-                      finishes={userCard.finishes}
-                      shown={userCard.displayedFinish}
-                      onPick={(finish) => onPickFinish(userCard, finish)}
-                    />
-                  </div>
-                )}
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onClose}
-                aria-label={t('common:a11y.close')}
-                className="shrink-0 rounded-[10px] bg-[rgba(27,23,38,0.06)] text-[rgba(27,23,38,0.55)] hover:bg-[rgba(27,23,38,0.12)] hover:text-text"
-              >
-                <X className="h-4 w-4" />
-              </Button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <WishlistButton
+                  element={card.element}
+                  isWishlisted={isWishlisted}
+                  loading={settingWishlist}
+                  onToggle={() =>
+                    toggleWishlist({ cardId: card.id, wished: isWishlisted })
+                  }
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onClose}
+                  aria-label={t('common:a11y.close')}
+                  className="shrink-0 rounded-[10px] bg-[rgba(27,23,38,0.06)] text-[rgba(27,23,38,0.55)] hover:bg-[rgba(27,23,38,0.12)] hover:text-text"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-
-            {/* Wishlist */}
-            <WishlistButton
-              element={card.element}
-              isWishlisted={isWishlisted}
-              loading={settingWishlist}
-              onToggle={() =>
-                toggleWishlist({ cardId: card.id, wished: isWishlisted })
-              }
-            />
 
             <AstralHint isOwned={isOwned} element={card.element} />
 
-            {/* Meta — Owned + inline recycle */}
+            {/* Vernis + exemplaires possédés + recyclage, sur une ligne */}
             {isOwned && (
-              <div className="mt-[14px] flex items-center justify-between border-y border-[rgba(27,23,38,0.08)] py-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[13px] text-text-light">
-                    {t('collection:detail.ownedLabel')}
-                  </span>
-                  <b className="font-display text-xl font-extrabold tabular-nums text-text">
-                    ×{quantity}
-                  </b>
-                </div>
-                {quantity > 1 && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onRecycle}
-                    className="h-auto rounded-[11px] border-[rgba(27,23,38,0.14)] bg-card px-[15px] py-[9px] text-[13.5px] font-semibold text-[rgba(27,23,38,0.7)] hover:bg-surface-2 hover:text-text"
-                  >
-                    <Recycle className="h-[15px] w-[15px]" />
-                    {t('collection:detail.recycle')}
-                  </Button>
-                )}
-              </div>
+              <OwnedStrip
+                entry={entry}
+                onPickFinish={onPickFinish}
+                onRecycle={onRecycle}
+              />
             )}
 
             {/* Combat (stats, level/palier, level-up, ascend, spell) */}

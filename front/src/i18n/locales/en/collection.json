@@ -115,7 +115,9 @@
     "spellDemo": "Watch",
     "spellDemoLoading": "Setting up the demo…",
     "spellDemoError": "The demo could not be loaded.",
-    "spellDemoAlly": "Ally"
+    "spellDemoAlly": "Ally",
+    "levelPalier": "Level · tier {{palier}}",
+    "levelUpTo": "Level up to {{level}}"
   },
   "slotsPanel": {
     "title": "Equipment",
@@ -127,7 +129,9 @@
     "swapTitle": "Swap equipment",
     "swapSubtitle": "This card's pieces move to the card you pick, and vice versa.",
     "swapCancel": "Cancel",
-    "manage": "Manage equipment"
+    "manage": "Manage equipment",
+    "equippedCountShort": "<equipped>{{count}}</equipped>/{{total}}",
+    "manageShort": "Manage"
   },
   "cardPicker": {
     "searchLabel": "Name",

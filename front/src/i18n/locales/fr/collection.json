@@ -115,7 +115,9 @@
     "spellDemo": "Voir",
     "spellDemoLoading": "Préparation de la démonstration…",
     "spellDemoError": "La démonstration n’a pas pu être chargée.",
-    "spellDemoAlly": "Allié"
+    "spellDemoAlly": "Allié",
+    "levelPalier": "Niveau · palier {{palier}}",
+    "levelUpTo": "Monter au niveau {{level}}"
   },
   "slotsPanel": {
     "title": "Équipement",
@@ -127,7 +129,9 @@
     "swapTitle": "Échanger l'équipement",
     "swapSubtitle": "Les pièces de cette carte passent sur celle que tu choisis, et inversement.",
     "swapCancel": "Annuler",
-    "manage": "Gérer l'équipement"
+    "manage": "Gérer l'équipement",
+    "equippedCountShort": "<equipped>{{count}}</equipped>/{{total}}",
+    "manageShort": "Gérer"
   },
   "cardPicker": {
     "searchLabel": "Nom",
