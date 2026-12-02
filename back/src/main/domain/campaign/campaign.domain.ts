@@ -71,6 +71,7 @@ import {
 } from '../equipment/set-bonuses'
 import { DRAWABLE_WHERE, NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { pickVariant, pickWeightedRandom } from '../gacha/gacha.domain'
+import { raidWeekEndsAt, raidWeekKey } from '../raid/raid-rules'
 import {
   milestoneSourceId,
   milestonesCrossed,
@@ -86,6 +87,14 @@ import {
   computeLoot,
   pickLootKind,
 } from './wandering-monster-rules'
+import {
+  applyWeeklyModifiers,
+  isFlawless,
+  type WeeklyChallengeModifier,
+  weeklyChallengeStage,
+  weeklyModifiers,
+  weeklyRules,
+} from './weekly-challenge-rules'
 
 type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
 
@@ -518,6 +527,39 @@ export type WandererLootView =
   | { kind: 'GOLD' | 'DUST' | 'TOKENS'; amount: number }
   | { kind: 'CARD'; amount: 1; card: CardDropPayload }
 
+/** Le défi de la semaine tel que le joueur le voit avant de le lancer. */
+export type WeeklyChallengeView = {
+  weekKey: string
+  endsAt: string
+  stageId: string
+  stageLabel: string
+  modifiers: WeeklyChallengeModifier[]
+  enemies: {
+    id: string
+    imageUrl: string | null
+    power: number
+    element: string | null
+  }[]
+  recommendedPower: number
+  boardId: string
+  /** Capsules astrales de la première victoire, et le bonus sans perte. */
+  reward: { capsules: number; flawlessBonus: number }
+  /** La première victoire de la semaine, si elle a eu lieu. */
+  cleared: { flawless: boolean; capsules: number } | null
+}
+
+export type WeeklyChallengeBattle = {
+  won: boolean
+  flawless: boolean
+  board: BoardView
+  durationMs: number
+  log: GridLogEntry[]
+  teamA: GridUnit[]
+  teamB: GridUnit[]
+  /** Capsules versées par ce combat : null hors première victoire. */
+  reward: { capsules: number } | null
+}
+
 /** Un combat prêt à être lancé : le plateau et les deux équipes posées. */
 export type BattlePrep = {
   board: BoardView
@@ -578,6 +620,7 @@ export class CampaignDomain {
   readonly #teamProgressionDomain: ITeamProgressionDomain
   readonly #cardRepository
   readonly #userCardRepository
+  readonly #userCapsuleRepository
 
   constructor({
     postgresOrm,
@@ -592,6 +635,7 @@ export class CampaignDomain {
     teamProgressionDomain,
     cardRepository,
     userCardRepository,
+    userCapsuleRepository,
   }: IocContainer) {
     this.#postgresOrm = postgresOrm
     this.#combatPointsTx = combatPointsTx
@@ -605,6 +649,7 @@ export class CampaignDomain {
     this.#teamProgressionDomain = teamProgressionDomain
     this.#cardRepository = cardRepository
     this.#userCardRepository = userCardRepository
+    this.#userCapsuleRepository = userCapsuleRepository
   }
 
   /**
@@ -1882,6 +1927,162 @@ export class CampaignDomain {
         await this.#stageBattleInTx(tx, userId, stage, ctx, () =>
           wandererEncounter(stage.chapter, stage.index),
         ),
+      )
+    })
+  }
+
+  /**
+   * Le défi de la semaine du joueur : le niveau le plus avancé qu'il a battu,
+   * avec les modificateurs de la semaine. null tant qu'aucun niveau n'est
+   * battu.
+   */
+  async getWeeklyChallenge(
+    userId: string,
+  ): Promise<WeeklyChallengeView | null> {
+    const now = new Date()
+    const weekKey = raidWeekKey(now)
+    const [cfg, progress, cleared] = await Promise.all([
+      this.#configService.getMany(
+        'weeklyChallenge.astralCapsules',
+        'weeklyChallenge.flawlessBonus',
+      ),
+      this.#getOrCreateProgress(userId),
+      this.#postgresOrm.prisma.weeklyChallengeClear.findUnique({
+        where: { userId_weekKey: { userId, weekKey } },
+      }),
+    ])
+    const position = weeklyChallengeStage(progress)
+    if (!position || !hasCampaignEncounter(position.chapter, position.index)) {
+      return null
+    }
+    const stage = await this.#postgresOrm.prisma.campaignStage.findFirst({
+      where: position,
+    })
+    if (!stage) {
+      return null
+    }
+    const modifiers = weeklyModifiers(weekKey)
+    const enemies = applyWeeklyModifiers(
+      campaignEncounter(stage.chapter, stage.index),
+      modifiers,
+    )
+    return {
+      weekKey,
+      endsAt: raidWeekEndsAt(weekKey).toISOString(),
+      stageId: stage.id,
+      stageLabel: stage.label,
+      modifiers,
+      enemies: encounterCast(enemies).map((e) => ({
+        id: e.id,
+        imageUrl: this.#resolveEnemyImage(e.imageUrl),
+        power: gridUnitPower(e),
+        element: e.element ?? null,
+      })),
+      recommendedPower: encounterPower(enemies),
+      boardId: campaignBoardId(stage.chapter, stage.index),
+      reward: {
+        capsules: cfg['weeklyChallenge.astralCapsules'],
+        flawlessBonus: cfg['weeklyChallenge.flawlessBonus'],
+      },
+      cleared: cleared
+        ? { flawless: cleared.flawless, capsules: cleared.capsules }
+        : null,
+    }
+  }
+
+  /** Plateau et équipes du défi de la semaine, modificateurs appliqués. */
+  async #weeklyBattleInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+    weekKey: string,
+    ctx: StageSimCtx,
+  ): Promise<StageBattle & { modifiers: WeeklyChallengeModifier[] }> {
+    const progress = await tx.userCampaignProgress.findUnique({
+      where: { userId },
+    })
+    const position = progress ? weeklyChallengeStage(progress) : null
+    if (!position) {
+      throw Boom.forbidden(errorMessage('campaign.weeklyChallengeLocked'))
+    }
+    const modifiers = weeklyModifiers(weekKey)
+    const battle = await this.#stageBattleInTx(tx, userId, position, ctx)
+    return {
+      ...battle,
+      teamB: applyWeeklyModifiers(battle.teamB, modifiers),
+      modifiers,
+    }
+  }
+
+  async prepareWeeklyChallenge(userId: string): Promise<BattlePrep> {
+    const ctx = await this.#stageSimCtx()
+    const weekKey = raidWeekKey(new Date())
+    return this.#postgresOrm.executeWithTransactionClient(async (tx) =>
+      toPrep(await this.#weeklyBattleInTx(tx, userId, weekKey, ctx)),
+    )
+  }
+
+  /**
+   * Combat du défi de la semaine : gratuit, tentatives illimitées. La
+   * première victoire de la semaine verse les capsules astrales, plus le
+   * bonus si aucune carte n'est tombée ; la clé primaire
+   * (userId, weekKey) empêche de les toucher deux fois.
+   */
+  fightWeeklyChallenge(userId: string): Promise<WeeklyChallengeBattle> {
+    return retryOnSerialization(async () => {
+      const [ctx, cfg] = await Promise.all([
+        this.#stageSimCtx(),
+        this.#configService.getMany(
+          'weeklyChallenge.astralCapsules',
+          'weeklyChallenge.flawlessBonus',
+        ),
+      ])
+      return this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const weekKey = raidWeekKey(new Date())
+          const { board, theme, teamA, teamB, modifiers } =
+            await this.#weeklyBattleInTx(tx, userId, weekKey, ctx)
+          const sim = simulateGridBattle({
+            board,
+            teamA,
+            teamB,
+            seed: `${userId}:weekly:${weekKey}:${Date.now()}`,
+            rules: weeklyRules(modifiers),
+          })
+          const won = sim.won === 'A'
+          const flawless = won && isFlawless(teamA, sim.log)
+          const battle = {
+            won,
+            flawless,
+            board: boardView(board, theme),
+            durationMs: sim.durationMs,
+            log: sim.log,
+            teamA,
+            teamB,
+          }
+          if (!won) {
+            return { ...battle, reward: null }
+          }
+          const already = await tx.weeklyChallengeClear.findUnique({
+            where: { userId_weekKey: { userId, weekKey } },
+          })
+          if (already) {
+            return { ...battle, reward: null }
+          }
+          const capsules =
+            cfg['weeklyChallenge.astralCapsules'] +
+            (flawless ? cfg['weeklyChallenge.flawlessBonus'] : 0)
+          await tx.weeklyChallengeClear.create({
+            data: { userId, weekKey, flawless, capsules },
+          })
+          await this.#userCapsuleRepository.creditInTx(
+            tx,
+            userId,
+            'ASTRAL',
+            capsules,
+          )
+          return { ...battle, reward: { capsules } }
+        },
+        { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
       )
     })
   }

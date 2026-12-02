@@ -40,6 +40,7 @@ import { FarmResultPopup, XP_TONE } from '../../components/battle/resultKit.tsx'
 import { TeamDock } from '../../components/battle/TeamDock.tsx'
 import { WandererLevelCard } from '../../components/campaign/WandererLevelCard.tsx'
 import { WandererModal } from '../../components/campaign/WandererModal.tsx'
+import { WeeklyChallengeSection } from '../../components/campaign/WeeklyChallenge.tsx'
 import { AuroraGrid } from '../../components/shared/decorations/AuroraGrid'
 import { InfoButton } from '../../components/shared/InfoButton.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
@@ -265,6 +266,8 @@ function CampaignPage() {
             </InfoButton>
           }
         />
+
+        <WeeklyChallengeSection team={teamUnits} className="mt-7" />
 
         {/* Chapter strip */}
         <div className="mt-7">

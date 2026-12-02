@@ -333,6 +333,7 @@ model User {
   returnChest       ReturnChest?
   wanderingMonsters WanderingMonster[]
   prestigeArchives  PrestigeArchive[]
+  weeklyChallenges  WeeklyChallengeClear[]
 
   @@index([role, lastLoginAt])
 }
@@ -960,6 +961,20 @@ model WanderingMonster {
 
   @@index([userId, expiresAt])
   @@index([userId, appearsAt])
+}
+
+/// Première victoire d'un joueur au défi de la semaine. La clé primaire
+/// rend la récompense idempotente : une ligne par joueur et par semaine.
+model WeeklyChallengeClear {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Lundi UTC de la semaine (`raidWeekKey`).
+  weekKey   String
+  flawless  Boolean
+  capsules  Int
+  createdAt DateTime @default(now())
+
+  @@id([userId, weekKey])
 }
 
 model UserCampaignProgress {

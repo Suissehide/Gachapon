@@ -157,6 +157,8 @@ export const CONFIG_KEYS = [
   'wanderer.durationMinutes',
   'wanderer.lootMult',
   'wanderer.tokens',
+  'weeklyChallenge.astralCapsules',
+  'weeklyChallenge.flawlessBonus',
 ] as const
 
 export type ConfigKey = (typeof CONFIG_KEYS)[number]

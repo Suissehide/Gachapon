@@ -38,6 +38,7 @@ import {
   RewardTile,
 } from '../../components/battle/resultKit.tsx'
 import { WandererResult } from '../../components/campaign/WandererResult.tsx'
+import { WeeklyChallengeResult } from '../../components/campaign/WeeklyChallenge.tsx'
 import { EquipmentDropReward } from '../../components/equipment/EquipmentDropCard.tsx'
 import { ArcadeCard } from '../../components/shared/ArcadeCard.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
@@ -53,6 +54,7 @@ import {
   useAttackStage,
   useCampaign,
   useFightWanderer,
+  useFightWeeklyChallenge,
   useWanderer,
 } from '../../queries/useCampaign.ts'
 import { useCombatPoints } from '../../queries/useCombatPoints.ts'
@@ -81,8 +83,10 @@ function chapterTitle(n: number): string {
 
 // `wanderer: true` marque une entrée depuis la fenêtre du monstre errant :
 // combat gratuit contre le monstre du jour, rendu par `WandererBattlePage`.
+// `weekly: true`, depuis le défi de la semaine (`WeeklyChallengeBattlePage`).
 const battleSearchSchema = z.object({
   wanderer: z.boolean().optional(),
+  weekly: z.boolean().optional(),
 })
 
 export const Route = createFileRoute('/_authenticated/battle/$stageId')({
@@ -91,7 +95,10 @@ export const Route = createFileRoute('/_authenticated/battle/$stageId')({
 })
 
 function BattlePage() {
-  const { wanderer } = Route.useSearch()
+  const { wanderer, weekly } = Route.useSearch()
+  if (weekly) {
+    return <WeeklyChallengeBattlePage />
+  }
   return wanderer ? <WandererBattlePage /> : <StageBattlePage />
 }
 
@@ -451,6 +458,134 @@ function WandererBattlePage() {
         <WandererResult
           result={result}
           wanderer={wanderer}
+          onRetry={handleRetry}
+          onBack={handleBack}
+        />
+      )}
+    </PageShell>
+  )
+}
+
+/**
+ * Combat du défi de la semaine : gratuit, rejouable. Comme le monstre errant
+ * mais sans reprise depuis `sessionStorage` : les capsules sont versées au
+ * combat et le résultat ne fait que les montrer.
+ */
+function WeeklyChallengeBattlePage() {
+  const { t } = useTranslation(['combat', 'errors'])
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const team = useCombatTeam(CAMPAIGN_TEAM_KEY)
+  const [attempt, setAttempt] = useState(0)
+  const [sceneDone, setSceneDone] = useState(false)
+  const [showResult, setShowResult] = useState(false)
+  const teamReady = !team.isLoading && (team.data?.team.length ?? 0) >= 1
+  const [started, setStarted] = useState(false)
+  const fight = useFightWeeklyChallenge(attempt, teamReady && started)
+  const result = fight.data ?? null
+  const handleSceneDone = useCallback(() => setSceneDone(true), [])
+
+  useEffect(() => {
+    if (sceneDone && result) {
+      const t = setTimeout(() => setShowResult(true), 300)
+      return () => clearTimeout(t)
+    }
+  }, [sceneDone, result])
+
+  // Les capsules sont créditées à la victoire : soldes et encart du défi se
+  // rafraîchissent à l'ouverture du résultat, pas pendant le combat.
+  const rewarded = showResult && Boolean(result?.reward)
+  useEffect(() => {
+    if (!rewarded) {
+      return
+    }
+    qc.invalidateQueries({ queryKey: ['campaign', 'weekly-challenge'] })
+    qc.invalidateQueries({ queryKey: ['capsules'] })
+    void useAuthStore.getState().fetchMe()
+  }, [rewarded, qc])
+
+  const handleRetry = () => {
+    setShowResult(false)
+    setSceneDone(false)
+    setAttempt((a) => a + 1)
+  }
+  const handleBack = () => navigate({ to: '/campaign' })
+
+  return (
+    <PageShell>
+      <div className="flex items-center justify-between">
+        <Link
+          to="/campaign"
+          className="inline-flex items-center gap-1.5 font-display text-base font-bold text-text-light/60 transition-colors hover:text-text"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t('combat:teamLabel.campaign')}
+        </Link>
+      </div>
+
+      {team.isLoading && (
+        <ArcadeCard className="text-center">
+          <p className="text-text-light">{t('combat:battle.loading')}</p>
+        </ArcadeCard>
+      )}
+
+      {!team.isLoading && !teamReady && <NoTeamNotice />}
+
+      {teamReady && !result && !fight.isError && (
+        <BattlePrep
+          path="/campaign/weekly-challenge/prep"
+          teamKey={CAMPAIGN_TEAM_KEY}
+          modeLabel={t('combat:teamLabel.campaign')}
+          blocked={started ? t('combat:battle.inProgress') : null}
+          onStart={() => setStarted(true)}
+          onBack={handleBack}
+        />
+      )}
+
+      {teamReady && result && !fight.isError && (
+        <GridBattle
+          key={attempt}
+          board={result.board}
+          teamA={result.teamA}
+          teamB={result.teamB}
+          log={result.log}
+          durationMs={result.durationMs}
+          onComplete={handleSceneDone}
+        />
+      )}
+
+      <Popup
+        open={teamReady && fight.isError}
+        onOpenChange={(open) => {
+          if (!open) {
+            handleBack()
+          }
+        }}
+      >
+        <PopupContent size="default" className="p-8 text-center">
+          <Dialog.Title className="sr-only">
+            {t('errors:generic.fallbackTitle')}
+          </Dialog.Title>
+          <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-rose-500" />
+          <p className="font-display text-lg font-bold text-rose-500">
+            {isApiError(fight.error)
+              ? fight.error.title
+              : t('errors:generic.fallbackTitle')}
+          </p>
+          <p className="mt-1.5 text-sm text-text-light">
+            {isApiError(fight.error)
+              ? fight.error.message
+              : String(fight.error)}
+          </p>
+          <Button onClick={handleBack} className="mt-5">
+            {t('combat:battle.backToCampaign')}
+          </Button>
+        </PopupContent>
+      </Popup>
+
+      {result && showResult && !fight.isError && (
+        <WeeklyChallengeResult
+          result={result}
           onRetry={handleRetry}
           onBack={handleBack}
         />

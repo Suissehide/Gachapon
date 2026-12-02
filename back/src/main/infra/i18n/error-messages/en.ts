@@ -232,6 +232,8 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'campaign.sweepRunsOutOfRange': 'Sweep runs must be 1-10',
   'campaign.stageNotClearedYet': 'Stage not cleared yet — cannot sweep',
   'campaign.wandererNotFound': 'No wandering monster to fight',
+  'campaign.weeklyChallengeLocked':
+    'Clear a first campaign stage to unlock the weekly challenge',
   'raid.notFound': 'Raid not found',
   'raid.bossAlreadyDefeated':
     'The boss is already defeated, come back next week',

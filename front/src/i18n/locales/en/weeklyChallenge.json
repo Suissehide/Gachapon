@@ -1,0 +1,59 @@
+{
+  "eyebrow": "Weekly challenge",
+  "eyebrowStage": "Weekly challenge · Stage {{stage}}",
+  "endsIn": "{{time}} left",
+  "daysHours": "{{days}}d {{hours}}h",
+  "card": {
+    "title": "Stage {{stage}}, new rules",
+    "ariaLabel": "Weekly challenge on stage {{stage}}",
+    "cleared": "Cleared this week",
+    "clearedFlawless": "Cleared without a loss"
+  },
+  "reward": {
+    "capsules_one": "{{count}} astral capsule",
+    "capsules_other": "{{count}} astral capsules",
+    "flawlessBonus": "+{{count}} without a loss",
+    "astral": "astral capsules"
+  },
+  "pre": {
+    "modifiersLabel": "This week's modifiers",
+    "freeNoEnergy": "Free, no energy",
+    "unlimitedAttempts": "Unlimited attempts",
+    "rewardOnce": "Reward on your first win of the week",
+    "alreadyCleared": "Already cleared: you can replay, without a reward"
+  },
+  "modifiers": {
+    "SWIFT": {
+      "name": "Swift",
+      "description": "Enemies +30% speed, -20% HP."
+    },
+    "GIANTS": {
+      "name": "Giants",
+      "description": "Enemies +60% HP, -33% attack."
+    },
+    "CHARGED": {
+      "name": "Charged",
+      "description": "Enemy spells fire right away, on enemies with -15% HP."
+    },
+    "ELEMENTAL": {
+      "name": "Elemental",
+      "description": "Element advantage and disadvantage doubled, enemies +10% HP."
+    },
+    "VAMPIRIC": {
+      "name": "Vampires",
+      "description": "Enemies heal for 20% of the damage they deal."
+    }
+  },
+  "result": {
+    "winTitle": "Challenge cleared",
+    "flawless": "Without a loss!",
+    "rewardTitle": "You get",
+    "alreadyRewarded": "Already rewarded this week. Come back Monday for a new challenge.",
+    "loseTitle": "The challenge holds",
+    "loseBody": "Adjust your team or placement to the modifiers, and try again.",
+    "claim": "Claim"
+  },
+  "toast": {
+    "claimed": "Astral capsules claimed"
+  }
+}
