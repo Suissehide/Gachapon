@@ -313,8 +313,10 @@ function BuyRow({
   const left = limit ? Math.max(0, limit.cap - limit.used) : null
   return (
     <div className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-card py-1.5 pr-1.5 pl-3">
-      <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-text">
-        {t('shop:offer.tokenCount', { count: tokenQuantity(item) })}
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] font-semibold text-text">
+        <span className="whitespace-nowrap">
+          {t('shop:offer.tokenCount', { count: tokenQuantity(item) })}
+        </span>
         {pct > 0 && (
           <Badge variant="success" size="sm">
             {t('shop:offer.discount', { pct })}
@@ -327,7 +329,12 @@ function BuyRow({
         )}
       </span>
       {left === 0 && buy.boughtId !== item.id ? (
-        <Button size="price" variant="secondary" disabled className="gap-1.5">
+        <Button
+          size="price"
+          variant="secondary"
+          disabled
+          className="shrink-0 gap-1.5"
+        >
           <Clock className="h-3.5 w-3.5" />
           {t('shop:apiTitles.dailyLimitTitle')}
         </Button>

@@ -152,8 +152,9 @@ function advanceSnapshot(
 const DEV_TIME_SCALES = ['0.1', '0.25', '0.5', '1'] as const
 type DevTimeScale = (typeof DEV_TIME_SCALES)[number]
 
-// Boutons flottants : son, revoir le tutoriel, sauter les animations (et le
-// ralenti, en dev seulement)
+// Boutons son, revoir le tutoriel, sauter les animations (et le ralenti, en
+// dev seulement) : en haut de la machine sur mobile pour ne pas couvrir les
+// boutons de tirage, flottants en bas à droite sur grand écran
 function PlayFloatingControls({
   soundOn,
   onToggleSound,
@@ -173,7 +174,7 @@ function PlayFloatingControls({
 }) {
   const { t } = useTranslation('gacha')
   return (
-    <div className="fixed bottom-4 right-4 z-5 flex items-center gap-2 sm:bottom-5 sm:right-5">
+    <div className="absolute right-0 top-0 z-5 flex flex-wrap items-center justify-end gap-2 lg:fixed lg:top-auto lg:right-5 lg:bottom-5">
       {import.meta.env.DEV && (
         <SegmentedControl<DevTimeScale>
           options={DEV_TIME_SCALES.map((s) => ({ value: s, label: `×${s}` }))}
@@ -827,6 +828,15 @@ function Play() {
         {/* Machine + actions */}
         <div className="order-1 flex flex-col items-center lg:order-2 lg:self-center">
           <div className="relative flex min-h-[280px] w-full flex-col items-center justify-end lg:min-h-[400px]">
+            <PlayFloatingControls
+              soundOn={soundOn === 'true'}
+              onToggleSound={toggleSound}
+              skipAnimations={skipAnimations}
+              onToggleSkip={() => setSkipAnimations((s) => !s)}
+              onOpenTutorial={() => setTutorialOpen(true)}
+              timeScale={devTimeScale}
+              onTimeScaleChange={setDevTimeScale}
+            />
             {/* Spot lumineux */}
             <div
               className="pointer-events-none absolute -inset-x-[14%] -inset-y-[6%]"
@@ -885,16 +895,6 @@ function Play() {
           <RecentsPanel frozen={phase !== 'idle'} />
         </div>
       </div>
-
-      <PlayFloatingControls
-        soundOn={soundOn === 'true'}
-        onToggleSound={toggleSound}
-        skipAnimations={skipAnimations}
-        onToggleSkip={() => setSkipAnimations((s) => !s)}
-        onOpenTutorial={() => setTutorialOpen(true)}
-        timeScale={devTimeScale}
-        onTimeScaleChange={setDevTimeScale}
-      />
 
       {/* ── Fullscreen pull-cycle overlay ─────────────────────────────────
        *  Covers the entire viewport (including the topbar) so ball → flash

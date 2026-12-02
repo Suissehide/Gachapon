@@ -24,7 +24,9 @@ export function GuestLockedPanel({ feature }: { feature: Feature }) {
         <CardDescription>{t(`locked.${feature}.description`)}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button onClick={() => openSaveDialog(true)}>{t('locked.cta')}</Button>
+        <Button className="h-auto min-h-9" onClick={() => openSaveDialog(true)}>
+          {t('locked.cta')}
+        </Button>
       </CardContent>
     </Card>
   )

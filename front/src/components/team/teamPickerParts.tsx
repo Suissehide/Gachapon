@@ -192,6 +192,7 @@ const RosterTile = memo(function RosterTile({
 const COLUMN_QUERIES = [
   ['(min-width: 48rem)', 6],
   ['(min-width: 40rem)', 5],
+  ['(min-width: 25rem)', 4],
 ] as const
 
 function subscribeColumns(onChange: () => void) {
@@ -207,7 +208,7 @@ function subscribeColumns(onChange: () => void) {
 }
 
 function readColumns(): number {
-  return COLUMN_QUERIES.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 4
+  return COLUMN_QUERIES.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 3
 }
 
 /**
