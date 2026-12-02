@@ -91,6 +91,18 @@ export default async function globalSetup(globalConfig: {
     env: { ...process.env, DATABASE_URL: runUrl },
   })
 
+  // Les migrations posent tout le catalogue d'équipement ; les suites créent
+  // leurs propres pièces (cf. helpers/equipment-fixture-slots.ts) et entreraient
+  // en collision avec lui sur la clé naturelle. On part d'un catalogue vide.
+  const runDb = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: runUrl }),
+  })
+  try {
+    await runDb.$executeRawUnsafe('DELETE FROM "Equipment"')
+  } finally {
+    await runDb.$disconnect()
+  }
+
   // L'index Redis, reserve dans l'index 0. Isoler Postgres ne suffit pas :
   // `configService` cache ses valeurs sous des cles `config:*`, et un
   // `configService.set` d'un run servirait sinon a l'autre une valeur que SA
