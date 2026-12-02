@@ -59,11 +59,13 @@ describe('describeSpell', () => {
       { type: 'ENERGY_GIVE', pct: 20, to: 'ALL_ALLIES' },
     ])
     expect(describeSpell(s, 'fr')).toEqual([
+      'Touche un seul ennemi : celui que le lanceur attaque.',
       'Inflige 100 % de l’ATQ + 50 % de la DEF de dégâts, 2 fois.',
       'Soigne de 10 % de ses PV max (allié le plus blessé).',
       'Donne 20 % d’énergie (autres alliés).',
     ])
     expect(describeSpell(s, 'en')).toEqual([
+      'Hits a single enemy: the one the caster is attacking.',
       'Deals 100% of ATK + 50% of DEF damage, 2 times.',
       'Heals for 10% of their max HP (most wounded ally).',
       'Gives 20% energy (other allies).',
@@ -100,7 +102,10 @@ describe('describeSpell', () => {
     const s = sheet({ type: 'TARGET' }, [{ type: 'DAMAGE', atkPct: 100 }])
     expect(
       describeSpell(scaleSpell(s, 4, DEFAULT_GRID_RULES), 'fr'),
-    ).toEqual(['Inflige 124 % de l’ATQ de dégâts.'])
+    ).toEqual([
+      'Touche un seul ennemi : celui que le lanceur attaque.',
+      'Inflige 124 % de l’ATQ de dégâts.',
+    ])
   })
 
   const samples: Spell[] = [
