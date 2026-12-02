@@ -19,6 +19,8 @@ export type SkillNodeData = {
   canInvest: boolean
   isLocked: boolean
   missingPrereqs: string[]
+  /** Points disponibles du joueur — pour dire combien il en manque. */
+  skillPoints?: number
   isAdmin?: boolean
 }
 
@@ -35,12 +37,14 @@ function NodeTooltip({
   isLocked,
   missingPrereqs,
   branchColor,
+  skillPoints,
 }: {
   node: SkillNodeType
   userLevel: number
   isLocked: boolean
   missingPrereqs: string[]
   branchColor: string
+  skillPoints?: number
 }) {
   const { t } = useTranslation('skills')
   const currentEffect = node.levels.find((l) => l.level === userLevel)
@@ -59,6 +63,9 @@ function NodeTooltip({
   // même chose sur 21 nœuds sur 27, parfois mot pour mot.
   const blurb =
     node.description || EFFECT_DESCRIPTIONS[node.effectType] || node.effectType
+  const nextCost = levelCost(node, userLevel + 1)
+  const missing =
+    skillPoints === undefined ? 0 : Math.max(0, nextCost - skillPoints)
 
   return (
     <>
@@ -85,11 +92,16 @@ function NodeTooltip({
             </span>
           </p>
         )}
-        {!isMaxed && nextEffect && levelCost(node, userLevel + 1) > 1 && (
+        {/* Coût toujours affiché, même à 1 point : c'est l'info qui décide
+            du clic. S'il manque des points, on dit combien. */}
+        {!isMaxed && nextEffect && (
           <p className="mt-0.5">
-            {t('skills:nodeTooltip.cost', {
-              count: levelCost(node, userLevel + 1),
-            })}
+            {t('skills:nodeTooltip.cost', { count: nextCost })}
+            {missing > 0 && (
+              <span className="block font-semibold text-red-400">
+                {t('skills:nodeTooltip.missingPoints', { count: missing })}
+              </span>
+            )}
           </p>
         )}
         {nextMalus && !isMaxed && (
@@ -142,6 +154,46 @@ function PortalTooltip({
   )
 }
 
+/**
+ * Coût du prochain niveau, accroché au coin du nœud : on le lit sans survoler.
+ * Violet (la couleur des points) quand on peut payer, rouge quand il en
+ * manque, gris si le nœud est verrouillé, « MAX » une fois le nœud complet.
+ */
+function CostBadge({
+  cost,
+  isMaxed,
+  isLocked,
+  canInvest,
+}: {
+  cost: number
+  isMaxed: boolean
+  isLocked: boolean
+  canInvest: boolean
+}) {
+  const { t } = useTranslation('skills')
+  const base =
+    'pointer-events-none absolute -top-2.5 -right-2.5 z-10 inline-flex h-5 min-w-5 items-center justify-center whitespace-nowrap rounded-full px-1.5 font-display text-[10.5px] font-extrabold leading-none tabular-nums shadow-[0_2px_6px_rgba(27,23,38,0.18),0_0_0_2px_#fff]'
+  if (isMaxed) {
+    return (
+      <span
+        className={`${base} bg-linear-to-br from-[#fde68a] to-[#f59e0b] font-mono text-[9px] tracking-[0.08em] text-[#5b3a00]`}
+      >
+        {t('skills:node.max')}
+      </span>
+    )
+  }
+  const tone = isLocked
+    ? 'bg-gray-200 text-gray-500'
+    : canInvest
+      ? 'bg-[#8b5cf6] text-white'
+      : 'bg-white text-red-600 shadow-[0_2px_6px_rgba(27,23,38,0.18),0_0_0_2px_#fff,inset_0_0_0_1px_#fca5a5]'
+  return (
+    <span className={`${base} ${tone}`}>
+      {t('skills:node.costBadge', { count: cost })}
+    </span>
+  )
+}
+
 export function SkillNodeComponent({ data }: NodeProps) {
   const {
     node,
@@ -150,6 +202,7 @@ export function SkillNodeComponent({ data }: NodeProps) {
     canInvest,
     isLocked,
     missingPrereqs,
+    skillPoints,
     isAdmin,
   } = data as SkillNodeData
 
@@ -173,7 +226,7 @@ export function SkillNodeComponent({ data }: NodeProps) {
       onMouseEnter={() => !isAdmin && setHovered(true)}
       onMouseLeave={() => !isAdmin && setHovered(false)}
       title={isAdmin ? node.description : undefined}
-      className="group relative flex w-[90px] cursor-pointer flex-col items-center gap-1 rounded-lg border-2 px-2 py-2 text-center transition-all"
+      className="group relative flex w-[100px] cursor-pointer flex-col items-center gap-1 rounded-lg border-2 px-2 py-2 text-center transition-all"
       style={{
         borderColor: isLocked ? '#374151' : branchColor,
         background: '#ffffff',
@@ -232,12 +285,23 @@ export function SkillNodeComponent({ data }: NodeProps) {
       <div style={{ color: isLocked ? '#6b7280' : branchColor }}>
         <LucideIcon name={node.icon} size={18} />
       </div>
-      <span className="w-full truncate text-xs font-semibold text-gray-900">
+      <span
+        className="line-clamp-2 min-h-[2lh] w-full text-[11px] font-semibold leading-tight text-gray-900 break-words"
+        title={node.name}
+      >
         {node.name}
       </span>
       <div className="flex gap-0.5">{dots}</div>
       {isLocked && (
-        <Lock size={10} className="absolute right-1 top-1 text-gray-500" />
+        <Lock size={10} className="absolute left-1 top-1 text-gray-500" />
+      )}
+      {!isAdmin && (
+        <CostBadge
+          cost={levelCost(node, userLevel + 1)}
+          isMaxed={userLevel >= node.maxLevel}
+          isLocked={isLocked}
+          canInvest={canInvest}
+        />
       )}
 
       {/* Tooltip joueur — rendu via portal pour échapper au z-index des noeuds React Flow */}
@@ -252,6 +316,7 @@ export function SkillNodeComponent({ data }: NodeProps) {
               isLocked={isLocked}
               missingPrereqs={missingPrereqs}
               branchColor={branchColor}
+              skillPoints={skillPoints}
             />
           </PortalTooltip>,
           document.body,

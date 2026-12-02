@@ -141,7 +141,10 @@
   "nodeTooltip": {
     "current": "Actuel :",
     "nextLevel": "Niv. {{level}} :",
-    "cost": "Coût : {{count}} points",
+    "cost_one": "Coût : {{count}} point",
+    "cost_other": "Coût : {{count}} points",
+    "missingPoints_one": "Il t'en manque {{count}}",
+    "missingPoints_other": "Il t'en manque {{count}}",
     "maxLevel": "Niveau max",
     "missingPrereqs": "Prérequis : {{list}}"
   },
@@ -193,5 +196,10 @@
     "title": "Arbre de compétences refait",
     "body": "L'arbre de compétences a été refait : tous tes points t'ont été rendus, gratuitement.",
     "cta": "Voir l'arbre"
+  },
+  "node": {
+    "costBadge_one": "{{count}} pt",
+    "costBadge_other": "{{count}} pts",
+    "max": "MAX"
   }
 }
