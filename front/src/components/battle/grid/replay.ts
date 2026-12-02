@@ -419,7 +419,9 @@ export function stepReplay(
         break
     }
   }
-  expire(untilMs)
+  // Journal épuisé : l'état est celui de la fin du combat, quelle que soit
+  // la taille du dernier pas.
+  expire(log[log.length - 1]?.t ?? untilMs)
   fx.done = true
   return fx
 }
