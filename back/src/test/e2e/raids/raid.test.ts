@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { gridDamageTo } from '../../../main/domain/combat/grid/grid-damage-log'
 import { RAID_TIERS } from '../../../main/domain/content/raid.definitions'
 import { MAX_TEAMS_PER_USER } from '../../../main/domain/team/team.domain'
+import { DEFAULTS } from '../../../main/infra/config/config.service'
 import {
   RAID_BOSS_SIM_HP,
   raidElementForWeek,
@@ -289,6 +290,10 @@ describe('routes de raid', () => {
 
   it('POST attack : inflige des dégâts, décrémente hp, enregistre la contribution', async () => {
     await setCombatTeam(app, cookiesA, 'raid', [cardIdA, ...extraCardIdsA])
+    const walletBefore = await prisma.user.findUniqueOrThrow({
+      where: { id: userIdA },
+      select: { gold: true, dust: true },
+    })
     const res = await app.inject({
       method: 'POST',
       url: `/teams/${teamId}/raid/attack`,
@@ -296,6 +301,16 @@ describe('routes de raid', () => {
     })
     expect(res.statusCode).toBe(200)
     const body = res.json()
+    expect(body.attackReward).toEqual({
+      gold: DEFAULTS['raid.attackGold'],
+      dust: DEFAULTS['raid.attackDust'],
+    })
+    const walletAfter = await prisma.user.findUniqueOrThrow({
+      where: { id: userIdA },
+      select: { gold: true, dust: true },
+    })
+    expect(walletAfter.gold - walletBefore.gold).toBe(body.attackReward.gold)
+    expect(walletAfter.dust - walletBefore.dust).toBe(body.attackReward.dust)
     expect(body.damage).toBeGreaterThan(0)
     expect(body.hpBefore).toBe(HUGE_HP_PER_MEMBER * 2)
     expect(body.hpAfter).toBe(body.hpBefore - body.damage)

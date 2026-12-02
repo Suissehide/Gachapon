@@ -1,5 +1,5 @@
 // changelog-sync: dernier commit intégré au changelog. Mis à jour par la commande /changelog.
-// last-synced-commit: afa74760be95396106d823d2bb4fdef90bb5319e
+// last-synced-commit: 3612aca31061a38464cee0a9afade60829c37232
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../../libs/utils.ts'
@@ -47,6 +47,10 @@ export const RELEASES: ChangelogRelease[] = [
       { type: 'improved' },
       { type: 'improved' },
       { type: 'improved' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'fixed' },
     ],
   },
   {

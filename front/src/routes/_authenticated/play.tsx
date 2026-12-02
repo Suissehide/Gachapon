@@ -484,9 +484,8 @@ function Play() {
   const [snapshot, setSnapshot] = useState<PullSnapshot | null>(null)
   const revealedRef = useRef(new Set<number>())
   const [revealedCount, setRevealedCount] = useState(0)
-  // Astrale et Constellation : garantie propre à la capsule. Les autres
-  // partagent la garantie des jetons. Aucune capsule n'applique ni ne
-  // consomme de boost.
+  // Chaque capsule a sa garantie propre ; le gacha classique suit celle des
+  // jetons. Aucune capsule n'applique ni ne consomme de boost.
   const takeSnapshot = useCallback(
     (kind: CapsuleKind) => {
       revealedRef.current = new Set()

@@ -291,10 +291,9 @@ describe('fenêtre des paris : les tirages astraux restent invisibles', () => {
     expect(entry.payout).toBeGreaterThan(0)
   })
 
-  it('un tirage de capsule élémentaire de B entre dans la fenêtre et règle le pari', async () => {
-    // Capsule non astrale = garantie partagée avec les jetons : elle doit
-    // compter dans la fenêtre, sinon elle avancerait la garantie gelée par la
-    // cote sans être vue par le pari.
+  it("un tirage de capsule élémentaire de B n'entre pas dans la fenêtre", async () => {
+    // Chaque capsule a sa garantie, distincte de celle des jetons que la cote
+    // gèle : une RARE tirée en capsule Feu ne règle pas le pari.
     await prisma.card.create({
       data: { code: testCardCode(),
         nameFr: `AWFireRare${suffix}`,
@@ -332,13 +331,10 @@ describe('fenêtre des paris : les tirages astraux restent invisibles', () => {
     expect(res.statusCode).toBe(201)
     expect(res.json().pulls[0].card.rarity).toBe('RARE')
 
-    const start = Date.now()
-    let row = await prisma.bet.findUnique({ where: { id: fireBetId } })
-    while (row?.status === 'ACTIVE' && Date.now() - start < 5000) {
-      await new Promise((r) => setTimeout(r, 25))
-      row = await prisma.bet.findUnique({ where: { id: fireBetId } })
-    }
-    expect(row?.status).toBe('WON')
-    expect(row?.pullsSeen).toBe(1)
+    const { betDomain } = (app as any).iocContainer
+    await betDomain.settleForUser(userIdB)
+    const row = await prisma.bet.findUnique({ where: { id: fireBetId } })
+    expect(row?.status).toBe('ACTIVE')
+    expect(row?.pullsSeen).toBe(0)
   })
 })

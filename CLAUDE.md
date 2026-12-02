@@ -44,17 +44,19 @@ Run a single Jest test file: `npx jest -c src/test/jest.config.ts path/to/file.t
 | `npm run dev` | Vite dev server on **port 4269** (not the 5173 Vite default) |
 | `npm run build` | `tsc -b && vite build`, followed by `scripts/prerender-seo.mjs` |
 | `npm run lint` | Biome lint on `src` |
-| `npm test` | Vitest, pure logic only (battle replay, team draft, card stats) — no component tests |
+| `npm test` | Vitest, pure logic only (battle replay and log, team draft, formation, card stats, spell lines) — no component tests |
+| `npm run check:i18n` | i18n guards: fr/en key parity, every literal `t()` key resolves, no hardcoded French, guard self-test |
 
 ### Pre-commit
 
-A single root hook (`.husky/pre-commit`, activated via `core.hooksPath` by the `prepare` script of either package on `npm install`) runs Biome **on the staged files only** — the codebase has pre-existing lint errors, so a full-package lint would block every commit. `back/` staged additionally runs the unit tests (no e2e, no DB needed). E2E tests run in CI / `npm run validate` only.
+A single root hook (`.husky/pre-commit`, activated via `core.hooksPath` by the `prepare` script of either package on `npm install`) runs Biome **on the staged files only** — the codebase has pre-existing lint errors, so a full-package lint would block every commit. `back/` staged additionally runs the unit tests (no e2e, no DB needed); staged `front/src/` files additionally run `npm run check:i18n`. E2E tests run in CI / `npm run validate` only.
 
 ## Workflow
 
 - **Before writing any frontend UI**, check `front/src/components/ui/` first (see the UI toolkit section below). Never hand-roll a button, modal, dropdown, toast, or form control.
 - **Run `npm run lint` (Biome) in the package you touched** before considering a change done. Biome auto-fixes most style issues: `npx biome check --write src`.
 - **After editing `back/prisma/schema.prisma`**: create a migration with `npm run prisma:migrate:dev` (never hand-write SQL files into `prisma/migrations/`), then `npm run prisma:generate` if types look stale.
+  - **Exception — enum changes**: `prisma migrate dev` fails here (non-interactive environment, or it asks for a reset), so a migration that adds or renames an enum value is hand-written in `prisma/migrations/<timestamp>_<name>/migration.sql`, in Prisma's format. Add a value with `ALTER TYPE "X" ADD VALUE 'NEW';`; rename one with `ALTER TYPE "X" RENAME VALUE 'OLD' TO 'NEW';`, never drop and recreate the type (Prisma's generated diff does, and loses every row carrying the old value). If a `GlobalConfig` key follows the old name, rename it in the same migration (the config bootstrap is create-only). Then `npx prisma generate`, and apply on both DBs with `npx prisma migrate deploy` (dev, then `.env.test`). Keep schema changes and data migrations in separate migrations.
 - **When adding a backend service/domain/repo**, update **both** `types/application/ioc.ts` and `awilix-ioc-container.ts` in the same change.
 - **New API surface** = route (`interfaces/http/fastify/routes/`) + Zod schema + domain method + (front) `src/api/*.api.ts` wrapper + `src/queries/use*.ts` hook. Keep all layers consistent rather than shortcutting one.
 
@@ -66,9 +68,11 @@ The backend follows a layered DI architecture with **Awilix** wiring everything 
 src/main/
   application/   loadConfig + Awilix IoC bootstrap + startApp
   domain/        Pure business logic, one folder per bounded context
-                 (gacha, economy, scoring, skills, collection, streak,
-                  rewards, team, user, auth, shop, daily-shop)
-  infra/         Adapters: orm/, auth/, config/, redis/, storage/, mail/, http/, logger/
+                 (gacha, combat, campaign, tower, raid, equipment, skills,
+                  prestige, orders, alchemy, quests, wagers, team, …);
+                  content/ holds code-defined game content (cards roster,
+                  monsters, spells, skill/shop/campaign definitions)
+  infra/         Adapters: orm/, auth/, config/, redis/, storage/, mail/, http/, logger/, i18n/
   interfaces/    Inbound: http/fastify/{routes,plugins,schemas,errors}/ + ws/ws-manager
   types/         Mirrors src/main/ — all interfaces live here, not next to impls
 ```
@@ -114,11 +118,17 @@ src/routes/
 Data layer:
 - `src/api/*.ts` — thin `fetch` wrappers per resource, all going through `src/api/fetchWithAuth.ts` (handles 401 → silent refresh → retry).
 - `src/queries/use*.ts` — React Query hooks built on top of the api layer. Components consume these, never `fetch` directly.
-- `src/stores/` — Zustand stores for client-only state (`auth.store`, `authDialog.store`, `levelUp.store`).
+- `src/stores/` — Zustand stores for client-only state (`auth.store`, `authDialog.store`, `levelUp.store`, `rewardReveal.store`, `achievementUnlock.store`, `guestSaveDialog.store`).
 
-3D / animation lives in `src/components/machine/`. Machines are registered in `machineRegistry.ts` — each exposes a `MachineHandle` ref with `startAnimation()`. Currently: `none`, `gashapon`, `claw`. The play page picks a machine, plays the animation, then reveals the card via `reveal/RevealCanvases.tsx` (rarity-specific shaders in `rarityConfig.ts` / `renderers.ts`).
+3D / animation lives in `src/components/machine/`. Machines are registered in `machineRegistry.ts` — each exposes a `MachineHandle` ref with `startAnimation()`. Currently: `none`, `gashapon`, `claw`. Capsule pulls (elemental, astral, Constellation) use their own scene in `machine/capsule/` (`CapsuleStage.tsx`, tuned in `capsuleConfig.ts`, testable from the admin capsule lab). The play page picks a machine, plays the animation, then reveals the card via `reveal/RevealCanvases.tsx` (rarity-specific shaders in `rarityConfig.ts` / `renderers.ts`).
 
-SEO postbuild — `scripts/prerender-seo.mjs` rewrites per-route `<title>`/`<meta>` into static `dist/<route>/index.html` files after `vite build`. The React app is **not** rendered headlessly; only metadata is pre-baked. Routes that need SEO must be declared in `seo-routes.mjs`.
+SEO postbuild — `scripts/prerender-seo.mjs` rewrites per-route `<title>`/`<meta>` into static `dist/<locale>/<route>/index.html` files after `vite build`, once per locale. The React app is **not** rendered headlessly; only metadata is pre-baked. Routes that need SEO must be declared in `scripts/seo-routes.mjs`; `npm run check:seo` checks the output.
+
+### i18n (FR/EN)
+
+The site is bilingual with **react-i18next**: every URL is prefixed by its locale (`/fr/...`, `/en/...`), set as the router `basepath` in `main.tsx` from the first path segment. There is no page at `/`: nginx (`front/deploy/conf/nginx.conf`) 302s it to `/fr` or `/en` from the locale cookie, and the front writes that cookie (`persistLocaleCookie`) — both sides must agree. English is the default. `useLocale()` (`src/i18n/useLocale.ts`) switches language with a hard navigation and saves the preference on the account (it drives transactional email language).
+- Strings live in `src/i18n/locales/{fr,en}/<namespace>.json` (one namespace per feature, registered in `src/i18n/index.ts`). **Every key goes in both files in the same change** — `check:i18n:parity` fails otherwise.
+- Code-defined game content (cards, monsters, spells, skills, sets, towers…) carries its own `…Fr`/`…En` texts in `back/src/main/domain/content/*.definitions.ts`; the API localizes from the request locale. Reuse that vocabulary instead of inventing a translation.
 
 ## Frontend UI toolkit — reuse `front/src/components/ui/`
 
@@ -140,13 +150,22 @@ SEO postbuild — `scripts/prerender-seo.mjs` rewrites per-route `<title>`/`<met
 | `switch.tsx` / `label.tsx` | `Switch` (Radix), `Label` |
 | `datePicker.tsx` / `timePicker.tsx` | `DatePicker` / `TimePicker` — MUI X wrapped in Tailwind styling (24h clock) |
 | `toast.tsx` / `toaster.tsx` | Radix Toast primitives + `Toaster` (mounted once at app root) — don't use directly, go through `useToast()` |
+| `badge.tsx` | `Badge` — `variant`: neutral·primary·success·danger·warning·info and one per rarity (common…legendary), `size`: default·sm |
+| `listRow.tsx` | `listRowVariants` (CVA, `tone`) — row styling for lists |
+| `sectionHeading.tsx` | `SectionLabel`, `PanelTitle` — section/panel headings (`as`, `size`) |
+| `emptyState.tsx` | `EmptyState` — `icon`, `title`, `action`, children |
+| `pagination.tsx` | `Pagination` — `page`, `pageCount`, `onPageChange`; hidden when everything fits on one page |
+| `priceButton.tsx` | `PriceButton` — buy button priced in `DUST`/`GOLD`: `amount`, `buying`, `bought` |
+| `numberStepper.tsx` | `NumberStepper` — bounded integer input: `value`, `onChange`, `min`, `max`, `step` |
+| `selectMulti.tsx` | `SelectMulti` — multi-select looking like `Select` (trigger + checked list); `multiSelect.tsx` is the searchable variant |
+| `rewardChest.tsx` | `ChestButton`, `ChestBurst`, `ChestRewardTile`, `ChestGlow`, `useCountUp` — the reward-chest reveal shared by the "Welcome back" popup and the wandering-monster loot |
 | `fieldInfo.tsx` / `formField.tsx` | `FieldInfo` (TanStack Form errors), `FormField` (layout wrapper) — always via the TanStack Form factory below |
 
 **Forms — TanStack Form via the app factory.** Use `useAppForm` from `src/hooks/formConfig.tsx` (built with `createFormHook`); it pre-registers field components (Input, Password, Select, Number, DatePicker, TimePicker, Checkbox, TextArea, ColorPicker, Toggle, FileInput) and a `SubmitButton`. Field components render `<FieldInfo field={field} />` for errors. Do **not** introduce react-hook-form. Example consumer: `components/admin/cards/CreateCardSheet.tsx`.
 
 **Toasts.** `const { toast } = useToast()` (from `src/hooks/useToast.ts`, Zustand-backed) then `toast({ title, message, severity })` — severities from `constants/ui.constant.ts` `TOAST_SEVERITY`. Typically called in React Query mutation callbacks (see `src/queries/useSkills.ts`).
 
-**Icons**: `lucide-react` everywhere, sized with `className="h-4 w-4"`. **Dates**: `dayjs` (+UTC) with helpers in `src/libs/utils.ts`. **UI copy is in French** — no i18n library; match existing tone/wording.
+**Icons**: `lucide-react` everywhere, sized with `className="h-4 w-4"`. **Dates**: `dayjs` (+UTC) with helpers in `src/libs/utils.ts`. **UI copy** goes through `t()` in both languages (see i18n above); French uses *tu*, match existing tone/wording.
 
 ### Styling
 
@@ -177,11 +196,12 @@ SEO postbuild — `scripts/prerender-seo.mjs` rewrites per-route `<title>`/`<met
 - When adding a new domain/repo, you must update **both** `types/application/ioc.ts` and `awilix-ioc-container.ts`, or DI resolution will throw at startup.
 - The pre-commit hook lives at the repo root (`.husky/pre-commit`) and only fires for packages with staged files. If it doesn't run at all, `core.hooksPath` isn't set — run `npm install` in `back/` or `front/` (their `prepare` script wires it).
 - `docs/` is gitignored (see `.gitignore`); don't expect to commit specs there.
-- **Guest mode** — `User.role` can be `GUEST` (created by `POST /auth/guest`, `email` is `null`, the requested address lives in `pendingEmail` until verified). Social routers (`teams`, `wagers`, `raids`, `api-keys`) add `fastify.addHook('preHandler', fastify.forbidGuest)`: **any new social router must do the same**, and its routes must authenticate in `onRequest` (the guard lets requests without `request.user` through). Front: gate every social `useQuery` with `enabled: !isGuest` (`useIsGuest()` from `auth.store`), or a guest page load fires `GUEST_FORBIDDEN` toasts. Never `user.email.toLowerCase()` without a null check.
+- **Guest mode** — `User.role` can be `GUEST` (created by `POST /auth/guest`, `email` is `null`, the requested address lives in `pendingEmail` until verified). Social routers (`teams`, `wagers`, `raids`, `api-keys`) and the guest-excluded solo features (`orders`, `alchemy`, `return-bonus`, `prestige`) add `fastify.addHook('preHandler', fastify.forbidGuest)`: **any new social router must do the same**, and its routes must authenticate in `onRequest` (the guard lets requests without `request.user` through). Front: gate every social `useQuery` with `enabled: !isGuest` (`useIsGuest()` from `auth.store`), or a guest page load fires `GUEST_FORBIDDEN` toasts. Never `user.email.toLowerCase()` without a null check.
 - **Variants are finishes, not cards.** `UserCard` is unique on `(userId, cardId)`: pulling a BRILLIANT/HOLOGRAPHIC adds one copy (`quantity`, so a duplicate for ascension) and unlocks the finish in `UserCard.finishes` (NORMAL is implicit, never stored). `displayedFinish` is purely visual; stats multiply every unlocked finish (`domain/collection/finishes.ts`, served to the front as `economy.card.finishMult`). Every card grant goes through `userCardRepository.upsertInTx`, which returns `{ wasDuplicate, newFinish }`. `GachaPull.variant` and `DuelTransfer.variant` still exist — they record what was pulled, not what is owned. Duel locks are per `cardId`; the last copy of a card with a finish can't be recycled.
-- **Combat runs on the grid engine (`domain/combat/grid/`), and its rules are constants.** `DEFAULT_GRID_RULES` (`grid-rules.ts`: element advantage ×1.25 and +15 crit points, disadvantage ×0.75, defense threshold, 90 s timeout, energy) is not `GlobalConfig`: every encounter is tuned against it. Changing a rule means refitting all content with `npx tsx scripts/grid-fit-content.ts all`, then `validate`, then `freeze`. `/economy/config` serves these values to the front under `combat.*`.
+- **Combat runs on the grid engine (`domain/combat/grid/`), and its rules are constants.** `DEFAULT_GRID_RULES` (`grid-rules.ts`: element advantage ×1.15 and +15 crit points, disadvantage ×0.85, defense threshold, 90 s timeout, energy) is not `GlobalConfig`: every encounter is tuned against it. Changing a rule means refitting all content with `npx tsx scripts/grid-fit-content.ts all`, then `validate`, then `freeze`. `/economy/config` serves these values to the front under `combat.*`.
 - **Enemy content lives in code, not in the DB.** Monsters, bosses, totems and their spells are in `domain/content/monsters/`; `encounters.ts` builds each fight from chapter/stage or element/floor. Each chapter and each tower has its own board (`encounter-boards.ts`: `plain`, `gorge`, `passes`, `pillar` — same hexagon and deploy zones, obstacles only on the centre column, so saved placements stay valid everywhere); raid and training dummy stay on `plain`. The fit plays each fight on its board, so changing a board assignment means refitting. `encounter-scales.ts` is **generated** by `grid-fit-content.ts` — never hand-edit it. `grid-content-frozen.test.ts` pins the content and `content-loot-frozen.test.ts` pins shipped loot (150 first stages, tower floors 1-10): a deliberate rebalance regenerates the fixture on purpose. `CampaignStage` / `TowerFloor` rows only carry labels and loot (`content/{campaign,tower}.definitions.ts`); deploys never reseed, so new stages/floors still ship as a data migration. Loot past 15-10 / floor 10 is capped (gold/dust/XP) — endgame pays in rarities.
 - **A card's combat identity comes from the roster, keyed by its code.** `Card.code` is derived from the image filename (`rosterCodeOf`, e.g. `…/HUM-037.png`); `content/card-roster.ts` (generated by `scripts/build-card-roster.mjs`) gives rarity, archetype and element, `combat/grid/grid-card-stats.ts` the base stats, `content/spells/` the spell. There are no base-stat columns: the API computes `baseHp…baseSpd` with `cardBaseStats(code)`. A card without a roster code has no stats and cannot fight. On every card write the repository forces element, archetype and rarity from the roster (`rosterOverrides`), and the drop weight follows a forced rarity — pulls are weighted by `dropWeight`, not by rarity.
 - **Teams are 5 cards placed on hexes** (`UserCombatTeam.cells`, default placement in `grid/formation.ts`). The front mirrors three server behaviours and is held to them by fixtures written by server scripts — regenerate them when the server side changes: default placement (`scripts/grid-formation-fixture.ts`), card stats and power (`scripts/grid-card-power-fixture.ts`), battle replay (`scripts/grid-replay-fixture.ts`).
 - **Raid HP are `BigInt` columns and plain numbers in the domain.** `raid.baseHpPerMember` defaults to the generated `RAID_HP_PER_MEMBER`, and `teamPoints.damagePerPoint` follows it. An unreleased raid data migration must carry the same figures as the content (`raid/raid-migration.test.ts` fails otherwise).
+- **The skill tree is seeded, and deploys never reseed.** `prisma/seed/skills.ts` is the source of truth (texts in `content/skills.definitions.ts`); `skills-seed.test.ts` pins the node and point totals and enforces one `effectType` per tree and no overlapping nodes. Any tree change ships as a **convergent data migration generated from the seed** (nodes matched by branch + `nameFr`, removed ones deleted, levels/edges rewritten, invested points refunded, "tree reset" notice raised) — hand-written `UPDATE`s by name left orphan nodes in production. Orders, alchemy and the wandering monster are unlocked by tree nodes (`domain/skills/feature-unlocks.ts`). A new effect type needs the enum value, its mapping in `skill-effects.domain.ts` (`UserUpgradeEffects`) and its front description/formatter in `constants/skills.constant.ts` + `skills.json`.
 - **Who owns an email** is decided in one place: `classifyEmailOwner` (`domain/auth/email-ownership.ts`). An OAuth-only account (`passwordHash` null) counts as verified even without `emailVerifiedAt`; only a never-verified *password* account with an expired token may be deleted. Don't reintroduce ad-hoc `findByEmail` + `deleteUnverifiedByEmail` logic.

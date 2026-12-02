@@ -5,6 +5,7 @@ import {
   type GridUnit,
   simulateGridBattle,
 } from '../../main/domain/combat/grid/grid-simulator'
+import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
 import { sameCell } from '../../main/domain/combat/grid/hex'
 import type { Effect, Shape } from '../../main/domain/combat/grid/spell'
 import { battle, dummy, ofType, spell, unit } from './grid-fixtures'
@@ -184,7 +185,7 @@ describe('sauter et échanger', () => {
     expect(ofType(log, 'DISPLACE')).toHaveLength(0)
   })
 
-  it('un bond d’ouverture pose l’unité sur l’ennemi le plus loin dès t = 0', () => {
+  it('un bond d’ouverture attend sur place, puis pose l’unité sur l’ennemi le plus loin', () => {
     const { log } = simulateGridBattle(
       battle(
         [unit('A0', -1, 0, { range: 1, openingLeap: true })],
@@ -193,7 +194,7 @@ describe('sauter et échanger', () => {
       ),
     )
     expect(log[0]).toMatchObject({
-      t: 0,
+      t: DEFAULT_GRID_RULES.openingLeapMs,
       type: 'DISPLACE',
       unitId: 'A0',
       from: c(-1, 0),
@@ -204,20 +205,37 @@ describe('sauter et échanger', () => {
     expect(ofType(log, 'ATTACK').every((e) => e.targetId === 'B1')).toBe(true)
   })
 
-  it('deux bonds d’ouverture se croisent : chacun vise la place de départ de l’autre camp', () => {
+  it('deux bonds d’ouverture se croisent : chacun vise l’ennemi le plus loin au moment du saut', () => {
     const { log } = simulateGridBattle(
       battle(
         [unit('A0', -1, 0, { range: 1, openingLeap: true }), dummy('A1', -3, 0, { hp: BIG })],
         [unit('B0', 1, 0, { range: 1, openingLeap: true }), dummy('B1', 3, 0, { hp: BIG })],
-        { rules: { timeoutMs: 1000 } },
+        { rules: { timeoutMs: 3000 } },
       ),
     )
-    expect(
-      ofType(log, 'DISPLACE').map((e) => [e.unitId, e.to]),
-    ).toEqual([
-      ['A0', c(2, 0)],
-      ['B0', c(-2, 0)],
-    ])
+    const leaps = ofType(log, 'DISPLACE').map((e) => [e.unitId, e.to])
+    expect(leaps).toHaveLength(2)
+    expect(leaps).toEqual(
+      expect.arrayContaining([
+        ['A0', c(2, 0)],
+        ['B0', c(-2, 0)],
+      ]),
+    )
+  })
+
+  it('l’ennemi qui atterrit au contact ne fait pas lâcher une cible à portée', () => {
+    const { log } = simulateGridBattle(
+      battle(
+        [unit('A0', -3, 0, { range: 4, hp: BIG })],
+        [
+          dummy('B0', 1, 0, { hp: BIG }),
+          unit('B1', 3, 0, { range: 1, atk: 1, openingLeap: true }),
+        ],
+        { rules: { timeoutMs: 4000 } },
+      ),
+    )
+    expect(ofType(log, 'DISPLACE')).toHaveLength(1)
+    expect(ofType(log, 'ATTACK').filter((e) => e.attackerId === 'A0').every((e) => e.targetId === 'B0')).toBe(true)
   })
 
   it('une unité immobile ne bondit pas à l’ouverture', () => {

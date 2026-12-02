@@ -11,12 +11,12 @@ import { DEFAULTS } from '../../../main/infra/config/config.service'
 const sql = readFileSync(
   resolve(
     process.cwd(),
-    'prisma/migrations/20261202130000_raid_pv_nouvelle_echelle/migration.sql',
+    'prisma/migrations/20261202210000_raid_pv_lock_de_cible/migration.sql',
   ),
   'utf8',
 )
 /** Les chiffres que la migration précédente a écrits en base. */
-const PREVIOUS = { hpPerMember: 4173384, damagePerPoint: 6875 }
+const PREVIOUS = { hpPerMember: 4487659, damagePerPoint: 7393 }
 const numbers = (sql.match(/\d{4,}/g) ?? []).map(Number)
 
 describe('migration des PV de raid', () => {

@@ -429,6 +429,26 @@ function RaidResultPopup({
             </div>
           </div>
 
+          <div className="mt-6 w-full">
+            <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-text-light/60">
+              {t('raidPage.attackReward')}
+            </div>
+            <div className="grid w-full grid-cols-2 gap-2.5">
+              <RewardTile
+                icon={<Coins className="h-5 w-5" />}
+                label={t('raidPage.coins')}
+                value={result.attackReward.gold}
+                tone="#f59e0b"
+              />
+              <RewardTile
+                icon={<Sparkles className="h-5 w-5" />}
+                label={t('raidPage.dust')}
+                value={result.attackReward.dust}
+                tone="#38bdf8"
+              />
+            </div>
+          </div>
+
           {result.newTiers.length > 0 && (
             <div className="mt-6 w-full">
               <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-text-light/60">

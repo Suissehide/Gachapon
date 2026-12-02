@@ -156,10 +156,19 @@ const enemiesOf = (sim: Sim, actor: Fighter): Fighter[] =>
   sim.fighters.filter((f) => f.alive && f.side !== actor.side)
 
 /**
- * Le plus proche ; à distance égale la cible précédente, puis celle qui a le
- * moins de PV, puis un tirage.
+ * La cible précédente tant qu'elle reste à portée : un ennemi qui surgit plus
+ * près ne la fait pas lâcher. Sinon la plus proche ; à distance égale celle
+ * qui a le moins de PV, puis un tirage.
  */
 function nearestTarget(sim: Sim, actor: Fighter, enemies: Fighter[]): Fighter {
+  const locked = enemies.find(
+    (e) =>
+      e.unit.id === actor.targetId &&
+      hexDistance(actor.cell, e.cell) <= actor.unit.range,
+  )
+  if (locked) {
+    return locked
+  }
   const closest = lowest(enemies, (e) => hexDistance(actor.cell, e.cell))
   const previous = closest.find((e) => e.unit.id === actor.targetId)
   if (previous) {
@@ -288,6 +297,42 @@ function execute(sim: Sim, actor: Fighter, action: Action): void {
   actor.nextAt = actor.busyUntil
 }
 
+/**
+ * Le bond d'ouverture : l'unité reste en place le temps que les lignes
+ * s'engagent (elle ne frappe que qui vient à portée), puis saute sur l'ennemi
+ * le plus loin. Vrai si cela occupe son tour.
+ */
+function openingLeap(sim: Sim, actor: Fighter, enemies: Fighter[]): boolean {
+  if (actor.leapAt === null) {
+    return false
+  }
+  if (sim.now < actor.leapAt) {
+    if (
+      enemies.some((e) => hexDistance(actor.cell, e.cell) <= actor.unit.range)
+    ) {
+      return false
+    }
+    actor.nextAt = actor.leapAt
+    return true
+  }
+  actor.leapAt = null
+  const from = actor.cell
+  leap(
+    sim,
+    actor,
+    pick(
+      lowest(enemies, (e) => -hexDistance(actor.cell, e.cell)),
+      sim.rng,
+    ),
+  )
+  if (actor.cell === from) {
+    return false
+  }
+  actor.busyUntil = sim.now + sim.rules.displaceMs
+  actor.nextAt = actor.busyUntil
+  return true
+}
+
 /** Le tour d'une unité : son sort s'il est prêt, sinon attaque ou déplacement. */
 function act(sim: Sim, actor: Fighter): void {
   const controlEnd = controlledUntil(actor.book, sim.now)
@@ -301,6 +346,9 @@ function act(sim: Sim, actor: Fighter): void {
   )
   // Sous provocation, il n'existe plus qu'un ennemi : le provocateur.
   const enemies = taunter ? [taunter] : enemiesOf(sim, actor)
+  if (!taunter && openingLeap(sim, actor, enemies)) {
+    return
+  }
   const target = nearestTarget(sim, actor, enemies)
   const inRange = hexDistance(actor.cell, target.cell) <= actor.unit.range
   if (castSpell(sim, actor, inRange ? target : null)) {
@@ -315,6 +363,17 @@ function act(sim: Sim, actor: Fighter): void {
 function winnerOf(sim: Sim): GridSide | null {
   const sides = new Set(sim.fighters.filter((f) => f.alive).map((f) => f.side))
   return sides.size === 1 ? ([...sides][0] as GridSide) : null
+}
+
+/**
+ * Tout le monde se met en marche ensemble ; seule la première attaque est
+ * décalée, pour que les équipes ne frappent pas au même instant.
+ */
+function startFighter(sim: Sim, f: Fighter): void {
+  f.attackReadyAt = Math.floor(sim.rng() * attackInterval(f, sim))
+  if (f.unit.openingLeap && f.unit.mobile) {
+    f.leapAt = sim.rules.openingLeapMs
+  }
 }
 
 /** Déroule un combat dont l'entrée est déjà validée et les équipes non vides. */
@@ -335,27 +394,8 @@ export function runGridBattle(
     log: [],
     now: 0,
   }
-  // Tout le monde se met en marche ensemble ; seule la première attaque est
-  // décalée, pour que les équipes ne frappent pas au même instant.
   for (const f of sim.fighters) {
-    f.attackReadyAt = Math.floor(rng() * attackInterval(f, sim))
-  }
-
-  // Les bonds d'ouverture se décident tous sur les places de départ, avant
-  // que le premier ne déplace qui que ce soit.
-  const leaps = sim.fighters
-    .filter((f) => f.unit.openingLeap && f.unit.mobile)
-    .map((f): [Fighter, Fighter] => [
-      f,
-      pick(
-        lowest(enemiesOf(sim, f), (e) => -hexDistance(f.cell, e.cell)),
-        rng,
-      ),
-    ])
-  for (const [f, target] of leaps) {
-    leap(sim, f, target)
-    f.busyUntil = rules.displaceMs
-    f.nextAt = f.busyUntil
+    startFighter(sim, f)
   }
 
   while (true) {

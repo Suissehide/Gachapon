@@ -90,33 +90,40 @@ describe('POST /pulls/capsules/:type (élémentaire, Constellation)', () => {
     expect(pulls.every((p: { source: string }) => p.source === 'CAPSULE')).toBe(true)
   })
 
-  it('garantie partagée avec les jetons : au seuil → LEGENDARY, pitié normale remise à 0', async () => {
+  it('garantie propre à chaque élément, au seuil des jetons : LEGENDARY, pitié normale intacte', async () => {
     const { pityThreshold } = await configService.getMany('pityThreshold')
-    await prisma.user.update({
-      where: { id: userId },
-      data: { pityCurrent: pityThreshold },
-    })
-    await setCapsules('FIRE', 1, 42)
+    await prisma.user.update({ where: { id: userId }, data: { pityCurrent: 7 } })
+    await setCapsules('FIRE', 1, pityThreshold)
+    await setCapsules('WATER', 0, 5)
     const res = await pullCapsule('FIRE', 1)
     expect(res.statusCode).toBe(201)
     expect(res.json().pulls[0].card.rarity).toBe('LEGENDARY')
     expect(res.json().capsulePityCurrent).toBe(0)
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
-    expect(user.pityCurrent).toBe(0)
-    // La colonne de pitié de la capsule ne sert qu'à l'astrale.
-    const fire = await prisma.userCapsule.findUnique({
-      where: { userId_type: { userId, type: 'FIRE' } },
+    expect(user.pityCurrent).toBe(7)
+    const water = await prisma.userCapsule.findUnique({
+      where: { userId_type: { userId, type: 'WATER' } },
     })
-    expect(fire.pityCurrent).toBe(42)
+    expect(water.pityCurrent).toBe(5)
   })
 
-  it('un tirage de capsule élémentaire avance la pitié normale', async () => {
+  it('un tirage de capsule élémentaire avance sa garantie, pas la pitié normale', async () => {
     await prisma.user.update({ where: { id: userId }, data: { pityCurrent: 3 } })
-    await setCapsules('WATER', 1)
+    await setCapsules('WATER', 1, 2)
     const res = await pullCapsule('WATER', 1)
     expect(res.statusCode).toBe(201)
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
-    expect(user.pityCurrent).toBe(4)
+    expect(user.pityCurrent).toBe(3)
+    if (res.json().pulls[0].card.rarity !== 'LEGENDARY') {
+      expect(res.json().capsulePityCurrent).toBe(3)
+      const capsules = await app.inject({
+        method: 'GET',
+        url: '/capsules',
+        headers: { cookie: cookies },
+      })
+      const water = capsules.json().capsules.find((c: any) => c.type === 'WATER')
+      expect(water.pityCurrent).toBe(3)
+    }
   })
 
   it('stock insuffisant → 402', async () => {

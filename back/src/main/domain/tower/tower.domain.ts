@@ -53,6 +53,7 @@ import {
 } from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, towerEncounter } from '../content/monsters/encounters'
+import { withSpellLines } from '../content/spells/describe-spell'
 import {
   INITIAL_SUBSTATS_BY_RARITY,
   rollInitialSubstats,
@@ -358,7 +359,12 @@ export class TowerDomain {
     )
     return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
       const battle = await this.#battleInTx(tx, userId, element, floor, cfg)
-      return { ...battle, board: boardView(battle.board, towerTheme(element)) }
+      const locale = getCurrentLocale() === 'EN' ? 'en' : 'fr'
+      return {
+        board: boardView(battle.board, towerTheme(element)),
+        teamA: withSpellLines(battle.teamA, locale),
+        teamB: withSpellLines(battle.teamB, locale),
+      }
     })
   }
 

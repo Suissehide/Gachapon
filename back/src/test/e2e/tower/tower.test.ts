@@ -76,13 +76,37 @@ describe('routes de tour', () => {
       },
     })
 
+    // La migration crée déjà les étages 1 à 10 : upsert pour imposer ceux du
+    // test.
     // Étage 1 de la tour FEU — ennemi très faible, victoire garantie. Le
     // plancher de premier passage ET les poids de farm ne pointent que sur
     // LEGENDARY : le tirage du set (uniforme parmi les 4) reste aléatoire,
     // mais la rareté ne l'est jamais — un seul candidat existe par set dans
     // le pool ci-dessous, donc n'importe quel set tiré résout toujours.
-    await postgresOrm.prisma.towerFloor.create({
-      data: {
+    await postgresOrm.prisma.towerFloor.upsert({
+      where: { element_index: { element: 'FIRE', index: 1 } },
+      update: {
+        element: 'FIRE',
+        index: 1,
+        labelFr: 'Étage 1',
+        labelEn: 'Étage 1',
+        order: 1,
+        lootTable: {
+          firstClear: {
+            gold: 200,
+            dust: 50,
+            xp: 30,
+            guaranteedEquipment: { minRarity: 'LEGENDARY' },
+          },
+          farm: {
+            gold: 20,
+            dust: 5,
+            xp: 3,
+            equipmentWeights: { LEGENDARY: 1 },
+          },
+        },
+      },
+      create: {
         element: 'FIRE',
         index: 1,
         labelFr: 'Étage 1',
@@ -108,8 +132,20 @@ describe('routes de tour', () => {
     // Étage 5 — jamais nettoyé, sert au test d'étage verrouillé. N'a pas
     // besoin d'un lootTable exploitable puisque la demande doit échouer
     // avant tout tirage.
-    await postgresOrm.prisma.towerFloor.create({
-      data: {
+    await postgresOrm.prisma.towerFloor.upsert({
+      where: { element_index: { element: 'FIRE', index: 5 } },
+      update: {
+        element: 'FIRE',
+        index: 5,
+        labelFr: 'Étage 5',
+        labelEn: 'Étage 5',
+        order: 5,
+        lootTable: {
+          firstClear: { gold: 0, dust: 0, xp: 0, guaranteedEquipment: null },
+          farm: { gold: 0, dust: 0, xp: 0, equipmentWeights: {} },
+        },
+      },
+      create: {
         element: 'FIRE',
         index: 5,
         labelFr: 'Étage 5',
@@ -142,8 +178,30 @@ describe('routes de tour', () => {
     // figerait `towerTeamKey(element)` sur une seule valeur : sans un second
     // élément qui combat réellement, la suite resterait verte même si toutes
     // les tours finissaient par lire la même équipe (voir le test plus bas).
-    await postgresOrm.prisma.towerFloor.create({
-      data: {
+    await postgresOrm.prisma.towerFloor.upsert({
+      where: { element_index: { element: 'WATER', index: 1 } },
+      update: {
+        element: 'WATER',
+        index: 1,
+        labelFr: 'Étage 1',
+        labelEn: 'Étage 1',
+        order: 1,
+        lootTable: {
+          firstClear: {
+            gold: 200,
+            dust: 50,
+            xp: 30,
+            guaranteedEquipment: { minRarity: 'LEGENDARY' },
+          },
+          farm: {
+            gold: 20,
+            dust: 5,
+            xp: 3,
+            equipmentWeights: { LEGENDARY: 1 },
+          },
+        },
+      },
+      create: {
         element: 'WATER',
         index: 1,
         labelFr: 'Étage 1',
