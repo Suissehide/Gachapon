@@ -44,10 +44,13 @@
   },
   "balance": "+{{count}} from prestige each run",
   "free": {
+    "eyebrow": "Gift",
     "title": "Free prestige",
+    "lead": "Combat is about to be completely reworked. Start fresh with a prestige, without reaching the max level or clearing stage 20‑10.",
+    "perkReset": "Everything starts over",
+    "perkPoints": "+{{points}} skill points from lv. 1",
+    "perkNoRush": "No time limit",
     "popupTitle": "Use my free prestige",
-    "body": "Combat is about to be completely reworked. To start fresh, you can prestige without reaching the maximum level or clearing stage 20-10. Like a regular prestige, you start over (cards, gear, currencies, skill tree, campaign, towers) and gain a prestige rank, worth +{{points}} skill points from level 1. No rush: it stays available until you use it.",
-    "later": "Available whenever you want",
     "button": "Use my free prestige"
   },
   "gift": {

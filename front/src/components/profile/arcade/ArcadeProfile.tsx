@@ -60,6 +60,9 @@ export function ArcadeProfile({ username }: Props) {
         currentLevel={profile.level}
       />
 
+      {/* Offre à saisir : juste sous le fil d'Ariane, avant même le héros. */}
+      {isOwnProfile && <FreePrestigeCard />}
+
       <ArcadeHero
         profile={profile}
         featuredCards={featured.data?.cards ?? []}
@@ -79,7 +82,6 @@ export function ArcadeProfile({ username }: Props) {
 
       <SetsProgressionCard sets={progression.data?.sets ?? []} />
 
-      {isOwnProfile && <FreePrestigeCard />}
       {isOwnProfile && <QuestsCard />}
       {isOwnProfile && <AchievementsCard />}
 
