@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 import { xpThresholds } from '../../helpers/xp-thresholds'
 
 // Les seuils sont DÉRIVÉS de la config (cf. `xpThresholds`) : le joueur part
@@ -38,6 +39,7 @@ describe('Gacha level-up → refill énergie', () => {
     ] as const) {
       await prisma.card.create({
         data: {
+          code: testCardCode(),
           nameFr: `RefillCard${rarity}${suffix}`,
           nameEn: `RefillCard${rarity}${suffix}`,
           rarity,
