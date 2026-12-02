@@ -5,6 +5,7 @@ import type { EquipmentSet, EquipmentSlot } from '../../../generated/enums'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import { getCurrentLocale } from '../../infra/i18n/locale-context'
 import type { IocContainer } from '../../types/application/ioc'
+import type { UserUpgradeEffects } from '../../types/domain/economy/economy.types'
 import type { ITeamProgressionDomain } from '../../types/domain/team-progression/team-progression.domain.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
@@ -542,6 +543,28 @@ interface StageSimCtx {
   setDefs: Record<SetKey, SetDefinition>
 }
 
+/**
+ * Lot du monstre errant après les nœuds : « Prime » grossit l'or, la poussière
+ * et les jetons, puis GOLD_BONUS porte sur l'or (c'est une victoire, comme en
+ * campagne et en tour). Une carte reste une carte.
+ */
+function boostWandererLoot(
+  drawn: ReturnType<typeof computeLoot>,
+  upgrades: UserUpgradeEffects,
+): ReturnType<typeof computeLoot> {
+  if (drawn.kind === 'CARD') {
+    return drawn
+  }
+  const amount = withPct(drawn.amount, upgrades.wandererLootPct)
+  return {
+    ...drawn,
+    amount:
+      drawn.kind === 'GOLD'
+        ? Math.round(amount * (1 + upgrades.goldBonus / 100))
+        : amount,
+  }
+}
+
 export class CampaignDomain {
   readonly #postgresOrm
   readonly #combatPointsTx
@@ -892,22 +915,17 @@ export class CampaignDomain {
             kind: 'WANDERER_DEFEATED',
           })
 
-          const rawLoot = computeLoot(
-            pickLootKind(Math.random),
-            (monster.stage.lootTable as unknown as LootTable).farm,
-            { lootMult: c['wanderer.lootMult'], tokens: c['wanderer.tokens'] },
+          const loot = boostWandererLoot(
+            computeLoot(
+              pickLootKind(Math.random),
+              (monster.stage.lootTable as unknown as LootTable).farm,
+              {
+                lootMult: c['wanderer.lootMult'],
+                tokens: c['wanderer.tokens'],
+              },
+            ),
+            upgrades,
           )
-          // C'est une victoire : GOLD_BONUS porte sur le lot d'or, comme en
-          // campagne et en tour.
-          const loot =
-            rawLoot.kind === 'GOLD'
-              ? {
-                  ...rawLoot,
-                  amount: Math.round(
-                    rawLoot.amount * (1 + upgrades.goldBonus / 100),
-                  ),
-                }
-              : rawLoot
           switch (loot.kind) {
             case 'GOLD':
               await tx.user.update({

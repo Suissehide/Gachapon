@@ -1253,6 +1253,119 @@ export async function seedSkills(tx: Tx) {
     ],
   })
 
+  // ══════════════════════════════════════════════
+  //  Feuilles de fin de branche : série, commandes, monstre errant, quêtes.
+  // ══════════════════════════════════════════════
+
+  const constance = await tx.skillNode.create({
+    data: {
+      branchId: flux.id,
+      ...SKILL_NODE_TEXT.constance,
+      icon: 'ShieldCheck',
+      maxLevel: 3,
+      effectType: 'STREAK_SHIELD',
+      posX: 0,
+      posY: -672,
+      // Jours manqués pardonnés à la série sur 4 semaines (un tous les 14, 9 ou 7 jours).
+      levels: {
+        create: [
+          { level: 1, effect: 2, cost: 2 },
+          { level: 2, effect: 3, cost: 2 },
+          { level: 3, effect: 4, cost: 2 },
+        ],
+      },
+    },
+  })
+  const pourboire = await tx.skillNode.create({
+    data: {
+      branchId: collection.id,
+      ...SKILL_NODE_TEXT.pourboire,
+      icon: 'HandCoins',
+      maxLevel: 3,
+      effectType: 'ORDER_GOLD_BONUS',
+      posX: 576,
+      posY: 312,
+      // % d'or en plus sur les commandes, fixé à leur arrivée.
+      levels: {
+        create: [
+          { level: 1, effect: 10, cost: 2 },
+          { level: 2, effect: 20, cost: 2 },
+          { level: 3, effect: 30, cost: 2 },
+        ],
+      },
+    },
+  })
+  const prime = await tx.skillNode.create({
+    data: {
+      branchId: combat.id,
+      ...SKILL_NODE_TEXT.prime,
+      icon: 'Award',
+      maxLevel: 3,
+      effectType: 'WANDERER_LOOT_BONUS',
+      posX: -288,
+      posY: -624,
+      // % en plus sur le lot d'or, de poussière ou de jetons du monstre errant.
+      levels: {
+        create: [
+          { level: 1, effect: 15, cost: 2 },
+          { level: 2, effect: 30, cost: 2 },
+          { level: 3, effect: 45, cost: 2 },
+        ],
+      },
+    },
+  })
+  const assidu = await tx.skillNode.create({
+    data: {
+      branchId: fortune.id,
+      ...SKILL_NODE_TEXT.assidu,
+      icon: 'CalendarCheck',
+      maxLevel: 3,
+      effectType: 'QUEST_REWARD_BONUS',
+      posX: 792,
+      posY: -192,
+      // % d'or, de poussière et de jetons en plus sur les quêtes hebdo et leur bonus ; jamais l'XP.
+      levels: {
+        create: [
+          { level: 1, effect: 10, cost: 2 },
+          { level: 2, effect: 20, cost: 2 },
+          { level: 3, effect: 30, cost: 2 },
+        ],
+      },
+    },
+  })
+  await tx.skillEdge.createMany({
+    data: [
+      {
+        fromNodeId: reveil.id,
+        toNodeId: constance.id,
+        minLevel: 1,
+        sourceHandle: 's-top',
+        targetHandle: 't-bottom',
+      },
+      {
+        fromNodeId: comptoir.id,
+        toNodeId: pourboire.id,
+        minLevel: 1,
+        sourceHandle: 's-right',
+        targetHandle: 't-left',
+      },
+      {
+        fromNodeId: pisteur.id,
+        toNodeId: prime.id,
+        minLevel: 1,
+        sourceHandle: 's-top',
+        targetHandle: 't-bottom',
+      },
+      {
+        fromNodeId: destin.id,
+        toNodeId: assidu.id,
+        minLevel: 1,
+        sourceHandle: 's-right',
+        targetHandle: 't-left',
+      },
+    ],
+  })
+
   // Compté, jamais recopié : le total annonçait encore 126 points alors que
   // l'arbre était passé à 109. Un niveau peut coûter plus d'un point.
   const noeuds = await tx.skillNode.findMany({

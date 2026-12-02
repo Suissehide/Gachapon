@@ -51,6 +51,10 @@ const NEUTRAL_EFFECTS: UserUpgradeEffects = {
   wakeTokens: 0,
   retreatEnergyPct: 0,
   duplicateEchoChance: 0,
+  streakShieldPer28Days: 0,
+  orderGoldPct: 0,
+  wandererLootPct: 0,
+  questRewardPct: 0,
 }
 
 export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
@@ -193,6 +197,18 @@ export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
         break
       case 'DUPLICATE_ECHO':
         result.duplicateEchoChance += row.effect
+        break
+      case 'STREAK_SHIELD':
+        result.streakShieldPer28Days += row.effect
+        break
+      case 'ORDER_GOLD_BONUS':
+        result.orderGoldPct += row.effect
+        break
+      case 'WANDERER_LOOT_BONUS':
+        result.wandererLootPct += row.effect
+        break
+      case 'QUEST_REWARD_BONUS':
+        result.questRewardPct += row.effect
         break
       case 'TRADE_ENDURANCE':
         result.freeBattleChance += row.effect

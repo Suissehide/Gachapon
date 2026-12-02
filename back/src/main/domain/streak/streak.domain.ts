@@ -8,12 +8,29 @@ type StreakInput = {
   lastLoginAt: Date | null
   streakDays: number
   bestStreak: number
+  /** « Constance » : jours manqués pardonnés sur 28 jours, et dernier pardon. */
+  shieldPer28Days?: number
+  shieldUsedAt?: Date | null
+  now?: Date
 }
 
 type StreakUpdateResult = {
   shouldSkip: boolean
   newStreakDays: number
   newBestStreak: number
+  shieldUsed: boolean
+}
+
+/** Un seul jour manqué est pardonné, au plus une fois tous les floor(28 / N) jours. */
+function canUseShield(
+  per28Days: number,
+  usedAt: Date | null,
+  now: Date,
+): boolean {
+  if (per28Days <= 0) {
+    return false
+  }
+  return usedAt === null || utcDayGap(usedAt, now) >= Math.floor(28 / per28Days)
 }
 
 /** Nombre de jours calendaires UTC entre deux instants. */
@@ -27,29 +44,35 @@ export function utcDayGap(from: Date, to: Date): number {
 /** Pure function — no I/O. Computes new streak state. */
 export function calculateStreakUpdate(input: StreakInput): StreakUpdateResult {
   const { lastLoginAt, streakDays, bestStreak } = input
+  const now = input.now ?? new Date()
 
   if (lastLoginAt === null) {
     return {
       shouldSkip: false,
       newStreakDays: 1,
       newBestStreak: Math.max(bestStreak, 1),
+      shieldUsed: false,
     }
   }
 
-  const dayGap = utcDayGap(lastLoginAt, new Date())
+  const dayGap = utcDayGap(lastLoginAt, now)
 
   if (dayGap === 0) {
     return {
       shouldSkip: true,
       newStreakDays: streakDays,
       newBestStreak: bestStreak,
+      shieldUsed: false,
     }
   }
 
   let newStreakDays: number
   let newBestStreak = bestStreak
+  const shieldUsed =
+    dayGap === 2 &&
+    canUseShield(input.shieldPer28Days ?? 0, input.shieldUsedAt ?? null, now)
 
-  if (dayGap === 1) {
+  if (dayGap === 1 || shieldUsed) {
     newStreakDays = streakDays + 1
   } else {
     newBestStreak = Math.max(bestStreak, streakDays)
@@ -57,7 +80,7 @@ export function calculateStreakUpdate(input: StreakInput): StreakUpdateResult {
   }
 
   newBestStreak = Math.max(newBestStreak, newStreakDays)
-  return { shouldSkip: false, newStreakDays, newBestStreak }
+  return { shouldSkip: false, newStreakDays, newBestStreak, shieldUsed }
 }
 
 function utcDayStart(date: Date): Date {
@@ -105,11 +128,18 @@ export class StreakDomain {
   ): Promise<UnlockedAchievement[]> {
     const user = await this.#userRepository.findByIdOrThrowInTx(tx, userId)
     const existingStreakDays = user.streakDays
-    const { shouldSkip, newStreakDays, newBestStreak } = calculateStreakUpdate({
-      lastLoginAt: user.lastLoginAt,
-      streakDays: user.streakDays,
-      bestStreak: user.bestStreak,
-    })
+    const now = new Date()
+    const { streakShieldPer28Days } =
+      await this.#skillTreeRepository.getEffectsForUser(userId, tx)
+    const { shouldSkip, newStreakDays, newBestStreak, shieldUsed } =
+      calculateStreakUpdate({
+        lastLoginAt: user.lastLoginAt,
+        streakDays: user.streakDays,
+        bestStreak: user.bestStreak,
+        shieldPer28Days: streakShieldPer28Days,
+        shieldUsedAt: user.streakShieldUsedAt,
+        now,
+      })
 
     if (shouldSkip) {
       return []
@@ -127,7 +157,8 @@ export class StreakDomain {
     await this.#userRepository.updateStreakInTx(tx, userId, {
       streakDays: newStreakDays,
       bestStreak: newBestStreak,
-      lastLoginAt: new Date(),
+      lastLoginAt: now,
+      ...(shieldUsed ? { streakShieldUsedAt: now } : {}),
     })
 
     await this.#grantWakeTokensInTx(tx, userId)

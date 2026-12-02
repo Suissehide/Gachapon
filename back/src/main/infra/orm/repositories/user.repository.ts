@@ -121,7 +121,12 @@ export class UserRepository implements UserRepositoryInterface {
   async updateStreakInTx(
     tx: PrimaTransactionClient,
     id: string,
-    data: { streakDays: number; bestStreak: number; lastLoginAt: Date },
+    data: {
+      streakDays: number
+      bestStreak: number
+      lastLoginAt: Date
+      streakShieldUsedAt?: Date
+    },
   ): Promise<void> {
     await tx.user.update({ where: { id }, data })
   }

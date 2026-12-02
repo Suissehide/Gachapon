@@ -71,7 +71,12 @@ export interface UserRepositoryInterface {
   updateStreakInTx(
     tx: PrimaTransactionClient,
     id: string,
-    data: { streakDays: number; bestStreak: number; lastLoginAt: Date },
+    data: {
+      streakDays: number
+      bestStreak: number
+      lastLoginAt: Date
+      streakShieldUsedAt?: Date
+    },
   ): Promise<void>
   updateAfterClaimInTx(
     tx: PrimaTransactionClient,

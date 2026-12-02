@@ -58,6 +58,10 @@ export const EFFECT_DESCRIPTIONS: Record<string, string> = {
   WAKE_TOKENS: i18n.t('skills:effectDescriptions.WAKE_TOKENS'),
   RETREAT_ENERGY: i18n.t('skills:effectDescriptions.RETREAT_ENERGY'),
   DUPLICATE_ECHO: i18n.t('skills:effectDescriptions.DUPLICATE_ECHO'),
+  STREAK_SHIELD: i18n.t('skills:effectDescriptions.STREAK_SHIELD'),
+  ORDER_GOLD_BONUS: i18n.t('skills:effectDescriptions.ORDER_GOLD_BONUS'),
+  WANDERER_LOOT_BONUS: i18n.t('skills:effectDescriptions.WANDERER_LOOT_BONUS'),
+  QUEST_REWARD_BONUS: i18n.t('skills:effectDescriptions.QUEST_REWARD_BONUS'),
 }
 
 export const EFFECT_TYPES = Object.keys(EFFECT_DESCRIPTIONS)
@@ -157,6 +161,13 @@ export const EFFECT_FORMATTERS: Record<string, (v: number) => string> = {
     i18n.t('skills:formatters.RETREAT_ENERGY', { value: v }),
   DUPLICATE_ECHO: (v) =>
     i18n.t('skills:formatters.DUPLICATE_ECHO', { value: v }),
+  STREAK_SHIELD: (v) => i18n.t('skills:formatters.STREAK_SHIELD', { value: v }),
+  ORDER_GOLD_BONUS: (v) =>
+    i18n.t('skills:formatters.ORDER_GOLD_BONUS', { value: v }),
+  WANDERER_LOOT_BONUS: (v) =>
+    i18n.t('skills:formatters.WANDERER_LOOT_BONUS', { value: v }),
+  QUEST_REWARD_BONUS: (v) =>
+    i18n.t('skills:formatters.QUEST_REWARD_BONUS', { value: v }),
 }
 
 export function formatEffect(effectType: string, value: number): string {

@@ -44,6 +44,26 @@ describe('calculateStreakUpdate', () => {
     expect(result.newStreakDays).toBe(8)
     expect(result.newBestStreak).toBe(8)
   })
+
+  it('Constance: one missed day is forgiven, then cooldown floor(28 / N) days', () => {
+    const base = { lastLoginAt: daysAgo(2), streakDays: 10, bestStreak: 10, shieldPer28Days: 2 }
+    const fresh = calculateStreakUpdate({ ...base, shieldUsedAt: null })
+    expect(fresh.newStreakDays).toBe(11)
+    expect(fresh.shieldUsed).toBe(true)
+    expect(calculateStreakUpdate({ ...base, shieldUsedAt: daysAgo(13) }).shieldUsed).toBe(false)
+    expect(calculateStreakUpdate({ ...base, shieldUsedAt: daysAgo(14) }).shieldUsed).toBe(true)
+  })
+
+  it('Constance: never covers two missed days, nor without the leaf', () => {
+    const twoMissed = calculateStreakUpdate({
+      lastLoginAt: daysAgo(3), streakDays: 10, bestStreak: 10, shieldPer28Days: 4, shieldUsedAt: null,
+    })
+    expect(twoMissed.newStreakDays).toBe(1)
+    expect(twoMissed.shieldUsed).toBe(false)
+    expect(
+      calculateStreakUpdate({ lastLoginAt: daysAgo(2), streakDays: 10, bestStreak: 10, shieldUsedAt: null }).shieldUsed,
+    ).toBe(false)
+  })
 })
 
 describe('StreakDomain.updateStreak', () => {

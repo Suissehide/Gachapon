@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 import type { AchievementEvent } from '../../main/domain/achievements/events.types'
 import {
+  boostQuestReward,
   type QuestCriterion,
   mondayOfUtcWeek,
   pickWeeklyQuests,
@@ -332,5 +333,12 @@ describe('pickWeeklyQuests', () => {
   it('golden value — week 2026-07-27', () => {
     const result = pickWeeklyQuests(pool, '2026-07-27', 3)
     expect(result.map((q) => q.key)).toEqual(['quest-a', 'quest-b', 'quest-c'])
+  })
+})
+
+describe('boostQuestReward (Assidu)', () => {
+  it('boosts gold, dust and tokens, never XP', () => {
+    expect(boostQuestReward({ gold: 2000, xp: 300 }, 30)).toEqual({ tokens: 0, dust: 0, gold: 2600, xp: 300 })
+    expect(boostQuestReward({ tokens: 5, dust: 45 }, 10)).toEqual({ tokens: 6, dust: 50, gold: 0, xp: 0 })
   })
 })

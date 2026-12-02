@@ -52,7 +52,11 @@
     "TRADE_ENDURANCE": "Chance qu’un combat ne coûte pas d’énergie",
     "WAKE_TOKENS": "Jetons offerts à la première connexion du jour",
     "RETREAT_ENERGY": "Énergie rendue après une défaite",
-    "DUPLICATE_ECHO": "Chance qu’un doublon donne une copie de plus"
+    "DUPLICATE_ECHO": "Chance qu’un doublon donne une copie de plus",
+    "STREAK_SHIELD": "Jours manqués pardonnés à la série, sur 28 jours",
+    "ORDER_GOLD_BONUS": "Or en plus sur les commandes",
+    "WANDERER_LOOT_BONUS": "Lot du monstre errant augmenté (hors carte)",
+    "QUEST_REWARD_BONUS": "Or, poussière et jetons en plus sur les quêtes hebdo"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -105,7 +109,11 @@
     "WAKE_TOKENS_one": "+{{value}} jeton",
     "WAKE_TOKENS_other": "+{{value}} jetons",
     "RETREAT_ENERGY": "{{value}} %",
-    "DUPLICATE_ECHO": "{{value}} %"
+    "DUPLICATE_ECHO": "{{value}} %",
+    "STREAK_SHIELD": "{{value}} / 28 j",
+    "ORDER_GOLD_BONUS": "+{{value}} %",
+    "WANDERER_LOOT_BONUS": "+{{value}} %",
+    "QUEST_REWARD_BONUS": "+{{value}} %"
   },
   "page": {
     "breadcrumb": "Compétences",

@@ -1,5 +1,5 @@
 /**
- * Textes de l’arbre de compétences — 4 branches et 43 nœuds.
+ * Textes de l’arbre de compétences — 4 branches et 47 nœuds.
  *
  * Vit sous `src/main/` et non dans `prisma/seed/` parce que du code de
  * PRODUCTION le consomme : le backfill de traductions au démarrage doit lire
@@ -321,5 +321,29 @@ export const SKILL_NODE_TEXT = {
       "Chance qu'un combat de farm ne coûte pas d'énergie, mais moins d'or et de poussière au farm",
     descriptionEn:
       'Chance for a farming battle to cost no energy, but less gold and dust from farming',
+  },
+  constance: {
+    nameFr: 'Constance',
+    nameEn: 'Steadiness',
+    descriptionFr: 'Un jour manqué de temps en temps ne casse pas ta série',
+    descriptionEn: 'Missing a day now and then does not break your streak',
+  },
+  pourboire: {
+    nameFr: 'Pourboire',
+    nameEn: 'Tip',
+    descriptionFr: "Plus d'or sur les commandes",
+    descriptionEn: 'More gold from orders',
+  },
+  prime: {
+    nameFr: 'Prime',
+    nameEn: 'Bounty',
+    descriptionFr: 'Plus de butin sur le monstre errant',
+    descriptionEn: 'More loot from the wandering monster',
+  },
+  assidu: {
+    nameFr: 'Assidu',
+    nameEn: 'Diligent',
+    descriptionFr: "Plus d'or, de poussière et de jetons sur les quêtes hebdo",
+    descriptionEn: 'More gold, dust and tokens from weekly quests',
   },
 } as const satisfies Record<string, SkillTextDefinition>
