@@ -193,7 +193,9 @@ export function BattlePrepModal({
             onClick={onFight}
             disabled={!canFight}
             aria-label={fightLabel}
-            className={extraActions ? 'gap-2 px-3 sm:px-6' : 'flex-1 gap-2'}
+            className={
+              extraActions ? 'gap-2 px-3 sm:px-6' : 'flex-1 gap-2 px-4 sm:px-8'
+            }
           >
             <Swords className="h-4 w-4" />
             <span className={extraActions ? 'hidden sm:inline' : undefined}>

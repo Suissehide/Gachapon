@@ -163,7 +163,7 @@ export function CollectionFilters({
       </div>
 
       {/* Row 2 — Rarity / Variant / Sort selects */}
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+      <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap sm:gap-x-4">
         <FilterField
           id="filter-rarity"
           label={t('collection:filters.labels.rarity')}
@@ -241,7 +241,7 @@ export function FilterField({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex w-40 flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-1 sm:w-40">
       <Label htmlFor={id} className="text-xs text-text-light">
         {label}
       </Label>
@@ -251,7 +251,12 @@ export function FilterField({
 }
 
 function Divider() {
-  return <span aria-hidden className="h-7 w-px bg-[rgba(27,23,38,0.12)]" />
+  return (
+    <span
+      aria-hidden
+      className="hidden h-7 w-px bg-[rgba(27,23,38,0.12)] sm:block"
+    />
+  )
 }
 
 function Swatch({ kind }: { kind: 'holo' | 'dore' }) {
