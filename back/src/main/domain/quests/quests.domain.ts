@@ -48,6 +48,7 @@ import { QUEST_DEFINITIONS, type QuestDefinition } from './quest-definitions'
 import { isQuestEligible, weeklyQuestsForUser } from './quest-eligibility'
 import type { QuestCriterion } from './quest-matching'
 import {
+  boostQuestReward,
   mondayOfUtcWeek,
   questIncrement,
   WEEKLY_BONUS_REWARD,
@@ -404,6 +405,7 @@ export class QuestsDomain implements IQuestsDomain {
       weekly: weeklyQuests,
       oneshot,
       isUnlocked,
+      questRewardPct,
     } = await this.#questsForUser(userId, pool, periodKey, tx)
 
     // Une hebdo figée dont la fonctionnalité s'est reverrouillée reste dans le
@@ -438,6 +440,7 @@ export class QuestsDomain implements IQuestsDomain {
         questPeriodKey,
         inc,
         criterion.target,
+        questPeriodKey === periodKey ? questRewardPct : 0,
       )
       // Only run the weekly bonus check when a WEEKLY quest actually completes
       if (questPeriodKey === periodKey && justCompleted) {
@@ -449,7 +452,13 @@ export class QuestsDomain implements IQuestsDomain {
     // Gate on anyWeeklyCompleted so the DB count query is skipped on events
     // that didn't advance any weekly quest to completion.
     if (anyWeeklyCompleted && weeklyQuests.length > 0) {
-      await this.#checkAndGrantWeeklyBonus(tx, userId, weeklyQuests, periodKey)
+      await this.#checkAndGrantWeeklyBonus(
+        tx,
+        userId,
+        weeklyQuests,
+        periodKey,
+        questRewardPct,
+      )
     }
   }
 
@@ -466,7 +475,12 @@ export class QuestsDomain implements IQuestsDomain {
     pool: ActiveQuestPool,
     periodKey: string,
     tx?: PrimaTransactionClient,
-  ): Promise<ActiveQuestPool & { isUnlocked: (feature: Feature) => boolean }> {
+  ): Promise<
+    ActiveQuestPool & {
+      isUnlocked: (feature: Feature) => boolean
+      questRewardPct: number
+    }
+  > {
     const effects = await this.#skillTreeRepository.getEffectsForUser(
       userId,
       tx,
@@ -524,6 +538,7 @@ export class QuestsDomain implements IQuestsDomain {
         )
       }),
       isUnlocked,
+      questRewardPct: effects.questRewardPct,
     }
   }
 
@@ -539,6 +554,7 @@ export class QuestsDomain implements IQuestsDomain {
     periodKey: string,
     inc: number,
     target: number,
+    rewardPct: number,
   ): Promise<boolean> {
     const existing = await this.#userQuestRepository.findUniqueInTx(tx, {
       userId,
@@ -559,9 +575,18 @@ export class QuestsDomain implements IQuestsDomain {
       // non-P2034 error between writes never leaves a quest marked completed
       // without its reward. The inverse partial state (reward without flag)
       // self-repairs on the next event that re-runs this path.
+      // « Assidu » : une copie majorée du lot, propre au joueur.
+      const rewardId =
+        rewardPct > 0 && quest.reward
+          ? (
+              await tx.reward.create({
+                data: boostQuestReward(quest.reward, rewardPct),
+              })
+            ).id
+          : quest.rewardId
       await this.#userRewardRepository.upsertInTx(tx, {
         userId,
-        rewardId: quest.rewardId,
+        rewardId,
         source: 'QUEST',
         sourceId: `${quest.key}:${periodKey}`,
       })
@@ -592,6 +617,7 @@ export class QuestsDomain implements IQuestsDomain {
     userId: string,
     weeklyQuests: QuestWithReward[],
     periodKey: string,
+    rewardPct: number,
   ): Promise<void> {
     const completedCount = await tx.userQuest.count({
       where: {
@@ -624,7 +650,7 @@ export class QuestsDomain implements IQuestsDomain {
 
     // Create the bonus Reward (not a template — created on demand)
     const bonusReward = await tx.reward.create({
-      data: { ...WEEKLY_BONUS_REWARD },
+      data: boostQuestReward(WEEKLY_BONUS_REWARD, rewardPct),
     })
 
     await tx.userReward.create({

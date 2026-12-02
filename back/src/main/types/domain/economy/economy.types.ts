@@ -80,4 +80,12 @@ export type UserUpgradeEffects = {
   retreatEnergyPct: number
   /** « Écho » : % de chance qu'un doublon tiré donne une copie de plus. */
   duplicateEchoChance: number
+  /** « Constance » : jours manqués pardonnés à la série sur 28 jours. */
+  streakShieldPer28Days: number
+  /** « Pourboire » : % d'or en plus sur les commandes. */
+  orderGoldPct: number
+  /** « Prime » : % en plus sur le lot du monstre errant (hors carte). */
+  wandererLootPct: number
+  /** « Assidu » : % d'or, poussière et jetons en plus sur les quêtes hebdo. */
+  questRewardPct: number
 }

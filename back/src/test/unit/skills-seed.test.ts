@@ -6,14 +6,14 @@ describe('seed de l’arbre de compétences', () => {
   // 204 points : un joueur niveau 100 en a 109, plus 15 par rang de prestige.
   // L'arbre se remplit donc vers le rang 7 ; avant, il faut choisir. Un
   // niveau peut coûter plus d'un point : les points sont la somme des coûts.
-  it('déclare 4 branches, 43 nœuds et 204 points investissables', async () => {
+  it('déclare 4 branches, 47 nœuds et 228 points investissables', async () => {
     const { branches, nodes } = await collectSkillTree()
     expect(branches).toHaveLength(4)
-    expect(nodes).toHaveLength(43)
+    expect(nodes).toHaveLength(47)
     const points = nodes
       .flatMap((n) => n.levels)
       .reduce((sum, l) => sum + l.cost, 0)
-    expect(points).toBe(204)
+    expect(points).toBe(228)
   })
 
   it('ne place jamais deux nœuds du même effectType dans TOUT l’arbre', async () => {

@@ -160,6 +160,10 @@ enum SkillEffectType {
   WAKE_TOKENS
   RETREAT_ENERGY
   DUPLICATE_ECHO
+  STREAK_SHIELD
+  ORDER_GOLD_BONUS
+  WANDERER_LOOT_BONUS
+  QUEST_REWARD_BONUS
 }
 
 enum RewardSource {
@@ -278,6 +282,8 @@ model User {
   locale                          Locale     @default(EN)
 
   bestStreak Int @default(0)
+  // « Constance » : dernier jour manqué pardonné à la série.
+  streakShieldUsedAt DateTime?
 
   gold              Int       @default(0)
   combatPoints      Int       @default(60)

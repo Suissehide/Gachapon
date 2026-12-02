@@ -175,3 +175,17 @@ function mulberry32(seed: number): () => number {
 
 /** Bonus « semaine parfaite » (3/3 hebdos complétées) — source de vérité unique. */
 export const WEEKLY_BONUS_REWARD = { gold: 2000, xp: 300 } as const
+
+/** « Assidu » : or, poussière et jetons majorés de `pct` %, XP inchangée. */
+export function boostQuestReward(
+  reward: { tokens?: number; dust?: number; gold?: number; xp?: number },
+  pct: number,
+): { tokens: number; dust: number; gold: number; xp: number } {
+  const boost = (n = 0) => Math.round(n * (1 + pct / 100))
+  return {
+    tokens: boost(reward.tokens),
+    dust: boost(reward.dust),
+    gold: boost(reward.gold),
+    xp: reward.xp ?? 0,
+  }
+}

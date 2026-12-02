@@ -52,7 +52,11 @@
     "TRADE_ENDURANCE": "Chance for a battle to cost no energy",
     "WAKE_TOKENS": "Free tokens on your first login of the day",
     "RETREAT_ENERGY": "Energy refunded after a defeat",
-    "DUPLICATE_ECHO": "Chance for a duplicate to give an extra copy"
+    "DUPLICATE_ECHO": "Chance for a duplicate to give an extra copy",
+    "STREAK_SHIELD": "Missed days forgiven in your streak, per 28 days",
+    "ORDER_GOLD_BONUS": "Extra gold on orders",
+    "WANDERER_LOOT_BONUS": "Wandering monster loot increased (except cards)",
+    "QUEST_REWARD_BONUS": "Extra gold, dust and tokens on weekly quests"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -105,7 +109,11 @@
     "WAKE_TOKENS_one": "+{{value}} token",
     "WAKE_TOKENS_other": "+{{value}} tokens",
     "RETREAT_ENERGY": "{{value}}%",
-    "DUPLICATE_ECHO": "{{value}}%"
+    "DUPLICATE_ECHO": "{{value}}%",
+    "STREAK_SHIELD": "{{value}} / 28 d",
+    "ORDER_GOLD_BONUS": "+{{value}}%",
+    "WANDERER_LOOT_BONUS": "+{{value}}%",
+    "QUEST_REWARD_BONUS": "+{{value}}%"
   },
   "page": {
     "breadcrumb": "Skills",

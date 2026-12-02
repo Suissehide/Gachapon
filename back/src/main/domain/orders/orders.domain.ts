@@ -123,7 +123,15 @@ export class OrdersDomain implements IOrdersDomain {
     await retryOnSerialization(() =>
       this.#postgresOrm.executeWithTransactionClient(
         (tx) =>
-          this.#generateDueOrders(tx, userId, cfg, now, dayStart, cooldownMs),
+          this.#generateDueOrders(
+            tx,
+            userId,
+            cfg,
+            now,
+            dayStart,
+            cooldownMs,
+            effects.orderGoldPct,
+          ),
         { isolationLevel: 'Serializable' },
       ),
     )
@@ -185,6 +193,7 @@ export class OrdersDomain implements IOrdersDomain {
     pool: PoolCard[],
     maxOwnedRarity: CardRarity,
     rewardCfg: OrderRewardConfig,
+    goldPct: number,
   ): Promise<void> {
     const lines = generateOrderLines({
       duplicates,
@@ -204,7 +213,8 @@ export class OrdersDomain implements IOrdersDomain {
         clientCardId: pickClient(pool, Math.random),
         lines: lines as unknown as Prisma.InputJsonValue,
         rewardDust: reward.dust,
-        rewardGold: reward.gold,
+        // « Pourboire » fixé à l'arrivée : la commande affiche ce qu'elle paie.
+        rewardGold: Math.round(reward.gold * (1 + goldPct / 100)),
         rewardTokens: reward.tokens,
       },
     })
@@ -221,6 +231,7 @@ export class OrdersDomain implements IOrdersDomain {
     now: Date,
     dayStart: Date,
     cooldownMs: number,
+    goldPct: number,
   ): Promise<void> {
     const delivered = await tx.customerOrder.count({
       where: { userId, status: 'DELIVERED', closedAt: { gte: dayStart } },
@@ -297,6 +308,7 @@ export class OrdersDomain implements IOrdersDomain {
         pool as PoolCard[],
         maxOwnedRarity,
         rewardCfg,
+        goldPct,
       )
     }
   }
