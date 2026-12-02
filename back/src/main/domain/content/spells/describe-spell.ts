@@ -51,7 +51,11 @@ function parts(effect: Effect, l: SpellLocale): string {
 
 const SHAPES: Record<Shape['type'], (shape: Shape, l: SpellLocale) => string> =
   {
-    TARGET: () => '',
+    TARGET: (_s, l) =>
+      t(
+        'Touche un seul ennemi : celui que le lanceur attaque.',
+        'Hits a single enemy: the one the caster is attacking.',
+      )[l],
     TARGET_ADJACENT: (_s, l) =>
       t(
         'Touche la cible et les ennemis autour d’elle.',
