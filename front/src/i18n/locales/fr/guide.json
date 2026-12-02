@@ -22,6 +22,7 @@
     "alchimie": "Alchimie",
     "niveaux": "Niveau du compte",
     "competences": "Arbre de compétences",
+    "prestige": "Prestige",
     "campagne": "Campagne & combats",
     "errant": "Monstre errant",
     "elements": "Éléments",
@@ -107,7 +108,7 @@
         "i2": "<pill>BRILLANTE</pill> plus rare, avec un éclat animé.",
         "i3": "<pill>HOLOGRAPHIQUE</pill> la plus rare des trois, avec un reflet arc-en-ciel."
       },
-      "outro": "Plus la rareté est haute, plus les variantes sortent souvent : une légendaire a plus de chances d'être holographique qu'une rare. Chaque variante compte comme une carte à part : tirer la version brillante d'une carte que tu as en normale n'est pas un doublon."
+      "outro": "Plus la rareté est haute, plus les variantes sortent souvent : une légendaire a plus de chances d'être holographique qu'une rare. Une variante est un <strong>vernis</strong> de la carte, pas une carte à part : la tirer ajoute un exemplaire à ta pile et débloque ce vernis. Chaque vernis débloqué renforce la carte (×1,08 pour le brillant, ×1,15 pour l'holographique, cumulables), et tu choisis celui qui s'affiche."
     },
     "piete": {
       "intro": "La pitié garantit une légendaire au bout d'un certain nombre de tirages. Un compteur avance à chaque tirage qui n'en donne pas.",
@@ -120,11 +121,11 @@
       "info": "Ton compteur est affiché sur la page <strong>Jouer</strong> et dans le détail des taux. La compétence <strong>Destin</strong> abaisse le seuil."
     },
     "doublon": {
-      "intro": "Quand tu tires une carte que tu as déjà, dans la même variante, c'est un <strong>doublon</strong> : l'exemplaire s'ajoute à ta pile, rien n'est perdu.",
+      "intro": "Quand tu tires une carte que tu as déjà, c'est un <strong>doublon</strong> : l'exemplaire s'ajoute à ta pile, rien n'est perdu. S'il sort dans un vernis que tu n'avais pas, ce vernis est débloqué en plus.",
       "list": {
         "i1": "Les doublons servent à <strong>l'ascension</strong> : faire passer une carte au palier suivant en consomme un.",
         "i2": "Tu peux aussi <strong>recycler</strong> un doublon en poussière depuis la collection. Le montant dépend de la rareté.",
-        "i3": "<strong>Tout recycler</strong> convertit d'un coup tes exemplaires en trop, jusqu'à la rareté que tu choisis (variante normale uniquement).",
+        "i3": "<strong>Tout recycler</strong> convertit d'un coup tes exemplaires en trop, jusqu'à la rareté que tu choisis.",
         "i4": "Livre-les aux clients du <strong>Comptoir</strong>, ou verse-les dans l'<strong>Alchimie</strong> pour obtenir une carte de la rareté au-dessus."
       },
       "uses": "La poussière sert au <strong>marché</strong>, aux <strong>vœux</strong>, à <strong>monter tes cartes</strong>, aux packs d'énergie et aux boosts, et à <strong>réinitialiser</strong> l'arbre de compétences.",
@@ -139,7 +140,7 @@
         },
         "i2": {
           "title": "Vœu",
-          "text": "Mets de côté les cartes que tu veux et achète-les en poussière quand tu veux, sans délai. C'est le plein tarif : plus cher qu'au marché, sans remise, et toujours en variante normale. Tu as <strong>2 emplacements</strong> au départ, jusqu'à 5 avec la compétence Collectionneur."
+          "text": "Mets de côté les cartes que tu veux et achète-les en poussière quand tu veux, sans délai. C'est le plein tarif : plus cher qu'au marché, sans remise, et toujours sans vernis. Tu as <strong>2 emplacements</strong> au départ, jusqu'à 5 avec la compétence Collectionneur."
         },
         "i3": {
           "title": "Packs & boosts",
@@ -152,20 +153,20 @@
       }
     },
     "commandes": {
-      "intro": "Au <strong>Comptoir</strong>, des clients cherchent des cartes. Livre-leur tes <strong>doublons</strong> contre de l'or, de la poussière et des jetons.",
+      "intro": "Au <strong>Comptoir</strong>, des clients cherchent des cartes. Livre-leur tes <strong>doublons</strong> contre de l'or, de la poussière et des jetons. Le Comptoir se débloque avec le nœud <strong>Carnet de commandes</strong> de l'arbre de compétences.",
       "list": {
         "i1": "Jusqu'à <strong>trois clients</strong> attendent en même temps. Chacun demande des cartes d'une rareté donnée, parfois d'un set ou d'un élément précis.",
-        "i2": "Seuls tes doublons en variante normale partent : tu gardes toujours un exemplaire de chaque carte.",
+        "i2": "Seuls tes doublons partent : tu gardes toujours un exemplaire de chaque carte.",
         "i3": "Tu peux livrer <strong>quatre commandes par jour</strong>. Un client servi libère sa place, et le suivant arrive quelques heures plus tard.",
         "i4": "Un client ne t'arrange pas ? <strong>Congédie-le</strong>. Le premier congé du jour est gratuit et un nouveau client arrive tout de suite ; après, la place reste libre jusqu'au prochain client."
       },
       "tip": "Plus la rareté demandée est haute, plus la commande paie. Deux clients sur trois demandent en général des cartes que tu as déjà en double."
     },
     "alchimie": {
-      "intro": "L'<strong>Alchimie</strong> transforme des doublons en une carte <strong>aléatoire</strong> de la rareté au-dessus.",
+      "intro": "L'<strong>Alchimie</strong> transforme des doublons en une carte <strong>aléatoire</strong> de la rareté au-dessus. Elle se débloque avec le nœud <strong>Laboratoire</strong> de l'arbre de compétences.",
       "list": {
         "i1": "Recettes : 5 communes → 1 peu commune, 6 peu communes → 1 rare, 8 rares → 1 épique, 6 épiques → 1 légendaire. Tu peux mélanger des cartes différentes de la même rareté.",
-        "i2": "Seuls les doublons en variante normale comptent, et tu gardes toujours un exemplaire de chaque carte. La carte obtenue peut sortir dans une variante.",
+        "i2": "Seuls les doublons comptent, et tu gardes toujours un exemplaire de chaque carte. La carte obtenue peut sortir dans une variante.",
         "i3": "Les cartes engagées dans un duel en cours ne peuvent pas être transmutées."
       },
       "tip": "En poussière, recycler tes doublons rapporte plus que recycler la carte obtenue : l'Alchimie sert à viser les raretés hautes, pas à faire de la poussière."
@@ -180,7 +181,7 @@
       "info": "À ne pas confondre : le <strong>niveau du compte</strong> (ta progression) et le <strong>niveau d'une carte</strong> (sa puissance en combat, voir « Améliorer ses cartes »)."
     },
     "competences": {
-      "intro": "Tu dépenses tes <strong>points de compétence</strong> dans l'arbre ; chaque nœud donne un <strong>bonus permanent</strong>. L'arbre complet coûte exactement ce que tu gagnes jusqu'au niveau 100. Il a quatre branches :",
+      "intro": "Tu dépenses tes <strong>points de compétence</strong> dans l'arbre ; chaque nœud donne un <strong>bonus permanent</strong>. Certains niveaux coûtent plus d'un point, et quelques nœuds échangent un bonus contre un malus. L'arbre complet vaut 234 points : tu en as 109 au niveau 100, plus 15 par rang de prestige, donc il faut choisir. Il a quatre branches :",
       "cards": {
         "i1": {
           "title": "Flux",
@@ -192,14 +193,24 @@
         },
         "i3": {
           "title": "Collection",
-          "text": "La poussière et la boutique : recyclage, remises, coût en poussière des niveaux de carte, prix en or, raretés et emplacements du marché, emplacements de vœu."
+          "text": "La poussière et la boutique : recyclage, remises, coût en poussière des niveaux de carte, prix en or, raretés et emplacements du marché, emplacements de vœu. C'est ici que se débloquent les commandes (Carnet de commandes) et l'Alchimie (Laboratoire)."
         },
         "i4": {
           "title": "Combat",
-          "text": "L'énergie (plafond et régénération), l'or gagné, le coût du combat multiple, l'XP de combat, les drops et l'équipement (amélioration et revente)."
+          "text": "L'énergie (plafond et régénération), l'or gagné, le coût du combat multiple, l'XP de combat, les drops et l'équipement (amélioration et revente). C'est ici que se débloque le monstre errant (Traque)."
         }
       },
       "info": "Tu peux <strong>réinitialiser</strong> l'arbre à tout moment contre de la poussière, selon le nombre de points investis : tous tes points te sont rendus."
+    },
+    "prestige": {
+      "intro": "Au niveau 100, une fois l'étape 20-10 battue, le <strong>prestige</strong> te fait repartir de zéro en échange de points de compétence en plus. Il se lance depuis l'arbre de compétences.",
+      "list": {
+        "i1": "Tu perds ton niveau, tes cartes, ton équipement, ton or, ta poussière, tes jetons et ton énergie, ton arbre de compétences, ta progression en campagne et dans les tours, ta liste de souhaits, tes commandes en cours, tes capsules et tes boosts.",
+        "i2": "Tu gardes ton compte, ton équipe de joueurs, tes succès, ta série de connexion, tes machines et ton historique.",
+        "i3": "Chaque rang donne <strong>15 points de compétence</strong> de plus dès le niveau 1. Ton rang s'affiche en badge et au classement Prestige.",
+        "i4": "Pas de prestige pendant un duel ou un pari en cours, ni tant que des récompenses attendent dans la cloche."
+      },
+      "info": "Pour la refonte du combat, chaque joueur inscrit a reçu un <strong>prestige offert</strong>, sans condition de niveau ni de campagne : il s'utilise quand tu veux depuis ton profil."
     },
     "campagne": {
       "intro": "La <strong>campagne</strong> compte vingt chapitres (Plaines, Forêt des Murmures, Cendres, Océan, Cristaux, Volcan, Toundra, Abysses, Marais, Désert, Ruines, Cimes, Tempête, Citadelle, Faille, Néant, Éclipse, Sanctuaire, Nécropole, Trône du Chaos) de 10 étapes chacun, de plus en plus difficiles.",
@@ -210,11 +221,11 @@
         "i4": "Chaque carte a huit stats : PV, ATQ, DEF, VIT, chance et dégâts critiques, pénétration d'armure et vol de vie. S'y ajoutent son archétype, qui donne son rôle et sa portée, son sort, son élément et son équipement. Le sort se lit sur la fiche de la carte.",
         "i5": "Tu as une équipe séparée pour la campagne, chacune des quatre tours et le raid. Un mode que tu n'as pas configuré reprend ton équipe de campagne."
       },
-      "firstClear": "Le <strong>premier passage</strong> d'une étape donne des récompenses garanties (or, poussière, XP, parfois une pièce d'équipement ou une carte). Rejouer une étape déjà gagnée rapporte des récompenses répétables, avec des chances de drop.",
+      "firstClear": "Le <strong>premier passage</strong> d'une étape donne des récompenses garanties (or, poussière, XP, parfois une pièce d'équipement ou une carte). Rejouer une étape déjà gagnée rapporte de l'or, de l'XP et <strong>un seul lot</strong> tiré au hasard : une pièce d'équipement (60 %), de la poussière (30 %) ou de l'énergie (10 %).",
       "info": "Sur une étape déjà gagnée, <strong>Combat multiple</strong> enchaîne plusieurs combats d'un coup (×1 ou ×5), contre l'énergie correspondante."
     },
     "errant": {
-      "intro": "Un <strong>monstre errant</strong> surgit sur un étage déjà battu de ton chapitre de campagne le plus avancé. Il reste <strong>trois heures</strong>, puis repart.",
+      "intro": "Un <strong>monstre errant</strong> surgit sur un étage déjà battu de ton chapitre de campagne le plus avancé. Il reste <strong>trois heures</strong>, puis repart. Il apparaît une fois le nœud <strong>Traque</strong> débloqué dans l'arbre de compétences.",
       "list": {
         "i1": "Il revient une à six heures après son départ ou sa défaite, plusieurs fois par jour, directement sur la carte de campagne.",
         "i2": "Le combat est <strong>gratuit</strong>, sans énergie, et les tentatives sont illimitées tant qu'il est là.",
@@ -223,13 +234,13 @@
       "tip": "Passe voir la carte de campagne au fil de la journée pour ne pas le manquer."
     },
     "elements": {
-      "intro": "Chaque carte et chaque monstre a un <strong>élément</strong>. Attaquer avec l'avantage fait plus de dégâts, attaquer avec le désavantage en fait moins.",
+      "intro": "Chaque carte et chaque monstre a un <strong>élément</strong>. Avec l'avantage, une attaque fait ×1,15 de dégâts et gagne 15 points de chance de critique ; avec le désavantage, elle fait ×0,85.",
       "list": {
         "i1": "Feu bat Nature, Nature bat Terre, Terre bat Eau, Eau bat Feu.",
         "i2": "Lumière et Ténèbres sont hors cycle : chacune a l'avantage sur l'autre.",
-        "i3": "Tes cartes visent en priorité les ennemis faibles contre leur élément.",
+        "i3": "Tes cartes visent l'ennemi le plus proche ; à distance égale, le plus blessé. L'élément ne change pas leur cible : c'est ton placement qui décide des affrontements.",
         "i4": "Le boss d'un chapitre a un élément qu'aucun monstre du chapitre ne porte : prévois une équipe différente pour lui.",
-        "i5": "Les cartes Lumière et Ténèbres ne sortent que du <strong>jeton astral</strong>. Elles ne servent pas d'ingrédient (commandes, Alchimie) et ne se mettent pas en vœu."
+        "i5": "Les cartes Lumière et Ténèbres ne sortent que du <strong>jeton astral</strong>, et leurs sorts sont 25 % plus forts. Elles ne servent pas d'ingrédient (commandes, Alchimie) et ne se mettent pas en vœu."
       },
       "tip": "Le guide des éléments s'ouvre depuis l'en-tête de la campagne et des tours, et la collection se filtre par élément."
     },
@@ -237,13 +248,13 @@
       "intro": "Il y a quatre <strong>tours</strong>, une par élément : Braise (feu), Prisme (eau), Sève (nature) et Monolithe (terre). Chacune a 20 étages, qui se débloquent dans l'ordre.",
       "list": {
         "i1": "Chaque tour lâche un type d'équipement que la campagne ne donne pas : Gants (Braise), Bottes (Prisme), Amulette (Sève), Ceinture (Monolithe).",
-        "i2": "Chaque victoire rapporte une pièce ; plus l'étage est haut, meilleure est la rareté.",
+        "i2": "Le premier passage d'un étage donne une pièce. En farm, chaque victoire donne un seul lot : une pièce le plus souvent, sinon de la poussière ou de l'énergie. Plus l'étage est haut, meilleure est la rareté des pièces.",
         "i3": "Les combats coûtent de l'énergie. Un étage déjà gagné se rejoue en combat multiple, comme en campagne.",
         "i4": "Les monstres d'une tour sont de son élément : une équipe qui le contre part avec un gros avantage."
       }
     },
     "combat-points": {
-      "intro": "L'<strong>énergie</strong> (points de combat) est aux combats ce que les jetons sont aux tirages : elle se recharge seule jusqu'à un plafond, visible dans la barre du haut.",
+      "intro": "L'<strong>énergie</strong> (points de combat) est aux combats ce que les jetons sont aux tirages : tu en as 120 au départ, elle remonte d'un point toutes les 5 minutes jusqu'à ce plafond, visible dans la barre du haut.",
       "list": {
         "i1": "Chaque combat en campagne ou en tour en consomme. Sans énergie, le bouton indique <strong>« Énergie insuffisante »</strong>.",
         "i2": "Chaque montée de niveau du compte la recharge au maximum.",
@@ -318,7 +329,7 @@
       "info": "La pastille de la cloche indique combien de récompenses t'attendent."
     },
     "classements": {
-      "intro": "Trois <strong>classements</strong> :",
+      "intro": "Quatre <strong>classements</strong> :",
       "cards": {
         "i1": {
           "title": "Collectionneurs",
@@ -331,11 +342,15 @@
         "i3": {
           "title": "Combats",
           "text": "Avancée en campagne ; à égalité, la puissance de ton équipe de campagne."
+        },
+        "i4": {
+          "title": "Prestige",
+          "text": "Rang de prestige ; à égalité, le niveau du compte."
         }
       }
     },
     "collection": {
-      "intro": "Ta <strong>collection</strong> regroupe les cartes que tu possèdes, une entrée par carte et par variante.",
+      "intro": "Ta <strong>collection</strong> regroupe les cartes que tu possèdes, une entrée par carte avec ses vernis débloqués.",
       "list": {
         "i1": "Filtre par rareté, variante, set ou élément, regroupe par rareté, élément ou set, et trie par puissance, niveau, doublons ou nom.",
         "i2": "Tu peux afficher toutes les cartes du jeu, y compris celles qui te manquent.",

@@ -87,6 +87,7 @@
     "rewardsClaimAll": "Claim every pending reward at once.",
     "userProfile": "A player's public profile: level, featured cards, stats.",
     "leaderboardCombat": "Combat ranking: tier reached and team power.",
+    "leaderboardPrestige": "Prestige leaderboard: prestige rank, then level.",
     "stats": "Global stats: players, pulls, cards, pulls today…",
     "pullsRates": "Base drop rates by rarity.",
     "economyConfig": "The full economy config: costs, pity, variant rates, XP."
