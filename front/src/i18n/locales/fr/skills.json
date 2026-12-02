@@ -176,7 +176,7 @@
   },
   "resetNotice": {
     "title": "Arbre de compétences refait",
-    "body": "L'arbre de compétences a été refait : tous tes points t'ont été rendus, gratuitement. Commandes, alchimie et monstre errant se débloquent maintenant dans l'arbre.",
+    "body": "L'arbre de compétences a été refait : tous tes points t'ont été rendus, gratuitement.",
     "cta": "Voir l'arbre"
   }
 }
