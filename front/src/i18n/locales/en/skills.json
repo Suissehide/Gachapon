@@ -141,7 +141,10 @@
   "nodeTooltip": {
     "current": "Current:",
     "nextLevel": "Lvl. {{level}}:",
-    "cost": "Cost: {{count}} points",
+    "cost_one": "Cost: {{count}} point",
+    "cost_other": "Cost: {{count}} points",
+    "missingPoints_one": "{{count}} point short",
+    "missingPoints_other": "{{count}} points short",
     "maxLevel": "Max level",
     "missingPrereqs": "Requires: {{list}}"
   },
@@ -193,5 +196,10 @@
     "title": "Skill tree reworked",
     "body": "The skill tree has been reworked: all your points have been refunded, for free.",
     "cta": "See the tree"
+  },
+  "node": {
+    "costBadge_one": "{{count}} pt",
+    "costBadge_other": "{{count}} pts",
+    "max": "MAX"
   }
 }

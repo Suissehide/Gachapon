@@ -131,6 +131,7 @@ export function SkillTreeCanvas({ state, onInvest, onUninvest }: Props) {
             canInvest: state.skillPoints >= levelCost(node, userLevel + 1),
             isLocked,
             missingPrereqs,
+            skillPoints: state.skillPoints,
           } satisfies SkillNodeData,
           draggable: false,
         })
