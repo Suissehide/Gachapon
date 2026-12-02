@@ -37,7 +37,7 @@
     },
     "ELEMENTAL": {
       "name": "Élémentaire",
-      "description": "Avantage et désavantage d'élément doublés, ennemis +10 % de PV."
+      "description": "Avantage et désavantage d'élément doublés."
     },
     "VAMPIRIC": {
       "name": "Vampires",
