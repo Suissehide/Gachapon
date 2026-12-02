@@ -357,17 +357,15 @@ function listActiveDuelsForUserWith(
  * donc le sous-ensemble des `take` premiers — déterministe, ce qui compte
  * puisque c'est lui qui décide quelles cartes sont saisissables au règlement.
  *
- * Les tirages astraux et Constellation sont exclus de la fenêtre : ils ont
- * leur propre garantie et ne déclenchent ni n'avancent un pari ou un duel.
- * Les capsules élémentaires y entrent : elles partagent la garantie des
- * jetons, que la cote gèle au placement — les laisser hors fenêtre
- * permettrait d'avancer cette garantie après coup.
+ * Seuls les tirages aux jetons comptent : chaque capsule a sa propre
+ * garantie, distincte de celle des jetons que la cote gèle au placement, et
+ * ne déclenche ni n'avance un pari ou un duel.
  */
 function countedPullsWindow(userId: string, since: Date, take: number) {
   return {
     where: {
       userId,
-      source: { in: ['TOKEN' as const, 'CAPSULE' as const] },
+      source: 'TOKEN' as const,
       pulledAt: { gt: since },
     },
     orderBy: [{ pulledAt: 'asc' as const }, { id: 'asc' as const }],
