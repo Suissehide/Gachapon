@@ -139,14 +139,15 @@
     }
   },
   "nodeTooltip": {
-    "current": "Actuel :",
-    "nextLevel": "Niv. {{level}} :",
-    "cost_one": "Coût : {{count}} point",
-    "cost_other": "Coût : {{count}} points",
+    "levelOf": "Niveau {{level}} sur {{max}}",
+    "levelShort": "NIV.{{level}}",
+    "youHave_one": "Tu as {{count}} pt",
+    "youHave_other": "Tu as {{count}} pts",
+    "clickToBuy": "Clic pour acheter",
     "missingPoints_one": "Il t'en manque {{count}}",
     "missingPoints_other": "Il t'en manque {{count}}",
-    "maxLevel": "Niveau max",
-    "missingPrereqs": "Prérequis : {{list}}"
+    "maxLevel": "NIVEAU MAX",
+    "unlockedBy": "Débloqué par {{list}}"
   },
   "branchEditor": {
     "deletePopupTitle": "Supprimer la branche",
@@ -198,8 +199,8 @@
     "cta": "Voir l'arbre"
   },
   "node": {
-    "costBadge_one": "{{count}} pt",
-    "costBadge_other": "{{count}} pts",
+    "costLabel_one": "Coût : {{count}} point",
+    "costLabel_other": "Coût : {{count}} points",
     "max": "MAX"
   }
 }

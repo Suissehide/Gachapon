@@ -31,6 +31,168 @@ function LucideIcon({ name, size = 16 }: { name: string; size?: number }) {
   return Icon ? <Icon size={size} /> : null
 }
 
+/** Gemme de point de compétence — la même sur l'étiquette et dans la fiche. */
+function PointGem({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`h-[11px] w-[11px] shrink-0 ${className}`}
+    >
+      <path fill="currentColor" d="M12 2 21 9l-9 13L3 9z" />
+      <path fill="#fff" opacity=".35" d="M12 2 7 9h10z" />
+    </svg>
+  )
+}
+
+/** Couleur de branche en fond très léger (pastille d'icône de la fiche). */
+function tint(hex: string, alpha: number) {
+  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex)
+  if (!m) {
+    return hex
+  }
+  const [r, g, b] = m.slice(1).map((h) => Number.parseInt(h, 16))
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+type LevelState = 'done' | 'next' | 'nextShort' | 'later'
+
+function levelState(
+  level: number,
+  userLevel: number,
+  isLocked: boolean,
+  missing: number,
+): LevelState {
+  if (level <= userLevel) {
+    return 'done'
+  }
+  if (level === userLevel + 1 && !isLocked) {
+    return missing > 0 ? 'nextShort' : 'next'
+  }
+  return 'later'
+}
+
+const LEVEL_ROW: Record<LevelState, string> = {
+  done: 'text-gray-400',
+  next: 'bg-[#f5f0ff] shadow-[inset_0_0_0_1.5px_#ddd0fd]',
+  nextShort: 'bg-red-50 shadow-[inset_0_0_0_1.5px_#fecaca]',
+  later: '',
+}
+const LEVEL_COST: Record<LevelState, string> = {
+  done: '',
+  next: 'text-[#6d28d9]',
+  nextShort: 'text-red-600',
+  later: 'text-gray-400',
+}
+
+/**
+ * Une ligne par niveau du nœud : effet + coût. Les niveaux acquis sont
+ * cochés, le prochain est surligné (violet si on peut payer, rouge sinon) —
+ * on lit toute la progression et ce qu'elle coûtera d'un coup d'œil.
+ */
+function LevelRow({
+  node,
+  level,
+  state,
+  branchColor,
+}: {
+  node: SkillNodeType
+  level: SkillNodeType['levels'][number]
+  state: LevelState
+  branchColor: string
+}) {
+  const { t } = useTranslation('skills')
+  const isNext = state === 'next' || state === 'nextShort'
+  const malus =
+    level.malus != null ? formatMalus(node.effectType, level.malus) : ''
+  return (
+    <li
+      className={`grid grid-cols-[38px_1fr_auto] items-center gap-1.5 rounded-lg px-2 py-[5px] ${LEVEL_ROW[state]}`}
+    >
+      <span
+        className={`font-mono text-[10px] font-bold ${state === 'next' ? 'text-[#6d28d9]' : 'text-gray-400'}`}
+      >
+        {t('skills:nodeTooltip.levelShort', { level: level.level })}
+      </span>
+      <span className="min-w-0">
+        <span
+          className={
+            state === 'done'
+              ? 'font-medium'
+              : `font-bold ${isNext ? 'text-green-600' : 'text-gray-900'}`
+          }
+        >
+          {formatEffect(node.effectType, level.effect)}
+        </span>
+        {malus && (
+          <span className="block text-[10.5px] leading-tight text-red-500">
+            {malus}
+          </span>
+        )}
+      </span>
+      {state === 'done' ? (
+        <span className="font-black" style={{ color: branchColor }}>
+          ✓
+        </span>
+      ) : (
+        <span
+          className={`inline-flex items-center gap-[3px] font-display text-[11px] font-extrabold tabular-nums ${LEVEL_COST[state]}`}
+        >
+          <PointGem />
+          {level.cost}
+        </span>
+      )}
+    </li>
+  )
+}
+
+function TooltipFooter({
+  isMaxed,
+  isLocked,
+  missingPrereqs,
+  skillPoints,
+  missing,
+}: {
+  isMaxed: boolean
+  isLocked: boolean
+  missingPrereqs: string[]
+  skillPoints?: number
+  missing: number
+}) {
+  const { t } = useTranslation('skills')
+  if (isLocked && missingPrereqs.length > 0) {
+    return (
+      <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[11px] text-amber-700">
+        <Lock size={12} className="mt-px shrink-0" />
+        {t('skills:nodeTooltip.unlockedBy', {
+          list: missingPrereqs.join(', '),
+        })}
+      </div>
+    )
+  }
+  if (isMaxed) {
+    return (
+      <p className="mt-2 text-center font-mono text-[10px] font-bold tracking-[0.12em] text-amber-600">
+        {t('skills:nodeTooltip.maxLevel')}
+      </p>
+    )
+  }
+  return (
+    <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-gray-500">
+      {skillPoints !== undefined && (
+        <span>{t('skills:nodeTooltip.youHave', { count: skillPoints })}</span>
+      )}
+      {missing > 0 ? (
+        <span className="font-bold text-red-600">
+          {t('skills:nodeTooltip.missingPoints', { count: missing })}
+        </span>
+      ) : (
+        <span>{t('skills:nodeTooltip.clickToBuy')}</span>
+      )}
+    </div>
+  )
+}
+
 function NodeTooltip({
   node,
   userLevel,
@@ -47,87 +209,65 @@ function NodeTooltip({
   skillPoints?: number
 }) {
   const { t } = useTranslation('skills')
-  const currentEffect = node.levels.find((l) => l.level === userLevel)
-  const nextEffect = node.levels.find((l) => l.level === userLevel + 1)
   const isMaxed = userLevel >= node.maxLevel
-  const currentMalus =
-    currentEffect?.malus != null
-      ? formatMalus(node.effectType, currentEffect.malus)
-      : ''
-  const nextMalus =
-    nextEffect?.malus != null
-      ? formatMalus(node.effectType, nextEffect.malus)
-      : ''
   // La description du nœud PRIME : c'est la donnée, editable depuis l'admin.
   // `EFFECT_DESCRIPTIONS` ne sert plus que de repli — les deux disaient la
   // même chose sur 21 nœuds sur 27, parfois mot pour mot.
   const blurb =
     node.description || EFFECT_DESCRIPTIONS[node.effectType] || node.effectType
-  const nextCost = levelCost(node, userLevel + 1)
   const missing =
-    skillPoints === undefined ? 0 : Math.max(0, nextCost - skillPoints)
+    skillPoints === undefined || isMaxed
+      ? 0
+      : Math.max(0, levelCost(node, userLevel + 1) - skillPoints)
+  const levels = [...node.levels].sort((a, b) => a.level - b.level)
 
   return (
     <>
-      <p className="font-semibold text-white">{node.name}</p>
-      {blurb && <p className="mt-0.5 text-gray-400">{blurb}</p>}
-
-      <div className="mt-1.5 border-t border-gray-700 pt-1.5">
-        {currentEffect && userLevel > 0 && (
-          <p className="mt-0.5">
-            {t('skills:nodeTooltip.current')}{' '}
-            <span className="font-semibold" style={{ color: branchColor }}>
-              {formatEffect(node.effectType, currentEffect.effect)}
-            </span>
+      <div className="mb-1.5 flex items-center gap-2.5">
+        <span
+          className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px]"
+          style={{ background: tint(branchColor, 0.16), color: branchColor }}
+        >
+          <LucideIcon name={node.icon} size={16} />
+        </span>
+        <div className="min-w-0">
+          <p className="font-display text-[13.5px] font-extrabold leading-tight text-gray-900">
+            {node.name}
           </p>
-        )}
-        {currentMalus && userLevel > 0 && (
-          <p className="mt-0.5 text-destructive">{currentMalus}</p>
-        )}
-        {!isMaxed && nextEffect && (
-          <p className="mt-0.5">
-            {t('skills:nodeTooltip.nextLevel', { level: userLevel + 1 })}{' '}
-            <span className="font-semibold text-green-400">
-              {formatEffect(node.effectType, nextEffect.effect)}
-            </span>
+          <p className="text-[10.5px] font-semibold text-gray-500">
+            {t('skills:nodeTooltip.levelOf', {
+              level: userLevel,
+              max: node.maxLevel,
+            })}
           </p>
-        )}
-        {/* Coût toujours affiché, même à 1 point : c'est l'info qui décide
-            du clic. S'il manque des points, on dit combien. */}
-        {!isMaxed && nextEffect && (
-          <p className="mt-0.5">
-            {t('skills:nodeTooltip.cost', { count: nextCost })}
-            {missing > 0 && (
-              <span className="block font-semibold text-red-400">
-                {t('skills:nodeTooltip.missingPoints', { count: missing })}
-              </span>
-            )}
-          </p>
-        )}
-        {nextMalus && !isMaxed && (
-          <p className="mt-0.5 text-destructive">{nextMalus}</p>
-        )}
-        {isMaxed && (
-          <p className="mt-0.5 font-semibold text-yellow-400">
-            {t('skills:nodeTooltip.maxLevel')}
-          </p>
-        )}
-      </div>
-
-      {isLocked && missingPrereqs.length > 0 && (
-        <div className="mt-1.5 border-t border-gray-700 pt-1.5 text-red-400">
-          {t('skills:nodeTooltip.missingPrereqs', {
-            list: missingPrereqs.join(', '),
-          })}
         </div>
+      </div>
+      {blurb && (
+        <p className="mb-2 text-[11.5px] leading-snug text-gray-500">{blurb}</p>
       )}
-
-      <p className="mt-1 text-gray-500">
-        {userLevel} / {node.maxLevel}
-      </p>
+      <ol className="flex flex-col gap-[3px] text-[11.5px]">
+        {levels.map((lvl) => (
+          <LevelRow
+            key={lvl.level}
+            node={node}
+            level={lvl}
+            state={levelState(lvl.level, userLevel, isLocked, missing)}
+            branchColor={branchColor}
+          />
+        ))}
+      </ol>
+      <TooltipFooter
+        isMaxed={isMaxed}
+        isLocked={isLocked}
+        missingPrereqs={missingPrereqs}
+        skillPoints={skillPoints}
+        missing={missing}
+      />
     </>
   )
 }
+
+const TOOLTIP_W = 240
 
 function PortalTooltip({
   buttonEl,
@@ -137,29 +277,39 @@ function PortalTooltip({
   children: React.ReactNode
 }) {
   const rect = buttonEl.getBoundingClientRect()
+  // La fiche liste tous les niveaux : trop près du haut, on l'ouvre dessous.
+  const below = rect.top < 280
+  const left = Math.min(
+    Math.max(8, rect.left + rect.width / 2 - TOOLTIP_W / 2),
+    window.innerWidth - TOOLTIP_W - 8,
+  )
   return (
     <div
-      className="pointer-events-none fixed w-48 rounded-lg border border-gray-700 bg-gray-900 p-2.5 text-left text-xs text-gray-200 shadow-xl"
+      className="pointer-events-none fixed rounded-[14px] bg-white p-3 pb-2.5 text-left text-xs text-gray-900 shadow-[0_0_0_1px_#ece7df,0_14px_34px_rgba(27,23,38,0.18)]"
       style={{
         zIndex: 99999,
-        left: rect.left + rect.width / 2 - 96,
-        top: rect.top - 8,
-        transform: 'translateY(-100%)',
+        width: TOOLTIP_W,
+        left,
+        top: below ? rect.bottom + 18 : rect.top - 10,
+        transform: below ? undefined : 'translateY(-100%)',
       }}
     >
-      {/* Arrow */}
-      <div className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-gray-700 bg-gray-900" />
+      <div
+        className={`absolute h-3 w-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-white ${below ? '-top-1.5 shadow-[-1px_-1px_0_#ece7df]' : '-bottom-1.5 shadow-[1px_1px_0_#ece7df]'}`}
+        style={{ left: rect.left + rect.width / 2 - left }}
+      />
       {children}
     </div>
   )
 }
 
 /**
- * Coût du prochain niveau, accroché au coin du nœud : on le lit sans survoler.
- * Violet (la couleur des points) quand on peut payer, rouge quand il en
- * manque, gris si le nœud est verrouillé, « MAX » une fois le nœud complet.
+ * Étiquette de prix accrochée sous le nœud, à cheval sur la bordure : on lit
+ * le coût du prochain niveau sans survoler. Violet (la couleur des points)
+ * quand on peut payer, rouge quand il en manque, gris si verrouillé, « MAX »
+ * une fois le nœud complet.
  */
-function CostBadge({
+function PriceTag({
   cost,
   isMaxed,
   isLocked,
@@ -172,24 +322,29 @@ function CostBadge({
 }) {
   const { t } = useTranslation('skills')
   const base =
-    'pointer-events-none absolute -top-2.5 -right-2.5 z-10 inline-flex h-5 min-w-5 items-center justify-center whitespace-nowrap rounded-full px-1.5 font-display text-[10.5px] font-extrabold leading-none tabular-nums shadow-[0_2px_6px_rgba(27,23,38,0.18),0_0_0_2px_#fff]'
+    'pointer-events-none absolute -bottom-3 left-1/2 z-10 inline-flex h-[22px] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full font-display text-[11px] font-extrabold leading-none tabular-nums'
+  const ring = 'shadow-[0_0_0_2px_#fff,0_3px_8px_rgba(27,23,38,0.16)]'
   if (isMaxed) {
     return (
       <span
-        className={`${base} bg-linear-to-br from-[#fde68a] to-[#f59e0b] font-mono text-[9px] tracking-[0.08em] text-[#5b3a00]`}
+        className={`${base} ${ring} bg-linear-to-br from-[#fde68a] to-[#f59e0b] px-2.5 font-mono text-[9.5px] tracking-[0.1em] text-[#5b3a00]`}
       >
         {t('skills:node.max')}
       </span>
     )
   }
   const tone = isLocked
-    ? 'bg-gray-200 text-gray-500'
+    ? `${ring} bg-[#eceae6] text-[#8b8494]`
     : canInvest
-      ? 'bg-[#8b5cf6] text-white'
-      : 'bg-white text-red-600 shadow-[0_2px_6px_rgba(27,23,38,0.18),0_0_0_2px_#fff,inset_0_0_0_1px_#fca5a5]'
+      ? `${ring} bg-[#8b5cf6] text-white`
+      : 'bg-white text-red-600 shadow-[0_0_0_2px_#fff,inset_0_0_0_1.5px_#fca5a5,0_3px_8px_rgba(27,23,38,0.12)]'
   return (
-    <span className={`${base} ${tone}`}>
-      {t('skills:node.costBadge', { count: cost })}
+    <span className={`${base} ${tone} pr-[9px] pl-1.5`}>
+      <span className="sr-only">
+        {t('skills:node.costLabel', { count: cost })}
+      </span>
+      <PointGem />
+      <span aria-hidden="true">{cost}</span>
     </span>
   )
 }
@@ -226,7 +381,7 @@ export function SkillNodeComponent({ data }: NodeProps) {
       onMouseEnter={() => !isAdmin && setHovered(true)}
       onMouseLeave={() => !isAdmin && setHovered(false)}
       title={isAdmin ? node.description : undefined}
-      className="group relative flex w-[100px] cursor-pointer flex-col items-center gap-1 rounded-lg border-2 px-2 py-2 text-center transition-all"
+      className="group relative flex w-[100px] cursor-pointer flex-col items-center gap-1 rounded-lg border-2 px-2 pt-2 pb-4 text-center transition-all"
       style={{
         borderColor: isLocked ? '#374151' : branchColor,
         background: '#ffffff',
@@ -296,7 +451,7 @@ export function SkillNodeComponent({ data }: NodeProps) {
         <Lock size={10} className="absolute left-1 top-1 text-gray-500" />
       )}
       {!isAdmin && (
-        <CostBadge
+        <PriceTag
           cost={levelCost(node, userLevel + 1)}
           isMaxed={userLevel >= node.maxLevel}
           isLocked={isLocked}
