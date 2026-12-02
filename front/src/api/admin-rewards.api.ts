@@ -10,6 +10,7 @@ export type BulkRewardBody = {
     dust?: number
     xp?: number
     gold?: number
+    energy?: number
     cardRarity?: string
   }
   labelFr?: string

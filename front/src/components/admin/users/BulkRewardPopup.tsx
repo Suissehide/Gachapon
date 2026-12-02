@@ -37,6 +37,7 @@ type RewardFormValues = {
   dust: number | undefined
   xp: number | undefined
   gold: number | undefined
+  energy: number | undefined
   cardRarity: string
   labelFr: string
   labelEn: string
@@ -48,6 +49,7 @@ function isRewardEmpty(value: RewardFormValues): boolean {
     (value.dust == null || value.dust === 0) &&
     (value.xp == null || value.xp === 0) &&
     (value.gold == null || value.gold === 0) &&
+    (value.energy == null || value.energy === 0) &&
     (!value.cardRarity || value.cardRarity === NO_RARITY)
   )
 }
@@ -65,6 +67,9 @@ function buildReward(value: RewardFormValues): BulkRewardBody['reward'] {
   }
   if (value.gold != null) {
     reward.gold = value.gold
+  }
+  if (value.energy != null) {
+    reward.energy = value.energy
   }
   if (value.cardRarity && value.cardRarity !== NO_RARITY) {
     reward.cardRarity = value.cardRarity
@@ -99,6 +104,7 @@ export function BulkRewardPopup({
       dust: undefined as number | undefined,
       xp: undefined as number | undefined,
       gold: undefined as number | undefined,
+      energy: undefined as number | undefined,
       cardRarity: NO_RARITY,
       labelFr: '',
       labelEn: '',
@@ -176,6 +182,11 @@ export function BulkRewardPopup({
               <form.AppField name="gold">
                 {(field) => (
                   <field.Number label={t('users.bulkReward.goldLabel')} />
+                )}
+              </form.AppField>
+              <form.AppField name="energy">
+                {(field) => (
+                  <field.Number label={t('users.bulkReward.energyLabel')} />
                 )}
               </form.AppField>
             </div>

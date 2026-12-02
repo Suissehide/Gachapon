@@ -58,6 +58,7 @@ export interface RewardsDomainInterface {
     dust: number
     xp: number
     gold: number
+    energy: number
     cardRarity?: CardRarity
     labelFr?: string
     labelEn?: string

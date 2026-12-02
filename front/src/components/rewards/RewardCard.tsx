@@ -162,6 +162,16 @@ function amounts(reward: PendingReward): ReactNode {
       />,
     )
   }
+  if (r.energy) {
+    parts.push(
+      <Amount
+        key="energy"
+        icon={<Zap className="h-3 w-3 text-primary" />}
+        value={r.energy}
+        unit={i18n.t('common:currency.energy.singular')}
+      />,
+    )
+  }
   if (r.cardRarity) {
     const color = RARITY_HEX[r.cardRarity]
     parts.push(

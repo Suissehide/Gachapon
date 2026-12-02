@@ -81,6 +81,7 @@ export const useClaimReward = () => {
       // Progress advances on every claim, not only on unlock — refresh.
       qc.invalidateQueries({ queryKey: ['achievements'] })
       qc.invalidateQueries({ queryKey: ['tokens', 'balance'] })
+      qc.invalidateQueries({ queryKey: ['combat', 'points'] })
       qc.invalidateQueries({ queryKey: ['collection'] })
       void fetchMe()
       if (result.unlockedAchievements?.length) {
@@ -123,6 +124,7 @@ export const useClaimAllRewards = () => {
       // Progress advances on every claim, not only on unlock — refresh.
       qc.invalidateQueries({ queryKey: ['achievements'] })
       qc.invalidateQueries({ queryKey: ['tokens', 'balance'] })
+      qc.invalidateQueries({ queryKey: ['combat', 'points'] })
       qc.invalidateQueries({ queryKey: ['collection'] })
       void fetchMe()
       if (result?.unlockedAchievements?.length) {

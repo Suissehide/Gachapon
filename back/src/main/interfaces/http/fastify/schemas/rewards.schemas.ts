@@ -18,6 +18,7 @@ const rewardAmountsSchema = z.object({
   dust: z.number().int(),
   xp: z.number().int(),
   gold: z.number().int().optional(),
+  energy: z.number().int().optional(),
   cardRarity: cardRarityEnum.nullable().optional(),
 })
 
