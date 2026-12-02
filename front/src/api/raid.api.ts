@@ -61,6 +61,7 @@ export type RaidAttackResult = GridBattleBase & {
   maxHp: number
   killed: boolean
   newTiers: RaidTierView[]
+  attackReward: { gold: number; dust: number }
   attacksRemainingToday: number
 }
 
