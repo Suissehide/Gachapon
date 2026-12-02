@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "front",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "front", "run", "dev", "--", "--port", "4269", "--strictPort"],
+      "port": 4269,
+      "url": "http://gachapon.localhost:4269"
+    },
+    {
+      "name": "back",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "back", "run", "dev"],
+      "port": 3001
+    }
+  ]
+}
