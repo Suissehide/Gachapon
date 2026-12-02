@@ -13,7 +13,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TeamUnit } from '../../api/combat.api.ts'
@@ -246,6 +246,7 @@ function TowerFloorsPage() {
           <FloorList
             status={tower.status}
             floors={tower.data?.floors ?? []}
+            highestFloor={tower.data?.highestFloor ?? 0}
             onFight={setPrep}
           />
         </>
@@ -565,13 +566,28 @@ function TowerPrepPopup({
 function FloorList({
   status,
   floors,
+  highestFloor,
   onFight,
 }: {
   status: 'pending' | 'error' | 'success'
   floors: TowerFloorView[]
+  highestFloor: number
   onFight: (floor: TowerFloorView) => void
 }) {
   const { t } = useTranslation('combat')
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // Amène le dernier étage acquis à l'écran, à l'ouverture comme au retour
+  // d'un combat.
+  useEffect(() => {
+    if (status !== 'success' || highestFloor < 1) {
+      return
+    }
+    listRef.current
+      ?.querySelector(`[data-floor="${highestFloor}"]`)
+      ?.scrollIntoView({ block: 'center' })
+  }, [status, highestFloor])
+
   if (status === 'pending') {
     return (
       <p className="mt-10 text-center text-text-light">
@@ -590,7 +606,7 @@ function FloorList({
     )
   }
   return (
-    <div className="flex flex-col gap-2.5">
+    <div ref={listRef} className="flex flex-col gap-2.5">
       {floors.map((floor) => (
         <FloorRow
           key={floor.index}
@@ -741,6 +757,7 @@ function FloorRow({
 
   return (
     <div
+      data-floor={floor.index}
       className={`flex items-center justify-between gap-3 rounded-2xl border-[1.5px] p-4 transition-all ${floorStateClasses(floor)}`}
     >
       <div className="min-w-0">
