@@ -393,6 +393,7 @@
     "bossDefeatedExclaim": "Boss defeated!",
     "rewardsClaimed": "Rewards claimed",
     "damageDealt": "{{count}} damage",
+    "attackReward": "Attack reward",
     "tiersCrossed_one": "Tier crossed for the whole team",
     "tiersCrossed_other": "Tiers crossed for the whole team",
     "coins": "Coins",

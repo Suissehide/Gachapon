@@ -210,6 +210,11 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // les lots croissent plus vite que les PV et monter en difficulté devient
   // un farm plus rentable. L'invariant est gardé par un test unitaire.
   'raid.levelRewardPct': 50,
+  // Gain fixe de CHAQUE attaque, versé directement (hors boîte de
+  // récompenses), même à 0 dégât. Volontairement faible : les paliers
+  // restent la vraie paie du raid.
+  'raid.attackGold': 150,
+  'raid.attackDust': 30,
   // Duel de tirage : chaque joueur engage ses `pullCount` prochains tirages,
   // a `acceptHours` pour accepter et `deadlineHours` pour les faire.
   'duel.pullCount': 5,

@@ -111,6 +111,8 @@ export type RaidAttackResult = {
   killed: boolean
   /** Paliers franchis PAR CETTE attaque — tous ceux reçus, pour la première attaque du joueur sur ce raid (écran de résultat). */
   newTiers: RaidTierView[]
+  /** Gain fixe de l'attaque, déjà crédité sur le compte. */
+  attackReward: { gold: number; dust: number }
   attacksRemainingToday: number
 }
 

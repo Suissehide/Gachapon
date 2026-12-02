@@ -96,6 +96,8 @@ export const CONFIG_KEYS = [
   'raid.minMembers',
   'raid.levelHpBonusPct',
   'raid.levelRewardPct',
+  'raid.attackGold',
+  'raid.attackDust',
   'duel.pullCount',
   'duel.acceptHours',
   'duel.deadlineHours',
