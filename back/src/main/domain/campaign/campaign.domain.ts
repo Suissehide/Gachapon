@@ -55,6 +55,7 @@ import {
   hasCampaignEncounter,
   wandererEncounter,
 } from '../content/monsters/encounters'
+import { withSpellLines } from '../content/spells/describe-spell'
 import { creditTokensInTx } from '../economy/token-credit'
 import {
   INITIAL_SUBSTATS_BY_RARITY,
@@ -574,11 +575,14 @@ type StageBattle = {
   teamB: GridUnit[]
 }
 
-const toPrep = ({ board, theme, teamA, teamB }: StageBattle): BattlePrep => ({
-  board: boardView(board, theme),
-  teamA,
-  teamB,
-})
+const toPrep = ({ board, theme, teamA, teamB }: StageBattle): BattlePrep => {
+  const locale = getCurrentLocale() === 'EN' ? 'en' : 'fr'
+  return {
+    board: boardView(board, theme),
+    teamA: withSpellLines(teamA, locale),
+    teamB: withSpellLines(teamB, locale),
+  }
+}
 
 interface StageSimCtx {
   cfg: Record<(typeof STAGE_SIM_CONFIG_KEYS)[number], number>

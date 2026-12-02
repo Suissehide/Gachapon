@@ -209,7 +209,7 @@ function CampaignPage() {
   const currentPC = points.data?.combatPoints ?? 0
   const battleCost = points.data?.battleCost ?? 1
   const sweepCost = points.data?.sweepCost ?? 1
-  const canBattle = currentPC >= battleCost && hasTeam
+  const canBattle = currentPC >= battleCost
 
   const handleFight = () => {
     if (!prep) {
@@ -802,13 +802,10 @@ function PrepModal({
   const rp = stage.rewardPreview
   const isCleared = stage.status === 'cleared'
   const { loot, farmDrop } = stageLoot(rp, isCleared)
-  // Le libellé dit POURQUOI c'est bloqué : une équipe vide prime sur
-  // l'énergie, sinon on annoncerait « énergie insuffisante » à tort.
-  const fightLabel = team.length
-    ? currentPC < battleCost
+  const fightLabel =
+    currentPC < battleCost
       ? t('combat:battlePrep.reason.energyInsufficient')
       : t('combat:campaign.fight')
-    : t('combat:battlePrep.reason.teamRequired')
   // `formatPct` garde deux décimales sous 1 % : une chance à 0,005 s'affiche
   // « 0,5 » au lieu d'être masquée par un arrondi à 0.
   const fmtPct = (frac: number) => formatPct(frac * 100, locale)

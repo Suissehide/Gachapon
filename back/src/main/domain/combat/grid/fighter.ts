@@ -28,6 +28,8 @@ export type Fighter = {
   /** Instant à partir duquel elle peut frapper. */
   attackReadyAt: number
   targetId: string | null
+  /** Instant de son bond d'ouverture, tant qu'il n'a pas eu lieu. */
+  leapAt: number | null
   book: StatusBook
   energy: number
   /** Instant jusqu'auquel l'énergie gagnée avec le temps est comptée. */
@@ -91,6 +93,7 @@ export function newFighter(unit: GridUnit, side: GridSide): Fighter {
     busyUntil: 0,
     attackReadyAt: 0,
     targetId: null,
+    leapAt: null,
     book: emptyBook(),
     energy: unit.spell?.startEnergy ?? 0,
     energyAt: 0,

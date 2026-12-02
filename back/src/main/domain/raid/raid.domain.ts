@@ -179,6 +179,8 @@ export class RaidDomain implements IRaidDomain {
         'combat.baseArmorPen',
         'combat.baseLifesteal',
         'raid.attacksPerDay',
+        'raid.attackGold',
+        'raid.attackDust',
         ...SET_BONUS_CONFIG_KEYS,
       ),
       this.#teamProgressionDomain.raidAttacksBonusForTeam(teamId),
@@ -270,6 +272,17 @@ export class RaidDomain implements IRaidDomain {
           await tx.raidAttack.create({
             data: { raidId: raid.id, userId, damage, seed, userCardIds },
           })
+          const attackReward = {
+            gold: cfg['raid.attackGold'],
+            dust: cfg['raid.attackDust'],
+          }
+          await tx.user.update({
+            where: { id: userId },
+            data: {
+              gold: { increment: attackReward.gold },
+              dust: { increment: attackReward.dust },
+            },
+          })
 
           const newTiers = await this.#grantCrossedTiers(
             tx,
@@ -292,6 +305,7 @@ export class RaidDomain implements IRaidDomain {
             maxHp,
             killed,
             newTiers,
+            attackReward,
             attacksRemainingToday: attacksRemaining(used + 1, perDay),
           }
         },

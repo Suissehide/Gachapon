@@ -32,7 +32,11 @@
     "boostPulls_one": "{{count}} pull",
     "boostPulls_other": "{{count}} pulls",
     "pityAstral": "Astral pity",
-    "pityComet": "Constellation pity"
+    "pityComet": "Constellation pity",
+    "pityFire": "Fire pity",
+    "pityWater": "Water pity",
+    "pityNature": "Nature pity",
+    "pityEarth": "Earth pity"
   },
   "feed": {
     "variantBrilliant": "BRILLIANT",

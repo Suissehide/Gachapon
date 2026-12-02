@@ -28,6 +28,8 @@ export type GridRules = {
   castMs: number
   /** Durée d'animation d'un déplacement forcé. */
   displaceMs: number
+  /** Attente d'un bond d'ouverture, le temps que les lignes s'engagent. */
+  openingLeapMs: number
   /** Intervalle des dégâts sur la durée et de la régénération. */
   tickMs: number
   maxDotStacks: number
@@ -59,6 +61,7 @@ export const DEFAULT_GRID_RULES: GridRules = {
   energyPerHpPctLost: 1.5,
   castMs: 500,
   displaceMs: 250,
+  openingLeapMs: 1000,
   tickMs: 1000,
   maxDotStacks: 3,
   controlImmunityMs: 3000,

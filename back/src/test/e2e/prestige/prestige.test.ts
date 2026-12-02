@@ -13,7 +13,6 @@ const START_FIELDS = [
   'gold',
   'dust',
   'pityCurrent',
-  'combatPoints',
   'tokens',
   'featuredCardIds',
   'lastTokenAt',
@@ -225,6 +224,8 @@ describe('Prestige', () => {
       expect({ field, value: user[field] }).toEqual({ field, value: freshUser[field] })
     }
     expect(user.tokens).toBe(10)
+    // Énergie pleine, au plafond de base : l'arbre vient d'être vidé.
+    expect(user.combatPoints).toBe(await (app as any).iocContainer.configService.get('combat.pointsMax'))
     expect(user.skillPoints).toBe(15)
     expect(user.prestigeRank).toBe(1)
     expect(user.streakDays).toBe(9)
@@ -382,6 +383,23 @@ describe('Prestige', () => {
     const res = await post(u.cookie, u.username)
     expectBlocked(res, 'prestige.blocked.pendingRewards')
     await expectUntouched(u.id)
+  })
+
+  it('après un prestige, les quêtes uniques se refont', async () => {
+    await (app as any).iocContainer.questsDomain.bootstrap()
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const quest = await prisma.quest.findFirst({ where: { key: 'first_pull' } })
+    await prisma.userQuest.create({
+      data: { userId: u.id, questId: quest.id, periodKey: 'oneshot', progress: 1, completed: true, completedAt: new Date() },
+    })
+    await prisma.userReward.create({
+      data: { userId: u.id, rewardId: quest.rewardId, source: 'QUEST', sourceId: 'first_pull:oneshot', claimedAt: new Date() },
+    })
+    expect((await post(u.cookie, u.username)).statusCode).toBe(200)
+
+    expect(await prisma.userQuest.count({ where: { userId: u.id, periodKey: 'oneshot' } })).toBe(0)
+    expect(await prisma.userReward.count({ where: { userId: u.id, sourceId: 'first_pull:oneshot' } })).toBe(0)
   })
 
   it('après un prestige, le palier du niveau 10 est repayé', async () => {

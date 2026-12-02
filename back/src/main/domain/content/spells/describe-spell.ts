@@ -51,7 +51,11 @@ function parts(effect: Effect, l: SpellLocale): string {
 
 const SHAPES: Record<Shape['type'], (shape: Shape, l: SpellLocale) => string> =
   {
-    TARGET: () => '',
+    TARGET: (_s, l) =>
+      t(
+        'Touche un seul ennemi : celui que le lanceur attaque.',
+        'Hits a single enemy: the one the caster is attacking.',
+      )[l],
     TARGET_ADJACENT: (_s, l) =>
       t(
         'Touche la cible et les ennemis autour d’elle.',
@@ -346,4 +350,20 @@ export function describeSpellKinds(spell: Spell): string[] {
       e.type === 'STATUS' ? `STATUS:${e.status}` : e.type,
     ),
   ]
+}
+
+/** Les unités d'un combat à préparer, avec ce que fait leur sort, pour l'écran. */
+export function withSpellLines<T extends { spell?: Spell }>(
+  units: T[],
+  locale: SpellLocale,
+): (T & { spellLines?: string[]; spellKinds?: string[] })[] {
+  return units.map((unit) =>
+    unit.spell
+      ? {
+          ...unit,
+          spellLines: describeSpell(unit.spell, locale),
+          spellKinds: describeSpellKinds(unit.spell),
+        }
+      : unit,
+  )
 }

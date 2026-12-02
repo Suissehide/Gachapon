@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import dayjs from 'dayjs'
 import { CheckCircle2, Gift, Star, Target, Trophy } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/shared/PageHeader'
@@ -10,12 +11,13 @@ import {
   REWARD_TYPE_META,
   REWARD_TYPE_ORDER,
 } from '../../constants/rewardTypes'
+import { cn } from '../../libs/utils'
 import type {
   QuestClaim,
   QuestEntry,
   WeeklyBonus,
 } from '../../queries/useQuests'
-import { useQuests } from '../../queries/useQuests'
+import { isClaimable, useQuests } from '../../queries/useQuests'
 import { useClaimReward } from '../../queries/useRewards'
 import { useAuthStore } from '../../stores/auth.store'
 
@@ -46,6 +48,20 @@ function QuestsPage() {
   const weeklyDone = data?.weekly.filter((q) => q.completed).length ?? 0
   const oneshotDone = data?.oneshot.filter((q) => q.completed).length ?? 0
 
+  // Amène la première quête à réclamer à l'écran, une fois par visite : les
+  // uniques sont en bas de page, hors de vue en arrivant de la notification.
+  const listRef = useRef<HTMLDivElement>(null)
+  const scrolled = useRef(false)
+  useEffect(() => {
+    if (!data || scrolled.current) {
+      return
+    }
+    scrolled.current = true
+    listRef.current
+      ?.querySelector('[data-claimable]')
+      ?.scrollIntoView({ block: 'center' })
+  }, [data])
+
   return (
     <PageShell>
       <PageHeader
@@ -72,7 +88,7 @@ function QuestsPage() {
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       ) : data ? (
-        <div className="flex flex-col gap-6">
+        <div ref={listRef} className="flex flex-col gap-6">
           {/* ── Hebdomadaires ── */}
           <QuestSection
             icon={<Target className="h-4 w-4" />}
@@ -312,9 +328,14 @@ function ClaimAction({ claim }: { claim: QuestClaim | null }) {
 function WeeklyQuestCard({ quest }: { quest: QuestEntry }) {
   const { name, description, progress, target, completed, reward, claim } =
     quest
+  const claimable = isClaimable(claim, completed)
   return (
     <div
-      className="flex flex-col gap-3 rounded-[16px] border p-4"
+      data-claimable={claimable || undefined}
+      className={cn(
+        'flex flex-col gap-3 rounded-[16px] border p-4',
+        claimable && 'ring-2 ring-primary/50',
+      )}
       style={{
         background: '#fff',
         borderColor: completed ? 'rgba(34,197,94,.3)' : 'rgba(27,23,38,.1)',
@@ -370,9 +391,14 @@ function WeeklyQuestCard({ quest }: { quest: QuestEntry }) {
 function WeeklyBonusCard({ bonus }: { bonus: WeeklyBonus }) {
   const { t } = useTranslation('quests')
   const { completed, reward, claim } = bonus
+  const claimable = isClaimable(claim, completed)
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border px-5 py-4"
+      data-claimable={claimable || undefined}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-4 rounded-[16px] border px-5 py-4',
+        claimable && 'ring-2 ring-primary/50',
+      )}
       style={{
         background: completed ? 'rgba(34,197,94,.05)' : '#fafaf7',
         borderColor: completed ? 'rgba(34,197,94,.3)' : 'rgba(27,23,38,.1)',
@@ -423,9 +449,14 @@ function WeeklyBonusCard({ bonus }: { bonus: WeeklyBonus }) {
 function OneshotQuestRow({ quest }: { quest: QuestEntry }) {
   const { name, description, progress, target, completed, reward, claim } =
     quest
+  const claimable = isClaimable(claim, completed)
   return (
     <div
-      className="flex gap-4 rounded-[14px] border px-4 py-3.5"
+      data-claimable={claimable || undefined}
+      className={cn(
+        'flex gap-4 rounded-[14px] border px-4 py-3.5',
+        claimable && 'ring-2 ring-primary/50',
+      )}
       style={{
         background: '#fff',
         borderColor: completed ? 'rgba(34,197,94,.25)' : 'rgba(27,23,38,.1)',

@@ -32,7 +32,11 @@
     "boostPulls_one": "{{count}} tirage",
     "boostPulls_other": "{{count}} tirages",
     "pityAstral": "Garantie astrale",
-    "pityComet": "Garantie Constellation"
+    "pityComet": "Garantie Constellation",
+    "pityFire": "Garantie Feu",
+    "pityWater": "Garantie Eau",
+    "pityNature": "Garantie Nature",
+    "pityEarth": "Garantie Terre"
   },
   "feed": {
     "variantBrilliant": "BRILLANTE",

@@ -76,5 +76,6 @@ export const raidAttackResponseSchema = z.object({
   maxHp: z.number().int(),
   killed: z.boolean(),
   newTiers: z.array(raidTierViewSchema),
+  attackReward: z.object({ gold: z.number().int(), dust: z.number().int() }),
   attacksRemainingToday: z.number().int(),
 })

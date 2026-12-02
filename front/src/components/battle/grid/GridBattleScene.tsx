@@ -264,10 +264,14 @@ function useCardTexture(imageUrl: string | null): Texture | null {
 
 type Zone = 'A' | 'B' | null
 const ZONE_COLOR = { A: '#f7dfa3', B: '#f4c3cd' } as const
+/** Sort de l'unité choisie : sa zone, et la portée de ses attaques. */
+const MARK_COLOR = { zone: '#a78bfa', reach: '#ddd6fe' } as const
+type Mark = keyof typeof MARK_COLOR | null
 
 function Tile({
   at,
   zone,
+  mark,
   neutral,
   placeable,
   onClick,
@@ -275,6 +279,7 @@ function Tile({
   at: Cell
   /** Le camp dont c'est une case de départ. */
   zone: Zone
+  mark: Mark
   /** Couleur d'une case hors des camps : celle du thème. */
   neutral: string
   placeable: boolean
@@ -309,7 +314,13 @@ function Tile({
       <cylinderGeometry args={[0.95, 0.95, TILE_TOP * 2, 6]} />
       <meshStandardMaterial
         color={
-          hovered && placeable ? '#fbbf24' : zone ? ZONE_COLOR[zone] : neutral
+          hovered && placeable
+            ? '#fbbf24'
+            : mark
+              ? MARK_COLOR[mark]
+              : zone
+                ? ZONE_COLOR[zone]
+                : neutral
         }
         roughness={0.85}
       />
@@ -1318,6 +1329,8 @@ type Props = {
   selected: string | null
   casting: Fighter | null
   onCellClick: (at: Cell) => void
+  /** Cases teintées par le sort de l'unité choisie, en `cellId`. */
+  marks?: { reach: Set<string>; zone: Set<string> }
   /** Appelé quand le canevas est prêt à dessiner. */
   onReady?: () => void
 }
@@ -1331,6 +1344,7 @@ export function GridBattleScene({
   selected,
   casting,
   onCellClick,
+  marks,
   onReady,
 }: Props) {
   const anims = useRef(new Map<string, Anim>())
@@ -1608,6 +1622,13 @@ export function GridBattleScene({
                   ? 'B'
                   : null
             }
+            mark={
+              marks?.zone.has(cellId(at))
+                ? 'zone'
+                : marks?.reach.has(cellId(at))
+                  ? 'reach'
+                  : null
+            }
             neutral={theme.tile}
             placeable={placing && layout.zoneA.has(cellId(at))}
             onClick={() => onCellClick(at)}
@@ -1624,11 +1645,7 @@ export function GridBattleScene({
             placing={placing}
             tickMs={placing ? 400 : tickMs}
             floats={floats.filter((fl) => fl.target === f.id)}
-            onClick={
-              placing && f.side === 'A'
-                ? () => onCellClick(cell(f.c, f.r))
-                : undefined
-            }
+            onClick={placing ? () => onCellClick(cell(f.c, f.r)) : undefined}
           />
         ))}
         <TauntLinks fighters={fighters} />
