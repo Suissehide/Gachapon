@@ -351,3 +351,19 @@ export function describeSpellKinds(spell: Spell): string[] {
     ),
   ]
 }
+
+/** Les unités d'un combat à préparer, avec ce que fait leur sort, pour l'écran. */
+export function withSpellLines<T extends { spell?: Spell }>(
+  units: T[],
+  locale: SpellLocale,
+): (T & { spellLines?: string[]; spellKinds?: string[] })[] {
+  return units.map((unit) =>
+    unit.spell
+      ? {
+          ...unit,
+          spellLines: describeSpell(unit.spell, locale),
+          spellKinds: describeSpellKinds(unit.spell),
+        }
+      : unit,
+  )
+}

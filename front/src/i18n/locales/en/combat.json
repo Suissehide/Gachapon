@@ -362,7 +362,7 @@
       }
     },
     "prep": {
-      "hint": "Tap one of your cards, then a cell in your zone to move it.",
+      "hint": "Tap a card to see its spell, then a cell in your zone to move one of yours.",
       "changeCards": "Change cards",
       "start": "Start the fight"
     },

@@ -82,6 +82,9 @@ export type GridUnit = {
   name?: string
   /** Nom du sort, quand l'appelant le connaît : montré à l'annonce. */
   spellName?: string
+  /** Ce que fait le sort, dans la langue du joueur : à la préparation seulement. */
+  spellLines?: string[]
+  spellKinds?: string[]
   imageUrl?: string | null
   rarity?: string | null
   variant?: string | null

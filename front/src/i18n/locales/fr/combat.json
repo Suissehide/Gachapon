@@ -362,7 +362,7 @@
       }
     },
     "prep": {
-      "hint": "Touche une de tes cartes, puis une case de ta zone pour la déplacer.",
+      "hint": "Touche une carte pour voir son sort, puis une case de ta zone pour déplacer une des tiennes.",
       "changeCards": "Changer les cartes",
       "start": "Lancer le combat"
     },
