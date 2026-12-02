@@ -14,7 +14,9 @@ import { draftPayload, moveCard, type TeamDraft } from '../../team/teamDraft.ts'
 import { Button } from '../../ui/button.tsx'
 import { BattleStage } from './BattleStage.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
-import { type Cell, initialFighters, toAxial } from './replay.ts'
+import { boardCells, type Cell, initialFighters, toAxial } from './replay.ts'
+import { SpellLines } from './SpellLines.tsx'
+import { type SpellShape, spellZone } from './spellZone.ts'
 
 const IDLE_FRAME = { tick: 0, fx: null }
 
@@ -50,6 +52,8 @@ export function BattlePrep({
   const team = useCombatTeam(teamKey)
   const save = useSetCombatTeam(teamKey)
   const [selected, setSelected] = useState<string | null>(null)
+  // Adversaire touché : on montre son sort, il ne se déplace pas.
+  const [inspected, setInspected] = useState<string | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   // Le déplacement en cours d'enregistrement, affiché sans attendre le
   // serveur. Il ne vaut que pour la réponse sur laquelle il a été fait.
@@ -95,11 +99,18 @@ export function BattlePrep({
 
   const clickCell = (at: Cell) => {
     const occupant = fighters.find((f) => f.c === at.c && f.r === at.r)
-    if (occupant && occupant.side !== 'A') {
-      return
+    const enemy = occupant?.side === 'A' ? null : occupant
+    setInspected(enemy && enemy.id !== inspected ? enemy.id : null)
+    if (enemy) {
+      setSelected(null)
+    } else {
+      placeCard(at, occupant?.id)
     }
-    if (!selected || occupant?.id === selected) {
-      setSelected(occupant && occupant.id !== selected ? occupant.id : null)
+  }
+
+  const placeCard = (at: Cell, occupantId: string | undefined) => {
+    if (!selected || occupantId === selected) {
+      setSelected(occupantId && occupantId !== selected ? occupantId : null)
       return
     }
     const mine = fighters.filter((f) => f.side === 'A')
@@ -123,6 +134,15 @@ export function BattlePrep({
     }
   }
 
+  const shownId = inspected ?? selected
+  const shown = [...data.teamA, ...data.teamB].find((u) => u.id === shownId)
+  const caster = fighters.find((f) => f.id === shownId)
+  const shape = (shown?.spell as { shape?: SpellShape } | undefined)?.shape
+  const marks =
+    caster && shape
+      ? spellZone(caster, caster.range, shape, fighters, boardCells(data.board))
+      : undefined
+
   return (
     <BattleStage>
       <GridBattleScene
@@ -131,13 +151,28 @@ export function BattlePrep({
         frame={IDLE_FRAME}
         tickMs={250}
         placing
-        selected={selected}
+        selected={shownId}
         casting={null}
         onCellClick={clickCell}
+        marks={marks}
       />
       <p className="pointer-events-none absolute inset-x-3 top-3 z-40 mx-auto w-fit rounded-full bg-foreground/60 px-3 py-1 text-center text-xs text-white backdrop-blur-sm sm:text-sm">
         {t('combat:grid.prep.hint')}
       </p>
+      {shown?.spellName && shown.spellLines && (
+        <div className="pointer-events-none absolute top-12 left-3 z-40 w-[min(20rem,calc(100%-1.5rem))] rounded-2xl bg-foreground/70 px-3.5 py-3 backdrop-blur-sm">
+          <p className="font-display text-base font-extrabold text-white">
+            {shown.spellName}
+          </p>
+          <p className="text-xs font-semibold text-white/60">{shown.name}</p>
+          <SpellLines
+            dark
+            className="mt-2"
+            lines={shown.spellLines}
+            kinds={shown.spellKinds}
+          />
+        </div>
+      )}
       <div className="absolute inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button variant="glass" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />

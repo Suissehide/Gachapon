@@ -43,6 +43,8 @@ export function toMonsterUnit(input: MonsterUnitInput): GridUnit {
     element: variant.element,
     archetype: variant.archetype,
     spell: variant.spell,
+    spellName: variant.nameFr,
+    spellNameEn: variant.nameEn,
     imageUrl: input.appearance ?? null,
     ...(variant.archetype === 'ASSASSIN' && { openingLeap: true }),
     ...(input.boss && { boss: true }),
