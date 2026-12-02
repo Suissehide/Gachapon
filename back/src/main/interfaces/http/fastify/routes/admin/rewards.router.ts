@@ -16,6 +16,7 @@ export const adminRewardsRouter: FastifyPluginCallbackZod = (fastify) => {
         dust: reward.dust,
         xp: reward.xp,
         gold: reward.gold,
+        energy: reward.energy,
         cardRarity: reward.cardRarity,
         labelFr,
         labelEn,

@@ -10,6 +10,7 @@ export const adminBulkRewardBodySchema = z.object({
     dust: z.number().int().min(0).default(0),
     xp: z.number().int().min(0).default(0),
     gold: z.number().int().min(0).default(0),
+    energy: z.number().int().min(0).default(0),
     cardRarity: z
       .enum(['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'])
       .optional(),

@@ -98,4 +98,31 @@ describe('Admin bulk rewards', () => {
     expect(res.statusCode).toBe(201)
     expect(res.json().count).toBe(1)
   })
+
+  it("envoie de l'énergie, créditée au-delà du plafond à la réclamation", async () => {
+    const prisma = app.iocContainer.postgresOrm.prisma
+    const res = await app.inject({
+      method: 'POST', url: '/admin/rewards/bulk',
+      headers: { cookie: adminCookies },
+      payload: { target: { userIds: [activeUserId] }, reward: { energy: 500 } },
+    })
+    expect(res.statusCode).toBe(201)
+
+    const userReward = await prisma.userReward.findFirstOrThrow({
+      where: { userId: activeUserId, claimedAt: null, reward: { energy: 500 } },
+    })
+    const before = await prisma.user.findUniqueOrThrow({ where: { id: activeUserId } })
+    const login = await app.inject({
+      method: 'POST', url: '/auth/login',
+      payload: { email: `bulkactive${suffix}@test.com`, password: 'Password123!' },
+    })
+    const claim = await app.inject({
+      method: 'POST', url: `/rewards/${userReward.id}/claim`,
+      headers: { cookie: login.headers['set-cookie'] as string },
+    })
+    expect(claim.statusCode).toBe(200)
+
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: activeUserId } })
+    expect(after.combatPoints).toBeGreaterThanOrEqual(before.combatPoints + 500)
+  })
 })

@@ -14,6 +14,7 @@ export type PendingReward = {
     dust: number
     xp: number
     gold: number
+    energy?: number
     cardRarity?: CardRarity | null
   }
   streakMilestone: { day: number; isMilestone: boolean } | null

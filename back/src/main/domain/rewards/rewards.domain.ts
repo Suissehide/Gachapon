@@ -291,6 +291,12 @@ export class RewardsDomain implements RewardsDomainInterface {
       cfg['levelup.refillEnergy'] === 1,
       upgrades,
     )
+    await this.#combatPointsTx.creditInTx(
+      tx,
+      userId,
+      userReward.reward.energy,
+      upgrades,
+    )
 
     // Count AFTER milestone rewards are created so the caller sees the correct
     // pending total. Excludes QUEST rewards — the topbar badge never counts them.
@@ -356,6 +362,7 @@ export class RewardsDomain implements RewardsDomainInterface {
     dust: number
     xp: number
     gold: number
+    energy: number
     cardRarity?: CardRarity
     labelFr?: string
     labelEn?: string
@@ -365,6 +372,7 @@ export class RewardsDomain implements RewardsDomainInterface {
       input.dust > 0 ||
       input.xp > 0 ||
       input.gold > 0 ||
+      input.energy > 0 ||
       !!input.cardRarity
     if (!hasContent) {
       throw Boom.badRequest(errorMessage('rewards.mustGrantAtLeastOneResource'))
@@ -388,6 +396,7 @@ export class RewardsDomain implements RewardsDomainInterface {
             dust: input.dust,
             xp: input.xp,
             gold: input.gold,
+            energy: input.energy,
             cardRarity: input.cardRarity ?? null,
             labelFr: input.labelFr ?? null,
             labelEn: input.labelEn ?? null,
@@ -543,6 +552,12 @@ export class RewardsDomain implements RewardsDomainInterface {
             upgrades,
           )
         }
+        await this.#combatPointsTx.creditInTx(
+          tx,
+          userId,
+          pending.reduce((sum, r) => sum + r.reward.energy, 0),
+          upgrades,
+        )
 
         return {
           tokens: newTokens,

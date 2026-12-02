@@ -41,6 +41,10 @@
     "gold": {
       "singular": "or",
       "plural": "or"
+    },
+    "energy": {
+      "singular": "énergie",
+      "plural": "énergie"
     }
   },
   "multiSelect": {

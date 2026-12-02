@@ -252,6 +252,7 @@
       "dustLabel": "Poussière",
       "xpLabel": "XP",
       "goldLabel": "Or",
+      "energyLabel": "Énergie",
       "rarityLabel": "Carte (rareté)",
       "labelFrField": "Message (français, optionnel)",
       "labelEnField": "Message (anglais, optionnel)",
