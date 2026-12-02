@@ -28,7 +28,8 @@ export const useQuests = () => {
   return query
 }
 
-const isClaimable = (claim: QuestClaim | null, completed: boolean) =>
+/** Quête terminée dont la récompense attend d'être réclamée. */
+export const isClaimable = (claim: QuestClaim | null, completed: boolean) =>
   completed && claim != null && !claim.claimed
 
 /**
