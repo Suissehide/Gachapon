@@ -76,9 +76,9 @@ const ENEMY_TRANSFORMS: Record<
     hp: Math.round(u.hp * 0.85),
     ...(u.spell && { spell: { ...u.spell, startEnergy: u.spell.cost } }),
   }),
-  // Les écarts d'élément doublent (weeklyRules) : contrer paie double, d'où
-  // des ennemis plus solides.
-  ELEMENTAL: (u) => ({ ...u, hp: Math.round(u.hp * 1.1) }),
+  // Seuls les écarts d'élément changent (weeklyRules) : un bonus de PV rendait
+  // injouables les étages où l'équipe de référence subit l'élément.
+  ELEMENTAL: (u) => u,
   // Les ennemis se soignent sur leurs coups.
   VAMPIRIC: (u) => ({ ...u, lifesteal: u.lifesteal + 20 }),
 }

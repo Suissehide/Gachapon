@@ -37,7 +37,7 @@
     },
     "ELEMENTAL": {
       "name": "Elemental",
-      "description": "Element advantage and disadvantage doubled, enemies +10% HP."
+      "description": "Element advantage and disadvantage doubled."
     },
     "VAMPIRIC": {
       "name": "Vampires",
