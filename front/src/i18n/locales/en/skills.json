@@ -176,7 +176,7 @@
   },
   "resetNotice": {
     "title": "Skill tree reworked",
-    "body": "The skill tree has been reworked: all your points have been refunded, for free. Orders, alchemy and the wandering monster now unlock in the tree.",
+    "body": "The skill tree has been reworked: all your points have been refunded, for free.",
     "cta": "See the tree"
   }
 }

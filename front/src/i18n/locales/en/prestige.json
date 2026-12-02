@@ -3,8 +3,8 @@
   "apiTitle": "Prestige",
   "panel": {
     "title": "Prestige",
-    "rank": "Prestige rank: {{rank}}",
-    "points": "Prestige points: {{points}}",
+    "explain": "At the maximum level, start over: each prestige gives you +{{perRank}} skill points from level 1, to go further in the tree.",
+    "current": "Rank {{rank}}: +{{points}} skill points from level 1",
     "button": "Start a prestige"
   },
   "blocker": {
@@ -42,7 +42,6 @@
     "title": "Prestige",
     "message": "Prestige {{rank}} reached: you start over."
   },
-  "balance": "+{{count}} from prestige each run",
   "free": {
     "eyebrow": "Gift",
     "title": "Free prestige",

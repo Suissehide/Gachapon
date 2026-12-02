@@ -15,7 +15,6 @@ import { ConfirmPopup } from '../../components/team/ConfirmPopup.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
 import { useToast } from '../../hooks/useToast.ts'
-import { usePrestigeStatus } from '../../queries/usePrestige.ts'
 import {
   useInvestBatch,
   useResetSkills,
@@ -32,7 +31,6 @@ function SkillsPage() {
   const reset = useResetSkills()
   const investBatch = useInvestBatch()
   const draft = useSkillDraft(state)
-  const { data: prestigeStatus } = usePrestigeStatus()
   const { toast } = useToast()
   const [resetOpen, setResetOpen] = useState(false)
 
@@ -102,11 +100,6 @@ function SkillsPage() {
                   {view.skillPoints}
                 </span>{' '}
                 {t('skills:page.pointsLabel')}
-                {prestigeStatus && prestigeStatus.points > 0 && (
-                  <span className="ml-1 normal-case">
-                    ({t('prestige:balance', { count: prestigeStatus.points })})
-                  </span>
-                )}
               </span>
               {draft.isDirty && (
                 <>

@@ -179,10 +179,14 @@ export function PrestigePanel() {
           {t('panel.title')}
           <PrestigeBadge rank={data.rank} />
         </div>
-        <p className="text-sm text-text-light">
-          {t('panel.rank', { rank: data.rank })} ·{' '}
-          {t('panel.points', { points: data.points })}
+        <p className="max-w-xl text-sm text-text-light">
+          {t('panel.explain', { perRank: data.pointsPerRank })}
         </p>
+        {data.rank > 0 && (
+          <p className="text-sm text-text">
+            {t('panel.current', { rank: data.rank, points: data.points })}
+          </p>
+        )}
         {data.blocker && (
           <p className="text-sm font-semibold text-text">
             {t(`blocker.${data.blocker}`)}

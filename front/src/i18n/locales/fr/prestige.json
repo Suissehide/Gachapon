@@ -3,8 +3,8 @@
   "apiTitle": "Prestige",
   "panel": {
     "title": "Prestige",
-    "rank": "Rang de prestige : {{rank}}",
-    "points": "Points de prestige : {{points}}",
+    "explain": "Au niveau maximum, repars de zéro : chaque prestige te donne +{{perRank}} points de compétence dès le niveau 1, pour aller plus loin dans l'arbre.",
+    "current": "Rang {{rank}} : +{{points}} points de compétence dès le niveau 1",
     "button": "Lancer un prestige"
   },
   "blocker": {
@@ -42,7 +42,6 @@
     "title": "Prestige",
     "message": "Prestige {{rank}} atteint : tu repars de zéro."
   },
-  "balance": "+{{count}} de prestige par partie",
   "free": {
     "eyebrow": "Cadeau",
     "title": "Prestige offert",
