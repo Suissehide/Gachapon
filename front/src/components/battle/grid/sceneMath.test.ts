@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { followPath, type Point, passesOver } from './sceneMath.ts'
+import {
+  followPath,
+  MAX_PINCH,
+  type Point,
+  passesOver,
+  pinchView,
+} from './sceneMath.ts'
 
 const A: Point = [0, 0]
 const B: Point = [1.5, 0.87]
@@ -34,5 +40,59 @@ describe('tir par-dessus un rocher', () => {
   it('ignore un rocher à côté de la ligne ou derrière la cible', () => {
     expect(passesOver(A, C, [[1.5, 1.73]])).toBe(false)
     expect(passesOver(A, C, [[4.5, 0]])).toBe(false)
+  })
+})
+
+describe('zoom à deux doigts', () => {
+  const size: Point = [400, 300]
+  const anchor: Point = [200, 150]
+  const rest = { scale: 1, x: 0, y: 0 }
+
+  it('garde sous les doigts le point pincé', () => {
+    const v = pinchView(
+      rest,
+      { mid: [300, 150], dist: 100 },
+      { mid: [300, 150], dist: 200 },
+      anchor,
+      size,
+    )
+    expect(v.scale).toBe(2)
+    // Le point à +100 px du centre passe à +200 px sans décalage : on le ramène à +100.
+    expect(anchor[0] + v.x + v.scale * 100).toBe(300)
+  })
+
+  it('suit le glissement des deux doigts', () => {
+    const zoomed = { scale: 2, x: 0, y: 0 }
+    const v = pinchView(
+      zoomed,
+      { mid: [200, 150], dist: 100 },
+      { mid: [240, 120], dist: 100 },
+      anchor,
+      size,
+    )
+    expect(v).toEqual({ scale: 2, x: 40, y: -30 })
+  })
+
+  it('ne dézoome pas sous la vue normale, qui revient centrée', () => {
+    const v = pinchView(
+      { scale: 2, x: 80, y: 40 },
+      { mid: [300, 200], dist: 200 },
+      { mid: [300, 200], dist: 50 },
+      anchor,
+      size,
+    )
+    expect(v).toEqual({ scale: 1, x: 0, y: 0 })
+  })
+
+  it('plafonne le zoom et le décalage', () => {
+    const v = pinchView(
+      rest,
+      { mid: [0, 0], dist: 10 },
+      { mid: [0, 0], dist: 1000 },
+      anchor,
+      size,
+    )
+    expect(v.scale).toBe(MAX_PINCH)
+    expect(Math.abs(v.x)).toBeLessThanOrEqual(((MAX_PINCH - 1) * size[0]) / 2)
   })
 })

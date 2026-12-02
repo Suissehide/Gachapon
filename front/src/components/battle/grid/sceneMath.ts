@@ -54,3 +54,42 @@ export function passesOver(from: Point, to: Point, rocks: Point[]): boolean {
     )
   })
 }
+
+/** Zoom et décalage choisis à deux doigts, en pixels d'écran. */
+export type PinchView = { scale: number; x: number; y: number }
+
+export const MAX_PINCH = 3
+
+/**
+ * Vue après un pincement : le point du plateau sous le milieu des doigts au
+ * départ reste sous leur milieu actuel (qui peut s'être déplacé, d'où le
+ * glissement). `anchor` est le point de l'écran autour duquel la caméra zoome.
+ * Bornée : jamais plus petit que la vue normale, ni décalée au point de
+ * laisser un bord vide.
+ */
+export function pinchView(
+  start: PinchView,
+  from: { mid: Point; dist: number },
+  to: { mid: Point; dist: number },
+  anchor: Point,
+  size: Point,
+): PinchView {
+  const scale = Math.min(
+    MAX_PINCH,
+    Math.max(1, (start.scale * to.dist) / from.dist),
+  )
+  const k = scale / start.scale
+  const clamp = (v: number, half: number) =>
+    Math.max(-(scale - 1) * half, Math.min((scale - 1) * half, v))
+  return {
+    scale,
+    x: clamp(
+      to.mid[0] - anchor[0] - k * (from.mid[0] - anchor[0] - start.x),
+      size[0] / 2,
+    ),
+    y: clamp(
+      to.mid[1] - anchor[1] - k * (from.mid[1] - anchor[1] - start.y),
+      size[1] / 2,
+    ),
+  }
+}

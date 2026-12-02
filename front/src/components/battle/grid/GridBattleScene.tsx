@@ -46,7 +46,13 @@ import {
   rimCells,
   type TickFx,
 } from './replay.ts'
-import { followPath, type Point, passesOver } from './sceneMath.ts'
+import {
+  followPath,
+  type PinchView,
+  type Point,
+  passesOver,
+  pinchView,
+} from './sceneMath.ts'
 import { STATUS_ICON } from './statusIcons.ts'
 
 // ── Repère du plateau ────────────────────────────────────────────────────────
@@ -1154,28 +1160,150 @@ function IsoCamera({
   /** Facteur de cadrage : sous 1 pour un grand plateau, au-dessus pour un petit. */
   fit: number
 }) {
+  const view = usePinchZoom()
   useFrame(({ camera, size }) => {
     camera.position.copy(CAM_POS)
-    // Seul mouvement toléré : une brève secousse latérale quand un ultime touche.
+    // Seul mouvement automatique : une brève secousse latérale quand un ultime touche.
     const shake = pulse(nowSec(), shakeAt.current, 0.3)
     if (shake >= 0) {
       const s = Math.sin(shake * 50) * 0.1 * (1 - shake)
       camera.position.x += s
       camera.position.z += s
     }
-    const zoom = Math.min(size.width / VIEW_W, size.height / VIEW_H) * fit
+    const base = Math.min(size.width / VIEW_W, size.height / VIEW_H) * fit
+    const { scale, x, y } = view.current
+    const zoom = base * scale
     camera.zoom = zoom
     camera.lookAt(CAM_LOOK)
     // Le plateau remonte dans le cadre : le bas de l'écran porte les cartes du
     // joueur, et un écran plus haut que le plateau ne laisse pas de vide en haut.
-    const spare = Math.max(0, size.height - (VIEW_H / fit) * zoom)
-    camera.translateY(-(size.height * LIFT + spare * 0.3) / zoom)
+    const spare = Math.max(0, size.height - (VIEW_H / fit) * base)
+    const lift = size.height * LIFT + spare * 0.3
+    view.anchor = [size.width / 2, size.height / 2 - lift]
+    view.size = [size.width, size.height]
+    // Le zoom à deux doigts grossit autour du point ci-dessus, puis décale.
+    camera.translateY(-(lift - y) / zoom)
+    camera.translateX(-x / zoom)
     // Reculée sur son axe (vue orthographique : rien ne change de taille), pour
     // que le sol au bas d'un écran haut ne passe pas derrière la caméra.
     camera.translateZ(CAM_BACK)
     camera.updateProjectionMatrix()
   })
   return null
+}
+
+/**
+ * Pincer à deux doigts zoome sur le plateau, les glisser le déplace ; à la
+ * souris, la molette zoome vers le curseur. Un doigt seul garde son rôle
+ * (toucher une case, faire défiler la page) ; un geste à deux doigts ne vaut
+ * jamais toucher une case.
+ */
+function usePinchZoom() {
+  const el = useThree((s) => s.gl.domElement)
+  const [state] = useState(() => ({
+    current: { scale: 1, x: 0, y: 0 } as PinchView,
+    anchor: [0, 0] as Point,
+    size: [1, 1] as Point,
+  }))
+  useEffect(() => {
+    const touches = new Map<number, Point>()
+    let start: { view: PinchView; mid: Point; dist: number } | null = null
+    // Vrai du deuxième doigt posé jusqu'au dernier levé.
+    let pinching = false
+    const local = (e: MouseEvent): Point => {
+      const r = el.getBoundingClientRect()
+      return [e.clientX - r.left, e.clientY - r.top]
+    }
+    const measure = () => {
+      const [a, b] = [...touches.values()]
+      return {
+        mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Point,
+        dist: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])),
+      }
+    }
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') {
+        return
+      }
+      touches.set(e.pointerId, local(e))
+      if (touches.size === 2) {
+        pinching = true
+        start = { view: state.current, ...measure() }
+      }
+      if (pinching) {
+        e.stopPropagation()
+      }
+    }
+    const move = (e: PointerEvent) => {
+      if (!touches.has(e.pointerId)) {
+        return
+      }
+      touches.set(e.pointerId, local(e))
+      if (!pinching) {
+        return
+      }
+      e.stopPropagation()
+      if (start && touches.size === 2) {
+        state.current = pinchView(
+          start.view,
+          start,
+          measure(),
+          state.anchor,
+          state.size,
+        )
+      }
+    }
+    const up = (e: PointerEvent) => {
+      if (!touches.delete(e.pointerId)) {
+        return
+      }
+      if (pinching) {
+        e.stopPropagation()
+      }
+      start = null
+      if (touches.size === 0) {
+        pinching = false
+      }
+    }
+    const wheel = (e: WheelEvent) => {
+      // Chrome et Edge livrent le pincement du trackpad en molette avec Ctrl, à
+      // petits pas : il zoome toujours le plateau, jamais la page.
+      const pinch = e.ctrlKey
+      // En vue normale, descendre fait défiler la page comme ailleurs.
+      if (!pinch && state.current.scale <= 1 && e.deltaY > 0) {
+        return
+      }
+      e.preventDefault()
+      // Molette en lignes (Firefox) : ramenée en pixels.
+      const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY
+      const at = local(e)
+      state.current = pinchView(
+        state.current,
+        { mid: at, dist: 1 },
+        { mid: at, dist: Math.exp(-delta * (pinch ? 0.01 : 0.002)) },
+        state.anchor,
+        state.size,
+      )
+    }
+    // En capture sur le canevas : les gestes à deux doigts n'atteignent pas
+    // les cases, dont les écouteurs sont sur le conteneur.
+    const opts = { capture: true }
+    el.addEventListener('pointerdown', down, opts)
+    el.addEventListener('pointermove', move, opts)
+    el.addEventListener('pointerup', up, opts)
+    el.addEventListener('pointercancel', up, opts)
+    el.addEventListener('wheel', wheel, { passive: false })
+    // Le navigateur garde le défilement à un doigt mais laisse le pincement.
+    el.style.touchAction = 'pan-x pan-y'
+    return () => {
+      el.removeEventListener('pointerdown', down, opts)
+      el.removeEventListener('pointermove', move, opts)
+      el.removeEventListener('pointerup', up, opts)
+      el.removeEventListener('pointercancel', up, opts)
+      el.removeEventListener('wheel', wheel)
+    }
+  }, [el, state])
+  return state
 }
 
 // ── Scène ────────────────────────────────────────────────────────────────────
