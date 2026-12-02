@@ -27,6 +27,7 @@ type Props = {
   shown: CardVariant
   /** Absent : rangée en lecture seule (collection d'un autre joueur). */
   onPick?: (finish: CardVariant) => void
+  className?: string
 }
 
 /**
@@ -34,7 +35,7 @@ type Props = {
  * l'afficher, verrouillée = grisée avec un cadenas. La pastille de droite
  * donne le bonus de stats cumulé des vernis débloqués.
  */
-export function FinishRow({ finishes, shown, onPick }: Props) {
+export function FinishRow({ finishes, shown, onPick, className }: Props) {
   const { t } = useTranslation('collection')
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
   const bonusPct = Math.round(
@@ -42,7 +43,12 @@ export function FinishRow({ finishes, shown, onPick }: Props) {
   )
 
   return (
-    <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
+    <div
+      className={cn(
+        'mt-2 flex items-center justify-between gap-2 px-0.5',
+        className,
+      )}
+    >
       <fieldset
         className="m-0 flex items-center gap-1.5 border-0 p-0"
         aria-label={t('collection:finish.groupLabel')}

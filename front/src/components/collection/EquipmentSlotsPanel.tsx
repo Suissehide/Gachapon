@@ -101,28 +101,39 @@ export function EquipmentSlotsPanel({ userCardId, rarityHex }: Props) {
 
   return (
     <div className="mt-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
+      {/* En-tête : titre, compteur, filet, puis les deux actions — « Gérer »
+          y remonte depuis le pied de section. */}
+      <div className="mb-2.5 flex items-center gap-2">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
           {t('collection:slotsPanel.title')}
         </p>
+        <p className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-[rgba(27,23,38,0.38)]">
+          <Trans
+            t={t}
+            i18nKey="collection:slotsPanel.equippedCountShort"
+            values={{ count: equippedOnCard.length, total: SLOT_ORDER.length }}
+            components={{ equipped: <b className="text-text" /> }}
+          />
+        </p>
+        <span className="h-px min-w-4 flex-1 bg-[rgba(27,23,38,0.08)]" />
         <Button
           variant="ghost"
           size="sm"
-          className="ml-auto h-6 px-2 font-mono text-[11px] uppercase tracking-[0.08em]"
+          className="h-7 gap-1.5 px-2 text-[12.5px] font-semibold text-[rgba(27,23,38,0.65)]"
           onClick={() => setSwapOpen(true)}
         >
           <Repeat className="h-3.5 w-3.5" />
           {t('collection:slotsPanel.swap')}
         </Button>
-        <p className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-[rgba(27,23,38,0.38)]">
-          <Trans
-            t={t}
-            i18nKey="collection:slotsPanel.equippedCount"
-            count={equippedOnCard.length}
-            values={{ total: SLOT_ORDER.length }}
-            components={{ equipped: <b className="text-text" /> }}
-          />
-        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1.5 px-2 text-[12.5px] font-semibold text-[rgba(27,23,38,0.65)]"
+          onClick={() => openWorkshop()}
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          {t('collection:slotsPanel.manageShort')}
+        </Button>
       </div>
 
       {/* Sets portés : pastille, nom, avancement — le détail vit dans l'atelier. */}
@@ -223,15 +234,6 @@ export function EquipmentSlotsPanel({ userCardId, rarityHex }: Props) {
           )
         })}
       </div>
-
-      <Button
-        variant="outline"
-        onClick={() => openWorkshop()}
-        className="mt-3 h-auto w-full rounded-[11px] border-[rgba(27,23,38,0.14)] py-[9px] text-[13.5px] font-semibold"
-      >
-        <Settings2 className="h-[15px] w-[15px]" />
-        {t('collection:slotsPanel.manage')}
-      </Button>
 
       {swapOpen && (
         <SwapEquipmentPopup
