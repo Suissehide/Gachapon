@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import { rollVictoryDrop } from '../../main/domain/combat/equipment-drop.domain'
-import { freeRuns, withPct } from '../../main/domain/combat/free-battle'
+import { battleRefund, freeRuns, withPct } from '../../main/domain/combat/free-battle'
 import {
   discountedUpgradeGoldCost,
   upgradeGoldCost,
@@ -50,5 +50,22 @@ describe('effets de farm et nœuds à compromis', () => {
     expect(rollVictoryDrop(40, cfg, () => 0.6, 30).dust).toBe(156)
     expect(rollVictoryDrop(40, cfg, () => 0.6, -12).dust).toBe(106)
     expect(rollVictoryDrop(40, cfg, () => 0.6).dust).toBe(120)
+  })
+})
+
+describe('battleRefund', () => {
+  it('Endurant rembourse tout, quelle que soit l’issue', () => {
+    expect(battleRefund(5, true, true, 75)).toBe(5)
+    expect(battleRefund(5, false, true, 75)).toBe(5)
+  })
+
+  it('Retraite rend une part d’une défaite, arrondie à l’inférieur', () => {
+    expect(battleRefund(5, false, false, 25)).toBe(1)
+    expect(battleRefund(5, false, false, 75)).toBe(3)
+    expect(battleRefund(5, false, false, 0)).toBe(0)
+  })
+
+  it('ne rend rien sur une victoire', () => {
+    expect(battleRefund(5, true, false, 75)).toBe(0)
   })
 })

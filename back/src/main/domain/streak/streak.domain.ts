@@ -72,6 +72,7 @@ export class StreakDomain {
   readonly #userRewardRepository: IocContainer['userRewardRepository']
   readonly #achievementsDomain: AchievementsDomainInterface
   readonly #returnBonusDomain: IocContainer['returnBonusDomain']
+  readonly #skillTreeRepository: IocContainer['skillTreeRepository']
 
   constructor({
     userRepository,
@@ -79,8 +80,10 @@ export class StreakDomain {
     userRewardRepository,
     achievementsDomain,
     returnBonusDomain,
+    skillTreeRepository,
   }: Pick<
     IocContainer,
+    | 'skillTreeRepository'
     | 'userRepository'
     | 'streakMilestoneRepository'
     | 'userRewardRepository'
@@ -92,6 +95,7 @@ export class StreakDomain {
     this.#userRewardRepository = userRewardRepository
     this.#achievementsDomain = achievementsDomain
     this.#returnBonusDomain = returnBonusDomain
+    this.#skillTreeRepository = skillTreeRepository
   }
 
   /** Call this inside an existing transaction after successful auth. */
@@ -125,6 +129,8 @@ export class StreakDomain {
       bestStreak: newBestStreak,
       lastLoginAt: new Date(),
     })
+
+    await this.#grantWakeTokensInTx(tx, userId)
 
     // Check for an exact milestone match first, then fall back to the daily default
     const milestone =
@@ -167,5 +173,28 @@ export class StreakDomain {
         : []
 
     return unlocks
+  }
+
+  /** « Réveil » : jetons de la première connexion du jour, un lot par jour UTC. */
+  async #grantWakeTokensInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+  ): Promise<void> {
+    const { wakeTokens } = await this.#skillTreeRepository.getEffectsForUser(
+      userId,
+      tx,
+    )
+    if (wakeTokens <= 0) {
+      return
+    }
+    const reward = await tx.reward.create({
+      data: { tokens: wakeTokens, labelFr: 'Réveil', labelEn: 'Wake-up' },
+    })
+    await this.#userRewardRepository.upsertInTx(tx, {
+      userId,
+      rewardId: reward.id,
+      source: 'STREAK',
+      sourceId: `wake:${new Date().toISOString().slice(0, 10)}`,
+    })
   }
 }

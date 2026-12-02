@@ -48,6 +48,9 @@ const NEUTRAL_EFFECTS: UserUpgradeEffects = {
   farmGoldPct: 0,
   cardLevelGoldDiscount: 0,
   freeBattleChance: 0,
+  wakeTokens: 0,
+  retreatEnergyPct: 0,
+  duplicateEchoChance: 0,
 }
 
 export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
@@ -181,6 +184,15 @@ export function getSkillEffects(rows: SkillEffectRow[]): UserUpgradeEffects {
         result.dropBonus += row.effect
         result.farmGoldPct -= malus
         result.farmDustPct -= malus
+        break
+      case 'WAKE_TOKENS':
+        result.wakeTokens += row.effect
+        break
+      case 'RETREAT_ENERGY':
+        result.retreatEnergyPct += row.effect
+        break
+      case 'DUPLICATE_ECHO':
+        result.duplicateEchoChance += row.effect
         break
       case 'TRADE_ENDURANCE':
         result.freeBattleChance += row.effect

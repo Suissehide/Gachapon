@@ -144,9 +144,7 @@ function SkillsPage() {
         />
       </div>
 
-      <div className="mx-auto w-full max-w-5xl px-4 pb-4">
-        <PrestigePanel />
-      </div>
+      <PrestigePanel />
 
       {/* Légende — same container as the header */}
       <div className="border-t" style={{ borderColor: 'rgba(27,23,38,.08)' }}>

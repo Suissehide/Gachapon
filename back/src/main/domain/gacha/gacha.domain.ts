@@ -416,33 +416,20 @@ function drawCapsule(
   return { card, isGolden }
 }
 
-/** Garantie d'un tirage de capsule : l'astrale et la Constellation ont la
- *  leur (colonne de la capsule), les élémentaires partagent celle des jetons
- *  (User.pityCurrent). `persist` dit quoi réécrire dans chaque colonne après
- *  le lot. */
-function capsulePityPlan(
-  type: CapsuleType,
-  cfg: PullCfg,
-  capsuleRowPity: number,
-  userPity: number,
-) {
-  if (type === 'ASTRAL' || type === 'COMET') {
-    return {
-      threshold:
-        type === 'ASTRAL' ? cfg.astralPityThreshold : cfg.cometPityThreshold,
-      start: capsuleRowPity,
-      persist: (final: number) => ({ capsuleRow: final, user: userPity }),
-    }
+/** Seuil de garantie d'une capsule. Chaque type a son compteur (colonne de
+ *  la ligne d'inventaire) ; les élémentaires prennent le seuil des jetons. */
+function capsulePityThreshold(type: CapsuleType, cfg: PullCfg) {
+  if (type === 'ASTRAL') {
+    return cfg.astralPityThreshold
   }
-  return {
-    threshold: cfg.pityThreshold,
-    start: userPity,
-    persist: (final: number) => ({ capsuleRow: capsuleRowPity, user: final }),
+  if (type === 'COMET') {
+    return cfg.cometPityThreshold
   }
+  return cfg.pityThreshold
 }
 
-/** Source enregistrée sur le tirage : les capsules à pitié propre ont la leur,
- *  ce qui les sort de la fenêtre des paris (wager.repository#countedPullsWindow). */
+/** Source enregistrée sur le tirage. Aucune capsule n'entre dans la fenêtre
+ *  des paris (wager.repository#countedPullsWindow) : toutes ont leur garantie. */
 function capsulePullSource(type: CapsuleType): PullSource {
   if (type === 'ASTRAL' || type === 'COMET') {
     return type
@@ -583,6 +570,13 @@ export class GachaDomain implements GachaDomainInterface {
     )
     const { wasDuplicate, newFinish } =
       await this.#userCardRepository.upsertInTx(tx, userId, card.id, variant)
+    // « Écho » : une copie de plus, sans vernis, pour l'ascension.
+    if (
+      wasDuplicate &&
+      Math.random() < (cfg.upgrades.duplicateEchoChance ?? 0) / 100
+    ) {
+      await this.#userCardRepository.upsertInTx(tx, userId, card.id, 'NORMAL')
+    }
     const pull = await this.#gachaPullRepository.createInTx(tx, {
       userId,
       cardId: card.id,
@@ -1029,13 +1023,8 @@ export class GachaDomain implements GachaDomainInterface {
     const totalXp = xpPerPullBonused * count
     const oldLevel = levelAt(user.xp)
     let runningXp = user.xp
-    const pity = capsulePityPlan(
-      type,
-      cfg,
-      capsule?.pityCurrent ?? 0,
-      user.pityCurrent,
-    )
-    let capsulePity = pity.start
+    const pityThreshold = capsulePityThreshold(type, cfg)
+    let capsulePity = capsule?.pityCurrent ?? 0
     const pulls: PullBatchResult['pulls'] = []
     for (let i = 0; i < count; i++) {
       const { card, isGolden } = drawCapsule(
@@ -1043,7 +1032,7 @@ export class GachaDomain implements GachaDomainInterface {
         normalPool,
         capsulePool,
         capsulePity,
-        pity.threshold,
+        pityThreshold,
       )
       const { pull, wasDuplicate, newFinish, unlockedAchievements } =
         await this.#recordPullInTx(
@@ -1080,7 +1069,7 @@ export class GachaDomain implements GachaDomainInterface {
       userId,
       type,
       paidCount,
-      pity.persist(capsulePity).capsuleRow,
+      capsulePity,
     )
     const newLevel = levelAt(user.xp + totalXp)
     const gained = skillPointsGained(oldLevel, newLevel)
@@ -1092,7 +1081,7 @@ export class GachaDomain implements GachaDomainInterface {
       state.overflowDustGained,
       totalXp,
       newLevel,
-      pity.persist(capsulePity).user,
+      user.pityCurrent,
       state.newLastTokenAt,
       gained > 0 ? gained : undefined,
     )

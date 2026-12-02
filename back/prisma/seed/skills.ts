@@ -158,24 +158,21 @@ export async function seedSkills(tx: Tx) {
       },
     },
   })
-  const tropPlein = await tx.skillNode.create({
+  const reveil = await tx.skillNode.create({
     data: {
       branchId: flux.id,
-      ...SKILL_NODE_TEXT.tropPlein,
-      icon: 'Droplets',
+      ...SKILL_NODE_TEXT.reveil,
+      icon: 'Sunrise',
       maxLevel: 3,
-      effectType: 'TOKEN_OVERFLOW_DUST',
+      effectType: 'WAKE_TOKENS',
       posX: 0,
       posY: -504,
-      // En tension volontaire avec Stockage : plus la réserve est grande,
-      // moins on déborde. Qui maxe l'un n'a pas besoin de l'autre — c'est
-      // l'arbitrage que le nœud apporte, à la place du doublon de
-      // MULTI_TOKEN_CHANCE qu'il portait avant.
+      // Jetons versés à la première connexion du jour : récompense le joueur régulier.
       levels: {
         create: [
-          { level: 1, effect: 10 },
-          { level: 2, effect: 20 },
-          { level: 3, effect: 30 },
+          { level: 1, effect: 2, cost: 2 },
+          { level: 2, effect: 4, cost: 2 },
+          { level: 3, effect: 6, cost: 2 },
         ],
       },
     },
@@ -185,22 +182,18 @@ export async function seedSkills(tx: Tx) {
       branchId: flux.id,
       ...SKILL_NODE_TEXT.ferveur,
       icon: 'BookOpen',
-      maxLevel: 8,
+      maxLevel: 5,
       effectType: 'PULL_XP_BONUS',
       posX: -144,
       posY: -504,
-      // Peu de niveaux, chacun à 2 points : même plafond et même coût total
-      // qu'une longue courbe, sans douze clics pour la remplir.
+      // Se multiplie avec Vétéran et le bonus d'XP d'équipe : plafond bas.
       levels: {
         create: [
-          { level: 1, effect: 5, cost: 2 },
-          { level: 2, effect: 10, cost: 2 },
-          { level: 3, effect: 15, cost: 2 },
-          { level: 4, effect: 20, cost: 2 },
-          { level: 5, effect: 25, cost: 2 },
-          { level: 6, effect: 30, cost: 2 },
-          { level: 7, effect: 35, cost: 2 },
-          { level: 8, effect: 40, cost: 2 },
+          { level: 1, effect: 4 },
+          { level: 2, effect: 8 },
+          { level: 3, effect: 12 },
+          { level: 4, effect: 16 },
+          { level: 5, effect: 20 },
         ],
       },
     },
@@ -244,14 +237,14 @@ export async function seedSkills(tx: Tx) {
       },
       {
         fromNodeId: multiToken.id,
-        toNodeId: tropPlein.id,
+        toNodeId: reveil.id,
         minLevel: 1,
         sourceHandle: 's-top',
         targetHandle: 't-left',
       },
       {
         fromNodeId: tirageGratuitFlux.id,
-        toNodeId: tropPlein.id,
+        toNodeId: reveil.id,
         minLevel: 1,
         sourceHandle: 's-top',
         targetHandle: 't-right',
@@ -421,6 +414,25 @@ export async function seedSkills(tx: Tx) {
       },
     },
   })
+  const echo = await tx.skillNode.create({
+    data: {
+      branchId: fortune.id,
+      ...SKILL_NODE_TEXT.echo,
+      icon: 'Copy',
+      maxLevel: 3,
+      effectType: 'DUPLICATE_ECHO',
+      posX: 792,
+      posY: 120,
+      // Un doublon tiré a cette chance de donner une copie de plus (ascension).
+      levels: {
+        create: [
+          { level: 1, effect: 5, cost: 2 },
+          { level: 2, effect: 10, cost: 2 },
+          { level: 3, effect: 15, cost: 2 },
+        ],
+      },
+    },
+  })
   await tx.skillEdge.createMany({
     data: [
       {
@@ -461,6 +473,13 @@ export async function seedSkills(tx: Tx) {
       {
         fromNodeId: voeuExauce.id,
         toNodeId: prisme.id,
+        minLevel: 1,
+        sourceHandle: 's-right',
+        targetHandle: 't-left',
+      },
+      {
+        fromNodeId: prisme.id,
+        toNodeId: echo.id,
         minLevel: 1,
         sourceHandle: 's-right',
         targetHandle: 't-left',
@@ -512,17 +531,15 @@ export async function seedSkills(tx: Tx) {
       branchId: collection.id,
       ...SKILL_NODE_TEXT.reduction,
       icon: 'BadgePercent',
-      maxLevel: 5,
+      maxLevel: 3,
       effectType: 'SHOP_DISCOUNT',
       posX: 0,
       posY: 336,
       levels: {
         create: [
-          { level: 1, effect: 5 },
-          { level: 2, effect: 9 },
+          { level: 1, effect: 4 },
+          { level: 2, effect: 8 },
           { level: 3, effect: 12 },
-          { level: 4, effect: 15 },
-          { level: 5, effect: 18 },
         ],
       },
     },
@@ -532,20 +549,16 @@ export async function seedSkills(tx: Tx) {
       branchId: collection.id,
       ...SKILL_NODE_TEXT.artisan,
       icon: 'Hammer',
-      maxLevel: 8,
+      maxLevel: 4,
       effectType: 'UPGRADE_DUST_DISCOUNT',
       posX: -144,
       posY: 336,
       levels: {
         create: [
-          { level: 1, effect: 8 },
-          { level: 2, effect: 15 },
-          { level: 3, effect: 21 },
-          { level: 4, effect: 26 },
-          { level: 5, effect: 30 },
-          { level: 6, effect: 32 },
-          { level: 7, effect: 34 },
-          { level: 8, effect: 36 },
+          { level: 1, effect: 5, cost: 2 },
+          { level: 2, effect: 10, cost: 2 },
+          { level: 3, effect: 15, cost: 2 },
+          { level: 4, effect: 20, cost: 2 },
         ],
       },
     },
@@ -763,17 +776,17 @@ export async function seedSkills(tx: Tx) {
       branchId: collection.id,
       ...SKILL_NODE_TEXT.education,
       icon: 'GraduationCap',
-      maxLevel: 10,
+      maxLevel: 4,
       effectType: 'CARD_LEVEL_GOLD_DISCOUNT',
       posX: -216,
       posY: 504,
-      // Paliers de 3 %, les cinq derniers à 2 points.
       levels: {
-        create: Array.from({ length: 10 }, (_, i) => ({
-          level: i + 1,
-          effect: (i + 1) * 3,
-          cost: i < 5 ? 1 : 2,
-        })),
+        create: [
+          { level: 1, effect: 5, cost: 2 },
+          { level: 2, effect: 10, cost: 2 },
+          { level: 3, effect: 15, cost: 2 },
+          { level: 4, effect: 20, cost: 2 },
+        ],
       },
     },
   })
@@ -914,28 +927,18 @@ export async function seedSkills(tx: Tx) {
       branchId: combat.id,
       ...SKILL_NODE_TEXT.veteran,
       icon: 'Medal',
-      maxLevel: 15,
+      maxLevel: 5,
       effectType: 'COMBAT_XP_BONUS',
       posX: -408,
       posY: 144,
-      // Rendements décroissants : les derniers niveaux coûtent 2 points.
+      // Peu de niveaux mais chers : se multiplie avec le bonus d'XP d'équipe.
       levels: {
         create: [
-          { level: 1, effect: 3 },
-          { level: 2, effect: 7 },
-          { level: 3, effect: 10 },
-          { level: 4, effect: 14 },
-          { level: 5, effect: 17 },
-          { level: 6, effect: 20 },
-          { level: 7, effect: 24 },
-          { level: 8, effect: 28 },
-          { level: 9, effect: 32 },
-          { level: 10, effect: 36 },
-          { level: 11, effect: 40, cost: 2 },
-          { level: 12, effect: 45, cost: 2 },
-          { level: 13, effect: 50, cost: 2 },
-          { level: 14, effect: 55, cost: 2 },
-          { level: 15, effect: 60, cost: 2 },
+          { level: 1, effect: 4, cost: 2 },
+          { level: 2, effect: 8, cost: 2 },
+          { level: 3, effect: 12, cost: 2 },
+          { level: 4, effect: 16, cost: 2 },
+          { level: 5, effect: 20, cost: 2 },
         ],
       },
     },
@@ -1001,33 +1004,21 @@ export async function seedSkills(tx: Tx) {
       },
     },
   })
-  const dejaVu = await tx.skillNode.create({
+  const retraite = await tx.skillNode.create({
     data: {
       branchId: combat.id,
-      ...SKILL_NODE_TEXT.dejaVu,
-      icon: 'History',
-      maxLevel: 15,
-      effectType: 'FIRST_CLEAR_BONUS',
+      ...SKILL_NODE_TEXT.retraite,
+      icon: 'Undo2',
+      maxLevel: 3,
+      effectType: 'RETREAT_ENERGY',
       posX: -408,
       posY: 312,
-      // Remontée : seul le premier passage d'un étage en profite, donc la partie qui recommence.
+      // Part de l'énergie rendue après une défaite en campagne ou en tour.
       levels: {
         create: [
-          { level: 1, effect: 4 },
-          { level: 2, effect: 8 },
-          { level: 3, effect: 12 },
-          { level: 4, effect: 16 },
-          { level: 5, effect: 20 },
-          { level: 6, effect: 24 },
-          { level: 7, effect: 28 },
-          { level: 8, effect: 32 },
-          { level: 9, effect: 36 },
-          { level: 10, effect: 40 },
-          { level: 11, effect: 44 },
-          { level: 12, effect: 48 },
-          { level: 13, effect: 52 },
-          { level: 14, effect: 56 },
-          { level: 15, effect: 60 },
+          { level: 1, effect: 25, cost: 2 },
+          { level: 2, effect: 50, cost: 2 },
+          { level: 3, effect: 75, cost: 2 },
         ],
       },
     },
@@ -1036,7 +1027,7 @@ export async function seedSkills(tx: Tx) {
     data: [
       {
         fromNodeId: veteran.id,
-        toNodeId: dejaVu.id,
+        toNodeId: retraite.id,
         minLevel: 1,
         sourceHandle: 's-bottom',
         targetHandle: 't-top',

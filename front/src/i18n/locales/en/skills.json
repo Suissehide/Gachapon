@@ -49,7 +49,10 @@
     "TRADE_SALVAGE": "More gold when salvaging equipment",
     "TRADE_FORGE": "Reduces the gold cost of upgrading equipment",
     "TRADE_PILLAGE": "Raises the rarity of equipment won in combat",
-    "TRADE_ENDURANCE": "Chance for a battle to cost no energy"
+    "TRADE_ENDURANCE": "Chance for a battle to cost no energy",
+    "WAKE_TOKENS": "Free tokens on your first login of the day",
+    "RETREAT_ENERGY": "Energy refunded after a defeat",
+    "DUPLICATE_ECHO": "Chance for a duplicate to give an extra copy"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -98,7 +101,11 @@
     "TRADE_SALVAGE": "+{{value}}%",
     "TRADE_FORGE": "−{{value}}%",
     "TRADE_PILLAGE": "+{{value}}%",
-    "TRADE_ENDURANCE": "{{value}}%"
+    "TRADE_ENDURANCE": "{{value}}%",
+    "WAKE_TOKENS_one": "+{{value}} token",
+    "WAKE_TOKENS_other": "+{{value}} tokens",
+    "RETREAT_ENERGY": "{{value}}%",
+    "DUPLICATE_ECHO": "{{value}}%"
   },
   "page": {
     "breadcrumb": "Skills",

@@ -25,6 +25,7 @@ import {
   victoryDropPreview,
   victoryEquipmentPct,
 } from '../combat/equipment-drop.domain'
+import { battleRefund, freeRuns, withPct } from '../combat/free-battle'
 import { BOARDS, type Board } from '../combat/grid/board'
 import { seatUnits } from '../combat/grid/formation'
 import { gridClearFlags } from '../combat/grid/grid-clear-flags'
@@ -35,7 +36,6 @@ import {
   simulateGridBattle,
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
-import { freeRuns, withPct } from '../combat/free-battle'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import {
   type BoardTheme,
@@ -782,18 +782,16 @@ export class CampaignDomain {
           }
 
           // Endurant : un combat de farm (étage déjà franchi) peut être
-          // remboursé, quelle que soit l'issue.
-          if (
+          // remboursé, quelle que soit l'issue. Sinon Retraite rend une part
+          // de l'énergie d'une défaite.
+          const refund = battleRefund(
+            battleCost,
+            won,
             access.isAlreadyCleared &&
-            freeRuns(1, effects.freeBattleChance, Math.random) === 1
-          ) {
-            await this.#combatPointsTx.creditInTx(
-              tx,
-              userId,
-              battleCost,
-              effects,
-            )
-          }
+              freeRuns(1, effects.freeBattleChance, Math.random) === 1,
+            effects.retreatEnergyPct,
+          )
+          await this.#combatPointsTx.creditInTx(tx, userId, refund, effects)
 
           await tx.battleResult.create({
             data: {

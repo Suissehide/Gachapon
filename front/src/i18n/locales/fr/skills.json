@@ -49,7 +49,10 @@
     "TRADE_SALVAGE": "Plus d’or au recyclage d’équipement",
     "TRADE_FORGE": "Réduit le coût en or d’amélioration d’équipement",
     "TRADE_PILLAGE": "Relève la rareté de l’équipement gagné en combat",
-    "TRADE_ENDURANCE": "Chance qu’un combat ne coûte pas d’énergie"
+    "TRADE_ENDURANCE": "Chance qu’un combat ne coûte pas d’énergie",
+    "WAKE_TOKENS": "Jetons offerts à la première connexion du jour",
+    "RETREAT_ENERGY": "Énergie rendue après une défaite",
+    "DUPLICATE_ECHO": "Chance qu’un doublon donne une copie de plus"
   },
   "formatters": {
     "REGEN": "−{{value}} min",
@@ -98,7 +101,11 @@
     "TRADE_SALVAGE": "+{{value}} %",
     "TRADE_FORGE": "−{{value}} %",
     "TRADE_PILLAGE": "+{{value}} %",
-    "TRADE_ENDURANCE": "{{value}} %"
+    "TRADE_ENDURANCE": "{{value}} %",
+    "WAKE_TOKENS_one": "+{{value}} jeton",
+    "WAKE_TOKENS_other": "+{{value}} jetons",
+    "RETREAT_ENERGY": "{{value}} %",
+    "DUPLICATE_ECHO": "{{value}} %"
   },
   "page": {
     "breadcrumb": "Compétences",
