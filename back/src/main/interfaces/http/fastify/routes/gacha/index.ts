@@ -479,7 +479,7 @@ export const gachaRouter: FastifyPluginCallbackZod = (fastify) => {
       },
     },
     async (request) => {
-      const [capsules, upgrades, cfg, user] = await Promise.all([
+      const [capsules, upgrades, cfg] = await Promise.all([
         userCapsuleRepository.findByUser(request.user.userID),
         skillTreeRepository.getEffectsForUser(request.user.userID),
         configService.getMany(
@@ -487,7 +487,6 @@ export const gachaRouter: FastifyPluginCallbackZod = (fastify) => {
           'comet.pityThreshold',
           'pityThreshold',
         ),
-        userRepository.findById(request.user.userID),
       ])
       return {
         capsules: capsuleTypeEnum.options.map((type) => {
@@ -495,12 +494,9 @@ export const gachaRouter: FastifyPluginCallbackZod = (fastify) => {
           return {
             type,
             quantity: owned?.quantity ?? 0,
-            // L'astrale et la Constellation ont leur garantie ; les
-            // élémentaires partagent celle des jetons.
-            pityCurrent:
-              type === 'ASTRAL' || type === 'COMET'
-                ? (owned?.pityCurrent ?? 0)
-                : (user?.pityCurrent ?? 0),
+            // Chaque capsule a sa garantie ; les élémentaires prennent le
+            // seuil des jetons.
+            pityCurrent: owned?.pityCurrent ?? 0,
             pityThreshold: effectivePityThreshold(
               type === 'ASTRAL'
                 ? cfg['astral.pityThreshold']
