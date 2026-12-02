@@ -3,17 +3,17 @@ import { describe, expect, it } from '@jest/globals'
 import { collectSkillTree } from '../helpers/skill-tree-seed'
 
 describe('seed de l’arbre de compétences', () => {
-  // 234 points : un joueur niveau 100 en a 109, plus 15 par rang de prestige.
-  // L'arbre se remplit donc vers le rang 8 ou 9 ; avant, il faut choisir. Un
+  // 204 points : un joueur niveau 100 en a 109, plus 15 par rang de prestige.
+  // L'arbre se remplit donc vers le rang 7 ; avant, il faut choisir. Un
   // niveau peut coûter plus d'un point : les points sont la somme des coûts.
-  it('déclare 4 branches, 42 nœuds et 234 points investissables', async () => {
+  it('déclare 4 branches, 43 nœuds et 204 points investissables', async () => {
     const { branches, nodes } = await collectSkillTree()
     expect(branches).toHaveLength(4)
-    expect(nodes).toHaveLength(42)
+    expect(nodes).toHaveLength(43)
     const points = nodes
       .flatMap((n) => n.levels)
       .reduce((sum, l) => sum + l.cost, 0)
-    expect(points).toBe(234)
+    expect(points).toBe(204)
   })
 
   it('ne place jamais deux nœuds du même effectType dans TOUT l’arbre', async () => {

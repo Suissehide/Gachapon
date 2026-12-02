@@ -55,6 +55,9 @@ export const EFFECT_DESCRIPTIONS: Record<string, string> = {
   TRADE_FORGE: i18n.t('skills:effectDescriptions.TRADE_FORGE'),
   TRADE_PILLAGE: i18n.t('skills:effectDescriptions.TRADE_PILLAGE'),
   TRADE_ENDURANCE: i18n.t('skills:effectDescriptions.TRADE_ENDURANCE'),
+  WAKE_TOKENS: i18n.t('skills:effectDescriptions.WAKE_TOKENS'),
+  RETREAT_ENERGY: i18n.t('skills:effectDescriptions.RETREAT_ENERGY'),
+  DUPLICATE_ECHO: i18n.t('skills:effectDescriptions.DUPLICATE_ECHO'),
 }
 
 export const EFFECT_TYPES = Object.keys(EFFECT_DESCRIPTIONS)
@@ -148,6 +151,12 @@ export const EFFECT_FORMATTERS: Record<string, (v: number) => string> = {
   TRADE_PILLAGE: (v) => i18n.t('skills:formatters.TRADE_PILLAGE', { value: v }),
   TRADE_ENDURANCE: (v) =>
     i18n.t('skills:formatters.TRADE_ENDURANCE', { value: v }),
+  WAKE_TOKENS: (v) =>
+    i18n.t('skills:formatters.WAKE_TOKENS', { count: v, value: v }),
+  RETREAT_ENERGY: (v) =>
+    i18n.t('skills:formatters.RETREAT_ENERGY', { value: v }),
+  DUPLICATE_ECHO: (v) =>
+    i18n.t('skills:formatters.DUPLICATE_ECHO', { value: v }),
 }
 
 export function formatEffect(effectType: string, value: number): string {

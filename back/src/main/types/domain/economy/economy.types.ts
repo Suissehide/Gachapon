@@ -74,4 +74,10 @@ export type UserUpgradeEffects = {
   cardLevelGoldDiscount: number
   /** « Routine » : % de chance qu'un combat ne coûte pas d'énergie. */
   freeBattleChance: number
+  /** « Réveil » : jetons versés à la première connexion du jour. */
+  wakeTokens: number
+  /** « Retraite » : % de l'énergie du combat rendu après une défaite. */
+  retreatEnergyPct: number
+  /** « Écho » : % de chance qu'un doublon tiré donne une copie de plus. */
+  duplicateEchoChance: number
 }

@@ -69,7 +69,11 @@ describe('StreakDomain.updateStreak', () => {
     grantInTx: jest.fn<(...args: any[]) => Promise<void>>(),
     findPending: jest.fn<(...args: any[]) => Promise<any>>(),
   }
+  const mockSkillTreeRepo = {
+    getEffectsForUser: jest.fn<(...args: any[]) => Promise<any>>(),
+  }
   const domain = new StreakDomain({
+    skillTreeRepository: mockSkillTreeRepo as any,
     userRepository: mockUserRepo as any,
     streakMilestoneRepository: mockMilestoneRepo as any,
     userRewardRepository: mockUserRewardRepo as any,
@@ -84,6 +88,29 @@ describe('StreakDomain.updateStreak', () => {
     mockUserRewardRepo.upsertInTx.mockResolvedValue(undefined)
     mockUserRewardRepo.deleteLegacyDefaultStreakRewardInTx.mockResolvedValue(undefined)
     mockAchievementsDomain.track.mockResolvedValue([])
+    mockSkillTreeRepo.getEffectsForUser.mockResolvedValue({ wakeTokens: 0 })
+  })
+
+  it('Réveil : verse ses jetons une fois par jour, en plus de la série', async () => {
+    mockUserRepo.findByIdOrThrowInTx.mockResolvedValue({
+      lastLoginAt: daysAgo(1), streakDays: 2, bestStreak: 2,
+    })
+    mockMilestoneRepo.findExactMilestoneForDay.mockResolvedValue(null)
+    mockMilestoneRepo.findDefault.mockResolvedValue(null)
+    mockSkillTreeRepo.getEffectsForUser.mockResolvedValue({ wakeTokens: 4 })
+    const create = jest.fn<(...args: any[]) => Promise<any>>().mockResolvedValue({ id: 'rw-wake' })
+
+    await domain.updateStreak('user-1', { reward: { create } } as any)
+
+    expect(create).toHaveBeenCalledWith({
+      data: { tokens: 4, labelFr: 'Réveil', labelEn: 'Wake-up' },
+    })
+    expect(mockUserRewardRepo.upsertInTx).toHaveBeenCalledWith(expect.anything(), {
+      userId: 'user-1',
+      rewardId: 'rw-wake',
+      source: 'STREAK',
+      sourceId: `wake:${new Date().toISOString().slice(0, 10)}`,
+    })
   })
 
   it('grants exact milestone reward when day matches a milestone', async () => {

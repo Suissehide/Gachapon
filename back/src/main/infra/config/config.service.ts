@@ -59,8 +59,10 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // Cadence en BORNE HAUTE (`xp-pacing.test.ts`, joueur qui ne perd jamais et
   // n'est freiné que par l'énergie) et BASSE (`economy-progression.test.ts`,
   // joueur freiné par la difficulté) : la cadence réelle vit entre les deux.
-  'xp.base': 500,
-  'xp.slope': 220,
+  // Cible en borne haute : niveau 30 vers J14, niveau 100 vers J110 avec
+  // tous les bonus d'XP au maximum, J139 avec peu de bonus.
+  'xp.base': 1000,
+  'xp.slope': 440,
   'xp.levelCap': 100,
   'levelup.refillEnergy': 1,
   // Lot unique d'une victoire de farm (`rollVictoryDrop`) : équipement,
@@ -282,7 +284,8 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // `loot` est un POURCENTAGE, pas des minutes : il divise l'intervalle de
   // regeneration (`effectiveRegenInterval`, economy.domain.ts).
   //
-  // Au plafond : loot +40 %, xp +30 %, forge -30 %. Dix rangs coutent dix
+  // Au plafond : loot +40 %, xp +15 %, forge -30 %. L'XP reste plus basse :
+  // elle se multiplie avec Vétéran et la montée de niveau rend l'énergie. Dix rangs coutent dix
   // niveaux d'equipe, des semaines de jeu collectif : l'effet doit depasser
   // celui d'une branche de competences pleine (REGEN, COMBAT_XP_BONUS +17 %,
   // EQUIP_UPGRADE_DISCOUNT -15 %), sinon le choix de l'equipe ne se sent pas.
@@ -308,7 +311,7 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // entier, qui ne se decoupe pas en paliers plus fins. Le plafond a 2 vient
   // de l'equilibrage du raid (voir plus haut), pas de la taille de l'arbre.
   'teamPerk.raid.maxRank': 2,
-  'teamPerk.xp.perRank': 3,
+  'teamPerk.xp.perRank': 1.5,
   'teamPerk.xp.unlockLevel': 1,
   'teamPerk.xp.maxRank': 10,
   'teamPerk.forge.perRank': 3,

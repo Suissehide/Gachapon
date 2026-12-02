@@ -157,6 +157,9 @@ enum SkillEffectType {
   TRADE_FORGE
   TRADE_PILLAGE
   TRADE_ENDURANCE
+  WAKE_TOKENS
+  RETREAT_ENERGY
+  DUPLICATE_ECHO
 }
 
 enum RewardSource {

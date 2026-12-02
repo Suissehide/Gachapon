@@ -1,5 +1,5 @@
 /**
- * Textes de l’arbre de compétences — 4 branches et 42 nœuds.
+ * Textes de l’arbre de compétences — 4 branches et 43 nœuds.
  *
  * Vit sous `src/main/` et non dans `prisma/seed/` parce que du code de
  * PRODUCTION le consomme : le backfill de traductions au démarrage doit lire
@@ -74,12 +74,11 @@ export const SKILL_NODE_TEXT = {
     descriptionFr: 'Chance de tirer sans consommer de jeton',
     descriptionEn: 'Chance to pull without spending a token',
   },
-  tropPlein: {
-    nameFr: 'Trop-plein',
-    nameEn: 'Overflow',
-    descriptionFr:
-      'Les jetons régénérés au-delà du plafond reviennent en poussière',
-    descriptionEn: 'Tokens regenerated past the cap turn into dust',
+  reveil: {
+    nameFr: 'Réveil',
+    nameEn: 'Wake-up',
+    descriptionFr: 'Jetons offerts à la première connexion du jour',
+    descriptionEn: 'Free tokens on your first login of the day',
   },
   ferveur: {
     nameFr: 'Ferveur',
@@ -132,6 +131,12 @@ export const SKILL_NODE_TEXT = {
     nameEn: 'Prism',
     descriptionFr: 'Augmente les chances de variantes Brillante/Holo',
     descriptionEn: 'Increases the odds of Brilliant/Holo variants',
+  },
+  echo: {
+    nameFr: 'Écho',
+    nameEn: 'Echo',
+    descriptionFr: "Chance qu'un doublon tiré donne une copie de plus",
+    descriptionEn: 'Chance for a pulled duplicate to give an extra copy',
   },
   recyclage: {
     nameFr: 'Recyclage',
@@ -205,11 +210,13 @@ export const SKILL_NODE_TEXT = {
     descriptionFr: "Bonus d'XP combat",
     descriptionEn: 'Battle XP bonus',
   },
-  dejaVu: {
-    nameFr: 'Déjà-vu',
-    nameEn: 'Déjà vu',
-    descriptionFr: "Plus d'or et d'XP au premier passage d'un étage",
-    descriptionEn: 'More gold and XP the first time you clear a stage or floor',
+  retraite: {
+    nameFr: 'Retraite',
+    nameEn: 'Retreat',
+    descriptionFr:
+      "Rend une part de l'énergie après une défaite en campagne ou en tour",
+    descriptionEn:
+      'Refunds part of the energy after a defeat in the campaign or a tower',
   },
   apexCombat: {
     nameFr: 'Apogée de Combat',

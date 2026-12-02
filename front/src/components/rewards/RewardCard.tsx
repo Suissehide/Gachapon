@@ -38,11 +38,12 @@ function sourceParts(reward: PendingReward): {
       return {
         head: i18n.t('rewards:source.streak'),
         detail:
-          day === undefined
+          reward.label ??
+          (day === undefined
             ? null
             : day === 0
               ? i18n.t('rewards:source.dailyConnection')
-              : i18n.t('rewards:source.day', { day }),
+              : i18n.t('rewards:source.day', { day })),
       }
     }
     case 'ACHIEVEMENT':
