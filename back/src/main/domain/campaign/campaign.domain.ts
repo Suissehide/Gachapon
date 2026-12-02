@@ -10,6 +10,7 @@ import type { ITeamProgressionDomain } from '../../types/domain/team-progression
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { UserRewardRepositoryInterface } from '../../types/infra/orm/repositories/user-reward.repository.interface'
+import type { Logger } from '../../types/utils/logger'
 import type { CombatStatsBaseline } from '../combat/combat-stats.domain'
 import { CAMPAIGN_TEAM_KEY } from '../combat/combat-team-keys'
 import {
@@ -625,6 +626,7 @@ export class CampaignDomain {
   readonly #cardRepository
   readonly #userCardRepository
   readonly #userCapsuleRepository
+  readonly #logger: Logger
 
   constructor({
     postgresOrm,
@@ -640,6 +642,7 @@ export class CampaignDomain {
     cardRepository,
     userCardRepository,
     userCapsuleRepository,
+    logger,
   }: IocContainer) {
     this.#postgresOrm = postgresOrm
     this.#combatPointsTx = combatPointsTx
@@ -654,6 +657,16 @@ export class CampaignDomain {
     this.#cardRepository = cardRepository
     this.#userCardRepository = userCardRepository
     this.#userCapsuleRepository = userCapsuleRepository
+    this.#logger = logger
+  }
+
+  // Une pièce tirée sans candidat au catalogue : le joueur ne reçoit rien.
+  // Le combat continue, mais le trou doit se voir dans les logs.
+  #logMissingEquipment(rarity: string): null {
+    this.#logger.error(
+      `Campagne : aucune pièce ${rarity} au catalogue d'équipement — vérifier la migration catalogue_equipement`,
+    )
+    return null
   }
 
   /**
@@ -1414,7 +1427,7 @@ export class CampaignDomain {
       picked = this.#pickWeighted(catalog, Math.random)
     }
     if (!picked) {
-      return null
+      return this.#logMissingEquipment(allowedRarities.join('/'))
     }
     return this.#createEquipmentDrop(
       tx,
@@ -1486,6 +1499,8 @@ export class CampaignDomain {
           droppedRarity,
           substatRanges,
         )
+      } else {
+        this.#logMissingEquipment(droppedRarity)
       }
     }
 
@@ -1730,7 +1745,7 @@ export class CampaignDomain {
       Math.random,
     )
     if (!candidate) {
-      return null
+      return this.#logMissingEquipment(droppedRarity)
     }
     return await this.#createEquipmentDrop(
       tx,
