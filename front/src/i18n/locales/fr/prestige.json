@@ -44,10 +44,13 @@
   },
   "balance": "+{{count}} de prestige par partie",
   "free": {
+    "eyebrow": "Cadeau",
     "title": "Prestige offert",
+    "lead": "Les combats vont être entièrement repensés. Repars sur de bonnes bases avec un prestige, sans attendre le niveau maximum ni l'étape 20‑10.",
+    "perkReset": "Tout repart de zéro",
+    "perkPoints": "+{{points}} points de compétence dès le niv. 1",
+    "perkNoRush": "Sans limite de temps",
     "popupTitle": "Utiliser mon prestige offert",
-    "body": "Les combats vont être entièrement repensés. Pour repartir sur de bonnes bases, tu peux lancer un prestige sans avoir atteint le niveau maximum ni terminé l'étape 20-10. Comme un prestige classique, tu repars de zéro (cartes, équipement, monnaies, arbre, campagne, tours) et tu gagnes un rang de prestige, soit +{{points}} points de compétence dès le niveau 1. Rien ne presse : il reste disponible tant que tu ne l'utilises pas.",
-    "later": "Disponible quand tu veux",
     "button": "Utiliser mon prestige offert"
   },
   "gift": {
