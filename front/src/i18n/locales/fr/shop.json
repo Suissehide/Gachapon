@@ -13,7 +13,7 @@
   "apiTitles": {
     "boostConflictTitle": "Boost incompatible",
     "dailyLimitTitle": "Limite atteinte",
-    "energyDailyCapMessage": "Limite quotidienne d'achats d'énergie atteinte",
+    "dailyCapMessage": "Limite quotidienne d'achats atteinte",
     "operations": {
       "loadItems": "Erreur lors de la récupération des articles",
       "purchase": "Erreur lors de l'achat",
@@ -73,7 +73,9 @@
   "offer": {
     "tokenCount_one": "{{count}} jeton",
     "tokenCount_other": "{{count}} jetons",
-    "discount": "−{{pct}} %"
+    "discount": "−{{pct}} %",
+    "dailyLeft_one": "{{count}} restant aujourd'hui",
+    "dailyLeft_other": "{{count}} restants aujourd'hui"
   },
   "comet": {
     "title": "Sélection de la semaine",

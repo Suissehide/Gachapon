@@ -13,7 +13,7 @@
   "apiTitles": {
     "boostConflictTitle": "Incompatible boost",
     "dailyLimitTitle": "Limit reached",
-    "energyDailyCapMessage": "Daily energy purchase limit reached",
+    "dailyCapMessage": "Daily purchase limit reached",
     "operations": {
       "loadItems": "Error loading the items",
       "purchase": "Error during the purchase",
@@ -73,7 +73,9 @@
   "offer": {
     "tokenCount_one": "{{count}} token",
     "tokenCount_other": "{{count}} tokens",
-    "discount": "−{{pct}}%"
+    "discount": "−{{pct}}%",
+    "dailyLeft_one": "{{count}} left today",
+    "dailyLeft_other": "{{count}} left today"
   },
   "comet": {
     "title": "This week's selection",

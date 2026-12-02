@@ -6,6 +6,7 @@ import {
   bossLoot,
   lootTableNormal,
 } from '../../main/domain/content/campaign.definitions'
+import { victoryDropPreview } from '../../main/domain/combat/equipment-drop.domain'
 import { SHOP_ITEMS } from '../../main/domain/content/shop.definitions'
 import { applyPercentDiscount } from '../../main/domain/shared/discount'
 import { DEFAULTS } from '../../main/infra/config/config.service'
@@ -27,7 +28,12 @@ import { collectSkillTree } from '../helpers/skill-tree-seed'
  * packs le fera échouer, ce qui est exactement le but.
  */
 
-/** Poussière par POINT D'ÉNERGIE au meilleur étage de toute la campagne. */
+/**
+ * Poussière par POINT D'ÉNERGIE au meilleur étage de toute la campagne, en
+ * espérance sur le lot unique de farm : la poussière ne tombe qu'une victoire
+ * sur `dustPct` (multipliée), et l'énergie qui tombe à la place rembourse une
+ * part du coût du combat.
+ */
 async function meilleurRendementParEnergie(): Promise<number> {
   let meilleur = 0
   for (let chapitre = 1; chapitre <= CHAPTER_COUNT; chapitre++) {
@@ -39,10 +45,11 @@ async function meilleurRendementParEnergie(): Promise<number> {
       meilleur = Math.max(meilleur, loot.dust)
     }
   }
-  return (
-    (meilleur / DEFAULTS['combat.battleCost']) *
-    (await pireMultiplicateurSkills())
-  )
+  const lot = victoryDropPreview(meilleur, DEFAULTS)
+  const poussiere = (lot.dustPct / 100) * lot.dustAmount
+  const coutNet =
+    DEFAULTS['combat.battleCost'] - (lot.energyPct / 100) * lot.energyAmount
+  return (poussiere / coutNet) * (await pireMultiplicateurSkills())
 }
 
 /** Dernier niveau d'un nœud, lu dans prisma/seed/skills.ts. */
@@ -82,6 +89,17 @@ const REMISE_MAX_PCT = 18
 const prixPaye = (cost: number) => applyPercentDiscount(cost, REMISE_MAX_PCT)
 
 describe("prix des packs d'énergie", () => {
+  it('loggue la marge de chaque pack', async () => {
+    const rendement = await meilleurRendementParEnergie()
+    for (const pack of packs) {
+      const points = (pack.value as { combatPoints: number }).combatPoints
+      console.info(
+        `${pack.nameFr}: ${(prixPaye(pack.cost) / points / rendement).toFixed(2)}× le farm`,
+      )
+    }
+    expect(rendement).toBeGreaterThan(0)
+  })
+
   it('trouve bien des packs à contrôler', () => {
     expect(packs.length).toBeGreaterThan(0)
   })

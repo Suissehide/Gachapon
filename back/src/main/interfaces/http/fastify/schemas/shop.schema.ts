@@ -18,6 +18,9 @@ export const getShopResponseSchema = z.object({
       currency: z.enum(['DUST', 'GOLD']),
       value: z.unknown(),
       activeBoost: z.object({ pullsRemaining: z.number().int() }).nullable(),
+      dailyLimit: z
+        .object({ cap: z.number().int(), used: z.number().int() })
+        .nullable(),
     }),
   ),
 })

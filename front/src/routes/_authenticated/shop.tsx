@@ -309,6 +309,8 @@ function BuyRow({
   const { t } = useTranslation('shop')
   const pct = discountPct(item, offer)
   const funds = item.currency === 'GOLD' ? buy.gold : buy.dust
+  const limit = item.dailyLimit
+  const left = limit ? Math.max(0, limit.cap - limit.used) : null
   return (
     <div className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-card py-1.5 pr-1.5 pl-3">
       <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-text">
@@ -318,15 +320,27 @@ function BuyRow({
             {t('shop:offer.discount', { pct })}
           </Badge>
         )}
+        {left !== null && (
+          <Badge variant={left > 0 ? 'info' : 'neutral'} size="sm">
+            {t('shop:offer.dailyLeft', { count: left })}
+          </Badge>
+        )}
       </span>
-      <PriceButton
-        currency={item.currency}
-        amount={item.cost}
-        buying={buy.buyingId === item.id}
-        bought={buy.boughtId === item.id}
-        disabled={funds < item.cost}
-        onClick={() => buy.onBuy(item)}
-      />
+      {left === 0 && buy.boughtId !== item.id ? (
+        <Button size="price" variant="secondary" disabled className="gap-1.5">
+          <Clock className="h-3.5 w-3.5" />
+          {t('shop:apiTitles.dailyLimitTitle')}
+        </Button>
+      ) : (
+        <PriceButton
+          currency={item.currency}
+          amount={item.cost}
+          buying={buy.buyingId === item.id}
+          bought={buy.boughtId === item.id}
+          disabled={funds < item.cost}
+          onClick={() => buy.onBuy(item)}
+        />
+      )}
     </div>
   )
 }

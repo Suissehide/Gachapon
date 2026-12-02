@@ -35,6 +35,8 @@ export type ShopItem = {
   currency: ShopCurrency
   value: unknown
   activeBoost?: { pullsRemaining: number } | null
+  /** Plafond d'achats du jour propre à l'article (Pack Starter). */
+  dailyLimit?: { cap: number; used: number } | null
 }
 
 export type PurchaseResult = {

@@ -609,6 +609,56 @@ describe('Shop routes', () => {
     expect(res.statusCode).toBe(500)
   })
 
+  it('POST /shop/:id/buy — article à dailyCap : 429 au-delà, compteur dans GET /shop', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+
+    const item = await postgresOrm.prisma.shopItem.create({
+      data: {
+        nameFr: 'Starter cap test',
+        nameEn: 'Starter cap test',
+        descriptionFr: '10 jetons',
+        descriptionEn: '10 tokens',
+        type: 'TOKEN_PACK',
+        cost: 10,
+        currency: 'GOLD',
+        value: { tokens: 10, dailyCap: 2 },
+        isActive: true,
+      },
+    })
+    await postgresOrm.prisma.user.update({
+      where: { id: userId },
+      data: { gold: 10_000 },
+    })
+
+    for (let i = 0; i < 2; i++) {
+      const ok = await app.inject({
+        method: 'POST',
+        url: `/shop/${item.id}/buy`,
+        headers: { cookie: cookies },
+      })
+      expect(ok.statusCode).toBe(200)
+    }
+    const blocked = await app.inject({
+      method: 'POST',
+      url: `/shop/${item.id}/buy`,
+      headers: { cookie: cookies },
+    })
+    expect(blocked.statusCode).toBe(429)
+
+    const shop = await app.inject({
+      method: 'GET',
+      url: '/shop',
+      headers: { cookie: cookies },
+    })
+    const listed = shop.json().items.find((i: any) => i.id === item.id)
+    expect(listed.dailyLimit).toEqual({ cap: 2, used: 2 })
+
+    await postgresOrm.prisma.purchase.deleteMany({
+      where: { shopItemId: item.id },
+    })
+    await postgresOrm.prisma.shopItem.delete({ where: { id: item.id } })
+  })
+
   it('POST /shop/:id/buy — ENERGY_PACK 429 au-delà du cap journalier', async () => {
     const { postgresOrm } = (app as any).iocContainer
 

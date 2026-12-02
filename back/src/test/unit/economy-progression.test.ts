@@ -47,8 +47,15 @@ const pRarity = (p: (typeof POOL)[number]) => (p.cards * p.weight) / TOTAL_WEIGH
 
 // ── Constantes économie (sources réelles) ─────────────────────────────────────
 const REGEN_TOKENS_PER_DAY = (24 * 60) / DEFAULTS.tokenRegenIntervalMinutes
-const bestTokenPack = SHOP_ITEMS.filter((i) => i.type === 'TOKEN_PACK')
-  .map((i) => ({ tokens: (i.value as { tokens: number }).tokens, cost: i.cost }))
+const tokenPacks = SHOP_ITEMS.filter((i) => i.type === 'TOKEN_PACK').map((i) => {
+  const value = i.value as { tokens: number; dailyCap?: number }
+  return { tokens: value.tokens, cost: i.cost, dailyCap: value.dailyCap }
+})
+// Les packs plafonnés (Starter) d'abord, dans leur limite du jour ; le reste
+// de l'or au meilleur ratio des packs sans plafond.
+const cappedTokenPacks = tokenPacks.filter((p) => p.dailyCap !== undefined)
+const bestTokenPack = tokenPacks
+  .filter((p) => p.dailyCap === undefined)
   .sort((a, b) => a.cost / a.tokens - b.cost / b.tokens)[0]
 const LEGENDARY_PRICE = DEFAULTS.dailyShopPriceLegendary
 const XP_BASE = DEFAULTS['xp.base']
@@ -186,6 +193,12 @@ function simulate(days: number, { alchemy = 'none' as AlchemyStrategy } = {}): S
       teamLevel += 1
     }
     let boughtTokensToday = 0
+    for (const pack of cappedTokenPacks) {
+      for (let n = 0; n < (pack.dailyCap ?? 0) && gold >= pack.cost; n++) {
+        gold -= pack.cost
+        boughtTokensToday += pack.tokens
+      }
+    }
     while (gold >= bestTokenPack.cost / (bestTokenPack.tokens / 10)) {
       // achat par tranches de 10 jetons au ratio du meilleur pack
       gold -= (bestTokenPack.cost / bestTokenPack.tokens) * 10
@@ -296,14 +309,15 @@ describe('economy-progression — partie complète en ~3 mois', () => {
    * ATTENTION — ce n'est PAS la cible, c'est la mesure.
    *
    * La recharge d'énergie rapide (`combat.regenSeconds`) multiplie les combats
-   * du jour, donc l'or, donc les jetons achetés : le régime établi dépasse
-   * volontairement l'ancienne cible de 55-75 tirages/jour. La borne garde ce
+   * du jour, donc l'or, donc les jetons achetés ; le prix des packs de jetons
+   * (800 à 1 000 or le jeton) en absorbe une partie. Le régime établi reste
+   * au-dessus de l'ancienne cible de 55-75 tirages/jour. La borne garde ce
    * régime contre une dérive franche, dans un sens comme dans l'autre.
    */
-  it('tirages/jour en régime établi ∈ [125, 155]', () => {
+  it('tirages/jour en régime établi ∈ [70, 100]', () => {
     const avgPulls = avg(steady.map((s) => s.pullsToday))
-    expect(avgPulls).toBeGreaterThanOrEqual(125)
-    expect(avgPulls).toBeLessThanOrEqual(155)
+    expect(avgPulls).toBeGreaterThanOrEqual(70)
+    expect(avgPulls).toBeLessThanOrEqual(100)
   })
 
   it('jetons achetés/jour en régime établi ≤ 125', () => {
@@ -382,9 +396,9 @@ describe('economy-progression — partie complète en ~3 mois', () => {
     expect(simulate(120, { alchemy: 'highOnly' })).toHaveLength(120)
   })
 
-  it('le boost épique du seed est bien ×2 / 800 / 10 tirages', () => {
+  it('le boost épique du seed est bien ×2 / 1600 / 10 tirages', () => {
     const boost = SHOP_ITEMS.find((i) => i.nameFr === 'Boost Épique')
-    expect(boost?.cost).toBe(800)
+    expect(boost?.cost).toBe(1600)
     expect(boost?.value).toEqual({ multiplier: 2, rarity: 'EPIC', pulls: 10 })
   })
 })

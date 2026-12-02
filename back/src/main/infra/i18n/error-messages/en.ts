@@ -92,6 +92,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'economy.notEnoughDust': 'Not enough dust',
   'shop.machineAlreadyOwned': 'Machine already owned',
   'shop.energyDailyCapReached': 'Daily energy purchase limit reached',
+  'shop.itemDailyCapReached': 'Daily purchase limit reached for this item',
   'shop.boostMissingEffect':
     'BOOST item value has neither multiplier nor guaranteedRarity',
   'shop.boostMissingPulls': 'BOOST item value has no positive pulls count',
