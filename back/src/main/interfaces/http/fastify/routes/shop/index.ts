@@ -1,12 +1,41 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
 import { applyPercentDiscount } from '../../../../../domain/shared/discount'
-import { effectiveEnergyDailyCap } from '../../../../../domain/shop/energy-cap'
+import {
+  effectiveEnergyDailyCap,
+  itemDailyCap,
+} from '../../../../../domain/shop/energy-cap'
 import {
   buyShopItemResponseSchema,
   getShopResponseSchema,
   shopItemIdParamSchema,
 } from '../../schemas/shop.schema'
+
+type ActiveBoost = {
+  weightMultiplier: number | null
+  weightRarity: string | null
+  guaranteedRarity: string | null
+  pullsRemaining: number
+}
+
+/** Le boost en cours qui correspond à cet article de boutique, s'il y en a un. */
+function activeBoostOf(
+  item: { type: string; value: unknown },
+  activeBoosts: readonly ActiveBoost[],
+): { pullsRemaining: number } | null {
+  if (item.type !== 'BOOST') {
+    return null
+  }
+  const boostValue = item.value as { multiplier?: number; rarity?: string }
+  const matchingBoost =
+    boostValue.multiplier != null
+      ? activeBoosts.find(
+          (b) =>
+            b.weightMultiplier != null && b.weightRarity === boostValue.rarity,
+        )
+      : activeBoosts.find((b) => b.guaranteedRarity != null)
+  return matchingBoost ? { pullsRemaining: matchingBoost.pullsRemaining } : null
+}
 
 export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
   const { shopItemRepository, shopDomain, userBoostRepository } =
@@ -25,8 +54,8 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
       const userId = request.user.userID
       const startOfDayUtc = new Date()
       startOfDayUtc.setUTCHours(0, 0, 0, 0)
-      const [items, activeBoosts, cfg, energyUsed, effects] = await Promise.all(
-        [
+      const [items, activeBoosts, cfg, energyUsed, effects, boughtToday] =
+        await Promise.all([
           shopItemRepository.findActive(),
           userBoostRepository.findActiveByUser(userId),
           fastify.iocContainer.configService.getMany('shop.energyDailyCap'),
@@ -38,7 +67,14 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
             },
           }),
           fastify.iocContainer.skillTreeRepository.getEffectsForUser(userId),
-        ],
+          fastify.iocContainer.postgresOrm.prisma.purchase.groupBy({
+            by: ['shopItemId'],
+            where: { userId, purchasedAt: { gte: startOfDayUtc } },
+            _count: { _all: true },
+          }),
+        ])
+      const usedToday = new Map(
+        boughtToday.map((row) => [row.shopItemId, row._count._all]),
       )
       return {
         energyDaily: {
@@ -49,25 +85,7 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
           used: energyUsed,
         },
         items: items.map((item) => {
-          let activeBoost: { pullsRemaining: number } | null = null
-          if (item.type === 'BOOST') {
-            const boostValue = item.value as {
-              multiplier?: number
-              rarity?: string
-              guaranteedRarity?: string
-            }
-            const isWeightBoost = boostValue.multiplier != null
-            const matchingBoost = isWeightBoost
-              ? activeBoosts.find(
-                  (b) =>
-                    b.weightMultiplier != null &&
-                    b.weightRarity === boostValue.rarity,
-                )
-              : activeBoosts.find((b) => b.guaranteedRarity != null)
-            if (matchingBoost) {
-              activeBoost = { pullsRemaining: matchingBoost.pullsRemaining }
-            }
-          }
+          const dailyCap = itemDailyCap(item.value)
           return {
             id: item.id,
             name: item.name,
@@ -81,7 +99,11 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
             ),
             currency: item.currency,
             value: item.value,
-            activeBoost,
+            activeBoost: activeBoostOf(item, activeBoosts),
+            dailyLimit:
+              dailyCap === null
+                ? null
+                : { cap: dailyCap, used: usedToday.get(item.id) ?? 0 },
           }
         }),
       }

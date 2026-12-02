@@ -45,19 +45,19 @@ describe('Capsule astrale — achat en boutique', () => {
     expect(res.json().gacha.astralPityThreshold).toBe(300)
   })
 
-  it('POST /shop/:id/buy — acheter ×10 avec 4000 de poussière crédite 10 capsules', async () => {
+  it('POST /shop/:id/buy — acheter ×10 avec 8000 de poussière crédite 10 capsules', async () => {
     const { postgresOrm } = (app as any).iocContainer
 
     const item = await postgresOrm.prisma.shopItem.findFirst({
       where: { nameFr: '10 jetons astraux' },
     })
     expect(item).not.toBeNull()
-    expect(item.cost).toBe(4000)
+    expect(item.cost).toBe(8000)
     expect(item.currency).toBe('DUST')
 
     await postgresOrm.prisma.user.update({
       where: { id: userId },
-      data: { dust: 4000 },
+      data: { dust: 8000 },
     })
 
     const buyRes = await app.inject({
@@ -83,18 +83,18 @@ describe('Capsule astrale — achat en boutique', () => {
     })
   })
 
-  it('POST /shop/:id/buy — ×1 avec 399 de poussière → 402 economy.notEnoughDust', async () => {
+  it('POST /shop/:id/buy — ×1 avec 799 de poussière → 402 economy.notEnoughDust', async () => {
     const { postgresOrm } = (app as any).iocContainer
 
     const item = await postgresOrm.prisma.shopItem.findFirst({
       where: { nameFr: 'Jeton astral' },
     })
     expect(item).not.toBeNull()
-    expect(item.cost).toBe(400)
+    expect(item.cost).toBe(800)
 
     await postgresOrm.prisma.user.update({
       where: { id: userId },
-      data: { dust: 399 },
+      data: { dust: 799 },
     })
 
     const res = await app.inject({
@@ -144,15 +144,15 @@ describe('Capsule astrale — achat en boutique', () => {
     })
   })
 
-  it('POST /shop/:id/buy — « 10 jetons Feu » (1500) crédite 10 capsules FIRE', async () => {
+  it('POST /shop/:id/buy — « 10 jetons Feu » (3000) crédite 10 capsules FIRE', async () => {
     const { postgresOrm } = (app as any).iocContainer
     const item = await postgresOrm.prisma.shopItem.findFirst({
       where: { nameFr: '10 jetons Feu' },
     })
-    expect(item.cost).toBe(1500)
+    expect(item.cost).toBe(3000)
     await postgresOrm.prisma.user.update({
       where: { id: userId },
-      data: { dust: 1500 },
+      data: { dust: 3000 },
     })
     const buyRes = await app.inject({
       method: 'POST',
@@ -166,12 +166,12 @@ describe('Capsule astrale — achat en boutique', () => {
     expect(fire.quantity).toBe(10)
   })
 
-  it('les jetons Constellation sont en boutique à 250 / 2500', async () => {
+  it('les jetons Constellation sont en boutique à 500 / 5000', async () => {
     const { postgresOrm } = (app as any).iocContainer
     const items = await postgresOrm.prisma.shopItem.findMany({
       where: { value: { path: ['capsuleType'], equals: 'COMET' } },
       orderBy: { cost: 'asc' },
     })
-    expect(items.map((i: { cost: number }) => i.cost)).toEqual([250, 2500])
+    expect(items.map((i: { cost: number }) => i.cost)).toEqual([500, 5000])
   })
 })

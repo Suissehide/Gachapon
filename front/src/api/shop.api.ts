@@ -28,15 +28,16 @@ export const ShopApi = {
     })
     if (!res.ok) {
       // 409 : `shop.boostRarityConflict` du catalogue back, seule source de
-      // ce statut. 429 : partagé avec le limiteur de débit GLOBAL, dont le
-      // message est anglais — le front garde le sien.
+      // ce statut. 429 : plafond des packs d'énergie ou d'un article, et
+      // limiteur de débit GLOBAL, dont le message est anglais — le front
+      // garde le sien.
       await handleHttpErrorFromServer(
         res,
         {
           409: i18n.t('shop:apiTitles.boostConflictTitle'),
           429: {
             title: i18n.t('shop:apiTitles.dailyLimitTitle'),
-            message: i18n.t('shop:apiTitles.energyDailyCapMessage'),
+            message: i18n.t('shop:apiTitles.dailyCapMessage'),
           },
         },
         i18n.t('shop:apiTitles.operations.purchase'),

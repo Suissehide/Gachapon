@@ -853,11 +853,11 @@ export async function seedSkills(tx: Tx) {
       posY: -96,
       levels: {
         create: [
-          { level: 1, effect: 30 },
-          { level: 2, effect: 60 },
-          { level: 3, effect: 90 },
-          { level: 4, effect: 120 },
-          { level: 5, effect: 160 },
+          { level: 1, effect: 36 },
+          { level: 2, effect: 72 },
+          { level: 3, effect: 108 },
+          { level: 4, effect: 144 },
+          { level: 5, effect: 180 },
         ],
       },
     },

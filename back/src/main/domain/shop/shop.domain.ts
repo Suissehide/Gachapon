@@ -30,7 +30,7 @@ import {
 } from '../economy/token-credit'
 import { applyPercentDiscount } from '../shared/discount'
 import { retryOnSerialization } from '../shared/retry-serialization'
-import { effectiveEnergyDailyCap } from './energy-cap'
+import { effectiveEnergyDailyCap, itemDailyCap } from './energy-cap'
 
 type BoostValue = {
   multiplier?: number
@@ -138,6 +138,7 @@ export class ShopDomain implements IShopDomain {
             cfg,
             effects.energyPackCapBonus,
           )
+          await this.#checkItemDailyCap(tx, userId, item)
 
           const purchase = await tx.purchase.create({
             data: {
@@ -243,6 +244,29 @@ export class ShopDomain implements IShopDomain {
       usedToday >= effectiveEnergyDailyCap(cfg['shop.energyDailyCap'], capBonus)
     ) {
       throw Boom.tooManyRequests(errorMessage('shop.energyDailyCapReached'))
+    }
+  }
+
+  async #checkItemDailyCap(
+    tx: PrimaTransactionClient,
+    userId: string,
+    item: ShopItem,
+  ): Promise<void> {
+    const cap = itemDailyCap(item.value)
+    if (cap === null) {
+      return
+    }
+    const startOfDayUtc = new Date()
+    startOfDayUtc.setUTCHours(0, 0, 0, 0)
+    const usedToday = await tx.purchase.count({
+      where: {
+        userId,
+        shopItemId: item.id,
+        purchasedAt: { gte: startOfDayUtc },
+      },
+    })
+    if (usedToday >= cap) {
+      throw Boom.tooManyRequests(errorMessage('shop.itemDailyCapReached'))
     }
   }
 

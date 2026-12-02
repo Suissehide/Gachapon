@@ -109,6 +109,8 @@ export const FR_MESSAGES = {
   'shop.machineAlreadyOwned': 'Machine déjà possédée',
   'shop.energyDailyCapReached':
     "Limite quotidienne d'achats d'énergie atteinte",
+  'shop.itemDailyCapReached':
+    "Limite quotidienne d'achats atteinte pour cet article",
   'shop.boostMissingEffect':
     'La valeur du BOOST n’a ni multiplicateur ni rareté garantie',
   'shop.boostMissingPulls':
