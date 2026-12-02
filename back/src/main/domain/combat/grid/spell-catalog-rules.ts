@@ -1,5 +1,6 @@
 import { MAX_PALIER } from '../../card-leveling/card-leveling.domain'
 import type { RosterCard } from '../../content/card-roster'
+import { isAstralElement } from '../element'
 import { gridBaseStats } from './grid-card-stats'
 import type { GridRules } from './grid-rules'
 import { type Effect, isFriendly, type Spell, validateSpell } from './spell'
@@ -276,6 +277,28 @@ export function baseSpellProblem(
   )
 }
 
+/** Le sort d'une carte Lumière ou Ténèbres doit rester valide, bonus compris. */
+function astralProblem(
+  spell: Spell,
+  card: RosterCard,
+  range: number,
+  rules: GridRules,
+): string | null {
+  if (!isAstralElement(card.element)) {
+    return null
+  }
+  try {
+    validateSpell(
+      scaleSpell(spell, MAX_PALIER, rules, card.element),
+      { id: spell.id, range, mobile: true },
+      rules,
+    )
+    return null
+  } catch (error) {
+    return (error as Error).message
+  }
+}
+
 export function catalogProblem(
   spell: Spell,
   card: RosterCard,
@@ -285,6 +308,8 @@ export function catalogProblem(
   return (
     baseSpellProblem(spell, range, rules, {
       rareBricks: card.rarity === 'LEGENDARY',
-    }) ?? fitProblem({ spell, card, range })
+    }) ??
+    astralProblem(spell, card, range, rules) ??
+    fitProblem({ spell, card, range })
   )
 }

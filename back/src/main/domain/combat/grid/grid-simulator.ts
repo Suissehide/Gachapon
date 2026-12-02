@@ -222,6 +222,7 @@ const FINITE_RULES = [
   'elementAdvantageMult',
   'elementDisadvantageMult',
   'spellPalierPct',
+  'astralSpellPct',
 ] as const
 
 function validateRules(rules: GridRules): void {

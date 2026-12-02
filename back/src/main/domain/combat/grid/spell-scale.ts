@@ -1,3 +1,4 @@
+import { isAstralElement } from '../element'
 import type { GridRules } from './grid-rules'
 import {
   type Effect,
@@ -59,15 +60,19 @@ function scaleEffect(effect: Effect, up: Up): Effect {
 
 /**
  * La fiche d'un sort au palier donné : chaque palier ajoute
- * `rules.spellPalierPct` % à ses chiffres. Durées, coût, forme et seuils ne
+ * `rules.spellPalierPct` % à ses chiffres, et une carte Lumière ou Ténèbres
+ * `rules.astralSpellPct` % par-dessus. Durées, coût, forme et seuils ne
  * bougent pas, et une valeur ne dépasse jamais ce que la validation accepte.
  */
 export function scaleSpell(
   spell: Spell,
   palier: number,
   rules: GridRules,
+  /** L'élément du lanceur ; un monstre garde sa fiche telle quelle. */
+  element: string | null = null,
 ): Spell {
-  const factor = 1 + (rules.spellPalierPct * (palier - 1)) / 100
+  const astral = isAstralElement(element) ? 1 + rules.astralSpellPct / 100 : 1
+  const factor = (1 + (rules.spellPalierPct * (palier - 1)) / 100) * astral
   const up: Up = (value, cap = Number.POSITIVE_INFINITY) =>
     Math.min(cap, Math.round(value * factor * 10) / 10)
   return {

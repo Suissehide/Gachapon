@@ -1,5 +1,6 @@
 import { DEFAULT_GRID_RULES } from '../../combat/grid/grid-rules'
 import { scaleSpell } from '../../combat/grid/spell-scale'
+import { CARD_ROSTER } from '../card-roster'
 import { CARD_SPELLS } from './catalog'
 import { describeSpell, describeSpellKinds } from './describe-spell'
 
@@ -23,7 +24,12 @@ export function cardSpellView(
   if (!found) {
     return null
   }
-  const spell = scaleSpell(found.spell, palier, DEFAULT_GRID_RULES)
+  const spell = scaleSpell(
+    found.spell,
+    palier,
+    DEFAULT_GRID_RULES,
+    CARD_ROSTER[code]?.element,
+  )
   return {
     nameFr: found.nameFr,
     nameEn: found.nameEn,
