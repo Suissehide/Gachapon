@@ -10,6 +10,19 @@
     "fixed": "Fixed"
   },
   "releases": {
+    "v5_0": {
+      "title": "The Board",
+      "date": "December 2026",
+      "summary": "Combat is completely redesigned: five cards placed on a board, each with its own spell. And to start fresh, a free prestige for everyone.",
+      "entries": {
+        "e1": "New combat: you place five cards on a hexagonal board, then they fight on their own, each with its own spell that charges as it hits and takes hits. Passives and ultimates are gone. Every chapter and every tower has its own board, obstacles and scenery; you set up your placement on the board before starting, and a log on the right tells the fight, spells and statuses included. Element advantage is worth ×1.15 damage and +15 crit points, disadvantage ×0.85, and Light and Dark cards have 25% stronger spells.",
+        "e2": "In the collection, the “Watch” button on a card shows its spell in action on a small board, with clearer spell text.",
+        "e3": "Prestige is here: at max level and after stage 20-10, you can reset everything for extra skill points from level 1, a rank badge and a dedicated leaderboard. To go with the combat redesign, every registered player gets a free prestige, with no level or campaign requirement, to use whenever you want from your profile.",
+        "e4": "The skill tree grows, with a cost per level and trade-off nodes. Orders, alchemy and the wandering monster are now unlocked in the tree. It has been reset so you can place your points again.",
+        "e5": "Energy now comes from waiting rather than refills: a stock of 120 that recharges one point every 5 minutes. Each farm win gives a single lot (a piece, dust or energy), the end-of-farm window details every fight, and you can replay the fight of a level you already cleared.",
+        "e6": "The shop is rebalanced around this new energy: token packs, capsule tokens, boosts and cosmetics double in price, the Starter pack stays at 5,000 gold but at most twice a day, and energy packs become 20, 60 and 150 points. The daily shop doesn't change."
+      }
+    },
     "v4_3": {
       "title": "Hunter's Mark",
       "date": "November 2026",

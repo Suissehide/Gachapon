@@ -10,6 +10,19 @@
     "fixed": "Corrigé"
   },
   "releases": {
+    "v5_0": {
+      "title": "Le Plateau",
+      "date": "Décembre 2026",
+      "summary": "Le combat est entièrement repensé : cinq cartes placées sur un plateau, chacune avec son propre sort. Et pour repartir de zéro, un prestige offert à tous.",
+      "entries": {
+        "e1": "Nouveau combat : tu places cinq cartes sur un plateau hexagonal, puis elles se battent seules, chacune avec son propre sort qui se charge en frappant et en encaissant. Passifs et ultimes disparaissent. Chaque chapitre et chaque tour a son plateau, ses obstacles et son décor ; tu prépares ton placement sur le plateau avant de lancer, et un journal à droite raconte le combat, sorts et statuts compris. L’avantage élémentaire vaut ×1,15 de dégâts et +15 points de critique, le désavantage ×0,85, et les sorts des cartes Lumière et Ténèbres sont 25 % plus forts.",
+        "e2": "Dans la collection, le bouton « Voir » de la fiche d’une carte montre son sort en action sur un petit plateau, avec un texte de sort plus clair.",
+        "e3": "Le prestige arrive : au niveau maximum et après l’étape 20-10, tu peux tout remettre à zéro contre des points de compétence en plus dès le niveau 1, un badge de rang et un classement dédié. Pour accompagner la refonte du combat, chaque joueur inscrit reçoit un prestige offert, sans condition de niveau ni de campagne, à utiliser quand tu veux depuis ton profil.",
+        "e4": "L’arbre de compétences s’agrandit, avec un coût par niveau et des nœuds à compromis. Les commandes, l’alchimie et le monstre errant se débloquent désormais dans l’arbre. Il a été remis à zéro pour que tu replaces tes points.",
+        "e5": "L’énergie se gagne en attendant plutôt qu’en remplissant : stock de 120 qui se recharge d’un point toutes les 5 minutes. Chaque victoire en farm donne un seul lot (une pièce, de la poussière ou de l’énergie), la fenêtre de fin de farm détaille chaque combat, et tu peux rejouer le combat d’un niveau déjà terminé.",
+        "e6": "La boutique est recalée sur cette nouvelle énergie : packs de jetons, jetons de capsule, boosts et cosmétiques doublent de prix, le pack Starter reste à 5 000 or mais deux fois par jour au plus, et les packs d’énergie passent à 20, 60 et 150 points. La boutique du jour ne change pas."
+      }
+    },
     "v4_3": {
       "title": "La Marque du chasseur",
       "date": "Novembre 2026",
