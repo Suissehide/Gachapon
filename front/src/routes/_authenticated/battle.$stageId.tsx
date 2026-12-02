@@ -109,6 +109,7 @@ function StageBattlePage() {
   const campaign = useCampaign()
   const combatPoints = useCombatPoints()
   const navigate = useNavigate()
+  const qc = useQueryClient()
 
   // Gate the replay buttons on the live combat-point balance so the player
   // can't fire a battle they can't pay for. While the balance is still loading
@@ -193,6 +194,16 @@ function StageBattlePage() {
     setResultSeen(false)
     setSceneDone(false)
     attack.refetch()
+  }
+
+  // « Réessayer » ramène au placement : le combat perdu est retiré du
+  // cache, et rien n'est débité avant le prochain « Lancer le combat ».
+  const handleRetry = () => {
+    setShowResult(false)
+    setResultSeen(false)
+    setSceneDone(false)
+    setStartedStage(null)
+    qc.removeQueries({ queryKey: ['battle', stageId], exact: true })
   }
 
   const handleBackToCampaign = () => {
@@ -306,6 +317,7 @@ function StageBattlePage() {
           canReplay={canReplay}
           battleCost={combatPoints.data?.battleCost}
           onReplay={handleReplay}
+          onRetry={handleRetry}
           onBack={handleBackToCampaign}
           onNextFloor={handleNextFloor}
         />
@@ -367,9 +379,12 @@ function WandererBattlePage() {
     void useAuthStore.getState().fetchMe()
   }, [won, qc])
 
+  // « Réessayer » ramène au placement : la nouvelle tentative ne part
+  // qu'au prochain « Lancer le combat ».
   const handleRetry = () => {
     setShowResult(false)
     setSceneDone(false)
+    setStarted(false)
     setAttempt((a) => a + 1)
   }
 
@@ -504,9 +519,12 @@ function WeeklyChallengeBattlePage() {
     void useAuthStore.getState().fetchMe()
   }, [rewarded, qc])
 
+  // « Réessayer » ramène au placement : la nouvelle tentative ne part
+  // qu'au prochain « Lancer le combat ».
   const handleRetry = () => {
     setShowResult(false)
     setSceneDone(false)
+    setStarted(false)
     setAttempt((a) => a + 1)
   }
   const handleBack = () => navigate({ to: '/campaign' })
@@ -603,6 +621,7 @@ function BattleResultOverlay({
   canReplay,
   battleCost,
   onReplay,
+  onRetry,
   onBack,
   onNextFloor,
 }: {
@@ -614,6 +633,7 @@ function BattleResultOverlay({
   canReplay: boolean
   battleCost: number | undefined
   onReplay: () => void
+  onRetry: () => void
   onBack: () => void
   onNextFloor: () => void
 }) {
@@ -655,7 +675,7 @@ function BattleResultOverlay({
               canReplay={canReplay}
               battleCost={battleCost}
               timeout={isTimeout}
-              onReplay={onReplay}
+              onRetry={onRetry}
               onBack={onBack}
             />
           )}
@@ -860,13 +880,13 @@ function DefeatPanel({
   canReplay,
   battleCost = 1,
   timeout = false,
-  onReplay,
+  onRetry,
   onBack,
 }: {
   canReplay: boolean
   battleCost?: number
   timeout?: boolean
-  onReplay: () => void
+  onRetry: () => void
   onBack: () => void
 }) {
   const { t } = useTranslation('combat')
@@ -938,7 +958,7 @@ function DefeatPanel({
         <Button variant="outline" onClick={onBack}>
           {t('combat:battle.defeat.back')}
         </Button>
-        <Button onClick={onReplay} disabled={!canReplay} className="gap-2">
+        <Button onClick={onRetry} disabled={!canReplay} className="gap-2">
           <RotateCcw className="h-4 w-4" />
           {t('combat:battle.defeat.retry')}
           <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-black/15 px-2 py-0.5 font-mono text-[12px] font-bold tabular-nums">
