@@ -139,14 +139,15 @@
     }
   },
   "nodeTooltip": {
-    "current": "Current:",
-    "nextLevel": "Lvl. {{level}}:",
-    "cost_one": "Cost: {{count}} point",
-    "cost_other": "Cost: {{count}} points",
+    "levelOf": "Level {{level}} of {{max}}",
+    "levelShort": "LVL {{level}}",
+    "youHave_one": "You have {{count}} pt",
+    "youHave_other": "You have {{count}} pts",
+    "clickToBuy": "Click to buy",
     "missingPoints_one": "{{count}} point short",
     "missingPoints_other": "{{count}} points short",
-    "maxLevel": "Max level",
-    "missingPrereqs": "Requires: {{list}}"
+    "maxLevel": "MAX LEVEL",
+    "unlockedBy": "Unlocked by {{list}}"
   },
   "branchEditor": {
     "deletePopupTitle": "Delete the branch",
@@ -198,8 +199,8 @@
     "cta": "See the tree"
   },
   "node": {
-    "costBadge_one": "{{count}} pt",
-    "costBadge_other": "{{count}} pts",
+    "costLabel_one": "Cost: {{count}} point",
+    "costLabel_other": "Cost: {{count}} points",
     "max": "MAX"
   }
 }
