@@ -95,7 +95,8 @@
     "tokenBalance_one": "{{count}} token",
     "tokenBalance_other": "{{count}} tokens",
     "capsuleBalance_one": "{{count}} token",
-    "capsuleBalance_other": "{{count}} tokens"
+    "capsuleBalance_other": "{{count}} tokens",
+    "bulkPull": "Quick pull ×{{count}}"
   },
   "tutorial": {
     "stepCounter": "Step {{current}} of {{total}}",

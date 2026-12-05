@@ -1,6 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { Gem, HelpCircle, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import {
+  FastForward,
+  Gem,
+  HelpCircle,
+  SkipForward,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 import {
   type CSSProperties,
   type ReactNode,
@@ -20,11 +27,13 @@ import {
   computeTeaseTier,
   hasSkyArrival,
   ownPityTypeOf,
+  QUICK_MODE_SHOW_TIER,
   type TeaseTier,
   tierConfig,
 } from '../../components/machine/capsule/capsuleConfig'
 import type { MachineStageHandle } from '../../components/machine/MachineStage'
 import { MachineStage } from '../../components/machine/MachineStage'
+import { PullRecap } from '../../components/machine/reveal/PullRecap'
 import { RevealGrid } from '../../components/machine/reveal/RevealGrid'
 import { AchievementsCard } from '../../components/play/AchievementsCard.tsx'
 import { activeBoostsOf, BoostCard } from '../../components/play/BoostCard.tsx'
@@ -45,6 +54,7 @@ import { WagerBanner } from '../../components/play/WagerBanner.tsx'
 import { AuroraGrid } from '../../components/shared/decorations/AuroraGrid'
 import { InfoButton } from '../../components/shared/InfoButton.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
+import { Button } from '../../components/ui/button.tsx'
 import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import type {
   Capsule,
@@ -62,10 +72,11 @@ import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
 } from '../../queries/useEconomyConfig.ts'
-import type { PullBatchResult } from '../../queries/useGacha'
+import type { BulkPullResult, PullBatchResult } from '../../queries/useGacha'
 import {
   useCapsules,
   usePullBatch,
+  usePullBulk,
   usePullCapsule,
   useTokenBalance,
 } from '../../queries/useGacha'
@@ -86,6 +97,7 @@ type Phase =
   | 'ball-flash'
   | 'pulling'
   | 'reveal-grid'
+  | 'recap'
 
 // Persistent ambient dust that drifts across the reveal-grid backdrop so it
 // doesn't feel static once cards are revealed.
@@ -119,8 +131,13 @@ const AMBIENT_PARTICLES = [
 ]
 
 const SKIP_KEY = 'play.skipAnimations'
+// Stock (en tirages) à partir duquel le tirage en masse est proposé : en
+// dessous, le ×10 reste le seul geste.
+const BULK_PULL_THRESHOLD = 50
+// Plafond par clic : 30 requêtes de 10, sous le rate limit global par IP.
+const BULK_PULL_MAX = 300
 // Un tirage de capsule renvoie en plus le stock de capsules restant
-type PullResult = PullBatchResult | CapsulePullResult
+type PullResult = PullBatchResult | CapsulePullResult | BulkPullResult
 
 // Garantie + boosts tels que le joueur les voyait au lancement du tirage.
 type PullSnapshot = { pity: number; threshold: number; boosts: ShopItem[] }
@@ -243,6 +260,8 @@ function PullCycleOverlay({
   teaseTier,
   timeScale,
   result,
+  bulkActive,
+  skipStack,
   soundOn,
   onToggleSound,
   onCapsuleBurst,
@@ -250,6 +269,7 @@ function PullCycleOverlay({
   onPullAgain,
   onCardRevealed,
   onAllRevealed,
+  onRecapShown,
   hud,
 }: {
   phase: Phase
@@ -257,6 +277,8 @@ function PullCycleOverlay({
   teaseTier: TeaseTier | null
   timeScale: number
   result: PullResult | null
+  bulkActive: boolean
+  skipStack: boolean
   soundOn: boolean
   onToggleSound: () => void
   onCapsuleBurst: () => void
@@ -264,6 +286,7 @@ function PullCycleOverlay({
   onPullAgain: (count: number) => void
   onCardRevealed: (index: number) => void
   onAllRevealed: () => void
+  onRecapShown: () => void
   hud: ReactNode
 }) {
   const { t } = useTranslation('gacha')
@@ -278,11 +301,11 @@ function PullCycleOverlay({
     <div className="fixed inset-0 z-[100] overflow-hidden bg-black animate-in fade-in-0 duration-500">
       {/* Permanent soft aurora glow behind the reveal so the backdrop
        *  never reads as flat black once the capsule has opened. */}
-      {phase === 'reveal-grid' && (
+      {(phase === 'reveal-grid' || phase === 'recap') && (
         <div className="reveal-aurora pointer-events-none absolute inset-0 animate-in fade-in-0 duration-1000" />
       )}
       {/* Persistent ambient particles — subtle drift once the reveal is open */}
-      {phase === 'reveal-grid' && (
+      {(phase === 'reveal-grid' || phase === 'recap') && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {AMBIENT_PARTICLES.map((p) => (
             <div
@@ -314,6 +337,7 @@ function PullCycleOverlay({
             onBurst={onCapsuleBurst}
             capsuleKind={capsuleKind}
             timeScale={timeScale}
+            holdUntilTier={bulkActive}
           />
         </div>
       )}
@@ -371,6 +395,16 @@ function PullCycleOverlay({
           onPullAgain={onPullAgain}
           onCardRevealed={onCardRevealed}
           onAllRevealed={onAllRevealed}
+          startAsGrid={skipStack}
+        />
+      )}
+
+      {phase === 'recap' && result && (
+        <PullRecap
+          pulls={result.pulls}
+          interrupted={'interrupted' in result && result.interrupted}
+          onShown={onRecapShown}
+          onClose={onClose}
         />
       )}
     </div>
@@ -386,6 +420,9 @@ function Play() {
   // couleur dès que le résultat tombe.
   const [teaseTier, setTeaseTier] = useState<TeaseTier | null>(null)
   const pendingResult = useRef<PullResult | null>(null)
+  // Tirage en masse en cours : finit sur le récap au lieu de la grille.
+  const bulkRef = useRef(false)
+  const [bulkActive, setBulkActive] = useState(false)
   // Level-up detected at pull time but celebrated only once every card is
   // flipped (see receivePullResult / handleAllRevealed).
   const pendingLevelUp = useRef<{
@@ -442,7 +479,8 @@ function Play() {
   const { mutate: pullBatchMutation, isPending: batchPending } = usePullBatch()
   const { mutate: pullCapsuleMutation, isPending: capsulePending } =
     usePullCapsule()
-  const pullPending = batchPending || capsulePending
+  const { mutate: pullBulkMutation, isPending: bulkPending } = usePullBulk()
+  const pullPending = batchPending || capsulePending || bulkPending
   const { data: capsules } = useCapsules()
 
   // Capsule choisie, mémorisée. Hors tirage, une capsule sans stock retombe
@@ -546,8 +584,9 @@ function Play() {
         setResult(pendingResult.current)
         // Small delay so the flash peaks before cards land
         setTimeout(() => {
-          setPhase('reveal-grid')
-          phaseRef.current = 'reveal-grid'
+          const next = bulkRef.current ? 'recap' : 'reveal-grid'
+          setPhase(next)
+          phaseRef.current = next
         }, 220)
         return
       }
@@ -572,6 +611,8 @@ function Play() {
     setTeaseTier(null)
     pendingResult.current = null
     pendingLevelUp.current = null
+    bulkRef.current = false
+    setBulkActive(false)
     setPhase('idle')
     phaseRef.current = 'idle'
   }, [])
@@ -586,7 +627,11 @@ function Play() {
       // Foreshadowing : la capsule s'illumine à la couleur de la meilleure
       // rareté du lot — jamais la carte précise.
       setTeaseTier(computeTeaseTier(r))
-      preloadImages(r.pulls.map((p) => p.card.imageUrl))
+      // Le récap d'un tirage en masse n'affiche que quelques cartes : inutile
+      // de précharger des centaines d'illustrations.
+      if (!bulkRef.current) {
+        preloadImages(r.pulls.map((p) => p.card.imageUrl))
+      }
       const cached = qc.getQueryData<{ xp?: number }>(['profile', username])
       const oldXp = cached?.xp ?? 0
       const oldLevel = computeLevel(oldXp, economy.xp)
@@ -635,6 +680,18 @@ function Play() {
     }
   }, [triggerLevelUp, enqueueAchievementUnlock])
 
+  // Récap affiché : tout le lot compte comme vu (jauge, boosts), puis
+  // les succès de chaque carte et ceux du lot.
+  const handleRecapShown = useCallback(() => {
+    const pulls = pendingResult.current?.pulls ?? []
+    setRevealedCount(pulls.length)
+    const unlocks = pulls.flatMap((p) => p.unlockedAchievements ?? [])
+    if (unlocks.length) {
+      enqueueAchievementUnlock(unlocks)
+    }
+    handleAllRevealed()
+  }, [enqueueAchievementUnlock, handleAllRevealed])
+
   useEffect(() => {
     localStorage.setItem(SKIP_KEY, String(skipAnimations))
   }, [skipAnimations])
@@ -661,11 +718,32 @@ function Play() {
     phaseRef.current = 'capsule'
   }, [])
 
+  // Mode rapide : un lot sans épique (ni vernis) saute capsule et flash et
+  // tombe direct sur la grille ; les beaux lots gardent toute la séquence.
+  const quickReveal = useCallback(
+    (r: PullResult) => {
+      if (computeTeaseTier(r) >= QUICK_MODE_SHOW_TIER) {
+        runCapsuleSequence()
+        return
+      }
+      setResult(r)
+      setPhase('reveal-grid')
+      phaseRef.current = 'reveal-grid'
+    },
+    [runCapsuleSequence],
+  )
+
   // Lance la requête dans la capsule choisie ; une erreur ramène à idle.
+  // En phase « pulling » (mode rapide), la réponse décide de la suite.
   const firePull = useCallback(
     (count: number) => {
       const options = {
-        onSuccess: receivePullResult,
+        onSuccess: (r: PullResult) => {
+          receivePullResult(r)
+          if (phaseRef.current === 'pulling') {
+            quickReveal(r)
+          }
+        },
         onError: () => {
           pullAbortedRef.current = true
           setPhase('idle')
@@ -679,7 +757,7 @@ function Play() {
         pullBatchMutation(count, options)
       }
     },
-    [pullCapsuleMutation, pullBatchMutation, receivePullResult],
+    [pullCapsuleMutation, pullBatchMutation, receivePullResult, quickReveal],
   )
 
   // startPull reads all guards from refs so it is safe to call via queueMicrotask / setTimeout
@@ -703,12 +781,12 @@ function Play() {
       pendingResult.current = null
       setTeaseTier(null)
 
-      // "Skip animations" only skips the 3D machine animation — the capsule
-      // sequence, flash and card-reveal
-      // effects still play. Go straight to the capsule on the black backdrop.
+      // Mode rapide : pas de machine, et la capsule seulement pour un épique
+      // ou mieux (quickReveal, à la réponse).
       if (skipAnimationsRef.current) {
+        setPhase('pulling')
+        phaseRef.current = 'pulling'
         firePull(count)
-        runCapsuleSequence()
         return
       }
 
@@ -748,17 +826,60 @@ function Play() {
       // Même capsule que le tirage qu'on vient de voir
       takeSnapshot(capsuleKindRef.current)
 
-      // This replay is already on the black backdrop, so the machine anim (and
-      // the astral shooting star) is never involved — the "skip animations"
-      // toggle has nothing to skip here. Always play the ball → flash →
-      // reveal sequence.
-      firePull(count)
-
+      // Déjà sur le fond noir : pas de machine. Hors mode rapide, toujours
+      // la séquence capsule → flash → grille ; en mode rapide, quickReveal
+      // tranche à la réponse (phase « pulling » posée plus haut).
       setResult(null)
-      runCapsuleSequence()
+      if (skipAnimationsRef.current) {
+        setPhase('pulling')
+      } else {
+        runCapsuleSequence()
+      }
+      firePull(count)
     },
     [firePull, runCapsuleSequence, takeSnapshot],
   )
+
+  // Tirage en masse : tout le stock de la capsule choisie, lots enchaînés
+  // derrière un compteur, puis une seule séquence capsule (au palier de la
+  // meilleure carte) qui débouche sur le récap.
+  const startBulkPull = useCallback(() => {
+    const total = Math.min(affordableRef.current, BULK_PULL_MAX)
+    if (
+      total < BULK_PULL_THRESHOLD ||
+      phaseRef.current !== 'idle' ||
+      pullPendingRef.current
+    ) {
+      return
+    }
+    bulkRef.current = true
+    pullAbortedRef.current = false
+    pendingResult.current = null
+    takeSnapshot(capsuleKindRef.current)
+    capsuleAudio.unlock()
+    setTeaseTier(null)
+    setBulkActive(true)
+    // La capsule démarre tout de suite et reste en charge jusqu'à la fin
+    // des lots (holdUntilTier).
+    runCapsuleSequence()
+    const kind = capsuleKindRef.current
+    pullBulkMutation(
+      {
+        type: kind === 'classic' ? undefined : capsuleTypeOf(kind),
+        total,
+      },
+      {
+        onSuccess: receivePullResult,
+        onError: () => {
+          pullAbortedRef.current = true
+          bulkRef.current = false
+          setBulkActive(false)
+          setPhase('idle')
+          phaseRef.current = 'idle'
+        },
+      },
+    )
+  }, [pullBulkMutation, receivePullResult, runCapsuleSequence, takeSnapshot])
 
   const showCapsule = phase === 'capsule'
   const showMachine = phase === 'idle' || phase === 'machine-anim'
@@ -768,6 +889,7 @@ function Play() {
     showCapsule ||
     phase === 'ball-flash' ||
     phase === 'reveal-grid' ||
+    phase === 'recap' ||
     phase === 'pulling'
   const showActions = phase === 'idle'
 
@@ -871,7 +993,7 @@ function Play() {
           {/* Actions */}
           <div
             className={cn(
-              'mt-4 flex w-full justify-center gap-3.5',
+              'mt-4 flex w-full flex-col items-center gap-1.5',
               !showActions && 'invisible pointer-events-none',
             )}
           >
@@ -884,6 +1006,20 @@ function Play() {
               disabled={phase !== 'idle' || pullPending}
               onPull={startPull}
             />
+            {affordable >= BULK_PULL_THRESHOLD && (
+              <Button
+                variant="link"
+                size="sm"
+                disabled={phase !== 'idle' || pullPending}
+                onClick={startBulkPull}
+                className="gap-1.5 text-text-light"
+              >
+                <FastForward className="h-3.5 w-3.5" />
+                {t('gacha:page.bulkPull', {
+                  count: Math.min(affordable, BULK_PULL_MAX),
+                })}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -907,6 +1043,8 @@ function Play() {
           teaseTier={teaseTier}
           timeScale={import.meta.env.DEV ? Number(devTimeScale) : 1}
           result={result}
+          bulkActive={bulkActive}
+          skipStack={skipAnimations}
           soundOn={soundOn === 'true'}
           onToggleSound={toggleSound}
           onCapsuleBurst={handleCapsuleBurst}
@@ -914,6 +1052,7 @@ function Play() {
           onPullAgain={handlePullAgain}
           onCardRevealed={handleCardRevealed}
           onAllRevealed={handleAllRevealed}
+          onRecapShown={handleRecapShown}
           hud={
             shown && (
               <PullHud

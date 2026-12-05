@@ -201,6 +201,7 @@ type Props = {
   reduced: boolean
   tuning: CapsuleTuning
   capsuleKind?: CapsuleKind
+  holdUntilTier?: boolean
 }
 
 // Chorégraphie complète de la capsule : pop d'apparition → 3 à-coups de
@@ -214,8 +215,11 @@ export function CapsuleScene({
   reduced,
   tuning,
   capsuleKind = 'classic',
+  holdUntilTier = false,
 }: Props) {
   const camera = useThree((s) => s.camera)
+  const holdRef = useRef(holdUntilTier)
+  holdRef.current = holdUntilTier
 
   const groupRef = useRef<THREE.Group>(null)
   const topRef = useRef<THREE.Group>(null)
@@ -306,10 +310,17 @@ export function CapsuleScene({
   const getSparkConfig = useMemo(() => () => tierConfig(tierRef.current), [])
 
   useEffect(() => {
+    let holdCall: gsap.core.Tween | null = null
     const durScale = () =>
       (reducedRef.current ? 0.6 : 1) / tuningRef.current.chargeSpeed
 
     const startInhale = () => {
+      // Palier encore inconnu : la capsule reste chargée et vibre jusqu'à
+      // la réponse.
+      if (holdRef.current && tierRef.current === null) {
+        holdCall = gsap.delayedCall(0.1, startInhale)
+        return
+      }
       capsuleAudio.stopCharge()
       capsuleAudio.inhale()
       const cfg = tierConfig(tierRef.current)
@@ -465,6 +476,7 @@ export function CapsuleScene({
     return () => {
       tl.kill()
       delayedRef?.kill()
+      holdCall?.kill()
       gsap.killTweensOf(anim)
       chargeTweenRef.current = null
       capsuleAudio.stopAll()
