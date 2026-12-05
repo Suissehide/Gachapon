@@ -63,6 +63,9 @@
   /* Promus depuis l'ancien scope .arcade-theme */
   --surface-2: #fafaf7;
   --surface-3: #f4f0eb;
+  /* Fonte du chaudron (alchimie). */
+  --alchemy-iron: #3b3249;
+  --alchemy-iron-light: #5d5270;
   --amber-soft: #fde68a;
   --amber-deep: #d97706;
 

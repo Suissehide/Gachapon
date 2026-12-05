@@ -9,7 +9,15 @@ import type {
 /** Rareté de départ d'un cran (LEGENDARY exclue). */
 export type AlchemyFromRarity = Exclude<CardRarity, 'LEGENDARY'>
 
-/** Pile de doublons NORMAL candidate : `available` = quantity − 1. */
+export const ALCHEMY_FROM_RARITIES: AlchemyFromRarity[] = [
+  'COMMON',
+  'UNCOMMON',
+  'RARE',
+  'EPIC',
+]
+
+/** Pile de doublons candidate : `available` = quantity − 1, moins la réserve
+ *  d'ascension (`reserve` doublons) quand le joueur l'a activée. */
 export type AlchemyStack = {
   userCardId: string
   cardId: string
@@ -20,6 +28,8 @@ export type AlchemyStack = {
   setName: string
   archetype: CardArchetype
   palier: number
+  reserved: boolean
+  reserve: number
   available: number
 }
 
@@ -40,13 +50,30 @@ export type AlchemyTier = {
   cost: number
   candidates: AlchemyStack[]
   maxTransmutations: number
-  suggestedPicks: AlchemyPick[] | null
-  /** Sélection auto pour ALCHEMY_BATCH_SIZE transmutations ; null si impossible. */
-  suggestedBatchPicks: AlchemyPick[] | null
 }
 
-/** Transmutations enchaînées par le bouton « ×10 » (miroir du back). */
-export const ALCHEMY_BATCH_SIZE = 10
+/** Plafond d'un appel (miroir du back). */
+export const ALCHEMY_MAX_COUNT = 100
+
+/** Au-delà, un récap remplace le reveal carte par carte. */
+export const ALCHEMY_REVEAL_LIMIT = 10
+
+/** Sélection gloutonne : piles les plus fournies d'abord ; null si impossible
+ *  (miroir de `suggestIngredients` côté back). */
+export function suggestPicks(
+  stacks: AlchemyStack[],
+  need: number,
+): AlchemyPick[] | null {
+  const picks: AlchemyPick[] = []
+  for (const s of [...stacks].sort((a, b) => b.available - a.available)) {
+    const take = Math.min(need, s.available)
+    if (take > 0) {
+      picks.push({ userCardId: s.userCardId, amount: take })
+      need -= take
+    }
+  }
+  return need === 0 ? picks : null
+}
 
 export type AlchemyBoard = { tiers: AlchemyTier[]; locked: boolean }
 
@@ -71,4 +98,5 @@ export type TransmuteResult = {
 export const ALCHEMY_ROUTES = {
   board: '/alchemy',
   transmute: '/alchemy/transmute',
+  reserve: '/alchemy/reserve',
 } as const

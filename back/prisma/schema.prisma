@@ -584,6 +584,10 @@ model UserCard {
   palier    Int             @default(1)
   equipment UserEquipment[]
 
+  /// Réserve d'ascension, choisie par le joueur : le chaudron laisse les
+  /// doublons qu'il faut encore pour monter la carte au dernier palier.
+  alchemyReserve Boolean @default(false)
+
   @@unique([userId, cardId])
 }
 

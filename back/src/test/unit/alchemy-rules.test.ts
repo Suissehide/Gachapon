@@ -6,6 +6,7 @@ import {
   maxTransmutations,
   nextRarity,
   suggestIngredients,
+  usableCopies,
   validateIngredients,
 } from '../../main/domain/alchemy/alchemy-rules'
 import { DEFAULTS } from '../../main/infra/config/config.service'
@@ -25,8 +26,13 @@ const MARKET = {
   LEGENDARY: DEFAULTS.dailyShopPriceLegendary,
 } as const
 
-const uc = (id: string, quantity: number, rarity = 'COMMON') =>
-  [id, { id, quantity, card: { rarity } }] as const
+const uc = (
+  id: string,
+  quantity: number,
+  rarity = 'COMMON',
+  alchemyReserve = false,
+  palier = 1,
+) => [id, { id, quantity, palier, alchemyReserve, card: { rarity } }] as const
 const mapOf = (...e: ReturnType<typeof uc>[]) => new Map(e as never)
 
 describe('recettes', () => {
@@ -126,5 +132,25 @@ describe('suggestIngredients / maxTransmutations', () => {
   it('compte les transmutations possibles', () => {
     expect(maxTransmutations([{ available: 7 }, { available: 4 }], 5)).toBe(2)
     expect(maxTransmutations([], 5)).toBe(0)
+  })
+})
+
+describe('usableCopies — réserve d\'ascension choisie par le joueur', () => {
+  it('sans réserve : tout sauf le dernier exemplaire', () => {
+    expect(usableCopies({ quantity: 3, palier: 5, alchemyReserve: false })).toBe(2)
+  })
+  it('réserve : garde un doublon par ascension restante (palier 5 → 2)', () => {
+    // La carte niveau 50 à 2 doublons : rien d'utilisable.
+    expect(usableCopies({ quantity: 3, palier: 5, alchemyReserve: true })).toBe(0)
+    expect(usableCopies({ quantity: 6, palier: 5, alchemyReserve: true })).toBe(3)
+    expect(usableCopies({ quantity: 4, palier: 7, alchemyReserve: true })).toBe(3)
+  })
+  it('validateIngredients refuse ce que la réserve garde', () => {
+    expect(() =>
+      validateIngredients('COMMON', [{ userCardId: 'a', amount: 2 }], mapOf(uc('a', 3, 'COMMON', true, 5)), 2),
+    ).toThrow()
+    expect(() =>
+      validateIngredients('COMMON', [{ userCardId: 'a', amount: 3 }], mapOf(uc('a', 6, 'COMMON', true, 5)), 3),
+    ).not.toThrow()
   })
 })

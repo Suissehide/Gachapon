@@ -4,42 +4,55 @@
     "title": "Alchimie",
     "subtitle": "Transforme tes doublons en une carte de la rareté au-dessus."
   },
-  "tier": {
-    "possible_zero": "Aucune transmutation possible",
-    "possible_one": "1 transmutation possible",
-    "possible_other": "{{count}} transmutations possibles"
-  },
   "duplicates": {
     "title": "Tes doublons",
     "count_one": "1 doublon",
     "count_other": "{{count}} doublons",
-    "spare": "{{count}} en double",
     "emptyTitle": "Aucun doublon de rareté {{rarity}}",
     "emptyHint": "Tes cartes en plusieurs exemplaires apparaîtront ici.",
     "remove": "Retirer un exemplaire de {{name}}",
-    "add": "Ajouter un exemplaire de {{name}}"
+    "add": "Ajouter un exemplaire de {{name}}",
+    "spare_one": "{{count}} libre",
+    "spare_other": "{{count}} libres",
+    "kept_one": "{{count}} gardé",
+    "kept_other": "{{count}} gardés",
+    "reserveOn_zero": "Réserve d'ascension active (carte au palier max, rien à garder)",
+    "reserveOn_one": "Réserve d'ascension : 1 doublon gardé pour la prochaine ascension",
+    "reserveOn_other": "Réserve d'ascension : {{count}} doublons gardés pour les ascensions",
+    "reserveOff_zero": "Garder la réserve d'ascension (carte au palier max)",
+    "reserveOff_one": "Garder 1 doublon pour la dernière ascension",
+    "reserveOff_other": "Garder {{count}} doublons pour les ascensions"
   },
   "cauldron": {
     "title": "Chaudron",
-    "progress": "{{picked}} / {{cost}}",
     "missing_one": "Il t'en manque {{count}}",
     "missing_other": "Il t'en manque {{count}}",
-    "removeSlot": "Retirer {{name}} du chaudron",
-    "yields": "Donne",
-    "resultTitle": "1 {{rarity}}",
-    "resultSubtitle": "Carte aléatoire",
-    "auto": "Auto-sélectionner",
-    "clear": "Vider",
-    "lastCopyNote": "Tu gardes toujours un exemplaire de chaque carte.",
+    "progress": "{{picked}} / {{cost}}",
+    "copies_one": "exemplaire",
+    "copies_other": "exemplaires",
+    "fromCards_one": "exemplaires de {{count}} carte",
+    "fromCards_other": "exemplaires de {{count}} cartes",
+    "result_one": "1 {{rarity}}",
+    "result_other": "{{count}} × {{rarity}}",
+    "resultSubtitle_one": "Carte aléatoire",
+    "resultSubtitle_other": "Cartes aléatoires",
+    "max": "Max",
     "transmute": "Transmuter",
-    "transmuteBatch": "Transmuter ×{{count}}",
-    "or": "ou"
+    "transmuteCount": "Transmuter ×{{count}}",
+    "clear": "Vider",
+    "empty": "Jette des doublons dans le chaudron",
+    "yields": "Il en sortira"
   },
   "toasts": {
     "errorTitle": "Alchimie"
   },
   "apiTitles": {
     "load": "Chargement de l'alchimie",
-    "transmute": "Transmutation"
+    "transmute": "Transmutation",
+    "reserve": "Réserve d'ascension"
+  },
+  "recap": {
+    "title_one": "{{count}} transmutation",
+    "title_other": "{{count}} transmutations"
   }
 }

@@ -53,13 +53,16 @@ type CardGroup = {
 // tirage dans l'ordre, puis toutes les cartes dans un volet replié.
 export function PullRecap({
   pulls,
-  interrupted,
+  title,
+  interrupted = false,
   onShown,
   onClose,
 }: {
   pulls: PullBatchEntry[]
-  interrupted: boolean
-  onShown: () => void
+  // Titre du bilan ; par défaut « N tirages »
+  title?: string
+  interrupted?: boolean
+  onShown?: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation(['machine', 'common'])
@@ -67,7 +70,7 @@ export function PullRecap({
 
   // Succès et montée de niveau du lot : joués à l'affichage du récap.
   useEffect(() => {
-    onShown()
+    onShown?.()
   }, [onShown])
 
   const recap = useMemo(() => {
@@ -223,7 +226,7 @@ export function PullRecap({
 
         {/* Bilan en une phrase */}
         <h2 className="mt-10 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-          {t('machine:recap.title', { count: pulls.length })}
+          {title ?? t('machine:recap.title', { count: pulls.length })}
         </h2>
         <p className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[15px] text-white/65">
           {recap.facts.map((f) => (

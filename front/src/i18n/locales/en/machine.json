@@ -60,7 +60,7 @@
     "newFinishes_other": "finishes unlocked",
     "duplicates_one": "duplicate",
     "duplicates_other": "duplicates",
-    "groupCount_one": "{{count}} card, pulled {{pulls}} times",
-    "groupCount_other": "{{count}} cards, {{pulls}} pulls"
+    "groupCount_one": "{{count}} card, ×{{pulls}}",
+    "groupCount_other": "{{count}} cards, {{pulls}} copies"
   }
 }

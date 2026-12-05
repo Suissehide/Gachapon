@@ -22,12 +22,12 @@ import {
   isFeatureUnlocked,
 } from '../skills/feature-unlocks'
 import {
-  ALCHEMY_BATCH_SIZE,
   ALCHEMY_COST_KEYS,
   ALCHEMY_FROM_RARITIES,
+  ascensionReserve,
   maxTransmutations,
   nextRarity,
-  suggestIngredients,
+  usableCopies,
   validateIngredients,
 } from './alchemy-rules'
 
@@ -101,7 +101,9 @@ export class AlchemyDomain implements IAlchemyDomain {
         setName: u.card.set.name,
         archetype: u.card.archetype,
         palier: u.palier,
-        available: u.quantity - 1,
+        reserved: u.alchemyReserve,
+        reserve: ascensionReserve(u.palier),
+        available: usableCopies(u),
       }))
     return {
       locked: false,
@@ -118,11 +120,6 @@ export class AlchemyDomain implements IAlchemyDomain {
           cost,
           candidates,
           maxTransmutations: maxTransmutations(candidates, cost),
-          suggestedPicks: suggestIngredients(candidates, cost),
-          suggestedBatchPicks: suggestIngredients(
-            candidates,
-            cost * ALCHEMY_BATCH_SIZE,
-          ),
         }
       }),
     }
@@ -142,6 +139,8 @@ export class AlchemyDomain implements IAlchemyDomain {
         id: true,
         cardId: true,
         quantity: true,
+        palier: true,
+        alchemyReserve: true,
         card: { select: { rarity: true, element: true } },
       },
     })
@@ -195,6 +194,20 @@ export class AlchemyDomain implements IAlchemyDomain {
       variant,
     )
     return { cardId: target.id, variant, isNew: !wasDuplicate }
+  }
+
+  async setReserve(
+    userId: string,
+    userCardId: string,
+    reserved: boolean,
+  ): Promise<void> {
+    const { count } = await this.#postgresOrm.prisma.userCard.updateMany({
+      where: { id: userCardId, userId },
+      data: { alchemyReserve: reserved },
+    })
+    if (count === 0) {
+      throw Boom.notFound(errorMessage('collection.userCardNotFound'))
+    }
   }
 
   transmute(

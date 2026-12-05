@@ -1,22 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Volume2, VolumeX } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { Cauldron } from '../../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
+import { PullRecap } from '../../components/machine/reveal/PullRecap.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
 import { FeatureLocked } from '../../components/skill-tree/FeatureLocked.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import {
-  ALCHEMY_BATCH_SIZE,
+  ALCHEMY_FROM_RARITIES,
+  ALCHEMY_MAX_COUNT,
   ALCHEMY_RARITY_BG,
+  ALCHEMY_REVEAL_LIMIT,
   type AlchemyFromRarity,
   type AlchemyPick,
   type AlchemyTier,
+  suggestPicks,
 } from '../../constants/alchemy.constant.ts'
 import type { CardRarity } from '../../constants/card.constant.ts'
 import type { PullBatchEntry } from '../../constants/gacha.constant.ts'
@@ -55,7 +60,13 @@ function AlchemyPage() {
   }, [soundOn])
   const soundLabel =
     soundOn === 'true' ? t('gacha:page.soundOff') : t('gacha:page.soundOnShort')
-  const [selected, setSelected] = useState<AlchemyFromRarity | null>(null)
+  // Cran choisi, mémorisé ; « auto » tant que le joueur n'en a pas choisi.
+  const [storedTier, setStoredTier] = useStoredState<
+    AlchemyFromRarity | 'auto'
+  >('alchemy.tier', 'auto', ['auto', ...ALCHEMY_FROM_RARITIES])
+  const selected = storedTier === 'auto' ? null : storedTier
+  // Lot ×N : un récap plutôt que le reveal carte par carte.
+  const [recap, setRecap] = useState<PullBatchEntry[] | null>(null)
   // Vit ici, pas dans Workbench : celui-ci est remonté dès que le refetch
   // post-transmutation change les candidats, en pleine animation.
   const transmute = useTransmute()
@@ -67,7 +78,11 @@ function AlchemyPage() {
   const fxDone = useRef(true)
   const tryReveal = () => {
     if (fxDone.current && entry.current) {
-      reveal(entry.current)
+      if (entry.current.length > ALCHEMY_REVEAL_LIMIT) {
+        setRecap(entry.current)
+      } else {
+        reveal(entry.current)
+      }
       entry.current = null
     }
   }
@@ -105,7 +120,7 @@ function AlchemyPage() {
   // Cran figé dès la première réponse : sinon, épuiser le cran choisi par
   // défaut ferait sauter la sélection vers un autre au refetch suivant.
   if (selected === null && defaultTier) {
-    setSelected(defaultTier.fromRarity)
+    setStoredTier(defaultTier.fromRarity)
   }
   const activeFromRarity = selected ?? defaultTier?.fromRarity
   const activeTier =
@@ -165,7 +180,7 @@ function AlchemyPage() {
               ),
             }))}
             value={activeTier.fromRarity}
-            onChange={setSelected}
+            onChange={setStoredTier}
           />
 
           <Workbench
@@ -197,11 +212,35 @@ function AlchemyPage() {
           />
         </Suspense>
       )}
+
+      {/* Portail : le conteneur de page piégerait le plein écran sous la
+       *  barre du haut */}
+      {recap &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] overflow-hidden bg-black animate-in fade-in-0 duration-500">
+            <div className="reveal-aurora pointer-events-none absolute inset-0" />
+            <PullRecap
+              pulls={recap}
+              title={t('alchemy:recap.title', { count: recap.length })}
+              onClose={() => setRecap(null)}
+            />
+          </div>,
+          document.body,
+        )}
     </PageShell>
   )
 }
 
-/** Sélection partagée entre la liste des doublons et le chaudron ; démarre vide. */
+const fill = (tier: AlchemyTier, count: number): Record<string, number> =>
+  Object.fromEntries(
+    (suggestPicks(tier.candidates, tier.cost * count) ?? []).map((p) => [
+      p.userCardId,
+      p.amount,
+    ]),
+  )
+
+/** Sélection partagée entre la liste des doublons et le chaudron : remplie
+ *  automatiquement pour `count` transmutations, retouchable carte par carte. */
 function Workbench({
   tier,
   pending,
@@ -209,9 +248,11 @@ function Workbench({
 }: {
   tier: AlchemyTier
   pending: boolean
-  onTransmute: (picks: AlchemyPick[], count?: number) => void
+  onTransmute: (picks: AlchemyPick[], count: number) => void
 }) {
-  const [amounts, setAmounts] = useState<Record<string, number>>({})
+  const maxCount = Math.min(tier.maxTransmutations, ALCHEMY_MAX_COUNT)
+  const [count, setCount] = useState(1)
+  const [amounts, setAmounts] = useState(() => fill(tier, 1))
 
   // Seules les piles encore candidates comptent : une carte sortie du cran
   // (duel, plus de doublon) ne doit ni gonfler le total ni partir au serveur.
@@ -222,45 +263,46 @@ function Workbench({
     }))
     .filter((p) => p.amount > 0)
   const picked = picks.reduce((s, p) => s + p.amount, 0)
+  const chosen = tier.candidates
+    .filter((c) => (amounts[c.userCardId] ?? 0) > 0)
+    .sort((a, b) => (amounts[b.userCardId] ?? 0) - (amounts[a.userCardId] ?? 0))
 
-  const bump = (userCardId: string, delta: number) =>
+  // Ajouter au-delà de la recette en cours passe à la transmutation suivante.
+  const bump = (userCardId: string, delta: number) => {
+    const next = Math.max(0, picked + delta)
+    if (next > tier.cost * count) {
+      setCount(Math.ceil(next / tier.cost))
+    }
     setAmounts((prev) => ({
       ...prev,
       [userCardId]: Math.max(0, (prev[userCardId] ?? 0) + delta),
     }))
+  }
+  const changeCount = (n: number) => {
+    setCount(n)
+    setAmounts(fill(tier, n))
+  }
 
   return (
     <div className="grid items-start gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_340px]">
       <DuplicatesPanel
         tier={tier}
         amounts={amounts}
+        limit={tier.cost * maxCount}
         picked={picked}
         onBump={bump}
       />
       <div className="order-first min-[960px]:sticky min-[960px]:top-[calc(var(--topbar-h)+24px)] min-[960px]:order-none">
         <Cauldron
           tier={tier}
-          amounts={amounts}
+          chosen={chosen}
           picked={picked}
+          count={count}
+          maxCount={maxCount}
           pending={pending}
-          onBump={bump}
-          onAuto={() =>
-            setAmounts(
-              Object.fromEntries(
-                (tier.suggestedPicks ?? []).map((p) => [
-                  p.userCardId,
-                  p.amount,
-                ]),
-              ),
-            )
-          }
+          onCountChange={changeCount}
           onClear={() => setAmounts({})}
-          onTransmute={() => onTransmute(picks)}
-          onTransmuteBatch={() => {
-            if (tier.suggestedBatchPicks) {
-              onTransmute(tier.suggestedBatchPicks, ALCHEMY_BATCH_SIZE)
-            }
-          }}
+          onTransmute={() => onTransmute(picks, count)}
         />
       </div>
     </div>

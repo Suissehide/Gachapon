@@ -1,6 +1,9 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
-import { transmuteBodySchema } from '../../schemas/alchemy.schema'
+import {
+  reserveBodySchema,
+  transmuteBodySchema,
+} from '../../schemas/alchemy.schema'
 
 // Fonctionnalité solo : PAS de forbidGuest (spec 2026-10-03).
 export const alchemyRouter: FastifyPluginCallbackZod = (fastify) => {
@@ -26,6 +29,25 @@ export const alchemyRouter: FastifyPluginCallbackZod = (fastify) => {
           })),
         })),
       }
+    },
+  )
+
+  fastify.put(
+    '/alchemy/reserve',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Keep or release the ascension reserve of a card',
+        body: reserveBodySchema,
+      },
+    },
+    async (request, reply) => {
+      await alchemyDomain.setReserve(
+        request.user.userID,
+        request.body.userCardId,
+        request.body.reserved,
+      )
+      return reply.code(204).send()
     },
   )
 

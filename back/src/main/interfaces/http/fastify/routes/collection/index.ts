@@ -129,6 +129,7 @@ export const collectionRouter: FastifyPluginCallbackZod = (fastify) => {
           quantity: uc.quantity,
           level: uc.level,
           palier: uc.palier,
+          alchemyReserve: uc.alchemyReserve,
           obtainedAt: uc.obtainedAt.toISOString(),
         })),
       }

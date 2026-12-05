@@ -28,6 +28,7 @@ import type { WishlistResponse } from '../../queries/useWishlist.ts'
 import { useToggleWishlist, useWishlist } from '../../queries/useWishlist.ts'
 import type { StatBonuses, StatCurve } from '../../utils/cardStats.ts'
 import { displayStats } from '../../utils/cardStats.ts'
+import { ReserveToggle } from '../alchemy/ReserveToggle.tsx'
 import { CardDisplay } from '../shared/tcg-card/CardDisplay.tsx'
 import type { CardStats } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../ui/button.tsx'
@@ -121,6 +122,7 @@ function OwnedStrip({
   onRecycle: () => void
 }) {
   const { t } = useTranslation('collection')
+  const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
   const { card, quantity, userCard } = entry
   if (!userCard) {
     return null
@@ -144,6 +146,12 @@ function OwnedStrip({
         <b className="font-display text-lg font-extrabold tabular-nums text-text">
           ×{quantity}
         </b>
+        <ReserveToggle
+          userCardId={userCard.id}
+          reserved={userCard.alchemyReserve}
+          reserve={Math.max(0, economy.card.maxPalier - userCard.palier)}
+          className="h-8 w-8 rounded-[9px]"
+        />
         {quantity > 1 && (
           <Tooltip content={t('collection:detail.recycle')}>
             <Button

@@ -414,6 +414,8 @@ export const FR_MESSAGES = {
     'Toutes les cartes doivent être de la rareté du cran choisi',
   'alchemy.wouldLeaveZeroCopies':
     "Impossible d'utiliser {{amount}} exemplaires — il t'en resterait 0 (tu en as {{quantity}})",
+  'alchemy.reservedCopies':
+    "Impossible d'utiliser {{amount}} exemplaires — ta réserve d'ascension n'en laisse que {{usable}}",
   'alchemy.wrongTotal':
     'La recette demande {{expected}} cartes, la sélection en contient {{got}}',
   'alchemy.noTargetCard':

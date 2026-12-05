@@ -34,4 +34,15 @@ export const AlchemyApi = {
     }
     return res.json()
   },
+
+  setReserve: async (userCardId: string, reserved: boolean): Promise<void> => {
+    const res = await fetchWithAuth(`${apiUrl}${ALCHEMY_ROUTES.reserve}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userCardId, reserved }),
+    })
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('alchemy:apiTitles.reserve'))
+    }
+  },
 }

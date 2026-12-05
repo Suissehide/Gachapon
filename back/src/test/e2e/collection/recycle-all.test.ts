@@ -112,6 +112,27 @@ describe('POST /collection/recycle-all', () => {
     expect(body.cardsRecycled).toBe(0)
   })
 
+  it('garde la réserve d\'ascension choisie par le joueur', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const set = await postgresOrm.prisma.cardSet.findFirstOrThrow({ where: { nameFr: `BulkSet${suffix}` } })
+    const card = await postgresOrm.prisma.card.create({
+      data: { nameFr: `BulkReserved${suffix}`, nameEn: `BulkReserved${suffix}`, rarity: 'COMMON', dropWeight: 10, setId: set.id },
+    })
+    // Palier 5 : 2 ascensions restantes → 1 + 2 exemplaires gardés
+    const uc = await postgresOrm.prisma.userCard.create({
+      data: { userId, cardId: card.id, quantity: 6, palier: 5, alchemyReserve: true },
+    })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/collection/recycle-all',
+      headers: { cookie: cookies },
+      payload: { maxRarity: 'RARE' },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().cardsRecycled).toBe(3)
+    expect((await postgresOrm.prisma.userCard.findUnique({ where: { id: uc.id } })).quantity).toBe(3)
+  })
+
   it('400 si maxRarity invalide', async () => {
     const res = await app.inject({
       method: 'POST',

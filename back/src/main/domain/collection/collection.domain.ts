@@ -21,6 +21,7 @@ import type {
 import type { ICardRepository } from '../../types/infra/orm/repositories/card.repository.interface'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { AchievementsDomainInterface } from '../achievements/achievements.domain.interface'
+import { usableCopies } from '../alchemy/alchemy-rules'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { hasFinish } from './finishes'
 
@@ -209,7 +210,12 @@ export class CollectionDomain implements ICollectionDomain {
             tx,
             userId,
           )
-          const candidates = userCards.filter((uc) => !engaged.has(uc.cardId))
+          // La réserve d'ascension choisie par le joueur reste aussi hors du
+          // recyclage de masse : on ne recycle que les exemplaires libres.
+          const candidates = userCards
+            .filter((uc) => !engaged.has(uc.cardId))
+            .map((uc) => ({ ...uc, keep: uc.quantity - usableCopies(uc) }))
+            .filter((uc) => uc.quantity > uc.keep)
           // Même base que cardsRecycled (copies, pas lignes) : les deux
           // champs sont affichés côte à côte au joueur, ils doivent être
           // comparables un à un.
@@ -218,9 +224,11 @@ export class CollectionDomain implements ICollectionDomain {
             .reduce((sum, uc) => sum + (uc.quantity - 1), 0)
 
           const { dustEarned, copiesRecycled } = computeBulkRecycle(
+            // computeBulkRecycle garde un exemplaire : on lui passe la part
+            // recyclable + 1.
             candidates.map((uc) => ({
               rarity: uc.card.rarity,
-              quantity: uc.quantity,
+              quantity: uc.quantity - uc.keep + 1,
             })),
             ratesByRarity,
             upgrades.dustHarvestMultiplier,
@@ -240,9 +248,19 @@ export class CollectionDomain implements ICollectionDomain {
           }
 
           await tx.userCard.updateMany({
-            where: { id: { in: candidates.map((uc) => uc.id) } },
+            where: {
+              id: {
+                in: candidates.filter((uc) => uc.keep === 1).map((uc) => uc.id),
+              },
+            },
             data: { quantity: 1 },
           })
+          for (const uc of candidates.filter((c) => c.keep > 1)) {
+            await tx.userCard.update({
+              where: { id: uc.id },
+              data: { quantity: uc.keep },
+            })
+          }
 
           const user = await tx.user.update({
             where: { id: userId },
