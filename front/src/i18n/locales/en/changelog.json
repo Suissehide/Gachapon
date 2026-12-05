@@ -10,6 +10,20 @@
     "fixed": "Fixed"
   },
   "releases": {
+    "v5_1": {
+      "title": "The Challenge",
+      "date": "December 2026",
+      "summary": "A new challenge every week, hundreds of pulls in one click, a reworked alchemy cauldron and a board that reads better.",
+      "entries": {
+        "e1": "The weekly challenge is here: each week, one or two modifiers (Swift, Giants, Charged, Elemental, Vampires), the same for every player, apply to the furthest campaign stage you have beaten. The fight is free and attempts are unlimited; your first win of the week grants 3 astral capsules, plus 2 more if no card fell.",
+        "e2": "With more than 50 pulls available, “Quick pull ×N” chains up to 300 pulls in one click, then opens a recap: highlights fanned out and every card sorted by rarity. With “Skip animations” on, a batch with no epic and no finish also skips the capsule and shows up right away.",
+        "e3": "Alchemy is simpler: a single “Transmute ×N” button (up to 100), a selection that fills itself and that you can adjust, a button to empty the cauldron, and a recap past 10 transmutations. The new ascension reserve, turned on card by card from alchemy or the collection, keeps the duplicates you will need for its ascensions, safe from the cauldron and from “Recycle everything”.",
+        "e4": "On the board, cards now use the collection frame and show their stats on hover. During setup, tap a card, ally or enemy, to see its spell, its range and the area it covers; named monsters announce their spell, and a single-target spell says who it hits. A unit keeps its target as long as it is in range, and assassins wait a second before leaping. After a defeat, “Retry” takes you back to placement without charging anything.",
+        "e5": "Every raid attack grants 150 gold and 30 dust, even with no damage. The Fire, Water, Nature and Earth capsules each have their own pity. Prestige now starts you with full energy and lets you redo the one-time quests, even if you had already prestiged.",
+        "e6": "The skill tree shows each node’s cost and, on hover, a detailed card level by level. The equipment workshop sorts by best gain, rarity or level, and hides pieces worn by your other cards. The quests page opens on the first quest to claim, and the “Replay” button in the end-of-farm window no longer moves.",
+        "e7": "In raids, you now place your team on the board before each attack, just like in the campaign. During the fight, the boss’s health shows as stacked bars of 5% each, with the count left beside them, and the raid page shows the percentage of health it has left."
+      }
+    },
     "v5_0": {
       "title": "The Board",
       "date": "December 2026",

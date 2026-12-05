@@ -10,6 +10,20 @@
     "fixed": "Corrigé"
   },
   "releases": {
+    "v5_1": {
+      "title": "Le Défi",
+      "date": "Décembre 2026",
+      "summary": "Un défi chaque semaine, des centaines de tirages en un clic, un chaudron d’alchimie repensé et un plateau qui se lit mieux.",
+      "entries": {
+        "e1": "Le défi de la semaine arrive : chaque semaine, un ou deux modificateurs (Rapides, Géants, Chargés, Élémentaire, Vampires), les mêmes pour tous les joueurs, s’appliquent au niveau de campagne le plus avancé que tu as battu. Le combat est gratuit et les tentatives illimitées ; ta première victoire de la semaine rapporte 3 capsules astrales, et 2 de plus si aucune carte n’est tombée.",
+        "e2": "Au-delà de 50 tirages disponibles, « Tirage rapide ×N » enchaîne jusqu’à 300 tirages d’un clic, puis ouvre un récap : les temps forts en éventail et toutes les cartes rangées par rareté. Avec « Sauter les animations », un lot sans épique ni vernis saute aussi la capsule et s’affiche d’emblée.",
+        "e3": "L’alchimie est simplifiée : un seul bouton « Transmuter ×N » (jusqu’à 100), une sélection remplie toute seule que tu peux retoucher, un bouton pour vider le chaudron et un récap au-delà de 10 transmutations. La nouvelle réserve d’ascension, à activer carte par carte depuis l’alchimie ou la collection, garde les doublons dont tu auras besoin pour ses ascensions, à l’abri du chaudron et de « Tout recycler ».",
+        "e4": "Sur le plateau, les cartes reprennent le cadre de la collection et affichent leurs stats au survol. En préparation, touche une carte, alliée ou ennemie, pour voir son sort, sa portée et la zone qu’il couvre ; les monstres nommés annoncent leur sort, et un sort à cible unique dit qui il touche. Une unité garde sa cible tant qu’elle est à portée, et les assassins attendent une seconde avant de bondir. Après une défaite, « Réessayer » te ramène au placement sans rien débiter.",
+        "e5": "Chaque attaque de raid rapporte 150 or et 30 poussière, même sans dégâts. Les capsules Feu, Eau, Nature et Terre ont chacune leur propre garantie. Le prestige te fait repartir plein d’énergie et te laisse refaire les quêtes uniques, y compris si tu l’as déjà passé.",
+        "e6": "L’arbre de compétences affiche le coût de chaque nœud et, au survol, une fiche détaillée niveau par niveau. L’atelier d’équipement trie par meilleur gain, rareté ou niveau, et masque les pièces portées par tes autres cartes. La page des quêtes s’ouvre sur la première quête à réclamer, et le bouton « Relancer » de la fenêtre de fin de farm ne bouge plus.",
+        "e7": "Au raid, tu places ton équipe sur le plateau avant chaque attaque, comme en campagne. Pendant le combat, la vie du boss s’affiche en barres empilées de 5 % chacune, avec le nombre restant à côté, et la page du raid montre le pourcentage de PV qui lui reste."
+      }
+    },
     "v5_0": {
       "title": "Le Plateau",
       "date": "Décembre 2026",
