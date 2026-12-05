@@ -34,6 +34,7 @@ import { TeamDock } from '../../../components/battle/TeamDock.tsx'
 import { GuestLockedPanel } from '../../../components/guest/GuestLockedPanel.tsx'
 import { PageHeader } from '../../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../../components/shared/PageShell.tsx'
+import { formatHpPct } from '../../../components/team/GradedHpBar.tsx'
 import { TeamEditorPopup } from '../../../components/team/TeamEditorPopup.tsx'
 import { Button } from '../../../components/ui/button.tsx'
 import { Popup, PopupContent } from '../../../components/ui/popup.tsx'
@@ -419,8 +420,7 @@ function RaidResultPopup({
   if (!result) {
     return null
   }
-  const pctBefore = Math.round((result.hpBefore / result.maxHp) * 100)
-  const pctAfter = Math.round((result.hpAfter / result.maxHp) * 100)
+  const locale = currentLocale()
   return (
     <Popup open onOpenChange={(v) => !v && onClose(false)}>
       <PopupContent
@@ -447,13 +447,13 @@ function RaidResultPopup({
 
           <div className="mt-5 w-full">
             <div className="mb-1 flex justify-between font-mono text-xs text-text-light">
-              <span>{pctBefore} %</span>
-              <span>{pctAfter} %</span>
+              <span>{formatHpPct(result.hpBefore, result.maxHp, locale)}</span>
+              <span>{formatHpPct(result.hpAfter, result.maxHp, locale)}</span>
             </div>
             <div className="h-3 overflow-hidden rounded-full border border-border bg-background">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-red-500 to-amber-500 transition-[width] duration-1000"
-                style={{ width: `${pctAfter}%` }}
+                style={{ width: `${(result.hpAfter / result.maxHp) * 100}%` }}
               />
             </div>
           </div>

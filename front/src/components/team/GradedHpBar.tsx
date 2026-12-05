@@ -13,6 +13,17 @@ import { useTranslation } from 'react-i18next'
 import { currentLocale } from '../../i18n/index.ts'
 import { cn } from '../../libs/utils.ts'
 
+/**
+ * La part de PV restants, à deux décimales et arrondie vers le bas : un boss
+ * entamé n'affiche jamais 100 %.
+ */
+export function formatHpPct(remaining: number, max: number, locale: string) {
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 2,
+  }).format(max > 0 ? Math.floor((remaining / max) * 1e4) / 1e4 : 0)
+}
+
 type GradedHpBarProps = {
   /** Progression actuelle (ex : dégâts infligés au boss). Pilote le remplissage. */
   done: number
@@ -64,13 +75,7 @@ export function GradedHpBar({
         {showValue && (
           <div className="absolute inset-0 flex items-center justify-end pr-3 font-mono text-xs font-bold tracking-[0.06em] text-text-light">
             {t('hpBar.remainingPct', {
-              // Arrondi vers le bas : un boss entamé n'affiche jamais 100 %.
-              pct: new Intl.NumberFormat(locale, {
-                style: 'percent',
-                maximumFractionDigits: 2,
-              }).format(
-                max > 0 ? Math.floor((remaining / max) * 1e4) / 1e4 : 0,
-              ),
+              pct: formatHpPct(remaining, max, locale),
             })}
           </div>
         )}
