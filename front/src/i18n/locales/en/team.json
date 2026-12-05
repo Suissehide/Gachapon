@@ -329,7 +329,7 @@
     "calibration_other": "The boss is calibrated for {{count}} members. Every team victory adds {{bonusPct}}% of its base health and raises the rewards; a week without a kill brings it back down a level."
   },
   "hpBar": {
-    "remainingOfMax": "{{remaining}} / {{max}} HP"
+    "remainingPct": "{{pct}} HP"
   },
   "raidHistory": {
     "title": "Past raids",

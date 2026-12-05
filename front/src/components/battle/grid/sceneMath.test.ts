@@ -6,6 +6,7 @@ import {
   type Point,
   passesOver,
   pinchView,
+  stackedBars,
 } from './sceneMath.ts'
 
 const A: Point = [0, 0]
@@ -94,5 +95,14 @@ describe('zoom à deux doigts', () => {
     )
     expect(v.scale).toBe(MAX_PINCH)
     expect(Math.abs(v.x)).toBeLessThanOrEqual(((MAX_PINCH - 1) * size[0]) / 2)
+  })
+})
+
+describe('stackedBars', () => {
+  it('compte les barres restantes et remplit celle qu’on entame', () => {
+    expect(stackedBars(1000, 100)).toEqual({ bars: 10, fill: 1 })
+    expect(stackedBars(950, 100)).toEqual({ bars: 10, fill: 0.5 })
+    expect(stackedBars(900, 100)).toEqual({ bars: 9, fill: 1 })
+    expect(stackedBars(0, 100)).toEqual({ bars: 0, fill: 0 })
   })
 })

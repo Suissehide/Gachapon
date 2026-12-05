@@ -69,7 +69,7 @@ export function BattlePrepModal({
   isBoss?: boolean
   /** Plateau du combat : nommé près des adversaires s'il a des obstacles. */
   boardId?: string
-  recommendedPower: number
+  recommendedPower?: number
   team: TeamUnit[]
   currentPC: number
   /**
@@ -162,7 +162,10 @@ export function BattlePrepModal({
           </div>
         </div>
 
-        <TeamPowerVerdict team={team} recommendedPower={recommendedPower} />
+        {/* Sans puissance recommandée (raid : le boss ne se bat pas à mort), pas de verdict. */}
+        {recommendedPower !== undefined && (
+          <TeamPowerVerdict team={team} recommendedPower={recommendedPower} />
+        )}
       </PopupBody>
 
       <PopupFooter className="justify-stretch gap-3">

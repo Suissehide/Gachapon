@@ -34,15 +34,17 @@ import type { CombatStatsBaseline } from '../combat/combat-stats.domain'
 import type { CombatTeamTx } from '../combat/combat-team.tx'
 import { RAID_TEAM_KEY } from '../combat/combat-team-keys'
 import { DEFAULT_BOARD } from '../combat/grid/board'
+import { seatUnits } from '../combat/grid/formation'
 import { gridDamageTo } from '../combat/grid/grid-damage-log'
 import {
   type GridUnit,
   simulateGridBattle,
 } from '../combat/grid/grid-simulator'
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
-import { boardView } from '../content/monsters/encounter-boards'
+import { type BoardView, boardView } from '../content/monsters/encounter-boards'
 import { nameEncounter } from '../content/monsters/encounter-names'
 import { encounterPower, raidEncounter } from '../content/monsters/encounters'
+import { withSpellLines } from '../content/spells/describe-spell'
 import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
@@ -125,6 +127,43 @@ export class RaidDomain implements IRaidDomain {
     const team = await this.#requireMembership(teamId, userId)
     const raid = await this.#ensureRaid(team, now)
     return this.#buildView(raid, team, userId, now)
+  }
+
+  /** Le plateau du raid, l'équipe du joueur placée et le boss, avant l'attaque. */
+  async prepare(
+    teamId: string,
+    userId: string,
+  ): Promise<{ board: BoardView; teamA: GridUnit[]; teamB: GridUnit[] }> {
+    const team = await this.#requireMembership(teamId, userId)
+    const raid = await this.#ensureRaid(team, new Date())
+    const cfg = await this.#configService.getMany(
+      'combat.baseCritRate',
+      'combat.baseCritDmg',
+      'combat.baseArmorPen',
+      'combat.baseLifesteal',
+      ...SET_BONUS_CONFIG_KEYS,
+    )
+    const { teamUnits } = await this.#postgresOrm.executeWithTransactionClient(
+      (tx) =>
+        this.#buildPlayerTeam(tx, userId, {
+          baseStats: {
+            critRate: cfg['combat.baseCritRate'],
+            critDmg: cfg['combat.baseCritDmg'],
+            armorPen: cfg['combat.baseArmorPen'],
+            lifesteal: cfg['combat.baseLifesteal'],
+          },
+          setDefs: setBonusesFromConfig(cfg),
+        }),
+    )
+    const locale = getCurrentLocale() === 'EN' ? 'en' : 'fr'
+    return {
+      board: boardView(DEFAULT_BOARD),
+      teamA: withSpellLines(
+        seatUnits(teamUnits, DEFAULT_BOARD.deployA),
+        locale,
+      ),
+      teamB: withSpellLines([this.#buildBossUnit(raid.boss)], locale),
+    }
   }
 
   async getContributions(
@@ -227,15 +266,15 @@ export class RaidDomain implements IRaidDomain {
             throw Boom.tooManyRequests(errorMessage('raid.noAttacksLeftToday'))
           }
 
-          const { userCardIds, teamUnits } = await this.#buildPlayerTeam(
-            tx,
-            userId,
-            {
+          const { userCardIds, teamUnits: placed } =
+            await this.#buildPlayerTeam(tx, userId, {
               baseStats,
               setDefs,
-            },
-          )
+            })
 
+          // Le placement hérité de la campagne peut venir d'un plateau plus
+          // large : l'équipe est rassise sur celui du raid.
+          const teamUnits = seatUnits(placed, DEFAULT_BOARD.deployA)
           const bossUnit = this.#buildBossUnit(raid.boss)
 
           const seed = `${userId}:raid:${raid.id}:${now.getTime()}`

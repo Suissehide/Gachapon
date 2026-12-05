@@ -11,7 +11,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { currentLocale } from '../../i18n/index.ts'
-import { cn, formatNumber } from '../../libs/utils.ts'
+import { cn } from '../../libs/utils.ts'
 
 type GradedHpBarProps = {
   /** Progression actuelle (ex : dégâts infligés au boss). Pilote le remplissage. */
@@ -21,11 +21,9 @@ type GradedHpBarProps = {
   /** Seuils de palier en pourcentage (0-100), ex : [25, 50, 75, 100]. */
   tiers: number[]
   /**
-   * Affiche le texte `restant / max PV` par-dessus la piste. Défaut : true.
-   * Le remplissage encode les dégâts infligés (`done`), mais le texte suit
-   * le design et affiche les PV *restants* du boss (`max - done`, jamais
-   * `done` lui-même) — vérifié contre la capture du handoff : une piste
-   * remplie à 43 % y affiche « 11 400/20 000 », soit exactement `max - done`.
+   * Affiche par-dessus la piste le pourcentage de PV *restants* du boss
+   * (`max - done`), alors que le remplissage encode les dégâts infligés.
+   * Défaut : true.
    */
   showValue?: boolean
   className?: string
@@ -65,9 +63,14 @@ export function GradedHpBar({
         ))}
         {showValue && (
           <div className="absolute inset-0 flex items-center justify-end pr-3 font-mono text-xs font-bold tracking-[0.06em] text-text-light">
-            {t('hpBar.remainingOfMax', {
-              remaining: formatNumber(remaining, locale),
-              max: formatNumber(max, locale),
+            {t('hpBar.remainingPct', {
+              // Arrondi vers le bas : un boss entamé n'affiche jamais 100 %.
+              pct: new Intl.NumberFormat(locale, {
+                style: 'percent',
+                maximumFractionDigits: 2,
+              }).format(
+                max > 0 ? Math.floor((remaining / max) * 1e4) / 1e4 : 0,
+              ),
             })}
           </div>
         )}

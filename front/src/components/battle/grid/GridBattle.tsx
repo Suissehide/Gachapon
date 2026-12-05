@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { GridBattleBase } from '../../../api/combat.api.ts'
 import { BattleControls, StageButton } from '../BattleControls.tsx'
-import { BattleIntro, SpellCutIn, TeamBar } from './BattleHud.tsx'
+import { BattleIntro, BossHpBar, SpellCutIn, TeamBar } from './BattleHud.tsx'
 import { BattleLogPanel } from './BattleLogPanel.tsx'
 import { BattleStage } from './BattleStage.tsx'
 import { GridBattleScene } from './GridBattleScene.tsx'
@@ -20,6 +20,11 @@ type Props = GridBattleBase & {
   onReplay?: () => void
   /** Une sortie posée en haut à gauche, pour un écran sans bandeau de résultat. */
   exit?: ReactNode
+  /**
+   * Boss de raid : sa vraie barre (les PV de la simulation sont sans fond),
+   * avant le combat, découpée en barres de `segment` PV.
+   */
+  bossHp?: { before: number; segment: number }
 }
 
 /** Un combat de grille rejoué : la scène, l'annonce des sorts et les commandes. */
@@ -32,6 +37,7 @@ export function GridBattle({
   onComplete,
   onReplay,
   exit,
+  bossHp,
 }: Props) {
   const { t } = useTranslation('combat')
   const [ready, setReady] = useState(false)
@@ -56,6 +62,7 @@ export function GridBattle({
   const onBoard = (team: typeof teamA) =>
     team.flatMap((u) => replay.fighters.find((f) => f.id === u.id) ?? [])
   const mine = onBoard(teamA)
+  const boss = bossHp && replay.fighters.find((f) => f.side === 'B' && f.boss)
   return (
     <BattleStage>
       <GridBattleScene
@@ -108,6 +115,14 @@ export function GridBattle({
           }
         />
       </div>
+      {bossHp && boss && (
+        <BossHpBar
+          name={boss.name}
+          // Les dégâts reçus dans la simulation, retranchés de la vraie barre.
+          hp={Math.max(0, bossHp.before - (boss.maxHp - boss.hp))}
+          segment={bossHp.segment}
+        />
+      )}
       {/* Combat fini : le bandeau de résultat prend le bas de l'écran. */}
       {!done && <TeamBar fighters={mine} casting={replay.casting} />}
       {logOpen && (

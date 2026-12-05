@@ -13,7 +13,7 @@ import {
 import { DUMMY_TEAM_KEY } from './combat-team-keys'
 import type { Element } from './element'
 import { DEFAULT_BOARD } from './grid/board'
-import { defaultFormation } from './grid/formation'
+import { defaultFormation, seatUnits } from './grid/formation'
 import { gridDamageTo } from './grid/grid-damage-log'
 import { DEFAULT_GRID_RULES } from './grid/grid-rules'
 import {
@@ -89,10 +89,12 @@ export type DummyFightResult = {
 
 /** Le combat d'entraînement : il dure jusqu'à la limite de temps du moteur. */
 export function simulateDummyFight(
-  teamA: GridUnit[],
+  team: GridUnit[],
   dummies: readonly DummySpec[],
   seed: string,
 ): DummyFightResult {
+  // Le placement hérité peut venir d'un plateau plus large que la plaine.
+  const teamA = seatUnits(team, DEFAULT_BOARD.deployA)
   const teamB = dummies.map(dummyGridUnit)
   const { log, durationMs } = simulateGridBattle({
     board: DEFAULT_BOARD,

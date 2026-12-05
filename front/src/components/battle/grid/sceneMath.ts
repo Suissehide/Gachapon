@@ -93,3 +93,18 @@ export function pinchView(
     ),
   }
 }
+
+/**
+ * Une barre de vie découpée en barres de `segment` PV : combien il en reste
+ * (le multiplicateur) et le remplissage de celle qu'on entame, entre 0 et 1.
+ */
+export function stackedBars(
+  hp: number,
+  segment: number,
+): { bars: number; fill: number } {
+  if (hp <= 0 || segment <= 0) {
+    return { bars: 0, fill: 0 }
+  }
+  const bars = Math.ceil(hp / segment)
+  return { bars, fill: (hp - (bars - 1) * segment) / segment }
+}
