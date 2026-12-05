@@ -67,7 +67,7 @@ function usePauseAnimationsOffscreen(ref: RefObject<HTMLElement | null>) {
   }, [ref])
 }
 
-const STAT_ICONS: Record<StatKey, LucideIcon> = {
+export const STAT_ICONS: Record<StatKey, LucideIcon> = {
   pv: Heart,
   atq: Sword,
   def: Shield,

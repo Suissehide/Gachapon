@@ -11,6 +11,7 @@ import type {
   CardArchetype,
   CardElement,
 } from '../../../constants/card.constant.ts'
+import type { CardStats } from '../../shared/tcg-card/TcgCardFace.tsx'
 
 export type Side = 'A' | 'B'
 /** Case de l'écran : colonne et rangée, colonnes impaires décalées vers le bas. */
@@ -30,6 +31,8 @@ export type Unit = {
   boss?: boolean
   /** Tourelle : une invocation immobile. */
   turret?: boolean
+  /** Stats de départ, équipement compris ; absentes au placement hors combat. */
+  stats?: CardStats
 }
 export type Fighter = Unit &
   Cell & {
@@ -173,6 +176,7 @@ function toFighter(u: GridUnit, side: Side): Fighter {
         level: u.level ?? undefined,
         boss: u.boss,
         turret: !u.mobile,
+        stats: { pv: u.hp, atq: u.atk, def: u.def, vit: u.spd },
       },
       side,
       toOffset(u.cell),
