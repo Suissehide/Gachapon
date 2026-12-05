@@ -60,7 +60,7 @@
     "newFinishes_other": "vernis débloqués",
     "duplicates_one": "doublon",
     "duplicates_other": "doublons",
-    "groupCount_one": "{{count}} carte, tirée {{pulls}} fois",
-    "groupCount_other": "{{count}} cartes, {{pulls}} tirages"
+    "groupCount_one": "{{count}} carte, ×{{pulls}}",
+    "groupCount_other": "{{count}} cartes, {{pulls}} exemplaires"
   }
 }

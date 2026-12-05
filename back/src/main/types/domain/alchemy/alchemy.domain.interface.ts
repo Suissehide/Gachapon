@@ -9,7 +9,8 @@ import type { UnlockedAchievement } from '../../../domain/achievements/events.ty
 /** Rareté de départ d'un cran (LEGENDARY exclue). */
 export type AlchemyFromRarity = Exclude<CardRarity, 'LEGENDARY'>
 
-/** Pile de doublons NORMAL candidate : `available` = quantity − 1. */
+/** Pile de doublons candidate : `available` = exemplaires que le chaudron
+ *  peut prendre (usableCopies), selon la protection choisie. */
 export type AlchemyStack = {
   userCardId: string
   cardId: string
@@ -21,6 +22,9 @@ export type AlchemyStack = {
   setName: string
   archetype: CardArchetype
   palier: number
+  reserved: boolean
+  /** Doublons qu'il faut encore pour les ascensions restantes. */
+  reserve: number
   available: number
 }
 
@@ -32,9 +36,6 @@ export type AlchemyTier = {
   cost: number
   candidates: AlchemyStack[]
   maxTransmutations: number
-  suggestedPicks: AlchemyPick[] | null
-  /** Sélection auto pour ALCHEMY_BATCH_SIZE transmutations ; null si impossible. */
-  suggestedBatchPicks: AlchemyPick[] | null
 }
 
 export type AlchemyBoard = { tiers: AlchemyTier[]; locked: boolean }
@@ -66,4 +67,9 @@ export interface IAlchemyDomain {
     picks: AlchemyPick[],
     count: number,
   ): Promise<TransmuteResult>
+  setReserve(
+    userId: string,
+    userCardId: string,
+    reserved: boolean,
+  ): Promise<void>
 }

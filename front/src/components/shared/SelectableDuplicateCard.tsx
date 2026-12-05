@@ -25,7 +25,9 @@ type Props = {
   onAdd: () => void
   onRemove: () => void
   /** Textes déjà traduits : légende sous la carte et libellés a11y ±1. */
-  labels: { spare: string; add: string; remove: string }
+  labels: { spare: ReactNode; add: string; remove: string }
+  /** Action posée devant la légende, sous la carte. */
+  action?: ReactNode
 }
 
 /** Grille des cartes sélectionnables (Alchimie, livraison de commande). */
@@ -46,6 +48,7 @@ export function SelectableDuplicateCard({
   onAdd,
   onRemove,
   labels,
+  action,
 }: Props) {
   return (
     <div className="flex flex-col gap-2.5">
@@ -81,8 +84,9 @@ export function SelectableDuplicateCard({
       </Button>
 
       <div className="flex items-center justify-between gap-2">
-        <span className="whitespace-nowrap text-[13px] text-text-light">
-          {labels.spare}
+        <span className="flex min-w-0 items-center gap-1.5 text-[13px] leading-tight text-text-light">
+          {action}
+          <span className="min-w-0 whitespace-nowrap">{labels.spare}</span>
         </span>
         <div className="flex items-center gap-0.5 rounded-[11px] border border-border bg-surface-2 p-0.5">
           <Button

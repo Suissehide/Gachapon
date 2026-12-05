@@ -1744,3 +1744,18 @@ h6 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Bulles du chaudron (alchimie) : montent et éclatent à la surface. */
+@keyframes brewBubble {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-34px) scale(1.15);
+    opacity: 0;
+  }
+}

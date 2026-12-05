@@ -364,6 +364,8 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'alchemy.wrongRarity': 'Every card must match the selected tier rarity',
   'alchemy.wouldLeaveZeroCopies':
     'Cannot use {{amount}} copies — you would have 0 left (you have {{quantity}})',
+  'alchemy.reservedCopies':
+    "Cannot use {{amount}} copies — your ascension reserve leaves only {{usable}}",
   'alchemy.wrongTotal':
     'The recipe needs {{expected}} cards, the selection has {{got}}',
   'alchemy.noTargetCard':

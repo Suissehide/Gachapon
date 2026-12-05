@@ -69,16 +69,18 @@ export function RecycleAllModal({
     let copies = 0
     let dust = 0
     for (const uc of userCards) {
-      if (uc.quantity <= 1) {
+      // Comme le serveur : la réserve d'ascension n'est pas recyclée.
+      const reserve = uc.alchemyReserve
+        ? Math.max(0, economy.card.maxPalier - uc.palier)
+        : 0
+      const free = uc.quantity - 1 - reserve
+      if (free <= 0 || !allowed.includes(uc.card.rarity)) {
         continue
       }
-      if (!allowed.includes(uc.card.rarity)) {
-        continue
-      }
-      copies += uc.quantity - 1
+      copies += free
       // Arrondi par carte, comme computeBulkRecycle côté serveur.
       dust += Math.round(
-        (economy.recycle[uc.card.rarity] ?? 0) * dustMult * (uc.quantity - 1),
+        (economy.recycle[uc.card.rarity] ?? 0) * dustMult * free,
       )
     }
     return { copies, dust }

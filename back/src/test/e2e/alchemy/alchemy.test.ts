@@ -6,6 +6,7 @@ import { buildTestApp } from '../../helpers/build-test-app'
 import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { createGuest, randomTestIpv6 } from '../../helpers/guest'
 import { testCardCode } from '../../helpers/card-code'
+import { suggestIngredients } from '../../../main/domain/alchemy/alchemy-rules'
 
 const periodKey = mondayOfUtcWeek(new Date())
 
@@ -190,17 +191,19 @@ describe('Alchemy routes', () => {
     const common = tiers.find((t: any) => t.fromRarity === 'COMMON')
     expect(common.maxTransmutations).toBe(1)
     expect(common.candidates[0]).toMatchObject({ setName: expect.any(String), available: 7 })
-    expect(common.suggestedPicks).not.toBeNull()
-    const total = common.suggestedPicks.reduce((s: number, p: any) => s + p.amount, 0)
+    const suggested = suggestIngredients(common.candidates, common.cost)
+    expect(suggested).not.toBeNull()
+    const total = (suggested ?? []).reduce((s: number, p: any) => s + p.amount, 0)
     expect(total).toBe(5)
   })
 
-  it('POST /alchemy/transmute — COMMON avec les suggestedPicks consomme les doublons et rend une UNCOMMON', async () => {
+  it('POST /alchemy/transmute — COMMON avec la sélection auto consomme les doublons et rend une UNCOMMON', async () => {
     const { id, cookie } = await registerUser('alctrans')
     const stack = await giveStack(id, commonA.id, 6) // available = 5 = cost
 
     const board = (await getBoard(cookie)).json()
-    const picks = board.tiers.find((t: any) => t.fromRarity === 'COMMON').suggestedPicks
+    const commonTier = board.tiers.find((t: any) => t.fromRarity === 'COMMON')
+    const picks = suggestIngredients(commonTier.candidates, commonTier.cost)
     expect(picks).toEqual([{ userCardId: stack.id, amount: 5 }])
 
     const res = await transmute(cookie, { fromRarity: 'COMMON', picks })
@@ -224,7 +227,8 @@ describe('Alchemy routes', () => {
     const beforeTotal = before.reduce((s: number, u: any) => s + u.quantity, 0)
 
     const board = (await getBoard(cookie)).json()
-    const picks = board.tiers.find((t: any) => t.fromRarity === 'COMMON').suggestedPicks
+    const commonTier = board.tiers.find((t: any) => t.fromRarity === 'COMMON')
+    const picks = suggestIngredients(commonTier.candidates, commonTier.cost)
 
     const res = await transmute(cookie, { fromRarity: 'COMMON', picks })
     expect(res.statusCode).toBe(200)
@@ -238,14 +242,14 @@ describe('Alchemy routes', () => {
     expect(afterTotal - beforeTotal).toBe(1)
   })
 
-  it('POST /alchemy/transmute — ×10 avec les suggestedBatchPicks rend 10 UNCOMMON', async () => {
+  it('POST /alchemy/transmute — ×10 rend 10 UNCOMMON', async () => {
     const { id, cookie } = await registerUser('alcbatch')
     const stackA = await giveStack(id, commonA.id, 31) // available = 30
     const stackB = await giveStack(id, commonB.id, 21) // available = 20
 
     const tier = (await getBoard(cookie)).json().tiers.find((t: any) => t.fromRarity === 'COMMON')
     expect(tier.maxTransmutations).toBe(10)
-    const picks = tier.suggestedBatchPicks
+    const picks = suggestIngredients(tier.candidates, tier.cost * 10)
     expect(picks.reduce((s: number, p: any) => s + p.amount, 0)).toBe(50)
 
     // Un lot de 10 exige 10 × cost : 5 exemplaires ne suffisent pas.
@@ -268,6 +272,51 @@ describe('Alchemy routes', () => {
     for (const stack of [stackA, stackB]) {
       expect((await prisma.userCard.findUnique({ where: { id: stack.id } })).quantity).toBe(1)
     }
+  })
+
+  it('POST /alchemy/transmute — lot ×N, plafonné à 100', async () => {
+    const { id, cookie } = await registerUser('alcbulk')
+    await giveStack(id, commonA.id, 76) // available = 75
+    await giveStack(id, commonB.id, 51) // available = 50
+
+    const tier = (await getBoard(cookie)).json().tiers.find((t: any) => t.fromRarity === 'COMMON')
+    expect(tier.maxTransmutations).toBe(25)
+    const picks = suggestIngredients(tier.candidates, tier.cost * 25)
+    expect(picks.reduce((s: number, p: any) => s + p.amount, 0)).toBe(125)
+
+    const res = await transmute(cookie, { fromRarity: 'COMMON', picks, count: 25 })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().results).toHaveLength(25)
+
+    const over = await transmute(cookie, { fromRarity: 'COMMON', picks, count: 101 })
+    expect(over.statusCode).toBe(400)
+  })
+
+  it('PUT /alchemy/reserve — la réserve d\'ascension protège les doublons', async () => {
+    const { id, cookie } = await registerUser('alcreserve')
+    const stack = await giveStack(id, commonA.id, 8) // 7 doublons
+    await prisma.userCard.update({ where: { id: stack.id }, data: { palier: 5 } })
+
+    const put = (reserved: boolean, c = cookie) =>
+      app.inject({ method: 'PUT', url: '/alchemy/reserve', headers: { cookie: c }, payload: { userCardId: stack.id, reserved } })
+    const candidate = async () =>
+      (await getBoard(cookie)).json().tiers.find((t: any) => t.fromRarity === 'COMMON').candidates
+        .find((c: any) => c.userCardId === stack.id)
+
+    expect((await candidate()).available).toBe(7)
+    expect((await put(true)).statusCode).toBe(204)
+    expect(await candidate()).toMatchObject({ reserved: true, reserve: 2, available: 5 })
+    // 6 > 5 utilisables : refusé, rien consommé
+    const over = await transmute(cookie, { fromRarity: 'COMMON', picks: [{ userCardId: stack.id, amount: 6 }], count: 1 })
+    expect(over.statusCode).toBe(400)
+    expect((await prisma.userCard.findUnique({ where: { id: stack.id } }))?.quantity).toBe(8)
+
+    expect((await put(false)).statusCode).toBe(204)
+    expect((await candidate()).available).toBe(7)
+
+    // La carte d'un autre joueur : 404
+    const other = await registerUser('alcreserve2')
+    expect((await put(true, other.cookie)).statusCode).toBe(404)
   })
 
   it('POST /alchemy/transmute — refuse de vider le dernier exemplaire, rien n’est consommé', async () => {

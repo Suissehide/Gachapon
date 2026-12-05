@@ -7,6 +7,7 @@ import type {
   AlchemyPick,
 } from '../../types/domain/alchemy/alchemy.domain.interface'
 import type { ConfigKey } from '../../types/infra/config/config.service.interface'
+import { MAX_PALIER } from '../card-leveling/card-leveling.domain'
 import { RARITY_ORDER } from '../wagers/wager-rules'
 
 export const ALCHEMY_FROM_RARITIES: AlchemyFromRarity[] = [
@@ -16,8 +17,8 @@ export const ALCHEMY_FROM_RARITIES: AlchemyFromRarity[] = [
   'EPIC',
 ]
 
-/** Transmutations enchaînées par le bouton « ×10 ». */
-export const ALCHEMY_BATCH_SIZE = 10
+/** Plafond d'un appel : le chaudron transmute au plus autant d'un coup. */
+export const ALCHEMY_MAX_COUNT = 100
 
 export const ALCHEMY_COST_KEYS = {
   COMMON: 'alchemy.costCommon',
@@ -30,10 +31,27 @@ export function nextRarity(r: CardRarity): CardRarity | null {
   return RARITY_ORDER[RARITY_ORDER.indexOf(r) + 1] ?? null
 }
 
-type IngredientCard = {
-  id: string
+type GuardedStack = {
   quantity: number
+  palier: number
+  alchemyReserve: boolean
+}
+
+type IngredientCard = GuardedStack & {
+  id: string
   card: { rarity: CardRarity }
+}
+
+/** Doublons qu'il faut encore pour monter la carte jusqu'au dernier palier. */
+export function ascensionReserve(palier: number): number {
+  return Math.max(0, MAX_PALIER - palier)
+}
+
+/** Exemplaires que le chaudron peut prendre : jamais le dernier, ni ceux de
+ *  la réserve d'ascension quand le joueur l'a activée. */
+export function usableCopies(stack: GuardedStack): number {
+  const keep = 1 + (stack.alchemyReserve ? ascensionReserve(stack.palier) : 0)
+  return Math.max(0, stack.quantity - keep)
 }
 
 function checkPick(
@@ -85,6 +103,12 @@ export function validateIngredients(
     if (quantity - amount < 1) {
       throw Boom.badRequest(
         errorMessage('alchemy.wouldLeaveZeroCopies', { amount, quantity }),
+      )
+    }
+    const usable = usableCopies(userCard)
+    if (amount > usable) {
+      throw Boom.badRequest(
+        errorMessage('alchemy.reservedCopies', { amount, usable }),
       )
     }
   }

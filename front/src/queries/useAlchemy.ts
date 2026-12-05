@@ -77,3 +77,30 @@ export const useTransmute = () => {
       }),
   })
 }
+
+export const useSetReserve = () => {
+  const qc = useQueryClient()
+  const { toast } = useToast()
+  return useMutation({
+    mutationFn: ({
+      userCardId,
+      reserved,
+    }: {
+      userCardId: string
+      reserved: boolean
+    }) => AlchemyApi.setReserve(userCardId, reserved),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ALCHEMY_QUERY_KEY })
+      qc.invalidateQueries({ queryKey: ['collection'] })
+    },
+    onError: (error) =>
+      toast({
+        title:
+          isApiError(error) && error.title
+            ? error.title
+            : i18n.t('alchemy:toasts.errorTitle'),
+        message: error.message,
+        severity: TOAST_SEVERITY.ERROR,
+      }),
+  })
+}

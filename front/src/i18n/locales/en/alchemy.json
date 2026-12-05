@@ -4,42 +4,55 @@
     "title": "Alchemy",
     "subtitle": "Turn your duplicates into a card of the next rarity."
   },
-  "tier": {
-    "possible_zero": "No transmutation possible",
-    "possible_one": "1 transmutation possible",
-    "possible_other": "{{count}} transmutations possible"
-  },
   "duplicates": {
     "title": "Your duplicates",
     "count_one": "1 duplicate",
     "count_other": "{{count}} duplicates",
-    "spare": "{{count}} spare",
     "emptyTitle": "No {{rarity}} duplicates",
     "emptyHint": "Cards you own more than once will show up here.",
     "remove": "Remove one copy of {{name}}",
-    "add": "Add one copy of {{name}}"
+    "add": "Add one copy of {{name}}",
+    "spare_one": "{{count}} free",
+    "spare_other": "{{count}} free",
+    "kept_one": "{{count}} kept",
+    "kept_other": "{{count}} kept",
+    "reserveOn_zero": "Ascension reserve on (card at max tier, nothing to keep)",
+    "reserveOn_one": "Ascension reserve: 1 duplicate kept for the next ascension",
+    "reserveOn_other": "Ascension reserve: {{count}} duplicates kept for ascensions",
+    "reserveOff_zero": "Keep the ascension reserve (card at max tier)",
+    "reserveOff_one": "Keep 1 duplicate for the last ascension",
+    "reserveOff_other": "Keep {{count}} duplicates for ascensions"
   },
   "cauldron": {
     "title": "Cauldron",
-    "progress": "{{picked}} / {{cost}}",
     "missing_one": "{{count}} more needed",
     "missing_other": "{{count}} more needed",
-    "removeSlot": "Remove {{name}} from the cauldron",
-    "yields": "Yields",
-    "resultTitle": "1 {{rarity}}",
-    "resultSubtitle": "Random card",
-    "auto": "Auto-select",
-    "clear": "Clear",
-    "lastCopyNote": "You always keep one copy of each card.",
+    "progress": "{{picked}} / {{cost}}",
+    "copies_one": "copy",
+    "copies_other": "copies",
+    "fromCards_one": "copies from {{count}} card",
+    "fromCards_other": "copies from {{count}} cards",
+    "result_one": "1 {{rarity}}",
+    "result_other": "{{count}} × {{rarity}}",
+    "resultSubtitle_one": "Random card",
+    "resultSubtitle_other": "Random cards",
+    "max": "Max",
     "transmute": "Transmute",
-    "transmuteBatch": "Transmute ×{{count}}",
-    "or": "or"
+    "transmuteCount": "Transmute ×{{count}}",
+    "clear": "Empty",
+    "empty": "Drop duplicates into the cauldron",
+    "yields": "It will brew"
   },
   "toasts": {
     "errorTitle": "Alchemy"
   },
   "apiTitles": {
     "load": "Loading alchemy",
-    "transmute": "Transmutation"
+    "transmute": "Transmutation",
+    "reserve": "Ascension reserve"
+  },
+  "recap": {
+    "title_one": "{{count}} transmutation",
+    "title_other": "{{count}} transmutations"
   }
 }

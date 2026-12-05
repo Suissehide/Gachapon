@@ -70,6 +70,7 @@ export const userCollectionResponseSchema = z.object({
       quantity: z.number().int(),
       level: z.number().int(),
       palier: z.number().int(),
+      alchemyReserve: z.boolean(),
       obtainedAt: z.string(),
     }),
   ),

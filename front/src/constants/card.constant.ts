@@ -173,6 +173,8 @@ export type UserCard = {
   quantity: number
   level: number
   palier: number
+  /** Réserve d'ascension : doublons gardés hors du chaudron et du recyclage. */
+  alchemyReserve: boolean
   obtainedAt: string
 }
 

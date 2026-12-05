@@ -6,15 +6,24 @@ import {
   SelectableDuplicateCard,
 } from '../shared/SelectableDuplicateCard.tsx'
 import { Card } from '../ui/card.tsx'
+import { ReserveToggle } from './ReserveToggle.tsx'
 
 type Props = {
   tier: AlchemyTier
   amounts: Record<string, number>
+  /** Exemplaires au plus dans le chaudron : ALCHEMY_MAX_COUNT recettes. */
+  limit: number
   picked: number
   onBump: (userCardId: string, delta: number) => void
 }
 
-export function DuplicatesPanel({ tier, amounts, picked, onBump }: Props) {
+export function DuplicatesPanel({
+  tier,
+  amounts,
+  limit,
+  picked,
+  onBump,
+}: Props) {
   const { t } = useTranslation(['alchemy', 'common'])
   const spare = tier.candidates.reduce((s, c) => s + c.available, 0)
 
@@ -26,8 +35,6 @@ export function DuplicatesPanel({ tier, amounts, picked, onBump }: Props) {
         </h2>
         <span className="text-sm text-text-light">
           {t('alchemy:duplicates.count', { count: spare })}
-          {' · '}
-          {t('alchemy:tier.possible', { count: tier.maxTransmutations })}
         </span>
       </div>
 
@@ -51,11 +58,27 @@ export function DuplicatesPanel({ tier, amounts, picked, onBump }: Props) {
                 key={c.userCardId}
                 card={c}
                 selected={mine}
-                canAdd={mine < c.available && picked < tier.cost}
+                canAdd={mine < c.available && picked < limit}
                 onAdd={() => onBump(c.userCardId, 1)}
                 onRemove={() => onBump(c.userCardId, -1)}
+                action={
+                  <ReserveToggle
+                    userCardId={c.userCardId}
+                    reserved={c.reserved}
+                    reserve={c.reserve}
+                  />
+                }
                 labels={{
-                  spare: t('alchemy:duplicates.spare', { count: c.available }),
+                  spare: (
+                    <>
+                      {t('alchemy:duplicates.spare', { count: c.available })}
+                      {c.reserved && c.reserve > 0 && (
+                        <span className="block text-primary-darker">
+                          {t('alchemy:duplicates.kept', { count: c.reserve })}
+                        </span>
+                      )}
+                    </>
+                  ),
                   add: t('alchemy:duplicates.add', { name: c.name }),
                   remove: t('alchemy:duplicates.remove', { name: c.name }),
                 }}
