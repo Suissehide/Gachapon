@@ -37,6 +37,7 @@
     "mainStat": "Stat principale"
   },
   "sort": {
+    "gain": "Meilleur gain",
     "default": "Plus récentes",
     "rarity": "Rareté",
     "level": "Niveau",
