@@ -163,8 +163,7 @@ export function pullTier(pull: PullBatchResult['pulls'][number]): TeaseTier {
   )
 }
 
-// Palier à partir duquel le tirage mérite toute la séquence capsule, même en
-// mode rapide.
+// Palier à partir duquel une carte compte parmi les temps forts du récap.
 export const QUICK_MODE_SHOW_TIER: TeaseTier = 3
 
 export function computeTeaseTier(result: PullBatchResult): TeaseTier {
