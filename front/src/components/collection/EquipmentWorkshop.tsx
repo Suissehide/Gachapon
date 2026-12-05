@@ -56,6 +56,7 @@ import { PageHeader } from '../shared/PageHeader.tsx'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../ui/button.tsx'
 import { Card } from '../ui/card.tsx'
+import { Select } from '../ui/input.tsx'
 import { Label } from '../ui/label.tsx'
 import { SelectMulti } from '../ui/selectMulti.tsx'
 import { Switch } from '../ui/switch.tsx'
@@ -154,11 +155,10 @@ type Props = {
   onSlotChange: (slot: EquipmentSlot) => void
 }
 
-const RARITY_FILTER_OPTIONS = Object.keys(RARITY_LABEL_FR).map((r) => ({
-  value: r,
-  label: RARITY_LABEL_FR[r] ?? r,
-  icon: <RarityDot color={RARITY_COLOR_VAR[r] ?? ''} />,
-}))
+type WorkshopSort = 'gain' | 'rarity' | 'level'
+
+const RARITY_RANK = new Map(Object.keys(RARITY_LABEL_FR).map((r, i) => [r, i]))
+const rarityRank = (i: EquipmentInstance) => RARITY_RANK.get(i.rarity) ?? -1
 
 export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
   const { t } = useTranslation(['collection', 'common', 'equipment'])
@@ -186,8 +186,15 @@ export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
   const [prio, setPrio] = useState<LabStat[]>(advice.prio)
   const [setFilter, setSetFilter] = useState<string[]>([])
   const [mainStatFilter, setMainStatFilter] = useState<SubstatKey[]>([])
-  const [rarityFilter, setRarityFilter] = useState<string[]>([])
-  const [hideWornElsewhere, setHideWornElsewhere] = useState(false)
+  // Les stats principales dépendent de l'emplacement : on repart à zéro à
+  // chaque changement, quelle qu'en soit l'origine (onglet ou URL).
+  const [filterSlot, setFilterSlot] = useState(slot)
+  if (filterSlot !== slot) {
+    setFilterSlot(slot)
+    setMainStatFilter([])
+  }
+  const [sort, setSort] = useState<WorkshopSort>('gain')
+  const [hideWornElsewhere, setHideWornElsewhere] = useState(true)
   const [selId, setSelId] = useState<string | null>(null)
   const [hovId, setHovId] = useState<string | null>(null)
   const [destroy, setDestroy] = useState(false)
@@ -233,7 +240,6 @@ export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
     .filter(
       (i) => mainStatFilter.length === 0 || mainStatFilter.includes(i.mainStat),
     )
-    .filter((i) => rarityFilter.length === 0 || rarityFilter.includes(i.rarity))
     .filter(
       (i) =>
         !hideWornElsewhere ||
@@ -250,14 +256,21 @@ export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
         ds: it.equippedOnId === ucId ? 0 : prioScore(next, cur, prio),
       }
     })
-    // La pièce portée ici d'abord, puis par gain.
-    .sort(
-      (a, b) =>
-        Number(b.it.equippedOnId === ucId) -
-          Number(a.it.equippedOnId === ucId) ||
-        b.ds - a.ds ||
-        b.next.power - a.next.power,
-    )
+    // La pièce portée ici d'abord, puis selon le tri choisi, le gain départageant.
+    .sort((a, b) => {
+      const worn =
+        Number(b.it.equippedOnId === ucId) - Number(a.it.equippedOnId === ucId)
+      const gain = b.ds - a.ds || b.next.power - a.next.power
+      const rarity = rarityRank(b.it) - rarityRank(a.it)
+      const level = b.it.level - a.it.level
+      if (sort === 'rarity') {
+        return worn || rarity || level || gain
+      }
+      if (sort === 'level') {
+        return worn || level || rarity || gain
+      }
+      return worn || gain
+    })
 
   // Aperçu : la pièce survolée, sinon celle ouverte — si elle n'est pas déjà portée ici.
   const previewRow = destroy
@@ -563,15 +576,16 @@ export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
                 onChange={(v) => setMainStatFilter(v as SubstatKey[])}
               />
             </FilterField>
-            <FilterField
-              id="workshop-filter-rarity"
-              label={t('equipment:filters.rarity')}
-            >
-              <SelectMulti
-                id="workshop-filter-rarity"
-                options={RARITY_FILTER_OPTIONS}
-                value={rarityFilter}
-                onChange={setRarityFilter}
+            <FilterField id="workshop-sort" label={t('equipment:filters.sort')}>
+              <Select
+                id="workshop-sort"
+                options={(['gain', 'rarity', 'level'] as const).map((v) => ({
+                  value: v,
+                  label: t(`equipment:sort.${v}`),
+                }))}
+                value={sort}
+                onValueChange={(v) => setSort(v as WorkshopSort)}
+                clearable={false}
               />
             </FilterField>
           </div>
