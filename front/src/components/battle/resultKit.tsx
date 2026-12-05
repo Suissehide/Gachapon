@@ -59,13 +59,20 @@ import { TeamPowerVerdict } from './BattlePrepModal.tsx'
 // débordait hors écran, boutons compris, sans moyen d'y accéder.
 export function ResultPanel({
   halo = false,
+  className,
   children,
 }: {
   halo?: boolean
+  className?: string
   children: ReactNode
 }) {
   return (
-    <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] px-6 py-8 sm:px-8 animate-[battleResultIn_0.4s_ease]">
+    <div
+      className={cn(
+        'relative max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[26px] px-6 py-8 sm:px-8 animate-[battleResultIn_0.4s_ease]',
+        className,
+      )}
+    >
       {halo && (
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-48"
@@ -78,7 +85,7 @@ export function ResultPanel({
           aria-hidden
         />
       )}
-      <div className="relative flex flex-col items-center text-center">
+      <div className="relative flex min-h-full flex-col items-center text-center">
         {children}
       </div>
     </div>
@@ -343,7 +350,12 @@ export function FarmResultPopup({
               : 'combat:farmResult.title',
           )}
         </Dialog.Title>
-        <ResultPanel halo={!summary.stopped}>
+        {/* Hauteur fixe : d'un farm à l'autre le contenu varie, mais « Relancer »
+            ne doit pas bouger sous le curseur quand on l'enchaîne. */}
+        <ResultPanel
+          halo={!summary.stopped}
+          className="h-[min(calc(100dvh-2rem),46rem)]"
+        >
           <FarmHeader
             place={place}
             runs={result.runs}
@@ -381,6 +393,7 @@ export function FarmResultPopup({
             // qu'on voit lesquelles.
             defaultOpen={summary.losses > 0}
           />
+          <div className="flex-1" aria-hidden />
           <FarmActions
             runs={result.runs}
             energySpent={result.energySpent}
