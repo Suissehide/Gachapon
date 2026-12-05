@@ -14,16 +14,16 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CanvasTexture,
   Color,
   DoubleSide,
   type Group,
+  ImageLoader,
   type Mesh,
   type MeshBasicMaterial,
   type PointLight,
   Shape,
   SRGBColorSpace,
-  type Texture,
-  TextureLoader,
   Vector3,
 } from 'three'
 
@@ -32,6 +32,11 @@ import placeholderImg from '../../../assets/data/not-found.png'
 import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
 import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
+import { STAT_DEFS } from '../../shared/tcg-card/config.ts'
+import {
+  type CardStats,
+  STAT_ICONS,
+} from '../../shared/tcg-card/TcgCardFace.tsx'
 import { type BoardTheme, themeOf } from './boardThemes.ts'
 import {
   boardCells,
@@ -65,12 +70,11 @@ const CARD_H = 1.72
 const BOSS_SCALE = 1.8
 
 /**
- * Carte sans cadre : l'illustration seule, aux coins arrondis. Tracée dans le
- * carré unité (les UV suivent d'eux-mêmes), puis étirée à la taille de la carte.
+ * Silhouette de la carte, aux coins arrondis. Tracée dans le carré unité (les UV suivent d'eux-mêmes), puis étirée à la taille de la carte.
  */
 const CARD_SHAPE = (() => {
-  const rx = 0.09 / CARD_W
-  const ry = 0.09 / CARD_H
+  const rx = 0.05 / CARD_W
+  const ry = 0.05 / CARD_H
   return new Shape()
     .moveTo(rx, 0)
     .lineTo(1 - rx, 0)
@@ -112,7 +116,6 @@ const FACING = -Math.PI / 4
 const FACE_COS = Math.cos(FACING)
 const FACE_SIN = Math.sin(FACING)
 
-const INK = '#1b1726'
 const SIDE_COLOR = { A: '#34d399', B: '#fb7185' } as const
 const HEAL_COLOR = '#10b981'
 const SHIELD_COLOR = '#0ea5e9'
@@ -214,11 +217,90 @@ type FloatFx = FxEvent & { id: number; slot: number; delayMs: number }
 
 // ── Texture d'une carte ──────────────────────────────────────────────────────
 
-/** Illustration recadrée « cover, calée en haut » sur le rectangle de la carte. */
-function useCardTexture(imageUrl: string | null): Texture | null {
-  const [texture, setTexture] = useState<Texture | null>(null)
+const FACE_W = 384
+const FACE_H = Math.round((FACE_W * CARD_H) / CARD_W)
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  inset: number,
+  radius: number,
+): void {
+  ctx.beginPath()
+  ctx.roundRect(inset, inset, FACE_W - inset * 2, FACE_H - inset * 2, radius)
+}
+
+/**
+ * Face de la carte, dessinée comme dans la collection : l'illustration
+ * « cover, calée en haut », puis le double filet blanc et ses coins.
+ */
+function drawCardFace(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | null,
+): void {
+  ctx.clearRect(0, 0, FACE_W, FACE_H)
+  ctx.save()
+  roundRect(ctx, 0, 17)
+  ctx.clip()
+  ctx.fillStyle = '#1b1726'
+  ctx.fillRect(0, 0, FACE_W, FACE_H)
+  if (img) {
+    const scale = Math.max(FACE_W / img.width, FACE_H / img.height)
+    const w = img.width * scale
+    const h = img.height * scale
+    ctx.drawImage(img, (FACE_W - w) / 2, (FACE_H - h) * 0.2, w, h)
+  }
+  ctx.restore()
+
+  // Double filet blanc et coins.
+  ctx.lineWidth = 3
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'
+  roundRect(ctx, 14, 8)
+  ctx.stroke()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)'
+  roundRect(ctx, 22, 6)
+  ctx.stroke()
+  ctx.lineWidth = 5
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+  const a = 14
+  const l = 26
+  for (const [x, y, dx, dy] of [
+    [a, a, 1, 1],
+    [FACE_W - a, a, -1, 1],
+    [a, FACE_H - a, 1, -1],
+    [FACE_W - a, FACE_H - a, -1, -1],
+  ]) {
+    ctx.beginPath()
+    ctx.moveTo(x, y + dy * l)
+    ctx.lineTo(x, y)
+    ctx.lineTo(x + dx * l, y)
+    ctx.stroke()
+  }
+}
+
+function useCardTexture(imageUrl: string | null): CanvasTexture {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = FACE_W
+    canvas.height = FACE_H
+    const tex = new CanvasTexture(canvas)
+    tex.colorSpace = SRGBColorSpace
+    tex.anisotropy = 4
+    return tex
+  }, [])
+  useEffect(() => () => texture.dispose(), [texture])
+
   useEffect(() => {
-    const loader = new TextureLoader().setCrossOrigin('anonymous')
+    const ctx = (texture.image as HTMLCanvasElement).getContext('2d')
+    if (!ctx) {
+      return
+    }
+    const paint = (img: HTMLImageElement | null) => {
+      drawCardFace(ctx, img)
+      texture.needsUpdate = true
+    }
+    paint(null)
+    const loader = new ImageLoader().setCrossOrigin('anonymous')
     const sources = [
       imageUrl?.replace(/\.png$/i, '-640.webp'),
       imageUrl,
@@ -232,21 +314,10 @@ function useCardTexture(imageUrl: string | null): Texture | null {
       }
       loader.load(
         src,
-        (tex) => {
-          if (cancelled) {
-            return
+        (img) => {
+          if (!cancelled) {
+            paint(img)
           }
-          const aspect = tex.image.width / tex.image.height
-          const wanted = CARD_W / CARD_H
-          if (aspect > wanted) {
-            tex.repeat.x = wanted / aspect
-            tex.offset.x = (1 - tex.repeat.x) / 2
-          } else {
-            tex.repeat.y = aspect / wanted
-            tex.offset.y = 1 - tex.repeat.y
-          }
-          tex.colorSpace = SRGBColorSpace
-          setTexture(tex)
         },
         undefined,
         () => tryLoad(i + 1),
@@ -256,7 +327,7 @@ function useCardTexture(imageUrl: string | null): Texture | null {
     return () => {
       cancelled = true
     }
-  }, [imageUrl])
+  }, [imageUrl, texture])
   return texture
 }
 
@@ -837,6 +908,30 @@ function UnitHud({
   )
 }
 
+function UnitStats({ stats }: { stats: CardStats }) {
+  return (
+    <div className="absolute top-0 left-full ml-2 flex flex-col gap-0.5 rounded-md border border-border bg-card px-2 py-1 shadow-[0_2px_6px_rgba(27,23,38,0.35)]">
+      {STAT_DEFS.map(({ key, color }) => {
+        const Icon = STAT_ICONS[key]
+        return (
+          <span
+            key={key}
+            className="flex items-center gap-1 font-display text-[11px] font-extrabold whitespace-nowrap text-text tabular-nums"
+          >
+            <Icon
+              className="h-3 w-3"
+              style={{ color }}
+              fill="currentColor"
+              strokeWidth={2.5}
+            />
+            {stats[key].toLocaleString()}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 function UnitPiece({
   fighter,
   anim,
@@ -953,14 +1048,24 @@ function UnitPiece({
   const width = useThree((state) => state.size.width)
   const hudScale = Math.min(1, Math.max(0.5, width / HUD_FULL_WIDTH))
 
-  const pick = onClick
-    ? {
-        onClick: (e: ThreeEvent<MouseEvent>) => {
-          e.stopPropagation()
-          onClick()
-        },
-      }
-    : {}
+  // Survol d'une de nos cartes : ses stats au-dessus de sa jauge.
+  const [hovered, setHovered] = useState(false)
+  const stats = fighter.side === 'A' ? fighter.stats : undefined
+  const pick = {
+    ...(onClick && {
+      onClick: (e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation()
+        onClick()
+      },
+    }),
+    ...(stats && {
+      onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation()
+        setHovered(true)
+      },
+      onPointerOut: () => setHovered(false),
+    }),
+  }
 
   return (
     <group ref={root}>
@@ -991,12 +1096,10 @@ function UnitPiece({
                 castShadow
               >
                 <shapeGeometry args={[CARD_SHAPE]} />
-                {/* `key` : un matériau compilé sans texture ne la prend pas après coup. */}
                 <meshBasicMaterial
                   ref={art}
-                  key={texture ? 'art' : 'blank'}
                   map={texture}
-                  color={texture ? '#fff' : INK}
+                  transparent
                   side={DoubleSide}
                 />
               </mesh>
@@ -1034,6 +1137,23 @@ function UnitPiece({
           <UnitHud fighter={fighter} floats={floats} placing={placing} />
         </div>
       </Html>
+      {/* Une étiquette à part, au-dessus de tout l'habillage : drei ne recalcule
+          le z-index qu'au déplacement, celle-ci naît donc devant les autres. */}
+      {hovered && stats && fighter.alive && (
+        <Html
+          center
+          position={[0, CARD_H * size + 0.45, 0]}
+          zIndexRange={[40, 40]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div style={{ transform: `scale(${hudScale})` }}>
+            {/* La place de la jauge : la fiche se range à sa droite. */}
+            <div className="relative h-5 w-[5.5rem]">
+              <UnitStats stats={stats} />
+            </div>
+          </div>
+        </Html>
+      )}
     </group>
   )
 }
