@@ -27,7 +27,6 @@ import {
   computeTeaseTier,
   hasSkyArrival,
   ownPityTypeOf,
-  QUICK_MODE_SHOW_TIER,
   type TeaseTier,
   tierConfig,
 } from '../../components/machine/capsule/capsuleConfig'
@@ -261,7 +260,6 @@ function PullCycleOverlay({
   timeScale,
   result,
   bulkActive,
-  skipStack,
   soundOn,
   onToggleSound,
   onCapsuleBurst,
@@ -278,7 +276,6 @@ function PullCycleOverlay({
   timeScale: number
   result: PullResult | null
   bulkActive: boolean
-  skipStack: boolean
   soundOn: boolean
   onToggleSound: () => void
   onCapsuleBurst: () => void
@@ -375,15 +372,6 @@ function PullCycleOverlay({
         )}
       </button>
 
-      {/* Pulling spinner (skip-anim path) */}
-      {phase === 'pulling' && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <p className="text-sm text-white/70">
-            {t('gacha:page.pullingTitle')}
-          </p>
-        </div>
-      )}
-
       {/* Reveal grid */}
       {phase === 'reveal-grid' && result && (
         <RevealGrid
@@ -395,7 +383,6 @@ function PullCycleOverlay({
           onPullAgain={onPullAgain}
           onCardRevealed={onCardRevealed}
           onAllRevealed={onAllRevealed}
-          startAsGrid={skipStack}
         />
       )}
 
@@ -718,32 +705,11 @@ function Play() {
     phaseRef.current = 'capsule'
   }, [])
 
-  // Mode rapide : un lot sans épique (ni vernis) saute capsule et flash et
-  // tombe direct sur la grille ; les beaux lots gardent toute la séquence.
-  const quickReveal = useCallback(
-    (r: PullResult) => {
-      if (computeTeaseTier(r) >= QUICK_MODE_SHOW_TIER) {
-        runCapsuleSequence()
-        return
-      }
-      setResult(r)
-      setPhase('reveal-grid')
-      phaseRef.current = 'reveal-grid'
-    },
-    [runCapsuleSequence],
-  )
-
   // Lance la requête dans la capsule choisie ; une erreur ramène à idle.
-  // En phase « pulling » (mode rapide), la réponse décide de la suite.
   const firePull = useCallback(
     (count: number) => {
       const options = {
-        onSuccess: (r: PullResult) => {
-          receivePullResult(r)
-          if (phaseRef.current === 'pulling') {
-            quickReveal(r)
-          }
-        },
+        onSuccess: receivePullResult,
         onError: () => {
           pullAbortedRef.current = true
           setPhase('idle')
@@ -757,7 +723,7 @@ function Play() {
         pullBatchMutation(count, options)
       }
     },
-    [pullCapsuleMutation, pullBatchMutation, receivePullResult, quickReveal],
+    [pullCapsuleMutation, pullBatchMutation, receivePullResult],
   )
 
   // startPull reads all guards from refs so it is safe to call via queueMicrotask / setTimeout
@@ -781,12 +747,11 @@ function Play() {
       pendingResult.current = null
       setTeaseTier(null)
 
-      // Mode rapide : pas de machine, et la capsule seulement pour un épique
-      // ou mieux (quickReveal, à la réponse).
+      // « Sauter les animations » ne saute que la machine 3D : capsule, flash
+      // et reveal jouent toujours, directement sur le fond noir.
       if (skipAnimationsRef.current) {
-        setPhase('pulling')
-        phaseRef.current = 'pulling'
         firePull(count)
+        runCapsuleSequence()
         return
       }
 
@@ -826,16 +791,11 @@ function Play() {
       // Même capsule que le tirage qu'on vient de voir
       takeSnapshot(capsuleKindRef.current)
 
-      // Déjà sur le fond noir : pas de machine. Hors mode rapide, toujours
-      // la séquence capsule → flash → grille ; en mode rapide, quickReveal
-      // tranche à la réponse (phase « pulling » posée plus haut).
+      // Déjà sur le fond noir : pas de machine, toujours la séquence
+      // capsule → flash → grille.
       setResult(null)
-      if (skipAnimationsRef.current) {
-        setPhase('pulling')
-      } else {
-        runCapsuleSequence()
-      }
       firePull(count)
+      runCapsuleSequence()
     },
     [firePull, runCapsuleSequence, takeSnapshot],
   )
@@ -1044,7 +1004,6 @@ function Play() {
           timeScale={import.meta.env.DEV ? Number(devTimeScale) : 1}
           result={result}
           bulkActive={bulkActive}
-          skipStack={skipAnimations}
           soundOn={soundOn === 'true'}
           onToggleSound={toggleSound}
           onCapsuleBurst={handleCapsuleBurst}
