@@ -124,6 +124,9 @@ type Props = {
   /** Ralenti de toute la chorégraphie gsap (1 = vitesse normale), pour régler
    *  la séquence à l'œil : labo capsule et sélecteur de dev du tirage. */
   timeScale?: number
+  /** La capsule reste en charge tant que le palier n'est pas connu (tirage
+   *  en masse : la réponse arrive après la charge). */
+  holdUntilTier?: boolean
 }
 
 export function CapsuleStage({
@@ -131,6 +134,7 @@ export function CapsuleStage({
   onBurst,
   capsuleKind = 'classic',
   timeScale = 1,
+  holdUntilTier = false,
 }: Props) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
   const reduced = usePrefersReducedMotion()
@@ -177,6 +181,7 @@ export function CapsuleStage({
           reduced={reduced}
           tuning={tuning}
           capsuleKind={capsuleKind}
+          holdUntilTier={holdUntilTier}
         />
         <PostFX
           anim={anim}

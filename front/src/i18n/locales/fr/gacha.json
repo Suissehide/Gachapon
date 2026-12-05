@@ -95,7 +95,8 @@
     "tokenBalance_one": "{{count}} jeton",
     "tokenBalance_other": "{{count}} jetons",
     "capsuleBalance_one": "{{count}} jeton",
-    "capsuleBalance_other": "{{count}} jetons"
+    "capsuleBalance_other": "{{count}} jetons",
+    "bulkPull": "Tirage rapide ×{{count}}"
   },
   "tutorial": {
     "stepCounter": "Étape {{current}} sur {{total}}",

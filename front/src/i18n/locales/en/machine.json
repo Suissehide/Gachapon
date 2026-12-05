@@ -46,5 +46,21 @@
     "revealCard": "Reveal the card",
     "inspectCard": "Inspect {{name}}",
     "cardBackAlt": "card back"
+  },
+  "recap": {
+    "title_one": "{{count}} pull",
+    "title_other": "{{count}} pulls",
+    "interrupted": "A batch failed along the way: only the pulls that went through are counted.",
+    "noHighlights": "Nothing new in this batch: duplicates only.",
+    "moreHighlights_one": "and {{count}} more highlight, in the list below",
+    "moreHighlights_other": "and {{count}} more highlights, in the list below",
+    "newCards_one": "new card",
+    "newCards_other": "new cards",
+    "newFinishes_one": "finish unlocked",
+    "newFinishes_other": "finishes unlocked",
+    "duplicates_one": "duplicate",
+    "duplicates_other": "duplicates",
+    "groupCount_one": "{{count}} card, pulled {{pulls}} times",
+    "groupCount_other": "{{count}} cards, {{pulls}} pulls"
   }
 }

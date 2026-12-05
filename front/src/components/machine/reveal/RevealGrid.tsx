@@ -51,6 +51,8 @@ type Props = {
   // Fired once every card has been flipped. Used to play deferred celebrations
   // (level-up) after the whole reveal is done.
   onAllRevealed?: () => void
+  // Mode rapide : la grille d'emblée, sans dépiler les cartes une à une.
+  startAsGrid?: boolean
 }
 
 type ActiveEffect = {
@@ -69,6 +71,7 @@ export function RevealGrid({
   onPullAgain,
   onCardRevealed,
   onAllRevealed,
+  startAsGrid = false,
 }: Props) {
   const { t } = useTranslation(['machine', 'common'])
   const showPullAgain = onPullAgain !== undefined
@@ -84,7 +87,7 @@ export function RevealGrid({
     | { mode: 'grid' }
     | { mode: 'stack'; step: 'pile' | 'showing' | 'exiting'; index: number }
   const [stack, setStack] = useState<StackState>(() =>
-    results.length > 1
+    results.length > 1 && !startAsGrid
       ? { mode: 'stack', step: 'pile', index: 0 }
       : { mode: 'grid' },
   )

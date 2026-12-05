@@ -25,7 +25,7 @@ export type {
   TokenBalance,
 } from '../api/gacha.api.ts'
 
-import type { CapsuleType } from '../api/gacha.api.ts'
+import type { CapsuleType, PullBatchResult } from '../api/gacha.api.ts'
 
 export const useTokenBalance = () => {
   const query = useQuery({
@@ -103,56 +103,67 @@ export const usePull = () => {
   })
 }
 
-export const usePullBatch = () => {
+// Synchronise le cache après un tirage. Les célébrations (montée de niveau +
+// succès) ne sont PAS déclenchées ici : la page de tirage (play.tsx) les joue
+// au bon moment, succès au flip de la carte concernée, niveau une fois toutes
+// les cartes révélées, pour ne rien spoiler.
+function usePullSync() {
   const qc = useQueryClient()
-  const { toast } = useToast()
   const setUser = useAuthStore((s) => s.setUser)
   const user = useAuthStore((s) => s.user)
   const username = useAuthStore((s) => s.user?.username ?? '')
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
+  return (result: PullBatchResult) => {
+    const cached = qc.getQueryData<{ xp?: number }>(['profile', username])
+    const oldXp = cached?.xp ?? 0
+    const oldLevel = computeLevel(oldXp, economy.xp)
+    const newLevel = computeLevel(oldXp + result.xpGained, economy.xp)
+    if (user) {
+      setUser({
+        ...user,
+        tokens: result.tokensRemaining,
+        dust: user.dust + result.pulls.reduce((s, p) => s + p.dustEarned, 0),
+      })
+    }
+    qc.invalidateQueries({ queryKey: ['tokens', 'balance'] })
+    qc.invalidateQueries({ queryKey: ['collection'] })
+    qc.invalidateQueries({ queryKey: ['profile'] })
+    qc.invalidateQueries({ queryKey: ['pulls', 'recent'] })
+    // Keep active-boost pullsRemaining in sync on the shop page.
+    qc.invalidateQueries({ queryKey: ['shop'] })
+    qc.invalidateQueries({ queryKey: ['quests'] })
+    // Progress bars advance on every pull, not only on unlock — refresh.
+    qc.invalidateQueries({ queryKey: ['achievements'] })
+    qc.invalidateQueries({ queryKey: ['capsules'] })
+    const hasUnlocks =
+      !!result.unlockedAchievements?.length ||
+      result.pulls.some((p) => p.unlockedAchievements?.length)
+    // A pull can mint a new pending reward (achievement unlock or level
+    // milestone pack) — refresh the topbar badge count from /auth/me.
+    if (hasUnlocks || newLevel > oldLevel) {
+      void useAuthStore.getState().fetchMe()
+    }
+  }
+}
+
+function usePullErrorToast() {
+  const { toast } = useToast()
+  return (error: Error) => {
+    toast({
+      title: i18n.t('gacha:toasts.pullErrorTitle'),
+      message: error.message,
+      severity: TOAST_SEVERITY.ERROR,
+    })
+  }
+}
+
+export const usePullBatch = () => {
+  const onSuccess = usePullSync()
+  const onError = usePullErrorToast()
   return useMutation({
     mutationFn: (count: number) => GachaApi.pullBatch(count),
-    onSuccess: (result) => {
-      // NB: les célébrations (montée de niveau + succès) ne sont PAS déclenchées
-      // ici. La page de tirage (play.tsx) les joue au bon moment — succès au
-      // flip de la carte concernée, niveau une fois toutes les cartes révélées —
-      // pour ne rien spoiler. Ce hook ne fait que synchroniser les données.
-      const cached = qc.getQueryData<{ xp?: number }>(['profile', username])
-      const oldXp = cached?.xp ?? 0
-      const oldLevel = computeLevel(oldXp, economy.xp)
-      const newLevel = computeLevel(oldXp + result.xpGained, economy.xp)
-      if (user) {
-        setUser({
-          ...user,
-          tokens: result.tokensRemaining,
-          dust: user.dust + result.pulls.reduce((s, p) => s + p.dustEarned, 0),
-        })
-      }
-      qc.invalidateQueries({ queryKey: ['tokens', 'balance'] })
-      qc.invalidateQueries({ queryKey: ['collection'] })
-      qc.invalidateQueries({ queryKey: ['profile'] })
-      qc.invalidateQueries({ queryKey: ['pulls', 'recent'] })
-      // Keep active-boost pullsRemaining in sync on the shop page.
-      qc.invalidateQueries({ queryKey: ['shop'] })
-      qc.invalidateQueries({ queryKey: ['quests'] })
-      // Progress bars advance on every pull, not only on unlock — refresh.
-      qc.invalidateQueries({ queryKey: ['achievements'] })
-      const hasUnlocks =
-        !!result.unlockedAchievements?.length ||
-        result.pulls.some((p) => p.unlockedAchievements?.length)
-      // A pull can mint a new pending reward (achievement unlock or level
-      // milestone pack) — refresh the topbar badge count from /auth/me.
-      if (hasUnlocks || newLevel > oldLevel) {
-        void useAuthStore.getState().fetchMe()
-      }
-    },
-    onError: (error) => {
-      toast({
-        title: i18n.t('gacha:toasts.pullErrorTitle'),
-        message: error.message,
-        severity: TOAST_SEVERITY.ERROR,
-      })
-    },
+    onSuccess,
+    onError,
   })
 }
 
@@ -187,51 +198,74 @@ export const useCometCapsule = () => {
 }
 
 export const usePullCapsule = () => {
-  const qc = useQueryClient()
-  const { toast } = useToast()
-  const setUser = useAuthStore((s) => s.setUser)
-  const user = useAuthStore((s) => s.user)
-  const username = useAuthStore((s) => s.user?.username ?? '')
-  const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
+  const onSuccess = usePullSync()
+  const onError = usePullErrorToast()
   return useMutation({
     mutationFn: ({ type, count }: { type: CapsuleType; count: number }) =>
       GachaApi.pullCapsule(type, count),
-    onSuccess: (result) => {
-      // Mêmes célébrations différées que usePullBatch : la page de tirage
-      // les joue au bon moment, ce hook ne fait que synchroniser les données.
-      const cached = qc.getQueryData<{ xp?: number }>(['profile', username])
-      const oldXp = cached?.xp ?? 0
-      const oldLevel = computeLevel(oldXp, economy.xp)
-      const newLevel = computeLevel(oldXp + result.xpGained, economy.xp)
-      if (user) {
-        setUser({
-          ...user,
-          tokens: result.tokensRemaining,
-          dust: user.dust + result.pulls.reduce((s, p) => s + p.dustEarned, 0),
-        })
+    onSuccess,
+    onError,
+  })
+}
+
+export const BULK_PULL_CHUNK = 10
+
+export type BulkPullResult = PullBatchResult & {
+  capsulesRemaining?: number
+  // Un lot a échoué en route : le résultat ne porte que les lots versés.
+  interrupted: boolean
+}
+
+// Tirage en masse : enchaîne des lots de 10 (le maximum d'un appel) et ne
+// synchronise le cache qu'une fois à la fin, pour ne pas relancer toutes les
+// requêtes de la page à chaque lot. Un lot qui échoue arrête la boucle sans
+// perdre les lots déjà versés.
+export const usePullBulk = () => {
+  const onSync = usePullSync()
+  const onError = usePullErrorToast()
+  return useMutation({
+    mutationFn: async ({
+      type,
+      total,
+    }: {
+      type?: CapsuleType
+      total: number
+    }): Promise<BulkPullResult> => {
+      const merged: BulkPullResult = {
+        pulls: [],
+        tokensRemaining: 0,
+        xpGained: 0,
+        unlockedAchievements: [],
+        interrupted: false,
       }
-      qc.invalidateQueries({ queryKey: ['tokens', 'balance'] })
-      qc.invalidateQueries({ queryKey: ['collection'] })
-      qc.invalidateQueries({ queryKey: ['profile'] })
-      qc.invalidateQueries({ queryKey: ['pulls', 'recent'] })
-      qc.invalidateQueries({ queryKey: ['shop'] })
-      qc.invalidateQueries({ queryKey: ['quests'] })
-      qc.invalidateQueries({ queryKey: ['achievements'] })
-      qc.invalidateQueries({ queryKey: ['capsules'] })
-      const hasUnlocks =
-        !!result.unlockedAchievements?.length ||
-        result.pulls.some((p) => p.unlockedAchievements?.length)
-      if (hasUnlocks || newLevel > oldLevel) {
-        void useAuthStore.getState().fetchMe()
+      while (merged.pulls.length < total) {
+        const count = Math.min(BULK_PULL_CHUNK, total - merged.pulls.length)
+        try {
+          let r: PullBatchResult
+          if (type) {
+            const c = await GachaApi.pullCapsule(type, count)
+            merged.capsulesRemaining = c.capsulesRemaining
+            r = c
+          } else {
+            r = await GachaApi.pullBatch(count)
+          }
+          merged.pulls.push(...r.pulls)
+          merged.tokensRemaining = r.tokensRemaining
+          merged.xpGained += r.xpGained
+          merged.unlockedAchievements?.push(...(r.unlockedAchievements ?? []))
+        } catch (error) {
+          if (merged.pulls.length === 0) {
+            throw error
+          }
+          onError(error as Error)
+          merged.interrupted = true
+          break
+        }
       }
+      return merged
     },
-    onError: (error) => {
-      toast({
-        title: i18n.t('gacha:toasts.pullErrorTitle'),
-        message: error.message,
-        severity: TOAST_SEVERITY.ERROR,
-      })
-    },
+    onSuccess: onSync,
+    onError,
   })
 }
 

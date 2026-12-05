@@ -154,14 +154,23 @@ const TIER_BY_EFFECT: Record<string, TeaseTier> = {
   HOLOGRAPHIC: 6,
 }
 
+// Palier d'une carte tirée (rareté, relevée par le vernis).
+export function pullTier(pull: PullBatchResult['pulls'][number]): TeaseTier {
+  return (
+    TIER_BY_EFFECT[
+      resolveEffectKey(pull.card.rarity as CardRarity, pull.card.variant)
+    ] ?? 0
+  )
+}
+
+// Palier à partir duquel le tirage mérite toute la séquence capsule, même en
+// mode rapide.
+export const QUICK_MODE_SHOW_TIER: TeaseTier = 3
+
 export function computeTeaseTier(result: PullBatchResult): TeaseTier {
   let best: TeaseTier = 0
   for (const pull of result.pulls) {
-    const key = resolveEffectKey(
-      pull.card.rarity as CardRarity,
-      pull.card.variant,
-    )
-    const tier = TIER_BY_EFFECT[key] ?? 0
+    const tier = pullTier(pull)
     if (tier > best) {
       best = tier
     }
