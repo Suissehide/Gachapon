@@ -69,7 +69,8 @@ src/main/
   application/   loadConfig + Awilix IoC bootstrap + startApp
   domain/        Pure business logic, one folder per bounded context
                  (gacha, combat, campaign, tower, raid, equipment, skills,
-                  prestige, orders, alchemy, quests, wagers, team, …);
+                  prestige, orders, alchemy, quests, wagers, team, …;
+                  the weekly challenge lives in campaign/);
                   content/ holds code-defined game content (cards roster,
                   monsters, spells, skill/shop/campaign definitions)
   infra/         Adapters: orm/, auth/, config/, redis/, storage/, mail/, http/, logger/, i18n/
@@ -204,4 +205,5 @@ The site is bilingual with **react-i18next**: every URL is prefixed by its local
 - **Teams are 5 cards placed on hexes** (`UserCombatTeam.cells`, default placement in `grid/formation.ts`). The front mirrors three server behaviours and is held to them by fixtures written by server scripts — regenerate them when the server side changes: default placement (`scripts/grid-formation-fixture.ts`), card stats and power (`scripts/grid-card-power-fixture.ts`), battle replay (`scripts/grid-replay-fixture.ts`).
 - **Raid HP are `BigInt` columns and plain numbers in the domain.** `raid.baseHpPerMember` defaults to the generated `RAID_HP_PER_MEMBER`, and `teamPoints.damagePerPoint` follows it. An unreleased raid data migration must carry the same figures as the content (`raid/raid-migration.test.ts` fails otherwise).
 - **The skill tree is seeded, and deploys never reseed.** `prisma/seed/skills.ts` is the source of truth (texts in `content/skills.definitions.ts`); `skills-seed.test.ts` pins the node and point totals and enforces one `effectType` per tree and no overlapping nodes. Any tree change ships as a **convergent data migration generated from the seed** (nodes matched by branch + `nameFr`, removed ones deleted, levels/edges rewritten, invested points refunded, "tree reset" notice raised) — hand-written `UPDATE`s by name left orphan nodes in production. Orders, alchemy and the wandering monster are unlocked by tree nodes (`domain/skills/feature-unlocks.ts`). A new effect type needs the enum value, its mapping in `skill-effects.domain.ts` (`UserUpgradeEffects`) and its front description/formatter in `constants/skills.constant.ts` + `skills.json`.
+- **The equipment catalog ships by migration too.** `prisma/seed` alone left staging/prod with zero pieces (campaign drops silently gave nothing). A catalog change ships as a convergent data migration, like the skill tree (`20261203100000_catalogue_equipement`); a drop with no candidate is logged. E2E `globalSetup.ts` empties `Equipment` so tests own their fixtures (`helpers/equipment-fixture-slots.ts`).
 - **Who owns an email** is decided in one place: `classifyEmailOwner` (`domain/auth/email-ownership.ts`). An OAuth-only account (`passwordHash` null) counts as verified even without `emailVerifiedAt`; only a never-verified *password* account with an expired token may be deleted. Don't reintroduce ad-hoc `findByEmail` + `deleteUnverifiedByEmail` logic.
