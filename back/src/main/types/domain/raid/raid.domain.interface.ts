@@ -119,6 +119,11 @@ export type RaidAttackResult = {
 export interface IRaidDomain {
   getRaid(teamId: string, userId: string, now?: Date): Promise<RaidView>
   getContributions(teamId: string, userId: string): Promise<RaidContribution[]>
+  /** Plateau et équipes placées avant une attaque, pour le placement. */
+  prepare(
+    teamId: string,
+    userId: string,
+  ): Promise<{ board: BoardView; teamA: GridUnit[]; teamB: GridUnit[] }>
   /**
    * Le raid en cours de plusieurs équipes, indexé par `teamId`. NE CRÉE
    * RIEN : une équipe sans raid cette semaine est absente de la Map.

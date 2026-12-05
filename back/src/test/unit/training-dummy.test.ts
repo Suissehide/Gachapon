@@ -42,6 +42,14 @@ describe('mannequin sur la grille', () => {
     expect(sim.damageByDummy[0]).toBeGreaterThan(0)
   })
 
+  it('une équipe placée sur un plateau de campagne plus large est rassise sur la plaine', () => {
+    // (-4, 0) existe dans la zone de déploiement de « field », pas en plaine.
+    const [first, ...rest] = team()
+    const offBoard = [{ ...first!, cell: { q: -4, r: 0 } }, ...rest]
+    const sim = simulateDummyFight(offBoard, [PASSIVE], 'dummy')
+    expect(sim.damageByDummy[0]).toBeGreaterThan(0)
+  })
+
   it('un mannequin armé frappe l’équipe', () => {
     const sim = simulateDummyFight(team(), [{ ...PASSIVE, atk: 500 }], 'dummy')
     expect(sim.log.some((e) => e.type === 'ATTACK' && e.attackerId === 'B0')).toBe(true)

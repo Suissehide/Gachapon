@@ -1,5 +1,6 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
+import { battlePrepResponseSchema } from '../../schemas/campaign.schema'
 import {
   raidAttackResponseSchema,
   raidContributionsResponseSchema,
@@ -43,6 +44,19 @@ export const raidsRouter: FastifyPluginCallbackZod = (fastify) => {
         request.user.userID,
       ),
     }),
+  )
+
+  fastify.get(
+    '/teams/:id/raid/prep',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Board and seated teams before a raid attack',
+        params: raidTeamParamSchema,
+        response: { 200: battlePrepResponseSchema },
+      },
+    },
+    (request) => raidDomain.prepare(request.params.id, request.user.userID),
   )
 
   fastify.post(

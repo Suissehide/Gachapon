@@ -5,6 +5,7 @@ import { ELEMENT_COLOR } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import { TcgCardFace } from '../../shared/tcg-card/TcgCardFace.tsx'
 import type { Fighter, Unit } from './replay.ts'
+import { stackedBars } from './sceneMath.ts'
 
 function Portrait({ fighter }: { fighter: Unit }) {
   return (
@@ -217,6 +218,50 @@ export function BattleIntro({
         <span className="absolute aspect-square w-[min(120vw,56rem)] rounded-full border-[6px] border-white/80 animate-[battleIntroRing_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]" />
         <span className="relative px-4 font-display text-5xl whitespace-nowrap leading-none font-extrabold text-white italic [text-shadow:0_5px_0_var(--primary),0_11px_0_rgba(0,0,0,0.4)] sm:text-9xl animate-[battleIntroText_1.7s_cubic-bezier(0.2,0.9,0.2,1)_both]">
           {t('grid.begin')}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** Une couleur par barre : deux barres voisines ne se confondent jamais. */
+const BAR_COLORS = ['#ef4444', '#f97316', '#eab308', '#a855f7', '#3b82f6']
+
+/**
+ * La vie d'un boss à grosse réserve, en barres empilées : celle qu'on entame
+ * par-dessus la couleur de la suivante, le nombre restant à droite.
+ */
+export function BossHpBar({
+  name,
+  hp,
+  segment,
+}: {
+  name: string
+  hp: number
+  segment: number
+}) {
+  const { bars, fill } = stackedBars(hp, segment)
+  const color = (n: number) => BAR_COLORS[n % BAR_COLORS.length]
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-14 z-40 mx-auto w-[min(28rem,calc(100%-1.5rem))]">
+      <div className="mb-1 truncate text-center font-display text-sm font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+        {name}
+      </div>
+      <div className="flex items-center gap-2">
+        <div
+          className="relative h-3.5 flex-1 overflow-hidden rounded-full border border-white/70 shadow-[0_2px_6px_rgba(27,23,38,0.35)]"
+          style={{
+            backgroundColor:
+              bars > 1 ? color(bars - 1) : 'rgba(27, 23, 38, 0.6)',
+          }}
+        >
+          <div
+            className="h-full transition-[width] duration-300"
+            style={{ width: `${fill * 100}%`, backgroundColor: color(bars) }}
+          />
+        </div>
+        <span className="min-w-10 text-right font-display text-base font-extrabold text-white tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          ×{bars}
         </span>
       </div>
     </div>

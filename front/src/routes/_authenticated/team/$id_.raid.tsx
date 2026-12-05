@@ -12,7 +12,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { RaidAttackResult, RaidView } from '../../../api/raid.api.ts'
@@ -20,6 +20,7 @@ import {
   BattlePrepModal,
   RewardPill,
 } from '../../../components/battle/BattlePrepModal.tsx'
+import { BattlePrep } from '../../../components/battle/grid/BattlePrep.tsx'
 import { GridBattle } from '../../../components/battle/grid/GridBattle.tsx'
 import {
   RESULT_BADGE_TIMEOUT,
@@ -141,6 +142,25 @@ function attackState(view: RaidView) {
   }
 }
 
+/** Une équipe prête, une attaque restante, et un boss debout ou un lot à réclamer. */
+function canAttackRaid(hasTeam: boolean, view: RaidView): boolean {
+  const { killed, claimable, remaining } = attackState(view)
+  return hasTeam && remaining > 0 && (!killed || claimable)
+}
+
+/** Pourquoi le placement ne peut pas lancer l'attaque, ou `null` s'il le peut. */
+function placementBlock(
+  pending: boolean,
+  canAttack: boolean,
+  fightLabel: string,
+  inProgress: string,
+): string | null {
+  if (pending) {
+    return inProgress
+  }
+  return canAttack ? null : fightLabel
+}
+
 function RaidAttackPageContent() {
   const { t } = useTranslation('team')
   const { id } = Route.useParams()
@@ -152,26 +172,17 @@ function RaidAttackPageContent() {
 
   const [prepOpen, setPrepOpen] = useState(true)
   const [editorOpen, setEditorOpen] = useState(false)
+  // Phase de placement sur le plateau, entre la fenêtre et l'attaque.
+  const [placing, setPlacing] = useState(false)
   const [result, setResult] = useState<RaidAttackResult | null>(null)
   const [sceneDone, setSceneDone] = useState(false)
   const inBattle = result !== null && !sceneDone
 
   // Fermer la boîte de préparation (Échap, croix, « Retour ») quitte vers la
-  // page d'équipe — mais le bouton « Modifier » de BattlePrepModal appelle
-  // `onClose` juste avant `onEditTeam`, donc `onClose` ne peut pas naviguer
-  // lui-même. Il ne fait que demander le départ ; `onEditTeam`, appelé dans
-  // le même clic, l'annule, et les deux mises à jour tombent dans le même
-  // commit : l'effet ne voit que la décision finale.
-  const [leaveRequested, setLeaveRequested] = useState(false)
-  useEffect(() => {
-    if (leaveRequested) {
-      navigate({ to: '/team/$id', params: { id } })
-    }
-  }, [leaveRequested, navigate, id])
-
+  // page d'équipe.
   const closePrep = () => {
     setPrepOpen(false)
-    setLeaveRequested(true)
+    navigate({ to: '/team/$id', params: { id } })
   }
 
   if (raid.isPending || raid.isError || !raid.data) {
@@ -180,17 +191,19 @@ function RaidAttackPageContent() {
 
   const hasTeam = (combatTeam.data?.team.length ?? 0) > 0
   const { killed, claimable, remaining } = attackState(raid.data)
-  const canAttack =
-    hasTeam && remaining > 0 && (!killed || claimable) && !attack.isPending
+  const canAttack = !attack.isPending && canAttackRaid(hasTeam, raid.data)
 
   const handleAttack = () => {
-    setPrepOpen(false)
     attack.mutate(undefined, {
       onSuccess: (res) => {
+        setPlacing(false)
         setSceneDone(false)
         setResult(res)
       },
-      onError: () => setPrepOpen(true),
+      onError: () => {
+        setPlacing(false)
+        setPrepOpen(true)
+      },
     })
   }
 
@@ -242,7 +255,26 @@ function RaidAttackPageContent() {
           teamB={result.teamB}
           log={result.log}
           durationMs={result.durationMs}
+          // Une barre pour 5 % de la vie du boss : ×20 à pleine vie.
+          bossHp={{ before: result.hpBefore, segment: result.maxHp / 20 }}
           onComplete={() => setSceneDone(true)}
+        />
+      ) : placing ? (
+        <BattlePrep
+          path={`/teams/${id}/raid/prep`}
+          teamKey={RAID_TEAM_KEY}
+          modeLabel={RAID_TEAM_LABEL}
+          blocked={placementBlock(
+            attack.isPending,
+            canAttack,
+            fightLabel,
+            t('combat:battle.inProgress'),
+          )}
+          onStart={handleAttack}
+          onBack={() => {
+            setPlacing(false)
+            setPrepOpen(true)
+          }}
         />
       ) : (
         <TeamDock
@@ -252,7 +284,7 @@ function RaidAttackPageContent() {
         />
       )}
 
-      {raid.data && !inBattle && !result && (
+      {raid.data && !inBattle && !result && !placing && (
         <Popup
           open={prepOpen}
           onOpenChange={(open) => (open ? setPrepOpen(true) : closePrep())}
@@ -272,7 +304,6 @@ function RaidAttackPageContent() {
                 },
               ]}
               isBoss
-              recommendedPower={raid.data.boss.power}
               team={combatTeam.data?.team ?? []}
               currentPC={0}
               energyCost={0}
@@ -280,11 +311,9 @@ function RaidAttackPageContent() {
               rewards={<RaidRewardPreview raid={raid.data} />}
               fightLabel={fightLabel}
               canFight={canAttack}
-              onFight={handleAttack}
-              onEditTeam={() => {
+              onFight={() => {
                 setPrepOpen(false)
-                setLeaveRequested(false)
-                setEditorOpen(true)
+                setPlacing(true)
               }}
               onClose={closePrep}
             />
