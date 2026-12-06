@@ -35,6 +35,7 @@ export const userResponseSchema = z.object({
   pendingRewardsCount: z.number().int().nonnegative(),
   skillTreeResetNoticePending: z.boolean(),
   prestigeGiftNoticePending: z.boolean(),
+  prestigeCorrectionNoticePending: z.boolean(),
   returnChest: returnChestSchema.nullable().default(null),
   unlockedAchievements: z.array(unlockedAchievementSchema).default([]),
 })

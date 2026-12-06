@@ -306,14 +306,23 @@ describe('Prestige', () => {
     await expectUntouched(u.id)
   })
 
-  it('prestige offert alors que déjà éligible → le jeton est gardé', async () => {
+  it('prestige offert alors que déjà éligible → le jeton est consommé', async () => {
     const u = await registerUser()
     await makeEligible(u.id)
     await prisma.user.update({ where: { id: u.id }, data: { freePrestigeTokens: 1 } })
     expect((await postWithToken(u.cookie, u.username)).statusCode).toBe(200)
     const user = await prisma.user.findUnique({ where: { id: u.id } })
     expect(user.prestigeRank).toBe(1)
-    expect(user.freePrestigeTokens).toBe(1)
+    expect(user.freePrestigeTokens).toBe(0)
+  })
+
+  it('prestige classique avec un jeton offert → le jeton est consommé, pas de second prestige', async () => {
+    const u = await registerUser()
+    await makeEligible(u.id)
+    await prisma.user.update({ where: { id: u.id }, data: { freePrestigeTokens: 1 } })
+    expect((await post(u.cookie, u.username)).statusCode).toBe(200)
+    expect((await prisma.user.findUnique({ where: { id: u.id } })).freePrestigeTokens).toBe(0)
+    expectBlocked(await postWithToken(u.cookie, u.username), 'prestige.noFreeToken')
   })
 
   it('prestige offert : une récompense en attente bloque toujours', async () => {
@@ -340,6 +349,17 @@ describe('Prestige', () => {
     expect(res.statusCode).toBe(204)
     const user = await prisma.user.findUnique({ where: { id: u.id } })
     expect(user.prestigeGiftNoticePending).toBe(false)
+  })
+
+  it('correction du rang : exposée par /auth/me, effacée par le même acquittement', async () => {
+    const u = await registerUser()
+    await prisma.user.update({ where: { id: u.id }, data: { prestigeCorrectionNoticePending: true } })
+    const me = (await app.inject({ method: 'GET', url: '/auth/me', headers: { cookie: u.cookie } })).json()
+    expect(me.prestigeCorrectionNoticePending).toBe(true)
+    const res = await app.inject({ method: 'POST', url: '/prestige/gift-notice/ack', headers: { cookie: u.cookie } })
+    expect(res.statusCode).toBe(204)
+    const user = await prisma.user.findUnique({ where: { id: u.id } })
+    expect(user.prestigeCorrectionNoticePending).toBe(false)
   })
 
   it('mauvais pseudo → 400, rien ne change', async () => {

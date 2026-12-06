@@ -79,8 +79,9 @@ export class PrestigeDomain implements IPrestigeDomain {
           if (blocker) {
             throw Boom.conflict(errorMessage(BLOCKER_ERROR[blocker]))
           }
-          // Un joueur déjà éligible n'a pas besoin du jeton : il le garde.
-          const consumesToken = useFreeToken && state.blocker !== null
+          // Le prestige offert remplace le premier prestige, il ne s'y ajoute
+          // pas : tout prestige consomme le jeton, offert ou classique.
+          const consumesToken = state.freeTokens > 0
           const newRank = state.rank + 1
           await tx.prestigeArchive.create({
             data: {
@@ -120,7 +121,11 @@ export class PrestigeDomain implements IPrestigeDomain {
   async clearGiftNotice(userId: string): Promise<void> {
     await this.#postgresOrm.prisma.user.update({
       where: { id: userId },
-      data: { prestigeGiftNoticePending: false },
+      // Le message de correction du rang passe par la même fenêtre.
+      data: {
+        prestigeGiftNoticePending: false,
+        prestigeCorrectionNoticePending: false,
+      },
     })
   }
 

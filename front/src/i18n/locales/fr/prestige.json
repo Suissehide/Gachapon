@@ -56,5 +56,10 @@
     "title": "Un prestige offert",
     "body": "Les combats vont être entièrement repensés : on t'offre un prestige pour repartir de zéro avec +{{points}} points de compétence, sans condition de niveau ni de campagne. Utilise-le quand tu veux depuis ton profil.",
     "cta": "Voir mon profil"
+  },
+  "correction": {
+    "title": "Ton rang de prestige est corrigé",
+    "body": "Le prestige offert devait remplacer ton premier prestige, pas s'y ajouter. Ton rang repasse à 1 : ton arbre de compétences est remis à zéro, tes points t'ont été rendus, moins les {{points}} du rang en trop.",
+    "cta": "Voir l'arbre"
   }
 }

@@ -56,5 +56,10 @@
     "title": "A free prestige",
     "body": "Combat is about to be completely reworked: here is a free prestige to start over with +{{points}} skill points, with no level or campaign requirement. Use it whenever you want from your profile.",
     "cta": "Go to my profile"
+  },
+  "correction": {
+    "title": "Your prestige rank has been corrected",
+    "body": "The free prestige was meant to replace your first prestige, not add to it. Your rank goes back to 1: your skill tree has been reset and your points refunded, minus the {{points}} from the extra rank.",
+    "cta": "Go to the tree"
   }
 }

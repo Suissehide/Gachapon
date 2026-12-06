@@ -29,6 +29,7 @@ export type AuthUser = {
   pendingRewardsCount: number
   skillTreeResetNoticePending: boolean
   prestigeGiftNoticePending: boolean
+  prestigeCorrectionNoticePending: boolean
   returnChest: ReturnChest | null
 }
 

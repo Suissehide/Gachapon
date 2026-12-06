@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Gift } from 'lucide-react'
+import { Gift, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -21,14 +21,23 @@ import {
   PopupTitle,
 } from '../ui/popup.tsx'
 
+/** Annonce du prestige offert ou correction du rang : même fenêtre, même acquittement. */
 export function usePrestigeGiftNoticePending(): boolean {
-  return useAuthStore((s) => s.user?.prestigeGiftNoticePending ?? false)
+  return useAuthStore(
+    (s) =>
+      (s.user?.prestigeGiftNoticePending ||
+        s.user?.prestigeCorrectionNoticePending) ??
+      false,
+  )
 }
 
-/** Annonce du prestige offert ; passe après le message de remise à zéro de l'arbre. */
+/** Passe après le message de remise à zéro de l'arbre. */
 export function PrestigeGiftNotice() {
   const { t } = useTranslation('prestige')
   const pending = usePrestigeGiftNoticePending()
+  const correction = useAuthStore(
+    (s) => s.user?.prestigeCorrectionNoticePending ?? false,
+  )
   const resetNoticePending = useSkillTreeResetNoticePending()
   const username = useAuthStore((s) => s.user?.username)
   const fetchMe = useAuthStore((s) => s.fetchMe)
@@ -37,15 +46,21 @@ export function PrestigeGiftNotice() {
   const ack = useAckPrestigeGiftNotice()
   const [dismissed, setDismissed] = useState(false)
 
-  const dismiss = (goToProfile: boolean) => {
+  const dismiss = (go: boolean) => {
     setDismissed(true)
     ack.mutate(undefined, { onSuccess: () => void fetchMe() })
-    if (goToProfile && username) {
+    if (!go) {
+      return
+    }
+    if (correction) {
+      void navigate({ to: '/skills' })
+    } else if (username) {
       void navigate({ to: '/profile/$username', params: { username } })
     }
   }
 
-  const body = t('gift.body', { points: economy.prestige.pointsPerRank })
+  const key = correction ? 'correction' : 'gift'
+  const body = t(`${key}.body`, { points: economy.prestige.pointsPerRank })
 
   return (
     <Popup
@@ -58,8 +73,16 @@ export function PrestigeGiftNotice() {
     >
       <PopupContent>
         <PopupHeader>
-          <PopupTitle icon={<Gift className="h-4 w-4" />}>
-            {t('gift.title')}
+          <PopupTitle
+            icon={
+              correction ? (
+                <Wrench className="h-4 w-4" />
+              ) : (
+                <Gift className="h-4 w-4" />
+              )
+            }
+          >
+            {t(`${key}.title`)}
           </PopupTitle>
           <PopupDescription>{body}</PopupDescription>
         </PopupHeader>
@@ -67,7 +90,7 @@ export function PrestigeGiftNotice() {
           <p className="text-sm leading-relaxed text-text-light">{body}</p>
         </PopupBody>
         <PopupFooter>
-          <Button onClick={() => dismiss(true)}>{t('gift.cta')}</Button>
+          <Button onClick={() => dismiss(true)}>{t(`${key}.cta`)}</Button>
         </PopupFooter>
       </PopupContent>
     </Popup>
