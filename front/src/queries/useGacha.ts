@@ -227,9 +227,12 @@ export const usePullBulk = () => {
     mutationFn: async ({
       type,
       total,
+      onProgress,
     }: {
       type?: CapsuleType
       total: number
+      /** Appelé après chaque lot versé, avec la part déjà tirée (0..1). */
+      onProgress?: (progress: number) => void
     }): Promise<BulkPullResult> => {
       const merged: BulkPullResult = {
         pulls: [],
@@ -253,6 +256,7 @@ export const usePullBulk = () => {
           merged.tokensRemaining = r.tokensRemaining
           merged.xpGained += r.xpGained
           merged.unlockedAchievements?.push(...(r.unlockedAchievements ?? []))
+          onProgress?.(merged.pulls.length / total)
         } catch (error) {
           if (merged.pulls.length === 0) {
             throw error

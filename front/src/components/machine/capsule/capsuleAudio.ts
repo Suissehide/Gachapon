@@ -38,6 +38,11 @@ const FILE_SOURCES: Record<FileCue, string[]> = {
 
 // Gamme majeure étendue (demi-tons) pour stings et fanfares
 const SCALE = [0, 4, 7, 12, 16, 19, 24, 28]
+// Pentatonique (demi-tons) pour les tintements de progression d'un lot
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+// Charge pleine depuis plus longtemps que ça : la capsule attend la fin d'un
+// tirage en masse, le whir passe en respiration plus douce.
+const HOLD_AFTER = 0.8
 
 class CapsuleAudioEngine {
   private ctx: AudioContext | null = null
@@ -48,10 +53,17 @@ class CapsuleAudioEngine {
   private noiseBuffer: AudioBuffer | null = null
   private chargeNodes: {
     osc: OscillatorNode
+    oscFilter: BiquadFilterNode
     oscGain: GainNode
     noise: AudioBufferSourceNode
     noiseFilter: BiquadFilterNode
     noiseGain: GainNode
+    breath: GainNode
+    breathLfo: OscillatorNode
+    breathDepth: GainNode
+    vibrato: OscillatorNode
+    /** Instant (ctx) où la charge a atteint le plein ; null en montée. */
+    fullSince: number | null
   } | null = null
 
   setMuted(muted: boolean) {
@@ -225,7 +237,9 @@ class CapsuleAudioEngine {
   }
 
   // Whir de charge — démarre au début de la vibration, piloté ensuite par
-  // setChargeLevel(0..1) à chaque frame.
+  // setChargeLevel(0..1) à chaque frame. Dent de scie adoucie par un passe-bas,
+  // vibrato lent pour qu'il ne sonne jamais figé ; une fois plein et tenu
+  // (tirage en masse), il respire et s'efface à moitié.
   startCharge() {
     if (this.muted) {
       return
@@ -240,12 +254,33 @@ class CapsuleAudioEngine {
       return
     }
     this.stopChargeNodes()
+    const breath = ctx.createGain()
+    breath.gain.value = 1
+    breath.connect(this.master)
+    // Respiration : LFO sur le gain, profondeur nulle tant qu'on charge
+    const breathLfo = ctx.createOscillator()
+    breathLfo.frequency.value = 0.55
+    const breathDepth = ctx.createGain()
+    breathDepth.gain.value = 0
+    breathLfo.connect(breathDepth).connect(breath.gain)
+    breathLfo.start()
+
     const osc = ctx.createOscillator()
     osc.type = 'sawtooth'
     osc.frequency.value = 55
+    const vibrato = ctx.createOscillator()
+    vibrato.frequency.value = 5.2
+    const vibratoDepth = ctx.createGain()
+    vibratoDepth.gain.value = 9 // cents
+    vibrato.connect(vibratoDepth).connect(osc.detune)
+    vibrato.start()
+    const oscFilter = ctx.createBiquadFilter()
+    oscFilter.type = 'lowpass'
+    oscFilter.frequency.value = 500
+    oscFilter.Q.value = 0.7
     const oscGain = ctx.createGain()
     oscGain.gain.value = 0.0001
-    osc.connect(oscGain).connect(this.master)
+    osc.connect(oscFilter).connect(oscGain).connect(breath)
     osc.start()
 
     const noise = ctx.createBufferSource()
@@ -257,10 +292,22 @@ class CapsuleAudioEngine {
     noiseFilter.Q.value = 1.4
     const noiseGain = ctx.createGain()
     noiseGain.gain.value = 0.0001
-    noise.connect(noiseFilter).connect(noiseGain).connect(this.master)
+    noise.connect(noiseFilter).connect(noiseGain).connect(breath)
     noise.start()
 
-    this.chargeNodes = { osc, oscGain, noise, noiseFilter, noiseGain }
+    this.chargeNodes = {
+      osc,
+      oscFilter,
+      oscGain,
+      noise,
+      noiseFilter,
+      noiseGain,
+      breath,
+      breathLfo,
+      breathDepth,
+      vibrato,
+      fullSince: null,
+    }
   }
 
   setChargeLevel(level: number) {
@@ -270,10 +317,28 @@ class CapsuleAudioEngine {
       return
     }
     const t = ctx.currentTime
+    if (level < 0.99) {
+      nodes.fullSince = null
+    } else if (nodes.fullSince === null) {
+      nodes.fullSince = t
+    }
+    const held = nodes.fullSince !== null && t - nodes.fullSince > HOLD_AFTER
+    if (held) {
+      // Attente : plus grave, plus doux, et il respire.
+      nodes.osc.frequency.setTargetAtTime(180, t, 1.2)
+      nodes.oscFilter.frequency.setTargetAtTime(900, t, 1.2)
+      nodes.oscGain.gain.setTargetAtTime(0.05, t, 1.5)
+      nodes.noiseFilter.frequency.setTargetAtTime(1300, t, 1.2)
+      nodes.noiseGain.gain.setTargetAtTime(0.03, t, 1.5)
+      nodes.breathDepth.gain.setTargetAtTime(0.35, t, 0.8)
+      return
+    }
     nodes.osc.frequency.setTargetAtTime(55 + level * 270, t, 0.05)
+    nodes.oscFilter.frequency.setTargetAtTime(500 + level * 2300, t, 0.05)
     nodes.oscGain.gain.setTargetAtTime(0.02 + level * 0.11, t, 0.05)
     nodes.noiseFilter.frequency.setTargetAtTime(420 + level * 2200, t, 0.05)
     nodes.noiseGain.gain.setTargetAtTime(0.015 + level * 0.1, t, 0.05)
+    nodes.breathDepth.gain.setTargetAtTime(0, t, 0.1)
   }
 
   stopCharge() {
@@ -291,11 +356,54 @@ class CapsuleAudioEngine {
       return
     }
     const t = ctx.currentTime
+    nodes.breath.gain.cancelScheduledValues(t)
+    nodes.breathDepth.gain.setTargetAtTime(0, t, 0.02)
     nodes.oscGain.gain.setTargetAtTime(0.0001, t, 0.05)
     nodes.noiseGain.gain.setTargetAtTime(0.0001, t, 0.05)
-    nodes.osc.stop(t + 0.3)
-    nodes.noise.stop(t + 0.3)
+    for (const node of [
+      nodes.osc,
+      nodes.noise,
+      nodes.breathLfo,
+      nodes.vibrato,
+    ]) {
+      node.stop(t + 0.3)
+    }
     this.chargeNodes = null
+  }
+
+  // Un lot d'un tirage en masse vient d'arriver : tintement cristallin dont
+  // la note monte avec la progression (0..1).
+  tick(progress: number) {
+    if (this.muted) {
+      return
+    }
+    const ctx = this.ensureCtx()
+    if (!ctx || !this.master) {
+      return
+    }
+    const step = Math.min(
+      PENTA.length - 1,
+      Math.floor(Math.max(0, progress) * PENTA.length),
+    )
+    const freq = 880 * 2 ** (PENTA[step] / 12) // A5 → A7
+    this.playTone(ctx, this.master, {
+      type: 'sine',
+      freq,
+      duration: 0.22,
+      gain: 0.07,
+    })
+    this.playTone(ctx, this.master, {
+      type: 'triangle',
+      freq: freq * 2,
+      duration: 0.09,
+      gain: 0.02,
+    })
+    this.playNoise(ctx, this.master, {
+      duration: 0.03,
+      filterType: 'highpass',
+      freqFrom: 5000,
+      gain: 0.05,
+    })
   }
 
   // Sting de tease — « c'est de l'or ?! ». Plus le palier est haut, plus
