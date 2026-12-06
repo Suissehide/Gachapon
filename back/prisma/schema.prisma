@@ -308,6 +308,8 @@ model User {
   /// Prestiges offerts : lèvent les conditions de niveau et de campagne.
   freePrestigeTokens          Int                       @default(0)
   prestigeGiftNoticePending   Boolean                   @default(false)
+  /// Rang retiré : prestige offert cumulé avec un prestige classique.
+  prestigeCorrectionNoticePending Boolean                   @default(false)
   skills                      UserSkill[]
   userRewards                 UserReward[]
   dailyShops                  DailyShop[]
