@@ -208,6 +208,23 @@ describe('Prestige', () => {
     const u = await registerUser()
     await makeEligible(u.id)
     await prisma.userAchievement.create({ data: { userId: u.id, achievementId: fixture.achievementId } })
+    const lockedAchievement = await prisma.achievement.create({
+      data: {
+        key: `prestige_locked_${suffix}`,
+        nameFr: 'Verrouillé',
+        nameEn: 'Locked',
+        descriptionFr: 'Verrouillé',
+        descriptionEn: 'Locked',
+        criterion: { type: 'PULL_COUNT', threshold: 1000 },
+        isActive: true,
+      },
+    })
+    await prisma.userAchievementProgress.createMany({
+      data: [
+        { userId: u.id, achievementId: fixture.achievementId, progress: 5 },
+        { userId: u.id, achievementId: lockedAchievement.id, progress: 400 },
+      ],
+    })
     const team = await prisma.team.create({
       data: { name: `pteam${suffix}`, slug: `pteam${suffix}`, ownerId: u.id },
     })
@@ -250,6 +267,11 @@ describe('Prestige', () => {
 
     expect(await prisma.teamMember.count({ where: { userId: u.id } })).toBe(1)
     expect(await prisma.userAchievement.count({ where: { userId: u.id } })).toBe(1)
+    // Le compteur du succès débloqué repart de zéro, l'autre garde son avancée.
+    const progress = await prisma.userAchievementProgress.findMany({ where: { userId: u.id } })
+    expect(progress.map((p: { achievementId: string; progress: number }) => [p.achievementId, p.progress])).toEqual([
+      [lockedAchievement.id, 400],
+    ])
   })
 
   const postWithToken = (cookie: string, username: string) =>

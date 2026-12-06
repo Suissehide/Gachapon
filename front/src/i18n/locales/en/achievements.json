@@ -38,6 +38,7 @@
   },
   "card": {
     "unlocked": "UNLOCKED",
+    "reclaim": "UNLOCKED · REWARD TO EARN AGAIN",
     "locked": "TO UNLOCK",
     "reward": "REWARD",
     "rewardCard": "+ {{rarity}} card"

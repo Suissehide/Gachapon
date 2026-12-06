@@ -126,4 +126,34 @@ describe('Achievement unlock on pull', () => {
     const entry = res.json().find((a: { key: string }) => a.key === levelAchievement.key)
     expect(entry).toMatchObject({ unlocked: true, progress: 50, threshold: 50 })
   })
+  it('après un prestige, la récompense d\'un succès débloqué se regagne une fois', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const prisma = postgresOrm.prisma
+    const achievement = await prisma.achievement.findUniqueOrThrow({ where: { key: achievementKey } })
+    // État après un prestige : rang 1, compteurs des succès débloqués remis à zéro.
+    await prisma.user.update({ where: { id: userId }, data: { prestigeRank: 1, tokens: 2, lastTokenAt: new Date() } })
+    await prisma.userAchievementProgress.deleteMany({ where: { userId, achievementId: achievement.id } })
+
+    const list = await app.inject({ method: 'GET', url: '/achievements', headers: { cookie: cookies } })
+    const before = list.json().find((a: { key: string }) => a.key === achievementKey)
+    expect(before).toMatchObject({ unlocked: true, rewardToReclaim: true, progress: 0, threshold: 1 })
+
+    const pull = await app.inject({ method: 'POST', url: '/pulls', headers: { cookie: cookies } })
+    expect(pull.statusCode).toBe(201)
+    expect(pull.json().unlockedAchievements.map((a: { key: string }) => a.key)).toContain(achievementKey)
+    expect(await prisma.userReward.count({ where: { userId, source: 'ACHIEVEMENT', sourceId: `p1:${achievement.id}` } })).toBe(1)
+
+    // Un seul versement par prestige.
+    const again = await app.inject({ method: 'POST', url: '/pulls', headers: { cookie: cookies } })
+    expect(again.statusCode).toBe(201)
+    expect(again.json().unlockedAchievements.map((a: { key: string }) => a.key)).not.toContain(achievementKey)
+    expect(
+      await prisma.userReward.count({ where: { userId, source: 'ACHIEVEMENT', sourceId: { endsWith: achievement.id } } }),
+    ).toBe(2)
+
+    const after = (await app.inject({ method: 'GET', url: '/achievements', headers: { cookie: cookies } }))
+      .json()
+      .find((a: { key: string }) => a.key === achievementKey)
+    expect(after).toMatchObject({ unlocked: true, rewardToReclaim: false, progress: 1 })
+  })
 })

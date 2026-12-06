@@ -303,6 +303,14 @@ export class PrestigeDomain implements IPrestigeDomain {
     await tx.userCapsule.deleteMany({ where })
     await tx.wanderingMonster.deleteMany({ where })
     await tx.returnChest.deleteMany({ where })
+    // Les succès débloqués se regagnent : leurs compteurs repartent de zéro.
+    // Ceux qui ne le sont pas gardent leur avancée.
+    await tx.userAchievementProgress.deleteMany({
+      where: {
+        userId,
+        achievement: { userAchievements: { some: { userId } } },
+      },
+    })
     // Les quêtes uniques et celles de la semaine en cours se refont, leurs
     // récompenses (bonus de semaine compris) sont repayées. Une récompense non
     // réclamée bloque le prestige, seules partent des récompenses déjà touchées.
