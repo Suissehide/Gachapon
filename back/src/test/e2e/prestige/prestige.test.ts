@@ -402,6 +402,34 @@ describe('Prestige', () => {
     expect(await prisma.userReward.count({ where: { userId: u.id, sourceId: 'first_pull:oneshot' } })).toBe(0)
   })
 
+  it('après un prestige, les quêtes de la semaine en cours se refont', async () => {
+    await (app as any).iocContainer.questsDomain.bootstrap()
+    const u = await registerUser()
+    await makeEligible(u.id)
+    const week = mondayOfUtcWeek(new Date())
+    const quest = await prisma.quest.findFirst({ where: { key: 'weekly_pulls_30' } })
+    await prisma.userQuest.createMany({
+      data: [
+        { userId: u.id, questId: quest.id, periodKey: week, progress: 30, completed: true, completedAt: new Date() },
+        { userId: u.id, questId: quest.id, periodKey: '2020-01-06', progress: 30, completed: true, completedAt: new Date() },
+      ],
+    })
+    await prisma.userReward.createMany({
+      data: [
+        { userId: u.id, rewardId: quest.rewardId, source: 'QUEST', sourceId: `weekly_pulls_30:${week}`, claimedAt: new Date() },
+        { userId: u.id, rewardId: quest.rewardId, source: 'QUEST', sourceId: `weekly-bonus:${week}`, claimedAt: new Date() },
+        { userId: u.id, rewardId: quest.rewardId, source: 'QUEST', sourceId: 'weekly_pulls_30:2020-01-06', claimedAt: new Date() },
+      ],
+    })
+    expect((await post(u.cookie, u.username)).statusCode).toBe(200)
+
+    expect(await prisma.userQuest.count({ where: { userId: u.id, periodKey: week } })).toBe(0)
+    expect(await prisma.userReward.count({ where: { userId: u.id, sourceId: { endsWith: `:${week}` } } })).toBe(0)
+    // Les semaines passées restent en historique.
+    expect(await prisma.userQuest.count({ where: { userId: u.id, periodKey: '2020-01-06' } })).toBe(1)
+    expect(await prisma.userReward.count({ where: { userId: u.id, sourceId: 'weekly_pulls_30:2020-01-06' } })).toBe(1)
+  })
+
   it('après un prestige, le palier du niveau 10 est repayé', async () => {
     const u = await registerUser()
     await makeEligible(u.id)

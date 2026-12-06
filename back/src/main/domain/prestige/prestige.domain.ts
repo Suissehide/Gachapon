@@ -13,6 +13,7 @@ import type {
   PostgresORMInterface,
   PrimaTransactionClient,
 } from '../../types/infra/orm/client'
+import { mondayOfUtcWeek } from '../quests/quest-matching'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import {
   type PrestigeBlocker,
@@ -302,12 +303,19 @@ export class PrestigeDomain implements IPrestigeDomain {
     await tx.userCapsule.deleteMany({ where })
     await tx.wanderingMonster.deleteMany({ where })
     await tx.returnChest.deleteMany({ where })
-    // Les quêtes uniques se refont : leur bonus de départ est repayé. Une
-    // récompense non réclamée bloque le prestige, seules partent des
-    // récompenses déjà touchées.
-    await tx.userQuest.deleteMany({ where: { userId, periodKey: 'oneshot' } })
+    // Les quêtes uniques et celles de la semaine en cours se refont, leurs
+    // récompenses (bonus de semaine compris) sont repayées. Une récompense non
+    // réclamée bloque le prestige, seules partent des récompenses déjà touchées.
+    const periodKeys = ['oneshot', mondayOfUtcWeek(new Date())]
+    await tx.userQuest.deleteMany({
+      where: { userId, periodKey: { in: periodKeys } },
+    })
     await tx.userReward.deleteMany({
-      where: { userId, source: 'QUEST', sourceId: { endsWith: ':oneshot' } },
+      where: {
+        userId,
+        source: 'QUEST',
+        OR: periodKeys.map((k) => ({ sourceId: { endsWith: `:${k}` } })),
+      },
     })
   }
 }
