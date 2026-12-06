@@ -103,4 +103,27 @@ describe('Achievement unlock on pull', () => {
     expect(userReward).not.toBeNull()
     expect(userReward?.source).toBe('ACHIEVEMENT')
   })
+  it('GET /achievements — un succès débloqué reste plein même si l\'état est redescendu', async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const levelAchievement = await postgresOrm.prisma.achievement.create({
+      data: {
+        key: `level_test_50_${suffix}`,
+        nameFr: 'Niveau 50',
+        nameEn: 'Level 50',
+        descriptionFr: 'Atteins le niveau 50',
+        descriptionEn: 'Reach level 50',
+        criterion: { type: 'LEVEL_REACHED', threshold: 50 },
+        isActive: true,
+      },
+    })
+    // Débloqué pendant une partie précédente, joueur revenu au niveau 1 (prestige).
+    await postgresOrm.prisma.userAchievement.create({
+      data: { userId, achievementId: levelAchievement.id },
+    })
+
+    const res = await app.inject({ method: 'GET', url: '/achievements', headers: { cookie: cookies } })
+    expect(res.statusCode).toBe(200)
+    const entry = res.json().find((a: { key: string }) => a.key === levelAchievement.key)
+    expect(entry).toMatchObject({ unlocked: true, progress: 50, threshold: 50 })
+  })
 })

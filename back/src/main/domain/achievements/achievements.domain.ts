@@ -216,7 +216,9 @@ export class AchievementsDomain implements AchievementsDomainInterface {
       hidden: a.hidden,
       iconKey: masked ? null : a.iconKey,
       sortOrder: a.sortOrder,
-      progress,
+      // Un succès d'état se recalcule sur l'état courant (collection, niveau…),
+      // qui peut redescendre après un prestige : un succès débloqué reste plein.
+      progress: unlocked ? Math.max(progress, threshold) : progress,
       threshold,
       unlocked,
       unlockedAt: unlockedAt?.toISOString() ?? null,
