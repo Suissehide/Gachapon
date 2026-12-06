@@ -1,4 +1,12 @@
-import { Award, Check, Lock, Sparkles, Star, Ticket } from 'lucide-react'
+import {
+  Award,
+  Check,
+  Lock,
+  RotateCcw,
+  Sparkles,
+  Star,
+  Ticket,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -24,6 +32,9 @@ export function AchievementCard({ achievement }: Props) {
     ),
   )
   const done = achievement.unlocked
+  // Débloqué, mais la récompense se regagne pendant ce prestige : la jauge
+  // suit la partie en cours.
+  const reclaim = achievement.rewardToReclaim
   const reward = achievement.reward
 
   return (
@@ -73,17 +84,7 @@ export function AchievementCard({ achievement }: Props) {
           >
             {achievement.name}
           </div>
-          <div
-            className="mt-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.14em]"
-            style={{
-              color: done ? '#16a34a' : 'rgba(27,23,38,.45)',
-            }}
-          >
-            {done && <Check className="h-3 w-3" />}
-            {done
-              ? t('achievements:card.unlocked')
-              : t('achievements:card.locked')}
-          </div>
+          <StatusLine done={done} reclaim={reclaim} />
         </div>
 
         <div
@@ -113,9 +114,10 @@ export function AchievementCard({ achievement }: Props) {
             className="h-full rounded-[3px] transition-[width] duration-500"
             style={{
               width: `${pct}%`,
-              background: done
-                ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
-                : 'linear-gradient(90deg, #f59e0b, #ec4899)',
+              background:
+                done && !reclaim
+                  ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
+                  : 'linear-gradient(90deg, #f59e0b, #ec4899)',
             }}
           />
         </div>
@@ -176,6 +178,30 @@ export function AchievementCard({ achievement }: Props) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+function StatusLine({ done, reclaim }: { done: boolean; reclaim: boolean }) {
+  const { t } = useTranslation('achievements')
+  if (reclaim) {
+    return (
+      <div
+        className="mt-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.14em]"
+        style={{ color: '#d97706' }}
+      >
+        <RotateCcw className="h-3 w-3" />
+        {t('achievements:card.reclaim')}
+      </div>
+    )
+  }
+  return (
+    <div
+      className="mt-1 flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.14em]"
+      style={{ color: done ? '#16a34a' : 'rgba(27,23,38,.45)' }}
+    >
+      {done && <Check className="h-3 w-3" />}
+      {done ? t('achievements:card.unlocked') : t('achievements:card.locked')}
     </div>
   )
 }

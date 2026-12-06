@@ -27,6 +27,8 @@ export interface AchievementWithProgress {
   progress: number
   threshold: number
   unlocked: boolean
+  /** Succès débloqué dont la récompense se regagne pendant ce prestige. */
+  rewardToReclaim: boolean
   /** ISO-8601 timestamp; serialised plain so fast-json-stringify can ship it. */
   unlockedAt: string | null
   reward: {

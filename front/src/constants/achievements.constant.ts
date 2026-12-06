@@ -25,6 +25,8 @@ export type AchievementWithProgress = {
   progress: number
   threshold: number
   unlocked: boolean
+  /** Débloqué, récompense à regagner pendant ce prestige. */
+  rewardToReclaim: boolean
   unlockedAt: string | null
   reward: {
     tokens: number

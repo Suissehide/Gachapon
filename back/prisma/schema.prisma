@@ -751,6 +751,9 @@ model UserAchievement {
   achievementId String
   achievement   Achievement @relation(fields: [achievementId], references: [id])
   unlockedAt    DateTime    @default(now())
+  /// Dernier rang de prestige pour lequel la récompense a été versée : un
+  /// succès débloqué se regagne une fois par prestige.
+  rewardedRank  Int         @default(0)
 
   @@unique([userId, achievementId])
 }

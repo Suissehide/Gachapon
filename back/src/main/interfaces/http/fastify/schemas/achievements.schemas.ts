@@ -40,6 +40,7 @@ export const achievementWithProgressSchema = z.object({
   progress: z.number().int(),
   threshold: z.number().int(),
   unlocked: z.boolean(),
+  rewardToReclaim: z.boolean(),
   unlockedAt: z.string().nullable(),
   reward: z
     .object({

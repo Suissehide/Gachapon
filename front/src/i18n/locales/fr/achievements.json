@@ -38,6 +38,7 @@
   },
   "card": {
     "unlocked": "DÉBLOQUÉ",
+    "reclaim": "DÉBLOQUÉ · RÉCOMPENSE À REGAGNER",
     "locked": "À DÉBLOQUER",
     "reward": "RÉCOMPENSE",
     "rewardCard": "+ Carte {{rarity}}"

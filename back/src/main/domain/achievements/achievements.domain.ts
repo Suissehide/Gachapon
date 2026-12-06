@@ -26,6 +26,10 @@ import {
 } from './dispatch'
 import type { AchievementEvent, UnlockedAchievement } from './events.types'
 import {
+  achievementRewardSourceId,
+  isRepaidAfterPrestige,
+} from './prestige-rewards'
+import {
   computeStateProgress,
   type UserAchievementState,
 } from './state-dispatcher'
@@ -39,6 +43,26 @@ type AchievementWithReward = LocalizedAchievement & {
     cardRarity: CardRarity | null
     createdAt: Date
   } | null
+}
+
+/** Un candidat déjà débloqué est un succès à regagner pendant ce prestige. */
+type Candidate = AchievementWithReward & { alreadyUnlocked: boolean }
+
+/**
+ * Récompense à regagner : succès débloqué lors d'une partie précédente, payé
+ * pour un rang de prestige inférieur au rang courant.
+ */
+function isRewardToReclaim(
+  achievement: { rewardId: string | null },
+  criterion: AchievementCriterion,
+  rewardedRank: number,
+  prestigeRank: number,
+): boolean {
+  return (
+    achievement.rewardId != null &&
+    rewardedRank < prestigeRank &&
+    isRepaidAfterPrestige(criterion)
+  )
 }
 
 interface EvaluateResult {
@@ -79,7 +103,16 @@ export class AchievementsDomain implements AchievementsDomainInterface {
     userId: string,
     event: AchievementEvent,
   ): Promise<UnlockedAchievement[]> {
-    const candidates = await this.#loadCandidates(tx, userId, event)
+    const { prestigeRank } = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { prestigeRank: true },
+    })
+    const candidates = await this.#loadCandidates(
+      tx,
+      userId,
+      event,
+      prestigeRank,
+    )
     if (candidates.length === 0) {
       return []
     }
@@ -100,7 +133,12 @@ export class AchievementsDomain implements AchievementsDomainInterface {
       if (!result.unlocked) {
         continue
       }
-      const inserted = await this.#tryInsertUnlock(tx, userId, achievement)
+      const inserted = await this.#tryInsertUnlock(
+        tx,
+        userId,
+        achievement,
+        prestigeRank,
+      )
       if (inserted) {
         unlocked.push(inserted)
       }
@@ -114,25 +152,30 @@ export class AchievementsDomain implements AchievementsDomainInterface {
   }
 
   async #listForUserImpl(userId: string): Promise<AchievementWithProgress[]> {
-    const [achievements, unlocked, progressRows, state] = await Promise.all([
-      this.#postgresOrm.prisma.achievement.findMany({
-        where: { isActive: true },
-        include: { reward: true },
-        orderBy: [{ family: 'asc' }, { tier: 'asc' }, { sortOrder: 'asc' }],
-      }),
-      this.#postgresOrm.prisma.userAchievement.findMany({ where: { userId } }),
-      this.#postgresOrm.prisma.userAchievementProgress.findMany({
-        where: { userId },
-      }),
-      this.#postgresOrm.executeWithTransactionClient(
-        (tx) => this.#loadUserState(tx, userId),
-        { isolationLevel: 'ReadCommitted' },
-      ),
-    ])
+    const [achievements, unlocked, progressRows, state, user] =
+      await Promise.all([
+        this.#postgresOrm.prisma.achievement.findMany({
+          where: { isActive: true },
+          include: { reward: true },
+          orderBy: [{ family: 'asc' }, { tier: 'asc' }, { sortOrder: 'asc' }],
+        }),
+        this.#postgresOrm.prisma.userAchievement.findMany({
+          where: { userId },
+        }),
+        this.#postgresOrm.prisma.userAchievementProgress.findMany({
+          where: { userId },
+        }),
+        this.#postgresOrm.executeWithTransactionClient(
+          (tx) => this.#loadUserState(tx, userId),
+          { isolationLevel: 'ReadCommitted' },
+        ),
+        this.#postgresOrm.prisma.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { prestigeRank: true },
+        }),
+      ])
 
-    const unlockedMap = new Map(
-      unlocked.map((u) => [u.achievementId, u.unlockedAt]),
-    )
+    const unlockedMap = new Map(unlocked.map((u) => [u.achievementId, u]))
     const progressMap = new Map(
       progressRows.map((p) => [p.achievementId, p.progress]),
     )
@@ -142,10 +185,19 @@ export class AchievementsDomain implements AchievementsDomainInterface {
       try {
         criterion = AchievementCriterionSchema.parse(a.criterion)
       } catch {
-        return this.#maskedEntry(a, 0, 1, false, null)
+        return this.#maskedEntry(a, 0, 1, null, false)
       }
 
-      const unlockedAt = unlockedMap.get(a.id) ?? null
+      const unlockedRow = unlockedMap.get(a.id)
+      const unlockedAt = unlockedRow?.unlockedAt ?? null
+      const rewardToReclaim =
+        !!unlockedRow &&
+        isRewardToReclaim(
+          a,
+          criterion,
+          unlockedRow.rewardedRank,
+          user.prestigeRank,
+        )
       let progress = 0
       let threshold = 1
 
@@ -161,7 +213,13 @@ export class AchievementsDomain implements AchievementsDomainInterface {
         progress = unlockedAt ? 1 : 0
       }
 
-      return this.#maskedEntry(a, progress, threshold, !!unlockedAt, unlockedAt)
+      return this.#maskedEntry(
+        a,
+        progress,
+        threshold,
+        unlockedAt,
+        rewardToReclaim,
+      )
     })
   }
 
@@ -203,9 +261,10 @@ export class AchievementsDomain implements AchievementsDomainInterface {
     a: AchievementWithReward,
     progress: number,
     threshold: number,
-    unlocked: boolean,
     unlockedAt: Date | null,
+    rewardToReclaim: boolean,
   ): AchievementWithProgress {
+    const unlocked = unlockedAt != null
     const masked = a.hidden && !unlocked
     return {
       key: a.key,
@@ -217,10 +276,13 @@ export class AchievementsDomain implements AchievementsDomainInterface {
       iconKey: masked ? null : a.iconKey,
       sortOrder: a.sortOrder,
       // Un succès d'état se recalcule sur l'état courant (collection, niveau…),
-      // qui peut redescendre après un prestige : un succès débloqué reste plein.
-      progress: unlocked ? Math.max(progress, threshold) : progress,
+      // qui redescend après un prestige : un succès débloqué reste plein, sauf
+      // si sa récompense est à regagner, où la jauge suit la partie en cours.
+      progress:
+        unlocked && !rewardToReclaim ? Math.max(progress, threshold) : progress,
       threshold,
       unlocked,
+      rewardToReclaim,
       unlockedAt: unlockedAt?.toISOString() ?? null,
       reward: a.reward
         ? {
@@ -237,7 +299,8 @@ export class AchievementsDomain implements AchievementsDomainInterface {
     tx: PrimaTransactionClient,
     userId: string,
     event: AchievementEvent,
-  ): Promise<AchievementWithReward[]> {
+    prestigeRank: number,
+  ): Promise<Candidate[]> {
     const counterTypes = counterTypesFor(event.kind)
     const stateTypes = stateTypesFor(event.kind)
 
@@ -247,30 +310,45 @@ export class AchievementsDomain implements AchievementsDomainInterface {
     // Custom criteria are always candidates when a CUSTOM_EVENT key matches
     // We'll include CUSTOM_EVENT achievements and filter by handler below
     const allActive = await tx.achievement.findMany({
-      where: {
-        isActive: true,
+      where: { isActive: true },
+      include: {
+        reward: true,
         userAchievements: {
-          none: { userId },
+          where: { userId },
+          select: { rewardedRank: true },
         },
       },
-      include: { reward: true },
     })
 
-    return allActive.filter((a) => {
+    const candidates: Candidate[] = []
+    for (const { userAchievements, ...a } of allActive) {
       const parsed = AchievementCriterionSchema.safeParse(a.criterion)
       if (!parsed.success) {
-        return false
+        continue
       }
       const criterion = parsed.data
+      const unlockedRow = userAchievements[0]
+      if (
+        unlockedRow &&
+        !isRewardToReclaim(a, criterion, unlockedRow.rewardedRank, prestigeRank)
+      ) {
+        continue
+      }
+      let listens: boolean
       if (criterion.type === 'CUSTOM_EVENT') {
         const handler = getCustomHandler(criterion.handlerKey)
-        if (!handler) {
-          return false
-        }
-        return handler.listensTo.includes(event.kind)
+        listens = !!handler && handler.listensTo.includes(event.kind)
+      } else {
+        listens = applicableTypes.has(criterion.type)
       }
-      return applicableTypes.has(criterion.type)
-    }) as AchievementWithReward[]
+      if (listens) {
+        candidates.push({
+          ...(a as AchievementWithReward),
+          alreadyUnlocked: !!unlockedRow,
+        })
+      }
+    }
+    return candidates
   }
 
   async #evaluate(
@@ -514,12 +592,31 @@ export class AchievementsDomain implements AchievementsDomainInterface {
   async #tryInsertUnlock(
     tx: PrimaTransactionClient,
     userId: string,
-    achievement: AchievementWithReward,
+    achievement: Candidate,
+    prestigeRank: number,
   ): Promise<UnlockedAchievement | null> {
     try {
-      await tx.userAchievement.create({
-        data: { userId, achievementId: achievement.id },
-      })
+      if (achievement.alreadyUnlocked) {
+        const { count } = await tx.userAchievement.updateMany({
+          where: {
+            userId,
+            achievementId: achievement.id,
+            rewardedRank: { lt: prestigeRank },
+          },
+          data: { rewardedRank: prestigeRank },
+        })
+        if (count === 0) {
+          return null
+        }
+      } else {
+        await tx.userAchievement.create({
+          data: {
+            userId,
+            achievementId: achievement.id,
+            rewardedRank: prestigeRank,
+          },
+        })
+      }
 
       // Queue the reward as a pending UserReward if the achievement has one
       if (achievement.rewardId) {
@@ -528,7 +625,11 @@ export class AchievementsDomain implements AchievementsDomainInterface {
             userId,
             rewardId: achievement.rewardId,
             source: 'ACHIEVEMENT',
-            sourceId: achievement.id,
+            sourceId: achievementRewardSourceId(
+              achievement.id,
+              prestigeRank,
+              !achievement.alreadyUnlocked,
+            ),
           },
         })
       }

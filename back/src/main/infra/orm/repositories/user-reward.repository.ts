@@ -1,4 +1,5 @@
 import type { RewardSource, UserReward } from '../../../../generated/client'
+import { achievementIdOfRewardSourceId } from '../../../domain/achievements/prestige-rewards'
 import { parseDailySourceId } from '../../../domain/streak/streak-source-id'
 import type { IocContainer } from '../../../types/application/ioc'
 import type { PrimaTransactionClient } from '../../../types/infra/orm/client'
@@ -79,7 +80,7 @@ export class UserRewardRepository implements UserRewardRepositoryInterface {
         (r): r is typeof r & { sourceId: string } =>
           r.source === 'ACHIEVEMENT' && r.sourceId != null,
       )
-      .map((r) => r.sourceId)
+      .map((r) => achievementIdOfRewardSourceId(r.sourceId))
     const achievements = achievementIds.length
       ? await this.#prisma.achievement.findMany({
           where: { id: { in: achievementIds } },
@@ -91,7 +92,9 @@ export class UserRewardRepository implements UserRewardRepositoryInterface {
     return rows.map((r) => {
       const sourceTitle =
         r.source === 'ACHIEVEMENT' && r.sourceId
-          ? (achievementNameMap.get(r.sourceId) ?? null)
+          ? (achievementNameMap.get(
+              achievementIdOfRewardSourceId(r.sourceId),
+            ) ?? null)
           : null
       const label = r.reward.label ?? null
       if (r.source !== 'STREAK' || !r.sourceId) {
