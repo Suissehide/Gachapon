@@ -1,8 +1,9 @@
+import type { TFunction } from 'i18next'
 import { ArrowLeft, Swords, Users, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { BattlePrepView } from '../../../api/combat.api.ts'
+import type { BattlePrepView, GridUnit } from '../../../api/combat.api.ts'
 import { useBattlePrep } from '../../../queries/useBattlePrep.ts'
 import {
   useCombatTeam,
@@ -19,6 +20,22 @@ import { SpellLines } from './SpellLines.tsx'
 import { type SpellShape, spellZone } from './spellZone.ts'
 
 const IDLE_FRAME = { tick: 0, fx: null }
+
+/**
+ * Sous le titre du sort : le nom de la carte. Une unité sans nom de sort
+ * (un totem) n'a que son nom en titre : on dit à la place à quel rythme son
+ * sort revient, puisqu'il ne fait rien d'autre.
+ */
+function spellSubtitle(unit: GridUnit, t: TFunction<'combat'>): string | null {
+  if (unit.spellName) {
+    return unit.name ?? null
+  }
+  if (unit.spell && unit.energyPerSec) {
+    const seconds = Math.round(unit.spell.cost / unit.energyPerSec)
+    return t('combat:grid.prep.cadence', { count: seconds })
+  }
+  return null
+}
 
 type Props = {
   /** Route de préparation du combat, ex. `/campaign/stages/<id>/prep`. */
@@ -159,12 +176,14 @@ export function BattlePrep({
       <p className="pointer-events-none absolute inset-x-3 top-3 z-40 mx-auto w-fit rounded-full bg-foreground/60 px-3 py-1 text-center text-xs text-white backdrop-blur-sm sm:text-sm">
         {t('combat:grid.prep.hint')}
       </p>
-      {shown?.spellName && shown.spellLines && (
+      {shown?.spellLines && (
         <div className="pointer-events-none absolute top-12 left-3 z-40 w-[min(20rem,calc(100%-1.5rem))] rounded-2xl bg-foreground/70 px-3.5 py-3 backdrop-blur-sm">
           <p className="font-display text-base font-extrabold text-white">
-            {shown.spellName}
+            {shown.spellName ?? shown.name}
           </p>
-          <p className="text-xs font-semibold text-white/60">{shown.name}</p>
+          <p className="text-xs font-semibold text-white/60">
+            {spellSubtitle(shown, t)}
+          </p>
           <SpellLines
             dark
             className="mt-2"
