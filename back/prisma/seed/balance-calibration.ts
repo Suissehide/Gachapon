@@ -356,6 +356,16 @@ const TOWER_FLOOR_TARGETS: Record<number, number> = {
 }
 
 /**
+ * Cartes de l'équipe de référence qui contrent l'élément d'une tour ; les
+ * autres sont neutres. Les cinq monstres d'un étage partagent un élément :
+ * calibrer contre cinq cartes qui le contrent (×1,15 aux dégâts, +15 de
+ * critique, ×0,85 subi) réglait la tour pour une équipe que presque personne
+ * n'a, et une équipe neutre y tombait de 70 % à 0-5 % de victoire (mesuré le
+ * 2026-12-09). Deux sur cinq : un joueur qui adapte une partie de son équipe.
+ */
+export const TOWER_COUNTER_CARDS = 2
+
+/**
  * Le joueur que l'étage N de la tour doit accueillir : niveau 10×N jusqu'au
  * plafond de 70, équipement du palier N.
  *
@@ -386,7 +396,11 @@ export function towerFloorProfile(floor: number): ReferenceProfile {
   }
   return {
     level: Math.min(10 * floor, 70),
-    cardRarity: 'EPIC',
+    // Les cartes du joueur du chapitre de référence N fini : peu communes à
+    // l'étage 1, rares au 2, épiques à partir du 3. Les supposer épiques dès
+    // le bas de la tour la rendait plus dure que la campagne au même niveau
+    // (mesuré le 2026-12-09 : étage 2 hors de portée du joueur de la 4-1).
+    cardRarities: campaignCardRarities(floor, STAGES_PER_CHAPTER),
     ...gearTier(floor),
     // Le grimpeur de l'étage N est le joueur du chapitre N : ses trois
     // emplacements de campagne portent ce que les boss de campagne lui ont

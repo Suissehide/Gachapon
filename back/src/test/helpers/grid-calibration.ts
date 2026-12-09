@@ -16,6 +16,7 @@ import {
   type ReferenceProfile,
   referencePieces,
   SET_DEFS,
+  TOWER_COUNTER_CARDS,
   towerFloorProfile,
 } from '../../../prisma/seed/balance-calibration'
 import {
@@ -109,7 +110,13 @@ function rosterCode(rarity: CardRarity, archetype: CardArchetype): string {
  */
 export function gridReferenceTeam(
   profile: ReferenceProfile,
-  opts: { size: 3 | 4 | 5; element: Element | null; seed: number },
+  opts: {
+    size: 3 | 4 | 5
+    element: Element | null
+    seed: number
+    /** Cartes qui prennent `element`, dans l'ordre des rôles ; toutes sinon. */
+    counterCards?: number
+  },
 ): GridUnit[] {
   const rng = mulberry32(opts.seed)
   const cards = spread(profileCards(profile), opts.size)
@@ -132,7 +139,8 @@ export function gridReferenceTeam(
       },
       DEFAULT_GRID_RULES,
     )
-    return { ...unit, element: opts.element }
+    const counters = i < (opts.counterCards ?? opts.size)
+    return { ...unit, element: counters ? opts.element : null }
   })
 }
 
@@ -285,11 +293,18 @@ function outcome(
   tag: string,
   opts: MeasureOptions,
   board: Board,
+  counterCards?: number,
 ): Outcome {
   const element = counterElementOf(enemies)
   const results = profiles.map((profile) =>
     gridOutcome({
-      player: (seed) => gridReferenceTeam(profile, { size, element, seed }),
+      player: (seed) =>
+        gridReferenceTeam(profile, {
+          size,
+          element,
+          seed,
+          ...(counterCards !== undefined && { counterCards }),
+        }),
       enemies,
       runs: opts.runs ?? RUNS,
       tag,
@@ -358,6 +373,7 @@ export const towerOutcomeOnGrid = (
     `tour-${element}-${floor}`,
     opts,
     towerBoard(element, floor),
+    TOWER_COUNTER_CARDS,
   )
 
 export const campaignWinRateOnGrid = (
