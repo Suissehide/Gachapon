@@ -122,17 +122,26 @@ export class LeaderboardRepository implements ILeaderboardRepository {
   getCollectorRankingWithLevel(
     limit: number,
     offset: number,
+    byPrestige = false,
   ): Promise<CollectorRankingRowWithLevel[]> {
+    // Le tri par prestige ajoute une clé de tête ; sans lui, elle vaut 0 pour
+    // tout le monde et l'ordre historique reste intact. Un paramètre lié, pas
+    // un fragment SQL concaténé.
     return this.#prisma.$queryRaw<CollectorRankingRowWithLevel[]>`
       SELECT
         uc."userId",
         COUNT(DISTINCT uc."cardId") AS "distinctCards",
         COUNT(*) + COALESCE(SUM(cardinality(uc."finishes")), 0) AS "totalVariants",
-        u."level"
+        u."level",
+        u."prestigeRank"
       FROM "UserCard" uc
       JOIN "User" u ON u."id" = uc."userId"
-      GROUP BY uc."userId", u."level"
-      ORDER BY COUNT(DISTINCT uc."cardId") DESC, "totalVariants" DESC, uc."userId" ASC
+      GROUP BY uc."userId", u."level", u."prestigeRank"
+      ORDER BY
+        CASE WHEN ${byPrestige} THEN u."prestigeRank" ELSE 0 END DESC,
+        COUNT(DISTINCT uc."cardId") DESC,
+        "totalVariants" DESC,
+        uc."userId" ASC
       LIMIT ${limit}
       OFFSET ${offset}
     `
@@ -146,11 +155,12 @@ export class LeaderboardRepository implements ILeaderboardRepository {
         uc."userId",
         COUNT(DISTINCT uc."cardId") AS "distinctCards",
         COUNT(*) + COALESCE(SUM(cardinality(uc."finishes")), 0) AS "totalVariants",
-        u."level"
+        u."level",
+        u."prestigeRank"
       FROM "UserCard" uc
       JOIN "User" u ON u."id" = uc."userId"
       WHERE uc."userId" = ${userId}
-      GROUP BY uc."userId", u."level"
+      GROUP BY uc."userId", u."level", u."prestigeRank"
     `
     return rows[0] ?? null
   }
@@ -163,28 +173,48 @@ export class LeaderboardRepository implements ILeaderboardRepository {
   }
 
   async countCollectorsAhead(
-    userId: string,
-    distinctCards: number,
-    totalVariants: number,
+    {
+      userId,
+      distinctCards,
+      totalVariants,
+      prestigeRank,
+    }: {
+      userId: string
+      distinctCards: number
+      totalVariants: number
+      prestigeRank: number
+    },
+    byPrestige = false,
   ): Promise<number> {
     // Strict "ahead of me", in the exact order of getCollectorRankingWithLevel:
-    // more distinct cards, then more variants, then the userId tiebreaker.
+    // (prestige rank when sorting by prestige,) more distinct cards, then
+    // more variants, then the userId tiebreaker. Sans tri par prestige, la
+    // clé `p` vaut 0 partout et les deux premières branches s'annulent.
+    const myP = byPrestige ? prestigeRank : 0
     const rows = await this.#prisma.$queryRaw<{ count: bigint }[]>`
       SELECT COUNT(*)::bigint AS count FROM (
-        SELECT "userId",
-               COUNT(DISTINCT "cardId") AS "d",
-               COUNT(*) + COALESCE(SUM(cardinality("finishes")), 0) AS "v"
-        FROM "UserCard"
-        GROUP BY "userId"
+        SELECT uc."userId",
+               CASE WHEN ${byPrestige} THEN u."prestigeRank" ELSE 0 END AS "p",
+               COUNT(DISTINCT uc."cardId") AS "d",
+               COUNT(*) + COALESCE(SUM(cardinality(uc."finishes")), 0) AS "v"
+        FROM "UserCard" uc
+        JOIN "User" u ON u."id" = uc."userId"
+        GROUP BY uc."userId", u."prestigeRank"
       ) sub
       WHERE sub."userId" <> ${userId}
         AND (
-          sub."d" > ${distinctCards}
-          OR (sub."d" = ${distinctCards} AND sub."v" > ${totalVariants})
+          sub."p" > ${myP}
           OR (
-            sub."d" = ${distinctCards}
-            AND sub."v" = ${totalVariants}
-            AND sub."userId" < ${userId}
+            sub."p" = ${myP}
+            AND (
+              sub."d" > ${distinctCards}
+              OR (sub."d" = ${distinctCards} AND sub."v" > ${totalVariants})
+              OR (
+                sub."d" = ${distinctCards}
+                AND sub."v" = ${totalVariants}
+                AND sub."userId" < ${userId}
+              )
+            )
           )
         )
     `

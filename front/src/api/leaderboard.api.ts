@@ -3,6 +3,7 @@ import type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  LeaderboardSort,
   PrestigeEntry,
   TeamEntry,
 } from '../constants/leaderboard.constant.ts'
@@ -15,6 +16,7 @@ export type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  LeaderboardSort,
   PrestigeEntry,
   TeamEntry,
 }
@@ -28,9 +30,9 @@ async function getJson<T>(path: string, errorMsg: string): Promise<T> {
 }
 
 export const LeaderboardApi = {
-  getCollectors: (page: number) =>
+  getCollectors: (page: number, sort: LeaderboardSort) =>
     getJson<LeaderboardResponse<CollectorEntry>>(
-      `${LEADERBOARD_ROUTES.collectors}?page=${page}`,
+      `${LEADERBOARD_ROUTES.collectors}?page=${page}&sort=${sort}`,
       i18n.t('leaderboard:apiTitles.operations.loadCollectors'),
     ),
   getTeams: (page: number) =>
@@ -38,9 +40,9 @@ export const LeaderboardApi = {
       `${LEADERBOARD_ROUTES.teams}?page=${page}`,
       i18n.t('leaderboard:apiTitles.operations.loadTeams'),
     ),
-  getCombat: (page: number) =>
+  getCombat: (page: number, sort: LeaderboardSort) =>
     getJson<LeaderboardResponse<CombatEntry>>(
-      `${LEADERBOARD_ROUTES.combat}?page=${page}`,
+      `${LEADERBOARD_ROUTES.combat}?page=${page}&sort=${sort}`,
       i18n.t('leaderboard:apiTitles.operations.loadCombat'),
     ),
   getPrestige: (page: number) =>

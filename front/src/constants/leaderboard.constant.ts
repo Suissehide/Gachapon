@@ -58,6 +58,12 @@ export function formatCampaignProgress(
   return entry.stage ? `${entry.stage} · ${count}` : count
 }
 
+/**
+ * Ordre des classements Collectionneurs et Combats (miroir du back) :
+ * `progress` = barème historique, `prestige` = rang de prestige d'abord.
+ */
+export type LeaderboardSort = 'progress' | 'prestige'
+
 export const LEADERBOARD_ROUTES = {
   collectors: '/leaderboard/collectors',
   teams: '/leaderboard/teams',

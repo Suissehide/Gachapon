@@ -5,6 +5,7 @@ import {
   combatLeaderboardResponseSchema,
   leaderboardQuerySchema,
   prestigeLeaderboardResponseSchema,
+  sortableLeaderboardQuerySchema,
   teamsLeaderboardResponseSchema,
 } from '../../schemas/leaderboard.schema'
 
@@ -16,7 +17,7 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
     {
       onRequest: [fastify.verifySessionCookie],
       schema: {
-        querystring: leaderboardQuerySchema,
+        querystring: sortableLeaderboardQuerySchema,
         summary: 'Get the collectors leaderboard',
         response: { 200: collectorsLeaderboardResponseSchema },
       },
@@ -25,6 +26,7 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
       return await leaderboardDomain.getCollectorsLeaderboard(
         request.user.userID,
         request.query.page,
+        request.query.sort,
       )
     },
   )
@@ -52,7 +54,7 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
     {
       onRequest: [fastify.verifySessionCookie],
       schema: {
-        querystring: leaderboardQuerySchema,
+        querystring: sortableLeaderboardQuerySchema,
         summary: 'Get the combat leaderboard',
         response: { 200: combatLeaderboardResponseSchema },
       },
@@ -61,6 +63,7 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
       return await leaderboardDomain.getCombatLeaderboard(
         request.user.userID,
         request.query.page,
+        request.query.sort,
       )
     },
   )

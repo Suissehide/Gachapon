@@ -43,7 +43,13 @@
     "leaderMetricPrestige": "Prestige {{rank}}",
     "mineSubPrestige": "Prestige {{rank}}",
     "noRankYetPrestige": "Start a prestige to enter the leaderboard",
-    "emptyStatePrestige": "Nobody has started a prestige yet."
+    "emptyStatePrestige": "Nobody has started a prestige yet.",
+    "sortLabel": "Sort by",
+    "sortProgressCollectors": "Collection",
+    "sortProgressCombat": "Progress",
+    "sortPrestige": "Prestige",
+    "headRightCollectorsByPrestige": "PRESTIGE, THEN COLLECTION",
+    "headRightCombatByPrestige": "PRESTIGE, THEN PROGRESS"
   },
   "scopeCard": {
     "inTheLead": "IN THE LEAD",

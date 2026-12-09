@@ -5,6 +5,7 @@ import type {
   CombatEntry,
   ILeaderboardDomain,
   LeaderboardResponse,
+  LeaderboardSort,
   PrestigeEntry,
   TeamEntry,
 } from '../../types/domain/leaderboard/leaderboard.domain.interface'
@@ -56,7 +57,9 @@ export class LeaderboardDomain implements ILeaderboardDomain {
   async getCollectorsLeaderboard(
     currentUserId: string,
     page: number,
+    sort: LeaderboardSort = 'progress',
   ): Promise<LeaderboardResponse<CollectorEntry>> {
+    const byPrestige = sort === 'prestige'
     const offset = (page - 1) * LEADERBOARD_PAGE_SIZE
     const { total, variantEligible } =
       await this.#leaderboardRepository.countActiveCards()
@@ -66,6 +69,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       this.#leaderboardRepository.getCollectorRankingWithLevel(
         LEADERBOARD_PAGE_SIZE,
         offset,
+        byPrestige,
       ),
       this.#leaderboardRepository.countCollectors(),
     ])
@@ -97,7 +101,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
           username: u?.username ?? errorMessage('user.unknownUsernameFallback'),
           level: row.level,
           avatar: u?.avatar ?? null,
-          prestigeRank: u?.prestigeRank ?? 0,
+          prestigeRank: row.prestigeRank,
         },
         cardPercentage:
           total > 0 ? Math.round((distinctCards / total) * 100) : 0,
@@ -120,9 +124,13 @@ export class LeaderboardDomain implements ILeaderboardDomain {
         )
       if (myRow) {
         const ahead = await this.#leaderboardRepository.countCollectorsAhead(
-          currentUserId,
-          Number(myRow.distinctCards),
-          Number(myRow.totalVariants),
+          {
+            userId: currentUserId,
+            distinctCards: Number(myRow.distinctCards),
+            totalVariants: Number(myRow.totalVariants),
+            prestigeRank: myRow.prestigeRank,
+          },
+          byPrestige,
         )
         currentUserEntry = toEntry(myRow, ahead + 1)
       }
@@ -362,6 +370,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
   async getCombatLeaderboard(
     currentUserId: string,
     page: number,
+    sort: LeaderboardSort = 'progress',
   ): Promise<LeaderboardResponse<CombatEntry>> {
     const offset = (page - 1) * LEADERBOARD_PAGE_SIZE
     const [maxPalier, stagesOrdered, activeUserIds] = await Promise.all([
@@ -439,14 +448,26 @@ export class LeaderboardDomain implements ILeaderboardDomain {
         })
         return sum + gridCardPower(stats)
       }, 0)
-      return { userId, palier, stage, combatPower }
+      const prestigeRank = userMap.get(userId)?.prestigeRank ?? 0
+      return { userId, palier, stage, combatPower, prestigeRank }
     })
 
+    const byPrestige = sort === 'prestige'
     scored.sort((a, b) => {
+      // Tri par prestige : on ne compare le combat qu'entre joueurs du même
+      // rang de prestige.
+      if (byPrestige && b.prestigeRank !== a.prestigeRank) {
+        return b.prestigeRank - a.prestigeRank
+      }
       if (b.palier !== a.palier) {
         return b.palier - a.palier
       }
-      return b.combatPower - a.combatPower
+      if (b.combatPower !== a.combatPower) {
+        return b.combatPower - a.combatPower
+      }
+      // Départage total : sans lui, deux ex æquo s'échangent d'une requête à
+      // l'autre et apparaissent sur deux pages (ou sur aucune).
+      return a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0
     })
 
     const toEntry = (

@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
-import { LeaderboardApi } from '../api/leaderboard.api.ts'
+import { LeaderboardApi, type LeaderboardSort } from '../api/leaderboard.api.ts'
 import { useDataFetching } from '../hooks/useDataFetching.ts'
 
 export type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  LeaderboardSort,
   PrestigeEntry,
   TeamEntry,
 } from '../api/leaderboard.api.ts'
@@ -17,10 +18,13 @@ export type {
 const STALE = 5 * 60 * 1000
 const REFETCH_ON_MOUNT = 'always' as const
 
-export const useCollectorsLeaderboard = (page = 1) => {
+export const useCollectorsLeaderboard = (
+  page = 1,
+  sort: LeaderboardSort = 'progress',
+) => {
   const query = useQuery({
-    queryKey: ['leaderboard', 'collectors', page],
-    queryFn: () => LeaderboardApi.getCollectors(page),
+    queryKey: ['leaderboard', 'collectors', sort, page],
+    queryFn: () => LeaderboardApi.getCollectors(page, sort),
     // Au changement de page, la page précédente reste affichée jusqu'à
     // l'arrivée de la suivante : pas de liste qui s'effondre puis revient.
     placeholderData: keepPreviousData,
@@ -57,10 +61,13 @@ export const useTeamsLeaderboard = (page = 1) => {
   return query
 }
 
-export const useCombatLeaderboard = (page = 1) => {
+export const useCombatLeaderboard = (
+  page = 1,
+  sort: LeaderboardSort = 'progress',
+) => {
   const query = useQuery({
-    queryKey: ['leaderboard', 'combat', page],
-    queryFn: () => LeaderboardApi.getCombat(page),
+    queryKey: ['leaderboard', 'combat', sort, page],
+    queryFn: () => LeaderboardApi.getCombat(page, sort),
     // Au changement de page, la page précédente reste affichée jusqu'à
     // l'arrivée de la suivante : pas de liste qui s'effondre puis revient.
     placeholderData: keepPreviousData,

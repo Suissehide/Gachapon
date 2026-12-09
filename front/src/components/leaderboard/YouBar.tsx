@@ -21,6 +21,8 @@ type Props =
       total: number
       /** Ouvre la page du classement où je figure. */
       onJump: (rank: number) => void
+      /** Classement trié par prestige d'abord. */
+      byPrestige?: boolean
     }
   | {
       mode: 'teams'
@@ -29,6 +31,8 @@ type Props =
       total: number
       /** Ouvre la page du classement où je figure. */
       onJump: (rank: number) => void
+      /** Classement trié par prestige d'abord. */
+      byPrestige?: boolean
     }
   | {
       mode: 'combat'
@@ -37,6 +41,8 @@ type Props =
       total: number
       /** Ouvre la page du classement où je figure. */
       onJump: (rank: number) => void
+      /** Classement trié par prestige d'abord. */
+      byPrestige?: boolean
     }
 
 const fmt = (n: number) => formatNumber(n, currentLocale())
@@ -67,10 +73,19 @@ export function YouBar(props: Props) {
   const { mode, entry, entries, total, onJump } = props
 
   const above = refAbove(entry, entries)
+  // Trié par prestige, celui qui me précède peut avoir un rang de prestige
+  // plus haut et MOINS de collection (ou de paliers) : l'écart n'a alors
+  // aucun sens, on le tait.
+  const comparable =
+    !props.byPrestige ||
+    mode === 'teams' ||
+    (above !== null &&
+      (above as CollectorEntry | CombatEntry).user.prestigeRank ===
+        entry.user.prestigeRank)
   const aboveRank = above?.rank ?? entry.rank - 1
 
   let gapText = ''
-  if (above) {
+  if (above && comparable) {
     if (mode === 'collectors' || mode === 'teams') {
       const g = Math.max(
         0,
