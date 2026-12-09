@@ -359,10 +359,30 @@ function act(sim: Sim, actor: Fighter): void {
   execute(sim, actor, chooseAction(sim, actor, target, enemies))
 }
 
-/** Le camp qui reste seul en vie, s'il y en a un. */
+/**
+ * Le camp qui l'emporte, s'il y en a un : celui qui reste seul en vie, ou
+ * celui qui a abattu tous les boss d'en face (ses totems tombent avec lui).
+ */
 function winnerOf(sim: Sim): GridSide | null {
+  for (const side of ['A', 'B'] as const) {
+    const bosses = sim.fighters.filter((f) => f.side === side && f.unit.boss)
+    if (bosses.length > 0 && bosses.every((f) => !f.alive)) {
+      return side === 'A' ? 'B' : 'A'
+    }
+  }
   const sides = new Set(sim.fighters.filter((f) => f.alive).map((f) => f.side))
   return sides.size === 1 ? ([...sides][0] as GridSide) : null
+}
+
+/** Le boss abattu, ce qui restait de son camp (ses totems) tombe avec lui. */
+function fellSurvivors(sim: Sim, won: GridSide): void {
+  for (const f of sim.fighters) {
+    if (f.alive && f.side !== won) {
+      f.alive = false
+      f.diedAt = sim.now
+      sim.log.push({ t: sim.now, type: 'DEATH', unitId: f.unit.id })
+    }
+  }
 }
 
 /**
@@ -417,6 +437,7 @@ export function runGridBattle(
     }
     const won = winnerOf(sim)
     if (won) {
+      fellSurvivors(sim, won)
       sim.log.push({ t, type: 'WIN', side: won })
       return { won, durationMs: t, log: sim.log }
     }
