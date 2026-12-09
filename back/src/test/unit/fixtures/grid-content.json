@@ -1873,573 +1873,573 @@
   "B2 | 2,1 | PV 155183 | ATQ 0 | DEF 11115 | VIT 100 | portée 1 | NATURE | TOTEM | totem-bark | -"
  ],
  "tour FIRE 1": [
-  "B0 | 2,-1 | PV 1164 | ATQ 231 | DEF 53 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-002",
-  "B1 | 1,0 | PV 1455 | ATQ 220 | DEF 58 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-003",
-  "B2 | 2,0 | PV 1352 | ATQ 204 | DEF 57 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-004",
-  "B3 | 1,-1 | PV 1413 | ATQ 179 | DEF 113 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-005",
-  "B4 | 1,1 | PV 2091 | ATQ 132 | DEF 172 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-006"
+  "B0 | 2,-1 | PV 983 | ATQ 195 | DEF 44 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-002",
+  "B1 | 1,0 | PV 1229 | ATQ 186 | DEF 49 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-003",
+  "B2 | 2,0 | PV 1142 | ATQ 172 | DEF 48 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-004",
+  "B3 | 1,-1 | PV 1194 | ATQ 151 | DEF 96 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-005",
+  "B4 | 1,1 | PV 1767 | ATQ 112 | DEF 145 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-006"
  ],
  "tour FIRE 2": [
-  "B0 | 2,-1 | PV 3452 | ATQ 520 | DEF 146 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-003",
-  "B1 | 1,0 | PV 3608 | ATQ 458 | DEF 289 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-004",
-  "B2 | 1,-1 | PV 5337 | ATQ 337 | DEF 438 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-005",
-  "B3 | 2,0 | PV 2526 | ATQ 612 | DEF 138 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-006",
-  "B4 | 2,-2 | PV 2774 | ATQ 571 | DEF 152 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-007"
+  "B0 | 2,-1 | PV 2813 | ATQ 424 | DEF 119 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-003",
+  "B1 | 1,0 | PV 2941 | ATQ 373 | DEF 235 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-004",
+  "B2 | 1,-1 | PV 4350 | ATQ 275 | DEF 357 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-005",
+  "B3 | 2,0 | PV 2059 | ATQ 499 | DEF 113 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-006",
+  "B4 | 2,-2 | PV 2261 | ATQ 465 | DEF 124 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-007"
  ],
  "tour FIRE 3": [
-  "B0 | 1,0 | PV 9077 | ATQ 573 | DEF 745 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-004",
-  "B1 | 2,-1 | PV 4295 | ATQ 1041 | DEF 235 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-005",
-  "B2 | 2,0 | PV 4717 | ATQ 971 | DEF 259 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-006",
-  "B3 | 2,-2 | PV 5053 | ATQ 1003 | DEF 228 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-007",
-  "B4 | 1,-1 | PV 6316 | ATQ 953 | DEF 254 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-008"
+  "B0 | 1,0 | PV 8210 | ATQ 518 | DEF 674 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-004",
+  "B1 | 2,-1 | PV 3885 | ATQ 941 | DEF 213 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-005",
+  "B2 | 2,0 | PV 4266 | ATQ 878 | DEF 235 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-006",
+  "B3 | 2,-2 | PV 4570 | ATQ 908 | DEF 206 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-007",
+  "B4 | 1,-1 | PV 5713 | ATQ 862 | DEF 229 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-008"
  ],
  "tour FIRE 4": [
-  "B0 | 2,-1 | PV 7739 | ATQ 1592 | DEF 426 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-005",
-  "B1 | 2,0 | PV 8291 | ATQ 1647 | DEF 374 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-006",
-  "B2 | 1,0 | PV 10364 | ATQ 1564 | DEF 416 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-007",
-  "B3 | 2,-2 | PV 9631 | ATQ 1450 | DEF 407 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-003",
-  "B4 | 1,-1 | PV 10067 | ATQ 1277 | DEF 805 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-003"
+  "B0 | 2,-1 | PV 6809 | ATQ 1401 | DEF 374 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-005",
+  "B1 | 2,0 | PV 7294 | ATQ 1449 | DEF 329 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-006",
+  "B2 | 1,0 | PV 9117 | ATQ 1376 | DEF 366 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-007",
+  "B3 | 2,-2 | PV 8473 | ATQ 1276 | DEF 358 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-003",
+  "B4 | 1,-1 | PV 8857 | ATQ 1123 | DEF 708 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-003"
  ],
  "tour FIRE 5": [
-  "B0 | 1,0 | PV 18779 | ATQ 2834 | DEF 754 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-006",
-  "B1 | 2,-1 | PV 17452 | ATQ 2628 | DEF 738 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002",
-  "B2 | 1,-1 | PV 18242 | ATQ 2314 | DEF 1459 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-002",
-  "B3 | 1,1 | PV 26986 | ATQ 1704 | DEF 2216 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-009",
-  "B4 | 2,0 | PV 12770 | ATQ 3094 | DEF 700 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-010"
+  "B0 | 1,0 | PV 17364 | ATQ 2620 | DEF 697 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-006",
+  "B1 | 2,-1 | PV 16136 | ATQ 2430 | DEF 682 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002",
+  "B2 | 1,-1 | PV 16867 | ATQ 2140 | DEF 1349 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-002",
+  "B3 | 1,1 | PV 24952 | ATQ 1576 | DEF 2049 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-009",
+  "B4 | 2,0 | PV 11807 | ATQ 2861 | DEF 647 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-010"
  ],
  "tour FIRE 6": [
-  "B0 | 1,0 | PV 27381 | ATQ 3473 | DEF 2190 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-001",
-  "B1 | 1,-1 | PV 40505 | ATQ 2558 | DEF 3327 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-008",
-  "B2 | 2,-1 | PV 19167 | ATQ 4644 | DEF 1050 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-009",
-  "B3 | 2,0 | PV 21049 | ATQ 4331 | DEF 1157 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-010",
-  "B4 | 2,-2 | PV 22550 | ATQ 4478 | DEF 1018 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-011"
+  "B0 | 1,0 | PV 24907 | ATQ 3159 | DEF 1992 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-001",
+  "B1 | 1,-1 | PV 36845 | ATQ 2327 | DEF 3026 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-008",
+  "B2 | 2,-1 | PV 17435 | ATQ 4224 | DEF 955 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-009",
+  "B3 | 2,0 | PV 19147 | ATQ 3940 | DEF 1053 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-010",
+  "B4 | 2,-2 | PV 20512 | ATQ 4074 | DEF 926 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-011"
  ],
  "tour FIRE 7": [
-  "B0 | 2,-1 | PV 25425 | ATQ 6160 | DEF 1393 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-008",
-  "B1 | 2,0 | PV 27921 | ATQ 5745 | DEF 1535 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-009",
-  "B2 | 2,-2 | PV 29911 | ATQ 5940 | DEF 1350 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-010",
-  "B3 | 1,0 | PV 37389 | ATQ 5642 | DEF 1502 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-011",
-  "B4 | 2,1 | PV 34746 | ATQ 5232 | DEF 1468 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002"
+  "B0 | 2,-1 | PV 22899 | ATQ 5548 | DEF 1255 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-008",
+  "B1 | 2,0 | PV 25147 | ATQ 5174 | DEF 1383 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-009",
+  "B2 | 2,-2 | PV 26939 | ATQ 5350 | DEF 1216 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-010",
+  "B3 | 1,0 | PV 33674 | ATQ 5082 | DEF 1353 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-011",
+  "B4 | 2,1 | PV 31294 | ATQ 4712 | DEF 1322 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002"
  ],
  "tour FIRE 8": [
-  "B0 | 2,-1 | PV 34403 | ATQ 6832 | DEF 1553 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-009",
-  "B1 | 1,0 | PV 43003 | ATQ 6490 | DEF 1727 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-010",
-  "B2 | 2,0 | PV 39964 | ATQ 6018 | DEF 1689 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-001",
-  "B3 | 1,-1 | PV 41774 | ATQ 5299 | DEF 3341 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-006",
-  "B4 | 1,1 | PV 61797 | ATQ 3902 | DEF 5075 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-013"
+  "B0 | 2,-1 | PV 31247 | ATQ 6206 | DEF 1411 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-009",
+  "B1 | 1,0 | PV 39059 | ATQ 5894 | DEF 1569 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-010",
+  "B2 | 2,0 | PV 36298 | ATQ 5466 | DEF 1534 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-001",
+  "B3 | 1,-1 | PV 37942 | ATQ 4813 | DEF 3034 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-006",
+  "B4 | 1,1 | PV 56128 | ATQ 3544 | DEF 4610 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-013"
  ],
  "tour FIRE 9": [
-  "B0 | 2,-1 | PV 38795 | ATQ 5842 | DEF 1639 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-005",
-  "B1 | 1,0 | PV 40551 | ATQ 5144 | DEF 3243 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-005",
-  "B2 | 1,-1 | PV 59989 | ATQ 3788 | DEF 4927 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-012",
-  "B3 | 2,0 | PV 28387 | ATQ 6878 | DEF 1555 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-002",
-  "B4 | 2,-2 | PV 31174 | ATQ 6414 | DEF 1714 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-014"
+  "B0 | 2,-1 | PV 35742 | ATQ 5382 | DEF 1510 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-005",
+  "B1 | 1,0 | PV 37360 | ATQ 4739 | DEF 2988 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-005",
+  "B2 | 1,-1 | PV 55268 | ATQ 3490 | DEF 4539 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-012",
+  "B3 | 2,0 | PV 26153 | ATQ 6337 | DEF 1433 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-002",
+  "B4 | 2,-2 | PV 28721 | ATQ 5909 | DEF 1579 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-014"
  ],
  "tour FIRE 10": [
-  "B0 | 1,0 | PV 77698 | ATQ 4906 | DEF 6381 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-011",
-  "B1 | 2,-1 | PV 36767 | ATQ 8908 | DEF 2014 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-001",
-  "B2 | 2,0 | PV 40377 | ATQ 8308 | DEF 2220 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-013",
-  "B3 | 2,-2 | PV 43255 | ATQ 8590 | DEF 1953 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-014",
-  "B4 | 1,-1 | PV 54069 | ATQ 8159 | DEF 2172 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-003"
+  "B0 | 1,0 | PV 70717 | ATQ 4466 | DEF 5808 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-011",
+  "B1 | 2,-1 | PV 33463 | ATQ 8108 | DEF 1833 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-001",
+  "B2 | 2,0 | PV 36749 | ATQ 7561 | DEF 2020 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-013",
+  "B3 | 2,-2 | PV 39369 | ATQ 7818 | DEF 1777 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-014",
+  "B4 | 1,-1 | PV 49211 | ATQ 7426 | DEF 1977 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-003"
  ],
  "tour FIRE 11": [
-  "B0 | 2,-1 | PV 44986 | ATQ 9256 | DEF 2473 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-012",
-  "B1 | 2,0 | PV 48192 | ATQ 9571 | DEF 2176 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-013",
-  "B2 | 1,0 | PV 60240 | ATQ 9091 | DEF 2420 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-002",
-  "B3 | 2,-2 | PV 55982 | ATQ 8430 | DEF 2366 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-005",
-  "B4 | 1,-1 | PV 58517 | ATQ 7423 | DEF 4680 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-004"
+  "B0 | 2,-1 | PV 40947 | ATQ 8425 | DEF 2251 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-012",
+  "B1 | 2,0 | PV 43865 | ATQ 8711 | DEF 1980 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-013",
+  "B2 | 1,0 | PV 54831 | ATQ 8275 | DEF 2202 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-002",
+  "B3 | 2,-2 | PV 50956 | ATQ 7673 | DEF 2153 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-005",
+  "B4 | 1,-1 | PV 53263 | ATQ 6756 | DEF 4260 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-004"
  ],
  "tour FIRE 12": [
-  "B0 | 1,0 | PV 53385 | ATQ 8056 | DEF 2144 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-001",
-  "B1 | 2,-1 | PV 49612 | ATQ 7470 | DEF 2097 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-004",
-  "B2 | 1,-1 | PV 51859 | ATQ 6578 | DEF 4147 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-003",
-  "B3 | 1,1 | PV 76716 | ATQ 4844 | DEF 6300 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-003",
-  "B4 | 2,0 | PV 36302 | ATQ 8796 | DEF 1989 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-006"
+  "B0 | 1,0 | PV 48799 | ATQ 7364 | DEF 1960 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-001",
+  "B1 | 2,-1 | PV 45350 | ATQ 6829 | DEF 1916 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-004",
+  "B2 | 1,-1 | PV 47404 | ATQ 6013 | DEF 3791 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-003",
+  "B3 | 1,1 | PV 70126 | ATQ 4428 | DEF 5759 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-003",
+  "B4 | 2,0 | PV 33184 | ATQ 8040 | DEF 1818 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-006"
  ],
  "tour FIRE 13": [
-  "B0 | 1,0 | PV 50325 | ATQ 6384 | DEF 4025 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-002",
-  "B1 | 1,-1 | PV 74447 | ATQ 4701 | DEF 6114 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-002",
-  "B2 | 2,-1 | PV 35228 | ATQ 8536 | DEF 1930 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-005",
-  "B3 | 2,0 | PV 38688 | ATQ 7960 | DEF 2127 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-017",
-  "B4 | 2,-2 | PV 41445 | ATQ 8231 | DEF 1871 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-002"
+  "B0 | 1,0 | PV 45964 | ATQ 5831 | DEF 3676 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-002",
+  "B1 | 1,-1 | PV 67996 | ATQ 4294 | DEF 5584 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-002",
+  "B2 | 2,-1 | PV 32176 | ATQ 7796 | DEF 1763 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-005",
+  "B3 | 2,0 | PV 35335 | ATQ 7270 | DEF 1943 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-017",
+  "B4 | 2,-2 | PV 37854 | ATQ 7518 | DEF 1709 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-002"
  ],
  "tour FIRE 14": [
-  "B0 | 2,-1 | PV 39387 | ATQ 9543 | DEF 2158 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-004",
-  "B1 | 2,0 | PV 43255 | ATQ 8900 | DEF 2378 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-016",
-  "B2 | 2,-2 | PV 46338 | ATQ 9203 | DEF 2092 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-001",
-  "B3 | 1,0 | PV 57923 | ATQ 8741 | DEF 2326 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-006",
-  "B4 | 2,1 | PV 53829 | ATQ 8105 | DEF 2275 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-004"
+  "B0 | 2,-1 | PV 35874 | ATQ 8692 | DEF 1965 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-004",
+  "B1 | 2,0 | PV 39397 | ATQ 8106 | DEF 2166 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-016",
+  "B2 | 2,-2 | PV 42205 | ATQ 8382 | DEF 1905 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-001",
+  "B3 | 1,0 | PV 52756 | ATQ 7961 | DEF 2119 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-006",
+  "B4 | 2,1 | PV 49027 | ATQ 7382 | DEF 2072 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-004"
  ],
  "tour FIRE 15": [
-  "B0 | 2,-1 | PV 42621 | ATQ 8464 | DEF 1924 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-016",
-  "B1 | 1,0 | PV 53276 | ATQ 8040 | DEF 2140 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-005",
-  "B2 | 2,0 | PV 49511 | ATQ 7455 | DEF 2092 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-003",
-  "B3 | 1,-1 | PV 51753 | ATQ 6565 | DEF 4139 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-001",
-  "B4 | 1,1 | PV 76559 | ATQ 4834 | DEF 6287 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-007"
+  "B0 | 2,-1 | PV 38822 | ATQ 7710 | DEF 1753 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-016",
+  "B1 | 1,0 | PV 48527 | ATQ 7323 | DEF 1949 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-005",
+  "B2 | 2,0 | PV 45097 | ATQ 6791 | DEF 1906 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-003",
+  "B3 | 1,-1 | PV 47139 | ATQ 5980 | DEF 3770 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-001",
+  "B4 | 1,1 | PV 69735 | ATQ 4404 | DEF 5727 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-007"
  ],
  "tour FIRE 16": [
-  "B0 | 2,-1 | PV 49443 | ATQ 7445 | DEF 2089 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002",
-  "B1 | 1,0 | PV 51682 | ATQ 6556 | DEF 4133 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-006",
-  "B2 | 1,-1 | PV 76455 | ATQ 4828 | DEF 6279 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-006",
-  "B3 | 2,0 | PV 36179 | ATQ 8766 | DEF 1982 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-009",
-  "B4 | 2,-2 | PV 39731 | ATQ 8175 | DEF 2184 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-003"
+  "B0 | 2,-1 | PV 45350 | ATQ 6829 | DEF 1916 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002",
+  "B1 | 1,0 | PV 47404 | ATQ 6013 | DEF 3791 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-006",
+  "B2 | 1,-1 | PV 70126 | ATQ 4428 | DEF 5759 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-006",
+  "B3 | 2,0 | PV 33184 | ATQ 8040 | DEF 1818 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-009",
+  "B4 | 2,-2 | PV 36442 | ATQ 7498 | DEF 2004 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-003"
  ],
  "tour FIRE 17": [
-  "B0 | 1,0 | PV 75603 | ATQ 4774 | DEF 6209 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-005",
-  "B1 | 2,-1 | PV 35775 | ATQ 8668 | DEF 1960 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-008",
-  "B2 | 2,0 | PV 39289 | ATQ 8084 | DEF 2160 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-002",
-  "B3 | 2,-2 | PV 42089 | ATQ 8359 | DEF 1900 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-005",
-  "B4 | 1,-1 | PV 52611 | ATQ 7939 | DEF 2113 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-010"
+  "B0 | 1,0 | PV 70178 | ATQ 4432 | DEF 5763 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-005",
+  "B1 | 2,-1 | PV 33208 | ATQ 8046 | DEF 1819 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-008",
+  "B2 | 2,0 | PV 36469 | ATQ 7504 | DEF 2005 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-002",
+  "B3 | 2,-2 | PV 39068 | ATQ 7759 | DEF 1764 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-005",
+  "B4 | 1,-1 | PV 48836 | ATQ 7370 | DEF 1961 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-010"
  ],
  "tour FIRE 18": [
-  "B0 | 2,-1 | PV 51415 | ATQ 10579 | DEF 2827 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-001",
-  "B1 | 2,0 | PV 55079 | ATQ 10938 | DEF 2487 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-004",
-  "B2 | 1,0 | PV 68849 | ATQ 10390 | DEF 2765 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-009",
-  "B3 | 2,-2 | PV 63983 | ATQ 9634 | DEF 2704 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002",
-  "B4 | 1,-1 | PV 66880 | ATQ 8484 | DEF 5349 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-005"
+  "B0 | 2,-1 | PV 47032 | ATQ 9677 | DEF 2586 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-001",
+  "B1 | 2,0 | PV 50384 | ATQ 10006 | DEF 2275 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-004",
+  "B2 | 1,0 | PV 62981 | ATQ 9504 | DEF 2530 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-009",
+  "B3 | 2,-2 | PV 58529 | ATQ 8813 | DEF 2473 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-002",
+  "B4 | 1,-1 | PV 61180 | ATQ 7761 | DEF 4893 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-005"
  ],
  "tour FIRE 19": [
-  "B0 | 1,0 | PV 68063 | ATQ 10271 | DEF 2734 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-008",
-  "B1 | 2,-1 | PV 63252 | ATQ 9524 | DEF 2673 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-001",
-  "B2 | 1,-1 | PV 66116 | ATQ 8387 | DEF 5288 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-004",
-  "B3 | 1,1 | PV 97808 | ATQ 6176 | DEF 8033 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-010",
-  "B4 | 2,0 | PV 46283 | ATQ 11214 | DEF 2536 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-002"
+  "B0 | 1,0 | PV 62497 | ATQ 9431 | DEF 2510 | VIT 118 | portée 1 | FIRE | ASSASSIN | mon-gnolls-fire | monsters/gnolls/GNOL-008",
+  "B1 | 2,-1 | PV 58079 | ATQ 8745 | DEF 2454 | VIT 102 | portée 4 | FIRE | RANGER | mon-hydras-fire | monsters/hydras/HYDRA-001",
+  "B2 | 1,-1 | PV 60709 | ATQ 7701 | DEF 4855 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-004",
+  "B3 | 1,1 | PV 89809 | ATQ 5671 | DEF 7376 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-010",
+  "B4 | 2,0 | PV 42498 | ATQ 10297 | DEF 2328 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-002"
  ],
  "tour FIRE 20": [
-  "B0 | 1,0 | PV 91211 | ATQ 11570 | DEF 7294 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-003",
-  "B1 | 1,-1 | PV 134931 | ATQ 8520 | DEF 11081 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-009",
-  "B2 | 2,-1 | PV 63849 | ATQ 15470 | DEF 3498 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-001",
-  "B3 | 2,0 | PV 70119 | ATQ 14427 | DEF 3855 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-006",
-  "B4 | 2,-2 | PV 75117 | ATQ 14918 | DEF 3391 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-009"
+  "B0 | 1,0 | PV 81044 | ATQ 10280 | DEF 6481 | VIT 108 | portée 1 | FIRE | FIGHTER | mon-kobolds-fire | monsters/kobolds/KOBO-003",
+  "B1 | 1,-1 | PV 119890 | ATQ 7571 | DEF 9846 | VIT 84 | portée 1 | FIRE | TANK | mon-minotaurs-fire | monsters/minotaurs/MINO-009",
+  "B2 | 2,-1 | PV 56732 | ATQ 13746 | DEF 3108 | VIT 110 | portée 3 | FIRE | MAGE | mon-wisps-fire | monsters/wisps/WISP-001",
+  "B3 | 2,0 | PV 62303 | ATQ 12819 | DEF 3425 | VIT 112 | portée 4 | FIRE | RANGER | mon-wyverns-fire | monsters/wyverns/WYVN-006",
+  "B4 | 2,-2 | PV 66744 | ATQ 13255 | DEF 3013 | VIT 100 | portée 3 | FIRE | MAGE | mon-elementals-fire | monsters/elementals/ELEM-009"
  ],
  "raid FIRE": [
   "B0 | 1,0 | PV 1 | ATQ 2804 | DEF 1540 | VIT 100 | portée 2 | FIRE | BOSS | raid-ignis | -"
  ],
  "tour WATER 1": [
-  "B0 | 2,-1 | PV 1610 | ATQ 168 | DEF 119 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-002",
-  "B1 | 1,0 | PV 1804 | ATQ 179 | DEF 102 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003",
-  "B2 | 1,-1 | PV 1716 | ATQ 166 | DEF 91 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-004",
-  "B3 | 2,0 | PV 1852 | ATQ 140 | DEF 132 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-005",
-  "B4 | 1,1 | PV 2144 | ATQ 135 | DEF 168 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-006"
+  "B0 | 2,-1 | PV 1399 | ATQ 146 | DEF 104 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-002",
+  "B1 | 1,0 | PV 1567 | ATQ 155 | DEF 89 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003",
+  "B2 | 1,-1 | PV 1491 | ATQ 145 | DEF 79 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-004",
+  "B3 | 2,0 | PV 1609 | ATQ 122 | DEF 115 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-005",
+  "B4 | 1,1 | PV 1863 | ATQ 118 | DEF 146 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-006"
  ],
  "tour WATER 2": [
-  "B0 | 2,-1 | PV 4407 | ATQ 333 | DEF 314 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-003",
-  "B1 | 1,0 | PV 5103 | ATQ 322 | DEF 399 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-004",
-  "B2 | 1,-1 | PV 3125 | ATQ 560 | DEF 146 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-005",
-  "B3 | 2,0 | PV 2504 | ATQ 546 | DEF 155 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-006",
-  "B4 | 1,1 | PV 3526 | ATQ 467 | DEF 248 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-007"
+  "B0 | 2,-1 | PV 3792 | ATQ 286 | DEF 270 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-003",
+  "B1 | 1,0 | PV 4390 | ATQ 277 | DEF 343 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-004",
+  "B2 | 1,-1 | PV 2689 | ATQ 482 | DEF 125 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-005",
+  "B3 | 2,0 | PV 2155 | ATQ 469 | DEF 134 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-006",
+  "B4 | 1,1 | PV 3034 | ATQ 402 | DEF 214 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-007"
  ],
  "tour WATER 3": [
-  "B0 | 2,-1 | PV 4293 | ATQ 935 | DEF 266 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-004",
-  "B1 | 1,0 | PV 6044 | ATQ 800 | DEF 426 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-005",
-  "B2 | 2,0 | PV 6569 | ATQ 684 | DEF 487 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-006",
-  "B3 | 1,-1 | PV 7357 | ATQ 729 | DEF 416 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-002",
-  "B4 | 1,1 | PV 6999 | ATQ 679 | DEF 373 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-008"
+  "B0 | 2,-1 | PV 3896 | ATQ 849 | DEF 242 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-004",
+  "B1 | 1,0 | PV 5485 | ATQ 726 | DEF 386 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-005",
+  "B2 | 2,0 | PV 5962 | ATQ 621 | DEF 442 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-006",
+  "B3 | 1,-1 | PV 6677 | ATQ 661 | DEF 378 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-002",
+  "B4 | 1,1 | PV 6352 | ATQ 616 | DEF 338 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-008"
  ],
  "tour WATER 4": [
-  "B0 | 1,0 | PV 12440 | ATQ 1232 | DEF 704 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-005",
-  "B1 | 1,-1 | PV 11835 | ATQ 1147 | DEF 630 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-006",
-  "B2 | 2,-1 | PV 12774 | ATQ 964 | DEF 911 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-007",
-  "B3 | 1,1 | PV 14788 | ATQ 934 | DEF 1157 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-008",
-  "B4 | 1,-2 | PV 9056 | ATQ 1624 | DEF 423 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-009"
+  "B0 | 1,0 | PV 11409 | ATQ 1130 | DEF 645 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-005",
+  "B1 | 1,-1 | PV 10854 | ATQ 1052 | DEF 578 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-006",
+  "B2 | 2,-1 | PV 11715 | ATQ 885 | DEF 835 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-007",
+  "B3 | 1,1 | PV 13563 | ATQ 856 | DEF 1061 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-008",
+  "B4 | 1,-2 | PV 8305 | ATQ 1489 | DEF 388 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-009"
  ],
  "tour WATER 5": [
-  "B0 | 1,0 | PV 24500 | ATQ 1547 | DEF 1916 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-006",
-  "B1 | 1,-1 | PV 15003 | ATQ 2690 | DEF 700 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-007",
-  "B2 | 2,-1 | PV 12024 | ATQ 2620 | DEF 746 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-008",
-  "B3 | 1,1 | PV 16929 | ATQ 2241 | DEF 1192 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-009",
-  "B4 | 2,0 | PV 18402 | ATQ 1917 | DEF 1365 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-010"
+  "B0 | 1,0 | PV 22335 | ATQ 1410 | DEF 1747 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-006",
+  "B1 | 1,-1 | PV 13677 | ATQ 2452 | DEF 638 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-007",
+  "B2 | 2,-1 | PV 10962 | ATQ 2388 | DEF 680 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-008",
+  "B3 | 1,1 | PV 15434 | ATQ 2043 | DEF 1087 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-009",
+  "B4 | 2,0 | PV 16776 | ATQ 1748 | DEF 1245 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-010"
  ],
  "tour WATER 6": [
-  "B0 | 1,0 | PV 29359 | ATQ 3886 | DEF 2067 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-007",
-  "B1 | 2,-1 | PV 31912 | ATQ 3325 | DEF 2368 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-008",
-  "B2 | 1,-1 | PV 35742 | ATQ 3539 | DEF 2021 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-004",
-  "B3 | 1,1 | PV 34001 | ATQ 3296 | DEF 1811 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-010",
-  "B4 | 2,0 | PV 36699 | ATQ 2771 | DEF 2617 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-011"
+  "B0 | 1,0 | PV 26878 | ATQ 3558 | DEF 1893 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-007",
+  "B1 | 2,-1 | PV 29215 | ATQ 3044 | DEF 2168 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-008",
+  "B2 | 1,-1 | PV 32721 | ATQ 3240 | DEF 1850 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-004",
+  "B3 | 1,1 | PV 31128 | ATQ 3018 | DEF 1658 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-010",
+  "B4 | 2,0 | PV 33598 | ATQ 2537 | DEF 2396 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-011"
  ],
  "tour WATER 7": [
-  "B0 | 1,0 | PV 41863 | ATQ 4058 | DEF 2229 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-008",
-  "B1 | 2,-1 | PV 45185 | ATQ 3412 | DEF 3222 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-009",
-  "B2 | 1,-1 | PV 52312 | ATQ 3303 | DEF 4092 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-001",
-  "B3 | 1,1 | PV 32035 | ATQ 5743 | DEF 1495 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-001",
-  "B4 | 2,0 | PV 25675 | ATQ 5593 | DEF 1592 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-001"
+  "B0 | 1,0 | PV 38343 | ATQ 3717 | DEF 2042 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-008",
+  "B1 | 2,-1 | PV 41385 | ATQ 3125 | DEF 2951 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-009",
+  "B2 | 1,-1 | PV 47913 | ATQ 3026 | DEF 3747 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-001",
+  "B3 | 1,1 | PV 29341 | ATQ 5260 | DEF 1369 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-001",
+  "B4 | 2,0 | PV 23515 | ATQ 5123 | DEF 1458 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-001"
  ],
  "tour WATER 8": [
-  "B0 | 1,0 | PV 29862 | ATQ 5354 | DEF 1393 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-009",
-  "B1 | 2,-1 | PV 23934 | ATQ 5214 | DEF 1484 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-010",
-  "B2 | 1,-1 | PV 33697 | ATQ 4460 | DEF 2373 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-011",
-  "B3 | 2,0 | PV 36627 | ATQ 3816 | DEF 2718 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-012",
-  "B4 | 1,1 | PV 41022 | ATQ 4062 | DEF 2320 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003"
+  "B0 | 1,0 | PV 27216 | ATQ 4879 | DEF 1270 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-009",
+  "B1 | 2,-1 | PV 21813 | ATQ 4752 | DEF 1353 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-010",
+  "B2 | 1,-1 | PV 30711 | ATQ 4065 | DEF 2162 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-011",
+  "B3 | 2,0 | PV 33381 | ATQ 3478 | DEF 2477 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-012",
+  "B4 | 1,1 | PV 37387 | ATQ 3702 | DEF 2114 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003"
  ],
  "tour WATER 9": [
-  "B0 | 2,-1 | PV 47800 | ATQ 4981 | DEF 3547 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-010",
-  "B1 | 1,0 | PV 53536 | ATQ 5301 | DEF 3028 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-001",
-  "B2 | 1,-1 | PV 50929 | ATQ 4937 | DEF 2712 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-012",
-  "B3 | 2,0 | PV 54970 | ATQ 4150 | DEF 3920 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-013",
-  "B4 | 1,1 | PV 63640 | ATQ 4019 | DEF 4978 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-005"
+  "B0 | 2,-1 | PV 44744 | ATQ 4662 | DEF 3320 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-010",
+  "B1 | 1,0 | PV 50113 | ATQ 4962 | DEF 2834 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-001",
+  "B2 | 1,-1 | PV 47673 | ATQ 4622 | DEF 2539 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-012",
+  "B3 | 2,0 | PV 51455 | ATQ 3885 | DEF 3669 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-013",
+  "B4 | 1,1 | PV 59571 | ATQ 3762 | DEF 4659 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-005"
  ],
  "tour WATER 10": [
-  "B0 | 2,-1 | PV 63403 | ATQ 4787 | DEF 4521 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-011",
-  "B1 | 1,0 | PV 73403 | ATQ 4635 | DEF 5741 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-003",
-  "B2 | 1,-1 | PV 44951 | ATQ 8059 | DEF 2097 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-003",
-  "B3 | 2,0 | PV 36026 | ATQ 7849 | DEF 2234 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-003",
-  "B4 | 1,1 | PV 50722 | ATQ 6714 | DEF 3571 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-002"
+  "B0 | 2,-1 | PV 58281 | ATQ 4400 | DEF 4156 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-011",
+  "B1 | 1,0 | PV 67474 | ATQ 4261 | DEF 5277 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-003",
+  "B2 | 1,-1 | PV 41320 | ATQ 7408 | DEF 1928 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-003",
+  "B3 | 2,0 | PV 33116 | ATQ 7215 | DEF 2054 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-003",
+  "B4 | 1,1 | PV 46625 | ATQ 6172 | DEF 3283 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-002"
  ],
  "tour WATER 11": [
-  "B0 | 2,-1 | PV 39606 | ATQ 8629 | DEF 2456 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-001",
-  "B1 | 1,0 | PV 55763 | ATQ 7381 | DEF 3926 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-013",
-  "B2 | 2,0 | PV 60611 | ATQ 6315 | DEF 4497 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-014",
-  "B3 | 1,-1 | PV 67885 | ATQ 6722 | DEF 3839 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-005",
-  "B4 | 1,1 | PV 64580 | ATQ 6261 | DEF 3439 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-004"
+  "B0 | 2,-1 | PV 35924 | ATQ 7826 | DEF 2228 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-001",
+  "B1 | 1,0 | PV 50578 | ATQ 6695 | DEF 3561 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-013",
+  "B2 | 2,0 | PV 54976 | ATQ 5728 | DEF 4079 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-014",
+  "B3 | 1,-1 | PV 61573 | ATQ 6097 | DEF 3482 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-005",
+  "B4 | 1,1 | PV 58575 | ATQ 5679 | DEF 3119 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-004"
  ],
  "tour WATER 12": [
-  "B0 | 1,0 | PV 69428 | ATQ 6875 | DEF 3926 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003",
-  "B1 | 1,-1 | PV 66048 | ATQ 6403 | DEF 3517 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-002",
-  "B2 | 2,-1 | PV 71288 | ATQ 5383 | DEF 5084 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-002",
-  "B3 | 1,1 | PV 82532 | ATQ 5212 | DEF 6455 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-007",
-  "B4 | 1,-2 | PV 50541 | ATQ 9061 | DEF 2358 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-007"
+  "B0 | 1,0 | PV 63460 | ATQ 6284 | DEF 3589 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003",
+  "B1 | 1,-1 | PV 60370 | ATQ 5853 | DEF 3215 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-002",
+  "B2 | 2,-1 | PV 65160 | ATQ 4920 | DEF 4647 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-002",
+  "B3 | 1,1 | PV 75438 | ATQ 4764 | DEF 5900 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-007",
+  "B4 | 1,-2 | PV 46196 | ATQ 8282 | DEF 2155 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-007"
  ],
  "tour WATER 13": [
-  "B0 | 1,0 | PV 78185 | ATQ 4937 | DEF 6115 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-005",
-  "B1 | 1,-1 | PV 47879 | ATQ 8584 | DEF 2234 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-005",
-  "B2 | 2,-1 | PV 38373 | ATQ 8360 | DEF 2380 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-005",
-  "B3 | 1,1 | PV 54026 | ATQ 7151 | DEF 3804 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-004",
-  "B4 | 2,0 | PV 58724 | ATQ 6119 | DEF 4357 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-002"
+  "B0 | 1,0 | PV 71465 | ATQ 4513 | DEF 5590 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-005",
+  "B1 | 1,-1 | PV 43763 | ATQ 7846 | DEF 2042 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-005",
+  "B2 | 2,-1 | PV 35075 | ATQ 7641 | DEF 2175 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-005",
+  "B3 | 1,1 | PV 49382 | ATQ 6537 | DEF 3477 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-004",
+  "B4 | 2,0 | PV 53677 | ATQ 5593 | DEF 3983 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-002"
  ],
  "tour WATER 14": [
-  "B0 | 1,0 | PV 50938 | ATQ 6743 | DEF 3587 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-002",
-  "B1 | 2,-1 | PV 55368 | ATQ 5769 | DEF 4108 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-016",
-  "B2 | 1,-1 | PV 62012 | ATQ 6140 | DEF 3507 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-002",
-  "B3 | 1,1 | PV 58993 | ATQ 5719 | DEF 3141 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-006",
-  "B4 | 2,0 | PV 63673 | ATQ 4808 | DEF 4541 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-006"
+  "B0 | 1,0 | PV 45970 | ATQ 6085 | DEF 3237 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-002",
+  "B1 | 2,-1 | PV 49968 | ATQ 5206 | DEF 3707 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-016",
+  "B2 | 1,-1 | PV 55964 | ATQ 5542 | DEF 3165 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-002",
+  "B3 | 1,1 | PV 53239 | ATQ 5161 | DEF 2835 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-006",
+  "B4 | 2,0 | PV 57463 | ATQ 4339 | DEF 4098 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-006"
  ],
  "tour WATER 15": [
-  "B0 | 1,0 | PV 67077 | ATQ 6503 | DEF 3572 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-004",
-  "B1 | 2,-1 | PV 72399 | ATQ 5466 | DEF 5163 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-004",
-  "B2 | 1,-1 | PV 83819 | ATQ 5293 | DEF 6556 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-009",
-  "B3 | 1,1 | PV 51329 | ATQ 9202 | DEF 2395 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-009",
-  "B4 | 2,0 | PV 41138 | ATQ 8962 | DEF 2551 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-009"
+  "B0 | 1,0 | PV 60078 | ATQ 5824 | DEF 3199 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-004",
+  "B1 | 2,-1 | PV 64845 | ATQ 4896 | DEF 4624 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-004",
+  "B2 | 1,-1 | PV 75073 | ATQ 4741 | DEF 5872 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-009",
+  "B3 | 1,1 | PV 45973 | ATQ 8242 | DEF 2145 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-009",
+  "B4 | 2,0 | PV 36846 | ATQ 8027 | DEF 2285 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-009"
  ],
  "tour WATER 16": [
-  "B0 | 1,0 | PV 51041 | ATQ 9151 | DEF 2381 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-007",
-  "B1 | 2,-1 | PV 40908 | ATQ 8912 | DEF 2537 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-007",
-  "B2 | 1,-1 | PV 57595 | ATQ 7624 | DEF 4055 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-006",
-  "B3 | 2,0 | PV 62603 | ATQ 6523 | DEF 4645 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-004",
-  "B4 | 1,1 | PV 70115 | ATQ 6943 | DEF 3965 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-001"
+  "B0 | 1,0 | PV 47549 | ATQ 8525 | DEF 2218 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-007",
+  "B1 | 2,-1 | PV 38109 | ATQ 8302 | DEF 2363 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-007",
+  "B2 | 1,-1 | PV 53654 | ATQ 7102 | DEF 3778 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-006",
+  "B3 | 2,0 | PV 58319 | ATQ 6077 | DEF 4327 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-004",
+  "B4 | 1,1 | PV 65318 | ATQ 6468 | DEF 3694 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-001"
  ],
  "tour WATER 17": [
-  "B0 | 2,-1 | PV 66214 | ATQ 6899 | DEF 4913 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-002",
-  "B1 | 1,0 | PV 74160 | ATQ 7343 | DEF 4194 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-004",
-  "B2 | 1,-1 | PV 70549 | ATQ 6839 | DEF 3757 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-008",
-  "B3 | 2,0 | PV 76146 | ATQ 5749 | DEF 5430 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-008",
-  "B4 | 1,1 | PV 88157 | ATQ 5567 | DEF 6895 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-004"
+  "B0 | 2,-1 | PV 62695 | ATQ 6533 | DEF 4652 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-002",
+  "B1 | 1,0 | PV 70218 | ATQ 6953 | DEF 3971 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-004",
+  "B2 | 1,-1 | PV 66799 | ATQ 6476 | DEF 3557 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-008",
+  "B3 | 2,0 | PV 72099 | ATQ 5444 | DEF 5141 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-008",
+  "B4 | 1,1 | PV 83471 | ATQ 5271 | DEF 6529 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-004"
  ],
  "tour WATER 18": [
-  "B0 | 2,-1 | PV 82154 | ATQ 6203 | DEF 5858 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-006",
-  "B1 | 1,0 | PV 95112 | ATQ 6006 | DEF 7439 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-002",
-  "B2 | 1,-1 | PV 58245 | ATQ 10442 | DEF 2717 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-001",
-  "B3 | 2,0 | PV 46681 | ATQ 10170 | DEF 2895 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-011",
-  "B4 | 1,1 | PV 65723 | ATQ 8699 | DEF 4628 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-010"
+  "B0 | 2,-1 | PV 75546 | ATQ 5704 | DEF 5387 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-006",
+  "B1 | 1,0 | PV 87462 | ATQ 5523 | DEF 6841 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-002",
+  "B2 | 1,-1 | PV 53559 | ATQ 9602 | DEF 2499 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-001",
+  "B3 | 2,0 | PV 42926 | ATQ 9352 | DEF 2662 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-011",
+  "B4 | 1,1 | PV 60436 | ATQ 8000 | DEF 4255 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-010"
  ],
  "tour WATER 19": [
-  "B0 | 2,-1 | PV 49284 | ATQ 10737 | DEF 3056 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-009",
-  "B1 | 1,0 | PV 69388 | ATQ 9185 | DEF 4886 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-008",
-  "B2 | 2,0 | PV 75422 | ATQ 7859 | DEF 5596 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-006",
-  "B3 | 1,-1 | PV 84472 | ATQ 8365 | DEF 4777 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003",
-  "B4 | 1,1 | PV 80359 | ATQ 7790 | DEF 4279 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-012"
+  "B0 | 2,-1 | PV 44035 | ATQ 9593 | DEF 2731 | VIT 115 | portée 4 | WATER | RANGER | mon-wisps-water | monsters/wisps/WISP-009",
+  "B1 | 1,0 | PV 61998 | ATQ 8206 | DEF 4365 | VIT 110 | portée 1 | WATER | FIGHTER | mon-wolves-water | monsters/wolves/WOLF-008",
+  "B2 | 2,0 | PV 67390 | ATQ 7022 | DEF 5000 | VIT 95 | portée 3 | WATER | SUPPORT | mon-elementals-water | monsters/elementals/ELEM-006",
+  "B3 | 1,-1 | PV 75476 | ATQ 7474 | DEF 4268 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-003",
+  "B4 | 1,1 | PV 71801 | ATQ 6961 | DEF 3824 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-012"
  ],
  "tour WATER 20": [
-  "B0 | 1,0 | PV 134497 | ATQ 13318 | DEF 7606 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-001",
-  "B1 | 1,-1 | PV 127948 | ATQ 12404 | DEF 6813 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-010",
-  "B2 | 2,-1 | PV 138100 | ATQ 10427 | DEF 9848 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-010",
-  "B3 | 1,1 | PV 159883 | ATQ 10096 | DEF 12505 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-006",
-  "B4 | 1,-2 | PV 97908 | ATQ 17553 | DEF 4568 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-005"
+  "B0 | 1,0 | PV 120821 | ATQ 11964 | DEF 6833 | VIT 97 | portée 1 | WATER | FIGHTER | mon-hydras-water | monsters/hydras/HYDRA-001",
+  "B1 | 1,-1 | PV 114938 | ATQ 11143 | DEF 6121 | VIT 92 | portée 2 | WATER | BALANCED | mon-krakens-water | monsters/krakens/KRAK-010",
+  "B2 | 2,-1 | PV 124057 | ATQ 9367 | DEF 8846 | VIT 89 | portée 3 | WATER | SUPPORT | mon-minotaurs-water | monsters/minotaurs/MINO-010",
+  "B3 | 1,1 | PV 143625 | ATQ 9069 | DEF 11234 | VIT 85 | portée 1 | WATER | TANK | mon-slimes-water | monsters/slimes/SLIME-006",
+  "B4 | 1,-2 | PV 87952 | ATQ 15768 | DEF 4104 | VIT 119 | portée 1 | WATER | ASSASSIN | mon-specters-water | monsters/specters/SPEC-005"
  ],
  "raid WATER": [
   "B0 | 1,0 | PV 1 | ATQ 3544 | DEF 2301 | VIT 95 | portée 3 | WATER | BOSS | raid-nereus | -"
  ],
  "tour NATURE 1": [
-  "B0 | 2,-1 | PV 1153 | ATQ 182 | DEF 60 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-002",
-  "B1 | 2,0 | PV 1139 | ATQ 207 | DEF 55 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-003",
-  "B2 | 1,0 | PV 1537 | ATQ 164 | DEF 78 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-004",
-  "B3 | 1,-1 | PV 1715 | ATQ 131 | DEF 177 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
-  "B4 | 2,-2 | PV 1630 | ATQ 129 | DEF 122 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003"
+  "B0 | 2,-1 | PV 937 | ATQ 148 | DEF 49 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-002",
+  "B1 | 2,0 | PV 926 | ATQ 168 | DEF 45 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-003",
+  "B2 | 1,0 | PV 1249 | ATQ 134 | DEF 63 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-004",
+  "B3 | 1,-1 | PV 1394 | ATQ 107 | DEF 144 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
+  "B4 | 2,-2 | PV 1325 | ATQ 105 | DEF 99 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003"
  ],
  "tour NATURE 2": [
-  "B0 | 1,0 | PV 4520 | ATQ 483 | DEF 229 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-003",
-  "B1 | 1,-1 | PV 5043 | ATQ 387 | DEF 522 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
-  "B2 | 2,-1 | PV 4791 | ATQ 378 | DEF 357 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
-  "B3 | 2,0 | PV 5009 | ATQ 378 | DEF 340 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-006",
-  "B4 | 1,1 | PV 3713 | ATQ 620 | DEF 162 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-007"
+  "B0 | 1,0 | PV 3927 | ATQ 420 | DEF 199 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-003",
+  "B1 | 1,-1 | PV 4381 | ATQ 336 | DEF 453 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
+  "B2 | 2,-1 | PV 4163 | ATQ 329 | DEF 310 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
+  "B3 | 2,0 | PV 4352 | ATQ 329 | DEF 296 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-006",
+  "B4 | 1,1 | PV 3225 | ATQ 539 | DEF 141 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-007"
  ],
  "tour NATURE 3": [
-  "B0 | 2,-1 | PV 7420 | ATQ 586 | DEF 553 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
-  "B1 | 2,0 | PV 7757 | ATQ 586 | DEF 527 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-005",
-  "B2 | 1,0 | PV 5750 | ATQ 960 | DEF 251 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-006",
-  "B3 | 2,-2 | PV 5250 | ATQ 827 | DEF 273 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-007",
-  "B4 | 2,1 | PV 5186 | ATQ 943 | DEF 251 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-008"
+  "B0 | 2,-1 | PV 6656 | ATQ 525 | DEF 496 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
+  "B1 | 2,0 | PV 6959 | ATQ 525 | DEF 473 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-005",
+  "B2 | 1,0 | PV 5158 | ATQ 861 | DEF 225 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-006",
+  "B3 | 2,-2 | PV 4709 | ATQ 742 | DEF 245 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-007",
+  "B4 | 2,1 | PV 4652 | ATQ 846 | DEF 225 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-008"
  ],
  "tour NATURE 4": [
-  "B0 | 1,0 | PV 8811 | ATQ 1472 | DEF 385 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-005",
-  "B1 | 2,-1 | PV 8045 | ATQ 1268 | DEF 419 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-006",
-  "B2 | 2,0 | PV 7947 | ATQ 1445 | DEF 385 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-007",
-  "B3 | 1,-1 | PV 10726 | ATQ 1146 | DEF 543 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-003",
-  "B4 | 1,1 | PV 11967 | ATQ 917 | DEF 1238 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003"
+  "B0 | 1,0 | PV 7987 | ATQ 1334 | DEF 349 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-005",
+  "B1 | 2,-1 | PV 7293 | ATQ 1149 | DEF 380 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-006",
+  "B2 | 2,0 | PV 7204 | ATQ 1310 | DEF 349 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-007",
+  "B3 | 1,-1 | PV 9724 | ATQ 1039 | DEF 492 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-003",
+  "B4 | 1,1 | PV 10849 | ATQ 832 | DEF 1122 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003"
  ],
  "tour NATURE 5": [
-  "B0 | 2,-1 | PV 13444 | ATQ 2445 | DEF 651 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-006",
-  "B1 | 1,0 | PV 18146 | ATQ 1939 | DEF 919 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002",
-  "B2 | 1,-1 | PV 20246 | ATQ 1552 | DEF 2094 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
-  "B3 | 2,0 | PV 19236 | ATQ 1518 | DEF 1434 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
-  "B4 | 2,-2 | PV 20110 | ATQ 1518 | DEF 1366 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-001"
+  "B0 | 2,-1 | PV 11988 | ATQ 2180 | DEF 580 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-006",
+  "B1 | 1,0 | PV 16181 | ATQ 1729 | DEF 820 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002",
+  "B2 | 1,-1 | PV 18053 | ATQ 1384 | DEF 1867 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
+  "B3 | 2,0 | PV 17153 | ATQ 1354 | DEF 1279 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
+  "B4 | 2,-2 | PV 17933 | ATQ 1354 | DEF 1218 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-001"
  ],
  "tour NATURE 6": [
-  "B0 | 1,0 | PV 39335 | ATQ 3015 | DEF 4069 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
-  "B1 | 2,-1 | PV 37373 | ATQ 2950 | DEF 2786 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
-  "B2 | 2,0 | PV 39072 | ATQ 2950 | DEF 2654 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-009",
-  "B3 | 1,-1 | PV 28960 | ATQ 4837 | DEF 1264 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-010",
-  "B4 | 2,-2 | PV 26442 | ATQ 4168 | DEF 1376 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-004"
+  "B0 | 1,0 | PV 36250 | ATQ 2779 | DEF 3750 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
+  "B1 | 2,-1 | PV 34442 | ATQ 2719 | DEF 2568 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
+  "B2 | 2,0 | PV 36008 | ATQ 2719 | DEF 2445 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-009",
+  "B3 | 1,-1 | PV 26689 | ATQ 4457 | DEF 1165 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-010",
+  "B4 | 2,-2 | PV 24368 | ATQ 3841 | DEF 1268 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-004"
  ],
  "tour NATURE 7": [
-  "B0 | 2,-1 | PV 42872 | ATQ 3237 | DEF 2912 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-008",
-  "B1 | 1,0 | PV 31776 | ATQ 5307 | DEF 1387 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-009",
-  "B2 | 2,0 | PV 29013 | ATQ 4573 | DEF 1510 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-003",
-  "B3 | 2,-2 | PV 28659 | ATQ 5212 | DEF 1387 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-011",
-  "B4 | 1,-1 | PV 38684 | ATQ 4134 | DEF 1959 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002"
+  "B0 | 2,-1 | PV 38719 | ATQ 2923 | DEF 2630 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-008",
+  "B1 | 1,0 | PV 28698 | ATQ 4793 | DEF 1253 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-009",
+  "B2 | 2,0 | PV 26203 | ATQ 4130 | DEF 1364 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-003",
+  "B3 | 2,-2 | PV 25883 | ATQ 4707 | DEF 1253 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-011",
+  "B4 | 1,-1 | PV 34937 | ATQ 3734 | DEF 1770 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002"
  ],
  "tour NATURE 8": [
-  "B0 | 2,-1 | PV 32418 | ATQ 5110 | DEF 1687 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-002",
-  "B1 | 2,0 | PV 32023 | ATQ 5824 | DEF 1550 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-010",
-  "B2 | 1,0 | PV 43224 | ATQ 4620 | DEF 2189 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-001",
-  "B3 | 1,-1 | PV 48225 | ATQ 3697 | DEF 4988 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
-  "B4 | 2,-2 | PV 45820 | ATQ 3617 | DEF 3416 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001"
+  "B0 | 2,-1 | PV 29521 | ATQ 4653 | DEF 1536 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-002",
+  "B1 | 2,0 | PV 29161 | ATQ 5304 | DEF 1412 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-010",
+  "B2 | 1,0 | PV 39362 | ATQ 4207 | DEF 1994 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-001",
+  "B3 | 1,-1 | PV 43916 | ATQ 3366 | DEF 4543 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
+  "B4 | 2,-2 | PV 41726 | ATQ 3294 | DEF 3111 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001"
  ],
  "tour NATURE 9": [
-  "B0 | 1,0 | PV 50840 | ATQ 5434 | DEF 2575 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-005",
-  "B1 | 1,-1 | PV 56723 | ATQ 4348 | DEF 5867 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
-  "B2 | 2,-1 | PV 53894 | ATQ 4254 | DEF 4018 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
-  "B3 | 2,0 | PV 56344 | ATQ 4254 | DEF 3827 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-004",
-  "B4 | 1,1 | PV 41762 | ATQ 6975 | DEF 1823 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-001"
+  "B0 | 1,0 | PV 46890 | ATQ 5011 | DEF 2375 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-005",
+  "B1 | 1,-1 | PV 52315 | ATQ 4010 | DEF 5411 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
+  "B2 | 2,-1 | PV 49706 | ATQ 3924 | DEF 3706 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
+  "B3 | 2,0 | PV 51966 | ATQ 3924 | DEF 3529 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-004",
+  "B4 | 1,1 | PV 38517 | ATQ 6433 | DEF 1682 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-001"
  ],
  "tour NATURE 10": [
-  "B0 | 2,-1 | PV 60991 | ATQ 4814 | DEF 4547 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
-  "B1 | 2,0 | PV 63763 | ATQ 4814 | DEF 4330 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-003",
-  "B2 | 1,0 | PV 47261 | ATQ 7893 | DEF 2063 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-013",
-  "B3 | 2,-2 | PV 43151 | ATQ 6801 | DEF 2246 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-007",
-  "B4 | 2,1 | PV 42625 | ATQ 7752 | DEF 2063 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-003"
+  "B0 | 2,-1 | PV 54691 | ATQ 4317 | DEF 4077 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
+  "B1 | 2,0 | PV 57177 | ATQ 4317 | DEF 3883 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-003",
+  "B2 | 1,0 | PV 42380 | ATQ 7078 | DEF 1850 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-013",
+  "B3 | 2,-2 | PV 38694 | ATQ 6099 | DEF 2014 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-007",
+  "B4 | 2,1 | PV 38222 | ATQ 6952 | DEF 1850 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-003"
  ],
  "tour NATURE 11": [
-  "B0 | 1,0 | PV 51808 | ATQ 8653 | DEF 2262 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-012",
-  "B1 | 2,-1 | PV 47303 | ATQ 7456 | DEF 2462 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-006",
-  "B2 | 2,0 | PV 46726 | ATQ 8498 | DEF 2262 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-002",
-  "B3 | 1,-1 | PV 63071 | ATQ 6741 | DEF 3195 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-005",
-  "B4 | 1,1 | PV 70368 | ATQ 5394 | DEF 7279 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001"
+  "B0 | 1,0 | PV 47394 | ATQ 7916 | DEF 2069 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-012",
+  "B1 | 2,-1 | PV 43273 | ATQ 6821 | DEF 2252 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-006",
+  "B2 | 2,0 | PV 42745 | ATQ 7774 | DEF 2069 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-002",
+  "B3 | 1,-1 | PV 57698 | ATQ 6167 | DEF 2922 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-005",
+  "B4 | 1,1 | PV 64373 | ATQ 4934 | DEF 6659 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001"
  ],
  "tour NATURE 12": [
-  "B0 | 2,-1 | PV 44738 | ATQ 8137 | DEF 2166 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-001",
-  "B1 | 1,0 | PV 60388 | ATQ 6454 | DEF 3059 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-004",
-  "B2 | 1,-1 | PV 67375 | ATQ 5165 | DEF 6969 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
-  "B3 | 2,0 | PV 64015 | ATQ 5053 | DEF 4772 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
-  "B4 | 2,-2 | PV 66925 | ATQ 5053 | DEF 4545 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-008"
+  "B0 | 2,-1 | PV 40833 | ATQ 7426 | DEF 1977 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-001",
+  "B1 | 1,0 | PV 55116 | ATQ 5891 | DEF 2792 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-004",
+  "B2 | 1,-1 | PV 61493 | ATQ 4714 | DEF 6361 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
+  "B3 | 2,0 | PV 58427 | ATQ 4612 | DEF 4356 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
+  "B4 | 2,-2 | PV 61082 | ATQ 4612 | DEF 4148 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-008"
  ],
  "tour NATURE 13": [
-  "B0 | 1,0 | PV 77641 | ATQ 5951 | DEF 8031 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
-  "B1 | 2,-1 | PV 73769 | ATQ 5823 | DEF 5500 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
-  "B2 | 2,0 | PV 77123 | ATQ 5823 | DEF 5238 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-007",
-  "B3 | 1,-1 | PV 57163 | ATQ 9547 | DEF 2496 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-004",
-  "B4 | 2,-2 | PV 52192 | ATQ 8226 | DEF 2716 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-004"
+  "B0 | 1,0 | PV 69733 | ATQ 5345 | DEF 7213 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002",
+  "B1 | 2,-1 | PV 66256 | ATQ 5230 | DEF 4939 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
+  "B2 | 2,0 | PV 69268 | ATQ 5230 | DEF 4704 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-007",
+  "B3 | 1,-1 | PV 51341 | ATQ 8575 | DEF 2241 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-004",
+  "B4 | 2,-2 | PV 46876 | ATQ 7388 | DEF 2440 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-004"
  ],
  "tour NATURE 14": [
-  "B0 | 2,-1 | PV 70942 | ATQ 5356 | DEF 4818 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-006",
-  "B1 | 1,0 | PV 52582 | ATQ 8782 | DEF 2296 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-003",
-  "B2 | 2,0 | PV 48010 | ATQ 7567 | DEF 2499 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-003",
-  "B3 | 2,-2 | PV 47424 | ATQ 8625 | DEF 2296 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-006",
-  "B4 | 1,-1 | PV 64013 | ATQ 6842 | DEF 3242 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-004"
+  "B0 | 2,-1 | PV 64754 | ATQ 4889 | DEF 4398 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-006",
+  "B1 | 1,0 | PV 47996 | ATQ 8016 | DEF 2095 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-003",
+  "B2 | 2,0 | PV 43822 | ATQ 6907 | DEF 2281 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-003",
+  "B3 | 2,-2 | PV 43287 | ATQ 7873 | DEF 2095 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-006",
+  "B4 | 1,-1 | PV 58429 | ATQ 6245 | DEF 2959 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-004"
  ],
  "tour NATURE 15": [
-  "B0 | 2,-1 | PV 47440 | ATQ 7477 | DEF 2469 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-002",
-  "B1 | 2,0 | PV 46862 | ATQ 8523 | DEF 2268 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-005",
-  "B2 | 1,0 | PV 63254 | ATQ 6760 | DEF 3204 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-003",
-  "B3 | 1,-1 | PV 70573 | ATQ 5410 | DEF 7300 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
-  "B4 | 2,-2 | PV 67053 | ATQ 5293 | DEF 4999 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002"
+  "B0 | 2,-1 | PV 42846 | ATQ 6753 | DEF 2230 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-002",
+  "B1 | 2,0 | PV 42324 | ATQ 7698 | DEF 2049 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-005",
+  "B2 | 1,0 | PV 57128 | ATQ 6106 | DEF 2894 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-003",
+  "B3 | 1,-1 | PV 63738 | ATQ 4886 | DEF 6593 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
+  "B4 | 2,-2 | PV 60560 | ATQ 4780 | DEF 4515 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002"
  ],
  "tour NATURE 16": [
-  "B0 | 1,0 | PV 65788 | ATQ 7031 | DEF 3332 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002",
-  "B1 | 1,-1 | PV 73400 | ATQ 5626 | DEF 7592 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
-  "B2 | 2,-1 | PV 69740 | ATQ 5505 | DEF 5199 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
-  "B3 | 2,0 | PV 72910 | ATQ 5505 | DEF 4952 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-002",
-  "B4 | 1,1 | PV 54040 | ATQ 9025 | DEF 2359 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-008"
+  "B0 | 1,0 | PV 60516 | ATQ 6468 | DEF 3065 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002",
+  "B1 | 1,-1 | PV 67518 | ATQ 5176 | DEF 6984 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
+  "B2 | 2,-1 | PV 64151 | ATQ 5064 | DEF 4783 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
+  "B3 | 2,0 | PV 67067 | ATQ 5064 | DEF 4555 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-002",
+  "B4 | 1,1 | PV 49710 | ATQ 8302 | DEF 2170 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-008"
  ],
  "tour NATURE 17": [
-  "B0 | 2,-1 | PV 83466 | ATQ 6589 | DEF 6223 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
-  "B1 | 2,0 | PV 87260 | ATQ 6589 | DEF 5926 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-001",
-  "B2 | 1,0 | PV 64677 | ATQ 10802 | DEF 2824 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-007",
-  "B3 | 2,-2 | PV 59053 | ATQ 9308 | DEF 3073 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-007",
-  "B4 | 2,1 | PV 58332 | ATQ 10609 | DEF 2824 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-010"
+  "B0 | 2,-1 | PV 76571 | ATQ 6044 | DEF 5708 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-003",
+  "B1 | 2,0 | PV 80051 | ATQ 6044 | DEF 5437 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-001",
+  "B2 | 1,0 | PV 59334 | ATQ 9910 | DEF 2590 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-007",
+  "B3 | 2,-2 | PV 54174 | ATQ 8539 | DEF 2820 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-007",
+  "B4 | 2,1 | PV 53513 | ATQ 9733 | DEF 2590 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-010"
  ],
  "tour NATURE 18": [
-  "B0 | 1,0 | PV 63341 | ATQ 10579 | DEF 2765 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-006",
-  "B1 | 2,-1 | PV 57833 | ATQ 9115 | DEF 3010 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-006",
-  "B2 | 2,0 | PV 57128 | ATQ 10390 | DEF 2765 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-009",
-  "B3 | 1,-1 | PV 77111 | ATQ 8241 | DEF 3906 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002",
-  "B4 | 1,1 | PV 86033 | ATQ 6595 | DEF 8899 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002"
+  "B0 | 1,0 | PV 58387 | ATQ 9752 | DEF 2549 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-006",
+  "B1 | 2,-1 | PV 53310 | ATQ 8402 | DEF 2775 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-006",
+  "B2 | 2,0 | PV 52660 | ATQ 9577 | DEF 2549 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-009",
+  "B3 | 1,-1 | PV 71080 | ATQ 7597 | DEF 3600 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-002",
+  "B4 | 1,1 | PV 79304 | ATQ 6079 | DEF 8203 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-002"
  ],
  "tour NATURE 19": [
-  "B0 | 2,-1 | PV 55772 | ATQ 10143 | DEF 2700 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-008",
-  "B1 | 1,0 | PV 75281 | ATQ 8046 | DEF 3813 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-001",
-  "B2 | 1,-1 | PV 83992 | ATQ 6438 | DEF 8688 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
-  "B3 | 2,0 | PV 79803 | ATQ 6299 | DEF 5949 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
-  "B4 | 2,-2 | PV 83431 | ATQ 6299 | DEF 5666 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-006"
+  "B0 | 2,-1 | PV 51003 | ATQ 9276 | DEF 2469 | VIT 108 | portée 4 | NATURE | RANGER | mon-gnolls-nature | monsters/gnolls/GNOL-008",
+  "B1 | 1,0 | PV 68844 | ATQ 7358 | DEF 3487 | VIT 97 | portée 2 | NATURE | BALANCED | mon-hydras-nature | monsters/hydras/HYDRA-001",
+  "B2 | 1,-1 | PV 76810 | ATQ 5888 | DEF 7945 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-001",
+  "B3 | 2,0 | PV 72979 | ATQ 5761 | DEF 5441 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-002",
+  "B4 | 2,-2 | PV 76297 | ATQ 5761 | DEF 5182 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-006"
  ],
  "tour NATURE 20": [
-  "B0 | 1,0 | PV 152712 | ATQ 11706 | DEF 15796 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
-  "B1 | 2,-1 | PV 145097 | ATQ 11453 | DEF 10817 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
-  "B2 | 2,0 | PV 151692 | ATQ 11453 | DEF 10302 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-005",
-  "B3 | 1,-1 | PV 112433 | ATQ 18778 | DEF 4909 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-011",
-  "B4 | 2,-2 | PV 102656 | ATQ 16180 | DEF 5343 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-004"
+  "B0 | 1,0 | PV 136912 | ATQ 10495 | DEF 14162 | VIT 82 | portée 1 | NATURE | TANK | mon-mimics-nature | monsters/mimics/MIMC-003",
+  "B1 | 2,-1 | PV 130084 | ATQ 10268 | DEF 9698 | VIT 85 | portée 3 | NATURE | SUPPORT | mon-mushrooms-nature | monsters/mushrooms/MYCO-001",
+  "B2 | 2,0 | PV 135997 | ATQ 10268 | DEF 9236 | VIT 90 | portée 3 | NATURE | SUPPORT | mon-slimes-nature | monsters/slimes/SLIME-005",
+  "B3 | 1,-1 | PV 100800 | ATQ 16835 | DEF 4401 | VIT 125 | portée 1 | NATURE | ASSASSIN | mon-wolves-nature | monsters/wolves/WOLF-011",
+  "B4 | 2,-2 | PV 92035 | ATQ 14506 | DEF 4790 | VIT 96 | portée 3 | NATURE | MAGE | mon-basilisks-nature | monsters/basilisks/BSLK-004"
  ],
  "raid NATURE": [
   "B0 | 1,0 | PV 1 | ATQ 3085 | DEF 1553 | VIT 105 | portée 3 | NATURE | BOSS | raid-sylva | -"
  ],
  "tour EARTH 1": [
-  "B0 | 1,0 | PV 2050 | ATQ 142 | DEF 202 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-002",
-  "B1 | 2,-1 | PV 1250 | ATQ 248 | DEF 56 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-003",
-  "B2 | 2,0 | PV 1167 | ATQ 225 | DEF 70 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-004",
-  "B3 | 1,-1 | PV 1940 | ATQ 165 | DEF 127 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-005",
-  "B4 | 1,1 | PV 2148 | ATQ 142 | DEF 184 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003"
+  "B0 | 1,0 | PV 1623 | ATQ 112 | DEF 160 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-002",
+  "B1 | 2,-1 | PV 990 | ATQ 197 | DEF 45 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-003",
+  "B2 | 2,0 | PV 924 | ATQ 178 | DEF 55 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-004",
+  "B3 | 1,-1 | PV 1536 | ATQ 131 | DEF 101 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-005",
+  "B4 | 1,1 | PV 1701 | ATQ 112 | DEF 146 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003"
  ],
  "tour EARTH 2": [
-  "B0 | 2,-1 | PV 2955 | ATQ 570 | DEF 177 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-003",
-  "B1 | 1,0 | PV 4911 | ATQ 418 | DEF 323 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-004",
-  "B2 | 1,-1 | PV 5439 | ATQ 359 | DEF 467 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
-  "B3 | 1,1 | PV 4550 | ATQ 418 | DEF 255 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006",
-  "B4 | 1,-2 | PV 3561 | ATQ 608 | DEF 162 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-007"
+  "B0 | 2,-1 | PV 2412 | ATQ 465 | DEF 144 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-003",
+  "B1 | 1,0 | PV 4009 | ATQ 341 | DEF 263 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-004",
+  "B2 | 1,-1 | PV 4439 | ATQ 293 | DEF 381 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
+  "B3 | 1,1 | PV 3714 | ATQ 341 | DEF 208 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006",
+  "B4 | 1,-2 | PV 2907 | ATQ 496 | DEF 133 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-007"
  ],
  "tour EARTH 3": [
-  "B0 | 1,0 | PV 9297 | ATQ 614 | DEF 798 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
-  "B1 | 1,-1 | PV 7778 | ATQ 714 | DEF 436 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-005",
-  "B2 | 1,1 | PV 6088 | ATQ 1039 | DEF 278 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-006",
-  "B3 | 1,-2 | PV 8875 | ATQ 614 | DEF 874 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-007",
-  "B4 | 2,-1 | PV 5411 | ATQ 1075 | DEF 244 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-008"
+  "B0 | 1,0 | PV 8284 | ATQ 547 | DEF 711 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
+  "B1 | 1,-1 | PV 6930 | ATQ 637 | DEF 388 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-005",
+  "B2 | 1,1 | PV 5424 | ATQ 926 | DEF 247 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-006",
+  "B3 | 1,-2 | PV 7907 | ATQ 547 | DEF 779 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-007",
+  "B4 | 2,-1 | PV 4821 | ATQ 957 | DEF 218 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-008"
  ],
  "tour EARTH 4": [
-  "B0 | 1,0 | PV 8380 | ATQ 1431 | DEF 382 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-005",
-  "B1 | 1,-1 | PV 12217 | ATQ 845 | DEF 1203 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-006",
-  "B2 | 2,-1 | PV 7449 | ATQ 1479 | DEF 336 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-007",
-  "B3 | 2,0 | PV 6953 | ATQ 1341 | DEF 416 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-002",
-  "B4 | 1,1 | PV 11557 | ATQ 983 | DEF 759 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-009"
+  "B0 | 1,0 | PV 7552 | ATQ 1289 | DEF 345 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-005",
+  "B1 | 1,-1 | PV 11010 | ATQ 761 | DEF 1085 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-006",
+  "B2 | 2,-1 | PV 6713 | ATQ 1333 | DEF 303 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-007",
+  "B3 | 2,0 | PV 6266 | ATQ 1209 | DEF 374 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-002",
+  "B4 | 1,1 | PV 10416 | ATQ 886 | DEF 684 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-009"
  ],
  "tour EARTH 5": [
-  "B0 | 2,-1 | PV 14302 | ATQ 2840 | DEF 646 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-006",
-  "B1 | 2,0 | PV 13351 | ATQ 2575 | DEF 798 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-001",
-  "B2 | 1,0 | PV 22191 | ATQ 1888 | DEF 1458 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-008",
-  "B3 | 1,-1 | PV 24574 | ATQ 1622 | DEF 2110 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
-  "B4 | 1,1 | PV 20559 | ATQ 1888 | DEF 1152 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-001"
+  "B0 | 2,-1 | PV 12787 | ATQ 2539 | DEF 577 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-006",
+  "B1 | 2,0 | PV 11937 | ATQ 2303 | DEF 713 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-001",
+  "B2 | 1,0 | PV 19840 | ATQ 1688 | DEF 1304 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-008",
+  "B3 | 1,-1 | PV 21971 | ATQ 1450 | DEF 1886 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
+  "B4 | 1,1 | PV 18382 | ATQ 1688 | DEF 1030 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-001"
  ],
  "tour EARTH 6": [
-  "B0 | 1,0 | PV 42037 | ATQ 2775 | DEF 3609 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
-  "B1 | 1,-1 | PV 35170 | ATQ 3230 | DEF 1971 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-008",
-  "B2 | 1,1 | PV 27524 | ATQ 4699 | DEF 1256 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-009",
-  "B3 | 1,-2 | PV 40127 | ATQ 2775 | DEF 3953 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
-  "B4 | 2,-1 | PV 24466 | ATQ 4859 | DEF 1105 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-011"
+  "B0 | 1,0 | PV 38478 | ATQ 2540 | DEF 3304 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
+  "B1 | 1,-1 | PV 32192 | ATQ 2957 | DEF 1805 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-008",
+  "B2 | 1,1 | PV 25194 | ATQ 4301 | DEF 1149 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-009",
+  "B3 | 1,-2 | PV 36729 | ATQ 2540 | DEF 3618 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
+  "B4 | 2,-1 | PV 22395 | ATQ 4447 | DEF 1011 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-011"
  ],
  "tour EARTH 7": [
-  "B0 | 1,0 | PV 36402 | ATQ 3343 | DEF 2040 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-008",
-  "B1 | 1,-1 | PV 28488 | ATQ 4864 | DEF 1300 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-009",
-  "B2 | 1,1 | PV 41532 | ATQ 2872 | DEF 4091 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
-  "B3 | 2,-1 | PV 25323 | ATQ 5029 | DEF 1143 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-011",
-  "B4 | 2,0 | PV 23638 | ATQ 4560 | DEF 1413 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-006"
+  "B0 | 1,0 | PV 32965 | ATQ 3028 | DEF 1848 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-008",
+  "B1 | 1,-1 | PV 25798 | ATQ 4404 | DEF 1177 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-009",
+  "B2 | 1,1 | PV 37610 | ATQ 2601 | DEF 3705 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
+  "B3 | 2,-1 | PV 22932 | ATQ 4554 | DEF 1035 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-011",
+  "B4 | 2,0 | PV 21406 | ATQ 4129 | DEF 1279 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-006"
  ],
  "tour EARTH 8": [
-  "B0 | 1,0 | PV 46636 | ATQ 3225 | DEF 4594 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-002",
-  "B1 | 2,-1 | PV 28435 | ATQ 5647 | DEF 1284 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-010",
-  "B2 | 2,0 | PV 26543 | ATQ 5120 | DEF 1586 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-005",
-  "B3 | 1,-1 | PV 44118 | ATQ 3754 | DEF 2899 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-012",
-  "B4 | 1,1 | PV 48857 | ATQ 3225 | DEF 4195 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001"
+  "B0 | 1,0 | PV 42151 | ATQ 2915 | DEF 4152 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-002",
+  "B1 | 2,-1 | PV 25700 | ATQ 5104 | DEF 1160 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-010",
+  "B2 | 2,0 | PV 23991 | ATQ 4628 | DEF 1434 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-005",
+  "B3 | 1,-1 | PV 39875 | ATQ 3393 | DEF 2620 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-012",
+  "B4 | 1,1 | PV 44158 | ATQ 2915 | DEF 3791 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001"
  ],
  "tour EARTH 9": [
-  "B0 | 2,-1 | PV 34671 | ATQ 6688 | DEF 2072 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-004",
-  "B1 | 1,0 | PV 57628 | ATQ 4904 | DEF 3787 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-011",
-  "B2 | 1,-1 | PV 63817 | ATQ 4213 | DEF 5479 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
-  "B3 | 1,1 | PV 53392 | ATQ 4904 | DEF 2993 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-004",
-  "B4 | 1,-2 | PV 41785 | ATQ 7134 | DEF 1906 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-014"
+  "B0 | 2,-1 | PV 31978 | ATQ 6168 | DEF 1911 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-004",
+  "B1 | 1,0 | PV 53152 | ATQ 4523 | DEF 3493 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-011",
+  "B2 | 1,-1 | PV 58861 | ATQ 3886 | DEF 5054 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
+  "B3 | 1,1 | PV 49245 | ATQ 4523 | DEF 2760 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-004",
+  "B4 | 1,-2 | PV 38540 | ATQ 6580 | DEF 1758 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-014"
  ],
  "tour EARTH 10": [
-  "B0 | 1,0 | PV 75476 | ATQ 4983 | DEF 6480 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
-  "B1 | 1,-1 | PV 63146 | ATQ 5800 | DEF 3540 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-003",
-  "B2 | 1,1 | PV 49419 | ATQ 8437 | DEF 2254 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-013",
-  "B3 | 1,-2 | PV 72045 | ATQ 4983 | DEF 7097 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-007",
-  "B4 | 2,-1 | PV 43928 | ATQ 8724 | DEF 1983 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-015"
+  "B0 | 1,0 | PV 68790 | ATQ 4541 | DEF 5906 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
+  "B1 | 1,-1 | PV 57552 | ATQ 5286 | DEF 3226 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-003",
+  "B2 | 1,1 | PV 45041 | ATQ 7690 | DEF 2055 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-013",
+  "B3 | 1,-2 | PV 65663 | ATQ 4541 | DEF 6469 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-007",
+  "B4 | 2,-1 | PV 40036 | ATQ 7951 | DEF 1807 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-015"
  ],
  "tour EARTH 11": [
-  "B0 | 1,0 | PV 50649 | ATQ 8647 | DEF 2311 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-012",
-  "B1 | 1,-1 | PV 73839 | ATQ 5107 | DEF 7274 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-006",
-  "B2 | 2,-1 | PV 45022 | ATQ 8941 | DEF 2032 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-014",
-  "B3 | 2,0 | PV 42026 | ATQ 8107 | DEF 2512 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-003",
-  "B4 | 1,1 | PV 69853 | ATQ 5944 | DEF 4591 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-003"
+  "B0 | 1,0 | PV 45809 | ATQ 7821 | DEF 2090 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-012",
+  "B1 | 1,-1 | PV 66782 | ATQ 4619 | DEF 6579 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-006",
+  "B2 | 2,-1 | PV 40719 | ATQ 8087 | DEF 1838 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-014",
+  "B3 | 2,0 | PV 38010 | ATQ 7332 | DEF 2272 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-003",
+  "B4 | 1,1 | PV 63177 | ATQ 5376 | DEF 4152 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-003"
  ],
  "tour EARTH 12": [
-  "B0 | 2,-1 | PV 43962 | ATQ 8731 | DEF 1985 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-013",
-  "B1 | 2,0 | PV 41037 | ATQ 7916 | DEF 2452 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-002",
-  "B2 | 1,0 | PV 68209 | ATQ 5804 | DEF 4482 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-002",
-  "B3 | 1,-1 | PV 75534 | ATQ 4987 | DEF 6485 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
-  "B4 | 1,1 | PV 63195 | ATQ 5804 | DEF 3542 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-008"
+  "B0 | 2,-1 | PV 38793 | ATQ 7704 | DEF 1751 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-013",
+  "B1 | 2,0 | PV 36212 | ATQ 6985 | DEF 2164 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-002",
+  "B2 | 1,0 | PV 60189 | ATQ 5122 | DEF 3955 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-002",
+  "B3 | 1,-1 | PV 66653 | ATQ 4400 | DEF 5723 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
+  "B4 | 1,1 | PV 55764 | ATQ 5122 | DEF 3126 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-008"
  ],
  "tour EARTH 13": [
-  "B0 | 1,0 | PV 79900 | ATQ 5275 | DEF 6860 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
-  "B1 | 1,-1 | PV 66848 | ATQ 6140 | DEF 3747 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006",
-  "B2 | 1,1 | PV 52316 | ATQ 8932 | DEF 2387 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-016",
-  "B3 | 1,-2 | PV 76268 | ATQ 5275 | DEF 7513 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
-  "B4 | 2,-1 | PV 46503 | ATQ 9235 | DEF 2099 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-002"
+  "B0 | 1,0 | PV 71609 | ATQ 4727 | DEF 6148 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
+  "B1 | 1,-1 | PV 59911 | ATQ 5502 | DEF 3358 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006",
+  "B2 | 1,1 | PV 46887 | ATQ 8005 | DEF 2139 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-016",
+  "B3 | 1,-2 | PV 68354 | ATQ 4727 | DEF 6734 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
+  "B4 | 2,-1 | PV 41677 | ATQ 8277 | DEF 1882 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-002"
  ],
  "tour EARTH 14": [
-  "B0 | 1,0 | PV 62840 | ATQ 5771 | DEF 3522 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006",
-  "B1 | 1,-1 | PV 49179 | ATQ 8396 | DEF 2244 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-016",
-  "B2 | 1,1 | PV 71696 | ATQ 4959 | DEF 7063 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
-  "B3 | 2,-1 | PV 43715 | ATQ 8682 | DEF 1973 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-002",
-  "B4 | 2,0 | PV 40807 | ATQ 7871 | DEF 2439 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-001"
+  "B0 | 1,0 | PV 56161 | ATQ 5158 | DEF 3148 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006",
+  "B1 | 1,-1 | PV 43952 | ATQ 7504 | DEF 2005 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-016",
+  "B2 | 1,1 | PV 64076 | ATQ 4432 | DEF 6312 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
+  "B3 | 2,-1 | PV 39068 | ATQ 7759 | DEF 1764 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-002",
+  "B4 | 2,0 | PV 36469 | ATQ 7035 | DEF 2179 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-001"
  ],
  "tour EARTH 15": [
-  "B0 | 1,0 | PV 66600 | ATQ 4606 | DEF 6561 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-002",
-  "B1 | 2,-1 | PV 40608 | ATQ 8064 | DEF 1833 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-001",
-  "B2 | 2,0 | PV 37906 | ATQ 7312 | DEF 2265 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-006",
-  "B3 | 1,-1 | PV 63005 | ATQ 5361 | DEF 4140 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-006",
-  "B4 | 1,1 | PV 69771 | ATQ 4606 | DEF 5990 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002"
+  "B0 | 1,0 | PV 59980 | ATQ 4148 | DEF 5909 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-002",
+  "B1 | 2,-1 | PV 36571 | ATQ 7263 | DEF 1651 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-001",
+  "B2 | 2,0 | PV 34138 | ATQ 6585 | DEF 2040 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-006",
+  "B3 | 1,-1 | PV 56742 | ATQ 4828 | DEF 3729 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-006",
+  "B4 | 1,1 | PV 62836 | ATQ 4148 | DEF 5395 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002"
  ],
  "tour EARTH 16": [
-  "B0 | 2,-1 | PV 40490 | ATQ 7810 | DEF 2420 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-005",
-  "B1 | 1,0 | PV 67300 | ATQ 5727 | DEF 4423 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-005",
-  "B2 | 1,-1 | PV 74528 | ATQ 4920 | DEF 6399 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
-  "B3 | 1,1 | PV 62353 | ATQ 5727 | DEF 3495 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-002",
-  "B4 | 1,-2 | PV 48798 | ATQ 8331 | DEF 2226 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-003"
+  "B0 | 2,-1 | PV 36569 | ATQ 7054 | DEF 2185 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-005",
+  "B1 | 1,0 | PV 60782 | ATQ 5172 | DEF 3994 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-005",
+  "B2 | 1,-1 | PV 67310 | ATQ 4444 | DEF 5779 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-001",
+  "B3 | 1,1 | PV 56314 | ATQ 5172 | DEF 3157 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-002",
+  "B4 | 1,-2 | PV 44072 | ATQ 7524 | DEF 2011 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-003"
  ],
  "tour EARTH 17": [
-  "B0 | 1,0 | PV 82453 | ATQ 5443 | DEF 7079 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
-  "B1 | 1,-1 | PV 68984 | ATQ 6336 | DEF 3867 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-001",
-  "B2 | 1,1 | PV 53987 | ATQ 9217 | DEF 2463 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-002",
-  "B3 | 1,-2 | PV 78705 | ATQ 5443 | DEF 7754 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-007",
-  "B4 | 2,-1 | PV 47989 | ATQ 9530 | DEF 2166 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-006"
+  "B0 | 1,0 | PV 75110 | ATQ 4959 | DEF 6449 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
+  "B1 | 1,-1 | PV 62840 | ATQ 5771 | DEF 3522 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-001",
+  "B2 | 1,1 | PV 49179 | ATQ 8396 | DEF 2244 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-002",
+  "B3 | 1,-2 | PV 71696 | ATQ 4959 | DEF 7063 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-007",
+  "B4 | 2,-1 | PV 43715 | ATQ 8682 | DEF 1973 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-006"
  ],
  "tour EARTH 18": [
-  "B0 | 1,0 | PV 55757 | ATQ 9519 | DEF 2544 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-001",
-  "B1 | 1,-1 | PV 81285 | ATQ 5622 | DEF 8008 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-006",
-  "B2 | 2,-1 | PV 49562 | ATQ 9843 | DEF 2237 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-005",
-  "B3 | 2,0 | PV 46264 | ATQ 8924 | DEF 2765 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-004",
-  "B4 | 1,1 | PV 76897 | ATQ 6543 | DEF 5053 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-010"
+  "B0 | 1,0 | PV 51112 | ATQ 8726 | DEF 2332 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-001",
+  "B1 | 1,-1 | PV 74514 | ATQ 5153 | DEF 7341 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-006",
+  "B2 | 2,-1 | PV 45433 | ATQ 9023 | DEF 2051 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-005",
+  "B3 | 2,0 | PV 42410 | ATQ 8181 | DEF 2534 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-004",
+  "B4 | 1,1 | PV 70492 | ATQ 5998 | DEF 4632 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-010"
  ],
  "tour EARTH 19": [
-  "B0 | 2,-1 | PV 53821 | ATQ 10689 | DEF 2430 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-004",
-  "B1 | 2,0 | PV 50240 | ATQ 9691 | DEF 3002 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-003",
-  "B2 | 1,0 | PV 83506 | ATQ 7106 | DEF 5488 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-009",
-  "B3 | 1,-1 | PV 92474 | ATQ 6105 | DEF 7940 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
-  "B4 | 1,1 | PV 77367 | ATQ 7106 | DEF 4337 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006"
+  "B0 | 2,-1 | PV 49368 | ATQ 9804 | DEF 2229 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-004",
+  "B1 | 2,0 | PV 46084 | ATQ 8889 | DEF 2754 | VIT 113 | portée 4 | EARTH | RANGER | mon-kobolds-earth | monsters/kobolds/KOBO-003",
+  "B2 | 1,0 | PV 76597 | ATQ 6518 | DEF 5034 | VIT 94 | portée 1 | EARTH | FIGHTER | mon-minotaurs-earth | monsters/minotaurs/MINO-009",
+  "B3 | 1,-1 | PV 84823 | ATQ 5600 | DEF 7283 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-002",
+  "B4 | 1,1 | PV 70967 | ATQ 6518 | DEF 3978 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-006"
  ],
  "tour EARTH 20": [
-  "B0 | 1,0 | PV 143534 | ATQ 9476 | DEF 12324 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
-  "B1 | 1,-1 | PV 120086 | ATQ 11029 | DEF 6731 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-004",
-  "B2 | 1,1 | PV 93981 | ATQ 16045 | DEF 4287 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-005",
-  "B3 | 1,-2 | PV 137010 | ATQ 9476 | DEF 13497 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
-  "B4 | 2,-1 | PV 83538 | ATQ 16590 | DEF 3771 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-009"
+  "B0 | 1,0 | PV 127401 | ATQ 8411 | DEF 10938 | VIT 80 | portée 1 | EARTH | TANK | mon-mushrooms-earth | monsters/mushrooms/MYCO-003",
+  "B1 | 1,-1 | PV 106589 | ATQ 9789 | DEF 5975 | VIT 95 | portée 2 | EARTH | BALANCED | mon-slimes-earth | monsters/slimes/SLIME-004",
+  "B2 | 1,1 | PV 83417 | ATQ 14241 | DEF 3805 | VIT 122 | portée 1 | EARTH | ASSASSIN | mon-wyverns-earth | monsters/wyverns/WYVN-005",
+  "B3 | 1,-2 | PV 121610 | ATQ 8411 | DEF 11980 | VIT 86 | portée 1 | EARTH | TANK | mon-basilisks-earth | monsters/basilisks/BSLK-003",
+  "B4 | 2,-1 | PV 74149 | ATQ 14726 | DEF 3347 | VIT 100 | portée 3 | EARTH | MAGE | mon-elementals-earth | monsters/elementals/ELEM-009"
  ],
  "raid EARTH": [
   "B0 | 1,0 | PV 1 | ATQ 3519 | DEF 3515 | VIT 85 | portée 1 | EARTH | BOSS | raid-gorm | -"
