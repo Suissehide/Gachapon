@@ -11,9 +11,7 @@
     "title": "Leaderboard",
     "eyebrow": "GACHAPON · SEASON 1",
     "tabsAriaLabel": "Choose a leaderboard",
-    "headRightCollectors": "COLLECTION COMPLETION",
     "headRightTeams": "TEAM COMPLETION",
-    "headRightCombat": "COMBAT PROGRESSION",
     "rankedPlayersCount_one": "ranked player",
     "rankedPlayersCount_other": "ranked players",
     "rankedTeamsCount_one": "team in the running",
@@ -23,39 +21,17 @@
     "tabTitleCollectors": "Collectors",
     "tabTitleTeams": "Teams",
     "tabTitleCombat": "Combat",
-    "leaderMetricCollection": "{{pct}}% collection",
-    "leaderMetricCombat": "Tier {{palier}} · power {{power}}",
-    "noRankYetCollectors": "Play a card to enter the leaderboard",
-    "mineSubCollectors": "out of {{total}} · {{pct}}% complete",
-    "mineSubTeams_one": "{{teamName}} · {{count}} member",
-    "mineSubTeams_other": "{{teamName}} · {{count}} members",
-    "noTeamYet": "No team — join one",
-    "mineSubCombat": "Tier {{palier}} · power {{power}}",
-    "noRankYetCombat": "Get a team to enter the leaderboard",
     "entriesCountHeader": "{{count}} {{tabTitle}}",
     "entriesRangeHeader": "{{from}}–{{to}} of {{total}} {{tabTitle}}",
     "loading": "Loading…",
     "emptyState": "No ranking yet — check back after the first pulls.",
-    "headRightPrestige": "PRESTIGE RANK",
-    "rankedPrestigeCount_one": "prestiged player",
-    "rankedPrestigeCount_other": "prestiged players",
-    "tabTitlePrestige": "Prestige",
-    "leaderMetricPrestige": "Prestige {{rank}}",
-    "mineSubPrestige": "Prestige {{rank}}",
-    "noRankYetPrestige": "Start a prestige to enter the leaderboard",
-    "emptyStatePrestige": "Nobody has started a prestige yet.",
-    "sortLabel": "Sort by",
-    "sortProgressCollectors": "Collection",
-    "sortProgressCombat": "Progress",
-    "sortPrestige": "Prestige",
     "headRightCollectorsByPrestige": "PRESTIGE, THEN COLLECTION",
-    "headRightCombatByPrestige": "PRESTIGE, THEN PROGRESS"
+    "headRightCombatByPrestige": "PRESTIGE, THEN PROGRESS",
+    "outOf": "of {{total}}",
+    "tierHeader": "{{count}} · {{tier}}"
   },
   "scopeCard": {
-    "inTheLead": "IN THE LEAD",
-    "yourPosition": "YOUR POSITION",
-    "displayed": "SHOWN",
-    "viewThisLeaderboard": "VIEW THIS LEADERBOARD ›"
+    "yourPosition": "YOUR POSITION"
   },
   "leaderRow": {
     "prestigeRankLabel": "PRESTIGE RANK",
@@ -86,5 +62,17 @@
     "tierLabel": "TIER",
     "powerLabel": "POWER",
     "goThere": "Go there"
+  },
+  "tabs": {
+    "you": "YOU"
+  },
+  "distribution": {
+    "title": "Players by prestige",
+    "all": "All · {{count}}",
+    "tier": "Prestige {{rank}}",
+    "none": "No prestige",
+    "noneShort": "None",
+    "segmentAria_one": "{{label}}: {{count}} player",
+    "segmentAria_other": "{{label}}: {{count}} players"
   }
 }

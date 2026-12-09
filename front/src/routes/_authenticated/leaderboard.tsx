@@ -1,29 +1,36 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { LeaderboardTabs } from '../../components/leaderboard/LeaderboardTabs'
 import { LeaderRow } from '../../components/leaderboard/LeaderRow'
-import { ScopeCard } from '../../components/leaderboard/ScopeCard'
+import { PrestigeDistribution } from '../../components/leaderboard/PrestigeDistribution'
 import { YouBar } from '../../components/leaderboard/YouBar'
+import { FoilAvatar } from '../../components/profile/arcade/FoilAvatar'
+import { PrestigeBadge } from '../../components/profile/PrestigeBadge'
 import { PageHeader } from '../../components/shared/PageHeader'
 import { PageShell } from '../../components/shared/PageShell'
 import { Pagination } from '../../components/ui/pagination.tsx'
-import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
-import type {
-  CollectorEntry,
-  CombatEntry,
-  LeaderboardResponse,
-  LeaderboardSort,
-  PrestigeEntry,
-  TeamEntry,
+import {
+  type CollectorEntry,
+  type CombatEntry,
+  type LeaderboardResponse,
+  type TeamEntry,
+  tierWindow,
 } from '../../constants/leaderboard.constant'
 import { currentLocale } from '../../i18n/index.ts'
-import { cn, formatNumber } from '../../libs/utils.ts'
+import {
+  type LeaderboardFilters,
+  type LeaderboardTab,
+  readLeaderboardFilters,
+  type TieredTab,
+  writeLeaderboardFilters,
+} from '../../libs/leaderboardFilters.ts'
+import { cn, ordinal } from '../../libs/utils.ts'
 import {
   useCollectorsLeaderboard,
   useCombatLeaderboard,
-  usePrestigeLeaderboard,
   useTeamsLeaderboard,
 } from '../../queries/useLeaderboard'
 import { useAuthStore } from '../../stores/auth.store'
@@ -32,317 +39,250 @@ export const Route = createFileRoute('/_authenticated/leaderboard')({
   component: LeaderboardPage,
 })
 
-type Tab = 'collectors' | 'teams' | 'combat' | 'prestige'
-const TABS: Tab[] = ['collectors', 'teams', 'combat', 'prestige']
-
-const HEAD_RIGHT_KEY: Record<Tab, string> = {
-  collectors: 'page.headRightCollectors',
-  teams: 'page.headRightTeams',
-  combat: 'page.headRightCombat',
-  prestige: 'page.headRightPrestige',
+const TAB_TITLE_KEY: Record<LeaderboardTab, string> = {
+  collectors: 'page.tabTitleCollectors',
+  combat: 'page.tabTitleCombat',
+  teams: 'page.tabTitleTeams',
 }
 
-/** Onglets qui se trient aussi par prestige. */
-type SortableTab = 'collectors' | 'combat'
-const isSortable = (tab: Tab): tab is SortableTab =>
-  tab === 'collectors' || tab === 'combat'
-
-const HEAD_RIGHT_PRESTIGE_KEY: Record<SortableTab, string> = {
+const HEAD_RIGHT_KEY: Record<LeaderboardTab, string> = {
   collectors: 'page.headRightCollectorsByPrestige',
   combat: 'page.headRightCombatByPrestige',
+  teams: 'page.headRightTeams',
 }
 
-function headRightKey(tab: Tab, sorts: Record<SortableTab, LeaderboardSort>) {
-  return isSortable(tab) && sorts[tab] === 'prestige'
-    ? HEAD_RIGHT_PRESTIGE_KEY[tab]
-    : HEAD_RIGHT_KEY[tab]
+const isTiered = (tab: LeaderboardTab): tab is TieredTab => tab !== 'teams'
+
+type AnyEntry = CollectorEntry | CombatEntry | TeamEntry
+
+/** Mon entrée dans une réponse : sur la page, ou à part si je n'y suis pas. */
+function findMine<E extends AnyEntry>(
+  data: LeaderboardResponse<E> | undefined,
+  isMe: (e: E) => boolean,
+): E | null {
+  if (!data) {
+    return null
+  }
+  return data.currentUserEntry ?? data.entries.find(isMe) ?? null
 }
 
-/** Bascule « collection / progression » ↔ « prestige d'abord ». */
-function SortToolbar({
-  tab,
-  value,
-  onChange,
+/** « 7 · Prestige 1 », « 11–20 sur 47 Collectionneurs » ou « 7 Équipes ». */
+function listHeadLabel(
+  t: TFunction<'leaderboard'>,
+  v: {
+    tab: LeaderboardTab
+    tier: number | null
+    totalCount: number
+    pageSize: number
+    rangeFrom: number
+    rangeTo: number
+  },
+): string {
+  const tabTitle = t(TAB_TITLE_KEY[v.tab])
+  if (v.tier !== null) {
+    return t('page.tierHeader', {
+      count: v.totalCount,
+      tier:
+        v.tier === 0
+          ? t('distribution.none')
+          : t('distribution.tier', { rank: v.tier }),
+    })
+  }
+  if (v.totalCount > v.pageSize && v.rangeTo >= v.rangeFrom) {
+    return t('page.entriesRangeHeader', {
+      from: v.rangeFrom,
+      to: v.rangeTo,
+      total: v.totalCount,
+      tabTitle,
+    })
+  }
+  return t('page.entriesCountHeader', { count: v.totalCount, tabTitle })
+}
+
+/** Pastille « ta position » à droite du titre, pour l'onglet affiché. */
+function MyPositionPill({
+  rank,
+  total,
+  name,
+  prestigeRank,
 }: {
-  tab: SortableTab
-  value: LeaderboardSort
-  onChange: (sort: LeaderboardSort) => void
+  rank: number
+  total: number
+  name: string
+  prestigeRank: number | null
 }) {
   const { t } = useTranslation('leaderboard')
   return (
-    <div className="mx-1 mb-3 flex items-center gap-3">
-      <span className="font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)] uppercase">
-        {t('page.sortLabel')}
-      </span>
-      <SegmentedControl<LeaderboardSort>
-        value={value}
-        onChange={onChange}
-        options={[
-          {
-            value: 'progress',
-            label: t(
-              tab === 'collectors'
-                ? 'page.sortProgressCollectors'
-                : 'page.sortProgressCombat',
-            ),
-          },
-          { value: 'prestige', label: t('page.sortPrestige') },
-        ]}
-      />
+    <div className="flex items-center gap-3 rounded-[16px] border-[1.5px] border-[#fcd34d] bg-white py-2 pr-[14px] pl-2 shadow-[0_12px_26px_-16px_rgba(245,158,11,0.5)]">
+      <FoilAvatar initials={name.slice(0, 1).toUpperCase()} size={34} />
+      <div>
+        <span className="block font-mono text-[9px] tracking-[0.16em] text-[rgba(27,23,38,0.5)]">
+          {t('scopeCard.yourPosition')}
+        </span>
+        <span className="font-display text-[22px] font-extrabold leading-none text-[#b45309]">
+          {ordinal(rank, currentLocale())}{' '}
+          <span className="font-mono text-[11px] font-semibold text-[rgba(27,23,38,0.5)]">
+            {t('page.outOf', { total })}
+          </span>
+        </span>
+      </div>
+      {prestigeRank !== null && <PrestigeBadge rank={prestigeRank} />}
     </div>
   )
 }
 
-const COUNT_LABEL_KEY: Record<Tab, string> = {
-  collectors: 'page.rankedPlayersCount',
-  teams: 'page.rankedTeamsCount',
-  combat: 'page.rankedCombatantsCount',
-  prestige: 'page.rankedPrestigeCount',
-}
+/** Onglet, filtre de prestige (mémorisés) et page de chaque onglet. */
+function useLeaderboardView() {
+  // Onglet et filtre de prestige : retrouvés d'une visite à l'autre.
+  const [filters, setFilters] = useState<LeaderboardFilters>(
+    readLeaderboardFilters,
+  )
+  useEffect(() => writeLeaderboardFilters(filters), [filters])
+  const activeTab = filters.tab
+  const tierOf = (tab: LeaderboardTab) =>
+    isTiered(tab) ? filters.tiers[tab] : null
 
-const TAB_TITLE_KEY: Record<Tab, string> = {
-  collectors: 'page.tabTitleCollectors',
-  teams: 'page.tabTitleTeams',
-  combat: 'page.tabTitleCombat',
-  prestige: 'page.tabTitlePrestige',
-}
-
-function totalKnown<E>(data: LeaderboardResponse<E> | undefined): number {
-  return data?.totalCount ?? 0
-}
-
-/** Où se situe la page affichée dans le classement complet. */
-function pageWindow(
-  data: LeaderboardResponse<unknown> | undefined,
-  page: number,
-) {
-  const totalCount = data?.totalCount ?? 0
-  const pageSize = data?.pageSize ?? 1
-  const rangeFrom = (page - 1) * pageSize + 1
-  const rangeTo = rangeFrom + (data?.entries.length ?? 0) - 1
-  return {
-    totalCount,
-    pageSize,
-    pageCount: Math.ceil(totalCount / pageSize),
-    rangeFrom,
-    rangeTo,
-    // « 11–20 sur 47 » seulement quand il y a vraiment plusieurs pages ;
-    // sinon « 7 collectionneurs » dit déjà tout.
-    showRange: totalCount > pageSize && rangeTo >= rangeFrom,
-  }
-}
-
-function prestigeScope(
-  q: {
-    data: LeaderboardResponse<PrestigeEntry> | undefined
-    isLoading: boolean
-  },
-  meId: string | undefined,
-  t: TFunction<'leaderboard'>,
-) {
-  const first = q.data?.entries[0]
-  const mine =
-    q.data?.currentUserEntry ?? q.data?.entries.find((x) => x.user.id === meId)
-  return {
-    data: q.data,
-    loading: q.isLoading,
-    leader: first
-      ? {
-          name: first.user.username,
-          metric: t('page.leaderMetricPrestige', { rank: first.prestigeRank }),
-        }
-      : null,
-    mine: q.data
-      ? {
-          rank: mine?.rank ?? null,
-          sub: mine
-            ? t('page.mineSubPrestige', { rank: mine.prestigeRank })
-            : t('page.noRankYetPrestige'),
-        }
-      : null,
-  }
-}
-
-function LeaderboardPage() {
-  const { t } = useTranslation('leaderboard')
-  const locale = currentLocale()
-  const [activeTab, setActiveTab] = useState<Tab>('collectors')
-  const tabTitle = (mode: Tab) => t(TAB_TITLE_KEY[mode])
-  const countLabelFor = (mode: Tab, count: number) =>
-    t(COUNT_LABEL_KEY[mode], { count })
-  const me = useAuthStore((s) => s.user)
-  // Les cartes du haut (leader, ma position) lisent TOUJOURS la page 1 :
-  // le leader, c'est la première ligne de la première page, pas de celle
-  // qu'on feuillette. La liste, elle, suit la page de son onglet — et
-  // partage le cache de la page 1 tant qu'on n'a pas bougé.
-  const [sorts, setSorts] = useState<Record<SortableTab, LeaderboardSort>>({
-    collectors: 'progress',
-    combat: 'progress',
-  })
-  const collectorsQ = useCollectorsLeaderboard(1, sorts.collectors)
-  const teamsQ = useTeamsLeaderboard()
-  const combatQ = useCombatLeaderboard(1, sorts.combat)
-  const prestigeQ = usePrestigeLeaderboard()
-  const [pages, setPages] = useState<Record<Tab, number>>({
+  const [pages, setPages] = useState<Record<LeaderboardTab, number>>({
     collectors: 1,
-    teams: 1,
     combat: 1,
-    prestige: 1,
+    teams: 1,
   })
   const setPage = (page: number) =>
     setPages((prev) => ({ ...prev, [activeTab]: page }))
-  // Changer d'ordre ramène en tête : la page 3 d'un tri n'a rien à voir
-  // avec la page 3 de l'autre.
-  const setSort = (tab: SortableTab, sort: LeaderboardSort) => {
-    setSorts((prev) => ({ ...prev, [tab]: sort }))
-    setPages((prev) => ({ ...prev, [tab]: 1 }))
+  const setTab = (tab: LeaderboardTab) =>
+    setFilters((prev) => ({ ...prev, tab }))
+  // Changer de rang de prestige ramène en tête de liste : la page 3 d'un
+  // filtre n'a rien à voir avec la page 3 d'un autre.
+  const setTier = (tier: number | null) => {
+    if (!isTiered(activeTab)) {
+      return
+    }
+    setFilters((prev) => ({
+      ...prev,
+      tiers: { ...prev.tiers, [activeTab]: tier },
+    }))
+    setPages((prev) => ({ ...prev, [activeTab]: 1 }))
   }
+  return { filters, activeTab, tierOf, pages, setPage, setTab, setTier }
+}
+
+type Queries = ReturnType<typeof useLeaderboardQueries>
+
+/** Les lignes de l'onglet affiché, typées par mode. */
+function ActiveRows({
+  tab,
+  list,
+  isMe,
+}: {
+  tab: LeaderboardTab
+  list: Queries['list']
+  isMe: Queries['isMe']
+}) {
+  return (
+    <>
+      {/* Split rendering by mode for type-safe LeaderRow (discriminated union) */}
+      {tab === 'collectors' &&
+        list.collectors.data?.entries.map((e) => (
+          <LeaderRow
+            key={e.user.id}
+            mode="collectors"
+            entry={e}
+            isMe={isMe(e)}
+          />
+        ))}
+      {tab === 'combat' &&
+        list.combat.data?.entries.map((e) => (
+          <LeaderRow key={e.user.id} mode="combat" entry={e} isMe={isMe(e)} />
+        ))}
+      {tab === 'teams' &&
+        list.teams.data?.entries.map((e) => (
+          <LeaderRow key={e.team.id} mode="teams" entry={e} isMe={isMe(e)} />
+        ))}
+    </>
+  )
+}
+
+/** La barre « toi » de l'onglet affiché, typée par mode. */
+function ActiveYouBar({
+  tab,
+  list,
+  full,
+  total,
+  onJump,
+}: {
+  tab: LeaderboardTab
+  list: Queries['list']
+  full: Queries['full']
+  total: number
+  onJump: (rank: number) => void
+}) {
+  return (
+    <>
+      {/* Split rendering by mode for type-safe YouBar (discriminated union).
+          `currentUserEntry` n'est rempli que si je ne suis PAS sur la page
+          affichée — ni filtré sur un autre rang de prestige que le mien. */}
+      {tab === 'collectors' && list.collectors.data?.currentUserEntry && (
+        <YouBar
+          mode="collectors"
+          entry={list.collectors.data.currentUserEntry}
+          entries={list.collectors.data.entries}
+          total={full.collectors.data?.totalCount ?? total}
+          onJump={onJump}
+          byPrestige
+        />
+      )}
+      {tab === 'combat' && list.combat.data?.currentUserEntry && (
+        <YouBar
+          mode="combat"
+          entry={list.combat.data.currentUserEntry}
+          entries={list.combat.data.entries}
+          total={full.combat.data?.totalCount ?? total}
+          onJump={onJump}
+          byPrestige
+        />
+      )}
+      {tab === 'teams' && list.teams.data?.currentUserEntry && (
+        <YouBar
+          mode="teams"
+          entry={list.teams.data.currentUserEntry}
+          entries={list.teams.data.entries}
+          total={total}
+          onJump={onJump}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * Les requêtes de la page : la page 1 du classement COMPLET de chaque onglet
+ * (mon rang dans le bandeau, la répartition), et la liste de chaque onglet.
+ */
+function useLeaderboardQueries(
+  filters: LeaderboardFilters,
+  pages: Record<LeaderboardTab, number>,
+) {
+  const me = useAuthStore((s) => s.user)
+  // Page 1 du classement COMPLET de chaque onglet : mon rang dans le bandeau,
+  // la répartition par prestige. Toujours « prestige d'abord ».
+  const collectorsQ = useCollectorsLeaderboard(1, 'prestige')
+  const combatQ = useCombatLeaderboard(1, 'prestige')
+  const teamsQ = useTeamsLeaderboard()
+  // La liste, elle, suit la page et le filtre de son onglet — et partage le
+  // cache de la page 1 tant qu'on n'a ni bougé ni filtré.
   const collectorsPageQ = useCollectorsLeaderboard(
     pages.collectors,
-    sorts.collectors,
+    'prestige',
+    filters.tiers.collectors,
+  )
+  const combatPageQ = useCombatLeaderboard(
+    pages.combat,
+    'prestige',
+    filters.tiers.combat,
   )
   const teamsPageQ = useTeamsLeaderboard(pages.teams)
-  const combatPageQ = useCombatLeaderboard(pages.combat, sorts.combat)
-  const prestigePageQ = usePrestigeLeaderboard(pages.prestige)
 
-  const scopes = useMemo(
-    () => ({
-      collectors: {
-        data: collectorsQ.data,
-        loading: collectorsQ.isLoading,
-        leader: collectorsQ.data?.entries[0]
-          ? {
-              name: collectorsQ.data.entries[0].user.username,
-              metric: t('page.leaderMetricCollection', {
-                pct: collectorsQ.data.entries[0].cardPercentage,
-              }),
-            }
-          : null,
-        mine: collectorsQ.data
-          ? {
-              rank:
-                collectorsQ.data.currentUserEntry?.rank ??
-                collectorsQ.data.entries.find((e) => e.user.id === me?.id)
-                  ?.rank ??
-                null,
-              sub: (() => {
-                const e =
-                  collectorsQ.data?.currentUserEntry ??
-                  collectorsQ.data?.entries.find((x) => x.user.id === me?.id)
-                if (!e) {
-                  return t('page.noRankYetCollectors')
-                }
-                return t('page.mineSubCollectors', {
-                  total: totalKnown(collectorsQ.data),
-                  pct: e.cardPercentage,
-                })
-              })(),
-            }
-          : null,
-      },
-      teams: {
-        data: teamsQ.data,
-        loading: teamsQ.isLoading,
-        leader: teamsQ.data?.entries[0]
-          ? {
-              name: teamsQ.data.entries[0].team.name,
-              metric: t('page.leaderMetricCollection', {
-                pct: teamsQ.data.entries[0].cardPercentage,
-              }),
-            }
-          : null,
-        mine: teamsQ.data
-          ? (() => {
-              const myTeamId = teamsQ.data?.currentUserTeamId ?? null
-              const inTop = myTeamId
-                ? teamsQ.data?.entries.find((e) => e.team.id === myTeamId)
-                : undefined
-              const mineEntry = inTop ?? teamsQ.data?.currentUserEntry
-              return {
-                rank: mineEntry?.rank ?? null,
-                sub: mineEntry
-                  ? t('page.mineSubTeams', {
-                      teamName: mineEntry.team.name,
-                      count: mineEntry.team.memberCount,
-                    })
-                  : t('page.noTeamYet'),
-              }
-            })()
-          : null,
-      },
-      combat: {
-        data: combatQ.data,
-        loading: combatQ.isLoading,
-        leader: combatQ.data?.entries[0]
-          ? {
-              name: combatQ.data.entries[0].user.username,
-              metric: t('page.leaderMetricCombat', {
-                palier: combatQ.data.entries[0].palier,
-                power: formatNumber(
-                  combatQ.data.entries[0].combatPower,
-                  locale,
-                ),
-              }),
-            }
-          : null,
-        mine: combatQ.data
-          ? (() => {
-              const e =
-                combatQ.data?.currentUserEntry ??
-                combatQ.data?.entries.find((x) => x.user.id === me?.id)
-              return {
-                rank: e?.rank ?? null,
-                sub: e
-                  ? t('page.mineSubCombat', {
-                      palier: e.palier,
-                      power: formatNumber(e.combatPower, locale),
-                    })
-                  : t('page.noRankYetCombat'),
-              }
-            })()
-          : null,
-      },
-      prestige: prestigeScope(
-        { data: prestigeQ.data, isLoading: prestigeQ.isLoading },
-        me?.id,
-        t,
-      ),
-    }),
-    [
-      collectorsQ.data,
-      collectorsQ.isLoading,
-      teamsQ.data,
-      teamsQ.isLoading,
-      combatQ.data,
-      combatQ.isLoading,
-      prestigeQ.data,
-      prestigeQ.isLoading,
-      me?.id,
-      locale,
-      t,
-    ],
-  )
-
-  const activePageQ = {
-    collectors: collectorsPageQ,
-    teams: teamsPageQ,
-    combat: combatPageQ,
-    prestige: prestigePageQ,
-  }[activeTab]
-  const activeData = activePageQ.data as
-    | LeaderboardResponse<unknown>
-    | undefined
-  const activeLoading = activePageQ.isLoading
-
-  const page = pages[activeTab]
-  const { totalCount, pageSize, pageCount, rangeFrom, rangeTo, showRange } =
-    pageWindow(activeData, page)
-  // « Y aller » de la barre « toi » : ouvre la page où tombe mon rang.
-  const jumpToRank = (rank: number) => setPage(Math.ceil(rank / pageSize))
-
-  const isMe = (
-    entry: CollectorEntry | TeamEntry | CombatEntry | PrestigeEntry,
-  ) => {
+  const isMe = (entry: AnyEntry) => {
     if (!me) {
       return false
     }
@@ -352,88 +292,142 @@ function LeaderboardPage() {
     return entry.user.id === me.id
   }
 
+  const mine = {
+    collectors: findMine(collectorsQ.data, isMe),
+    combat: findMine(combatQ.data, isMe),
+    teams: findMine(teamsQ.data, isMe),
+  }
+  const tabInfo = {
+    collectors: {
+      count: collectorsQ.data?.totalCount ?? null,
+      myRank: mine.collectors?.rank ?? null,
+    },
+    combat: {
+      count: combatQ.data?.totalCount ?? null,
+      myRank: mine.combat?.rank ?? null,
+    },
+    teams: {
+      count: teamsQ.data?.totalCount ?? null,
+      myRank: mine.teams?.rank ?? null,
+    },
+  }
+  return {
+    full: { collectors: collectorsQ, combat: combatQ, teams: teamsQ },
+    list: {
+      collectors: collectorsPageQ,
+      combat: combatPageQ,
+      teams: teamsPageQ,
+    },
+    isMe,
+    mine,
+    tabInfo,
+  }
+}
+
+/** Ma position dans l'onglet affiché, à droite du titre — rien si non classé. */
+function HeaderPosition({
+  mine,
+  total,
+}: {
+  mine: AnyEntry | null
+  total: number
+}) {
+  if (!mine || total === 0) {
+    return null
+  }
+  return (
+    <MyPositionPill
+      rank={mine.rank}
+      total={total}
+      name={'team' in mine ? mine.team.name : mine.user.username}
+      prestigeRank={'user' in mine ? mine.user.prestigeRank : null}
+    />
+  )
+}
+
+function LeaderboardPage() {
+  const { t } = useTranslation('leaderboard')
+  const { filters, activeTab, tierOf, pages, setPage, setTab, setTier } =
+    useLeaderboardView()
+  const { full, list, isMe, mine, tabInfo } = useLeaderboardQueries(
+    filters,
+    pages,
+  )
+
+  const fullData = full[activeTab].data as
+    | LeaderboardResponse<AnyEntry>
+    | undefined
+  const activePageQ = list[activeTab]
+  const activeData = activePageQ.data as
+    | LeaderboardResponse<AnyEntry>
+    | undefined
+  const activeLoading = activePageQ.isLoading
+
+  const tier = tierOf(activeTab)
+  const tiers = activeData?.prestigeTiers ?? fullData?.prestigeTiers ?? []
+  // Un filtre mémorisé sur un rang qui n'existe plus (ou plus pour cet
+  // onglet) : on revient au classement complet plutôt qu'à une liste vide.
+  const tierExists = tier === null || tiers.some((x) => x.prestigeRank === tier)
+  const tiersKnown = activeData?.prestigeTiers !== undefined
+  // biome-ignore lint/correctness/useExhaustiveDependencies: setTier ne change qu'avec l'onglet, déjà suivi
+  useEffect(() => {
+    if (tiersKnown && !tierExists) {
+      setTier(null)
+    }
+  }, [tiersKnown, tierExists, activeTab])
+
+  const page = pages[activeTab]
+  const totalCount = activeData?.totalCount ?? 0
+  const pageSize = activeData?.pageSize ?? 1
+  const pageCount = Math.ceil(totalCount / pageSize)
+  // Filtré, les rangs restent ceux du classement complet : la page où tombe
+  // un rang se compte depuis le début de la tranche.
+  const above = tier === null ? 0 : tierWindow(tiers, tier).above
+  const rangeFrom = above + (page - 1) * pageSize + 1
+  const rangeTo = rangeFrom + (activeData?.entries.length ?? 0) - 1
+  const jumpToRank = (rank: number) =>
+    setPage(Math.ceil((rank - above) / pageSize))
+
+  const myActive = mine[activeTab]
+  const myTier =
+    myActive && 'user' in myActive ? myActive.user.prestigeRank : null
+
   return (
     <PageShell>
-      <PageHeader title={t('page.title')} eyebrow={t('page.eyebrow')} />
+      <PageHeader
+        title={t('page.title')}
+        eyebrow={t('page.eyebrow')}
+        right={
+          <HeaderPosition mine={myActive} total={fullData?.totalCount ?? 0} />
+        }
+      />
 
-      <div
-        role="tablist"
-        aria-label={t('page.tabsAriaLabel')}
-        className="grid grid-cols-1 gap-[14px] md:grid-cols-2 xl:grid-cols-4"
-        onKeyDown={(ev) => {
-          if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') {
-            return
-          }
-          const order = TABS
-          const i = order.indexOf(activeTab)
-          const next =
-            ev.key === 'ArrowRight'
-              ? order[(i + 1) % order.length]
-              : order[(i - 1 + order.length) % order.length]
-          setActiveTab(next)
-          ev.preventDefault()
-          // Move focus to the newly active tab button for screen-reader users.
-          const target = (
-            ev.currentTarget as HTMLElement
-          ).querySelectorAll<HTMLButtonElement>('[role="tab"]')[
-            order.indexOf(next)
-          ]
-          target?.focus()
-        }}
-      >
-        {TABS.map((mode) => {
-          const s = scopes[mode]
-          return (
-            <ScopeCard
-              key={mode}
-              mode={mode}
-              active={activeTab === mode}
-              onSelect={() => setActiveTab(mode)}
-              title={tabTitle(mode)}
-              count={
-                s.data ? totalKnown(s.data as LeaderboardResponse<unknown>) : 0
-              }
-              countLabel={countLabelFor(
-                mode,
-                s.data ? totalKnown(s.data as LeaderboardResponse<unknown>) : 0,
-              )}
-              leaderName={s.leader?.name ?? null}
-              leaderMetric={s.leader?.metric ?? null}
-              mineRank={s.mine?.rank ?? null}
-              mineSub={s.mine?.sub ?? ''}
-              mineIsTop={s.mine?.rank === 1}
-              isLoading={s.loading || !s.data}
-            />
-          )
-        })}
-      </div>
+      <LeaderboardTabs active={activeTab} onChange={setTab} info={tabInfo} />
 
-      <div className="mx-1 mt-[26px] mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)]">
-        <span className="uppercase">
-          {showRange
-            ? t('page.entriesRangeHeader', {
-                from: rangeFrom,
-                to: rangeTo,
-                total: totalCount,
-                tabTitle: tabTitle(activeTab),
-              })
-            : t('page.entriesCountHeader', {
-                count: totalCount,
-                tabTitle: tabTitle(activeTab),
-              })}
-        </span>
-        <span className="opacity-[0.55]">
-          {t(headRightKey(activeTab, sorts))}
-        </span>
-      </div>
-
-      {isSortable(activeTab) && (
-        <SortToolbar
-          tab={activeTab}
-          value={sorts[activeTab]}
-          onChange={(sort) => setSort(activeTab, sort)}
+      {isTiered(activeTab) && (
+        <PrestigeDistribution
+          tiers={tiers}
+          selected={tierExists ? tier : null}
+          onSelect={setTier}
+          myTier={myTier}
         />
       )}
+
+      <div className="mx-1 mt-[26px] mb-3 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)]">
+        <span className="uppercase">
+          {listHeadLabel(t, {
+            tab: activeTab,
+            tier,
+            totalCount,
+            pageSize,
+            rangeFrom,
+            rangeTo,
+          })}
+        </span>
+        <span className="text-right opacity-[0.55]">
+          {t(HEAD_RIGHT_KEY[activeTab])}
+        </span>
+      </div>
 
       <div
         className={cn(
@@ -448,41 +442,10 @@ function LeaderboardPage() {
         )}
         {activeData?.totalCount === 0 && !activeLoading && (
           <div className="rounded-[16px] border border-[rgba(27,23,38,0.06)] bg-white p-10 text-center text-sm text-[rgba(27,23,38,0.5)]">
-            {t(
-              activeTab === 'prestige'
-                ? 'page.emptyStatePrestige'
-                : 'page.emptyState',
-            )}
+            {t('page.emptyState')}
           </div>
         )}
-
-        {/* Split rendering by mode for type-safe LeaderRow (discriminated union) */}
-        {activeTab === 'collectors' &&
-          collectorsPageQ.data?.entries.map((e) => (
-            <LeaderRow
-              key={e.user.id}
-              mode="collectors"
-              entry={e}
-              isMe={isMe(e)}
-            />
-          ))}
-        {activeTab === 'teams' &&
-          teamsPageQ.data?.entries.map((e) => (
-            <LeaderRow key={e.team.id} mode="teams" entry={e} isMe={isMe(e)} />
-          ))}
-        {activeTab === 'combat' &&
-          combatPageQ.data?.entries.map((e) => (
-            <LeaderRow key={e.user.id} mode="combat" entry={e} isMe={isMe(e)} />
-          ))}
-        {activeTab === 'prestige' &&
-          prestigePageQ.data?.entries.map((e) => (
-            <LeaderRow
-              key={e.user.id}
-              mode="prestige"
-              entry={e}
-              isMe={isMe(e)}
-            />
-          ))}
+        <ActiveRows tab={activeTab} list={list} isMe={isMe} />
       </div>
 
       <Pagination
@@ -492,38 +455,13 @@ function LeaderboardPage() {
         onPageChange={setPage}
       />
 
-      {/* Split rendering by mode for type-safe YouBar (discriminated union).
-          `currentUserEntry` n'est rempli que si je ne suis PAS sur la page
-          affichée : la barre suit donc la page, pas seulement le top. */}
-      {activeTab === 'collectors' && collectorsPageQ.data?.currentUserEntry && (
-        <YouBar
-          mode="collectors"
-          entry={collectorsPageQ.data.currentUserEntry}
-          entries={collectorsPageQ.data.entries}
-          total={totalKnown(collectorsPageQ.data)}
-          onJump={jumpToRank}
-          byPrestige={sorts.collectors === 'prestige'}
-        />
-      )}
-      {activeTab === 'teams' && teamsPageQ.data?.currentUserEntry && (
-        <YouBar
-          mode="teams"
-          entry={teamsPageQ.data.currentUserEntry}
-          entries={teamsPageQ.data.entries}
-          total={totalKnown(teamsPageQ.data)}
-          onJump={jumpToRank}
-        />
-      )}
-      {activeTab === 'combat' && combatPageQ.data?.currentUserEntry && (
-        <YouBar
-          mode="combat"
-          entry={combatPageQ.data.currentUserEntry}
-          entries={combatPageQ.data.entries}
-          total={totalKnown(combatPageQ.data)}
-          onJump={jumpToRank}
-          byPrestige={sorts.combat === 'prestige'}
-        />
-      )}
+      <ActiveYouBar
+        tab={activeTab}
+        list={list}
+        full={full}
+        total={totalCount}
+        onJump={jumpToRank}
+      />
     </PageShell>
   )
 }

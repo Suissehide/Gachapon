@@ -27,6 +27,7 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
         request.user.userID,
         request.query.page,
         request.query.sort,
+        request.query.prestige,
       )
     },
   )
@@ -64,6 +65,7 @@ export const leaderboardRouter: FastifyPluginCallbackZod = (fastify) => {
         request.user.userID,
         request.query.page,
         request.query.sort,
+        request.query.prestige,
       )
     },
   )

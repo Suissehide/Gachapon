@@ -123,7 +123,10 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     limit: number,
     offset: number,
     byPrestige = false,
+    prestigeRank?: number,
   ): Promise<CollectorRankingRowWithLevel[]> {
+    const filtered = prestigeRank !== undefined
+    const tier = prestigeRank ?? 0
     // Le tri par prestige ajoute une clé de tête ; sans lui, elle vaut 0 pour
     // tout le monde et l'ordre historique reste intact. Un paramètre lié, pas
     // un fragment SQL concaténé.
@@ -136,6 +139,7 @@ export class LeaderboardRepository implements ILeaderboardRepository {
         u."prestigeRank"
       FROM "UserCard" uc
       JOIN "User" u ON u."id" = uc."userId"
+      WHERE (${filtered} = false OR u."prestigeRank" = ${tier})
       GROUP BY uc."userId", u."level", u."prestigeRank"
       ORDER BY
         CASE WHEN ${byPrestige} THEN u."prestigeRank" ELSE 0 END DESC,
@@ -170,6 +174,24 @@ export class LeaderboardRepository implements ILeaderboardRepository {
       SELECT COUNT(DISTINCT "userId")::bigint AS count FROM "UserCard"
     `
     return Number(rows[0]?.count ?? 0)
+  }
+
+  async countCollectorsByPrestige(): Promise<
+    { prestigeRank: number; count: number }[]
+  > {
+    const rows = await this.#prisma.$queryRaw<
+      { prestigeRank: number; count: bigint }[]
+    >`
+      SELECT u."prestigeRank", COUNT(*)::bigint AS count
+      FROM (SELECT DISTINCT "userId" FROM "UserCard") c
+      JOIN "User" u ON u."id" = c."userId"
+      GROUP BY u."prestigeRank"
+      ORDER BY u."prestigeRank" DESC
+    `
+    return rows.map((r) => ({
+      prestigeRank: r.prestigeRank,
+      count: Number(r.count),
+    }))
   }
 
   async countCollectorsAhead(

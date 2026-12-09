@@ -58,16 +58,22 @@ export interface ILeaderboardRepository {
   countPrestigedAhead(row: PrestigeRankingRow): Promise<number>
   countActiveCards(): Promise<ActiveCardCounts>
   /** `byPrestige` : rang de prestige d'abord, la collection ensuite. */
+  /** `prestigeRank` : ne garder que les collectionneurs de ce rang. */
   getCollectorRankingWithLevel(
     limit: number,
     offset: number,
     byPrestige?: boolean,
+    prestigeRank?: number,
   ): Promise<CollectorRankingRowWithLevel[]>
   getCurrentUserCollectorRow(
     userId: string,
   ): Promise<CollectorRankingRowWithLevel | null>
   /** Joueurs qui possèdent au moins une carte — ceux que le classement range. */
   countCollectors(): Promise<number>
+  /** Collectionneurs par rang de prestige, du plus haut au plus bas. */
+  countCollectorsByPrestige(): Promise<
+    { prestigeRank: number; count: number }[]
+  >
   countCollectorsAhead(
     row: {
       userId: string

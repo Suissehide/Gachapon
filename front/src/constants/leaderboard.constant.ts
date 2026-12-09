@@ -38,6 +38,9 @@ export type PrestigeEntry = {
   prestigeRank: number
 }
 
+/** Effectif d'un rang de prestige parmi les classés (0 = sans prestige). */
+export type PrestigeTier = { prestigeRank: number; count: number }
+
 export type LeaderboardResponse<E> = {
   entries: E[]
   currentUserEntry: E | null
@@ -48,6 +51,26 @@ export type LeaderboardResponse<E> = {
   pageSize: number
   /** Set only by the teams endpoint. */
   currentUserTeamId?: string | null
+  /**
+   * Collectionneurs et Combats : classés par rang de prestige, du plus haut
+   * au plus bas, sur tout le classement (filtre ou pas).
+   */
+  prestigeTiers?: PrestigeTier[]
+}
+
+/**
+ * Où commence un rang de prestige dans le classement « prestige d'abord » :
+ * nombre de classés au-dessus, et effectif du rang (miroir du back).
+ */
+export function tierWindow(tiers: PrestigeTier[], prestigeRank: number) {
+  let above = 0
+  for (const t of tiers) {
+    if (t.prestigeRank > prestigeRank) {
+      above += t.count
+    }
+  }
+  const count = tiers.find((t) => t.prestigeRank === prestigeRank)?.count ?? 0
+  return { above, count }
 }
 
 /** « 6-7 · 57/150 » : l'étage parle au joueur, le compte situe sur la campagne. */

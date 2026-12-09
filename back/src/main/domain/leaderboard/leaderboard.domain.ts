@@ -7,6 +7,8 @@ import type {
   LeaderboardResponse,
   LeaderboardSort,
   PrestigeEntry,
+  PrestigeLeaderboardResponse,
+  PrestigeTier,
   TeamEntry,
 } from '../../types/domain/leaderboard/leaderboard.domain.interface'
 import { LEADERBOARD_PAGE_SIZE } from '../../types/domain/leaderboard/leaderboard.domain.interface'
@@ -33,6 +35,21 @@ const TEAM_RANKING_CACHE_KEY = 'leaderboard:teams:ranking'
 /** Assez court pour qu'un joueur ne voie jamais un rang qu'il sente figé. */
 const TEAM_RANKING_TTL_SECONDS = 60
 
+/**
+ * Où commence un rang de prestige dans le classement « prestige d'abord » :
+ * le nombre de classés au-dessus, et l'effectif du rang lui-même.
+ */
+function tierWindow(tiers: PrestigeTier[], prestigeRank: number) {
+  let above = 0
+  for (const t of tiers) {
+    if (t.prestigeRank > prestigeRank) {
+      above += t.count
+    }
+  }
+  const count = tiers.find((t) => t.prestigeRank === prestigeRank)?.count ?? 0
+  return { above, count }
+}
+
 /** Une équipe notée, réduite à ce que les deux vues affichent. */
 type RankedTeam = Omit<TeamEntry, 'rank'>
 
@@ -58,21 +75,31 @@ export class LeaderboardDomain implements ILeaderboardDomain {
     currentUserId: string,
     page: number,
     sort: LeaderboardSort = 'progress',
-  ): Promise<LeaderboardResponse<CollectorEntry>> {
-    const byPrestige = sort === 'prestige'
+    prestige?: number,
+  ): Promise<PrestigeLeaderboardResponse<CollectorEntry>> {
+    // Un filtre de prestige n'a de sens que dans l'ordre « prestige d'abord » :
+    // c'est lui qui rend les rangs du filtre contigus dans le classement.
+    const filtered = prestige !== undefined
+    const byPrestige = filtered || sort === 'prestige'
     const offset = (page - 1) * LEADERBOARD_PAGE_SIZE
     const { total, variantEligible } =
       await this.#leaderboardRepository.countActiveCards()
     const totalPossibleVariants = total - variantEligible + variantEligible * 3
 
-    const [topRows, totalCount] = await Promise.all([
+    const [topRows, allCount, prestigeTiers] = await Promise.all([
       this.#leaderboardRepository.getCollectorRankingWithLevel(
         LEADERBOARD_PAGE_SIZE,
         offset,
         byPrestige,
+        prestige,
       ),
       this.#leaderboardRepository.countCollectors(),
+      this.#leaderboardRepository.countCollectorsByPrestige(),
     ])
+    const window = filtered
+      ? tierWindow(prestigeTiers, prestige)
+      : { above: 0, count: allCount }
+    const totalCount = window.count
     const topUserIds = topRows.map((r) => r.userId)
 
     const includesMe = topUserIds.includes(currentUserId)
@@ -114,7 +141,9 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       }
     }
 
-    const entries = topRows.map((r, i) => toEntry(r, offset + i + 1))
+    const entries = topRows.map((r, i) =>
+      toEntry(r, window.above + offset + i + 1),
+    )
 
     let currentUserEntry: CollectorEntry | null = null
     if (!includesMe) {
@@ -122,7 +151,8 @@ export class LeaderboardDomain implements ILeaderboardDomain {
         await this.#leaderboardRepository.getCurrentUserCollectorRow(
           currentUserId,
         )
-      if (myRow) {
+      // Filtré sur un autre rang de prestige que le mien : je n'y figure pas.
+      if (myRow && (!filtered || myRow.prestigeRank === prestige)) {
         const ahead = await this.#leaderboardRepository.countCollectorsAhead(
           {
             userId: currentUserId,
@@ -142,6 +172,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       totalCount,
       page,
       pageSize: LEADERBOARD_PAGE_SIZE,
+      prestigeTiers,
     }
   }
 
@@ -371,7 +402,8 @@ export class LeaderboardDomain implements ILeaderboardDomain {
     currentUserId: string,
     page: number,
     sort: LeaderboardSort = 'progress',
-  ): Promise<LeaderboardResponse<CombatEntry>> {
+    prestige?: number,
+  ): Promise<PrestigeLeaderboardResponse<CombatEntry>> {
     const offset = (page - 1) * LEADERBOARD_PAGE_SIZE
     const [maxPalier, stagesOrdered, activeUserIds] = await Promise.all([
       this.#leaderboardRepository.countCampaignStages(),
@@ -390,6 +422,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
         totalCount: 0,
         page,
         pageSize: LEADERBOARD_PAGE_SIZE,
+        prestigeTiers: [],
       }
     }
 
@@ -452,7 +485,8 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       return { userId, palier, stage, combatPower, prestigeRank }
     })
 
-    const byPrestige = sort === 'prestige'
+    const filtered = prestige !== undefined
+    const byPrestige = filtered || sort === 'prestige'
     scored.sort((a, b) => {
       // Tri par prestige : on ne compare le combat qu'entre joueurs du même
       // rang de prestige.
@@ -496,25 +530,41 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       }
     }
 
-    const entries = scored
+    const tierCounts = new Map<number, number>()
+    for (const s of scored) {
+      tierCounts.set(s.prestigeRank, (tierCounts.get(s.prestigeRank) ?? 0) + 1)
+    }
+    const prestigeTiers: PrestigeTier[] = [...tierCounts]
+      .map(([prestigeRank, count]) => ({ prestigeRank, count }))
+      .sort((a, b) => b.prestigeRank - a.prestigeRank)
+
+    // Trié prestige d'abord, un rang de prestige est une tranche CONTIGUË :
+    // les rangs filtrés restent ceux du classement complet.
+    const window = filtered
+      ? tierWindow(prestigeTiers, prestige)
+      : { above: 0, count: scored.length }
+    const visible = scored.slice(window.above, window.above + window.count)
+
+    const entries = visible
       .slice(offset, offset + LEADERBOARD_PAGE_SIZE)
-      .map((s, i) => toEntry(s, offset + i + 1))
+      .map((s, i) => toEntry(s, window.above + offset + i + 1))
 
     let currentUserEntry: CombatEntry | null = null
     if (!entries.find((e) => e.user.id === currentUserId)) {
-      const myIndex = scored.findIndex((s) => s.userId === currentUserId)
-      const myScored = myIndex >= 0 ? scored[myIndex] : undefined
+      const myIndex = visible.findIndex((s) => s.userId === currentUserId)
+      const myScored = myIndex >= 0 ? visible[myIndex] : undefined
       if (myScored) {
-        currentUserEntry = toEntry(myScored, myIndex + 1)
+        currentUserEntry = toEntry(myScored, window.above + myIndex + 1)
       }
     }
 
     return {
       entries,
       currentUserEntry,
-      totalCount: scored.length,
+      totalCount: window.count,
       page,
       pageSize: LEADERBOARD_PAGE_SIZE,
+      prestigeTiers,
     }
   }
 }
