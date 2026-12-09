@@ -64,15 +64,15 @@ export function PrestigeDistribution({
   }
 
   return (
-    <div className="mt-[18px] rounded-[16px] border border-[rgba(27,23,38,0.07)] bg-white px-[14px] pt-3 pb-[14px]">
-      <div className="mb-[10px] flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)] uppercase">
+    <div className="mt-3 rounded-[16px] border border-[rgba(27,23,38,0.07)] bg-white px-3 pt-2.5 pb-2">
+      <div className="flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)] uppercase">
         <span>{t('distribution.title')}</span>
         <button
           type="button"
           onClick={() => onSelect(null)}
           aria-pressed={selected === null}
           className={cn(
-            'shrink-0 whitespace-nowrap rounded-full px-[9px] py-1 font-bold tracking-[0.12em] uppercase transition-colors',
+            'shrink-0 cursor-pointer whitespace-nowrap rounded-full px-[9px] py-1 font-bold tracking-[0.12em] uppercase transition-colors',
             selected === null
               ? 'bg-[#1b1726] text-white'
               : 'text-[rgba(27,23,38,0.5)] hover:text-[#1b1726]',
@@ -81,7 +81,10 @@ export function PrestigeDistribution({
           {t('distribution.all', { count: total })}
         </button>
       </div>
-      <div className="flex gap-1 overflow-x-auto pt-2">
+      {/* `overflow-x-auto` rogne aussi en hauteur : la marge intérieure laisse
+          la place à l'anneau du segment choisi (4 px), à son survol et à la
+          pastille « toi » ; la marge négative garde l'alignement. */}
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pt-2.5 pb-1">
         {tiers.map((tier) => {
           const on = selected === tier.prestigeRank
           const label =
@@ -100,7 +103,7 @@ export function PrestigeDistribution({
               onClick={() => onSelect(on ? null : tier.prestigeRank)}
               style={{ ...tierStyle(tier.prestigeRank), flexGrow: tier.count }}
               className={cn(
-                'relative flex h-[50px] min-w-[58px] basis-0 flex-col items-start justify-center rounded-[10px] px-[10px] transition-[opacity,transform,box-shadow] duration-200 hover:-translate-y-[2px] motion-reduce:transform-none',
+                'relative flex h-[50px] cursor-pointer min-w-[58px] basis-0 flex-col items-start justify-center rounded-[10px] px-[10px] transition-[opacity,transform,box-shadow] duration-200 hover:-translate-y-[2px] motion-reduce:transform-none',
                 on && 'shadow-[0_0_0_2px_#fff,0_0_0_4px_#1b1726]',
                 selected !== null && !on && 'opacity-35',
               )}

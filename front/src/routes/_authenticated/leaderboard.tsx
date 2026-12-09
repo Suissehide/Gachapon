@@ -413,7 +413,13 @@ function LeaderboardPage() {
         />
       )}
 
-      <div className="mx-1 mt-[26px] mb-3 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)]">
+      <div
+        className={cn(
+          // Sous la répartition par prestige, l'encart sépare déjà : moins d'air.
+          isTiered(activeTab) ? 'mt-4' : 'mt-[26px]',
+          'mx-1 mb-3 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)]',
+        )}
+      >
         <span className="uppercase">
           {listHeadLabel(t, {
             tab: activeTab,
