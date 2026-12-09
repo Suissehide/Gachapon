@@ -29,6 +29,7 @@ type Clock = {
 const QUIET_FX: TickFx = {
   hits: [],
   events: [],
+  afflictions: [],
   ult: null,
   zones: [],
   shoves: [],

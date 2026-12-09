@@ -261,6 +261,7 @@
     "summon": "Invocation",
     "elapsed": "Temps de combat écoulé",
     "level": "Niv. {{level}}",
+    "resisted": "résiste",
     "status": {
       "ATK_UP": "ATQ +",
       "DEF_UP": "DEF +",

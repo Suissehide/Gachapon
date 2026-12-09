@@ -39,6 +39,7 @@ import {
 } from '../../shared/tcg-card/TcgCardFace.tsx'
 import { type BoardTheme, themeOf } from './boardThemes.ts'
 import {
+  type Affliction,
   boardCells,
   type Cell,
   cell,
@@ -125,6 +126,14 @@ const HIT_TINT = new Color('#ff5a78')
 const BLAST_COLOR = '#f97316'
 const ARRIVAL_COLOR = '#a855f7'
 const DUST_COLOR = '#d6c7a8'
+/** Statuts : vert pour un bonus, violet pour un malus, gris pour un statut repoussé. */
+const BUFF_COLOR = '#059669'
+const DEBUFF_COLOR = '#7c3aed'
+const RESIST_COLOR = '#64748b'
+const BUFF_TINT = new Color('#6ee7b7')
+const DEBUFF_TINT = new Color('#a78bfa')
+/** Durée de l'annonce d'un statut à vitesse normale, en ms. */
+const STAMP_MS = 1500
 /** Durée de l'arc d'un bond, en secondes. */
 const LEAP_SEC = 0.7
 
@@ -141,6 +150,9 @@ const BUFFS = new Set([
   'REFLECT',
   'SHIELD',
 ])
+
+const statusColor = (status: string) =>
+  BUFFS.has(status) ? BUFF_COLOR : DEBUFF_COLOR
 
 function cellWorld({ c, r }: Cell): [number, number] {
   return [c * 1.5 - 4.5, (r + (c % 2 ? 0.5 : 0) - 3.5) * SQ3]
@@ -165,6 +177,9 @@ type Anim = {
   reach: number
   hitAt: number
   absorbAt: number
+  /** Statut reçu : la carte prend brièvement sa teinte. */
+  statusAt: number
+  statusTint: Color
   cast: number
   dead: number
   phase: number
@@ -184,6 +199,8 @@ const newAnim = (): Anim => ({
   reach: 0,
   hitAt: -10,
   absorbAt: -10,
+  statusAt: -10,
+  statusTint: DEBUFF_TINT,
   cast: 0,
   dead: 0,
   phase: Math.random() * 6,
@@ -214,6 +231,34 @@ type Effect = {
   high?: boolean
 }
 type FloatFx = FxEvent & { id: number; slot: number; delayMs: number }
+/** Annonce d'un statut : `stack` range les annonces simultanées d'une unité. */
+type TagFx = Affliction & {
+  id: number
+  stack: number
+  delayMs: number
+  durMs: number
+}
+
+/**
+ * Ce que le sol montre d'un statut : un bonus monte en colonne, un malus
+ * s'étale en onde, un statut repoussé ne laisse qu'une petite onde grise.
+ */
+function statusGround(
+  af: Affliction,
+  at: [number, number],
+  start: number,
+): Omit<Effect, 'id'> {
+  const lands = !af.resisted
+  return {
+    kind: lands && BUFFS.has(af.status) ? 'rise' : 'ring',
+    from: at,
+    to: at,
+    color: lands ? statusColor(af.status) : RESIST_COLOR,
+    at: start,
+    dur: 0.7,
+    size: lands ? 1.35 : 0.9,
+  }
+}
 
 // ── Texture d'une carte ──────────────────────────────────────────────────────
 
@@ -798,13 +843,56 @@ function FloatLabel({ fx }: { fx: FloatFx }) {
   )
 }
 
+/**
+ * Le statut posé s'annonce en tampon sur la carte, sous sa jauge, puis remonte
+ * se ranger dans sa pastille : on voit ce qui vient d'arriver, et où le retrouver.
+ */
+function StatusTag({ tag }: { tag: TagFx }) {
+  const { t } = useTranslation('combat')
+  const [Icon, Trend] = STATUS_ICON[tag.status] ?? [CircleHelp]
+  const tone = tag.resisted ? RESIST_COLOR : statusColor(tag.status)
+  const label = t(`grid.status.${tag.status}`, tag.status)
+  return (
+    <span
+      className={cn(
+        'grid-stamp absolute top-full left-1/2 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-white py-0.5 pr-2 pl-0.5 font-display text-[13px] leading-none font-extrabold text-white shadow-[0_3px_10px_rgba(27,23,38,0.45)]',
+        tag.resisted && 'resisted',
+      )}
+      style={{
+        backgroundColor: tone,
+        marginTop: 26 + tag.stack * 25,
+        animationDelay: `${tag.delayMs}ms`,
+        animationDuration: `${tag.durMs}ms`,
+      }}
+    >
+      <span
+        className="flex h-[18px] items-center justify-center rounded-full bg-white px-[3px]"
+        style={{ color: tone }}
+      >
+        <Icon className="h-3 w-3" strokeWidth={3} />
+        {Trend && <Trend className="-ml-px h-3 w-3" strokeWidth={3.5} />}
+      </span>
+      {tag.resisted ? (
+        <>
+          <span className="line-through decoration-2 opacity-70">{label}</span>
+          {t('grid.resisted')}
+        </>
+      ) : (
+        label
+      )}
+    </span>
+  )
+}
+
 function UnitHud({
   fighter,
   floats,
+  tags,
   placing,
 }: {
   fighter: Fighter
   floats: FloatFx[]
+  tags: TagFx[]
   placing: boolean
 }) {
   const { t } = useTranslation('combat')
@@ -841,6 +929,9 @@ function UnitHud({
       {floats.map((fx) => (
         <FloatLabel key={fx.id} fx={fx} />
       ))}
+      {tags.map((tag) => (
+        <StatusTag key={tag.id} tag={tag} />
+      ))}
       {fighter.alive && chips.some((s) => s.id === 'TAUNT') && (
         // La provocation change la cible : elle se lit de loin, pas en pastille.
         <span
@@ -856,18 +947,20 @@ function UnitHud({
           {chips.map((s) => {
             const [StatusIcon, Trend] = STATUS_ICON[s.id] ?? [CircleHelp]
             return (
+              // Clé par échéance : un statut reposé rejoue son entrée.
               <span
-                key={s.id}
+                key={`${s.id}:${s.until}`}
                 role="img"
                 aria-label={t(`grid.status.${s.id}`, s.id)}
-                className={cn(
-                  'flex h-[15px] items-center rounded-[4px] border border-white px-[2px] text-white shadow-[0_1px_3px_rgba(27,23,38,0.35)]',
-                  BUFFS.has(s.id) ? 'bg-[#047857]' : 'bg-[#be123c]',
-                )}
+                className="grid-chip flex h-[17px] items-center rounded-[5px] border border-white px-[2px] text-white shadow-[0_1px_3px_rgba(27,23,38,0.35)]"
+                style={{ backgroundColor: statusColor(s.id) }}
               >
-                <StatusIcon className="h-[10px] w-[10px]" strokeWidth={2.75} />
+                <StatusIcon className="h-[11px] w-[11px]" strokeWidth={2.75} />
                 {Trend && (
-                  <Trend className="-ml-px h-[9px] w-[9px]" strokeWidth={3.5} />
+                  <Trend
+                    className="-ml-px h-[10px] w-[10px]"
+                    strokeWidth={3.5}
+                  />
                 )}
               </span>
             )
@@ -940,6 +1033,7 @@ function UnitPiece({
   placing,
   tickMs,
   floats,
+  tags,
   onClick,
 }: {
   fighter: Fighter
@@ -949,6 +1043,7 @@ function UnitPiece({
   placing: boolean
   tickMs: number
   floats: FloatFx[]
+  tags: TagFx[]
   onClick?: () => void
 }) {
   const root = useRef<Group>(null)
@@ -1031,8 +1126,11 @@ function UnitPiece({
     // Coup reçu : l'illustration vire brièvement au rouge.
     if (art.current?.map) {
       art.current.color.set('#fff')
+      const marked = pulse(now, anim.statusAt, 0.6)
       if (hit >= 0) {
         art.current.color.lerp(HIT_TINT, 1 - hit)
+      } else if (marked >= 0) {
+        art.current.color.lerp(anim.statusTint, (1 - marked) * 0.75)
       }
     }
     if (light.current) {
@@ -1134,7 +1232,12 @@ function UnitPiece({
         {/* L'habillage suit l'échelle du plateau : sur un petit écran les
             jauges ne doivent pas recouvrir les cartes voisines. */}
         <div style={{ transform: `scale(${hudScale})` }}>
-          <UnitHud fighter={fighter} floats={floats} placing={placing} />
+          <UnitHud
+            fighter={fighter}
+            floats={floats}
+            tags={tags}
+            placing={placing}
+          />
         </div>
       </Html>
       {/* Une étiquette à part, au-dessus de tout l'habillage : drei ne recalcule
@@ -1473,6 +1576,7 @@ export function GridBattleScene({
   const slots = useRef<Record<string, number>>({})
   const [effects, setEffects] = useState<Effect[]>([])
   const [floats, setFloats] = useState<FloatFx[]>([])
+  const [tags, setTags] = useState<TagFx[]>([])
   const cells = useMemo(() => boardCells(board), [board])
   const obstacles = useMemo(() => obstacleCells(board), [board])
   const theme = themeOf(board.theme)
@@ -1500,6 +1604,7 @@ export function GridBattleScene({
     if (!fx) {
       setEffects((prev) => (prev.length > 0 ? [] : prev))
       setFloats((prev) => (prev.length > 0 ? [] : prev))
+      setTags((prev) => (prev.length > 0 ? [] : prev))
       return
     }
     const animOf = (id: string) => getAnim(anims.current, id)
@@ -1659,10 +1764,36 @@ export function GridBattleScene({
       }
     })
 
+    // Statuts : le tampon part après le coup qui les porte, l'un après l'autre.
+    const stamp = Math.max(900, (STAMP_MS * tickMs) / 250)
+    const stacks: Record<string, number> = {}
+    const stamped = fx.afflictions.map((af): TagFx => {
+      const stack = stacks[af.target] ?? 0
+      stacks[af.target] = stack + 1
+      const delay = (delays[af.target] ?? 0) + 0.12 + stack * 0.14
+      const target = byId(af.target)
+      if (target) {
+        if (!af.resisted) {
+          const anim = animOf(af.target)
+          anim.statusAt = now + delay
+          anim.statusTint = BUFFS.has(af.status) ? BUFF_TINT : DEBUFF_TINT
+        }
+        add(statusGround(af, cellWorld(target), now + delay))
+      }
+      return {
+        ...af,
+        id: nextId.current++,
+        stack: stack % 3,
+        delayMs: delay * 1000,
+        durMs: stamp,
+      }
+    })
+
     setEffects((prev) => [
       ...prev.filter((e) => e.at + e.dur > now - 0.3),
       ...spawned,
     ])
+    setTags((prev) => [...prev.slice(-20), ...stamped])
     // Les nombres vivent 1,2 s : on garde ceux des derniers pas de temps.
     setFloats((prev) => [...prev.slice(-30), ...labels])
   }, [frame, fighters, tickMs, obstacles])
@@ -1696,6 +1827,39 @@ export function GridBattleScene({
         28% { transform: translate(-50%, -10px) scale(1); opacity: 1 }
         75% { transform: translate(-50%, -30px) scale(1); opacity: 1 }
         100% { transform: translate(-50%, -44px) scale(0.9); opacity: 0 }
+      }
+      @keyframes gridStamp {
+        0% { transform: translate(-50%, -22px) scale(1.9) rotate(-8deg); opacity: 0 }
+        9% { transform: translate(-50%, 0) scale(0.9) rotate(-3deg); opacity: 1 }
+        16% { transform: translate(-50%, 0) scale(1.08) rotate(-2deg) }
+        24% { transform: translate(-50%, 0) scale(1) rotate(-2deg) }
+        74% { transform: translate(-50%, 0) scale(1) rotate(-2deg); opacity: 1 }
+        100% { transform: translate(-50%, -30px) scale(0.25) rotate(0); opacity: 0 }
+      }
+      @keyframes gridResist {
+        0% { transform: translate(-50%, -22px) scale(1.9) rotate(-8deg); opacity: 0 }
+        9% { transform: translate(-50%, 0) scale(0.9) rotate(-3deg); opacity: 1 }
+        20% { transform: translate(calc(-50% - 5px), 0) rotate(-2deg) }
+        28% { transform: translate(calc(-50% + 5px), 0) rotate(-2deg) }
+        36% { transform: translate(-50%, 0) rotate(-2deg) }
+        70% { transform: translate(-50%, 0) rotate(-2deg); opacity: 1 }
+        100% { transform: translate(-50%, 16px) rotate(-2deg); opacity: 0 }
+      }
+      @keyframes gridFade {
+        0%, 100% { transform: translate(-50%, 0); opacity: 0 }
+        15%, 75% { transform: translate(-50%, 0); opacity: 1 }
+      }
+      @keyframes gridChipIn {
+        0% { transform: scale(0); }
+        60% { transform: scale(1.35); }
+        100% { transform: scale(1); }
+      }
+      .grid-stamp { animation: gridStamp 1500ms cubic-bezier(0.2, 0.8, 0.3, 1) both }
+      .grid-stamp.resisted { animation-name: gridResist }
+      .grid-chip { animation: gridChipIn 420ms ease-out both }
+      @media (prefers-reduced-motion: reduce) {
+        .grid-stamp, .grid-stamp.resisted { animation-name: gridFade }
+        .grid-chip { animation: none }
       }`}</style>
       <Canvas
         orthographic
@@ -1765,6 +1929,7 @@ export function GridBattleScene({
             placing={placing}
             tickMs={placing ? 400 : tickMs}
             floats={floats.filter((fl) => fl.target === f.id)}
+            tags={tags.filter((tag) => tag.target === f.id)}
             onClick={placing ? () => onCellClick(cell(f.c, f.r)) : undefined}
           />
         ))}
