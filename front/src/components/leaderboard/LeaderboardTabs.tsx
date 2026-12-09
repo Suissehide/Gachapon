@@ -77,7 +77,7 @@ export function LeaderboardTabs({ active, onChange, info }: Props) {
             className={cn(
               // Sur mobile, les trois onglets tiennent sur une ligne : titre et rang
               // empilés, sans icône ni compteur.
-              'flex min-w-0 flex-col items-start gap-1 rounded-[14px] border-[1.5px] px-3 py-2 text-left transition-[border-color,box-shadow] duration-200 sm:flex-row sm:items-center sm:gap-[11px] sm:px-[14px] sm:py-[10px]',
+              'flex min-w-0 cursor-pointer flex-col items-start gap-1 rounded-[14px] border-[1.5px] px-3 py-2 text-left transition-[border-color,box-shadow] duration-200 sm:flex-row sm:items-center sm:gap-[11px] sm:px-[14px] sm:py-[10px]',
               on
                 ? 'border-[#f5b942] bg-[linear-gradient(135deg,#fffbeb,#fff)] shadow-[0_12px_26px_-16px_rgba(245,158,11,0.5)]'
                 : 'border-[rgba(27,23,38,0.07)] bg-white hover:border-[rgba(27,23,38,0.14)]',
