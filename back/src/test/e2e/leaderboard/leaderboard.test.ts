@@ -380,6 +380,87 @@ describe('Leaderboard routes', () => {
       expect(far.totalCount).toBe(first.totalCount)
     })
 
+    describe('répartition et filtre par prestige', () => {
+      type Tiered = Page & {
+        entries: Array<{ rank: number; user: { id: string; prestigeRank: number } }>
+        prestigeTiers: Array<{ prestigeRank: number; count: number }>
+      }
+      const fetchTiered = async (path: string, query: string) => {
+        const res = await app.inject({
+          method: 'GET',
+          url: `${path}?${query}`,
+          headers: { cookie: cookies },
+        })
+        expect(res.statusCode).toBe(200)
+        return res.json() as Tiered
+      }
+      const fetchAll = async (path: string, query: string) => {
+        const first = await fetchTiered(path, `page=1&${query}`)
+        const all = [...first.entries]
+        const pages = Math.ceil(first.totalCount / first.pageSize)
+        for (let p = 2; p <= pages; p++) {
+          all.push(...(await fetchTiered(path, `page=${p}&${query}`)).entries)
+        }
+        return { first, all }
+      }
+
+      beforeAll(async () => {
+        // Trois des collectionneurs à égalité passent prestige 2 : ils doivent
+        // former une tranche à part, en tête du classement « prestige ».
+        const { postgresOrm } = (app as any).iocContainer
+        await postgresOrm.prisma.user.updateMany({
+          where: { username: { in: [0, 1, 2].map((i) => `lbpage${i}${suffix}`) } },
+          data: { prestigeRank: 2 },
+        })
+      })
+
+      it.each(['/leaderboard/collectors', '/leaderboard/combat'])(
+        '%s — la répartition couvre tout le classement, du plus haut prestige au plus bas',
+        async (path) => {
+          const body = await fetchTiered(path, 'page=1')
+          const sum = body.prestigeTiers.reduce((n, t) => n + t.count, 0)
+          expect(sum).toBe(body.totalCount)
+          const ranks = body.prestigeTiers.map((t) => t.prestigeRank)
+          expect(ranks).toEqual([...ranks].sort((a, b) => b - a))
+        },
+      )
+
+      it.each(['/leaderboard/collectors', '/leaderboard/combat'])(
+        '%s — un rang filtré est la même tranche que dans le classement « prestige », rangs compris',
+        async (path) => {
+          const { all: full, first } = await fetchAll(path, 'sort=prestige')
+          for (const tier of first.prestigeTiers) {
+            const { all: slice, first: f } = await fetchAll(
+              path,
+              `prestige=${tier.prestigeRank}`,
+            )
+            expect(f.totalCount).toBe(tier.count)
+            const expected = full.filter(
+              (e) => e.user.prestigeRank === tier.prestigeRank,
+            )
+            expect(slice.map((e) => [e.user.id, e.rank])).toEqual(
+              expected.map((e) => [e.user.id, e.rank]),
+            )
+          }
+        },
+      )
+
+      it("filtré sur un autre prestige que le mien, je n'ai pas de barre « toi »", async () => {
+        const body = await fetchTiered('/leaderboard/collectors', 'prestige=2')
+        expect(body.entries.some((e) => e.user.id === myUserId)).toBe(false)
+        expect(body.currentUserEntry).toBeNull()
+      })
+
+      it.each(['-1', 'abc'])('prestige=%s — 400', async (prestige) => {
+        const res = await app.inject({
+          method: 'GET',
+          url: `/leaderboard/collectors?prestige=${prestige}`,
+          headers: { cookie: cookies },
+        })
+        expect(res.statusCode).toBe(400)
+      })
+    })
+
     it.each(['0', '-1', 'abc'])('page=%s — 400', async (page) => {
       const res = await app.inject({
         method: 'GET',

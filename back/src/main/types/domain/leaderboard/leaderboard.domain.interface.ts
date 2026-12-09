@@ -41,6 +41,9 @@ export type PrestigeEntry = {
   prestigeRank: number
 }
 
+/** Effectif d'un rang de prestige parmi les classés (0 = sans prestige). */
+export type PrestigeTier = { prestigeRank: number; count: number }
+
 export type LeaderboardResponse<E> = {
   entries: E[]
   currentUserEntry: E | null
@@ -52,6 +55,17 @@ export type LeaderboardResponse<E> = {
   /** Set only by the teams endpoint — lets the front highlight "my team"
    *  even when it's in the top entries (no other way to know). */
   currentUserTeamId?: string | null
+  /**
+   * Collectionneurs et Combats : combien de classés à chaque rang de prestige,
+   * du plus haut au plus bas — sur TOUT le classement, filtre ou pas. De quoi
+   * dessiner la répartition et situer un rang filtré dans le classement global.
+   */
+  prestigeTiers?: PrestigeTier[]
+}
+
+/** Collectionneurs et Combats : la répartition par prestige est toujours là. */
+export type PrestigeLeaderboardResponse<E> = LeaderboardResponse<E> & {
+  prestigeTiers: PrestigeTier[]
 }
 
 export const LEADERBOARD_PAGE_SIZE = 10
@@ -66,20 +80,29 @@ export const LEADERBOARD_SORTS = ['progress', 'prestige'] as const
 export type LeaderboardSort = (typeof LEADERBOARD_SORTS)[number]
 
 export interface ILeaderboardDomain {
+  /**
+   * `prestige` : ne garder que les classés de ce rang de prestige. Le filtre
+   * impose l'ordre « prestige d'abord » et les rangs restent ceux du
+   * classement complet (le 1er du prestige 1 est 8e s'il y a 7 joueurs
+   * au-dessus).
+   */
   getCollectorsLeaderboard(
     currentUserId: string,
     page: number,
     sort?: LeaderboardSort,
-  ): Promise<LeaderboardResponse<CollectorEntry>>
+    prestige?: number,
+  ): Promise<PrestigeLeaderboardResponse<CollectorEntry>>
   getTeamsLeaderboard(
     currentUserId: string,
     page: number,
   ): Promise<LeaderboardResponse<TeamEntry>>
+  /** `prestige` : même filtre que pour les Collectionneurs. */
   getCombatLeaderboard(
     currentUserId: string,
     page: number,
     sort?: LeaderboardSort,
-  ): Promise<LeaderboardResponse<CombatEntry>>
+    prestige?: number,
+  ): Promise<PrestigeLeaderboardResponse<CombatEntry>>
   getPrestigeLeaderboard(
     currentUserId: string,
     page: number,

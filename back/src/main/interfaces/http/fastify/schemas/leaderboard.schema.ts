@@ -12,6 +12,10 @@ const leaderboardUserSchema = z.object({
   prestigeRank: z.number().int(),
 })
 
+const prestigeTiersSchema = z.array(
+  z.object({ prestigeRank: z.number().int(), count: z.number().int() }),
+)
+
 const collectorEntrySchema = z.object({
   rank: z.number().int(),
   user: leaderboardUserSchema,
@@ -49,6 +53,7 @@ export const collectorsLeaderboardResponseSchema = z.object({
   totalCount: z.number().int(),
   page: z.number().int(),
   pageSize: z.number().int(),
+  prestigeTiers: prestigeTiersSchema,
 })
 
 export const teamsLeaderboardResponseSchema = z.object({
@@ -66,6 +71,7 @@ export const combatLeaderboardResponseSchema = z.object({
   totalCount: z.number().int(),
   page: z.number().int(),
   pageSize: z.number().int(),
+  prestigeTiers: prestigeTiersSchema,
 })
 
 const prestigeEntrySchema = z.object({
@@ -86,7 +92,11 @@ export const leaderboardQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 })
 
-/** Collectionneurs et Combats : la page, plus l'ordre du classement. */
+/**
+ * Collectionneurs et Combats : la page, l'ordre du classement, et un filtre
+ * facultatif sur un rang de prestige (0 = sans prestige).
+ */
 export const sortableLeaderboardQuerySchema = leaderboardQuerySchema.extend({
   sort: z.enum(LEADERBOARD_SORTS).default('progress'),
+  prestige: z.coerce.number().int().min(0).max(10_000).optional(),
 })

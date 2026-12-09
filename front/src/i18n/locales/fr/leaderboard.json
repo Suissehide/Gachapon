@@ -11,9 +11,7 @@
     "title": "Classement",
     "eyebrow": "GACHAPON · SAISON 1",
     "tabsAriaLabel": "Choix du classement",
-    "headRightCollectors": "COMPLÉTION DE COLLECTION",
     "headRightTeams": "COMPLÉTION D'ÉQUIPE",
-    "headRightCombat": "PROGRESSION EN COMBAT",
     "rankedPlayersCount_one": "joueur classé",
     "rankedPlayersCount_other": "joueurs classés",
     "rankedTeamsCount_one": "équipe en lice",
@@ -23,39 +21,17 @@
     "tabTitleCollectors": "Collectionneurs",
     "tabTitleTeams": "Équipes",
     "tabTitleCombat": "Combats",
-    "leaderMetricCollection": "{{pct}}% de collection",
-    "leaderMetricCombat": "Palier {{palier}} · force {{power}}",
-    "noRankYetCollectors": "Joue une carte pour entrer au classement",
-    "mineSubCollectors": "sur {{total}} · {{pct}}% complété",
-    "mineSubTeams_one": "{{teamName}} · {{count}} membre",
-    "mineSubTeams_other": "{{teamName}} · {{count}} membres",
-    "noTeamYet": "Aucune équipe — rejoins-en une",
-    "mineSubCombat": "Palier {{palier}} · force {{power}}",
-    "noRankYetCombat": "Équipe-toi pour entrer au classement",
     "entriesCountHeader": "{{count}} {{tabTitle}}",
     "entriesRangeHeader": "{{from}}–{{to}} sur {{total}} {{tabTitle}}",
     "loading": "Chargement…",
     "emptyState": "Pas encore de classement — reviens après les premiers tirages.",
-    "headRightPrestige": "RANG DE PRESTIGE",
-    "rankedPrestigeCount_one": "joueur prestigié",
-    "rankedPrestigeCount_other": "joueurs prestigiés",
-    "tabTitlePrestige": "Prestige",
-    "leaderMetricPrestige": "Prestige {{rank}}",
-    "mineSubPrestige": "Prestige {{rank}}",
-    "noRankYetPrestige": "Lance un prestige pour entrer au classement",
-    "emptyStatePrestige": "Personne n'a encore lancé de prestige.",
-    "sortLabel": "Trier par",
-    "sortProgressCollectors": "Collection",
-    "sortProgressCombat": "Progression",
-    "sortPrestige": "Prestige",
     "headRightCollectorsByPrestige": "PRESTIGE, PUIS COLLECTION",
-    "headRightCombatByPrestige": "PRESTIGE, PUIS PROGRESSION"
+    "headRightCombatByPrestige": "PRESTIGE, PUIS PROGRESSION",
+    "outOf": "sur {{total}}",
+    "tierHeader": "{{count}} · {{tier}}"
   },
   "scopeCard": {
-    "inTheLead": "EN TÊTE",
-    "yourPosition": "TA POSITION",
-    "displayed": "AFFICHÉ",
-    "viewThisLeaderboard": "VOIR CE CLASSEMENT ›"
+    "yourPosition": "TA POSITION"
   },
   "leaderRow": {
     "prestigeRankLabel": "RANG DE PRESTIGE",
@@ -86,5 +62,17 @@
     "tierLabel": "PALIER",
     "powerLabel": "FORCE",
     "goThere": "Y aller"
+  },
+  "tabs": {
+    "you": "TOI"
+  },
+  "distribution": {
+    "title": "Répartition par prestige",
+    "all": "Tous · {{count}}",
+    "tier": "Prestige {{rank}}",
+    "none": "Sans prestige",
+    "noneShort": "Sans",
+    "segmentAria_one": "{{label}} : {{count}} joueur",
+    "segmentAria_other": "{{label}} : {{count}} joueurs"
   }
 }

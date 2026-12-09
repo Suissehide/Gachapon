@@ -5,6 +5,7 @@ import type {
   LeaderboardResponse,
   LeaderboardSort,
   PrestigeEntry,
+  PrestigeTier,
   TeamEntry,
 } from '../constants/leaderboard.constant.ts'
 import { LEADERBOARD_ROUTES } from '../constants/leaderboard.constant.ts'
@@ -18,6 +19,7 @@ export type {
   LeaderboardResponse,
   LeaderboardSort,
   PrestigeEntry,
+  PrestigeTier,
   TeamEntry,
 }
 
@@ -29,10 +31,18 @@ async function getJson<T>(path: string, errorMsg: string): Promise<T> {
   return res.json()
 }
 
+/** `&prestige=N` quand un rang de prestige filtre la liste, rien sinon. */
+const prestigeParam = (prestige: number | null) =>
+  prestige === null ? '' : `&prestige=${prestige}`
+
 export const LeaderboardApi = {
-  getCollectors: (page: number, sort: LeaderboardSort) =>
+  getCollectors: (
+    page: number,
+    sort: LeaderboardSort,
+    prestige: number | null = null,
+  ) =>
     getJson<LeaderboardResponse<CollectorEntry>>(
-      `${LEADERBOARD_ROUTES.collectors}?page=${page}&sort=${sort}`,
+      `${LEADERBOARD_ROUTES.collectors}?page=${page}&sort=${sort}${prestigeParam(prestige)}`,
       i18n.t('leaderboard:apiTitles.operations.loadCollectors'),
     ),
   getTeams: (page: number) =>
@@ -40,9 +50,13 @@ export const LeaderboardApi = {
       `${LEADERBOARD_ROUTES.teams}?page=${page}`,
       i18n.t('leaderboard:apiTitles.operations.loadTeams'),
     ),
-  getCombat: (page: number, sort: LeaderboardSort) =>
+  getCombat: (
+    page: number,
+    sort: LeaderboardSort,
+    prestige: number | null = null,
+  ) =>
     getJson<LeaderboardResponse<CombatEntry>>(
-      `${LEADERBOARD_ROUTES.combat}?page=${page}&sort=${sort}`,
+      `${LEADERBOARD_ROUTES.combat}?page=${page}&sort=${sort}${prestigeParam(prestige)}`,
       i18n.t('leaderboard:apiTitles.operations.loadCombat'),
     ),
   getPrestige: (page: number) =>
