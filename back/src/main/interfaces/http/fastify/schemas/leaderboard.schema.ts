@@ -1,5 +1,7 @@
 import { z } from 'zod/v4'
 
+import { LEADERBOARD_SORTS } from '../../../../types/domain/leaderboard/leaderboard.domain.interface'
+
 // Miroir des types de `types/domain/leaderboard/leaderboard.domain.interface.ts`.
 
 const leaderboardUserSchema = z.object({
@@ -82,4 +84,9 @@ export const prestigeLeaderboardResponseSchema = z.object({
 
 export const leaderboardQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
+})
+
+/** Collectionneurs et Combats : la page, plus l'ordre du classement. */
+export const sortableLeaderboardQuerySchema = leaderboardQuerySchema.extend({
+  sort: z.enum(LEADERBOARD_SORTS).default('progress'),
 })

@@ -56,10 +56,20 @@ export type LeaderboardResponse<E> = {
 
 export const LEADERBOARD_PAGE_SIZE = 10
 
+/**
+ * Ordre des classements Collectionneurs et Combats. `progress` : le barème
+ * historique (collection, ou palier puis force). `prestige` : le rang de
+ * prestige d'abord, le barème historique ensuite — on compare la collection
+ * (ou le combat) entre joueurs du même niveau de prestige.
+ */
+export const LEADERBOARD_SORTS = ['progress', 'prestige'] as const
+export type LeaderboardSort = (typeof LEADERBOARD_SORTS)[number]
+
 export interface ILeaderboardDomain {
   getCollectorsLeaderboard(
     currentUserId: string,
     page: number,
+    sort?: LeaderboardSort,
   ): Promise<LeaderboardResponse<CollectorEntry>>
   getTeamsLeaderboard(
     currentUserId: string,
@@ -68,6 +78,7 @@ export interface ILeaderboardDomain {
   getCombatLeaderboard(
     currentUserId: string,
     page: number,
+    sort?: LeaderboardSort,
   ): Promise<LeaderboardResponse<CombatEntry>>
   getPrestigeLeaderboard(
     currentUserId: string,

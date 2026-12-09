@@ -5,6 +5,7 @@ export type CollectorRankingRowWithLevel = {
   distinctCards: bigint
   totalVariants: bigint
   level: number
+  prestigeRank: number
 }
 
 export type ActiveCardCounts = {
@@ -56,9 +57,11 @@ export interface ILeaderboardRepository {
   countPrestiged(): Promise<number>
   countPrestigedAhead(row: PrestigeRankingRow): Promise<number>
   countActiveCards(): Promise<ActiveCardCounts>
+  /** `byPrestige` : rang de prestige d'abord, la collection ensuite. */
   getCollectorRankingWithLevel(
     limit: number,
     offset: number,
+    byPrestige?: boolean,
   ): Promise<CollectorRankingRowWithLevel[]>
   getCurrentUserCollectorRow(
     userId: string,
@@ -66,9 +69,13 @@ export interface ILeaderboardRepository {
   /** Joueurs qui possèdent au moins une carte — ceux que le classement range. */
   countCollectors(): Promise<number>
   countCollectorsAhead(
-    userId: string,
-    distinctCards: number,
-    totalVariants: number,
+    row: {
+      userId: string
+      distinctCards: number
+      totalVariants: number
+      prestigeRank: number
+    },
+    byPrestige?: boolean,
   ): Promise<number>
   countPullsByUsers(userIds: string[]): Promise<Map<string, number>>
   countLegendariesByUsers(userIds: string[]): Promise<Map<string, number>>

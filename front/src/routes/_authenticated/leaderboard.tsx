@@ -9,10 +9,12 @@ import { YouBar } from '../../components/leaderboard/YouBar'
 import { PageHeader } from '../../components/shared/PageHeader'
 import { PageShell } from '../../components/shared/PageShell'
 import { Pagination } from '../../components/ui/pagination.tsx'
+import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import type {
   CollectorEntry,
   CombatEntry,
   LeaderboardResponse,
+  LeaderboardSort,
   PrestigeEntry,
   TeamEntry,
 } from '../../constants/leaderboard.constant'
@@ -38,6 +40,57 @@ const HEAD_RIGHT_KEY: Record<Tab, string> = {
   teams: 'page.headRightTeams',
   combat: 'page.headRightCombat',
   prestige: 'page.headRightPrestige',
+}
+
+/** Onglets qui se trient aussi par prestige. */
+type SortableTab = 'collectors' | 'combat'
+const isSortable = (tab: Tab): tab is SortableTab =>
+  tab === 'collectors' || tab === 'combat'
+
+const HEAD_RIGHT_PRESTIGE_KEY: Record<SortableTab, string> = {
+  collectors: 'page.headRightCollectorsByPrestige',
+  combat: 'page.headRightCombatByPrestige',
+}
+
+function headRightKey(tab: Tab, sorts: Record<SortableTab, LeaderboardSort>) {
+  return isSortable(tab) && sorts[tab] === 'prestige'
+    ? HEAD_RIGHT_PRESTIGE_KEY[tab]
+    : HEAD_RIGHT_KEY[tab]
+}
+
+/** Bascule « collection / progression » ↔ « prestige d'abord ». */
+function SortToolbar({
+  tab,
+  value,
+  onChange,
+}: {
+  tab: SortableTab
+  value: LeaderboardSort
+  onChange: (sort: LeaderboardSort) => void
+}) {
+  const { t } = useTranslation('leaderboard')
+  return (
+    <div className="mx-1 mb-3 flex items-center gap-3">
+      <span className="font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)] uppercase">
+        {t('page.sortLabel')}
+      </span>
+      <SegmentedControl<LeaderboardSort>
+        value={value}
+        onChange={onChange}
+        options={[
+          {
+            value: 'progress',
+            label: t(
+              tab === 'collectors'
+                ? 'page.sortProgressCollectors'
+                : 'page.sortProgressCombat',
+            ),
+          },
+          { value: 'prestige', label: t('page.sortPrestige') },
+        ]}
+      />
+    </div>
+  )
 }
 
 const COUNT_LABEL_KEY: Record<Tab, string> = {
@@ -122,9 +175,13 @@ function LeaderboardPage() {
   // le leader, c'est la première ligne de la première page, pas de celle
   // qu'on feuillette. La liste, elle, suit la page de son onglet — et
   // partage le cache de la page 1 tant qu'on n'a pas bougé.
-  const collectorsQ = useCollectorsLeaderboard()
+  const [sorts, setSorts] = useState<Record<SortableTab, LeaderboardSort>>({
+    collectors: 'progress',
+    combat: 'progress',
+  })
+  const collectorsQ = useCollectorsLeaderboard(1, sorts.collectors)
   const teamsQ = useTeamsLeaderboard()
-  const combatQ = useCombatLeaderboard()
+  const combatQ = useCombatLeaderboard(1, sorts.combat)
   const prestigeQ = usePrestigeLeaderboard()
   const [pages, setPages] = useState<Record<Tab, number>>({
     collectors: 1,
@@ -134,9 +191,18 @@ function LeaderboardPage() {
   })
   const setPage = (page: number) =>
     setPages((prev) => ({ ...prev, [activeTab]: page }))
-  const collectorsPageQ = useCollectorsLeaderboard(pages.collectors)
+  // Changer d'ordre ramène en tête : la page 3 d'un tri n'a rien à voir
+  // avec la page 3 de l'autre.
+  const setSort = (tab: SortableTab, sort: LeaderboardSort) => {
+    setSorts((prev) => ({ ...prev, [tab]: sort }))
+    setPages((prev) => ({ ...prev, [tab]: 1 }))
+  }
+  const collectorsPageQ = useCollectorsLeaderboard(
+    pages.collectors,
+    sorts.collectors,
+  )
   const teamsPageQ = useTeamsLeaderboard(pages.teams)
-  const combatPageQ = useCombatLeaderboard(pages.combat)
+  const combatPageQ = useCombatLeaderboard(pages.combat, sorts.combat)
   const prestigePageQ = usePrestigeLeaderboard(pages.prestige)
 
   const scopes = useMemo(
@@ -356,8 +422,18 @@ function LeaderboardPage() {
                 tabTitle: tabTitle(activeTab),
               })}
         </span>
-        <span className="opacity-[0.55]">{t(HEAD_RIGHT_KEY[activeTab])}</span>
+        <span className="opacity-[0.55]">
+          {t(headRightKey(activeTab, sorts))}
+        </span>
       </div>
+
+      {isSortable(activeTab) && (
+        <SortToolbar
+          tab={activeTab}
+          value={sorts[activeTab]}
+          onChange={(sort) => setSort(activeTab, sort)}
+        />
+      )}
 
       <div
         className={cn(
@@ -426,6 +502,7 @@ function LeaderboardPage() {
           entries={collectorsPageQ.data.entries}
           total={totalKnown(collectorsPageQ.data)}
           onJump={jumpToRank}
+          byPrestige={sorts.collectors === 'prestige'}
         />
       )}
       {activeTab === 'teams' && teamsPageQ.data?.currentUserEntry && (
@@ -444,6 +521,7 @@ function LeaderboardPage() {
           entries={combatPageQ.data.entries}
           total={totalKnown(combatPageQ.data)}
           onJump={jumpToRank}
+          byPrestige={sorts.combat === 'prestige'}
         />
       )}
     </PageShell>
