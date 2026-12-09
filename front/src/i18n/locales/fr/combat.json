@@ -365,6 +365,8 @@
     },
     "prep": {
       "hint": "Touche une carte pour voir son sort, puis une case de ta zone pour déplacer une des tiennes.",
+      "cadence_one": "Se relance toutes les {{count}} s",
+      "cadence_other": "Se relance toutes les {{count}} s",
       "changeCards": "Changer les cartes",
       "start": "Lancer le combat"
     },
