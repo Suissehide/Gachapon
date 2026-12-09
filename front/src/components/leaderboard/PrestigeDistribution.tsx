@@ -64,8 +64,8 @@ export function PrestigeDistribution({
   }
 
   return (
-    <div className="mt-3 rounded-[16px] border border-[rgba(27,23,38,0.07)] bg-white px-3 pt-2.5 pb-2">
-      <div className="flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)] uppercase">
+    <div className="mt-3 rounded-[16px] border border-[rgba(27,23,38,0.07)] bg-white px-[14px] pt-3 pb-[14px]">
+      <div className="mb-[10px] flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.18em] text-[rgba(27,23,38,0.55)] uppercase">
         <span>{t('distribution.title')}</span>
         <button
           type="button"
