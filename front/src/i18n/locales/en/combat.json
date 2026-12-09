@@ -261,6 +261,7 @@
     "summon": "Summon",
     "elapsed": "Battle time elapsed",
     "level": "Lv. {{level}}",
+    "resisted": "resisted",
     "status": {
       "ATK_UP": "ATK +",
       "DEF_UP": "DEF +",

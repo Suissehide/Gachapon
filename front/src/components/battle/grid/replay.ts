@@ -219,9 +219,18 @@ export type FxEvent = {
   big: boolean
 }
 export type Hit = { from: string; to: string; ranged: boolean; ult: boolean }
+/** Statut posé ce pas de temps, ou repoussé par sa cible. */
+export type Affliction = {
+  target: string
+  source: string
+  status: string
+  resisted: boolean
+}
 export type TickFx = {
   hits: Hit[]
   events: FxEvent[]
+  /** Statuts posés, hors bouclier : son montant s'affiche déjà en nombre. */
+  afflictions: Affliction[]
   /** Unité qui lance son sort ce pas de temps. */
   ult: Fighter | null
   /** Cases couvertes par un sort de zone, et son lanceur. */
@@ -252,6 +261,7 @@ export function stepReplay(
   const fx: TickFx = {
     hits: [],
     events: [],
+    afflictions: [],
     ult: null,
     zones: [],
     shoves: [],
@@ -370,7 +380,18 @@ export function stepReplay(
       }
       case 'STATUS': {
         const target = byId(e.targetId)
-        if (!target || e.resisted) {
+        if (!target) {
+          break
+        }
+        if (e.status !== 'SHIELD') {
+          fx.afflictions.push({
+            target: target.id,
+            source: e.sourceId,
+            status: e.status,
+            resisted: e.resisted !== undefined,
+          })
+        }
+        if (e.resisted) {
           break
         }
         if (e.status === 'SHIELD') {

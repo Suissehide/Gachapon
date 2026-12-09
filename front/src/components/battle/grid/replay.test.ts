@@ -244,3 +244,44 @@ describe('provocation', () => {
     ])
   })
 })
+
+describe('statuts posés', () => {
+  it('annonce chaque statut posé ou résisté, sans le bouclier', () => {
+    const fighters = initialFighters(battle.teamA, battle.teamB)
+    const [source] = battle.teamA
+    const [target] = battle.teamB
+    const status = (s: string, resisted?: string) => ({
+      t: 100,
+      type: 'STATUS',
+      sourceId: source?.id,
+      targetId: target?.id,
+      status: s,
+      durationMs: 2000,
+      ...(resisted && { resisted }),
+    })
+    const log = [
+      status('STUN'),
+      status('FREEZE', 'CONTROL'),
+      status('SHIELD'),
+    ] as GridLogEntry[]
+    const { afflictions } = stepReplay(fighters, log, { i: 0 }, 250)
+    expect(afflictions).toEqual([
+      {
+        target: target?.id,
+        source: source?.id,
+        status: 'STUN',
+        resisted: false,
+      },
+      {
+        target: target?.id,
+        source: source?.id,
+        status: 'FREEZE',
+        resisted: true,
+      },
+    ])
+    // Le statut résisté ne s'installe pas.
+    expect(
+      fighters.find((f) => f.id === target?.id)?.statuses.map((s) => s.id),
+    ).toEqual(['STUN', 'SHIELD'])
+  })
+})
