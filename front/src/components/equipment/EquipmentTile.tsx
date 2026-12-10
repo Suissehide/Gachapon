@@ -182,7 +182,17 @@ export function EquipmentTile({
           side="right"
           delayDuration={120}
           hoverable={false}
-          className="pointer-events-none rounded-[13px] border-[color-mix(in_oklab,var(--rar)_40%,transparent)] bg-card px-3 py-2.5 shadow-[0_14px_30px_-14px_rgba(27,23,38,0.45)]"
+          // La bulle est portée dans <body> : sans ces variables, `--rar` y
+          // est indéfinie et la bordure retombait sur la couleur du texte.
+          style={
+            {
+              ...RARITY_VARS[item.rarity],
+              '--tip-bg': 'var(--card)',
+              '--tip-border':
+                'color-mix(in oklab, var(--rar) 28%, var(--border))',
+            } as React.CSSProperties
+          }
+          className="pointer-events-none rounded-[13px] px-3 py-2.5 shadow-[0_12px_26px_-14px_rgba(27,23,38,0.3)]"
           content={
             open ? null : (
               <MiniSheet item={item} equipLevelScale={equipLevelScale} />

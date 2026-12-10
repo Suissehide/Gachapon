@@ -29,11 +29,7 @@
     "emptyTitle": "Aucune pièce d'équipement collectée pour l'instant.",
     "emptyHint": "Combats et boss en laissent tomber !",
     "countPieces_one": "pièce",
-    "countPieces_other": "pièces",
-    "countEquipped_one": "portée",
-    "countEquipped_other": "portées",
-    "countFree_one": "libre",
-    "countFree_other": "libres"
+    "countPieces_other": "pièces"
   },
   "filters": {
     "sort": "Tri",
