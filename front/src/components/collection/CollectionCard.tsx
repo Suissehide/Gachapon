@@ -218,7 +218,7 @@ function QuantityBadge({
         <Lock
           role="img"
           aria-label={t('collection:card.reservedTitle')}
-          className="h-2.5 w-2.5"
+          className="h-2.5 w-2.5 text-primary"
           strokeWidth={3}
         />
       )}
