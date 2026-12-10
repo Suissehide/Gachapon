@@ -109,8 +109,12 @@ export class LeaderboardDomain implements ILeaderboardDomain {
 
     const users = await this.#userRepository.findManyByIds(userIdsToFetch)
     const userMap = new Map(users.map((u) => [u.id, u]))
-    const pulls =
-      await this.#leaderboardRepository.countPullsByUsers(userIdsToFetch)
+    const [pulls, pullsThisPrestige] = await Promise.all([
+      this.#leaderboardRepository.countPullsByUsers(userIdsToFetch),
+      this.#leaderboardRepository.countPullsSincePrestigeByUsers(
+        userIdsToFetch,
+      ),
+    ])
     const legendaries =
       await this.#leaderboardRepository.countLegendariesByUsers(userIdsToFetch)
 
@@ -137,6 +141,7 @@ export class LeaderboardDomain implements ILeaderboardDomain {
             ? Math.round((totalVariants / totalPossibleVariants) * 100)
             : 0,
         pulls: pulls.get(row.userId) ?? 0,
+        pullsThisPrestige: pullsThisPrestige.get(row.userId) ?? 0,
         legendaries: legendaries.get(row.userId) ?? 0,
       }
     }

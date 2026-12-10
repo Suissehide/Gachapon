@@ -123,6 +123,13 @@ export function LeaderRow(props: Props) {
             <span className="font-mono text-[9px] tracking-[0.12em] text-[rgba(27,23,38,0.5)]">
               {t('leaderRow.pullsLabel')}
             </span>
+            {entry.user.prestigeRank > 0 && (
+              <span className="font-mono text-[10px] font-bold tracking-[0.04em] text-[#d97706]">
+                {t('leaderRow.pullsThisPrestige', {
+                  value: fmt(entry.pullsThisPrestige),
+                })}
+              </span>
+            )}
           </>
         )}
         {mode === 'teams' && (

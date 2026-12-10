@@ -42,6 +42,7 @@
     "cardsLabel": "CARTES",
     "variantsLabel": "VARIANTES",
     "pullsLabel": "TIRAGES",
+    "pullsThisPrestige": "dont {{value}} ce prestige",
     "totalPullsLabel": "TIRAGES CUMULÉS",
     "teamPowerLabel": "FORCE D'ÉQUIPE"
   },

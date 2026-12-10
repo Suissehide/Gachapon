@@ -12,6 +12,7 @@ export type CollectorEntry = {
   cardPercentage: number
   variantPercentage: number
   pulls: number
+  pullsThisPrestige: number
   legendaries: number
 }
 

@@ -255,6 +255,34 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     return new Map(groups.map((g) => [g.userId, g._count._all]))
   }
 
+  /**
+   * Les tirages survivent au prestige ; ceux du prestige en cours sont ceux
+   * faits après la dernière archive (posée par `PrestigeDomain#prestige`).
+   */
+  async countPullsSincePrestigeByUsers(
+    userIds: string[],
+  ): Promise<Map<string, number>> {
+    if (userIds.length === 0) {
+      return new Map()
+    }
+    const rows = await this.#prisma.$queryRaw<
+      { userId: string; count: bigint }[]
+    >`
+      SELECT p."userId", COUNT(*)::bigint AS count
+      FROM "GachaPull" p
+      LEFT JOIN (
+        SELECT "userId", MAX("createdAt") AS "lastAt"
+        FROM "PrestigeArchive"
+        WHERE "userId" = ANY(${userIds})
+        GROUP BY "userId"
+      ) a ON a."userId" = p."userId"
+      WHERE p."userId" = ANY(${userIds})
+        AND (a."lastAt" IS NULL OR p."pulledAt" > a."lastAt")
+      GROUP BY p."userId"
+    `
+    return new Map(rows.map((r) => [r.userId, Number(r.count)]))
+  }
+
   async countLegendariesByUsers(
     userIds: string[],
   ): Promise<Map<string, number>> {

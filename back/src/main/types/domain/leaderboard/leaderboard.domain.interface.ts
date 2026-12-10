@@ -14,6 +14,8 @@ export type CollectorEntry = {
   cardPercentage: number // 0..100 integer
   variantPercentage: number // 0..100 integer
   pulls: number
+  /** Tirages depuis le dernier prestige ; égal à `pulls` sans prestige. */
+  pullsThisPrestige: number
   legendaries: number
 }
 

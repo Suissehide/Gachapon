@@ -22,6 +22,7 @@ const collectorEntrySchema = z.object({
   cardPercentage: z.number(),
   variantPercentage: z.number(),
   pulls: z.number().int(),
+  pullsThisPrestige: z.number().int(),
   legendaries: z.number().int(),
 })
 

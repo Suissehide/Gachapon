@@ -42,6 +42,7 @@
     "cardsLabel": "CARDS",
     "variantsLabel": "VARIANTS",
     "pullsLabel": "PULLS",
+    "pullsThisPrestige": "{{value}} this prestige",
     "totalPullsLabel": "TOTAL PULLS",
     "teamPowerLabel": "TEAM POWER"
   },
