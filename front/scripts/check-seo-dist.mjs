@@ -261,6 +261,10 @@ async function readAll() {
 }
 
 function checkOneFile(html, route, locale) {
+  check(
+    !html.includes('<!--'),
+    `${localizedPath(locale, route.path)} [${locale}] : commentaire HTML dans la page de prod`,
+  )
   const at = `${localizedPath(locale, route.path)}`
   const meta = SITE_META[locale]
   const expectedUrl = `${ORIGIN}${localizedPath(locale, route.path)}`
@@ -371,7 +375,7 @@ function checkOneFile(html, route, locale) {
 
   // 7. bloc statique
   const block = html.match(
-    /<div id="seo-static"[\s\S]*?<\/div><!--\/seo-static-->/,
+    /<section id="seo-static"[\s\S]*?<\/section>/,
   )
   if (!route.staticBlock) {
     check(block === null, `${at} : #seo-static présent sans staticBlock déclaré`)
@@ -501,6 +505,10 @@ async function main() {
   check(
     !fallback.includes('id="seo-static"'),
     'dist/index.html : #seo-static présent — ce fichier doit rester le fallback SPA',
+  )
+  check(
+    !fallback.includes('<!--'),
+    'dist/index.html : commentaire HTML dans le fallback de prod',
   )
   check(
     fallback.includes('<div id="root"></div>'),

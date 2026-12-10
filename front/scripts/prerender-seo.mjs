@@ -207,7 +207,7 @@ function escapeHtml(s) {
 }
 
 const ROOT_DIV = '<div id="root"></div>'
-const STATIC_BLOCK_RE = /<div id="seo-static"[\s\S]*?<\/div><!--\/seo-static-->/
+const STATIC_BLOCK_RE = /<section id="seo-static"[\s\S]*?<\/section>/
 const ALTERNATE_RE = /\s*<link\s+rel="alternate"[^>]*>/g
 const JSONLD_RE =
   /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
@@ -286,13 +286,13 @@ function renderStaticBlock(route, locale) {
   const nav = block.nav === false ? '' : renderNav(route.path, locale)
 
   return (
-    '<div id="seo-static" style="max-width:44rem;margin:0 auto;padding:4rem 1.5rem;line-height:1.6">' +
+    '<section id="seo-static" style="max-width:44rem;margin:0 auto;padding:4rem 1.5rem;line-height:1.6">' +
     `<h1 style="font-size:2rem;margin:0 0 1rem">${escapeHtml(loc(block.heading, locale, `${where} heading`))}</h1>` +
     `<p style="margin:0 0 2rem;opacity:.8">${escapeHtml(loc(block.lead, locale, `${where} lead`))}</p>` +
     sections +
     faq +
     nav +
-    '</div><!--/seo-static-->'
+    '</section>'
   )
 }
 
