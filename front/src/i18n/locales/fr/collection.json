@@ -64,7 +64,9 @@
     "newBadge": "NOUVEAU",
     "wishlistedTitle": "Vœu actif",
     "engagedTitle": "Carte engagée dans un duel : elle ne peut pas être recyclée tant qu'il dure",
-    "engagedBadge": "EN DUEL"
+    "engagedBadge": "EN DUEL",
+    "equippedTitle_one": "{{count}} équipement porté",
+    "equippedTitle_other": "{{count}} équipements portés"
   },
   "detail": {
     "removeWish": "Retirer le vœu",
