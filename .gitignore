@@ -24,3 +24,5 @@ back/lib/
 .superpowers/
 docs/
 graphify-out/
+# Copie locale du kit de cartes (classeur tcg_kit.xlsx, art) : hors dépôt
+tcg-kit/

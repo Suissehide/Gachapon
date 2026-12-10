@@ -18,9 +18,11 @@ from pathlib import Path
 
 import openpyxl
 
-XLSX = Path('/Volumes/Elements/Gachapon/tcg_kit.xlsx')
-ART_ROOT = Path('/Volumes/Elements/Gachapon/cards_final')
 SCRIPTS = Path(__file__).resolve().parent
+# Copie locale du kit (classeur + art), ignorée par git : tcg-kit/ à la racine.
+KIT = SCRIPTS.parents[1] / 'tcg-kit'
+XLSX = KIT / 'tcg_kit.xlsx'
+ART_ROOT = KIT / 'cards_final'
 FAMILIES_PATH = SCRIPTS / 'families.json'
 JSON_PATH = SCRIPTS / 'import-cards' / 'cards-data.json'
 
@@ -68,7 +70,7 @@ def cle(valeur, colonne, ident):
 
 
 def ids_avec_image(dossier: str) -> set[str] | None:
-    """IDs qui ont un PNG dans cards_final (None si le disque n'est pas monté).
+    """IDs qui ont un PNG dans cards_final (None si l'art est absent).
 
     Même règle que cards-webp.py : `sans_signature/` est prioritaire, et les
     sous-dossiers d'un dossier de race sont parcourus (types de monstres).
