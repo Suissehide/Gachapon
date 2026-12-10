@@ -31,9 +31,9 @@ from pathlib import Path
 
 import openpyxl
 
-XLSX = Path('/Volumes/Elements/Gachapon/tcg_kit.xlsx')
-SAUVEGARDE = XLSX.with_name('tcg_kit.avant-elements-2026-10-30.xlsx')
 SCRIPTS = Path(__file__).resolve().parent
+XLSX = SCRIPTS.parents[1] / 'tcg-kit' / 'tcg_kit.xlsx'
+SAUVEGARDE = XLSX.with_name('tcg_kit.avant-elements-2026-10-30.xlsx')
 JSON_PATH = SCRIPTS / 'import-cards' / 'cards-data.json'
 HUMAINS_TS = SCRIPTS.parent / 'src/main/domain/content/cards.definitions.ts'
 MIGRATION = (
