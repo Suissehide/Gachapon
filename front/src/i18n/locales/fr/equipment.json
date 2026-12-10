@@ -27,14 +27,23 @@
     "title": "Mon équipement",
     "subtitle": "Pièces collectées via les combats",
     "emptyTitle": "Aucune pièce d'équipement collectée pour l'instant.",
-    "emptyHint": "Combats et boss en laissent tomber !"
+    "emptyHint": "Combats et boss en laissent tomber !",
+    "countPieces_one": "pièce",
+    "countPieces_other": "pièces",
+    "countEquipped_one": "portée",
+    "countEquipped_other": "portées",
+    "countFree_one": "libre",
+    "countFree_other": "libres"
   },
   "filters": {
     "sort": "Tri",
     "slot": "Type",
     "rarity": "Rareté",
     "set": "Set",
-    "mainStat": "Stat principale"
+    "mainStat": "Stat principale",
+    "all": "Tous",
+    "searchPlaceholder": "Nom, set…",
+    "searchAria": "Chercher une pièce par nom ou set"
   },
   "sort": {
     "gain": "Meilleur gain",
@@ -52,7 +61,9 @@
     "sellSelection": "Vendre la sélection",
     "selling": "Vente… {{done}} / {{total}}",
     "belowLevel": "Niveau < {{level}}",
-    "belowLevelPlaceholder": "Par niveau…"
+    "belowLevelPlaceholder": "Par niveau…",
+    "freeCount_one": "{{count}} libre",
+    "freeCount_other": "{{count}} libres"
   },
   "sellConfirm": {
     "subtitle": "Cette action est définitive.",
@@ -78,7 +89,8 @@
     "maxLevel": "Niveau max",
     "upgrade": "Améliorer",
     "sell": "Vendre",
-    "sellBlockedTitle": "Retire la pièce de sa carte avant de la vendre"
+    "sellBlockedTitle": "Retire la pièce de sa carte avant de la vendre",
+    "unequipFrom": "Retirer de {{name}}"
   },
   "drop": {
     "slotAndLevel": "{{slot}} · NIV. {{level}}",
@@ -102,5 +114,14 @@
   },
   "actions": {
     "cancel": "Annuler"
+  },
+  "tile": {
+    "level": "Niv. {{level}}",
+    "max": "MAX",
+    "openAria": "Voir {{name}}",
+    "equippedBadge": "E",
+    "equippedOnTitle": "Équipée sur {{name}}",
+    "equippedOnLabel": "Équipée sur",
+    "notEquipped": "Non équipée"
   }
 }
