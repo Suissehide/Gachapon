@@ -64,7 +64,9 @@
     "newBadge": "NEW",
     "wishlistedTitle": "Wish active",
     "engagedTitle": "Card engaged in a duel: it cannot be recycled while the duel lasts",
-    "engagedBadge": "IN DUEL"
+    "engagedBadge": "IN DUEL",
+    "equippedTitle_one": "{{count}} item equipped",
+    "equippedTitle_other": "{{count}} items equipped"
   },
   "detail": {
     "removeWish": "Remove wish",

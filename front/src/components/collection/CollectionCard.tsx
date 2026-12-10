@@ -1,19 +1,25 @@
 import { Sparkles, Star, Swords } from 'lucide-react'
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Card, CardVariant } from '../../api/collection.api.ts'
 import i18n, { currentLocale } from '../../i18n/index.ts'
+import { RARITY_COLOR_VAR } from '../../libs/rarity.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
 } from '../../queries/useEconomyConfig.ts'
-import { useCardEquipmentBonuses } from '../../queries/useEquipment.ts'
+import {
+  useCardEquipmentBonuses,
+  useEquipmentList,
+} from '../../queries/useEquipment.ts'
 import type { StatBonuses, StatCurve } from '../../utils/cardStats.ts'
 import { computePower, displayStats } from '../../utils/cardStats.ts'
 import type { CardStats } from '../shared/tcg-card/TcgCardFace.tsx'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
+import { Tooltip } from '../ui/tooltip.tsx'
+import { SLOT_ICONS, SLOT_LABELS, SLOT_ORDER } from './EquipmentSlotsPanel.tsx'
 
 export const RARITY_ORDER = [
   'COMMON',
@@ -111,6 +117,67 @@ function cardFaceStats(
   }
 }
 
+/**
+ * Pastilles des pièces portées, une par emplacement occupé, dans l'ordre des
+ * emplacements de la fiche : l'icône dit l'emplacement, sa couleur la rareté
+ * de la pièce. L'infobulle nomme chaque pièce.
+ */
+function EquippedBadges({ userCardId }: { userCardId: string }) {
+  const { t } = useTranslation('collection')
+  const { data } = useEquipmentList()
+  const equipped = useMemo(() => {
+    const items = (data?.items ?? []).filter(
+      (i) => i.equippedOnId === userCardId,
+    )
+    return items.sort(
+      (a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot),
+    )
+  }, [data, userCardId])
+
+  if (equipped.length === 0) {
+    return null
+  }
+
+  const label = t('collection:card.equippedTitle', { count: equipped.length })
+  return (
+    <Tooltip
+      side="right"
+      content={
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold">{label}</span>
+          {equipped.map((item) => (
+            <span key={item.id} className="text-text-light">
+              {SLOT_LABELS[item.slot]} ·{' '}
+              <span style={{ color: RARITY_COLOR_VAR[item.rarity] }}>
+                {item.name}
+              </span>
+            </span>
+          ))}
+        </div>
+      }
+    >
+      <span
+        role="img"
+        aria-label={label}
+        className="absolute -left-1.5 top-7 z-[6] flex flex-col gap-1"
+      >
+        {equipped.map((item) => {
+          const Icon = SLOT_ICONS[item.slot]
+          return (
+            <span
+              key={item.id}
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1b1726] shadow-[0_2px_6px_rgba(27,23,38,0.4),0_0_0_1.5px_#fcfbf9]"
+              style={{ color: RARITY_COLOR_VAR[item.rarity] }}
+            >
+              <Icon className="h-3 w-3" strokeWidth={2.5} />
+            </span>
+          )
+        })}
+      </span>
+    </Tooltip>
+  )
+}
+
 export const CollectionCard = memo(function CollectionCard({
   card,
   variant,
@@ -167,6 +234,8 @@ export const CollectionCard = memo(function CollectionCard({
             {formatNumber(power, locale)}
           </span>
         )}
+
+        {isOwned && userCardId && <EquippedBadges userCardId={userCardId} />}
 
         {isOwned && isNew && (
           <span className="absolute -left-2 -top-2 z-[6] inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#34d399,#16a34a)] px-[10px] py-[5px] font-mono text-[9.5px] font-extrabold leading-none tracking-[0.1em] text-white shadow-[0_5px_14px_-3px_rgba(22,163,74,0.65),0_0_0_2px_#fcfbf9]">
