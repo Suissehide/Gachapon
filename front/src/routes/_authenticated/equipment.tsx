@@ -437,6 +437,49 @@ function EquipmentPage() {
       />
 
       <div className="mt-6 flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+          <div className="relative w-full sm:w-52">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-text-light" />
+            <Input
+              aria-label={t('equipment:filters.searchAria')}
+              placeholder={t('equipment:filters.searchPlaceholder')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8"
+            />
+          </div>
+          <FilterField id="filter-equip-set" label={t('equipment:filters.set')}>
+            <SelectMulti
+              id="filter-equip-set"
+              options={sets.map((st) => ({ value: st.key, label: st.label }))}
+              value={setFilter}
+              onChange={(v) => setSetFilter(v as EquipmentSetKey[])}
+            />
+          </FilterField>
+          <FilterField
+            id="filter-equip-mainstat"
+            label={t('equipment:filters.mainStat')}
+          >
+            <SelectMulti
+              id="filter-equip-mainstat"
+              options={MAIN_STAT_FILTER_OPTIONS}
+              value={mainStatFilter}
+              onChange={(v) => setMainStatFilter(v as SubstatKey[])}
+            />
+          </FilterField>
+          <FilterField
+            id="filter-equip-sort"
+            label={t('equipment:filters.sort')}
+          >
+            <Select
+              id="filter-equip-sort"
+              options={SORT_OPTIONS}
+              value={sort}
+              onValueChange={(v) => setSort(v as SortMode)}
+              clearable={false}
+            />
+          </FilterField>
+        </div>
         <ChipRow label={t('equipment:filters.slot')}>
           <Button
             variant="chip"
@@ -485,49 +528,6 @@ function EquipmentPage() {
             </Button>
           ))}
         </ChipRow>
-        <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-          <div className="relative w-full sm:w-52">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-text-light" />
-            <Input
-              aria-label={t('equipment:filters.searchAria')}
-              placeholder={t('equipment:filters.searchPlaceholder')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8"
-            />
-          </div>
-          <FilterField id="filter-equip-set" label={t('equipment:filters.set')}>
-            <SelectMulti
-              id="filter-equip-set"
-              options={sets.map((st) => ({ value: st.key, label: st.label }))}
-              value={setFilter}
-              onChange={(v) => setSetFilter(v as EquipmentSetKey[])}
-            />
-          </FilterField>
-          <FilterField
-            id="filter-equip-mainstat"
-            label={t('equipment:filters.mainStat')}
-          >
-            <SelectMulti
-              id="filter-equip-mainstat"
-              options={MAIN_STAT_FILTER_OPTIONS}
-              value={mainStatFilter}
-              onChange={(v) => setMainStatFilter(v as SubstatKey[])}
-            />
-          </FilterField>
-          <FilterField
-            id="filter-equip-sort"
-            label={t('equipment:filters.sort')}
-          >
-            <Select
-              id="filter-equip-sort"
-              options={SORT_OPTIONS}
-              value={sort}
-              onValueChange={(v) => setSort(v as SortMode)}
-              clearable={false}
-            />
-          </FilterField>
-        </div>
       </div>
 
       {sellable.length > 0 && (
