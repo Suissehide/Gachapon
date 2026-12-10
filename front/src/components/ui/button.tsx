@@ -64,6 +64,10 @@ const buttonVariants = cva(
           'border-[color-mix(in_srgb,var(--cur)_30%,transparent)] ' +
           'bg-[color-mix(in_srgb,var(--cur)_9%,var(--card))] text-(--cur-ink) ' +
           'hover:bg-[color-mix(in_srgb,var(--cur)_18%,var(--card))] [&_svg]:size-[15px] [&_svg]:text-(--cur)',
+        // Puce de filtre bascule : contour discret au repos, pleine encre
+        // une fois active. L'état se lit sur `aria-pressed` — le bouton porte
+        // déjà l'information pour les lecteurs d'écran, le style la suit.
+        chip: 'gap-1.5 rounded-full border border-border bg-card font-semibold text-text-light shadow-none hover:border-border-dark hover:text-text aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background [&_svg]:size-[15px]',
         // Commande posée sur une scène (combat) : verre sombre, lisible sur
         // n'importe quel décor sans le masquer.
         glass:
