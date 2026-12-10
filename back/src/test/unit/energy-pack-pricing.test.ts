@@ -8,7 +8,7 @@ import {
 } from '../../main/domain/content/campaign.definitions'
 import { victoryDropPreview } from '../../main/domain/combat/equipment-drop.domain'
 import { SHOP_ITEMS } from '../../main/domain/content/shop.definitions'
-import { applyPercentDiscount } from '../../main/domain/shared/discount'
+import { applyShopDiscount } from '../../main/domain/shared/discount'
 import { DEFAULTS } from '../../main/infra/config/config.service'
 import { collectSkillTree } from '../helpers/skill-tree-seed'
 
@@ -86,7 +86,7 @@ const packs = SHOP_ITEMS.filter((item) => item.type === 'ENERGY_PACK')
  * garde-fou porte sur le prix le plus bas qu'un joueur puisse payer.
  */
 const REMISE_MAX_PCT = 18
-const prixPaye = (cost: number) => applyPercentDiscount(cost, REMISE_MAX_PCT)
+const prixPaye = (cost: number) => applyShopDiscount(cost, REMISE_MAX_PCT)
 
 describe("prix des packs d'énergie", () => {
   it('loggue la marge de chaque pack', async () => {
