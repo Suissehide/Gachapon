@@ -27,8 +27,8 @@ export const GRID_ARCHETYPE: Record<CardArchetype, GridBaseStats> = {
   SUPPORT: { hp: 1.08, atk: 0.88, def: 1.3, spd: 95, range: 3 },
   FIGHTER: { hp: 1.08, atk: 1, def: 1.2, spd: 100, range: 1 },
   BALANCED: { hp: 1, atk: 1, def: 1, spd: 100, range: 2 },
-  RANGER: { hp: 0.83, atk: 1.17, def: 0.7, spd: 105, range: 4 },
-  ASSASSIN: { hp: 1, atk: 1.17, def: 0.7, spd: 115, range: 1 },
+  RANGER: { hp: 0.83, atk: 1.02, def: 0.7, spd: 105, range: 4 },
+  ASSASSIN: { hp: 1.2, atk: 1.17, def: 0.7, spd: 115, range: 1 },
   MAGE: { hp: 0.8, atk: 1.25, def: 0.6, spd: 100, range: 3 },
 }
 
