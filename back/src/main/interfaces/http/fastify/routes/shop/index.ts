@@ -16,6 +16,7 @@ type ActiveBoost = {
   weightRarity: string | null
   guaranteedRarity: string | null
   pullsRemaining: number
+  satisfied: boolean
 }
 
 /** Le boost en cours qui correspond à cet article de boutique, s'il y en a un. */
@@ -26,14 +27,24 @@ function activeBoostOf(
   if (item.type !== 'BOOST') {
     return null
   }
-  const boostValue = item.value as { multiplier?: number; rarity?: string }
+  const boostValue = item.value as {
+    multiplier?: number
+    rarity?: string
+    guaranteedRarity?: string
+  }
   const matchingBoost =
     boostValue.multiplier != null
       ? activeBoosts.find(
           (b) =>
             b.weightMultiplier != null && b.weightRarity === boostValue.rarity,
         )
-      : activeBoosts.find((b) => b.guaranteedRarity != null)
+      : activeBoosts.find(
+          (b) =>
+            // Une garantie déjà tenue n'a plus rien à promettre.
+            b.guaranteedRarity != null &&
+            b.guaranteedRarity === boostValue.guaranteedRarity &&
+            !b.satisfied,
+        )
   return matchingBoost ? { pullsRemaining: matchingBoost.pullsRemaining } : null
 }
 
