@@ -128,6 +128,9 @@ const MAIN_STAT_FILTER_OPTIONS = MAIN_STAT_ORDER.map((key) => ({
 // « Tri » dont le choix est persisté. Par défaut rareté puis niveau — ce
 // qu'on cherche presque toujours ; `default` garde l'ordre du serveur
 // (plus récentes d'abord).
+// Seuils du raccourci de sélection « niveau inférieur à N ».
+const LEVEL_PICK_THRESHOLDS = [3, 6, 9, 12] as const
+
 type SortMode = 'default' | 'rarity' | 'level' | 'slot' | 'set' | 'name'
 
 const SORT_OPTIONS: { value: SortMode; label: string }[] = [
@@ -252,6 +255,9 @@ function EquipmentPage() {
   // chaque case cochée.
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [confirmSell, setConfirmSell] = useState(false)
+  // Seuil du raccourci « niveau inférieur à N » ('' = aucun) : affiché tant
+  // que la sélection en découle, remis à zéro dès qu'on la change autrement.
+  const [levelPick, setLevelPick] = useState('')
   const [pickerFor, setPickerFor] = useState<EquipmentInstance | null>(null)
 
   const sets = equipmentSets.data?.sets ?? []
@@ -296,7 +302,8 @@ function EquipmentPage() {
   const allSellableSelected =
     sellable.length > 0 && sellable.every((i) => selected.has(i.id))
 
-  const toggleSelected = (id: string, checked: boolean) =>
+  const toggleSelected = (id: string, checked: boolean) => {
+    setLevelPick('')
     setSelected((prev) => {
       const next = new Set(prev)
       if (checked) {
@@ -306,6 +313,19 @@ function EquipmentPage() {
       }
       return next
     })
+  }
+
+  // Sélectionne d'un coup les pièces vendables (filtres courants respectés)
+  // sous un niveau donné : le tri des restes de farm sans tout cocher à la main.
+  const selectBelowLevel = (value: string) => {
+    setLevelPick(value)
+    const max = Number(value)
+    setSelected(
+      value === ''
+        ? new Set()
+        : new Set(sellable.filter((i) => i.level < max).map((i) => i.id)),
+    )
+  }
 
   // Vendre un légendaire est irréversible et coûte cher à refarmer : on
   // demande confirmation plutôt que de laisser un clic distrait le détruire.
@@ -319,6 +339,7 @@ function EquipmentPage() {
       {
         onSuccess: () => {
           setSelected(new Set())
+          setLevelPick('')
           setConfirmSell(false)
         },
       },
@@ -425,19 +446,32 @@ function EquipmentPage() {
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3">
           <Checkbox
             checked={allSellableSelected}
-            onChange={(e) =>
+            onChange={(e) => {
+              setLevelPick('')
               setSelected(
                 e.target.checked
                   ? new Set(sellable.map((i) => i.id))
                   : new Set(),
               )
-            }
+            }}
           />
           <span className="text-sm text-text-light">
             {selected.size > 0
               ? t('equipment:bulk.selectedCount', { count: selected.size })
               : t('equipment:bulk.selectAll')}
           </span>
+          <div className="w-44">
+            <Select
+              id="bulk-select-below-level"
+              placeholder={t('equipment:bulk.belowLevelPlaceholder')}
+              options={LEVEL_PICK_THRESHOLDS.map((n) => ({
+                value: String(n),
+                label: t('equipment:bulk.belowLevel', { level: n }),
+              }))}
+              value={levelPick}
+              onValueChange={selectBelowLevel}
+            />
+          </div>
           <Button
             size="sm"
             variant="outline"
@@ -600,6 +634,7 @@ function EquipmentCard({
   // Écart de la dernière amélioration, effacé au bout de quelques secondes :
   // c'est un accusé de réception, pas une information permanente.
   const [gain, setGain] = useState<{ key: string; delta: number } | null>(null)
+  const [confirmSellMax, setConfirmSellMax] = useState(false)
 
   useEffect(() => {
     if (!gain) {
@@ -637,6 +672,13 @@ function EquipmentCard({
   // On ne vend pas une pièce portée : le serveur la refuse, autant le dire
   // avant le clic plutôt qu'après l'erreur.
   const canSalvage = !item.equippedOnId && !busy
+  const sell = () =>
+    salvageItems.mutate([item.id], {
+      onSuccess: () => setConfirmSellMax(false),
+    })
+  // Une pièce montée au niveau maximum a coûté beaucoup d'or : on demande
+  // confirmation avant de la vendre d'un clic.
+  const handleSell = () => (atMaxLevel ? setConfirmSellMax(true) : sell())
 
   return (
     <EquipmentDropCard
@@ -728,7 +770,7 @@ function EquipmentCard({
               variant="outline"
               className="h-auto flex-1 flex-col gap-0 border-destructive/25 py-1.5 text-destructive hover:bg-destructive/10"
               disabled={!canSalvage}
-              onClick={() => salvageItems.mutate([item.id])}
+              onClick={handleSell}
               title={
                 item.equippedOnId
                   ? t('equipment:card.sellBlockedTitle')
@@ -746,6 +788,49 @@ function EquipmentCard({
               </span>
             </Button>
           </div>
+
+          <Popup open={confirmSellMax} onOpenChange={setConfirmSellMax}>
+            <PopupContent>
+              <PopupHeader>
+                <PopupTitle
+                  icon={<AlertTriangle className="h-4 w-4" />}
+                  subtitle={t('equipment:sellConfirm.subtitle')}
+                >
+                  {t('equipment:sellMaxConfirm.title', { name: item.name })}
+                </PopupTitle>
+              </PopupHeader>
+              <PopupBody>
+                <p className="text-sm text-text-light">
+                  <Trans
+                    t={t}
+                    i18nKey="equipment:sellMaxConfirm.body"
+                    values={{
+                      level: item.level,
+                      gold: formatNumber(salvageGold, locale),
+                    }}
+                    components={{
+                      gold: <span className="font-semibold text-text" />,
+                    }}
+                  />
+                </p>
+              </PopupBody>
+              <PopupFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmSellMax(false)}
+                >
+                  {t('equipment:actions.cancel')}
+                </Button>
+                <Button
+                  variant="destructive"
+                  disabled={salvageItems.isPending}
+                  onClick={sell}
+                >
+                  {t('equipment:sellConfirm.confirm')}
+                </Button>
+              </PopupFooter>
+            </PopupContent>
+          </Popup>
         </div>
       }
     />
