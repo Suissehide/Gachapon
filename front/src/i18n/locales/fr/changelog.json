@@ -13,367 +13,443 @@
     "v5_2": {
       "title": "L’Équilibre",
       "date": "Décembre 2026",
-      "summary": "La rareté pèse enfin en combat, l’XP ralentit, et l’équipement passe en grille.",
+      "summary": "Rareté qui pèse en combat, XP ralentie, équipement en grille.",
       "entries": {
-        "e1": "Une légendaire a désormais 38 % de stats en plus qu’une commune (16 % avant).",
-        "e2": "Tous les gains d’XP baissent d’un quart.",
-        "e3": "En combat multiple, chaque combat rapporte moitié moins d’XP.",
-        "e4": "Campagne, monstre errant et tours sont recalibrés ; l’étage 2 des tours n’est plus un mur.",
-        "e5": "L’Assassin a plus de PV, le Tireur tape un peu moins fort.",
-        "e6": "Dix cartes qui servent leur équipe passent en Soutien.",
-        "e7": "Abattre le boss gagne le combat : ses totems tombent avec lui.",
-        "e8": "En préparation, chaque totem montre son nom, son boss et ce qu’il fait.",
-        "e9": "Un statut qui tombe s’affiche sur la carte qui le reçoit.",
-        "e10": "L’inventaire d’équipement passe en grille de tuiles, avec une fiche au survol.",
-        "e11": "Une pièce sort au niveau 0 et gagne une sous-stat tous les 3 niveaux, jusqu’au 12.",
-        "e12": "Vente d’équipement : sélection par niveau, barre en bas de l’écran, confirmation au niveau max.",
-        "e13": "Les boosts Rare+ et Épique triplent les chances de leur rareté pendant 30 tirages, et s’achètent depuis la page Tirage.",
-        "e14": "Les prix remisés de la boutique sont arrondis.",
-        "e15": "L’onglet Cartes de la boutique signale le renouvellement du marché, et les cartes en vente montrent leur archétype.",
-        "e16": "« Sauter les animations » ne saute plus que la machine.",
-        "e17": "Collection : l’onglet « Tout » passe en premier, trié par rareté.",
-        "e18": "Les cartes montrent leurs équipements portés, et un cadenas signale la réserve d’ascension.",
-        "e19": "Classement : bandeau d’onglets, tri par rang de prestige et répartition des joueurs par prestige.",
-        "e20": "La récompense d’un succès débloqué se regagne une fois par prestige.",
-        "e21": "Les quêtes de la semaine se refont après un prestige.",
-        "e22": "Le prestige offert remplace ton premier prestige au lieu de s’y ajouter."
+        "e1": "Légendaires : +38 % de stats par rapport à une commune (avant +16 %)",
+        "e2": "XP : tous les gains −25 %",
+        "e3": "Combat multiple : XP ×0,5 par combat",
+        "e4": "Campagne, monstre errant et tours recalibrés",
+        "e5": "Tours : l’étage 2 n’est plus un mur",
+        "e6": "Assassin : PV augmentés",
+        "e7": "Tireur : ATQ réduite",
+        "e8": "10 cartes passent en Soutien",
+        "e9": "Boss abattu = combat gagné, ses totems tombent avec lui",
+        "e10": "Préparation : nom, boss et effet de chaque totem affichés",
+        "e11": "Statuts : annonce sur la carte qui les reçoit",
+        "e12": "Équipement : inventaire en grille de tuiles, fiche au survol",
+        "e13": "Équipement : pièces du niveau 0 au 12, une sous-stat tous les 3 niveaux",
+        "e14": "Équipement : sélection par niveau, barre de vente en bas, confirmation au niveau max",
+        "e15": "Boosts Rare+ et Épique : chances ×3 pendant 30 tirages, achat depuis la page Tirage",
+        "e16": "Boutique : pastille sur l’onglet Cartes au renouvellement du marché, archétype affiché",
+        "e17": "Collection : onglet « Tout » en premier, trié par rareté",
+        "e18": "Collection : équipements portés affichés sur les cartes, cadenas de réserve d’ascension",
+        "e19": "Classement : bandeau d’onglets, tri par rang de prestige, répartition par prestige",
+        "e20": "Succès : récompense regagnable une fois par prestige",
+        "e21": "Prestige : les quêtes de la semaine se refont",
+        "e22": "Prestige offert : remplace le premier prestige au lieu de s’y ajouter"
       }
     },
     "v5_1": {
       "title": "Le Défi",
       "date": "Décembre 2026",
-      "summary": "Un défi chaque semaine, des centaines de tirages en un clic, un chaudron d’alchimie repensé et un plateau qui se lit mieux.",
+      "summary": "Défi de la semaine, tirage rapide, alchimie simplifiée.",
       "entries": {
-        "e1": "Le défi de la semaine arrive : chaque semaine, un ou deux modificateurs (Rapides, Géants, Chargés, Élémentaire, Vampires), les mêmes pour tous les joueurs, s’appliquent au niveau de campagne le plus avancé que tu as battu. Le combat est gratuit et les tentatives illimitées ; ta première victoire de la semaine rapporte 3 capsules astrales, et 2 de plus si aucune carte n’est tombée.",
-        "e2": "Au-delà de 50 tirages disponibles, « Tirage rapide ×N » enchaîne jusqu’à 300 tirages d’un clic, puis ouvre un récap : les temps forts en éventail et toutes les cartes rangées par rareté. Avec « Sauter les animations », un lot sans épique ni vernis saute aussi la capsule et s’affiche d’emblée.",
-        "e3": "L’alchimie est simplifiée : un seul bouton « Transmuter ×N » (jusqu’à 100), une sélection remplie toute seule que tu peux retoucher, un bouton pour vider le chaudron et un récap au-delà de 10 transmutations. La nouvelle réserve d’ascension, à activer carte par carte depuis l’alchimie ou la collection, garde les doublons dont tu auras besoin pour ses ascensions, à l’abri du chaudron et de « Tout recycler ».",
-        "e4": "Sur le plateau, les cartes reprennent le cadre de la collection et affichent leurs stats au survol. En préparation, touche une carte, alliée ou ennemie, pour voir son sort, sa portée et la zone qu’il couvre ; les monstres nommés annoncent leur sort, et un sort à cible unique dit qui il touche. Une unité garde sa cible tant qu’elle est à portée, et les assassins attendent une seconde avant de bondir. Après une défaite, « Réessayer » te ramène au placement sans rien débiter.",
-        "e5": "Chaque attaque de raid rapporte 150 or et 30 poussière, même sans dégâts. Les capsules Feu, Eau, Nature et Terre ont chacune leur propre garantie. Le prestige te fait repartir plein d’énergie et te laisse refaire les quêtes uniques, y compris si tu l’as déjà passé.",
-        "e6": "L’arbre de compétences affiche le coût de chaque nœud et, au survol, une fiche détaillée niveau par niveau. L’atelier d’équipement trie par meilleur gain, rareté ou niveau, et masque les pièces portées par tes autres cartes. La page des quêtes s’ouvre sur la première quête à réclamer, et le bouton « Relancer » de la fenêtre de fin de farm ne bouge plus.",
-        "e7": "Au raid, tu places ton équipe sur le plateau avant chaque attaque, comme en campagne. Pendant le combat, la vie du boss s’affiche en barres empilées de 5 % chacune, avec le nombre restant à côté, et la page du raid montre le pourcentage de PV qui lui reste."
+        "e1": "Défi de la semaine : modificateurs communs à tous (Rapides, Géants, Chargés, Élémentaire, Vampires) sur ton niveau de campagne le plus avancé",
+        "e2": "Défi de la semaine : gratuit, tentatives illimitées, 3 capsules astrales à la première victoire (+2 si aucune carte n’est tombée)",
+        "e3": "Tirage rapide ×N : jusqu’à 300 tirages d’un clic, avec récap par rareté (dès 50 tirages disponibles)",
+        "e4": "« Sauter les animations » : un lot sans épique ni vernis saute aussi la capsule",
+        "e5": "Alchimie : un seul bouton « Transmuter ×N » (jusqu’à 100), sélection auto modifiable, récap au-delà de 10",
+        "e6": "Réserve d’ascension : garde les doublons nécessaires, à l’abri du chaudron et de « Tout recycler »",
+        "e7": "Plateau : cadre de la collection, stats au survol",
+        "e8": "Préparation : sort, portée et zone de chaque carte au toucher, alliée ou ennemie",
+        "e9": "Combat : une unité garde sa cible tant qu’elle est à portée, les assassins attendent 1 s avant de bondir",
+        "e10": "Défaite : « Réessayer » ramène au placement sans rien débiter",
+        "e11": "Raid : 150 or et 30 poussière par attaque, même sans dégâts",
+        "e12": "Capsules Feu, Eau, Nature et Terre : une garantie chacune",
+        "e13": "Prestige : énergie pleine au départ, quêtes uniques refaisables",
+        "e14": "Arbre de compétences : coût de chaque nœud, fiche détaillée au survol",
+        "e15": "Atelier d’équipement : tri par gain, rareté ou niveau, pièces portées ailleurs masquées",
+        "e16": "Quêtes : la page s’ouvre sur la première quête à réclamer",
+        "e17": "Fin de farm : le bouton « Relancer » ne bouge plus",
+        "e18": "Raid : placement de l’équipe sur le plateau avant chaque attaque",
+        "e19": "Raid : PV du boss en barres de 5 %, pourcentage restant sur la page"
       }
     },
     "v5_0": {
       "title": "Le Plateau",
       "date": "Décembre 2026",
-      "summary": "Le combat est entièrement repensé : cinq cartes placées sur un plateau, chacune avec son propre sort. Et pour repartir de zéro, un prestige offert à tous.",
+      "summary": "Nouveau combat sur plateau, prestige offert à tous.",
       "entries": {
-        "e1": "Nouveau combat : tu places cinq cartes sur un plateau hexagonal, puis elles se battent seules, chacune avec son propre sort qui se charge en frappant et en encaissant. Passifs et ultimes disparaissent. Chaque chapitre et chaque tour a son plateau, ses obstacles et son décor ; tu prépares ton placement sur le plateau avant de lancer, et un journal à droite raconte le combat, sorts et statuts compris. L’avantage élémentaire vaut ×1,15 de dégâts et +15 points de critique, le désavantage ×0,85, et les sorts des cartes Lumière et Ténèbres sont 25 % plus forts.",
-        "e2": "Dans la collection, le bouton « Voir » de la fiche d’une carte montre son sort en action sur un petit plateau, avec un texte de sort plus clair.",
-        "e3": "Le prestige arrive : au niveau maximum et après l’étape 20-10, tu peux tout remettre à zéro contre des points de compétence en plus dès le niveau 1, un badge de rang et un classement dédié. Pour accompagner la refonte du combat, chaque joueur inscrit reçoit un prestige offert, sans condition de niveau ni de campagne, à utiliser quand tu veux depuis ton profil.",
-        "e4": "L’arbre de compétences s’agrandit, avec un coût par niveau et des nœuds à compromis. Les commandes, l’alchimie et le monstre errant se débloquent désormais dans l’arbre. Il a été remis à zéro pour que tu replaces tes points.",
-        "e5": "L’énergie se gagne en attendant plutôt qu’en remplissant : stock de 120 qui se recharge d’un point toutes les 5 minutes. Chaque victoire en farm donne un seul lot (une pièce, de la poussière ou de l’énergie), la fenêtre de fin de farm détaille chaque combat, et tu peux rejouer le combat d’un niveau déjà terminé.",
-        "e6": "La boutique est recalée sur cette nouvelle énergie : packs de jetons, jetons de capsule, boosts et cosmétiques doublent de prix, le pack Starter reste à 5 000 or mais deux fois par jour au plus, et les packs d’énergie passent à 20, 60 et 150 points. La boutique du jour ne change pas.",
-        "e7": "L’XP ralentit : chaque niveau demande deux fois plus d’XP, et ton XP a été doublée pour que tu gardes ton niveau. Les bonus d’XP d’équipe, Vétéran et Ferveur sont revus à la baisse. Dans l’arbre, Artisan, Réduction et Éducation ont moins de niveaux, et sept nouvelles feuilles arrivent : Réveil (des jetons à ta première connexion du jour), Retraite (une défaite te rend une part de l’énergie), Écho (un doublon peut donner une copie de plus), Constance (un jour manqué ne casse pas ta série, de temps en temps), Pourboire (plus d’or sur les commandes), Prime (un plus gros lot sur le monstre errant) et Assidu (plus d’or, de poussière et de jetons sur les quêtes hebdo). Tous tes points investis t’ont été rendus. Le panneau Prestige explique ce qu’il apporte et se ferme depuis le bas de l’arbre.",
-        "e8": "La fiche d’une carte est plus compacte : vernis, exemplaires et recyclage tiennent sur une ligne, et tout le combat est regroupé dans un seul bloc (niveau, puissance, stats, puis monter ou ascensionner). Au survol d’une stat, tu vois la part de la carte et celle de l’équipement.",
-        "e9": "Tu peux zoomer sur le plateau : en pinçant à deux doigts sur mobile, à la molette ou au trackpad sur ordinateur, en préparation comme en combat.",
-        "e10": "Sur mobile, la boutique ne déborde plus de l’écran, les boutons du tirage ne sont plus masqués et les filtres de la collection passent sur deux colonnes."
+        "e1": "Combat : 5 cartes placées sur un plateau hexagonal, un sort par carte",
+        "e2": "Combat : passifs et ultimes retirés",
+        "e3": "Un plateau, des obstacles et un décor par chapitre et par tour",
+        "e4": "Journal de combat : sorts et statuts",
+        "e5": "Avantage élémentaire : dégâts ×1,15 et +15 de critique ; désavantage ×0,85",
+        "e6": "Lumière et Ténèbres : sorts +25 %",
+        "e7": "Collection : bouton « Voir » qui montre le sort en action",
+        "e8": "Prestige : au niveau max après 20-10, remise à zéro contre des points de compétence, un badge et un classement",
+        "e9": "Prestige offert à chaque joueur inscrit, sans condition",
+        "e10": "Arbre de compétences : plus grand, coût par niveau, nœuds à compromis, remis à zéro",
+        "e11": "Commandes, alchimie et monstre errant : déblocage dans l’arbre",
+        "e12": "Énergie : stock de 120, +1 toutes les 5 min",
+        "e13": "Farm : un seul lot par victoire (pièce, poussière ou énergie)",
+        "e14": "Combat rejouable sur un niveau déjà terminé",
+        "e15": "Boutique : prix ×2 (jetons, capsules, boosts, cosmétiques), pack Starter 2×/jour max",
+        "e16": "Packs d’énergie : 20, 60 et 150 points",
+        "e17": "XP : ×2 par niveau, XP des joueurs doublée pour garder leur niveau",
+        "e18": "Bonus d’XP d’équipe, Vétéran et Ferveur réduits",
+        "e19": "Artisan, Réduction et Éducation : moins de niveaux",
+        "e20": "7 nouvelles feuilles : Réveil, Retraite, Écho, Constance, Pourboire, Prime, Assidu",
+        "e21": "Points de compétence investis remboursés",
+        "e22": "Fiche de carte plus compacte, part carte / équipement au survol d’une stat",
+        "e23": "Zoom sur le plateau (pincement, molette, trackpad)",
+        "e24": "Mobile : boutique, boutons du tirage et filtres de collection"
       }
     },
     "v4_3": {
       "title": "La Marque du chasseur",
       "date": "Novembre 2026",
-      "summary": "Les passifs reprennent du poids face à l’équipement : soins et poisons relevés, vol de vie divisé par deux, et la fin de jeu recalibrée.",
+      "summary": "Passifs relevés, vol de vie divisé par deux, fin de jeu recalibrée.",
       "entries": {
-        "e1": "Sur la page d’une tour, un bouton « Comprendre les éléments » ouvre le guide de la roue élémentaire, comme en campagne.",
-        "e2": "Les passifs étaient réglés sur des combats sans équipement, bien plus longs que les vrais : face à un vrai stuff, soins et poisons ne pesaient presque rien. Régénération, Bénédiction et Sanctuaire soignent trois fois plus, Poison et Puissance montent, Brûlure brûle en part des dégâts du coup qui l’a posée plutôt que de l’attaque, et Riposte devient une vraie contre-attaque, critique compris.",
-        "e3": "Quatre passifs changent de mécanique. Précision multiplie les dégâts critiques de son coup garanti au lieu d’en ajouter quelques points, inutiles quand le critique est déjà au plafond. Brise-armure rend la cible vulnérable (+8 à +29 % de dégâts subis) au lieu de retirer une défense déjà percée. Marque du chasseur fait frapper toute l’équipe 15 % plus fort sur la cible marquée, et le chasseur rejoue aussitôt quand elle tombe. Provocation et Garde du corps encaissent une plus grande part des coups qu’ils détournent, et Entrave comme Étourdissement sont un peu moins fréquents.",
-        "e4": "Le vol de vie est divisé par deux : le set Sangsue passe à 8 %, les sous-stats de 1 à 2 %, et les pièces que tu possèdes déjà sont ajustées. En fin de jeu un coup vaut près des trois quarts des PV de l’attaquant, et un tank avec du vol de vie sur les DPS rendait tout le reste inutile.",
-        "e5": "Les sous-stats plates d’attaque, de PV et de vitesse sont relevées pour valoir autant que leurs équivalents en pourcentage, et tes pièces existantes suivent. Les chapitres 16 à 20 et les étages 11 à 20 des tours sont recalibrés pour cet équipement ; tout ce qui précède devient un peu plus facile.",
-        "e6": "La collection est plus fluide à l’inspection d’une carte, et le halo des vernis devient des taches de couleur qui ne font plus apparaître de barre de défilement. Le nom d’un boss de campagne ne répète plus « Boss »."
+        "e1": "Tours : bouton « Comprendre les éléments »",
+        "e2": "Régénération, Bénédiction, Sanctuaire : soins ×3",
+        "e3": "Poison et Puissance augmentés",
+        "e4": "Brûlure : basée sur les dégâts du coup qui la pose",
+        "e5": "Riposte : vraie contre-attaque, critique compris",
+        "e6": "Précision : multiplie les dégâts critiques du coup garanti",
+        "e7": "Brise-armure : cible vulnérable (+8 à +29 % de dégâts subis)",
+        "e8": "Marque du chasseur : +15 % de dégâts d’équipe sur la cible, le chasseur rejoue quand elle tombe",
+        "e9": "Provocation et Garde du corps : encaissent une plus grande part des coups",
+        "e10": "Entrave et Étourdissement : un peu moins fréquents",
+        "e11": "Vol de vie ÷2 : set Sangsue 8 %, sous-stats 1-2 %, pièces existantes ajustées",
+        "e12": "Sous-stats plates ATQ, PV et VIT relevées, pièces existantes ajustées",
+        "e13": "Chapitres 16-20 et étages 11-20 recalibrés, le reste un peu plus facile",
+        "e14": "Collection plus fluide, nouveau halo des vernis",
+        "e15": "Boss de campagne : « Boss » n’est plus répété dans le nom"
       }
     },
     "v4_2": {
       "title": "Au-delà de la Faille",
       "date": "Novembre 2026",
-      "summary": "Cinq nouveaux chapitres de campagne et dix étages de plus dans chaque tour, pour ceux qui étaient arrivés au bout.",
+      "summary": "Cinq chapitres de plus, tours à 20 étages.",
       "entries": {
-        "e1": "La campagne s’agrandit de cinq chapitres après la Faille : Néant, Éclipse, Sanctuaire, Nécropole et Trône du Chaos, soit 50 étapes de plus. Ils reprennent au niveau d’une équipe d’épiques au plafond et mènent jusqu’à une équipe de légendaires niveau 70 en équipement légendaire. Chaque nouveau boss garantit une carte et une pièce légendaires au premier passage, et deux succès marquent l’arrivée aux chapitres 17 et 20. L’or, la poussière et l’XP y restent ceux de 15-10 : ce qui progresse, c’est la rareté du butin. Ta progression est conservée : si tu as battu le boss 15-10, le chapitre 16 t’attend.",
-        "e2": "Les quatre tours montent à 20 étages, sans boss : chaque étage est un peu plus dur que le précédent, et l’étage 10 perd son monstre qui frappait toute l’équipe. Les étages 11 à 20 lâchent de plus en plus d’épique et de légendaire (de 6 à 15 % de légendaire) et garantissent au moins une pièce épique au premier passage.",
-        "e3": "Les pastilles de vernis de la collection sont plus discrètes, et le bandeau d’équipe en combat n’affiche plus que le niveau et l’élément de chaque carte.",
-        "e4": "Alchimie : les cartes de doublons affichent leur archétype et leur passif, pour choisir quoi transmuter sans ouvrir chaque fiche.",
-        "e5": "Sur téléphone, les toasts s’affichent en haut de l’écran : en bas, ils masquaient les boutons du jeu. Les achats successifs en boutique sont plus rapides."
+        "e1": "Campagne : 5 nouveaux chapitres (Néant, Éclipse, Sanctuaire, Nécropole, Trône du Chaos), 50 étapes",
+        "e2": "Nouveaux boss : carte et pièce légendaires garanties au premier passage",
+        "e3": "Succès des chapitres 17 et 20",
+        "e4": "Au-delà de 15-10 : or, poussière et XP plafonnés, la rareté du butin progresse",
+        "e5": "Tours : 20 étages, sans boss",
+        "e6": "Étages 11-20 : 6 à 15 % de légendaire, pièce épique garantie au premier passage",
+        "e7": "Étage 10 : plus de monstre qui frappe toute l’équipe",
+        "e8": "Pastilles de vernis plus discrètes, bandeau d’équipe allégé en combat",
+        "e9": "Alchimie : archétype et passif sur les doublons",
+        "e10": "Mobile : toasts en haut de l’écran",
+        "e11": "Boutique : achats successifs plus rapides"
       }
     },
     "v4_1": {
       "title": "Les vernis",
       "date": "Novembre 2026",
-      "summary": "Brillantes et holos deviennent des vernis de ta carte, l’Alchimie transmute par 10 et les combats gagnent en lisibilité.",
+      "summary": "Variantes devenues vernis, Alchimie ×10, combats plus lisibles.",
       "entries": {
-        "e1": "Les brillantes et les holos ne sont plus des cartes à part : chaque carte n’existe qu’une fois dans ta collection. Tirer une variante ajoute un exemplaire, donc un doublon pour l’ascension, et débloque son vernis pour toujours. Les vernis renforcent les PV, l’ATQ et la DEF de la carte et se cumulent : +8 % pour le brillant, +15 % pour l’holo, +24 % avec les deux, quel que soit celui que tu affiches. Sous chaque carte rare ou mieux, des pastilles montrent tes vernis : clique sur l’un d’eux pour l’afficher. Tes anciennes variantes ont été fusionnées : la carte garde son meilleur niveau et son meilleur palier, les exemplaires s’additionnent et les doublons dépensés en ascension sur les variantes te sont rendus ; si deux variantes portaient une pièce au même emplacement, l’une est retournée dans ton inventaire.",
-        "e2": "Alchimie : le bouton « Transmuter ×10 » choisit tes doublons tout seul et révèle les 10 cartes d’affilée.",
-        "e3": "La pénétration d’armure se cumule source par source sur la DEF restante : elle n’atteint jamais 100 % et plus aucun point n’est perdu ; la stat principale des pièces est relevée en conséquence. Régénération, Bénédiction et Sanctuaire soignent une action sur trois avec un soin triplé, enfin visible en combat. Précision gagne +10 % de dégâts critiques par palier, et Célérité rejoue plus souvent à mesure que le palier monte.",
-        "e4": "L’archétype de chaque carte s’affiche sur la collection (avec un filtre), dans la fiche et sur les cartes d’équipe. L’auto-équipe tient compte des adversaires du combat que tu prépares et privilégie les éléments avantagés. En tour, modifier l’équipe depuis la préparation rouvre l’étage à la fermeture de l’éditeur.",
-        "e5": "Le jeton Constellation a sa propre garantie, comme le jeton astral. Le tirage gratuit de l’arbre de compétences s’applique aussi aux jetons spéciaux : un tirage gratuit ne consomme pas de jeton.",
-        "e6": "La collection et l’éditeur d’équipe sont bien plus fluides, et le reflet holographique retrouve son rendu. Sur téléphone, les toasts se ferment au doigt et un seul s’affiche à la fois, en bas de l’écran. « Tout recycler » se trouve en haut à droite de l’encart des filtres."
+        "e1": "Vernis : brillant et holo débloquent un vernis au lieu d’une carte à part",
+        "e2": "Vernis : PV, ATQ et DEF +8 % (brillant), +15 % (holo), +24 % (les deux)",
+        "e3": "Anciennes variantes fusionnées, doublons d’ascension rendus",
+        "e4": "Alchimie : « Transmuter ×10 »",
+        "e5": "Pénétration d’armure : cumul source par source, jamais 100 %",
+        "e6": "Régénération, Bénédiction, Sanctuaire : soin triplé une action sur trois",
+        "e7": "Précision : +10 % de dégâts critiques par palier",
+        "e8": "Célérité : rejoue plus souvent selon le palier",
+        "e9": "Archétype affiché dans la collection (avec filtre), la fiche et les équipes",
+        "e10": "Auto-équipe : tient compte des adversaires et des éléments",
+        "e11": "Jeton Constellation : garantie propre",
+        "e12": "Tirage gratuit : s’applique aussi aux jetons spéciaux",
+        "e13": "Collection et éditeur d’équipe plus fluides",
+        "e14": "Reflet holographique rétabli",
+        "e15": "Mobile : toasts fermables au doigt, un seul à la fois"
       }
     },
     "v4_0": {
       "title": "Ultimes et jetons astraux",
       "date": "Octobre 2026",
-      "summary": "Chaque carte gagne un ultime selon son archétype, Lumière et Ténèbres deviennent des cartes astrales, et la boutique passe au tout-jeton.",
+      "summary": "Ultimes par archétype, cartes astrales, boutique en jetons.",
       "entries": {
-        "e1": "Chaque carte a désormais un archétype et l’ultime qui va avec : toutes les 2 actions pour l’Assassin, toutes les 3 pour le Mage, le Tireur, le Combattant et l’Équilibré, toutes les 4 pour le Tank (bouclier pour toute l’équipe) et le Soutien (soin pour toute l’équipe). Une jauge sous chaque unité montre quand il va partir, et l’ultime se renforce à l’ascension jusqu’au palier 6. Il est visible sur la fiche de carte, en préparation de combat et dans le replay ; les ennemis sont relevés pour garder la même difficulté.",
-        "e2": "Les cartes Lumière et Ténèbres deviennent astrales : 30 de chaque, à toutes les raretés, qu’on n’obtient plus qu’avec le jeton astral, en vente à la boutique. La capsule astrale tombe du ciel en étoile filante et explose à l’arrivée. Une fois possédées, elles portent une aura (Aube pour la Lumière, Nébuleuse pour les Ténèbres) ; elles ne peuvent pas servir d’ingrédient (commandes, Alchimie) ni être mises en vœu.",
-        "e3": "Nouveaux jetons : un jeton par élément (Feu, Eau, Nature, Terre) pour une carte de cet élément, et le jeton Constellation, qui tire parmi 15 cartes renouvelées chaque lundi — tu vois la sélection de la semaine et celle de la suivante. Sa capsule arrive dans un ciel où les étoiles s’allument et se relient. Sur la page de tirage, la flèche du bouton Tirer liste tous tes jetons.",
-        "e4": "La boutique est réorganisée en trois onglets : Jetons, Cartes et Énergie. Tous les tirages s’y achètent sous forme de jetons — classiques en or, élémentaires, Constellation et astraux en poussière — avec la remise de chaque lot affichée, et les cosmétiques rejoignent l’onglet Cartes.",
-        "e5": "Le monstre errant ne passe plus une seule fois par jour : chaque passage dure 3 heures, et le suivant arrive 1 à 6 heures après son départ ou ta victoire.",
-        "e6": "La réduction de l’arbre sur les prix en poussière s’applique enfin à la boutique ; les montants affichés incluent les bonus de l’arbre ; investir ou réinitialiser des points ne s’applique plus au temps déjà écoulé (un coffre agrandi ne se remplit plus d’un coup). En combat, les PV affichés suivent les vrais PV, chaque coup rejoue son élan en entier et le vol de vie s’affiche après l’attaque qui le rapporte. Les stats du profil passent en notation compacte au-delà de 5 chiffres, et la gerbe du coffre ne fait plus clignoter de barre de défilement."
+        "e1": "Ultimes selon l’archétype : toutes les 2 à 4 actions",
+        "e2": "Tank : bouclier d’équipe ; Soutien : soin d’équipe",
+        "e3": "Ultime renforcé à l’ascension jusqu’au palier 6",
+        "e4": "Cartes astrales : 30 Lumière et 30 Ténèbres, via le jeton astral uniquement",
+        "e5": "Jetons élémentaires : Feu, Eau, Nature, Terre",
+        "e6": "Jeton Constellation : 15 cartes renouvelées chaque lundi",
+        "e7": "Boutique : onglets Jetons, Cartes et Énergie",
+        "e8": "Monstre errant : passages de 3 h, retour 1 à 6 h après",
+        "e9": "Réduction de l’arbre appliquée à la boutique",
+        "e10": "Combat : PV affichés justes, vol de vie après l’attaque",
+        "e11": "Arbre : un point investi ne s’applique plus au temps déjà écoulé",
+        "e12": "Profil : stats en notation compacte au-delà de 5 chiffres"
       }
     },
     "v3_9": {
       "title": "La défense remise à plat",
       "date": "Octobre 2026",
-      "summary": "Une DEF qui protège toujours autant, un mannequin pour tester ton équipe et un Marché plus généreux en cartes rares.",
+      "summary": "DEF remise à plat, mannequin d’entraînement, Marché plus généreux.",
       "entries": {
-        "e1": "La DEF a maintenant une valeur fixe : sa réduction de dégâts vaut DEF / (1000 + DEF), quel que soit le niveau de l’adversaire. Plus de DEF, c’est toujours moins de dégâts subis. La campagne, la tour, le monstre errant et le raid sont recalibrés pour garder la même difficulté. La réduction s’affiche au survol de la DEF sur la fiche de combat d’une carte et du Total DEF de l’atelier d’équipement.",
-        "e2": "Nouvel onglet Combat → Mannequin d’entraînement : règle jusqu’à trois mannequins (élément, DEF, ATK, type d’attaque) et frappe dessus pendant 20 tours avec ton équipe, sans énergie ni butin. Tu vois les dégâts totaux, par tour et par mannequin, avec l’historique de tes 20 derniers essais et ton record ; tes réglages sont gardés d’une visite à l’autre.",
-        "e3": "Au Marché, les cartes rares, épiques et légendaires coûtent deux fois moins cher et sortent plus souvent : au moins une rare ou mieux dans près d’un Marché sur trois. Le prix des vœux ne change pas.",
-        "e4": "L’Alchimie joue des sons pendant la transmutation.",
-        "e5": "La confirmation de suppression d’équipe ne se ferme plus aussitôt ouverte ; la pastille des récompenses se met à jour quand un coéquipier franchit un palier du raid ; « Échanger » et « Équiper sur… » chargent les cartes par tranches ; les libellés des succès de compte, de campagne et de maîtrise sont traduits."
+        "e1": "DEF : réduction = DEF / (1000 + DEF), quel que soit l’adversaire",
+        "e2": "Campagne, tour, monstre errant et raid recalibrés",
+        "e3": "Mannequin d’entraînement : jusqu’à 3 mannequins réglables, 20 tours, sans énergie",
+        "e4": "Marché : rares, épiques et légendaires ÷2 en prix et plus fréquentes",
+        "e5": "Alchimie : sons de transmutation",
+        "e6": "Suppression d’équipe : la confirmation ne se ferme plus seule",
+        "e7": "Pastille des récompenses de raid mise à jour",
+        "e8": "Libellés de succès traduits"
       }
     },
     "v3_8": {
       "title": "Le monstre errant",
       "date": "Octobre 2026",
-      "summary": "Un monstre errant qui surgit sur ta carte de campagne, un coffre pour fêter ton retour et des quêtes hebdomadaires renouvelées.",
+      "summary": "Monstre errant, coffre de retour, nouvelles quêtes.",
       "entries": {
-        "e1": "Un monstre errant apparaît chaque jour sur un étage déjà battu de ton chapitre le plus avancé, et repart au bout de trois heures. Le combat est gratuit, les tentatives illimitées, et la victoire lâche un butin surprise : or, poussière, jetons ou carte.",
-        "e2": "Après au moins trois jours d’absence, un popup « Bon retour ! » t’offre un coffre de jetons et d’énergie, d’autant plus garni que ton absence a été longue (jusqu’à sept jours comptés).",
-        "e3": "Deux nouvelles quêtes hebdomadaires, Livreur (10 commandes) et Apprenti Alchimiste (5 transmutations), et Belles Trouvailles remplace Nouvelles Trouvailles : 8 cartes peu communes, faisable même à collection complète. Côté succès, Légion d’élite (10 personnages au niveau max) remplace Surpassé en nombre et Perfection, qui étaient infaisables.",
-        "e4": "En combat, les effets actifs (brûlure, poison, étourdissement, bouclier, Furie…) s’affichent en pastilles sur chaque carte, avec leur détail au survol ou au tap. La variante Brillante a enfin sa propre animation de révélation, distincte de la légendaire.",
-        "e5": "Les bonus d’équipe sont relevés : +40 % de jetons, +30 % d’XP et −30 % sur le coût d’amélioration d’équipement. Une pastille signale la boutique quand la boutique du jour se renouvelle, et le site te prévient quand une nouvelle version est en ligne.",
-        "e6": "Les quêtes se mettent à jour tout de suite après un recyclage ou une amélioration d’équipement ; « Tout révéler » joue l’animation même quand il ne reste qu’une carte ; un filtre de set coché reste décochable après un changement d’emplacement."
+        "e1": "Monstre errant : 1×/jour sur ton chapitre le plus avancé, combat gratuit, butin surprise",
+        "e2": "« Bon retour ! » : coffre de jetons et d’énergie après 3 jours d’absence",
+        "e3": "Quêtes hebdo : Livreur, Apprenti Alchimiste",
+        "e4": "Belles Trouvailles remplace Nouvelles Trouvailles",
+        "e5": "Succès : Légion d’élite remplace Surpassé en nombre et Perfection",
+        "e6": "Combat : effets actifs en pastilles sur les cartes",
+        "e7": "Brillante : animation de révélation dédiée",
+        "e8": "Bonus d’équipe : jetons +40 %, XP +30 %, amélioration d’équipement −30 %",
+        "e9": "Pastille au renouvellement de la boutique du jour, alerte de nouvelle version",
+        "e10": "Quêtes mises à jour après recyclage ou amélioration",
+        "e11": "« Tout révéler » avec une seule carte"
       }
     },
     "v3_7": {
       "title": "La campagne s’agrandit",
       "date": "Octobre 2026",
-      "summary": "Quinze chapitres au lieu de neuf, une difficulté qui monte plus en douceur et un farm de boss remis d’aplomb.",
+      "summary": "Quinze chapitres, difficulté plus douce.",
       "entries": {
-        "e1": "La campagne passe à quinze chapitres : Marais, Désert, Ruines, Cimes, Tempête et Citadelle arrivent avant la Faille, qui devient le chapitre 15, chacun avec son boss et de nouveaux succès. Ta progression est conservée, sur une courbe plus douce, et le butin des premiers passages est réparti sur les 150 étapes.",
-        "e2": "Les premiers étages se gagnent sans équipement et les ennemis de campagne sont un peu moins coriaces. Farmer un boss rapporte autant que l’étape qui suit son chapitre, et les chances de butin suivent ton avancée dans la campagne au lieu de retomber à chaque début de chapitre.",
-        "e3": "Le classement de combat affiche l’étape atteinte (ex. 6-7) à côté du nombre d’étapes, et la puissance d’une carte dans la collection correspond enfin à celle du combat."
+        "e1": "Campagne : 15 chapitres (Marais, Désert, Ruines, Cimes, Tempête, Citadelle)",
+        "e2": "Butin des premiers passages réparti sur 150 étapes",
+        "e3": "Premiers étages faisables sans équipement, ennemis moins coriaces",
+        "e4": "Farm de boss : rapporte autant que l’étape suivante",
+        "e5": "Classement de combat : étape atteinte affichée",
+        "e6": "Puissance de la collection alignée sur celle du combat"
       }
     },
     "v3_6": {
       "title": "Refonte des passifs",
       "date": "Octobre 2026",
-      "summary": "Huit nouveaux passifs qui jouent sur la jauge, le ciblage et le contrôle, et des combats rééquilibrés de fond en comble.",
+      "summary": "Huit nouveaux passifs, combats rééquilibrés.",
       "entries": {
-        "e1": "Huit nouveaux passifs : Entrave et Élan jouent sur la jauge d’action, Provocation, Garde du corps et Marque du chasseur changent qui prend les coups, et Étourdissement, Affaiblissement et Brise-armure affaiblissent l’ennemi. Ils remplacent Vampirisme, Perce-armure et Soif de sang.",
-        "e2": "Les passifs sont recadrés par rareté : Poison, Sanctuaire et Bénédiction ne dominent plus, les passifs les plus faibles remontent. Vengeance marque l’ennemi qui frappe ton équipe, et Exécution frappe plus fort selon les PV manquants de la cible.",
-        "e3": "Les stats de base dépendent du rôle de la carte (un tank encaisse vraiment, un mage frappe fort), les bonus en % de l’équipement sont doublés, et la difficulté de la campagne monte sans marche brutale d’un chapitre à l’autre.",
-        "e4": "Pendant un tirage, la garantie et les boosts s’affichent et avancent au rythme des cartes retournées.",
-        "e5": "Dans l’atelier d’équipement, chaque ligne a son bouton Équiper / Remplacer / Déséquiper, un filtre masque les pièces portées ailleurs et chaque pièce affiche son set. L’Alchimie gagne une animation de transmutation façon BD.",
-        "e6": "Retirer un membre ou quitter l’équipe fonctionne de nouveau ; la puissance tient compte des bonus de set sur tous les écrans, comme la force d’équipe du classement ; le replay n’oublie plus les dégâts renvoyés par Riposte."
+        "e1": "Nouveaux passifs : Entrave, Élan, Provocation, Garde du corps, Marque du chasseur, Étourdissement, Affaiblissement, Brise-armure",
+        "e2": "Retirés : Vampirisme, Perce-armure, Soif de sang",
+        "e3": "Passifs recadrés par rareté",
+        "e4": "Stats de base selon le rôle de la carte",
+        "e5": "Bonus % de l’équipement ×2",
+        "e6": "Tirage : garantie et boosts affichés en direct",
+        "e7": "Atelier d’équipement : bouton par ligne, filtre des pièces portées, set affiché",
+        "e8": "Alchimie : animation de transmutation",
+        "e9": "Retirer un membre ou quitter l’équipe",
+        "e10": "Puissance avec bonus de set sur tous les écrans",
+        "e11": "Replay : dégâts de Riposte"
       }
     },
     "v3_5": {
       "title": "Commandes et Alchimie",
       "date": "Octobre 2026",
-      "summary": "Deux nouveaux débouchés pour tes doublons, et l’équipement se gère sur sa propre page.",
+      "summary": "Comptoir, Alchimie, page d’équipement.",
       "entries": {
-        "e1": "Le Comptoir : des clients réclament des cartes, livre-leur tes doublons contre de l’or, de la poussière et des jetons — jusqu’à quatre livraisons par jour.",
-        "e2": "L’Alchimie : verse tes doublons dans le chaudron pour obtenir une carte aléatoire de la rareté au-dessus.",
-        "e3": "L’équipement d’une carte se gère sur une page dédiée : les pièces sont classées par gain, avec un aperçu des stats au survol. Un bouton échange aussi tout l’équipement entre deux cartes.",
-        "e4": "Améliorer une commune, une peu commune ou une rare coûte jusqu’à quatre fois moins cher. Le boss de raid perd 30 % de PV, et sa carte épique revient à partir du niveau 3.",
-        "e5": "La boutique de cartes se renouvelle toutes les heures et s’appelle désormais le Marché.",
-        "e6": "Le menu se range en quatre groupes (Collection, Combat, Commerce, Social) qui s’ouvrent au survol, et le set « Royaume des Humains » devient « Humains »."
+        "e1": "Comptoir : livre des doublons contre or, poussière et jetons (4/jour)",
+        "e2": "Alchimie : doublons → carte aléatoire de la rareté au-dessus",
+        "e3": "Page d’équipement dédiée, échange d’équipement entre deux cartes",
+        "e4": "Amélioration des communes, peu communes et rares jusqu’à ÷4",
+        "e5": "Boss de raid : PV −30 %",
+        "e6": "Boutique de cartes → Marché, renouvelé toutes les heures",
+        "e7": "Menu en quatre groupes"
       }
     },
     "v3_4": {
       "title": "Gachapon parle anglais",
       "date": "Septembre 2026",
-      "summary": "Le jeu passe en bilingue et s’ouvre sans compte.",
+      "summary": "Version anglaise et mode invité.",
       "entries": {
-        "e1": "Tout le jeu est disponible en anglais : choisis ta langue depuis le sélecteur de la barre.",
-        "e2": "Mode invité : joue sans compte depuis l’accueil, puis sauvegarde ta progression par email, Google ou Discord. Équipes, raid et paris restent réservés aux comptes.",
-        "e3": "Chaque équipe a une fiche publique, visible par les non-membres.",
-        "e4": "Le classement se pagine, affiche le vrai nombre de classés et saute directement à ta position.",
-        "e5": "Les cartes montent de nouveau au-delà du niveau 60, la célébration de niveau part aussi hors tirage, et le quota d’attaques de raid est compté par équipe."
+        "e1": "Jeu disponible en anglais",
+        "e2": "Mode invité, progression sauvegardable par email, Google ou Discord",
+        "e3": "Fiche d’équipe publique",
+        "e4": "Classement paginé, saut à ta position",
+        "e5": "Cartes au-delà du niveau 60",
+        "e6": "Quota d’attaques de raid compté par équipe"
       }
     },
     "v3_3": {
       "title": "Le boss d’équipe monte d’un cran",
       "date": "Septembre 2026",
-      "summary": "Un raid qui s’adapte à ton équipe, des tirages rares plus rares et une économie resserrée.",
+      "summary": "Raid adaptatif, raretés hautes plus rares.",
       "entries": {
-        "e1": "Le boss de raid est calibré pour dix membres minimum. Chaque semaine où tu l’abats, il revient avec 10 % de PV et de lots en plus ; sinon il redescend d’un niveau.",
-        "e2": "Épiques et légendaires sont deux fois plus rares. La pitié ne change pas.",
-        "e3": "Les packs d’énergie coûtent trois fois plus cher, et le prix des vœux dépend de la rareté visée.",
-        "e4": "Tour et campagne sont recalibrées sur de vrais profils de joueur, équipement compris.",
-        "e5": "Une pièce se vend depuis sa fiche, et la liste regroupe tes pièces par set.",
-        "e6": "Sur mobile, le menu n’est plus coupé ; un vœu se retire depuis la fiche de carte ; un étage de tour déjà franchi se rejoue au prix du balayage."
+        "e1": "Boss de raid : +10 % PV et lots chaque semaine où il tombe, sinon −1 niveau",
+        "e2": "Épiques et légendaires ÷2, pitié inchangée",
+        "e3": "Packs d’énergie ×3, prix des vœux selon la rareté",
+        "e4": "Tour et campagne recalibrées",
+        "e5": "Vente depuis la fiche d’une pièce, pièces groupées par set",
+        "e6": "Mobile : menu coupé"
       }
     },
     "v3_2": {
       "title": "Chaque mode garde son équipe",
       "date": "Septembre 2026",
-      "summary": "Une équipe par tour, une pour la campagne, une pour le raid.",
+      "summary": "Une équipe par mode.",
       "entries": {
-        "e1": "Campagne, tours et raid ont chacun leur équipe. Tant que tu n’y touches pas, un mode reprend ton équipe de campagne.",
-        "e2": "Les 120 monstres des tours ont un nom et un visage, tirés des familles de leur élément.",
-        "e3": "Le classement de puissance se calcule sur ton équipe de campagne."
+        "e1": "Une équipe par mode : campagne, chaque tour, raid",
+        "e2": "Monstres des tours : 120 noms et visages",
+        "e3": "Classement de puissance sur l’équipe de campagne"
       }
     },
     "v3_1": {
       "title": "Rejouer sans y passer la soirée",
       "date": "Septembre 2026",
-      "summary": "Combat multiple, vœux à plusieurs cartes, équipement plus lisible et grosse passe d’équilibrage.",
+      "summary": "Combat multiple, vœux à plusieurs cartes, équilibrage.",
       "entries": {
-        "e1": "Le combat multiple (×1 ou ×5) remplace « Balayer », en campagne comme en tour.",
-        "e2": "Le vœu porte jusqu’à cinq cartes et le délai de sept jours disparaît ; les remises ne s’y appliquent plus.",
-        "e3": "L’écran de récompenses range pièces et cartes sur deux rangées, « Continuer » toujours à portée.",
-        "e4": "L’équipement se lit d’un coup d’œil : set de chaque pièce, avancement des sets par carte, stats en nombres entiers.",
-        "e5": "« Précision » devient « Affût » et s’active à trois pièces : Fureur (4) et Affût (3) tiennent enfin sur une même carte.",
-        "e6": "Équilibrage : courbe de niveau ×5, arbre de compétences à 109 points (pile le niveau 100), branche Collection revalorisée, plus de % VIT sur l’équipement.",
-        "e7": "Corrections : limite de packs d’énergie avec « Opulence », carte gagnée absente en fin de combat, grille d’équipement qui se réordonnait."
+        "e1": "Combat multiple (×1 ou ×5) remplace « Balayer »",
+        "e2": "Vœu : jusqu’à 5 cartes, plus de délai de 7 jours",
+        "e3": "Écran de récompenses sur deux rangées",
+        "e4": "Équipement : set et avancement affichés, stats entières",
+        "e5": "« Précision » devient « Affût », actif à 3 pièces",
+        "e6": "Courbe de niveau ×5, arbre à 109 points",
+        "e7": "Équipement : plus de % VIT",
+        "e8": "Limite de packs d’énergie avec « Opulence »",
+        "e9": "Carte gagnée absente en fin de combat"
       }
     },
     "v3_0": {
       "title": "Les équipes prennent vie",
       "date": "Septembre 2026",
-      "summary": "Raid hebdomadaire, duels, paris, progression d’équipe et recrutement.",
+      "summary": "Raid, duels, paris et progression d’équipe.",
       "entries": {
-        "e1": "Raid d’équipe : chaque semaine un boss élémentaire, deux attaques par jour et par membre, des lots à 25, 50, 75 et 100 %.",
-        "e2": "Duels de tirage : défie un coéquipier sur cinq tirages, chacun mise des cartes, le meilleur score rafle tout.",
-        "e3": "Paris : mise ta poussière sur les dix prochains tirages d’un coéquipier, avec une cote calculée sur les vraies chances.",
-        "e4": "Progression d’équipe : raid, duels, paris et tirages font monter l’équipe, et le chef investit dans quatre bonus.",
-        "e5": "Recrutement : un annuaire des équipes ouvertes, jusqu’à cinq candidatures à la fois.",
-        "e6": "Écrans d’équipe refaits, et le grade d’officier devient attribuable."
+        "e1": "Raid hebdo : boss élémentaire, 2 attaques/jour, lots à 25/50/75/100 %",
+        "e2": "Duels de tirage sur 5 tirages",
+        "e3": "Paris sur les 10 prochains tirages d’un coéquipier",
+        "e4": "Progression d’équipe et 4 bonus",
+        "e5": "Recrutement : annuaire des équipes, 5 candidatures max",
+        "e6": "Écrans d’équipe refaits, grade d’officier"
       }
     },
     "v2_1": {
       "title": "Cartes, compétences et réglages",
       "date": "Septembre 2026",
-      "summary": "Cinq familles de plus, un arbre jusqu’au niveau 100 et un combat recalibré.",
+      "summary": "Cinq familles, arbre jusqu’au niveau 100.",
       "entries": {
-        "e1": "Centaures, Dryades, Kitsunes, Draenei et Lamia : 170 cartes de plus, 602 au total.",
-        "e2": "L’arbre de compétences couvre le niveau 100, avec deux nouveaux nœuds d’équipement.",
-        "e3": "Des quêtes d’équipement entrent dans la rotation hebdomadaire.",
-        "e4": "Un guide des éléments s’ouvre depuis la campagne et les tours.",
-        "e5": "La vitesse ne monte plus avec le niveau : c’est l’équipement qui décide de l’ordre des tours.",
-        "e6": "Le compteur de garantie annonçait la légendaire un tirage trop tôt."
+        "e1": "Centaures, Dryades, Kitsunes, Draenei, Lamia : +170 cartes (602)",
+        "e2": "Arbre jusqu’au niveau 100, 2 nœuds d’équipement",
+        "e3": "Quêtes d’équipement",
+        "e4": "Guide des éléments",
+        "e5": "VIT : ne monte plus avec le niveau",
+        "e6": "Compteur de garantie décalé d’un tirage"
       }
     },
     "v2_0": {
       "title": "Les Tours et l’Équipement",
       "date": "Septembre 2026",
-      "summary": "Quatre tours élémentaires et sept emplacements d’équipement par carte.",
+      "summary": "Tours élémentaires et équipement.",
       "entries": {
-        "e1": "Quatre tours de dix étages, chacune liée à un emplacement d’équipement.",
-        "e2": "Sept pièces par carte, une stat principale et jusqu’à quatre sous-stats, niveau 12 max.",
-        "e3": "Sept sets de deux à quatre pièces, comptés carte par carte.",
-        "e4": "Une même pièce peut sortir avec différentes stats principales : il y a une bonne version à chasser.",
-        "e5": "L’inventaire se trie, se filtre et se vend par lot.",
-        "e6": "Le butin de campagne suit ta progression : moins de communes, plus de hautes raretés."
+        "e1": "4 tours de 10 étages",
+        "e2": "Équipement : 7 emplacements, stat principale, 4 sous-stats, niveau 12",
+        "e3": "7 sets de 2 à 4 pièces",
+        "e4": "Inventaire : tri, filtres, vente par lot",
+        "e5": "Butin de campagne selon la progression"
       }
     },
     "v1_9": {
       "title": "Le combat s’étoffe",
       "date": "Août – Septembre 2026",
-      "summary": "Critiques, pénétration, vol de vie et passifs réactifs.",
+      "summary": "Critiques, pénétration, vol de vie.",
       "entries": {
-        "e1": "Taux et dégâts critiques, pénétration d’armure et vol de vie, apportés par l’équipement.",
-        "e2": "Les passifs réagissent au combat : Vigueur annule un coup fatal, Fortification s’empile, etc.",
-        "e3": "Les combats vont deux fois plus vite.",
-        "e4": "Les soins apparaissent dans le journal de combat."
+        "e1": "Critique, pénétration d’armure et vol de vie via l’équipement",
+        "e2": "Passifs réactifs (Vigueur, Fortification…)",
+        "e3": "Combats ×2 plus rapides",
+        "e4": "Soins dans le journal de combat"
       }
     },
     "v1_7": {
       "title": "Neuf chapitres et palier 7",
       "date": "Août 2026",
-      "summary": "La campagne s’étend jusqu’au chapitre 9, tes cartes montent un palier de plus, et les boss reprennent leur rôle de vrai test de fin de chapitre.",
+      "summary": "Neuf chapitres, palier 7.",
       "entries": {
-        "e1": "Quatre nouveaux chapitres : Volcan, Toundra, Abysses et Faille. La campagne compte désormais 9 chapitres et 90 étages.",
-        "e2": "Palier d’ascension 7 débloqué : tes cartes peuvent grimper jusqu’au niveau 70.",
-        "e3": "Difficulté revue en profondeur : la montée en puissance des ennemis est désormais continue d’un bout à l’autre de la campagne, et le boss redevient le vrai pic de chaque chapitre — le vrai check de ta build.",
-        "e4": "De nouveaux succès marquent les jalons des chapitres 5, 7 et 9, alignés sur le plafond de niveau 70."
+        "e1": "Chapitres Volcan, Toundra, Abysses, Faille (90 étages)",
+        "e2": "Palier 7 : niveau 70",
+        "e3": "Difficulté continue, boss en pic de chapitre",
+        "e4": "Succès des chapitres 5, 7 et 9"
       }
     },
     "v1_6": {
       "title": "Éléments & tirage",
       "date": "Juillet – Août 2026",
-      "summary": "Tes cartes ont un élément, tes adversaires aussi — et le tirage se vit en grand.",
+      "summary": "Éléments et nouveau tirage.",
       "entries": {
-        "e1": "Éléments : chaque carte et chaque monstre appartient à un élément. Le feu brûle la nature, la nature fissure la terre, la terre absorbe l’eau, l’eau éteint le feu — et lumière et ténèbres se répondent. Attaquer avec l’avantage fait mal ; l’encaisser fait moins mal.",
-        "e2": "Ciblage élémentaire : au combat, chaque unité frappe en priorité l’adversaire qu’elle domine. Les éléments ennemis sont affichés avant de lancer l’assaut — à toi de composer ton équipe en conséquence.",
-        "e3": "Campagne recalibrée pour tenir compte des éléments, et pastilles d’élément visibles sur les portraits comme sur l’aperçu des adversaires.",
-        "e4": "Tirage repensé : la capsule vibre en crescendo puis explose, la machine s’anime, le son suit. Le tirage x10 se dépile carte par carte, avec un bouton Passer si tu es pressé.",
-        "e5": "Un tutoriel en six étapes t’accueille sur la page de tirage, et ton énergie se remplit à bloc à chaque montée de niveau.",
-        "e6": "Boutique rééquilibrée (packs de jetons, recharges, boutique du jour), stockage de jetons de base porté à 10, et affichage des ressources uniformisé partout."
+        "e1": "Éléments : roue d’avantage sur cartes et monstres",
+        "e2": "Ciblage élémentaire en combat",
+        "e3": "Campagne recalibrée, pastilles d’élément",
+        "e4": "Tirage : nouvelle animation, ×10 carte par carte, bouton Passer",
+        "e5": "Tutoriel en 6 étapes",
+        "e6": "Énergie pleine à chaque niveau",
+        "e7": "Boutique rééquilibrée, stock de jetons à 10"
       }
     },
     "v1_5": {
       "title": "Équipement, combat & campagne",
       "date": "Juillet 2026",
-      "summary": "Ton équipement progresse, le combat gagne en profondeur et la campagne s’agrandit.",
+      "summary": "Équipement, combat et campagne.",
       "entries": {
-        "e1": "Progression d’équipement : améliore tes pièces jusqu’au niveau 12, sous-stats selon la rareté, et destruction en masse contre de l’or.",
-        "e2": "Combat repensé : chaque carte agit selon sa vitesse (jauge d’action) et les attaques touchent des cibles aléatoires.",
-        "e3": "Campagne enrichie : chapitres 4 et 5, ennemis avec portraits et familles aux passifs uniques (poison, brûlure, bénédiction…).",
-        "e4": "Collection : puissance affichée sur tes cartes, tri et filtres mémorisés, et recyclage des doublons en masse.",
-        "e5": "Boutique : packs d’énergie pour la campagne et boosts de tirage cumulables.",
-        "e6": "Révélations plus spectaculaires : animations dédiées aux variantes Brillante et Holo, et inspection de la carte au clic."
+        "e1": "Équipement : amélioration jusqu’au niveau 12, destruction en masse",
+        "e2": "Combat : jauge d’action selon la vitesse",
+        "e3": "Chapitres 4 et 5, familles aux passifs uniques",
+        "e4": "Collection : puissance affichée, filtres mémorisés, recyclage en masse",
+        "e5": "Packs d’énergie, boosts de tirage",
+        "e6": "Animations Brillante et Holo"
       }
     },
     "v1_4": {
       "title": "Quêtes, souhaits & économie",
       "date": "Juillet 2026",
-      "summary": "De nouveaux objectifs quotidiens, une liste de souhaits et une économie remise à plat.",
+      "summary": "Quêtes, souhaits, économie.",
       "entries": {
-        "e1": "Quêtes quotidiennes et hebdomadaires avec récompenses à réclamer.",
-        "e2": "Liste de souhaits : marque les cartes que tu convoites sur ton profil.",
-        "e3": "Page de statistiques publique pour suivre l’activité de la communauté.",
-        "e4": "Refonte de l’économie : jetons, poussière et pitié rééquilibrés.",
-        "e5": "Écran de tirage et de révélation affiné."
+        "e1": "Quêtes quotidiennes et hebdomadaires",
+        "e2": "Liste de souhaits",
+        "e3": "Page de statistiques publique",
+        "e4": "Économie rééquilibrée (jetons, poussière, pitié)",
+        "e5": "Écran de tirage affiné"
       }
     },
     "v1_3": {
       "title": "Combat & progression",
       "date": "Juin 2026",
-      "summary": "Le PvE arrive : succès, campagne, batailles et équipement pour tes cartes.",
+      "summary": "Succès, campagne et combat.",
       "entries": {
-        "e1": "Système de succès : débloque des récompenses en jouant.",
-        "e2": "Combat et batailles contre des adversaires.",
-        "e3": "Mode campagne avec une progression par étapes.",
-        "e4": "Équipement pour renforcer tes cartes au combat."
+        "e1": "Succès",
+        "e2": "Combat",
+        "e3": "Campagne",
+        "e4": "Équipement"
       }
     },
     "v1_2": {
       "title": "Compétences & classements",
       "date": "Avril – Mai 2026",
-      "summary": "Personnalise ton style de jeu et grimpe dans les classements.",
+      "summary": "Compétences et classements.",
       "entries": {
-        "e1": "Arbre de compétences pour faire évoluer ton profil de joueur.",
-        "e2": "Boutique quotidienne avec une sélection renouvelée chaque jour.",
-        "e3": "Classements repensés avec un système de score global.",
-        "e4": "Révélation des cartes retravaillée avec des effets propres à chaque rareté."
+        "e1": "Arbre de compétences",
+        "e2": "Boutique du jour",
+        "e3": "Classements avec score global",
+        "e4": "Révélation par rareté"
       }
     },
     "v1_1": {
       "title": "Profils & récompenses",
       "date": "Mars 2026",
-      "summary": "Ta vitrine personnelle et de quoi être récompensé pour ta régularité.",
+      "summary": "Profils et récompenses.",
       "entries": {
-        "e1": "Pages de profil publiques pour montrer ta collection.",
-        "e2": "Séries de connexion (streak) et paliers de récompenses.",
-        "e3": "Recyclage des cartes en double en poussière.",
-        "e4": "Améliorations permanentes (gain de jetons, chance, récolte de poussière…).",
-        "e5": "Flux en direct des tirages de toute la communauté."
+        "e1": "Profils publics",
+        "e2": "Séries de connexion",
+        "e3": "Recyclage des doublons",
+        "e4": "Améliorations permanentes",
+        "e5": "Flux de tirages en direct"
       }
     },
     "v1_0": {
       "title": "Le lancement",
       "date": "Mars 2026",
-      "summary": "La première version de Gachapon : joue, collectionne, rejoins une équipe.",
+      "summary": "Première version.",
       "entries": {
-        "e1": "Machines 3D à pince et à capsule pour tes tirages.",
-        "e2": "Collection de cartes TCG avec variantes Holo et Brillante.",
-        "e3": "Comptes par e-mail ou via Google et Discord.",
-        "e4": "Équipes, invitations et classements entre membres.",
-        "e5": "Backoffice d’administration pour gérer cartes, sets et médias."
+        "e1": "Machines à pince et à capsule en 3D",
+        "e2": "Cartes avec variantes Holo et Brillante",
+        "e3": "Comptes e-mail, Google, Discord",
+        "e4": "Équipes et classements",
+        "e5": "Back-office d’administration"
       }
     }
   }
