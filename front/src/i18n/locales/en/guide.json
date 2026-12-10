@@ -98,7 +98,7 @@
         "i4": "The arrow on the Pull button lets you pick which token to use: <strong>classic</strong> (all elements), <strong>elemental</strong> (a card of the chosen element), <strong>Constellation</strong> (from 15 cards refreshed every Monday) or <strong>astral</strong> (a Light or Dark card)."
       },
       "skills": "Several skills affect pulls: they raise the odds of <rare>RARE</rare> <epic>EPIC</epic> <legendary>LEGENDARY</legendary> cards and of variants, give a chance of a <strong>free pull</strong>, or trigger a <strong>golden ball</strong> that forces a minimum rarity. <strong>Wish Granted</strong> can swap the card you pulled for one from your wishlist, of the same rarity.",
-      "info": "The shop also sells <strong>boosts</strong>: for a few pulls, they raise the odds of the higher rarities."
+      "info": "The shop also sells <strong>boosts</strong>: for 30 pulls, they triple the odds of one rarity (Rare+ for RARE, Epic for EPIC). You can also buy them from the Pull page."
     },
     "rarete": {
       "intro": "There are five rarities, from most to least common:",
@@ -108,7 +108,7 @@
         "i2": "<pill>BRILLIANT</pill> rarer, with an animated shine.",
         "i3": "<pill>HOLOGRAPHIC</pill> the rarest of the three, with a rainbow sheen."
       },
-      "outro": "The higher the rarity, the more often variants drop: a legendary is more likely to be holographic than a rare. A variant is a <strong>finish</strong> of the card, not a separate card: pulling it adds a copy to your stack and unlocks that finish. Each unlocked finish makes the card stronger (×1.08 for brilliant, ×1.15 for holographic, stacking), and you pick which one is displayed."
+      "outro": "The higher the rarity, the more often variants drop: a legendary is more likely to be holographic than a rare. A variant is a <strong>finish</strong> of the card, not a separate card: pulling it adds a copy to your stack and unlocks that finish. Each unlocked finish makes the card stronger (×1.08 for brilliant, ×1.15 for holographic, stacking), and you pick which one is displayed. In combat, rarity sets the base stats: at the same archetype and level, a legendary has 38% more stats than a common."
     },
     "piete": {
       "intro": "Pity guarantees a legendary after a set number of pulls. A counter goes up with every pull that doesn't give one.",
@@ -144,7 +144,7 @@
         },
         "i3": {
           "title": "Packs & boosts",
-          "text": "<strong>Energy packs</strong> cost dust, are limited per day, and can take your energy past its cap. <strong>Boosts</strong>, paid in dust, raise the odds of the higher rarities for a few pulls. There are cosmetics too."
+          "text": "<strong>Energy packs</strong> cost dust, are limited per day, and can take your energy past its cap. <strong>Boosts</strong>, paid in dust, triple the odds of one rarity for 30 pulls. There are cosmetics too."
         },
         "i4": {
           "title": "Tokens",
@@ -207,7 +207,7 @@
       "list": {
         "i1": "You lose your level, cards, equipment, gold, dust, tokens and energy, your skill tree, your campaign and tower progress, your wishlist, your ongoing orders, your capsules and your boosts.",
         "i2": "You keep your account, your player team, your achievements, your login streak, your machines and your history.",
-        "i3": "Each rank gives <strong>15 more skill points</strong> from level 1. Your rank shows as a badge and on the Prestige leaderboard.",
+        "i3": "Each rank gives <strong>15 more skill points</strong> from level 1. Your rank shows as a badge, and the Collectors and Combat leaderboards can be sorted by prestige rank.",
         "i4": "No prestige during an ongoing duel or bet, or while rewards are waiting in the bell."
       },
       "info": "For the combat redesign, every registered player got a <strong>free prestige</strong>, with no level or campaign requirement: use it whenever you want from your profile."
@@ -222,7 +222,7 @@
         "i5": "You have a separate team for the campaign, each of the four towers and the raid. Any mode you haven't set up uses your campaign team."
       },
       "firstClear": "Your <strong>first clear</strong> of a stage gives guaranteed rewards (gold, dust, XP, sometimes a piece of equipment or a card). Replaying a stage you've already won gives gold, XP and <strong>a single lot</strong> drawn at random: a piece of equipment (60%), dust (30%) or energy (10%).",
-      "info": "On a stage you've already won, <strong>Multiple battle</strong> chains several fights at once (×1 or ×5) for the matching energy."
+      "info": "On a stage you've already won, <strong>Multiple battle</strong> chains several fights at once (×1 or ×5) for the matching energy. Each of those fights gives half the XP of a single fight."
     },
     "errant": {
       "intro": "A <strong>wandering monster</strong> shows up on an already-cleared stage of your furthest campaign chapter. It stays <strong>three hours</strong>, then leaves. It appears once the <strong>Hunt</strong> node is unlocked in the skill tree.",
@@ -249,7 +249,7 @@
       "list": {
         "i1": "Each tower drops one type of equipment the campaign doesn't: Gloves (Ember), Boots (Prism), Amulet (Sap), Belt (Monolith).",
         "i2": "Your first clear of a floor gives a piece. When farming, each win gives a single lot: usually a piece, otherwise dust or energy. The higher the floor, the better the rarity of the pieces.",
-        "i3": "Battles cost energy. A floor you've already cleared can be replayed with multiple battle, as in the campaign.",
+        "i3": "Fights cost energy. A floor you've already won can be replayed with multiple battle, just like in the campaign, with half the XP per fight.",
         "i4": "A tower's monsters share its element: a team that counters it starts with a big advantage."
       }
     },
@@ -281,7 +281,7 @@
       "intro": "Every card has <strong>7 slots</strong>: Weapon, Armor, Ring, Amulet, Gloves, Boots and Belt. Each piece has a rarity, a main stat and sub-stats.",
       "list": {
         "i1": "The <strong>campaign</strong> drops Weapons, Armor and Rings; the <strong>towers</strong> drop the other four types.",
-        "i2": "You <strong>upgrade</strong> a piece with gold. At certain levels it gains a sub-stat or improves one.",
+        "i2": "You <strong>upgrade</strong> a piece with gold: it drops at level 0 and goes up to 12. At levels 3, 6, 9 and 12 it gains a sub-stat or improves one.",
         "i3": "Pieces you don't need can be <strong>sold</strong> for gold.",
         "i4": "The <strong>Swap</strong> button moves all of a card's equipment to another card in one click."
       },
@@ -329,7 +329,7 @@
       "info": "The badge on the bell shows how many rewards are waiting for you."
     },
     "classements": {
-      "intro": "Four <strong>leaderboards</strong>:",
+      "intro": "Three <strong>leaderboards</strong>. Collectors and Combat can also be sorted by prestige rank, and a bar shows how many players are at each rank:",
       "cards": {
         "i1": {
           "title": "Collectors",
@@ -342,10 +342,6 @@
         "i3": {
           "title": "Combat",
           "text": "Campaign progress; ties are broken by your campaign team's power."
-        },
-        "i4": {
-          "title": "Prestige",
-          "text": "Prestige rank; on a tie, account level."
         }
       }
     },

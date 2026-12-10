@@ -10,6 +10,19 @@
     "fixed": "Corrigé"
   },
   "releases": {
+    "v5_2": {
+      "title": "L’Équilibre",
+      "date": "Décembre 2026",
+      "summary": "La rareté pèse enfin dans les combats, l’XP ralentit, l’équipement se range en grille et les boosts deviennent vraiment sensibles.",
+      "entries": {
+        "e1": "La rareté compte davantage au combat : une légendaire a désormais 38 % de stats en plus qu’une commune, contre 16 % avant. L’XP ralentit : tous les gains d’XP (combats et tirages) sont réduits d’un quart, et chaque combat d’un combat multiple rapporte en plus moitié moins d’XP qu’un combat lancé seul. Passer un niveau remplit toujours ton énergie au maximum. La campagne, le monstre errant et les tours sont recalibrés en conséquence, et l’étage 2 des tours n’est plus un mur.",
+        "e2": "Les archétypes se rapprochent : l’Assassin a plus de PV, le Tireur tape un peu moins fort. Dix cartes qui servent leur équipe passent en Soutien, dont les premiers soutiens chez les nains, les dragons, les morts-vivants et les puazis.",
+        "e3": "Abattre le boss gagne le combat : ses totems tombent avec lui. En préparation, chaque totem porte son nom, un lien le relie à son boss et sa fiche dit à quel rythme il agit et ce qu’il fait. Un statut qui tombe s’annonce sur la carte qui le reçoit (vert pour un bonus, violet pour un malus, barré s’il est résisté).",
+        "e4": "L’inventaire d’équipement passe en grille de tuiles compactes, avec une fiche au survol et la fiche complète au clic. Une pièce sort désormais au niveau 0 et monte jusqu’au 12, avec une sous-stat toutes les 3 améliorations. Tu peux sélectionner les pièces sous un niveau donné, la vente groupée passe dans une barre en bas de l’écran, et vendre une pièce au niveau max demande une confirmation.",
+        "e5": "Les boosts Rare+ (1 000 poussière) et Épique (2 500) triplent les chances de leur rareté pendant 30 tirages, et s’achètent depuis la page Tirage. Les prix remisés de la boutique sont arrondis, l’onglet Cartes signale le renouvellement du marché, et les cartes du marché, des vœux et de la Constellation montrent leur archétype. Le tirage a un nouveau son de charge, et « Sauter les animations » ne saute plus que la machine.",
+        "e6": "Dans la collection, l’onglet « Tout » passe en premier, trié par rareté, chaque carte montre les équipements qu’elle porte et un cadenas signale la réserve d’ascension. Le classement se resserre en un bandeau d’onglets, se trie par rang de prestige, montre la répartition des joueurs par prestige et les tirages du prestige en cours. La récompense d’un succès débloqué se regagne une fois par prestige, les quêtes de la semaine se refont après un prestige, et le prestige offert remplace ton premier prestige au lieu de s’y ajouter."
+      }
+    },
     "v5_1": {
       "title": "Le Défi",
       "date": "Décembre 2026",
