@@ -247,36 +247,21 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** Pièces, portées, libres : l'état de l'inventaire d'un coup d'œil. */
-function InventoryCounts({
-  total,
-  equipped,
-}: {
-  total: number
-  equipped: number
-}) {
+/**
+ * Nombre de pièces de l'inventaire, à la hauteur du bouton « Bonus de sets »
+ * voisin (même gabarit que `InfoButton`) pour que les deux s'alignent.
+ */
+function InventoryCount({ total }: { total: number }) {
   const { t } = useTranslation('equipment')
-  const tiles = [
-    [total, t('page.countPieces', { count: total })],
-    [equipped, t('page.countEquipped', { count: equipped })],
-    [total - equipped, t('page.countFree', { count: total - equipped })],
-  ] as const
   return (
-    <>
-      {tiles.map(([value, label]) => (
-        <div
-          key={label}
-          className="flex flex-col rounded-xl border border-border bg-card px-3 py-1.5"
-        >
-          <span className="font-display text-lg leading-none font-extrabold tabular-nums">
-            {value}
-          </span>
-          <span className="mt-0.5 font-mono text-[9.5px] tracking-[0.12em] text-text-light uppercase">
-            {label}
-          </span>
-        </div>
-      ))}
-    </>
+    <div className="flex h-8 items-baseline gap-1.5 rounded-md border border-border bg-card px-3 leading-8">
+      <span className="font-display text-[15px] font-extrabold tabular-nums">
+        {total}
+      </span>
+      <span className="font-mono text-[10px] tracking-[0.12em] text-text-light uppercase">
+        {t('page.countPieces', { count: total })}
+      </span>
+    </div>
   )
 }
 
@@ -445,12 +430,7 @@ function EquipmentPage() {
         // du titre, plutôt que d'occuper une place dans la barre de filtres.
         right={
           <div className="flex flex-wrap items-center gap-2">
-            {items.length > 0 && (
-              <InventoryCounts
-                total={items.length}
-                equipped={items.filter((i) => i.equippedOnId).length}
-              />
-            )}
+            {items.length > 0 && <InventoryCount total={items.length} />}
             <SetBonusGuide sets={sets} />
           </div>
         }

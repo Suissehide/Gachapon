@@ -29,11 +29,7 @@
     "emptyTitle": "No equipment collected yet.",
     "emptyHint": "Battles and bosses drop some!",
     "countPieces_one": "piece",
-    "countPieces_other": "pieces",
-    "countEquipped_one": "equipped",
-    "countEquipped_other": "equipped",
-    "countFree_one": "free",
-    "countFree_other": "free"
+    "countPieces_other": "pieces"
   },
   "filters": {
     "sort": "Sort",
