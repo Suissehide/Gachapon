@@ -447,7 +447,8 @@ describe('Campaign routes', () => {
     expect(body.rewards?.isFirstClear).toBe(true)
     expect(body.rewards?.gold).toBe(200)
     expect(body.rewards?.dust).toBe(50)
-    expect(body.rewards?.xp).toBe(30)
+    // 30 XP de table × xp.gainMult 0,75.
+    expect(body.rewards?.xp).toBe(23)
     // Le combat est celui du moteur de grille : la carte du joueur placée,
     // avec le sort et le rôle de sa fiche de roster, face aux monstres du
     // niveau 1-1.
@@ -687,7 +688,8 @@ describe('Campaign routes', () => {
     // Un lot par passage : ni poussière ni énergie quand chacun est une pièce.
     expect(body.dustDrops).toEqual([])
     expect(body.energyDrops).toEqual([])
-    expect(body.totalXp).toBe(9)
+    // 3 XP farm × xp.gainMult 0,75 = 2, × xp.sweepMult 0,5 = 1 par passage.
+    expect(body.totalXp).toBe(3)
     // L'état d'AVANT gain voyage avec la réponse : sans lui le front ne peut
     // pas savoir que le balayage a fait passer un niveau, et la célébration
     // ne se jouait qu'au tirage de cartes.

@@ -271,7 +271,7 @@ export class TowerDomain {
     const [floors, progressRows, effects, dropCfg] = await Promise.all([
       this.#towerRepository.listFloors(element),
       this.#towerRepository.getProgress(userId),
-      this.#skillTreeRepository.getEffectsForUser(userId),
+      this.#combatEffects(userId),
       this.#configService.getMany(...VICTORY_DROP_CONFIG_KEYS),
     ])
     const highestFloor =
@@ -369,6 +369,19 @@ export class TowerDomain {
   }
 
   /** Les deux équipes d'un étage, assises sur son plateau. */
+  /**
+   * Effets de l'arbre, plus `xp.gainMult` (GlobalConfig) sous la clé
+   * `combatXpMult` que lit `applyCombatBonuses` : aperçus et gains passent
+   * par les mêmes effets, l'XP annoncée reste celle créditée.
+   */
+  async #combatEffects(userId: string) {
+    const [effects, c] = await Promise.all([
+      this.#skillTreeRepository.getEffectsForUser(userId),
+      this.#configService.getMany('xp.gainMult'),
+    ])
+    return { ...effects, combatXpMult: c['xp.gainMult'] }
+  }
+
   async #battleInTx(
     tx: PrimaTransactionClient,
     userId: string,
@@ -440,7 +453,7 @@ export class TowerDomain {
           ...VICTORY_DROP_CONFIG_KEYS,
           ...SET_BONUS_CONFIG_KEYS,
         ),
-        this.#skillTreeRepository.getEffectsForUser(userId),
+        this.#combatEffects(userId),
         this.#getSubstatRanges(),
       ])
 
@@ -565,13 +578,14 @@ export class TowerDomain {
       const [sweepCfg, effects, substatRanges] = await Promise.all([
         this.#configService.getMany(
           'combat.sweepCost',
+          'xp.sweepMult',
           'xp.base',
           'xp.slope',
           'xp.levelCap',
           'levelup.refillEnergy',
           ...VICTORY_DROP_CONFIG_KEYS,
         ),
-        this.#skillTreeRepository.getEffectsForUser(userId),
+        this.#combatEffects(userId),
         this.#getSubstatRanges(),
       ])
 
@@ -639,7 +653,9 @@ export class TowerDomain {
           })
 
           const totalGold = withPct(bonused.gold, effects.farmGoldPct) * runs
-          const totalXp = bonused.xp * runs
+          // Un balayage rapporte moins d'XP qu'un combat joué (`xp.sweepMult`).
+          const totalXp =
+            Math.round(bonused.xp * sweepCfg['xp.sweepMult']) * runs
           const { xpBefore, levelBefore } = await this.#applyRewards(
             tx,
             userId,

@@ -614,7 +614,8 @@ describe('routes de tour', () => {
     expect(body.rewards?.isFirstClear).toBe(true)
     expect(body.rewards?.gold).toBe(200)
     expect(body.rewards?.dust).toBe(50)
-    expect(body.rewards?.xp).toBe(30)
+    // 30 XP de table × xp.gainMult 0,75.
+    expect(body.rewards?.xp).toBe(23)
     expect(body.rewards?.equipmentDrop?.rarity).toBe('LEGENDARY')
     expect(typeof body.rewards?.equipmentDrop?.userEquipmentId).toBe('string')
     expect(Array.isArray(body.log)).toBe(true)
@@ -809,7 +810,8 @@ describe('routes de tour', () => {
     expect(body.rewards?.gold).toBe(20)
     // Le lot de farm est une pièce (tirage figé) : pas de poussière.
     expect(body.rewards?.dust).toBe(0)
-    expect(body.rewards?.xp).toBe(3)
+    // 3 XP farm × xp.gainMult 0,75.
+    expect(body.rewards?.xp).toBe(2)
   })
 
   it('POST .../sweep exige une session', async () => {
@@ -882,7 +884,8 @@ describe('routes de tour', () => {
     // Un lot par passage : ni poussière ni énergie quand chacun est une pièce.
     expect(body.dustDrops).toEqual([])
     expect(body.energyDrops).toEqual([])
-    expect(body.totalXp).toBe(9)
+    // 3 XP farm × xp.gainMult 0,75 = 2, × xp.sweepMult 0,5 = 1 par passage.
+    expect(body.totalXp).toBe(3)
     // L'état d'AVANT gain voyage avec la réponse : sans lui le front ne peut
     // pas savoir que le balayage a fait passer un niveau, et la célébration
     // ne se jouait qu'au tirage de cartes.

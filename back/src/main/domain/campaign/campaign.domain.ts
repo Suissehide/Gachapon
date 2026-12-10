@@ -292,7 +292,13 @@ export function applyCombatBonuses(
     equipmentDropChance: number
     cardChance: number
   },
-  effects: { goldBonus: number; combatXpBonus: number; dropBonus: number },
+  effects: {
+    goldBonus: number
+    combatXpBonus: number
+    dropBonus: number
+    /** `xp.gainMult` (GlobalConfig) : multiplicateur d'XP des combats. */
+    combatXpMult?: number
+  },
 ): {
   gold: number
   xp: number
@@ -301,7 +307,9 @@ export function applyCombatBonuses(
 } {
   return {
     gold: Math.round(loot.gold * (1 + effects.goldBonus / 100)),
-    xp: Math.round(loot.xp * (1 + effects.combatXpBonus / 100)),
+    xp: Math.round(
+      loot.xp * (1 + effects.combatXpBonus / 100) * (effects.combatXpMult ?? 1),
+    ),
     equipmentDropChance: loot.equipmentDropChance,
     cardChance: loot.cardChance,
   }
@@ -436,7 +444,10 @@ function battleLootWithBonuses(
       ...rawLoot.firstClear,
       gold: Math.round(rawLoot.firstClear.gold * (1 + fc.goldBonus / 100)),
       xp: Math.round(
-        rawLoot.firstClear.xp * (1 + fc.combatXpBonus / 100) * teamXpMult,
+        rawLoot.firstClear.xp *
+          (1 + fc.combatXpBonus / 100) *
+          (effects.combatXpMult ?? 1) *
+          teamXpMult,
       ),
     },
     farm: farmLootWithBonuses(rawLoot.farm, effects, teamXpBonusPct),
@@ -662,6 +673,19 @@ export class CampaignDomain {
 
   // Une pièce tirée sans candidat au catalogue : le joueur ne reçoit rien.
   // Le combat continue, mais le trou doit se voir dans les logs.
+  /**
+   * Effets de l'arbre, plus `xp.gainMult` (GlobalConfig) sous la clé
+   * `combatXpMult` que lit `applyCombatBonuses` : aperçus et gains passent
+   * par les mêmes effets, l'XP annoncée reste celle créditée.
+   */
+  async #combatEffects(userId: string) {
+    const [effects, c] = await Promise.all([
+      this.#skillTreeRepository.getEffectsForUser(userId),
+      this.#configService.getMany('xp.gainMult'),
+    ])
+    return { ...effects, combatXpMult: c['xp.gainMult'] }
+  }
+
   #logMissingEquipment(rarity: string): null {
     this.#logger.error(
       `Campagne : aucune pièce ${rarity} au catalogue d'équipement — vérifier la migration catalogue_equipement`,
@@ -684,7 +708,7 @@ export class CampaignDomain {
           orderBy: [{ chapter: 'asc' }, { index: 'asc' }],
         }),
         this.#teamProgressionDomain.effectsForUser(userId),
-        this.#skillTreeRepository.getEffectsForUser(userId),
+        this.#combatEffects(userId),
         this.#configService.getMany(...VICTORY_DROP_CONFIG_KEYS),
       ],
     )
@@ -790,7 +814,7 @@ export class CampaignDomain {
             ...VICTORY_DROP_CONFIG_KEYS,
             ...SET_BONUS_CONFIG_KEYS,
           ),
-          this.#skillTreeRepository.getEffectsForUser(userId),
+          this.#combatEffects(userId),
           this.#getSubstatRanges(),
           this.#teamProgressionDomain.effectsForUser(userId),
         ])
@@ -929,7 +953,7 @@ export class CampaignDomain {
           'tokenRegenIntervalMinutes',
           'tokenMaxStock',
         ),
-        this.#skillTreeRepository.getEffectsForUser(userId),
+        this.#combatEffects(userId),
         this.#teamProgressionDomain.effectsForUser(userId),
       ])
       assertFeatureUnlocked(upgrades, 'wanderer')
@@ -1085,13 +1109,14 @@ export class CampaignDomain {
         [
           this.#configService.getMany(
             'combat.sweepCost',
+            'xp.sweepMult',
             'xp.base',
             'xp.slope',
             'xp.levelCap',
             'levelup.refillEnergy',
             ...VICTORY_DROP_CONFIG_KEYS,
           ),
-          this.#skillTreeRepository.getEffectsForUser(userId),
+          this.#combatEffects(userId),
           this.#getSubstatRanges(),
           this.#teamProgressionDomain.effectsForUser(userId),
         ],
@@ -1130,11 +1155,16 @@ export class CampaignDomain {
           // Même bonus d'équipe `xp`, appliqué après le bonus skill-tree,
           // que le chemin combat unique (`attackStage`). Le % de poussière de farm
           // s'applique au lot tiré (`rollDrop`).
-          const loot = farmLootWithBonuses(
+          const combatLoot = farmLootWithBonuses(
             (stage.lootTable as unknown as LootTable).farm,
             effects,
             teamEffects.xp,
           )
+          // Un balayage rapporte moins d'XP qu'un combat joué (`xp.sweepMult`).
+          const loot = {
+            ...combatLoot,
+            xp: Math.round(combatLoot.xp * sweepCfg['xp.sweepMult']),
+          }
           const {
             totalGold,
             totalDust,
