@@ -118,6 +118,16 @@ function cardFaceStats(
 }
 
 /**
+ * Teinte de l'icône sur fond blanc : la couleur de rareté seule est trop
+ * claire à cette taille (le violet épique surtout), on la fonce vers sa
+ * déclinaison sombre.
+ */
+function rarityInk(rarity: string): string {
+  const key = rarity.toLowerCase()
+  return `color-mix(in oklab, var(--rarity-${key}) 55%, var(--rarity-${key}-dark))`
+}
+
+/**
  * Pastilles des pièces portées, une par emplacement occupé, dans l'ordre des
  * emplacements de la fiche : l'icône dit l'emplacement, sa couleur la rareté
  * de la pièce. L'infobulle nomme chaque pièce.
@@ -166,8 +176,11 @@ function EquippedBadges({ userCardId }: { userCardId: string }) {
           return (
             <span
               key={item.id}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card shadow-[0_2px_6px_rgba(27,23,38,0.3)]"
-              style={{ color: RARITY_COLOR_VAR[item.rarity] }}
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] bg-card shadow-[0_2px_6px_rgba(27,23,38,0.3)]"
+              style={{
+                borderColor: RARITY_COLOR_VAR[item.rarity],
+                color: rarityInk(item.rarity),
+              }}
             >
               <Icon className="h-3 w-3" strokeWidth={2.5} />
             </span>
