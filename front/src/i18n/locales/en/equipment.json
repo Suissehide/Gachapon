@@ -51,6 +51,7 @@
     "name": "Name"
   },
   "bulk": {
+    "clearSelection": "Clear selection",
     "selectAll": "Select all",
     "selectedCount_one": "{{count}} piece selected",
     "selectedCount_other": "{{count}} pieces selected",

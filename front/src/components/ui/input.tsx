@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority'
-import { Check, ChevronDown, X } from 'lucide-react'
+import { Check, ChevronDown, Minus, X } from 'lucide-react'
 import { Select as RadixUiSelect } from 'radix-ui'
 import React from 'react'
 
@@ -15,7 +15,10 @@ export interface SelectProps extends RadixUiSelect.SelectProps {
   className?: string
   clearable?: boolean
 }
-interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {}
+interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** Sélection partielle (case « tout » d'une liste) : affiche un tiret. */
+  indeterminate?: boolean
+}
 
 export const inputVariants = cva(
   'flex h-9 w-full rounded-md border border-border bg-input px-3 py-1 mb-0 text-sm text-text transition-colors ' +
@@ -141,20 +144,32 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
 Select.displayName = 'Select'
 
 const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ className, ...props }, ref) => {
+  ({ className, indeterminate = false, ...props }, ref) => {
+    const partial = indeterminate && !props.checked
     return (
       <label className="flex items-center mb-0 w-fit cursor-pointer select-none">
-        <input type="checkbox" ref={ref} className="peer sr-only" {...props} />
+        <input
+          type="checkbox"
+          ref={ref}
+          className="peer sr-only"
+          aria-checked={partial ? 'mixed' : undefined}
+          {...props}
+        />
         <div
           className={cn(
             'h-5 w-5 flex items-center justify-center rounded border border-border bg-input transition-colors',
             'peer-checked:border-primary peer-checked:bg-primary/10',
             ' peer-checked:[&>svg]:opacity-100',
+            partial && 'border-primary bg-primary/10',
             className,
           )}
           aria-hidden="true"
         >
-          <Check className="h-4 w-4 text-primary opacity-0 transition-opacity pointer-events-none" />
+          {partial ? (
+            <Minus className="h-4 w-4 text-primary pointer-events-none" />
+          ) : (
+            <Check className="h-4 w-4 text-primary opacity-0 transition-opacity pointer-events-none" />
+          )}
         </div>
       </label>
     )

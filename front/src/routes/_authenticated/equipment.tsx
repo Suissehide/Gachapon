@@ -8,6 +8,7 @@ import {
   Search,
   ShieldOff,
   Sword,
+  X,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -566,14 +567,18 @@ function EquipmentPage() {
 
       {sellable.length > 0 && (
         <ActionBar>
+          {/* Une sélection partielle (seuil de niveau, cases cochées à la
+              main) s'affiche en tiret ; cliquer la case vide alors tout,
+              comme une sélection complète. */}
           <Checkbox
             checked={allSellableSelected}
-            onChange={(e) => {
+            indeterminate={selected.size > 0}
+            onChange={() => {
               setLevelPick('')
               setSelected(
-                e.target.checked
-                  ? new Set(sellable.map((i) => i.id))
-                  : new Set(),
+                selected.size > 0
+                  ? new Set()
+                  : new Set(sellable.map((i) => i.id)),
               )
             }}
           />
@@ -588,6 +593,20 @@ function EquipmentPage() {
               </span>
             )}
           </span>
+          {selected.size > 0 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="gap-1 text-white/80 hover:bg-white/10 hover:text-white"
+              onClick={() => {
+                setLevelPick('')
+                setSelected(new Set())
+              }}
+            >
+              <X className="h-3.5 w-3.5" />
+              {t('equipment:bulk.clearSelection')}
+            </Button>
+          )}
           <div className="w-44">
             <Select
               id="bulk-select-below-level"
