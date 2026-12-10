@@ -1,6 +1,6 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
-import { applyPercentDiscount } from '../../../../../domain/shared/discount'
+import { applyShopDiscount } from '../../../../../domain/shared/discount'
 import {
   effectiveEnergyDailyCap,
   itemDailyCap,
@@ -91,7 +91,7 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
             name: item.name,
             description: item.description,
             type: item.type,
-            cost: applyPercentDiscount(
+            cost: applyShopDiscount(
               item.cost,
               item.currency === 'GOLD'
                 ? effects.goldShopDiscount

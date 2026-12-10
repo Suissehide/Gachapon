@@ -28,7 +28,7 @@ import {
   loadTokenCreditCtx,
   type TokenCreditCtx,
 } from '../economy/token-credit'
-import { applyPercentDiscount } from '../shared/discount'
+import { applyShopDiscount } from '../shared/discount'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { effectiveEnergyDailyCap, itemDailyCap } from './energy-cap'
 
@@ -109,7 +109,7 @@ export class ShopDomain implements IShopDomain {
             )
           : undefined,
       ])
-      const effectiveCost = applyPercentDiscount(
+      const effectiveCost = applyShopDiscount(
         item.cost,
         item.currency === 'GOLD'
           ? effects.goldShopDiscount
