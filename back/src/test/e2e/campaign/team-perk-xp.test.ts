@@ -27,6 +27,8 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
   let stageId: string
   let cardId: string
   let xpPct: number
+  let gainMult: number
+  let sweepMult: number
 
   const suffix = Date.now()
   const password = 'Password123!'
@@ -105,6 +107,9 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     configService = container.configService
 
     xpPct = 5 * (await configService.getMany('teamPerk.xp.perRank'))['teamPerk.xp.perRank']
+    const xpCfg = await configService.getMany('xp.gainMult', 'xp.sweepMult')
+    gainMult = xpCfg['xp.gainMult']
+    sweepMult = xpCfg['xp.sweepMult']
 
     const set = await prisma.cardSet.create({
       data: { nameFr: `TpXpSet${suffix}`, nameEn: `TpXpSet${suffix}`, isActive: false },
@@ -170,7 +175,7 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     return stage
   }
 
-  it('sans bonus : XP annoncée = XP brute de la table de loot', async () => {
+  it('sans bonus : XP annoncée = XP de la table de loot × xp.gainMult', async () => {
     const { cookies } = await registerAndLogin('PreviewBase')
     const res = await app.inject({
       method: 'GET',
@@ -179,14 +184,14 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
     })
     expect(res.statusCode).toBe(200)
     const stage = findOwnStage(res.json())
-    expect(stage.rewardPreview.firstClear.xp).toBe(FIRST_CLEAR_XP)
-    expect(stage.rewardPreview.farm.xp).toBe(FARM_XP)
+    expect(stage.rewardPreview.firstClear.xp).toBe(Math.round(FIRST_CLEAR_XP * gainMult))
+    expect(stage.rewardPreview.farm.xp).toBe(Math.round(FARM_XP * gainMult))
   })
 
   it("rang 5 : l'XP annoncée ET l'XP créditée montent du même pourcentage", async () => {
     expect(xpPct).toBeGreaterThan(0)
-    const expectedFirstClear = Math.round(FIRST_CLEAR_XP * (1 + xpPct / 100))
-    const expectedFarm = Math.round(FARM_XP * (1 + xpPct / 100))
+    const expectedFirstClear = Math.round(FIRST_CLEAR_XP * (1 + xpPct / 100) * gainMult)
+    const expectedFarm = Math.round(FARM_XP * (1 + xpPct / 100) * gainMult)
 
     const { userId, cookies } = await registerAndLogin('Bonus')
     const teamId = await makeTeam('Xp', userId)
@@ -226,7 +231,10 @@ describe('Bonus équipe `xp` — XP de campagne', () => {
   // donc `userCampaignProgress.highestIndex` est posé directement à 1.
   it('sweep (runs=1) : rang 5 augmente aussi l\'XP farm créditée', async () => {
     expect(xpPct).toBeGreaterThan(0)
-    const expectedFarm = Math.round(FARM_XP * (1 + xpPct / 100))
+    // Le balayage applique en plus xp.sweepMult sur l'XP farm bonusée.
+    const expectedFarm = Math.round(
+      Math.round(FARM_XP * (1 + xpPct / 100) * gainMult) * sweepMult,
+    )
 
     const { userId, cookies } = await registerAndLogin('Sweep')
     const teamId = await makeTeam('Sweep', userId)

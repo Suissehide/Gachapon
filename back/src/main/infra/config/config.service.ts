@@ -65,6 +65,14 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'xp.slope': 440,
   'xp.levelCap': 100,
   'levelup.refillEnergy': 1,
+  // Multiplicateurs d'XP de joueur (2026-12-10). `xp.gainMult` s'applique à
+  // l'XP des combats (campagne, tour, errant, défi) et des tirages ;
+  // `xp.sweepMult` s'y ajoute sur les balayages. Avec le plein d'énergie à
+  // chaque niveau, l'XP des balayages finançait seule le niveau suivant
+  // jusqu'au niveau ~30 : un joueur revenu du prestige remontait au 36 en
+  // trois jours (bench du 2026-12-10 : 18 avec 0,75 et 0,5).
+  'xp.gainMult': 0.75,
+  'xp.sweepMult': 0.5,
   // Lot unique d'une victoire de farm (`rollVictoryDrop`) : équipement,
   // poussière, et le reste en énergie. La poussière d'un étage est multipliée
   // puisqu'elle ne tombe plus qu'une fois sur trois environ.

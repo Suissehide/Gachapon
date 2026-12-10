@@ -281,6 +281,7 @@ function buildDomain(opts: {
       holoRateEpic: 0,
       holoRateLegendary: 0,
       xpPerPull,
+      'xp.gainMult': 1,
       'gacha.pullTokenCost': pullTokenCost,
       'xp.base': 100,
       'xp.slope': 30,

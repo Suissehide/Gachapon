@@ -111,7 +111,8 @@ describe('POST /pulls/capsules/ASTRAL', () => {
   it('×10 : 10 cartes LIGHT/DARK, stock 0, 10 GachaPull ASTRAL, jetons intacts, XP de tirage', async () => {
     await setCapsules(10)
     const before = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
-    const { xpPerPull } = await configService.getMany('xpPerPull')
+    const cfg = await configService.getMany('xpPerPull', 'xp.gainMult')
+    const xpPerPull = Math.round(cfg.xpPerPull * cfg['xp.gainMult'])
 
     const res = await pullAstral(10)
     expect(res.statusCode).toBe(201)

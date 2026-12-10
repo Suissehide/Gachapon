@@ -12,13 +12,23 @@ export type GridBaseStats = {
 /** Une commune Équilibrée. Les PV sont le levier de l'invariant de survie. */
 export const GRID_STAT_REFERENCE = { hp: 560, atk: 66, def: 36 } as const
 
-/** La rareté ne touche ni la vitesse ni la portée. */
+/**
+ * La rareté ne touche ni la vitesse ni la portée.
+ *
+ * Écart élargi le 2026-12-10 (+16 % → +38 % de la commune à la légendaire) :
+ * une commune coûte 12 fois moins cher à monter et trouve ses doublons
+ * d'ascension en quelques tirages, si bien qu'une commune n70 p7 valait plus
+ * qu'une légendaire n30 et portait seule la campagne 10+. +38 % est le plus
+ * grand écart qui garde l'invariant de survie (un Mage commun encaisse 4
+ * coups d'un Mage légendaire de même niveau) sans toucher aux PV de
+ * référence, donc sans re-tarifer les sorts.
+ */
 export const GRID_RARITY_MULT: Record<CardRarity, number> = {
   COMMON: 1,
-  UNCOMMON: 1.04,
-  RARE: 1.08,
-  EPIC: 1.12,
-  LEGENDARY: 1.16,
+  UNCOMMON: 1.09,
+  RARE: 1.18,
+  EPIC: 1.28,
+  LEGENDARY: 1.38,
 }
 
 /** Multiplicateurs de PV, ATQ, DEF, puis vitesse et portée de l'archétype. */

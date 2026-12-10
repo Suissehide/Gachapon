@@ -1148,6 +1148,7 @@ export class GachaDomain implements GachaDomainInterface {
         'holoRateEpic',
         'holoRateLegendary',
         'xpPerPull',
+        'xp.gainMult',
         'gacha.pullTokenCost',
         'xp.base',
         'xp.slope',
@@ -1179,7 +1180,7 @@ export class GachaDomain implements GachaDomainInterface {
         holoRateEpic: c.holoRateEpic,
         holoRateLegendary: c.holoRateLegendary,
       },
-      xpPerPull: c.xpPerPull,
+      xpPerPull: c.xpPerPull * c['xp.gainMult'],
       pullTokenCost: c['gacha.pullTokenCost'],
       xpCurve: {
         base: c['xp.base'],

@@ -35,6 +35,8 @@ export const CONFIG_KEYS = [
   'xp.slope',
   'xp.levelCap',
   'levelup.refillEnergy',
+  'xp.gainMult',
+  'xp.sweepMult',
   'loot.equipmentPct',
   'loot.dustPct',
   'loot.dustMult',
