@@ -16,7 +16,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Iridi la Chasseresse — COMMON RANGER FIRE
+  // Iridi la Chasseresse — COMMON SUPPORT FIRE
   'DRE-002': {
     nameFr: 'Assaut de suie',
     nameEn: 'Soot Assault',
@@ -30,7 +30,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 20,
+          pct: 32,
           durationMs: 3000,
           to: 'ALL_ALLIES',
         },
@@ -168,7 +168,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Dorelei — COMMON TANK NATURE
+  // Dorelei — COMMON SUPPORT NATURE
   'DRE-011': {
     nameFr: 'Égide de ronces',
     nameEn: 'Bramble Aegis',
@@ -177,8 +177,8 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       cost: 110,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 10, durationMs: 3000 },
-        { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 3000 },
+        { type: 'SHIELD', casterHpPct: 17, durationMs: 3000 },
+        { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 3000 },
       ],
     },
   },

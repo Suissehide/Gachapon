@@ -104,7 +104,7 @@ export const CARDS = [
     rarity: 'COMMON',
     dropWeight: 85,
     element: 'EARTH',
-    archetype: 'TANK',
+    archetype: 'SUPPORT',
   },
   {
     id: 'HUM-010',

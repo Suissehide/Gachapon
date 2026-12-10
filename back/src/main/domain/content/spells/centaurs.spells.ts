@@ -375,7 +375,7 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Peirion — UNCOMMON TANK EARTH
+  // Peirion — UNCOMMON SUPPORT EARTH
   'CEN-023': {
     nameFr: 'Prière de silex',
     nameEn: 'Flint Prayer',
@@ -385,8 +385,8 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 40,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', casterHpPct: 4 },
-        { type: 'SHIELD', defPct: 35, durationMs: 4000 },
+        { type: 'HEAL', casterHpPct: 10 },
+        { type: 'SHIELD', defPct: 90, durationMs: 4000 },
         { type: 'CLEANSE' },
       ],
     },

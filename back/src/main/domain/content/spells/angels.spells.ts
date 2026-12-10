@@ -417,7 +417,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Michael le Protecteur — EPIC TANK LIGHT
+  // Michael le Protecteur — EPIC SUPPORT LIGHT
   'ANG-026': {
     nameFr: 'Aile protectrice',
     nameEn: 'Sheltering Wing',
@@ -426,7 +426,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 55, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 208, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000 },
         { type: 'CLEANSE' },
       ],

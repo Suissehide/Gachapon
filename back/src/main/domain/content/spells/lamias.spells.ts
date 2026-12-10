@@ -156,7 +156,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Ophira — COMMON TANK WATER
+  // Ophira — COMMON SUPPORT WATER
   'LAM-010': {
     nameFr: 'Voile d’averse',
     nameEn: 'Downpour Veil',
@@ -165,8 +165,8 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       cost: 90,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 5, durationMs: 4000 },
-        { type: 'HEAL', defPct: 50 },
+        { type: 'SHIELD', casterHpPct: 11, durationMs: 4000 },
+        { type: 'HEAL', defPct: 109 },
       ],
     },
   },

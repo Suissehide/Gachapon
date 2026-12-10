@@ -151,7 +151,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Sylwa — COMMON BALANCED EARTH
+  // Sylwa — COMMON SUPPORT EARTH
   'PUA-010': {
     nameFr: 'Vague de poussière',
     nameEn: 'Dust Wave',
@@ -161,7 +161,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'LINE', length: 3 },
       effects: [
         { type: 'DAMAGE', defPct: 165 },
-        { type: 'SHIELD', atkPct: 165, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'SHIELD', atkPct: 139, durationMs: 4000, to: 'ALL_ALLIES' },
       ],
     },
   },

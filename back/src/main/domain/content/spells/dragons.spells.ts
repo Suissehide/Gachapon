@@ -488,7 +488,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Aurélion l'Astral — LEGENDARY TANK FIRE
+  // Aurélion l'Astral — LEGENDARY SUPPORT FIRE
   'DRA-030': {
     nameFr: 'Voûte astrale',
     nameEn: 'Astral Vault',
@@ -497,8 +497,8 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', casterHpPct: 8, durationMs: 5000 },
-        { type: 'ENERGY_GIVE', pct: 10 },
+        { type: 'SHIELD', casterHpPct: 16, durationMs: 5000 },
+        { type: 'ENERGY_GIVE', pct: 21 },
       ],
     },
   },

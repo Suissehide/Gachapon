@@ -491,7 +491,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Balin — RARE TANK WATER
+  // Balin — RARE SUPPORT WATER
   'NAI-027': {
     nameFr: 'Égide des marées',
     nameEn: 'Tide Aegis',
@@ -500,8 +500,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 60, durationMs: 5000 },
-        { type: 'HEAL', defPct: 60 },
+        { type: 'SHIELD', defPct: 128, durationMs: 5000 },
+        { type: 'HEAL', defPct: 128 },
       ],
     },
   },
