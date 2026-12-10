@@ -211,7 +211,7 @@ function QuantityBadge({
     <span
       className={cn(
         'absolute -right-1.5 -top-1.5 z-[6] inline-flex h-6 min-w-6 items-center justify-center gap-0.5 rounded-full bg-[#1b1726] font-display text-[10px] font-extrabold leading-none text-white shadow-[0_3px_8px_rgba(27,23,38,0.4),0_0_0_1.5px_#fcfbf9]',
-        isReserved && 'px-1.5 ring-[1.5px] ring-primary',
+        isReserved && 'px-1.5',
       )}
     >
       {isReserved && (
