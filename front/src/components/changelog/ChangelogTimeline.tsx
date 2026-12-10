@@ -283,11 +283,7 @@ export const RELEASES: ChangelogRelease[] = [
   },
   {
     version: '3.2',
-    entries: [
-      { type: 'new' },
-      { type: 'new' },
-      { type: 'improved' },
-    ],
+    entries: [{ type: 'new' }, { type: 'new' }, { type: 'improved' }],
   },
   {
     version: '3.1',
@@ -472,7 +468,9 @@ export function ChangelogTimeline() {
                     >
                       <span
                         className={cn(
-                          'mt-0.5 shrink-0 inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
+                          // Largeur fixe (la plus longue, « Improved », fait ~72 px) : les
+                          // textes restent alignés quelle que soit l'étiquette.
+                          'mt-0.5 w-20 shrink-0 inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
                           TYPE_META[entry.type].className,
                         )}
                       >
