@@ -84,6 +84,10 @@ export interface ILeaderboardRepository {
     byPrestige?: boolean,
   ): Promise<number>
   countPullsByUsers(userIds: string[]): Promise<Map<string, number>>
+  /** Tirages faits depuis le dernier prestige (tous, sans prestige). */
+  countPullsSincePrestigeByUsers(
+    userIds: string[],
+  ): Promise<Map<string, number>>
   countLegendariesByUsers(userIds: string[]): Promise<Map<string, number>>
   getTeamsForRanking(): Promise<TeamForRanking[]>
   getTeamIdForUser(userId: string): Promise<string | null>
