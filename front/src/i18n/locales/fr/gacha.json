@@ -31,6 +31,7 @@
     "boost": "Boost",
     "boostPulls_one": "{{count}} tirage",
     "boostPulls_other": "{{count}} tirages",
+    "boostOfferHint": "Garantis une belle carte sur tes 10 prochains tirages.",
     "pityAstral": "Garantie astrale",
     "pityComet": "Garantie Constellation",
     "pityFire": "Garantie Feu",

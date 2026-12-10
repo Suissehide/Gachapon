@@ -360,7 +360,13 @@ export class ShopDomain implements IShopDomain {
     } else if (boostValue.guaranteedRarity != null) {
       // Validate rarity for guaranteed boost
       this.#validateRarity(boostValue.guaranteedRarity)
-      const hasGuarantee = activeBoosts.some((b) => b.guaranteedRarity != null)
+      // Une garantie en attente par rareté : la racheter en cours ne peut pas
+      // la prolonger sans fausser sa promesse (« dans tes 10 prochains
+      // tirages »). Une garantie déjà tenue ne bloque plus le rachat.
+      const hasGuarantee = activeBoosts.some(
+        (b) =>
+          b.guaranteedRarity === boostValue.guaranteedRarity && !b.satisfied,
+      )
       if (hasGuarantee) {
         throw Boom.conflict(errorMessage('shop.boostGuaranteeConflict'))
       }

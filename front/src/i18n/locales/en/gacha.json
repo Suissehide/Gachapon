@@ -31,6 +31,7 @@
     "boost": "Boost",
     "boostPulls_one": "{{count}} pull",
     "boostPulls_other": "{{count}} pulls",
+    "boostOfferHint": "Lock in a great card over your next 10 pulls.",
     "pityAstral": "Astral pity",
     "pityComet": "Constellation pity",
     "pityFire": "Fire pity",

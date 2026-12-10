@@ -80,28 +80,35 @@ export const SHOP_ITEMS = [
     currency: 'DUST' as const,
     value: { combatPoints: 150 },
   },
-  // Boosts
+  // Boosts — une rareté GARANTIE sur les 10 prochains tirages : si aucune
+  // carte de cette rareté (ou mieux) n'est sortie avant, le 10e tirage la
+  // force. Un gain visible, là où l'ancien « ×2 de poids » rapportait en
+  // moyenne +0,46 rare ou +0,07 épique, imperceptible.
+  // Valeur (taux de base : rare+ 5,9 %, épique+ 0,79 % par tirage) : la
+  // garantie joue dans ~55 % des cas pour la rare (~550 poussière la rare
+  // en plus) et ~92 % pour l'épique (~3 250 l'épique, contre 5 250 au Marché
+  // pour une épique choisie).
   {
     nameFr: 'Boost Rare+',
     nameEn: 'Rare+ Boost',
     descriptionFr:
-      "Multiplie par 2 les chances d'obtenir des cartes RARE pendant 10 tirages.",
-    descriptionEn: 'Doubles your odds of pulling RARE cards for 10 pulls.',
+      'Une carte RARE ou mieux garantie dans tes 10 prochains tirages.',
+    descriptionEn: 'A RARE or better card guaranteed in your next 10 pulls.',
     type: 'BOOST' as const,
-    cost: 400,
+    cost: 300,
     currency: 'DUST' as const,
-    value: { multiplier: 2, rarity: 'RARE', pulls: 10 },
+    value: { guaranteedRarity: 'RARE', pulls: 10 },
   },
   {
     nameFr: 'Boost Épique',
     nameEn: 'Epic Boost',
     descriptionFr:
-      "Multiplie par 2 les chances d'obtenir des cartes EPIC pendant 10 tirages.",
-    descriptionEn: 'Doubles your odds of pulling EPIC cards for 10 pulls.',
+      'Une carte ÉPIQUE ou mieux garantie dans tes 10 prochains tirages.',
+    descriptionEn: 'An EPIC or better card guaranteed in your next 10 pulls.',
     type: 'BOOST' as const,
-    cost: 1600,
+    cost: 3000,
     currency: 'DUST' as const,
-    value: { multiplier: 2, rarity: 'EPIC', pulls: 10 },
+    value: { guaranteedRarity: 'EPIC', pulls: 10 },
   },
   // Jetons astraux — seule voie d'accès aux cartes LUMIÈRE/TÉNÈBRES,
   // exclues du tirage normal (card-pools.ts#ASTRAL_ELEMENTS).

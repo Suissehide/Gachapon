@@ -678,6 +678,62 @@ describe('GachaDomain boost: trigger conditions', () => {
     expect(result.wasBoostGuarantee).toBe(false)
   })
 
+  it('garantie RARE → pool filtré RARE+ (pas seulement EPIC+)', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0) // première carte du pool
+    const cards = [
+      makeCardWithSet('common-1', 'COMMON'),
+      makeCardWithSet('rare-1', 'RARE'),
+      makeCardWithSet('epic-1', 'EPIC'),
+    ]
+    const { domain: d, mocks } = buildDomain({
+      tokens: 10,
+      pity: 0,
+      xp: 0,
+      pullTokenCost: 1,
+      activeBoosts: [
+        {
+          id: 'boost-1',
+          weightMultiplier: null,
+          weightRarity: null,
+          guaranteedRarity: 'RARE',
+          pullsRemaining: 1,
+          satisfied: false,
+        },
+      ],
+    })
+    mocks.findActiveForPullInTx.mockResolvedValue(cards)
+    const result = await d.pull('user-1')
+    expect(result.card.rarity).toBe('RARE')
+    expect(result.wasBoostGuarantee).toBe(true)
+  })
+
+  it('deux garanties échues au même tirage → la plus haute l’emporte', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0)
+    const cards = [
+      makeCardWithSet('common-1', 'COMMON'),
+      makeCardWithSet('rare-1', 'RARE'),
+      makeCardWithSet('epic-1', 'EPIC'),
+    ]
+    const guarantee = (id: string, rarity: string) => ({
+      id,
+      weightMultiplier: null,
+      weightRarity: null,
+      guaranteedRarity: rarity,
+      pullsRemaining: 1,
+      satisfied: false,
+    })
+    const { domain: d, mocks } = buildDomain({
+      tokens: 10,
+      pity: 0,
+      xp: 0,
+      pullTokenCost: 1,
+      activeBoosts: [guarantee('b-rare', 'RARE'), guarantee('b-epic', 'EPIC')],
+    })
+    mocks.findActiveForPullInTx.mockResolvedValue(cards)
+    const result = await d.pull('user-1')
+    expect(result.card.rarity).toBe('EPIC')
+  })
+
   it('pullsRemaining=3 → pas de filtre boost garanti (seulement sur le dernier tirage)', async () => {
     jest.spyOn(Math, 'random').mockReturnValue(0)
     const cards = makeMultiRarityCards()

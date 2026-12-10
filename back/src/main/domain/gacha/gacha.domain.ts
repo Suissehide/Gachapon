@@ -283,24 +283,29 @@ function rarityGte(a: string, b: string): boolean {
   return (RARITY_ORDER[a] ?? -1) >= (RARITY_ORDER[b] ?? -1)
 }
 
-const GUARANTEE_RARITIES = new Set(['EPIC', 'LEGENDARY'])
 const GOLDEN_RARITIES = new Set(['RARE', 'EPIC', 'LEGENDARY'])
 
 /**
  * Restreint le pool d'un tirage hors pitié. Précédence : garantie > boule d'or.
  * La garantie ne se déclenche qu'au DERNIER tirage du boost (pullsRemaining
- * === 1) s'il n'est pas encore satisfait. Pool filtré vide → pool d'origine.
+ * === 1) s'il n'est pas encore satisfait, et restreint le pool à SA rareté ou
+ * mieux. Deux garanties échues au même tirage : la plus haute l'emporte (elle
+ * satisfait aussi l'autre). Pool filtré vide → pool d'origine.
  */
 function narrowPool(
   cards: CardWithSet[],
   boosts: readonly BoostState[],
   isGolden: boolean,
 ): { cards: CardWithSet[]; wasBoostGuarantee: boolean } {
-  const guaranteeBoost = boosts.find(
-    (b) => b.guaranteedRarity != null && !b.satisfied && b.pullsRemaining === 1,
-  )
-  if (guaranteeBoost) {
-    const filtered = cards.filter((c) => GUARANTEE_RARITIES.has(c.rarity))
+  const guaranteed = boosts
+    .filter(
+      (b) =>
+        b.guaranteedRarity != null && !b.satisfied && b.pullsRemaining === 1,
+    )
+    .map((b) => b.guaranteedRarity as string)
+    .sort((a, b) => (RARITY_ORDER[b] ?? -1) - (RARITY_ORDER[a] ?? -1))[0]
+  if (guaranteed) {
+    const filtered = cards.filter((c) => rarityGte(c.rarity, guaranteed))
     return filtered.length > 0
       ? { cards: filtered, wasBoostGuarantee: true }
       : { cards, wasBoostGuarantee: false }
