@@ -141,7 +141,7 @@ function EquippedBadges({ userCardId }: { userCardId: string }) {
   const label = t('collection:card.equippedTitle', { count: equipped.length })
   return (
     <Tooltip
-      side="right"
+      side="left"
       content={
         <div className="flex flex-col gap-1">
           <span className="font-semibold">{label}</span>
@@ -159,14 +159,14 @@ function EquippedBadges({ userCardId }: { userCardId: string }) {
       <span
         role="img"
         aria-label={label}
-        className="absolute -left-1.5 top-7 z-[6] flex flex-col gap-1"
+        className="absolute -right-1.5 top-7 z-[6] flex flex-col gap-1"
       >
         {equipped.map((item) => {
           const Icon = SLOT_ICONS[item.slot]
           return (
             <span
               key={item.id}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1b1726] shadow-[0_2px_6px_rgba(27,23,38,0.4),0_0_0_1.5px_#fcfbf9]"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card shadow-[0_2px_6px_rgba(27,23,38,0.3)]"
               style={{ color: RARITY_COLOR_VAR[item.rarity] }}
             >
               <Icon className="h-3 w-3" strokeWidth={2.5} />
