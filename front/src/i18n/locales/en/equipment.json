@@ -27,14 +27,23 @@
     "title": "My equipment",
     "subtitle": "Pieces collected through battles",
     "emptyTitle": "No equipment collected yet.",
-    "emptyHint": "Battles and bosses drop some!"
+    "emptyHint": "Battles and bosses drop some!",
+    "countPieces_one": "piece",
+    "countPieces_other": "pieces",
+    "countEquipped_one": "equipped",
+    "countEquipped_other": "equipped",
+    "countFree_one": "free",
+    "countFree_other": "free"
   },
   "filters": {
     "sort": "Sort",
     "slot": "Type",
     "rarity": "Rarity",
     "set": "Set",
-    "mainStat": "Main stat"
+    "mainStat": "Main stat",
+    "all": "All",
+    "searchPlaceholder": "Name, set…",
+    "searchAria": "Search a piece by name or set"
   },
   "sort": {
     "gain": "Best gain",
@@ -52,7 +61,9 @@
     "sellSelection": "Sell selection",
     "selling": "Selling… {{done}} / {{total}}",
     "belowLevel": "Level < {{level}}",
-    "belowLevelPlaceholder": "By level…"
+    "belowLevelPlaceholder": "By level…",
+    "freeCount_one": "{{count}} free",
+    "freeCount_other": "{{count}} free"
   },
   "sellConfirm": {
     "subtitle": "This action is final.",
@@ -78,7 +89,8 @@
     "maxLevel": "Max level",
     "upgrade": "Upgrade",
     "sell": "Sell",
-    "sellBlockedTitle": "Unequip the piece from its card before selling it"
+    "sellBlockedTitle": "Unequip the piece from its card before selling it",
+    "unequipFrom": "Remove from {{name}}"
   },
   "drop": {
     "slotAndLevel": "{{slot}} · LVL. {{level}}",
@@ -102,5 +114,14 @@
   },
   "actions": {
     "cancel": "Cancel"
+  },
+  "tile": {
+    "level": "Lv. {{level}}",
+    "max": "MAX",
+    "openAria": "View {{name}}",
+    "equippedBadge": "E",
+    "equippedOnTitle": "Equipped on {{name}}",
+    "equippedOnLabel": "Equipped on",
+    "notEquipped": "Not equipped"
   }
 }

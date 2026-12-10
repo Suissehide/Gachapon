@@ -5,11 +5,11 @@ import {
   CircleHelp,
   Coins,
   Loader2,
+  Search,
   ShieldOff,
   Sword,
-  Zap,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import type {
@@ -24,13 +24,15 @@ import {
   FilterField,
   RarityDot,
 } from '../../components/collection/CollectionFilters.tsx'
+import { SLOT_ICONS } from '../../components/collection/EquipmentSlotsPanel.tsx'
 import { PowerCardPicker } from '../../components/collection/PowerCardPicker.tsx'
 import { EquipmentDropCard } from '../../components/equipment/EquipmentDropCard.tsx'
+import { EquipmentTile } from '../../components/equipment/EquipmentTile.tsx'
 import { SetBonusGuide } from '../../components/equipment/SetBonusGuide.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
 import { Button } from '../../components/ui/button.tsx'
-import { Checkbox, Select } from '../../components/ui/input.tsx'
+import { Checkbox, Input, Select } from '../../components/ui/input.tsx'
 import {
   Popup,
   PopupBody,
@@ -226,6 +228,58 @@ function useFrozenOrder(
   return ordered
 }
 
+/** Ajoute ou retire une valeur d'une sélection multiple. */
+function toggle<T>(list: T[], value: T): T[] {
+  return list.includes(value)
+    ? list.filter((v) => v !== value)
+    : [...list, value]
+}
+
+/** Rangée de puces de filtre, intitulée. */
+function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="w-16 shrink-0 font-mono text-[9.5px] font-bold tracking-[0.16em] text-text-light uppercase">
+        {label}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+/** Pièces, portées, libres : l'état de l'inventaire d'un coup d'œil. */
+function InventoryCounts({
+  total,
+  equipped,
+}: {
+  total: number
+  equipped: number
+}) {
+  const { t } = useTranslation('equipment')
+  const tiles = [
+    [total, t('page.countPieces', { count: total })],
+    [equipped, t('page.countEquipped', { count: equipped })],
+    [total - equipped, t('page.countFree', { count: total - equipped })],
+  ] as const
+  return (
+    <>
+      {tiles.map(([value, label]) => (
+        <div
+          key={label}
+          className="flex flex-col rounded-xl border border-border bg-card px-3 py-1.5"
+        >
+          <span className="font-display text-lg leading-none font-extrabold tabular-nums">
+            {value}
+          </span>
+          <span className="mt-0.5 font-mono text-[9.5px] tracking-[0.12em] text-text-light uppercase">
+            {label}
+          </span>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function EquipmentPage() {
   const { t } = useTranslation(['equipment', 'common'])
   const locale = currentLocale()
@@ -235,6 +289,7 @@ function EquipmentPage() {
   const unequipItem = useUnequipItem()
   const salvageItems = useSalvageItems()
   const salvageGoldOf = useSalvageGold()
+  const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
 
   const [slotFilter, setSlotFilter] = useState<EquipmentSlot[]>([])
   const [rarityFilter, setRarityFilter] = useState<EquipmentRarity[]>([])
@@ -245,6 +300,7 @@ function EquipmentPage() {
   // Filtre par stat principale : depuis que chaque emplacement en propose
   // plusieurs, deux pièces du même nom peuvent ne rien avoir en commun.
   const [mainStatFilter, setMainStatFilter] = useState<SubstatKey[]>([])
+  const [search, setSearch] = useState('')
   const [sort, setSort] = useStoredState<SortMode>(
     'equipment-filters/sort-v2',
     'rarity',
@@ -273,16 +329,22 @@ function EquipmentPage() {
       [setFilter, (i) => i.setKey],
       [mainStatFilter, (i) => i.mainStat],
     ]
+    const needle = search.trim().toLocaleLowerCase(currentLocale())
     return sortItems(
-      items.filter((i) =>
-        criteres.every(
-          ([selection, valeur]) =>
-            selection.length === 0 || selection.includes(valeur(i)),
-        ),
+      items.filter(
+        (i) =>
+          criteres.every(
+            ([selection, valeur]) =>
+              selection.length === 0 || selection.includes(valeur(i)),
+          ) &&
+          (needle === '' ||
+            `${i.name} ${i.setLabel}`
+              .toLocaleLowerCase(currentLocale())
+              .includes(needle)),
       ),
       sort,
     )
-  }, [items, slotFilter, rarityFilter, setFilter, mainStatFilter, sort])
+  }, [items, slotFilter, rarityFilter, setFilter, mainStatFilter, sort, search])
   const filtered = useFrozenOrder(
     sorted,
     [
@@ -291,6 +353,7 @@ function EquipmentPage() {
       rarityFilter.join(),
       setFilter.join(),
       mainStatFilter.join(),
+      search,
     ].join('|'),
   )
 
@@ -380,66 +443,111 @@ function EquipmentPage() {
         subtitle={t('equipment:page.subtitle')}
         // Aide de référence, pas un filtre : elle se lit une fois, au niveau
         // du titre, plutôt que d'occuper une place dans la barre de filtres.
-        right={<SetBonusGuide sets={sets} />}
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            {items.length > 0 && (
+              <InventoryCounts
+                total={items.length}
+                equipped={items.filter((i) => i.equippedOnId).length}
+              />
+            )}
+            <SetBonusGuide sets={sets} />
+          </div>
+        }
       />
 
-      <div className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-3">
-        {/* Tri — même contrôle et mêmes intitulés que la page Collection.
-            Choix unique, donc Select et non SelectMulti. */}
-        <FilterField id="filter-equip-sort" label={t('equipment:filters.sort')}>
-          <Select
-            id="filter-equip-sort"
-            options={SORT_OPTIONS}
-            value={sort}
-            onValueChange={(v) => setSort(v as SortMode)}
-            clearable={false}
-          />
-        </FilterField>
-        {/* Type : même forme que le filtre de sets — déroulant, multi-choix,
-            et son libellé porté par le déclencheur. C'était un contrôle
-            segmenté sans intitulé. */}
-        <FilterField id="filter-equip-slot" label={t('equipment:filters.slot')}>
-          <SelectMulti
-            id="filter-equip-slot"
-            options={SLOT_FILTER_OPTIONS}
-            value={slotFilter}
-            onChange={(v) => setSlotFilter(v as EquipmentSlot[])}
-          />
-        </FilterField>
-        {/* Même filtre que la page Collection : un Select intitulé « Rareté »
-            avec une pastille de couleur par option. Il affichait auparavant
-            « Co / Pc / R / E / L » sans intitulé, illisible pour qui ne
-            connaît pas déjà l'ordre des raretés. */}
-        <FilterField
-          id="filter-equip-rarity"
-          label={t('equipment:filters.rarity')}
-        >
-          <SelectMulti
-            id="filter-equip-rarity"
-            options={RARITY_FILTER_OPTIONS}
-            value={rarityFilter}
-            onChange={(v) => setRarityFilter(v as EquipmentRarity[])}
-          />
-        </FilterField>
-        <FilterField id="filter-equip-set" label={t('equipment:filters.set')}>
-          <SelectMulti
-            id="filter-equip-set"
-            options={sets.map((st) => ({ value: st.key, label: st.label }))}
-            value={setFilter}
-            onChange={(v) => setSetFilter(v as EquipmentSetKey[])}
-          />
-        </FilterField>
-        <FilterField
-          id="filter-equip-mainstat"
-          label={t('equipment:filters.mainStat')}
-        >
-          <SelectMulti
+      <div className="mt-6 flex flex-col gap-2.5">
+        <ChipRow label={t('equipment:filters.slot')}>
+          <Button
+            variant="chip"
+            size="sm"
+            className="rounded-full"
+            aria-pressed={slotFilter.length === 0}
+            onClick={() => setSlotFilter([])}
+          >
+            {t('equipment:filters.all')}
+            <span className="font-mono text-[10.5px] opacity-55">
+              {items.length}
+            </span>
+          </Button>
+          {SLOT_FILTER_OPTIONS.map((o) => {
+            const Icon = SLOT_ICONS[o.value]
+            return (
+              <Button
+                key={o.value}
+                variant="chip"
+                size="sm"
+                className="rounded-full"
+                aria-pressed={slotFilter.includes(o.value)}
+                onClick={() => setSlotFilter((prev) => toggle(prev, o.value))}
+              >
+                <Icon />
+                {o.label}
+                <span className="font-mono text-[10.5px] opacity-55">
+                  {items.filter((i) => i.slot === o.value).length}
+                </span>
+              </Button>
+            )
+          })}
+        </ChipRow>
+        <ChipRow label={t('equipment:filters.rarity')}>
+          {RARITY_FILTER_OPTIONS.map((o) => (
+            <Button
+              key={o.value}
+              variant="chip"
+              size="sm"
+              className="rounded-full"
+              aria-pressed={rarityFilter.includes(o.value)}
+              onClick={() => setRarityFilter((prev) => toggle(prev, o.value))}
+            >
+              {o.icon}
+              {o.label}
+            </Button>
+          ))}
+        </ChipRow>
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+          <div className="relative w-full sm:w-52">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-text-light" />
+            <Input
+              aria-label={t('equipment:filters.searchAria')}
+              placeholder={t('equipment:filters.searchPlaceholder')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8"
+            />
+          </div>
+          <FilterField id="filter-equip-set" label={t('equipment:filters.set')}>
+            <SelectMulti
+              id="filter-equip-set"
+              options={sets.map((st) => ({ value: st.key, label: st.label }))}
+              value={setFilter}
+              onChange={(v) => setSetFilter(v as EquipmentSetKey[])}
+            />
+          </FilterField>
+          <FilterField
             id="filter-equip-mainstat"
-            options={MAIN_STAT_FILTER_OPTIONS}
-            value={mainStatFilter}
-            onChange={(v) => setMainStatFilter(v as SubstatKey[])}
-          />
-        </FilterField>
+            label={t('equipment:filters.mainStat')}
+          >
+            <SelectMulti
+              id="filter-equip-mainstat"
+              options={MAIN_STAT_FILTER_OPTIONS}
+              value={mainStatFilter}
+              onChange={(v) => setMainStatFilter(v as SubstatKey[])}
+            />
+          </FilterField>
+          <FilterField
+            id="filter-equip-sort"
+            label={t('equipment:filters.sort')}
+          >
+            <Select
+              id="filter-equip-sort"
+              options={SORT_OPTIONS}
+              value={sort}
+              onValueChange={(v) => setSort(v as SortMode)}
+              clearable={false}
+            />
+          </FilterField>
+        </div>
       </div>
 
       {sellable.length > 0 && (
@@ -459,6 +567,12 @@ function EquipmentPage() {
             {selected.size > 0
               ? t('equipment:bulk.selectedCount', { count: selected.size })
               : t('equipment:bulk.selectAll')}
+            {selected.size === 0 && (
+              <span className="text-text-light/70">
+                {' · '}
+                {t('equipment:bulk.freeCount', { count: sellable.length })}
+              </span>
+            )}
           </span>
           <div className="w-44">
             <Select
@@ -510,16 +624,23 @@ function EquipmentPage() {
           {t('equipment:page.emptyHint')}
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-2.5">
           {filtered.map((item) => (
-            <EquipmentCard
+            <EquipmentTile
               key={item.id}
               item={item}
+              equipLevelScale={economy.equip.levelScale}
               selected={selected.has(item.id)}
+              selectionActive={selected.size > 0}
               onSelectedChange={(v) => toggleSelected(item.id, v)}
-              onEquipClick={() => setPickerFor(item)}
-              onUnequipClick={() => handleUnequip(item.id)}
-              isPending={equipItem.isPending || unequipItem.isPending}
+              sheet={
+                <EquipmentCard
+                  item={item}
+                  onEquipClick={() => setPickerFor(item)}
+                  onUnequipClick={() => handleUnequip(item.id)}
+                  isPending={equipItem.isPending || unequipItem.isPending}
+                />
+              }
             />
           ))}
         </div>
@@ -614,15 +735,11 @@ function EquipmentCard({
   onEquipClick,
   onUnequipClick,
   isPending,
-  selected,
-  onSelectedChange,
 }: {
   item: EquipmentInstance
   onEquipClick: () => void
   onUnequipClick: () => void
   isPending: boolean
-  selected: boolean
-  onSelectedChange: (checked: boolean) => void
 }) {
   const { t } = useTranslation(['equipment', 'common'])
   const locale = currentLocale()
@@ -686,39 +803,24 @@ function EquipmentCard({
       // Sélection pour la vente groupée, en haut à droite au-dessus de la
       // pastille de rareté. Jamais sur une pièce portée : le serveur
       // refuserait de la vendre.
-      trailing={
-        item.equippedOnId ? undefined : (
-          <Checkbox
-            aria-label={t('equipment:card.selectAria', { name: item.name })}
-            checked={selected}
-            onChange={(e) => onSelectedChange(e.target.checked)}
-          />
-        )
-      }
       drop={drop}
       equipLevelScale={economy.equip.levelScale}
       highlight={gain}
       actions={
         <div className="flex flex-col gap-2">
           {item.equippedOnId ? (
-            <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate font-mono text-[11px] text-text-light">
-                <Zap className="mr-0.5 inline h-3 w-3" />
-                {t('equipment:card.equippedOn', {
-                  name: item.equippedOnCardName ?? '…',
-                })}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={onUnequipClick}
-                disabled={busy}
-                className="shrink-0"
-              >
-                <ShieldOff className="mr-1 h-3 w-3" />
-                {t('equipment:card.unequip')}
-              </Button>
-            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onUnequipClick}
+              disabled={busy}
+              className="w-full"
+            >
+              <ShieldOff className="mr-1 h-3 w-3" />
+              {t('equipment:card.unequipFrom', {
+                name: item.equippedOnCardName ?? '…',
+              })}
+            </Button>
           ) : (
             <Button
               size="sm"

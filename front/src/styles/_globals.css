@@ -1759,3 +1759,11 @@ h6 {
     opacity: 0;
   }
 }
+
+/* Une bulle qui ne doit pas capter le pointeur (`pointer-events-none` sur son
+   contenu) ne le capte pas non plus par l'enveloppe que Radix pose autour :
+   sans cela, la fiche de survol d'une tuile d'équipement masquait la tuile
+   voisine le temps de son fondu de sortie. */
+[data-radix-popper-content-wrapper]:has(> .pointer-events-none) {
+  pointer-events: none;
+}

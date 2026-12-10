@@ -43,7 +43,7 @@ const TIER_MAX = 5
 
 // Rareté → trio de variables CSS posées en inline sur la racine. Les jetons
 // vivent dans styles/_colors.css ; aucune valeur hexadécimale ici.
-const RARITY_VARS: Record<string, Record<string, string>> = {
+export const RARITY_VARS: Record<string, Record<string, string>> = {
   COMMON: {
     '--rar': 'var(--rarity-common)',
     '--rar-light': 'var(--rarity-common-light)',
@@ -81,11 +81,11 @@ const RARITY_VARS: Record<string, Record<string, string>> = {
  * listent les clés sans valeur, gardent `formatBonusKey` pour distinguer
  * « ATQ » de « % ATQ ».
  */
-function statLabel(key: string): string {
+export function statLabel(key: string): string {
   return formatBonusKey(key).replace(/^% /, '')
 }
 
-function formatValue(key: string, value: number): string {
+export function formatValue(key: string, value: number): string {
   const rounded = Math.round(value)
   return key.endsWith('Pct') ? `+${rounded}%` : `+${rounded}`
 }
@@ -97,8 +97,8 @@ function formatValue(key: string, value: number): string {
  * front de la formule serveur. D'où le passage de `equipLevelScale` par le
  * parent, qui le tient de la config économique du serveur.
  */
-function mainStat(
-  drop: EquipmentDrop,
+export function mainStat(
+  drop: Pick<EquipmentDrop, 'bonuses' | 'level' | 'baseBoost'>,
   equipLevelScale: number,
 ): { key: string; value: number } | null {
   const entries = Object.entries(drop.bonuses)
