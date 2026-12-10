@@ -501,7 +501,7 @@ function ArchetypeBadge({
   const Icon = ARCHETYPE_ICONS[archetype]
   return (
     <div
-      className={`flex items-center justify-center rounded-full border-[0.5px] border-white bg-card text-primary-dark shadow-[0_2px_6px_rgba(0,0,0,0.4)] ${
+      className={`flex items-center justify-center rounded-full border-[0.5px] border-white bg-card text-text shadow-[0_2px_6px_rgba(0,0,0,0.4)] ${
         compact ? 'h-6 w-6' : 'h-8 w-8'
       }`}
       title={archetypeName(archetype)}
