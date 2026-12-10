@@ -1,4 +1,4 @@
-import type { CardElement } from '../../../../generated/client'
+import type { CardArchetype, CardElement } from '../../../../generated/client'
 
 export type DailyShopCard = {
   id: string
@@ -6,6 +6,7 @@ export type DailyShopCard = {
   imageUrl: string | null
   rarity: string
   element: CardElement | null
+  archetype: CardArchetype
   set: { id: string; name: string }
 }
 

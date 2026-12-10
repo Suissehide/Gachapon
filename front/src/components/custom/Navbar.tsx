@@ -4,9 +4,9 @@ import { ArrowRight, Coins, LogOut, Sparkles, Ticket, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DailyShopApi } from '../../api/dailyShop.api.ts'
 import { TeamsApi } from '../../api/teams.api.ts'
 import { apiUrl } from '../../constants/config.constant.ts'
+import { useDailyShopIsNew } from '../../hooks/useDailyShopIsNew.ts'
 import { currentLocale } from '../../i18n/index.ts'
 import { wsClient } from '../../lib/ws.ts'
 import { formatNumber } from '../../libs/utils.ts'
@@ -37,43 +37,13 @@ import {
   type NavItem,
 } from './NavGroup.tsx'
 
-const SHOP_SEEN_KEY = 'dailyShopSeen'
-
-function readShopSeen() {
-  try {
-    return localStorage.getItem(SHOP_SEEN_KEY)
-  } catch {
-    return null
-  }
-}
-
-function writeShopSeen(date: string) {
-  try {
-    localStorage.setItem(SHOP_SEEN_KEY, date)
-  } catch {
-    // Stockage indisponible : la pastille restera simplement allumée.
-  }
-}
-
-/** Pastille de la boutique : allumée quand la rotation horaire de la
-    boutique du jour n'a pas encore été vue. Pas de `useDailyShop` ici, qui
-    branche le loader global sur chaque page. */
-function useDailyShopIsNew(enabled: boolean) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const { data } = useQuery({
-    queryKey: ['daily-shop'],
-    queryFn: () => DailyShopApi.get(),
-    refetchInterval: () => 3_600_000 - (Date.now() % 3_600_000) + 1000,
-    enabled,
+/** Pastille de la boutique dans la nav. Dans la boutique, c'est celle de
+    l'onglet Cartes qui prend le relais. */
+function useNavShopIsNew(enabled: boolean) {
+  const onShop = useRouterState({
+    select: (state) => isUnder(state.location.pathname, '/shop'),
   })
-  if (!data) {
-    return false
-  }
-  if (isUnder(pathname, '/shop')) {
-    writeShopSeen(data.date)
-    return false
-  }
-  return readShopSeen() !== data.date
+  return useDailyShopIsNew(enabled) && !onShop
 }
 
 // `flex items-center` : un <button> (trigger de dropdown) centre son contenu
@@ -119,7 +89,7 @@ export function Navbar() {
     orders && orders.deliveriesLeft > 0
       ? orders.slots.filter((s) => s.order?.deliverable).length
       : 0
-  const shopIsNew = useDailyShopIsNew(Boolean(user))
+  const shopIsNew = useNavShopIsNew(Boolean(user))
   const hasWanderer = useWanderer().data.wanderer !== null
   const myTeams = useNavTeams()
 

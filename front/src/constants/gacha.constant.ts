@@ -1,5 +1,5 @@
 import type { UnlockedAchievement } from './achievements.constant'
-import type { CardElement, CardRarity } from './card.constant.ts'
+import type { CardArchetype, CardElement, CardRarity } from './card.constant.ts'
 
 // Types
 export type PullResult = {
@@ -108,6 +108,7 @@ export type CometCard = {
   imageUrl: string | null
   rarity: CardRarity
   element: CardElement | null
+  archetype: CardArchetype
   set: { id: string; name: string }
 }
 

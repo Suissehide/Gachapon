@@ -1,4 +1,4 @@
-import type { CardElement } from '../../../../generated/client'
+import type { CardArchetype, CardElement } from '../../../../generated/client'
 
 export interface WishlistCardInfo {
   id: string
@@ -6,6 +6,7 @@ export interface WishlistCardInfo {
   imageUrl: string | null
   rarity: string
   element: CardElement | null
+  archetype: CardArchetype
   set: { id: string; name: string }
   /** Prix en poussière, hors remise de boutique (le vœu est à plein tarif). */
   price: number
