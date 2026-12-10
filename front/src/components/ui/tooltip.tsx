@@ -13,6 +13,7 @@ export function Tooltip({
   side = 'top',
   delayDuration = 150,
   className,
+  hoverable = true,
 }: {
   content: ReactNode
   /** Un seul élément, qui reçoit les props du déclencheur (asChild). */
@@ -20,12 +21,22 @@ export function Tooltip({
   side?: 'top' | 'right' | 'bottom' | 'left'
   delayDuration?: number
   className?: string
+  /**
+   * `false` : l'infobulle se ferme dès que le pointeur quitte le déclencheur,
+   * même pour aller vers elle. Indispensable quand des déclencheurs voisins se
+   * touchent (une grille de tuiles) : sinon la bulle reste ouverte et masque
+   * la tuile d'à côté.
+   */
+  hoverable?: boolean
 }) {
   if (!content) {
     return children
   }
   return (
-    <RadixTooltip.Provider delayDuration={delayDuration}>
+    <RadixTooltip.Provider
+      delayDuration={delayDuration}
+      disableHoverableContent={!hoverable}
+    >
       <RadixTooltip.Root>
         <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
         <RadixTooltip.Portal>
