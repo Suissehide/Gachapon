@@ -66,7 +66,8 @@
     "engagedTitle": "Carte engagée dans un duel : elle ne peut pas être recyclée tant qu'il dure",
     "engagedBadge": "EN DUEL",
     "equippedTitle_one": "{{count}} équipement porté",
-    "equippedTitle_other": "{{count}} équipements portés"
+    "equippedTitle_other": "{{count}} équipements portés",
+    "reservedTitle": "Réserve d'ascension : doublons gardés hors du chaudron et du recyclage"
   },
   "detail": {
     "removeWish": "Retirer le vœu",

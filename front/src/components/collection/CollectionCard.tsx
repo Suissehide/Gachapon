@@ -1,11 +1,11 @@
-import { Sparkles, Star, Swords } from 'lucide-react'
+import { Lock, Sparkles, Star, Swords } from 'lucide-react'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Card, CardVariant } from '../../api/collection.api.ts'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR } from '../../libs/rarity.ts'
-import { formatNumber } from '../../libs/utils.ts'
+import { cn, formatNumber } from '../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -76,6 +76,9 @@ type Props = {
   // poussière et l'ascension la refuseront. Le badge le dit AVANT la
   // tentative plutôt que par un message d'erreur après coup.
   isEngaged?: boolean
+  // Réserve d'ascension activée : les doublons sont gardés hors du chaudron
+  // et du recyclage. Le cadenas se greffe sur la pastille ×N, au même coin.
+  isReserved?: boolean
   // Clé rendue à `onClick` : le parent passe un gestionnaire stable au lieu
   // d'une flèche par tuile, sinon `memo` ne sert à rien.
   entryKey: string
@@ -191,6 +194,47 @@ function EquippedBadges({ userCardId }: { userCardId: string }) {
   )
 }
 
+/**
+ * Pastille du coin haut droit : le nombre d'exemplaires, et le cadenas de la
+ * réserve d'ascension quand elle est active (seul s'il n'y a pas de doublon).
+ * Elle s'élargit vers la gauche, loin des pastilles d'équipement en dessous.
+ */
+function QuantityBadge({
+  quantity,
+  isReserved,
+}: {
+  quantity: number
+  isReserved: boolean
+}) {
+  const { t } = useTranslation('collection')
+  const badge = (
+    <span
+      className={cn(
+        'absolute -right-1.5 -top-1.5 z-[6] inline-flex h-6 min-w-6 items-center justify-center gap-0.5 rounded-full bg-[#1b1726] font-display text-[10px] font-extrabold leading-none text-white shadow-[0_3px_8px_rgba(27,23,38,0.4),0_0_0_1.5px_#fcfbf9]',
+        isReserved && 'px-1.5 ring-[1.5px] ring-primary',
+      )}
+    >
+      {isReserved && (
+        <Lock
+          role="img"
+          aria-label={t('collection:card.reservedTitle')}
+          className="h-2.5 w-2.5 text-primary"
+          strokeWidth={3}
+        />
+      )}
+      {quantity > 1 && `×${quantity}`}
+    </span>
+  )
+  if (!isReserved) {
+    return badge
+  }
+  return (
+    <Tooltip side="top" content={t('collection:card.reservedTitle')}>
+      {badge}
+    </Tooltip>
+  )
+}
+
 export const CollectionCard = memo(function CollectionCard({
   card,
   variant,
@@ -203,6 +247,7 @@ export const CollectionCard = memo(function CollectionCard({
   isNew,
   isWishlisted,
   isEngaged,
+  isReserved,
   entryKey,
   onClick,
 }: Props) {
@@ -266,10 +311,8 @@ export const CollectionCard = memo(function CollectionCard({
           </span>
         )}
 
-        {isOwned && quantity > 1 && (
-          <span className="absolute -right-1.5 -top-1.5 z-[6] inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1b1726] font-display text-[10px] font-extrabold leading-none text-white shadow-[0_3px_8px_rgba(27,23,38,0.4),0_0_0_1.5px_#fcfbf9]">
-            ×{quantity}
-          </span>
+        {isOwned && (quantity > 1 || isReserved) && (
+          <QuantityBadge quantity={quantity} isReserved={!!isReserved} />
         )}
 
         {isEngaged && (
