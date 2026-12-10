@@ -51,6 +51,7 @@
     "name": "Nom"
   },
   "bulk": {
+    "clearSelection": "Tout désélectionner",
     "selectAll": "Tout sélectionner",
     "selectedCount_one": "{{count}} pièce sélectionnée",
     "selectedCount_other": "{{count}} pièces sélectionnées",
