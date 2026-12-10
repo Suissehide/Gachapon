@@ -37,6 +37,8 @@ export type SortMode =
   | 'name'
 
 const GROUP_OPTIONS = [
+  // Toutes les cartes dans une seule grille : le tri s'applique à l'ensemble.
+  { value: 'none' as const, label: i18n.t('collection:filters.group.none') },
   {
     value: 'rarity' as const,
     label: i18n.t('collection:filters.group.rarity'),
@@ -46,8 +48,6 @@ const GROUP_OPTIONS = [
     label: i18n.t('collection:filters.group.element'),
   },
   { value: 'set' as const, label: i18n.t('collection:filters.group.set') },
-  // Toutes les cartes dans une seule grille : le tri s'applique à l'ensemble.
-  { value: 'none' as const, label: i18n.t('collection:filters.group.none') },
 ]
 
 export const ELEMENT_OPTIONS = [

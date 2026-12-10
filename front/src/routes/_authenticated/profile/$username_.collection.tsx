@@ -24,6 +24,7 @@ import {
   buildDisplayEntries,
   type DisplayEntry,
   type FinishFilter,
+  flatSortMode,
   matchesFinishFilter,
   sortEntries,
 } from '../../../components/collection/collectionEntries.ts'
@@ -85,7 +86,11 @@ function UserCollectionPage() {
 
   const sections = useMemo(() => {
     if (group === 'none') {
-      const entries = sortEntries(filteredEntries, sort, economy.card)
+      const entries = sortEntries(
+        filteredEntries,
+        flatSortMode(sort),
+        economy.card,
+      )
       return entries.length === 0
         ? []
         : [
