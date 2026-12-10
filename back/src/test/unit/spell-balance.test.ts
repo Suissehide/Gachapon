@@ -9,16 +9,18 @@ import {
   type TournamentResult,
 } from '../helpers/grid-tournament'
 
-// Tournoi réduit, à graines fixes : les 602 cartes, 8 combats chacune, stats
+// Tournoi réduit, à graines fixes : les 602 cartes, 16 combats chacune, stats
 // égales. Le tournoi complet est scripts/grid-tournament.ts ; celui-ci attrape
-// une dérive d'ensemble (un prix, une règle de rythme), pas une carte.
+// une dérive d'ensemble (un prix, une règle de rythme), pas une carte. À 8
+// combats, les 30 cartes Ténèbres ou Lumière sortaient de la bande au hasard
+// d'une graine (59 → 62 % sans dérive réelle : 57 % à 40 combats).
 let result: TournamentResult
 
 beforeAll(() => {
   result = runTournament(
     Object.entries(CARD_SPELLS).map(([code, { spell }]) => ({ code, spell })),
     {
-      fights: 8,
+      fights: 16,
       level: 1,
       palier: 1,
       flatStats: true,
