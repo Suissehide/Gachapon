@@ -396,9 +396,9 @@ describe('economy-progression — partie complète en ~3 mois', () => {
     expect(simulate(120, { alchemy: 'highOnly' })).toHaveLength(120)
   })
 
-  it('le boost épique du seed garantit une épique en 10 tirages pour 3000', () => {
+  it('le boost épique du seed est bien ×3 / 2500 / 30 tirages', () => {
     const boost = SHOP_ITEMS.find((i) => i.nameFr === 'Boost Épique')
-    expect(boost?.cost).toBe(3000)
-    expect(boost?.value).toEqual({ guaranteedRarity: 'EPIC', pulls: 10 })
+    expect(boost?.cost).toBe(2500)
+    expect(boost?.value).toEqual({ multiplier: 3, rarity: 'EPIC', pulls: 30 })
   })
 })
