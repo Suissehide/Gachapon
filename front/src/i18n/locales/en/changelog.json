@@ -13,367 +13,443 @@
     "v5_2": {
       "title": "The Balance",
       "date": "December 2026",
-      "summary": "Rarity finally matters in combat, XP slows down, and equipment moves to a grid.",
+      "summary": "Rarity that matters in combat, slower XP, equipment in a grid.",
       "entries": {
-        "e1": "A legendary now has 38% more stats than a common (16% before).",
-        "e2": "All XP gains drop by a quarter.",
-        "e3": "In a Multiple battle, each fight gives half the XP.",
-        "e4": "Campaign, wandering monster and towers are recalibrated; tower floor 2 is no longer a wall.",
-        "e5": "The Assassin has more HP, the Ranger hits a little less hard.",
-        "e6": "Ten cards that serve their team become Supports.",
-        "e7": "Taking down the boss wins the fight: its totems fall with it.",
-        "e8": "During setup, each totem shows its name, its boss and what it does.",
-        "e9": "A status that lands now shows on the card it hits.",
-        "e10": "The equipment inventory becomes a grid of tiles, with a card on hover.",
-        "e11": "A piece drops at level 0 and gains a substat every 3 levels, up to 12.",
-        "e12": "Selling equipment: select by level, a bar at the bottom of the screen, confirmation at max level.",
-        "e13": "The Rare+ and Epic boosts triple the odds of their rarity for 30 pulls, and can be bought from the Pull page.",
-        "e14": "Discounted shop prices are rounded.",
-        "e15": "The shop’s Cards tab flags a market refresh, and cards for sale show their archetype.",
-        "e16": "“Skip animations” now only skips the machine.",
-        "e17": "Collection: the “All” tab comes first, sorted by rarity.",
-        "e18": "Cards show the equipment they wear, and a lock marks the ascension reserve.",
-        "e19": "Leaderboard: a strip of tabs, sorting by prestige rank and how players spread across prestige ranks.",
-        "e20": "An unlocked achievement’s reward can be earned again once per prestige.",
-        "e21": "Weekly quests can be redone after a prestige.",
-        "e22": "The free prestige replaces your first prestige instead of adding to it."
+        "e1": "Legendaries: +38% stats over a common (was +16%)",
+        "e2": "XP: all gains −25%",
+        "e3": "Multiple battle: XP ×0.5 per fight",
+        "e4": "Campaign, wandering monster and towers recalibrated",
+        "e5": "Towers: floor 2 is no longer a wall",
+        "e6": "Assassin: HP increased",
+        "e7": "Ranger: ATK reduced",
+        "e8": "10 cards become Supports",
+        "e9": "Boss down = fight won, its totems fall with it",
+        "e10": "Setup: each totem’s name, boss and effect shown",
+        "e11": "Statuses: shown on the card they land on",
+        "e12": "Equipment: inventory as a tile grid, card on hover",
+        "e13": "Equipment: pieces from level 0 to 12, a substat every 3 levels",
+        "e14": "Equipment: select by level, sell bar at the bottom, confirmation at max level",
+        "e15": "Rare+ and Epic boosts: odds ×3 for 30 pulls, buyable from the Pull page",
+        "e16": "Shop: badge on the Cards tab when the market refreshes, archetype shown",
+        "e17": "Collection: “All” tab first, sorted by rarity",
+        "e18": "Collection: worn equipment shown on cards, ascension reserve lock",
+        "e19": "Leaderboard: tab strip, sort by prestige rank, prestige distribution",
+        "e20": "Achievements: reward can be earned again once per prestige",
+        "e21": "Prestige: weekly quests can be redone",
+        "e22": "Free prestige: replaces the first prestige instead of adding to it"
       }
     },
     "v5_1": {
       "title": "The Challenge",
       "date": "December 2026",
-      "summary": "A new challenge every week, hundreds of pulls in one click, a reworked alchemy cauldron and a board that reads better.",
+      "summary": "Weekly challenge, quick pull, simpler alchemy.",
       "entries": {
-        "e1": "The weekly challenge is here: each week, one or two modifiers (Swift, Giants, Charged, Elemental, Vampires), the same for every player, apply to the furthest campaign stage you have beaten. The fight is free and attempts are unlimited; your first win of the week grants 3 astral capsules, plus 2 more if no card fell.",
-        "e2": "With more than 50 pulls available, “Quick pull ×N” chains up to 300 pulls in one click, then opens a recap: highlights fanned out and every card sorted by rarity. With “Skip animations” on, a batch with no epic and no finish also skips the capsule and shows up right away.",
-        "e3": "Alchemy is simpler: a single “Transmute ×N” button (up to 100), a selection that fills itself and that you can adjust, a button to empty the cauldron, and a recap past 10 transmutations. The new ascension reserve, turned on card by card from alchemy or the collection, keeps the duplicates you will need for its ascensions, safe from the cauldron and from “Recycle everything”.",
-        "e4": "On the board, cards now use the collection frame and show their stats on hover. During setup, tap a card, ally or enemy, to see its spell, its range and the area it covers; named monsters announce their spell, and a single-target spell says who it hits. A unit keeps its target as long as it is in range, and assassins wait a second before leaping. After a defeat, “Retry” takes you back to placement without charging anything.",
-        "e5": "Every raid attack grants 150 gold and 30 dust, even with no damage. The Fire, Water, Nature and Earth capsules each have their own pity. Prestige now starts you with full energy and lets you redo the one-time quests, even if you had already prestiged.",
-        "e6": "The skill tree shows each node’s cost and, on hover, a detailed card level by level. The equipment workshop sorts by best gain, rarity or level, and hides pieces worn by your other cards. The quests page opens on the first quest to claim, and the “Replay” button in the end-of-farm window no longer moves.",
-        "e7": "In raids, you now place your team on the board before each attack, just like in the campaign. During the fight, the boss’s health shows as stacked bars of 5% each, with the count left beside them, and the raid page shows the percentage of health it has left."
+        "e1": "Weekly challenge: modifiers shared by everyone (Swift, Giants, Charged, Elemental, Vampires) on your furthest campaign stage",
+        "e2": "Weekly challenge: free, unlimited attempts, 3 astral capsules on the first win (+2 if no card fell)",
+        "e3": "Quick pull ×N: up to 300 pulls in one click, with a recap by rarity (from 50 pulls available)",
+        "e4": "“Skip animations”: a batch with no epic and no finish also skips the capsule",
+        "e5": "Alchemy: a single “Transmute ×N” button (up to 100), editable auto-selection, recap past 10",
+        "e6": "Ascension reserve: keeps the duplicates you need, safe from the cauldron and “Recycle everything”",
+        "e7": "Board: collection frame, stats on hover",
+        "e8": "Setup: spell, range and area of any card on tap, ally or enemy",
+        "e9": "Combat: a unit keeps its target while in range, assassins wait 1 s before leaping",
+        "e10": "Defeat: “Retry” goes back to placement without charging anything",
+        "e11": "Raid: 150 gold and 30 dust per attack, even with no damage",
+        "e12": "Fire, Water, Nature and Earth capsules: one pity each",
+        "e13": "Prestige: full energy at start, one-time quests can be redone",
+        "e14": "Skill tree: cost of each node, detailed card on hover",
+        "e15": "Equipment workshop: sort by gain, rarity or level, pieces worn elsewhere hidden",
+        "e16": "Quests: the page opens on the first quest to claim",
+        "e17": "End of farm: the “Replay” button no longer moves",
+        "e18": "Raid: team placement on the board before each attack",
+        "e19": "Raid: boss HP in 5% bars, remaining percentage on the page"
       }
     },
     "v5_0": {
       "title": "The Board",
       "date": "December 2026",
-      "summary": "Combat is completely redesigned: five cards placed on a board, each with its own spell. And to start fresh, a free prestige for everyone.",
+      "summary": "New board combat, free prestige for everyone.",
       "entries": {
-        "e1": "New combat: you place five cards on a hexagonal board, then they fight on their own, each with its own spell that charges as it hits and takes hits. Passives and ultimates are gone. Every chapter and every tower has its own board, obstacles and scenery; you set up your placement on the board before starting, and a log on the right tells the fight, spells and statuses included. Element advantage is worth ×1.15 damage and +15 crit points, disadvantage ×0.85, and Light and Dark cards have 25% stronger spells.",
-        "e2": "In the collection, the “Watch” button on a card shows its spell in action on a small board, with clearer spell text.",
-        "e3": "Prestige is here: at max level and after stage 20-10, you can reset everything for extra skill points from level 1, a rank badge and a dedicated leaderboard. To go with the combat redesign, every registered player gets a free prestige, with no level or campaign requirement, to use whenever you want from your profile.",
-        "e4": "The skill tree grows, with a cost per level and trade-off nodes. Orders, alchemy and the wandering monster are now unlocked in the tree. It has been reset so you can place your points again.",
-        "e5": "Energy now comes from waiting rather than refills: a stock of 120 that recharges one point every 5 minutes. Each farm win gives a single lot (a piece, dust or energy), the end-of-farm window details every fight, and you can replay the fight of a level you already cleared.",
-        "e6": "The shop is rebalanced around this new energy: token packs, capsule tokens, boosts and cosmetics double in price, the Starter pack stays at 5,000 gold but at most twice a day, and energy packs become 20, 60 and 150 points. The daily shop doesn't change.",
-        "e7": "XP slows down: each level needs twice as much XP, and your XP has been doubled so you keep your level. Team XP bonuses, Veteran and Fervor are scaled down. In the tree, Artisan, Discount and Tutoring have fewer levels, and seven new leaves arrive: Wake-up (tokens on your first login of the day), Retreat (a defeat refunds part of the energy), Echo (a duplicate can give an extra copy), Steadiness (a missed day doesn't break your streak, now and then), Tip (more gold on orders), Bounty (a bigger lot from the wandering monster) and Diligent (more gold, dust and tokens on weekly quests). All your invested points have been refunded. The Prestige panel explains what it brings and can be closed from the bottom of the tree.",
-        "e8": "The card sheet is more compact: finishes, copies and recycling fit on one line, and everything combat-related is grouped in a single block (level, power, stats, then level up or ascend). Hovering a stat shows the card's share and the equipment's.",
-        "e9": "You can zoom on the board: pinch with two fingers on mobile, use the wheel or trackpad on desktop, both while preparing and during the fight.",
-        "e10": "On mobile, the shop no longer overflows the screen, the pull buttons are no longer hidden, and collection filters use two columns."
+        "e1": "Combat: 5 cards placed on a hexagonal board, one spell per card",
+        "e2": "Combat: passives and ultimates removed",
+        "e3": "A board, obstacles and scenery for each chapter and tower",
+        "e4": "Battle log: spells and statuses",
+        "e5": "Element advantage: ×1.15 damage and +15 crit; disadvantage ×0.85",
+        "e6": "Light and Dark: spells +25%",
+        "e7": "Collection: “Watch” button that shows the spell in action",
+        "e8": "Prestige: at max level after 20-10, reset for skill points, a badge and a leaderboard",
+        "e9": "Free prestige for every registered player, no requirement",
+        "e10": "Skill tree: bigger, cost per level, trade-off nodes, reset",
+        "e11": "Orders, alchemy and wandering monster: unlocked in the tree",
+        "e12": "Energy: stock of 120, +1 every 5 min",
+        "e13": "Farm: a single lot per win (piece, dust or energy)",
+        "e14": "Fight can be replayed on a cleared stage",
+        "e15": "Shop: prices ×2 (tokens, capsules, boosts, cosmetics), Starter pack 2×/day max",
+        "e16": "Energy packs: 20, 60 and 150 points",
+        "e17": "XP: ×2 per level, players’ XP doubled to keep their level",
+        "e18": "Team XP bonuses, Veteran and Fervor reduced",
+        "e19": "Artisan, Discount and Tutoring: fewer levels",
+        "e20": "7 new leaves: Wake-up, Retreat, Echo, Steadiness, Tip, Bounty, Diligent",
+        "e21": "Invested skill points refunded",
+        "e22": "More compact card sheet, card / equipment share on stat hover",
+        "e23": "Board zoom (pinch, wheel, trackpad)",
+        "e24": "Mobile: shop, pull buttons and collection filters"
       }
     },
     "v4_3": {
       "title": "Hunter's Mark",
       "date": "November 2026",
-      "summary": "Passives carry their weight against gear again: heals and poisons raised, lifesteal halved, and the endgame recalibrated.",
+      "summary": "Passives raised, lifesteal halved, endgame recalibrated.",
       "entries": {
-        "e1": "On a tower's page, an \"Understand the elements\" button opens the element wheel guide, as in the campaign.",
-        "e2": "Passives were tuned on fights without equipment, far longer than real ones: against real gear, heals and poisons barely mattered. Regeneration, Blessing and Sanctuary heal three times as much, Poison and Empowerment go up, Burn now burns for a share of the hit that applied it rather than of ATK, and Riposte becomes a real counter-attack, crit included.",
-        "e3": "Four passives change mechanics. Precision multiplies the critical damage of its guaranteed hit instead of adding a few points, useless once crit is already maxed. Sunder leaves the target vulnerable (+8 to +29% damage taken) instead of stripping defense that is already pierced. Hunter's Mark makes the whole team hit the marked target 15% harder, and the hunter acts again at once when it falls. Taunt and Bodyguard take a larger share of the hits they redirect, and Shackle and Stun trigger a little less often.",
-        "e4": "Lifesteal is halved: the Leech set drops to 8%, substats to 1-2%, and the pieces you already own are adjusted. In the endgame a hit is worth nearly three quarters of the attacker's HP, and a tank plus lifesteal on the DPS made everything else pointless.",
-        "e5": "Flat attack, HP and speed substats are raised to be worth as much as their percentage counterparts, and your existing pieces follow. Chapters 16 to 20 and tower floors 11 to 20 are recalibrated for this gear; everything before gets a little easier.",
-        "e6": "The collection is smoother when inspecting a card, and the finish halo becomes drifting color patches that no longer bring up a scrollbar. A campaign boss's name no longer repeats \"Boss\"."
+        "e1": "Towers: “Understand the elements” button",
+        "e2": "Regeneration, Blessing, Sanctuary: heals ×3",
+        "e3": "Poison and Empowerment increased",
+        "e4": "Burn: based on the damage of the hit that applies it",
+        "e5": "Riposte: real counter-attack, crit included",
+        "e6": "Precision: multiplies the crit damage of the guaranteed hit",
+        "e7": "Sunder: target vulnerable (+8 to +29% damage taken)",
+        "e8": "Hunter’s Mark: +15% team damage on the target, the hunter acts again when it falls",
+        "e9": "Taunt and Bodyguard: take a bigger share of hits",
+        "e10": "Shackle and Stun: slightly less frequent",
+        "e11": "Lifesteal ÷2: Leech set 8%, substats 1-2%, existing pieces adjusted",
+        "e12": "Flat ATK, HP and SPD substats raised, existing pieces adjusted",
+        "e13": "Chapters 16-20 and floors 11-20 recalibrated, the rest slightly easier",
+        "e14": "Smoother collection, new finish halo",
+        "e15": "Campaign bosses: “Boss” no longer repeated in the name"
       }
     },
     "v4_2": {
       "title": "Beyond the Rift",
       "date": "November 2026",
-      "summary": "Five new campaign chapters and ten more floors in every tower, for those who had reached the end.",
+      "summary": "Five more chapters, 20-floor towers.",
       "entries": {
-        "e1": "The campaign grows by five chapters after the Rift: Void, Eclipse, Sanctum, Necropolis and Throne of Chaos, 50 more stages. They pick up at the level of a team of maxed epics and lead to a team of level 70 legendaries in legendary gear. Every new boss guarantees a legendary card and a legendary piece on first clear, and two achievements mark reaching chapters 17 and 20. Gold, dust and XP stay at the 15-10 level: what grows is the rarity of the loot. Your progress is kept: if you beat the 15-10 boss, chapter 16 is waiting for you.",
-        "e2": "The four towers now have 20 floors and no bosses: each floor is a little harder than the one before, and floor 10 loses the monster that hit your whole team. Floors 11 to 20 drop more and more epic and legendary gear (from 6 to 15% legendary) and guarantee at least an epic piece on first clear.",
-        "e3": "Finish dots in the collection are more discreet, and the team bar in battle now only shows each card's level and element.",
-        "e4": "Alchemy: duplicate cards show their archetype and passive, so you can pick what to transmute without opening each card.",
-        "e5": "On phones, toasts now appear at the top of the screen: at the bottom, they hid the game's buttons. Buying several items in a row in the shop is faster."
+        "e1": "Campaign: 5 new chapters (Void, Eclipse, Sanctum, Necropolis, Throne of Chaos), 50 stages",
+        "e2": "New bosses: legendary card and piece guaranteed on first clear",
+        "e3": "Chapter 17 and 20 achievements",
+        "e4": "Past 15-10: gold, dust and XP capped, loot rarity keeps rising",
+        "e5": "Towers: 20 floors, no bosses",
+        "e6": "Floors 11-20: 6 to 15% legendary, epic piece guaranteed on first clear",
+        "e7": "Floor 10: no more monster hitting the whole team",
+        "e8": "Subtler finish dots, lighter team bar in battle",
+        "e9": "Alchemy: archetype and passive on duplicates",
+        "e10": "Mobile: toasts at the top of the screen",
+        "e11": "Shop: faster repeat purchases"
       }
     },
     "v4_1": {
       "title": "Finishes",
       "date": "November 2026",
-      "summary": "Brilliant and holo cards become finishes of your card, Alchemy transmutes by 10 and battles get easier to read.",
+      "summary": "Variants become finishes, Alchemy ×10, clearer fights.",
       "entries": {
-        "e1": "Brilliant and holo cards are no longer separate cards: each card exists only once in your collection. Pulling a variant adds a copy, so a duplicate for ascension, and unlocks its finish for good. Finishes boost the card's HP, ATK and DEF and stack: +8% for brilliant, +15% for holo, +24% with both, whichever one you display. Under every rare or better card, dots show your finishes: click one to display it. Your old variants have been merged: the card keeps its best level and its best tier, copies add up, and the duplicates spent on ascending variants are given back; if two variants wore a piece in the same slot, one goes back to your inventory.",
-        "e2": "Alchemy: the \"Transmute ×10\" button picks your duplicates for you and reveals the 10 cards in a row.",
-        "e3": "Armor penetration stacks source by source on the remaining DEF: it never reaches 100% and no point is wasted anymore; the main stat of pieces is raised to match. Regeneration, Blessing and Sanctuary heal one action out of three with a tripled heal, finally visible in battle. Precision gains +10% crit damage per tier, and Haste replays more often as the tier rises.",
-        "e4": "Each card's archetype shows in the collection (with a filter), on the card sheet and on team cards. Auto-team takes into account the opponents of the battle you're preparing and favors advantaged elements. In the tower, editing the team from the prep screen reopens the floor when the editor closes.",
-        "e5": "The Constellation token has its own guarantee, like the astral token. The skill tree's free pull now also applies to special tokens: a free pull doesn't use up a token.",
-        "e6": "The collection and the team editor are much smoother, and the holographic shine looks as it used to. On phones, toasts close with a tap and only one shows at a time, at the bottom of the screen. \"Recycle everything\" sits at the top right of the filters panel."
+        "e1": "Finishes: brilliant and holo unlock a finish instead of a separate card",
+        "e2": "Finishes: HP, ATK and DEF +8% (brilliant), +15% (holo), +24% (both)",
+        "e3": "Old variants merged, ascension duplicates refunded",
+        "e4": "Alchemy: “Transmute ×10”",
+        "e5": "Armor penetration: stacks source by source, never 100%",
+        "e6": "Regeneration, Blessing, Sanctuary: tripled heal every third action",
+        "e7": "Precision: +10% crit damage per tier",
+        "e8": "Haste: acts again more often by tier",
+        "e9": "Archetype shown in the collection (with filter), card sheet and teams",
+        "e10": "Auto-team: accounts for opponents and elements",
+        "e11": "Constellation token: own pity",
+        "e12": "Free pull: also applies to special tokens",
+        "e13": "Smoother collection and team editor",
+        "e14": "Holographic shine restored",
+        "e15": "Mobile: toasts close on tap, one at a time"
       }
     },
     "v4_0": {
       "title": "Ultimates and Astral Tokens",
       "date": "October 2026",
-      "summary": "Every card gains an ultimate based on its archetype, Light and Dark become astral cards, and the shop goes all-tokens.",
+      "summary": "Ultimates by archetype, astral cards, token shop.",
       "entries": {
-        "e1": "Every card now has an archetype and the ultimate that comes with it: every 2 actions for the Assassin, every 3 for the Mage, Ranger, Fighter and Balanced, every 4 for the Tank (a shield for the whole team) and the Support (healing for the whole team). A gauge under each unit shows when it's about to fire, and the ultimate grows stronger with ascension up to tier 6. It shows on the card sheet, in battle prep and in the replay; enemies are raised to keep the same difficulty.",
-        "e2": "Light and Dark cards become astral: 30 of each, across all rarities, now only available with the astral token, on sale in the shop. The astral capsule falls from the sky as a shooting star and bursts on arrival. Once owned, they carry an aura (Dawn for Light, Nebula for Dark); they can't be used as ingredients (orders, Alchemy) or added to your wishes.",
-        "e3": "New tokens: one token per element (Fire, Water, Nature, Earth) for a card of that element, and the Constellation token, which draws from 15 cards refreshed every Monday — you see this week's selection and next week's. Its capsule arrives in a sky where stars light up and link together. On the pull page, the arrow on the Pull button lists all your tokens.",
-        "e4": "The shop is reorganized into three tabs: Tokens, Cards and Energy. Every pull is bought there as tokens — classic ones with gold, elemental, Constellation and astral ones with dust — with each bundle's discount shown, and cosmetics move to the Cards tab.",
-        "e5": "The wandering monster no longer shows up just once a day: each visit lasts 3 hours, and the next one comes 1 to 6 hours after it leaves or you beat it.",
-        "e6": "The skill tree discount on dust prices now actually applies in the shop; displayed amounts include skill tree bonuses; investing or resetting points no longer applies to time already elapsed (an enlarged vault no longer fills up all at once). In combat, displayed HP follows actual HP, every hit replays its full swing and lifesteal shows after the attack that earns it. Profile stats switch to compact notation beyond 5 digits, and the chest's loot burst no longer flashes a scrollbar."
+        "e1": "Ultimates by archetype: every 2 to 4 actions",
+        "e2": "Tank: team shield; Support: team heal",
+        "e3": "Ultimate strengthened by ascension up to tier 6",
+        "e4": "Astral cards: 30 Light and 30 Dark, astral token only",
+        "e5": "Elemental tokens: Fire, Water, Nature, Earth",
+        "e6": "Constellation token: 15 cards refreshed every Monday",
+        "e7": "Shop: Tokens, Cards and Energy tabs",
+        "e8": "Wandering monster: 3 h visits, back 1 to 6 h later",
+        "e9": "Skill tree discount applied in the shop",
+        "e10": "Combat: accurate HP display, lifesteal after the attack",
+        "e11": "Tree: an invested point no longer applies to time already elapsed",
+        "e12": "Profile: compact notation beyond 5 digits"
       }
     },
     "v3_9": {
       "title": "Defense Reworked",
       "date": "October 2026",
-      "summary": "DEF that always protects the same way, a dummy to test your team and a Market more generous with rare cards.",
+      "summary": "DEF reworked, training dummy, more generous Market.",
       "entries": {
-        "e1": "DEF now has a fixed value: its damage reduction is DEF / (1000 + DEF), whatever the opponent's level. More DEF always means less damage taken. The campaign, the tower, the wandering monster and the raid are recalibrated to keep the same difficulty. The reduction shows on hover over DEF on a card's combat sheet and over Total DEF in the equipment workshop.",
-        "e2": "New Combat → Training dummy tab: set up to three dummies (element, DEF, ATK, attack type) and hit them for 20 turns with your team, with no energy cost and no loot. You see total damage, per turn and per dummy, with a history of your last 20 runs and your record; your settings are kept between visits.",
-        "e3": "In the Market, rare, epic and legendary cards cost half as much and show up more often: at least one rare or better in nearly one Market out of three. Wish prices don't change.",
-        "e4": "Alchemy plays sounds during transmutation.",
-        "e5": "The team deletion confirmation no longer closes as soon as it opens; the rewards badge updates when a teammate reaches a raid tier; \"Swap\" and \"Equip on…\" load cards in batches; account, campaign and mastery achievement labels are translated."
+        "e1": "DEF: reduction = DEF / (1000 + DEF), whatever the opponent",
+        "e2": "Campaign, tower, wandering monster and raid recalibrated",
+        "e3": "Training dummy: up to 3 configurable dummies, 20 turns, no energy",
+        "e4": "Market: rares, epics and legendaries ÷2 in price and more frequent",
+        "e5": "Alchemy: transmutation sounds",
+        "e6": "Team deletion: confirmation no longer closes by itself",
+        "e7": "Raid rewards badge updated",
+        "e8": "Achievement labels translated"
       }
     },
     "v3_8": {
       "title": "The Wandering Monster",
       "date": "October 2026",
-      "summary": "A wandering monster that shows up on your campaign map, a chest to celebrate your return and refreshed weekly quests.",
+      "summary": "Wandering monster, welcome-back chest, new quests.",
       "entries": {
-        "e1": "A wandering monster appears every day on an already-cleared stage of your furthest chapter, and leaves after three hours. The fight is free, attempts are unlimited, and victory drops surprise loot: gold, dust, tokens or a card.",
-        "e2": "After at least three days away, a \"Welcome back!\" popup gives you a chest of tokens and energy, bigger the longer you were gone (up to seven days counted).",
-        "e3": "Two new weekly quests, Courier (10 orders) and Apprentice Alchemist (5 transmutations), and Nice Finds replaces New Finds: 8 uncommon cards, doable even with a complete collection. On the achievements side, Elite Legion (10 characters at max level) replaces Outnumbered and Perfection, which were impossible to complete.",
-        "e4": "In combat, active effects (burn, poison, stun, shield, Fury…) show as badges on each card, with details on hover or tap. The Brilliant variant finally has its own reveal animation, distinct from the legendary one.",
-        "e5": "Team bonuses are raised: +40% tokens, +30% XP and −30% equipment upgrade cost. A badge flags the shop when the daily shop refreshes, and the site lets you know when a new version is live.",
-        "e6": "Quests update right away after recycling or upgrading equipment; \"Reveal all\" plays the animation even when only one card is left; a checked set filter can be unchecked again after switching slots."
+        "e1": "Wandering monster: 1×/day on your furthest chapter, free fight, surprise loot",
+        "e2": "“Welcome back!”: chest of tokens and energy after 3 days away",
+        "e3": "Weekly quests: Courier, Apprentice Alchemist",
+        "e4": "Nice Finds replaces New Finds",
+        "e5": "Achievements: Elite Legion replaces Outnumbered and Perfection",
+        "e6": "Combat: active effects as badges on cards",
+        "e7": "Brilliant: dedicated reveal animation",
+        "e8": "Team bonuses: tokens +40%, XP +30%, equipment upgrade −30%",
+        "e9": "Badge when the daily shop refreshes, new version alert",
+        "e10": "Quests updated after recycling or upgrading",
+        "e11": "“Reveal all” with a single card"
       }
     },
     "v3_7": {
       "title": "The Campaign Grows",
       "date": "October 2026",
-      "summary": "Fifteen chapters instead of nine, a gentler difficulty ramp and boss farming put back in line.",
+      "summary": "Fifteen chapters, gentler difficulty.",
       "entries": {
-        "e1": "The campaign now has fifteen chapters: Marsh, Desert, Ruins, Peaks, Storm and Citadel come before the Rift, which becomes chapter 15, each with its own boss and new achievements. Your progress is kept on a gentler curve, and first-clear loot is spread across all 150 stages.",
-        "e2": "The first stages can be won without equipment, and campaign enemies are a little less tough. Farming a boss pays as much as the stage right after its chapter, and loot chances follow your progress through the campaign instead of dropping at the start of each chapter.",
-        "e3": "The combat leaderboard shows the stage reached (e.g. 6-7) next to the stage count, and a card's power in the collection finally matches its power in combat."
+        "e1": "Campaign: 15 chapters (Marsh, Desert, Ruins, Peaks, Storm, Citadel)",
+        "e2": "First-clear loot spread across 150 stages",
+        "e3": "First stages doable without equipment, enemies less tough",
+        "e4": "Boss farming: pays as much as the next stage",
+        "e5": "Combat leaderboard: stage reached shown",
+        "e6": "Collection power matches combat power"
       }
     },
     "v3_6": {
       "title": "Passive Overhaul",
       "date": "October 2026",
-      "summary": "Eight new passives built around the action gauge, targeting and control, and combat rebalanced from the ground up.",
+      "summary": "Eight new passives, rebalanced fights.",
       "entries": {
-        "e1": "Eight new passives: Shackle and Momentum play with the action gauge, Taunt, Bodyguard and Hunter's Mark change who takes the hits, and Stun, Weaken and Sunder cripple the enemy. They replace Vampirism, Armor Piercer and Bloodlust.",
-        "e2": "Passives are rescaled by rarity: Poison, Sanctuary and Blessing no longer dominate, and the weakest passives get a boost. Vengeance marks the enemy that strikes your team, and Execution hits harder the more HP the target is missing.",
-        "e3": "Base stats now depend on the card's role (tanks really soak, mages hit hard), equipment % bonuses are doubled, and campaign difficulty ramps up without a sudden jump between chapters.",
-        "e4": "During a pull, the guarantee and boosts are shown and progress as each card is flipped.",
-        "e5": "In the equipment workshop, each row has its own Equip / Replace / Unequip button, a filter hides pieces worn by other cards, and every piece shows its set. Alchemy gets a comic-book transmutation animation.",
-        "e6": "Removing a member or leaving a team works again; power now includes set bonuses on every screen, as does team strength on the leaderboard; the replay no longer misses damage reflected by Riposte."
+        "e1": "New passives: Shackle, Momentum, Taunt, Bodyguard, Hunter’s Mark, Stun, Weaken, Sunder",
+        "e2": "Removed: Vampirism, Armor Piercer, Bloodlust",
+        "e3": "Passives rescaled by rarity",
+        "e4": "Base stats by card role",
+        "e5": "Equipment % bonuses ×2",
+        "e6": "Pull: pity and boosts shown live",
+        "e7": "Equipment workshop: button per row, worn pieces filter, set shown",
+        "e8": "Alchemy: transmutation animation",
+        "e9": "Removing a member or leaving a team",
+        "e10": "Power with set bonuses on every screen",
+        "e11": "Replay: Riposte damage"
       }
     },
     "v3_5": {
       "title": "Orders and Alchemy",
       "date": "October 2026",
-      "summary": "Two new outlets for your duplicates, and equipment gets its own page.",
+      "summary": "Orders, Alchemy, equipment page.",
       "entries": {
-        "e1": "Orders: customers ask for cards — deliver your duplicates for gold, dust and tokens, up to four deliveries a day.",
-        "e2": "Alchemy: pour your duplicates into the cauldron to get a random card of the next rarity up.",
-        "e3": "A card's equipment now has its own page: pieces are ranked by gain, with a stat preview on hover. A button also swaps all equipment between two cards.",
-        "e4": "Upgrading a Common, Uncommon or Rare card costs up to four times less. The raid boss loses 30% HP, and its Epic card comes back from level 3.",
-        "e5": "The card shop now refreshes every hour and is called the Market.",
-        "e6": "The menu is grouped into four dropdowns (Collection, Combat, Commerce, Social) that open on hover, and the \"Human Kingdom\" set becomes \"Humans\"."
+        "e1": "Orders: deliver duplicates for gold, dust and tokens (4/day)",
+        "e2": "Alchemy: duplicates → random card of the next rarity",
+        "e3": "Dedicated equipment page, equipment swap between two cards",
+        "e4": "Common, uncommon and rare upgrades up to ÷4",
+        "e5": "Raid boss: HP −30%",
+        "e6": "Card shop → Market, refreshed every hour",
+        "e7": "Menu in four groups"
       }
     },
     "v3_4": {
       "title": "Gachapon speaks English",
       "date": "September 2026",
-      "summary": "The game goes bilingual and opens up without an account.",
+      "summary": "English version and guest mode.",
       "entries": {
-        "e1": "The whole game is available in English: pick your language from the selector in the bar.",
-        "e2": "Guest mode: play without an account from the home page, then save your progress with email, Google or Discord. Teams, raids and bets stay account-only.",
-        "e3": "Every team has a public page, visible to non-members.",
-        "e4": "The leaderboard is paginated, shows the real number of ranked players and jumps straight to your position.",
-        "e5": "Cards level up past 60 again, the level-up celebration also fires outside pulls, and the raid attack quota is counted per team."
+        "e1": "Game available in English",
+        "e2": "Guest mode, progress saved via email, Google or Discord",
+        "e3": "Public team page",
+        "e4": "Paginated leaderboard, jump to your position",
+        "e5": "Cards past level 60",
+        "e6": "Raid attack quota counted per team"
       }
     },
     "v3_3": {
       "title": "The team boss moves up a notch",
       "date": "September 2026",
-      "summary": "A raid that adapts to your team, rarer rare pulls and a tighter economy.",
+      "summary": "Adaptive raid, high rarities rarer.",
       "entries": {
-        "e1": "The raid boss is calibrated for at least ten members. Every week you kill it, it comes back with 10% more HP and rewards; otherwise it drops a level.",
-        "e2": "Epics and Legendaries are twice as rare. Pity doesn't change.",
-        "e3": "Energy packs cost three times more, and wish prices depend on the rarity you target.",
-        "e4": "Towers and campaign are recalibrated on real player profiles, equipment included.",
-        "e5": "A piece sells from its own sheet, and the list groups your pieces by set.",
-        "e6": "On mobile, the menu is no longer cut off; a wish can be removed from the card sheet; a cleared tower floor replays at the sweep price."
+        "e1": "Raid boss: +10% HP and rewards each week it falls, otherwise −1 level",
+        "e2": "Epics and legendaries ÷2, pity unchanged",
+        "e3": "Energy packs ×3, wish prices by rarity",
+        "e4": "Tower and campaign recalibrated",
+        "e5": "Sell from a piece’s sheet, pieces grouped by set",
+        "e6": "Mobile: menu cut off"
       }
     },
     "v3_2": {
       "title": "Each mode keeps its own team",
       "date": "September 2026",
-      "summary": "One team per tower, one for the campaign, one for the raid.",
+      "summary": "One team per mode.",
       "entries": {
-        "e1": "Campaign, towers and raid each have their own team. Until you edit it, a mode uses your campaign team.",
-        "e2": "The 120 tower monsters have a name and a face, drawn from their element's families.",
-        "e3": "The power leaderboard is computed from your campaign team."
+        "e1": "One team per mode: campaign, each tower, raid",
+        "e2": "Tower monsters: 120 names and faces",
+        "e3": "Power leaderboard based on the campaign team"
       }
     },
     "v3_1": {
       "title": "Replaying without losing your evening",
       "date": "September 2026",
-      "summary": "Multi-battle, multi-card wishes, clearer equipment and a big balancing pass.",
+      "summary": "Multiple battle, multi-card wishes, balancing.",
       "entries": {
-        "e1": "Multi-battle (×1 or ×5) replaces \"Sweep\", in the campaign and in towers.",
-        "e2": "Wishes hold up to five cards and the seven-day delay is gone; discounts no longer apply to them.",
-        "e3": "The rewards screen lays out equipment and cards on two rows, with \"Continue\" always in reach.",
-        "e4": "Equipment reads at a glance: each piece's set, set progress per card, whole-number stats.",
-        "e5": "\"Precision\" becomes \"Vigilance\" and activates at three pieces: Wrath (4) and Vigilance (3) finally fit on the same card.",
-        "e6": "Balancing: level curve ×5, skill tree at 109 points (exactly level 100), Collection branch buffed, no more % SPD on equipment.",
-        "e7": "Fixes: energy pack limit with \"Opulence\", missing won card at the end of battle, equipment grid reordering itself."
+        "e1": "Multiple battle (×1 or ×5) replaces “Sweep”",
+        "e2": "Wish: up to 5 cards, no more 7-day delay",
+        "e3": "Rewards screen on two rows",
+        "e4": "Equipment: set and progress shown, whole-number stats",
+        "e5": "“Precision” becomes “Vigilance”, active at 3 pieces",
+        "e6": "Level curve ×5, tree at 109 points",
+        "e7": "Equipment: no more % SPD",
+        "e8": "Energy pack limit with “Opulence”",
+        "e9": "Won card missing at the end of battle"
       }
     },
     "v3_0": {
       "title": "Teams come to life",
       "date": "September 2026",
-      "summary": "Weekly raid, duels, bets, team progression and recruitment.",
+      "summary": "Raid, duels, bets and team progression.",
       "entries": {
-        "e1": "Team raid: an elemental boss every week, two attacks per day per member, rewards at 25, 50, 75 and 100%.",
-        "e2": "Pull duels: challenge a teammate over five pulls, each stakes cards, the best score takes it all.",
-        "e3": "Bets: stake your dust on a teammate's next ten pulls, with odds computed from the real chances.",
-        "e4": "Team progression: raid, duels, bets and pulls level up the team, and the leader invests in four bonuses.",
-        "e5": "Recruitment: a directory of open teams, up to five applications at once.",
-        "e6": "Team screens redone, and the officer rank becomes assignable."
+        "e1": "Weekly raid: elemental boss, 2 attacks/day, rewards at 25/50/75/100%",
+        "e2": "Pull duels over 5 pulls",
+        "e3": "Bets on a teammate’s next 10 pulls",
+        "e4": "Team progression and 4 bonuses",
+        "e5": "Recruitment: team directory, 5 applications max",
+        "e6": "Team screens redone, officer rank"
       }
     },
     "v2_1": {
       "title": "Cards, skills and tuning",
       "date": "September 2026",
-      "summary": "Five more families, a skill tree up to level 100 and recalibrated combat.",
+      "summary": "Five families, tree up to level 100.",
       "entries": {
-        "e1": "Centaurs, Dryads, Kitsune, Draenei and Lamia: 170 more cards, 602 in total.",
-        "e2": "The skill tree covers level 100, with two new equipment nodes.",
-        "e3": "Equipment quests join the weekly rotation.",
-        "e4": "An elements guide opens from the campaign and towers.",
-        "e5": "Speed no longer scales with level: equipment decides turn order.",
-        "e6": "The pity counter announced the Legendary one pull too early."
+        "e1": "Centaurs, Dryads, Kitsune, Draenei, Lamia: +170 cards (602)",
+        "e2": "Tree up to level 100, 2 equipment nodes",
+        "e3": "Equipment quests",
+        "e4": "Elements guide",
+        "e5": "SPD: no longer scales with level",
+        "e6": "Pity counter off by one pull"
       }
     },
     "v2_0": {
       "title": "The Towers and Equipment",
       "date": "September 2026",
-      "summary": "Four elemental towers and seven equipment slots per card.",
+      "summary": "Elemental towers and equipment.",
       "entries": {
-        "e1": "Four ten-floor towers, each tied to an equipment slot.",
-        "e2": "Seven pieces per card, one main stat and up to four substats, max level 12.",
-        "e3": "Seven sets of two to four pieces, counted per card.",
-        "e4": "The same piece can roll different main stats: there's a right version to chase.",
-        "e5": "The inventory sorts, filters and sells in bulk.",
-        "e6": "Campaign loot follows your progress: fewer Commons, more high rarities."
+        "e1": "4 towers of 10 floors",
+        "e2": "Equipment: 7 slots, main stat, 4 substats, level 12",
+        "e3": "7 sets of 2 to 4 pieces",
+        "e4": "Inventory: sort, filters, bulk sell",
+        "e5": "Campaign loot by progress"
       }
     },
     "v1_9": {
       "title": "Combat gets deeper",
       "date": "August – September 2026",
-      "summary": "Crits, penetration, lifesteal and reactive passives.",
+      "summary": "Crits, penetration, lifesteal.",
       "entries": {
-        "e1": "Crit rate and damage, armor penetration and lifesteal, all from equipment.",
-        "e2": "Passives react to the battle: Vigor cancels a fatal hit, Fortification stacks, and more.",
-        "e3": "Battles are twice as fast.",
-        "e4": "Healing shows up in the battle log."
+        "e1": "Crit, armor penetration and lifesteal from equipment",
+        "e2": "Reactive passives (Vigor, Fortification…)",
+        "e3": "Fights ×2 faster",
+        "e4": "Heals in the battle log"
       }
     },
     "v1_7": {
       "title": "Nine chapters and palier 7",
       "date": "August 2026",
-      "summary": "The campaign now stretches to chapter 9, your cards climb one palier further, and bosses go back to being a real end-of-chapter test.",
+      "summary": "Nine chapters, tier 7.",
       "entries": {
-        "e1": "Four new chapters: Volcano, Tundra, Abyss and Rift. The campaign now counts 9 chapters and 90 stages.",
-        "e2": "Palier 7 unlocked: your cards can now climb up to level 70.",
-        "e3": "Difficulty overhauled: enemy power now scales continuously from one end of the campaign to the other, and the boss goes back to being the real peak of each chapter — the true check on your build.",
-        "e4": "New achievements mark the milestones of chapters 5, 7 and 9, aligned with the level 70 cap."
+        "e1": "Volcano, Tundra, Abyss, Rift chapters (90 stages)",
+        "e2": "Tier 7: level 70",
+        "e3": "Continuous difficulty, boss as chapter peak",
+        "e4": "Chapter 5, 7 and 9 achievements"
       }
     },
     "v1_6": {
       "title": "Elements & pulling",
       "date": "July – August 2026",
-      "summary": "Your cards have an element, so do your opponents — and pulling becomes a real show.",
+      "summary": "Elements and new pull.",
       "entries": {
-        "e1": "Elements: every card and every monster belongs to an element. Fire burns nature, nature cracks earth, earth absorbs water, water douses fire — and light and dark answer each other. Attacking with the advantage hits hard; taking it hits less hard.",
-        "e2": "Elemental targeting: in battle, each unit prioritizes the opponent it dominates. Enemy elements are shown before you launch the assault — build your team accordingly.",
-        "e3": "Campaign recalibrated to account for elements, with element badges visible on portraits as well as on the opponent preview.",
-        "e4": "Pulling reimagined: the capsule vibrates in a crescendo then bursts open, the machine animates, the sound follows along. The x10 pull unstacks card by card, with a Skip button if you're in a hurry.",
-        "e5": "A six-step tutorial greets you on the pull page, and your energy fills up completely every time you level up.",
-        "e6": "Shop rebalanced (token packs, refills, daily shop), base token storage raised to 10, and resource display made consistent everywhere."
+        "e1": "Elements: advantage wheel on cards and monsters",
+        "e2": "Elemental targeting in battle",
+        "e3": "Campaign recalibrated, element badges",
+        "e4": "Pull: new animation, ×10 card by card, Skip button",
+        "e5": "6-step tutorial",
+        "e6": "Full energy on each level-up",
+        "e7": "Shop rebalanced, token storage at 10"
       }
     },
     "v1_5": {
       "title": "Equipment, combat & campaign",
       "date": "July 2026",
-      "summary": "Your equipment progresses, combat gains depth, and the campaign grows.",
+      "summary": "Equipment, combat and campaign.",
       "entries": {
-        "e1": "Equipment progression: upgrade your pieces up to level 12, substats based on rarity, and bulk destruction for gold.",
-        "e2": "Combat reimagined: every card acts according to its speed (action gauge), and attacks hit random targets.",
-        "e3": "Campaign enriched: chapters 4 and 5, enemies with portraits, and families with unique passives (poison, burn, blessing…).",
-        "e4": "Collection: power now shown on your cards, sort and filters remembered, and bulk recycling of duplicates.",
-        "e5": "Shop: energy packs for the campaign, and stackable pull boosts.",
-        "e6": "More spectacular reveals: dedicated animations for the Brilliant and Holo variants, and click-to-inspect on the card."
+        "e1": "Equipment: upgrades up to level 12, bulk destruction",
+        "e2": "Combat: action gauge by speed",
+        "e3": "Chapters 4 and 5, families with unique passives",
+        "e4": "Collection: power shown, filters remembered, bulk recycling",
+        "e5": "Energy packs, pull boosts",
+        "e6": "Brilliant and Holo animations"
       }
     },
     "v1_4": {
       "title": "Quests, wishes & economy",
       "date": "July 2026",
-      "summary": "New daily objectives, a wishlist, and an economy overhauled from the ground up.",
+      "summary": "Quests, wishes, economy.",
       "entries": {
-        "e1": "Daily and weekly quests with rewards to claim.",
-        "e2": "Wishlist: flag the cards you're after on your profile.",
-        "e3": "Public stats page to follow the community's activity.",
-        "e4": "Economy overhaul: tokens, dust and pity rebalanced.",
-        "e5": "Pull and reveal screen refined."
+        "e1": "Daily and weekly quests",
+        "e2": "Wishlist",
+        "e3": "Public stats page",
+        "e4": "Economy rebalanced (tokens, dust, pity)",
+        "e5": "Refined pull screen"
       }
     },
     "v1_3": {
       "title": "Combat & progression",
       "date": "June 2026",
-      "summary": "PvE arrives: achievements, campaign, battles and equipment for your cards.",
+      "summary": "Achievements, campaign and combat.",
       "entries": {
-        "e1": "Achievement system: unlock rewards as you play.",
-        "e2": "Combat and battles against opponents.",
-        "e3": "Campaign mode with stage-by-stage progression.",
-        "e4": "Equipment to strengthen your cards in battle."
+        "e1": "Achievements",
+        "e2": "Combat",
+        "e3": "Campaign",
+        "e4": "Equipment"
       }
     },
     "v1_2": {
       "title": "Skills & leaderboards",
       "date": "April – May 2026",
-      "summary": "Customize your playstyle and climb the leaderboards.",
+      "summary": "Skills and leaderboards.",
       "entries": {
-        "e1": "Skill tree to grow your player profile.",
-        "e2": "Daily shop with a selection that renews every day.",
-        "e3": "Leaderboards redesigned with a global score system.",
-        "e4": "Card reveal reworked with effects specific to each rarity."
+        "e1": "Skill tree",
+        "e2": "Daily shop",
+        "e3": "Leaderboards with global score",
+        "e4": "Reveal by rarity"
       }
     },
     "v1_1": {
       "title": "Profiles & rewards",
       "date": "March 2026",
-      "summary": "Your personal showcase, and something to reward your consistency.",
+      "summary": "Profiles and rewards.",
       "entries": {
-        "e1": "Public profile pages to show off your collection.",
-        "e2": "Login streaks and reward milestones.",
-        "e3": "Recycling duplicate cards into dust.",
-        "e4": "Permanent upgrades (token gain, luck, dust harvesting…).",
-        "e5": "Live feed of pulls from the whole community."
+        "e1": "Public profiles",
+        "e2": "Login streaks",
+        "e3": "Duplicate recycling",
+        "e4": "Permanent upgrades",
+        "e5": "Live pull feed"
       }
     },
     "v1_0": {
       "title": "The launch",
       "date": "March 2026",
-      "summary": "The first version of Gachapon: play, collect, join a team.",
+      "summary": "First release.",
       "entries": {
-        "e1": "3D claw and capsule machines for your pulls.",
-        "e2": "TCG card collection with Holo and Brilliant variants.",
-        "e3": "Accounts via email or through Google and Discord.",
-        "e4": "Teams, invitations and leaderboards between members.",
-        "e5": "Admin backoffice to manage cards, sets and media."
+        "e1": "3D claw and capsule machines",
+        "e2": "Cards with Holo and Brilliant variants",
+        "e3": "Email, Google, Discord accounts",
+        "e4": "Teams and leaderboards",
+        "e5": "Admin back-office"
       }
     }
   }

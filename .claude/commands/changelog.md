@@ -13,7 +13,7 @@ fichiers** qu'il faut éditer ensemble, jamais un seul à la fois :
 - `front/src/i18n/locales/fr/changelog.json` — le texte français.
 - `front/src/i18n/locales/en/changelog.json` — le texte anglais.
 
-C'est une page **orientée joueur, tutoiement** — surtout PAS une liste de commits bruts. On résume ce qui change du point de vue de l'utilisateur, **en français et en anglais**.
+C'est une page **orientée joueur, style patch note de jeu vidéo** — surtout PAS une liste de commits bruts. On résume ce qui change du point de vue de l'utilisateur, **en français et en anglais**.
 
 ## Pourquoi trois fichiers, et pourquoi jamais un sans les deux autres
 
@@ -39,7 +39,7 @@ anglais dans la même réponse — il n'y a pas de raison structurelle d'en
    - **Ignore** le bruit interne : `chore`, `docs`, `test`, `style`, `lint`, `refactor`, `build`, `ci`, merges, et les fix purement techniques (typage, CI, config).
    - Si aucun commit à impact joueur : dis-le et n'écris rien.
 
-3. **Curer, regrouper et traduire.** Transforme les commits en entrées **courtes, point par point** : une entrée = un changement, une seule phrase d'une ligne (environ 15 mots max), jamais de pavé qui enchaîne plusieurs sujets. Mieux vaut 15 lignes courtes que 6 paragraphes. Fusionne seulement les commits d'un même changement. Le `summary` de la version tient aussi en une phrase courte. Le modèle à suivre est la 5.2 ; les versions plus anciennes, plus longues, ne sont pas le ton voulu. Reformule en tutoyant (`fr/changelog.json`), puis traduis chaque entrée en anglais, aussi courte (`en/changelog.json`) — les deux textes se rédigent dans la même passe, jamais l'un après coup. Reprends le **vocabulaire de jeu déjà établi** plutôt que d'improviser une traduction : les 29 namespaces de `front/src/i18n/locales/en/`, `back/src/main/domain/content/*.definitions.ts` (noms de sets, tours, boss, compétences — ex. `EquipmentSet.AFFUT → 'Vigilance'`, `TOWER_NAME_EN_BY_ELEMENT`), et les entrées déjà traduites de `en/changelog.json`. Choisis le `type` :
+3. **Curer, regrouper et traduire.** Transforme les commits en **patch note façon jeu vidéo (Steam)** : une entrée = un changement, en fragment et non en phrase (« Assassin : PV augmentés », « Packs d’énergie : 20, 60 et 150 points », « Boss abattu = combat gagné »). Préfixe `Système : ` quand ça aide, chiffres et ×/÷/± plutôt que des mots, pas de verbe conjugué ni de tutoiement, pas de point final. Mieux vaut 20 lignes sèches que 6 paragraphes. N’ajoute pas les micro-réglages sans intérêt pour le joueur (arrondis de prix, comportements d’option corrigés en passant). Le `summary` de la version est lui aussi un fragment court. Le modèle à suivre est l’ensemble du fichier actuel. Rédige en français (`fr/changelog.json`), puis traduis chaque entrée en anglais, aussi courte (`en/changelog.json`) — les deux textes se rédigent dans la même passe, jamais l'un après coup. Reprends le **vocabulaire de jeu déjà établi** plutôt que d'improviser une traduction : les 29 namespaces de `front/src/i18n/locales/en/`, `back/src/main/domain/content/*.definitions.ts` (noms de sets, tours, boss, compétences — ex. `EquipmentSet.AFFUT → 'Vigilance'`, `TOWER_NAME_EN_BY_ELEMENT`), et les entrées déjà traduites de `en/changelog.json`. Choisis le `type` :
    - `new` = nouvelle fonctionnalité
    - `improved` = amélioration d'un truc existant
    - `fixed` = correction visible par le joueur
