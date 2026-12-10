@@ -25,7 +25,9 @@
     "group": {
       "rarity": "Par rareté",
       "element": "Par élément",
-      "set": "Par set"
+      "set": "Par set",
+      "none": "Sans groupe",
+      "allTitle": "Toutes les cartes"
     },
     "ownership": {
       "owned": "Possédées",
@@ -44,6 +46,7 @@
       "power": "Puissance",
       "level": "Niveau",
       "copies": "Doublons",
+      "rarity": "Rareté",
       "name": "Nom"
     },
     "labels": {
