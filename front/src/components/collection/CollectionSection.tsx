@@ -127,6 +127,7 @@ function EntryTile({
         palier={uc?.palier ?? null}
         isWishlisted={isWishlisted}
         isEngaged={isEngaged}
+        isReserved={uc?.alchemyReserve ?? false}
         entryKey={entry.key}
         onClick={onDetail}
       />
