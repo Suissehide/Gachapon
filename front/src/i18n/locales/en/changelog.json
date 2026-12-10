@@ -10,6 +10,19 @@
     "fixed": "Fixed"
   },
   "releases": {
+    "v5_2": {
+      "title": "The Balance",
+      "date": "December 2026",
+      "summary": "Rarity finally matters in combat, XP slows down, equipment lines up in a grid, and boosts become truly noticeable.",
+      "entries": {
+        "e1": "Rarity matters more in combat: a legendary now has 38% more stats than a common, up from 16%. XP slows down: every XP gain (fights and pulls) is cut by a quarter, and each fight in a Multiple battle also gives half the XP of a single fight. Leveling up still refills your energy to the max. The campaign, the wandering monster and the towers are recalibrated to match, and tower floor 2 is no longer a wall.",
+        "e2": "Archetypes are closer together: the Assassin has more HP, the Ranger hits a little less hard. Ten cards that serve their team become Supports, including the first supports among dwarves, dragons, undead and puazis.",
+        "e3": "Taking down the boss wins the fight: its totems fall with it. During setup, each totem shows its name, a line links it to its boss, and its card says how often it acts and what it does. A status that lands now shows on the card it hits (green for a buff, purple for a debuff, struck through when resisted).",
+        "e4": "The equipment inventory becomes a grid of compact tiles, with a quick card on hover and the full card on click. A piece now drops at level 0 and goes up to 12, with a substat every 3 upgrades. You can select pieces below a given level, bulk selling moves to a bar at the bottom of the screen, and selling a max-level piece asks for confirmation.",
+        "e5": "The Rare+ (1,000 dust) and Epic (2,500) boosts triple the odds of their rarity for 30 pulls, and can be bought from the Pull page. Discounted shop prices are rounded, the Cards tab flags a market refresh, and cards in the market, wishes and the Constellation show their archetype. Pulling has a new charge sound, and “Skip animations” now only skips the machine.",
+        "e6": "In the collection, the “All” tab comes first, sorted by rarity, each card shows the equipment it wears, and a lock marks the ascension reserve. The leaderboard tightens into a strip of tabs, can sort by prestige rank, and shows how players spread across prestige ranks and the pulls of the current prestige. An unlocked achievement’s reward can be earned again once per prestige, weekly quests can be redone after a prestige, and the free prestige replaces your first prestige instead of adding to it."
+      }
+    },
     "v5_1": {
       "title": "The Challenge",
       "date": "December 2026",

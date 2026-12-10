@@ -98,7 +98,7 @@
         "i4": "Avec la flèche du bouton Tirer, tu choisis le jeton à utiliser : <strong>classique</strong> (tous les éléments), <strong>élémentaire</strong> (une carte de l'élément choisi), <strong>Constellation</strong> (parmi 15 cartes renouvelées chaque lundi) ou <strong>astral</strong> (une carte Lumière ou Ténèbres)."
       },
       "skills": "Plusieurs compétences agissent sur le tirage : elles augmentent les chances <rare>RARE</rare> <epic>EPIC</epic> <legendary>LEGENDARY</legendary> et celles des variantes, donnent une chance de <strong>tirage gratuit</strong>, ou déclenchent une <strong>boule dorée</strong> qui force une rareté minimale. <strong>Vœu exaucé</strong> peut remplacer la carte tirée par une carte de ton vœu, de même rareté.",
-      "info": "La boutique vend aussi des <strong>boosts</strong> : pendant quelques tirages, ils augmentent les chances des raretés hautes."
+      "info": "La boutique vend aussi des <strong>boosts</strong> : pendant 30 tirages, ils triplent les chances d'une rareté (Rare+ pour les RARE, Épique pour les EPIC). Ils s'achètent aussi depuis la page Tirage."
     },
     "rarete": {
       "intro": "Il y a cinq raretés, de la plus courante à la plus rare :",
@@ -108,7 +108,7 @@
         "i2": "<pill>BRILLANTE</pill> plus rare, avec un éclat animé.",
         "i3": "<pill>HOLOGRAPHIQUE</pill> la plus rare des trois, avec un reflet arc-en-ciel."
       },
-      "outro": "Plus la rareté est haute, plus les variantes sortent souvent : une légendaire a plus de chances d'être holographique qu'une rare. Une variante est un <strong>vernis</strong> de la carte, pas une carte à part : la tirer ajoute un exemplaire à ta pile et débloque ce vernis. Chaque vernis débloqué renforce la carte (×1,08 pour le brillant, ×1,15 pour l'holographique, cumulables), et tu choisis celui qui s'affiche."
+      "outro": "Plus la rareté est haute, plus les variantes sortent souvent : une légendaire a plus de chances d'être holographique qu'une rare. Une variante est un <strong>vernis</strong> de la carte, pas une carte à part : la tirer ajoute un exemplaire à ta pile et débloque ce vernis. Chaque vernis débloqué renforce la carte (×1,08 pour le brillant, ×1,15 pour l'holographique, cumulables), et tu choisis celui qui s'affiche. En combat, la rareté fixe la base des stats : à archétype et niveau égaux, une légendaire a 38 % de stats en plus qu'une commune."
     },
     "piete": {
       "intro": "La pitié garantit une légendaire au bout d'un certain nombre de tirages. Un compteur avance à chaque tirage qui n'en donne pas.",
@@ -144,7 +144,7 @@
         },
         "i3": {
           "title": "Packs & boosts",
-          "text": "Les <strong>packs d'énergie</strong> se paient en poussière, en nombre limité par jour, et peuvent faire dépasser ton plafond d'énergie. Les <strong>boosts</strong>, en poussière, augmentent les chances des raretés hautes pendant quelques tirages. Il y a aussi des cosmétiques."
+          "text": "Les <strong>packs d'énergie</strong> se paient en poussière, en nombre limité par jour, et peuvent faire dépasser ton plafond d'énergie. Les <strong>boosts</strong>, en poussière, triplent les chances d'une rareté pendant 30 tirages. Il y a aussi des cosmétiques."
         },
         "i4": {
           "title": "Jetons",
@@ -207,7 +207,7 @@
       "list": {
         "i1": "Tu perds ton niveau, tes cartes, ton équipement, ton or, ta poussière, tes jetons et ton énergie, ton arbre de compétences, ta progression en campagne et dans les tours, ta liste de souhaits, tes commandes en cours, tes capsules et tes boosts.",
         "i2": "Tu gardes ton compte, ton équipe de joueurs, tes succès, ta série de connexion, tes machines et ton historique.",
-        "i3": "Chaque rang donne <strong>15 points de compétence</strong> de plus dès le niveau 1. Ton rang s'affiche en badge et au classement Prestige.",
+        "i3": "Chaque rang donne <strong>15 points de compétence</strong> de plus dès le niveau 1. Ton rang s'affiche en badge, et les classements Collectionneurs et Combats peuvent se trier par rang de prestige.",
         "i4": "Pas de prestige pendant un duel ou un pari en cours, ni tant que des récompenses attendent dans la cloche."
       },
       "info": "Pour la refonte du combat, chaque joueur inscrit a reçu un <strong>prestige offert</strong>, sans condition de niveau ni de campagne : il s'utilise quand tu veux depuis ton profil."
@@ -222,7 +222,7 @@
         "i5": "Tu as une équipe séparée pour la campagne, chacune des quatre tours et le raid. Un mode que tu n'as pas configuré reprend ton équipe de campagne."
       },
       "firstClear": "Le <strong>premier passage</strong> d'une étape donne des récompenses garanties (or, poussière, XP, parfois une pièce d'équipement ou une carte). Rejouer une étape déjà gagnée rapporte de l'or, de l'XP et <strong>un seul lot</strong> tiré au hasard : une pièce d'équipement (60 %), de la poussière (30 %) ou de l'énergie (10 %).",
-      "info": "Sur une étape déjà gagnée, <strong>Combat multiple</strong> enchaîne plusieurs combats d'un coup (×1 ou ×5), contre l'énergie correspondante."
+      "info": "Sur une étape déjà gagnée, <strong>Combat multiple</strong> enchaîne plusieurs combats d'un coup (×1 ou ×5), contre l'énergie correspondante. Chacun de ces combats rapporte moitié moins d'XP qu'un combat lancé seul."
     },
     "errant": {
       "intro": "Un <strong>monstre errant</strong> surgit sur un étage déjà battu de ton chapitre de campagne le plus avancé. Il reste <strong>trois heures</strong>, puis repart. Il apparaît une fois le nœud <strong>Traque</strong> débloqué dans l'arbre de compétences.",
@@ -249,7 +249,7 @@
       "list": {
         "i1": "Chaque tour lâche un type d'équipement que la campagne ne donne pas : Gants (Braise), Bottes (Prisme), Amulette (Sève), Ceinture (Monolithe).",
         "i2": "Le premier passage d'un étage donne une pièce. En farm, chaque victoire donne un seul lot : une pièce le plus souvent, sinon de la poussière ou de l'énergie. Plus l'étage est haut, meilleure est la rareté des pièces.",
-        "i3": "Les combats coûtent de l'énergie. Un étage déjà gagné se rejoue en combat multiple, comme en campagne.",
+        "i3": "Les combats coûtent de l'énergie. Un étage déjà gagné se rejoue en combat multiple, comme en campagne, avec moitié moins d'XP par combat.",
         "i4": "Les monstres d'une tour sont de son élément : une équipe qui le contre part avec un gros avantage."
       }
     },
@@ -281,7 +281,7 @@
       "intro": "Chaque carte a <strong>7 emplacements</strong> : Arme, Armure, Anneau, Amulette, Gants, Bottes et Ceinture. Chaque pièce a une rareté, une stat principale et des stats secondaires.",
       "list": {
         "i1": "La <strong>campagne</strong> lâche les Armes, Armures et Anneaux ; les <strong>tours</strong> lâchent les quatre autres types.",
-        "i2": "Tu <strong>améliores</strong> une pièce avec de l'or. À certains niveaux, elle gagne une stat secondaire ou en renforce une.",
+        "i2": "Tu <strong>améliores</strong> une pièce avec de l'or : elle sort au niveau 0 et monte jusqu'au 12. Aux niveaux 3, 6, 9 et 12, elle gagne une stat secondaire ou en renforce une.",
         "i3": "Les pièces dont tu n'as pas besoin se <strong>vendent</strong> contre de l'or.",
         "i4": "Le bouton <strong>Échanger</strong> transfère tout l'équipement d'une carte vers une autre, en un clic."
       },
@@ -329,7 +329,7 @@
       "info": "La pastille de la cloche indique combien de récompenses t'attendent."
     },
     "classements": {
-      "intro": "Quatre <strong>classements</strong> :",
+      "intro": "Trois <strong>classements</strong>. Collectionneurs et Combats peuvent aussi se trier par rang de prestige, et une barre montre combien de joueurs sont à chaque rang :",
       "cards": {
         "i1": {
           "title": "Collectionneurs",
@@ -342,10 +342,6 @@
         "i3": {
           "title": "Combats",
           "text": "Avancée en campagne ; à égalité, la puissance de ton équipe de campagne."
-        },
-        "i4": {
-          "title": "Prestige",
-          "text": "Rang de prestige ; à égalité, le niveau du compte."
         }
       }
     },
