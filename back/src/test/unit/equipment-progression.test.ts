@@ -5,6 +5,7 @@ import {
   effectiveEquipmentBonuses,
   EQUIP_MAX_SUBSTATS,
   INITIAL_SUBSTATS_BY_RARITY,
+  EQUIP_START_LEVEL,
   isSubstatMilestone,
   rollInitialSubstats,
   rollMilestone,
@@ -39,19 +40,20 @@ function rngFrom(values: number[]): () => number {
 }
 
 describe('equipment-progression: upgradeGoldCost', () => {
-  it('coûte base × rarityMult au niveau 1', () => {
+  it('coûte base × rarityMult au niveau 0', () => {
     // 25 × 1.35^0 × 1.7 = 42.5 → 43
-    expect(upgradeGoldCost(1, 25, 1.35, 1.7)).toBe(43)
+    expect(upgradeGoldCost(0, 25, 1.35, 1.7)).toBe(43)
   })
 
   it('croît exponentiellement avec le niveau', () => {
     // 25 × 1.35^10 × 1.7 ≈ 854.5 → 855
-    expect(upgradeGoldCost(11, 25, 1.35, 1.7)).toBe(855)
+    expect(upgradeGoldCost(10, 25, 1.35, 1.7)).toBe(855)
   })
 })
 
 describe('equipment-progression: isSubstatMilestone', () => {
   it('vrai aux multiples de 3, faux ailleurs', () => {
+    expect(EQUIP_START_LEVEL).toBe(0)
     expect(isSubstatMilestone(3)).toBe(true)
     expect(isSubstatMilestone(6)).toBe(true)
     expect(isSubstatMilestone(9)).toBe(true)
@@ -79,21 +81,21 @@ describe('equipment-progression: INITIAL_SUBSTATS_BY_RARITY', () => {
 })
 
 describe('equipment-progression: scaleBaseBonuses', () => {
-  it('ne change rien au niveau 1', () => {
-    expect(scaleBaseBonuses({ atkFlat: 10, hpPct: 4 }, 1)).toEqual({
+  it('ne change rien au niveau 0', () => {
+    expect(scaleBaseBonuses({ atkFlat: 10, hpPct: 4 }, 0)).toEqual({
       atkFlat: 10,
       hpPct: 4,
     })
   })
 
-  it('applique 1 + 0.1 × (niveau − 1)', () => {
+  it('applique 1 + 0.1 × niveau', () => {
     const scaled = scaleBaseBonuses({ atkFlat: 10, hpPct: 4 }, 12)
-    expect(scaled.atkFlat).toBe(21) // ×2.1
-    expect(scaled.hpPct).toBe(8) // 4 × 2.1 = 8.4, arrondi
+    expect(scaled.atkFlat).toBe(22) // ×2.2
+    expect(scaled.hpPct).toBe(9) // 4 × 2.2 = 8.8, arrondi
   })
 
   it('arrondit chaque bonus scalé à l entier', () => {
-    const scaled = scaleBaseBonuses({ hpPct: 12 }, 7)
+    const scaled = scaleBaseBonuses({ hpPct: 12 }, 6)
     // 12 × 1.6 = 19.2 : c'est le « 19,2 % » qu'on ne veut plus voir.
     expect(scaled.hpPct).toBe(19)
     for (const v of Object.values(scaleBaseBonuses({ hpPct: 4.5 }, 5))) {
@@ -167,7 +169,7 @@ describe('equipment-progression: rollMilestone', () => {
 
 describe('equipment-progression: effectiveEquipmentBonuses', () => {
   it('somme base scalée et sous-stats par clé', () => {
-    const result = effectiveEquipmentBonuses({ atkFlat: 10 }, 4, [
+    const result = effectiveEquipmentBonuses({ atkFlat: 10 }, 3, [
       { key: 'atkFlat', value: 5 },
       { key: 'hpPct', value: 4 },
     ])
@@ -178,7 +180,7 @@ describe('equipment-progression: effectiveEquipmentBonuses', () => {
   it('applique le baseBoost à la première clé du bonus de base', () => {
     const result = effectiveEquipmentBonuses(
       { atkFlat: 10 },
-      4,
+      3,
       [{ key: 'hpPct', value: 4 }],
       7,
     )
@@ -187,14 +189,14 @@ describe('equipment-progression: effectiveEquipmentBonuses', () => {
   })
 
   it('arrondit le bonus de base même avec un baseBoost décimal hérité', () => {
-    const result = effectiveEquipmentBonuses({ atkFlat: 10 }, 4, [], 7.4)
+    const result = effectiveEquipmentBonuses({ atkFlat: 10 }, 3, [], 7.4)
     expect(result.atkFlat).toBe(20) // round(13) + 7.4 = 20.4 → 20
   })
 
   it('ne booste que la première clé pour un objet legacy multi-bonus', () => {
     const result = effectiveEquipmentBonuses(
       { atkFlat: 10, spdFlat: 4 },
-      1,
+      0,
       [],
       5,
     )
