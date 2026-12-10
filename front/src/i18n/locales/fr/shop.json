@@ -32,7 +32,8 @@
   "tabs": {
     "tokens": "Jetons",
     "cards": "Cartes",
-    "energy": "Énergie"
+    "energy": "Énergie",
+    "marketRenewed": "Nouveau marché"
   },
   "typeLabels": {
     "TOKEN_PACK": "Jetons classiques",

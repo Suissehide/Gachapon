@@ -32,7 +32,8 @@
   "tabs": {
     "tokens": "Tokens",
     "cards": "Cards",
-    "energy": "Energy"
+    "energy": "Energy",
+    "marketRenewed": "New market"
   },
   "typeLabels": {
     "TOKEN_PACK": "Classic tokens",

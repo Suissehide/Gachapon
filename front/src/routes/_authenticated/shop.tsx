@@ -16,6 +16,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { ELEMENT_CAPSULE_KINDS } from '../../components/machine/capsule/capsuleConfig'
+import { NotificationBadge } from '../../components/notifications/NotificationBadge.tsx'
 import { CapsuleSwatch } from '../../components/shared/CapsuleSwatch'
 import { PageHeader } from '../../components/shared/PageHeader'
 import { PageShell } from '../../components/shared/PageShell'
@@ -27,6 +28,10 @@ import { PriceButton } from '../../components/ui/priceButton.tsx'
 import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import type { DailyShopItem } from '../../constants/daily-shop.constant'
 import { TOAST_SEVERITY } from '../../constants/ui.constant'
+import {
+  markDailyShopSeen,
+  useDailyShopIsNew,
+} from '../../hooks/useDailyShopIsNew.ts'
 import { useToast } from '../../hooks/useToast'
 import { cn } from '../../libs/utils.ts'
 import { useBuyDailyShopItem, useDailyShop } from '../../queries/useDailyShop'
@@ -145,6 +150,9 @@ function ShopPage() {
   const energyDaily = shopData?.energyDaily
   const energyCapReached =
     energyDaily != null && energyDaily.used >= energyDaily.cap
+  // Pastille sur l'onglet Cartes tant que la nouvelle rotation du marché
+  // n'y a pas été vue.
+  const marketIsNew = useDailyShopIsNew(Boolean(user)) && tab !== 'cards'
 
   const handleBuyShop = (item: ShopItem) => {
     setBuyingShopId(item.id)
@@ -213,7 +221,22 @@ function ShopPage() {
             label: t('shop:tabs.tokens'),
             icon: <Ticket />,
           },
-          { value: 'cards', label: t('shop:tabs.cards'), icon: <Star /> },
+          {
+            value: 'cards',
+            label: (
+              <>
+                {t('shop:tabs.cards')}
+                {marketIsNew && (
+                  <NotificationBadge
+                    shape="dot"
+                    tone="gain"
+                    ariaLabel={t('shop:tabs.marketRenewed')}
+                  />
+                )}
+              </>
+            ),
+            icon: <Star />,
+          },
           { value: 'energy', label: t('shop:tabs.energy'), icon: <Zap /> },
         ]}
         value={tab}
@@ -576,6 +599,7 @@ function CometSection({ offer, buy }: { offer: ShopItem[]; buy: BuyState }) {
                 imageUrl={card.imageUrl}
                 variant={null}
                 element={card.element}
+                archetype={card.archetype}
                 isOwned
                 compact
               />
@@ -692,6 +716,14 @@ function DailyShopSection({ dust }: { dust: number }) {
   const [buyingDailyId, setBuyingDailyId] = useState<string | null>(null)
   const timeLeft = useCountdown()
   const dailyItems = dailyData?.items ?? []
+  const dailyDate = dailyData?.date
+
+  // Le marché affiché, sa rotation est vue : les pastilles s'éteignent.
+  useEffect(() => {
+    if (dailyDate) {
+      markDailyShopSeen(dailyDate)
+    }
+  }, [dailyDate])
 
   const handleBuyDaily = (item: DailyShopItem) => {
     setBuyingDailyId(item.id)
@@ -792,6 +824,7 @@ function WishlistSection({ dust }: { dust: number }) {
                     imageUrl={card.imageUrl}
                     variant={null}
                     element={card.element}
+                    archetype={card.archetype}
                     isOwned
                     interactive={dust >= card.price}
                     compact
@@ -854,6 +887,7 @@ function DailyShopCard({
           imageUrl={item.card.imageUrl}
           variant={null}
           element={item.card.element}
+          archetype={item.card.archetype}
           isOwned
           interactive={!item.purchased}
           newBadge={!item.owned && !item.purchased}

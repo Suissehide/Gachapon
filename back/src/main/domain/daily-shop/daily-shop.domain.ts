@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom'
 
-import type { CardElement } from '../../../generated/client'
+import type { CardArchetype, CardElement } from '../../../generated/client'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
 import type {
@@ -42,6 +42,7 @@ function formatItem(
       imageUrl: string | null
       rarity: string
       element: CardElement | null
+      archetype: CardArchetype
       set: { id: string; name: string }
     }
   },
@@ -56,6 +57,7 @@ function formatItem(
       imageUrl: item.card.imageUrl,
       rarity: item.card.rarity,
       element: item.card.element,
+      archetype: item.card.archetype,
       set: { id: item.card.set.id, name: item.card.set.name },
     },
     // The stored price is the base price; SHOP_DISCOUNT is applied on read so a
@@ -277,6 +279,7 @@ export class DailyShopDomain implements IDailyShopDomain {
         imageUrl: item.card.imageUrl,
         rarity: item.card.rarity,
         element: item.card.element,
+        archetype: item.card.archetype,
         set: { id: item.card.set.id, name: item.card.set.name },
       },
       dustSpent: finalPrice,

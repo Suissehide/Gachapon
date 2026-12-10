@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 
 import { unlockedAchievementSchema } from './achievements.schemas'
-import { cardElementEnum } from './admin-cards.schema'
+import { cardArchetypeEnum, cardElementEnum } from './admin-cards.schema'
 
 // ── POST /pulls ─────────────────────────────────────────────────────────────
 
@@ -143,6 +143,7 @@ const cometCardSchema = z.object({
   imageUrl: z.string().nullable(),
   rarity: z.string(),
   element: cardElementEnum.nullable(),
+  archetype: cardArchetypeEnum,
   set: z.object({ id: z.string(), name: z.string() }),
 })
 
