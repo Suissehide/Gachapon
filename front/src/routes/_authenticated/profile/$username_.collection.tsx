@@ -84,6 +84,19 @@ function UserCollectionPage() {
   )
 
   const sections = useMemo(() => {
+    if (group === 'none') {
+      const entries = sortEntries(filteredEntries, sort, economy.card)
+      return entries.length === 0
+        ? []
+        : [
+            {
+              key: 'all',
+              title: t('collection:filters.group.allTitle'),
+              entries,
+              stats: computeSectionStats(allCards, userCards),
+            },
+          ]
+    }
     if (group === 'rarity') {
       return [...RARITY_ORDER]
         .reverse()
@@ -139,7 +152,7 @@ function UserCollectionPage() {
         ),
       }
     })
-  }, [group, filteredEntries, allCards, userCards, sort, economy.card])
+  }, [group, filteredEntries, allCards, userCards, sort, economy.card, t])
 
   const ownedCount = userCards.length
   const totalCount = displayEntries.length

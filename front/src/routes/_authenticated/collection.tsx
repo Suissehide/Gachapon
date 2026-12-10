@@ -83,7 +83,7 @@ function Collection() {
   const [group, setGroup] = useStoredState<GroupMode>(
     'collection-filters/group',
     'rarity',
-    ['rarity', 'element', 'set'],
+    ['rarity', 'element', 'set', 'none'],
   )
   const [rarity, setRarity] = useStoredState<RarityFilter>(
     'collection-filters/rarity',
@@ -113,7 +113,7 @@ function Collection() {
   const [sort, setSort] = useStoredState<SortMode>(
     'collection-filters/sort',
     'default',
-    ['default', 'power', 'level', 'copies', 'name'],
+    ['default', 'power', 'level', 'copies', 'rarity', 'name'],
   )
   const [recycleTarget, setRecycleTarget] = useState<UserCard | null>(null)
   const [recycleAllOpen, setRecycleAllOpen] = useState(false)
@@ -192,6 +192,24 @@ function Collection() {
   }, [allCards, userCards])
 
   const sections = useMemo(() => {
+    if (group === 'none') {
+      const entries = sortEntries(
+        filteredEntries,
+        sort,
+        economy.card,
+        equipBonusByCardId,
+      )
+      return entries.length === 0
+        ? []
+        : [
+            {
+              key: 'all',
+              title: t('collection:filters.group.allTitle'),
+              entries,
+              stats: computeSectionStats(allCards, userCards),
+            },
+          ]
+    }
     if (group === 'rarity') {
       // Most rare → least rare (LEGENDARY first, COMMON last).
       return [...RARITY_ORDER]
@@ -264,6 +282,7 @@ function Collection() {
     sort,
     economy.card,
     equipBonusByCardId,
+    t,
   ])
 
   const detailTarget = useMemo(

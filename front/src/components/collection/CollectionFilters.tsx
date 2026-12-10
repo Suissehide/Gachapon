@@ -26,9 +26,15 @@ type Rarity = Card['rarity']
 export type RarityFilter = Rarity | 'all'
 export type ElementFilter = CardElement | 'all'
 export type ArchetypeFilter = CardArchetype | 'all'
-export type GroupMode = 'rarity' | 'set' | 'element'
+export type GroupMode = 'rarity' | 'set' | 'element' | 'none'
 export type OwnershipFilter = 'all' | 'owned'
-export type SortMode = 'default' | 'power' | 'level' | 'copies' | 'name'
+export type SortMode =
+  | 'default'
+  | 'power'
+  | 'level'
+  | 'copies'
+  | 'rarity'
+  | 'name'
 
 const GROUP_OPTIONS = [
   {
@@ -40,6 +46,8 @@ const GROUP_OPTIONS = [
     label: i18n.t('collection:filters.group.element'),
   },
   { value: 'set' as const, label: i18n.t('collection:filters.group.set') },
+  // Toutes les cartes dans une seule grille : le tri s'applique à l'ensemble.
+  { value: 'none' as const, label: i18n.t('collection:filters.group.none') },
 ]
 
 export const ELEMENT_OPTIONS = [
@@ -104,6 +112,7 @@ const SORT_OPTIONS = [
   { value: 'power', label: i18n.t('collection:filters.sort.power') },
   { value: 'level', label: i18n.t('collection:filters.sort.level') },
   { value: 'copies', label: i18n.t('collection:filters.sort.copies') },
+  { value: 'rarity', label: i18n.t('collection:filters.sort.rarity') },
   { value: 'name', label: i18n.t('collection:filters.sort.name') },
 ]
 

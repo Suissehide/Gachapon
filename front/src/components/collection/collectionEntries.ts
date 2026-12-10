@@ -7,6 +7,7 @@ import {
   type StatBonuses,
   type StatCurve,
 } from '../../utils/cardStats.ts'
+import { RARITY_ORDER } from './CollectionCard.tsx'
 import type { SortMode } from './CollectionFilters.tsx'
 
 /** Une tuile de la grille : une carte du catalogue, possédée ou non. */
@@ -138,6 +139,13 @@ export function sortEntries(
     sorted.sort((a, b) => (b.userCard?.level ?? 0) - (a.userCard?.level ?? 0))
   } else if (sort === 'copies') {
     sorted.sort((a, b) => b.quantity - a.quantity)
+  } else if (sort === 'rarity') {
+    // Plus rare d'abord ; tri stable, l'ordre du catalogue départage.
+    sorted.sort(
+      (a, b) =>
+        RARITY_ORDER.indexOf(b.card.rarity) -
+        RARITY_ORDER.indexOf(a.card.rarity),
+    )
   } else {
     sorted.sort((a, b) =>
       a.card.name.localeCompare(b.card.name, currentLocale()),

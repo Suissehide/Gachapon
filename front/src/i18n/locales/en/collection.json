@@ -25,7 +25,9 @@
     "group": {
       "rarity": "By rarity",
       "element": "By element",
-      "set": "By set"
+      "set": "By set",
+      "none": "Ungrouped",
+      "allTitle": "All cards"
     },
     "ownership": {
       "owned": "Owned",
@@ -44,6 +46,7 @@
       "power": "Power",
       "level": "Level",
       "copies": "Duplicates",
+      "rarity": "Rarity",
       "name": "Name"
     },
     "labels": {
