@@ -116,6 +116,11 @@ function entryPower(
   return cardPower(e.card, uc.level, uc.finishes, uc.palier, bonuses, curve)
 }
 
+/** Sans groupe, l'ordre par défaut suit la rareté (plus rare d'abord). */
+export function flatSortMode(sort: SortMode): SortMode {
+  return sort === 'default' ? 'rarity' : sort
+}
+
 // Tri appliqué à l'intérieur de chaque groupe. `default` préserve l'ordre
 // existant ; les entrées non possédées (level/quantity absents) tombent en
 // fin de groupe pour les tris numériques.

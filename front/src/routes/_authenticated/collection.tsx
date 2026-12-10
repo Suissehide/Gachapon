@@ -30,6 +30,7 @@ import {
   FINISH_FILTER_VALUES,
   type FinishFilter,
   finishesPerCard,
+  flatSortMode,
   matchesFinishFilter,
   ownedFinishCount,
   sortEntries,
@@ -195,7 +196,7 @@ function Collection() {
     if (group === 'none') {
       const entries = sortEntries(
         filteredEntries,
-        sort,
+        flatSortMode(sort),
         economy.card,
         equipBonusByCardId,
       )
