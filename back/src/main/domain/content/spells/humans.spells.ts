@@ -132,7 +132,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Gauvain — COMMON TANK EARTH
+  // Gauvain — COMMON SUPPORT EARTH
   'HUM-009': {
     nameFr: 'Écorce d’ardoise',
     nameEn: 'Slate Bark',
@@ -140,7 +140,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       id: 'hum-009',
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'SHIELD', maxHpPct: 14, durationMs: 5000 }],
+      effects: [{ type: 'SHIELD', maxHpPct: 22, durationMs: 5000 }],
     },
   },
   // Tristan — COMMON RANGER WATER

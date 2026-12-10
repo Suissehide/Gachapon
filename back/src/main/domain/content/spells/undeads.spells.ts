@@ -546,7 +546,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Liche Mordrak — LEGENDARY MAGE DARK
+  // Liche Mordrak — LEGENDARY SUPPORT DARK
   'MOR-031': {
     nameFr: 'Rappel du tombeau',
     nameEn: 'Call from the Grave',
@@ -555,9 +555,9 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 200,
       shape: { type: 'DEAD_ALLY' },
       effects: [
-        { type: 'REVIVE', hpPct: 35 },
-        { type: 'SHIELD', atkPct: 95, durationMs: 4000 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 5000 },
+        { type: 'REVIVE', hpPct: 41 },
+        { type: 'SHIELD', atkPct: 111, durationMs: 4000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 35, durationMs: 5000 },
       ],
     },
   },
