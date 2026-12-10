@@ -31,6 +31,10 @@ import { EquipmentTile } from '../../components/equipment/EquipmentTile.tsx'
 import { SetBonusGuide } from '../../components/equipment/SetBonusGuide.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
+import {
+  ActionBar,
+  ActionBarDangerButton,
+} from '../../components/ui/actionBar.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { Checkbox, Input, Select } from '../../components/ui/input.tsx'
 import {
@@ -436,7 +440,7 @@ function EquipmentPage() {
         }
       />
 
-      <div className="mt-6 flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
           <div className="relative w-full sm:w-52">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-text-light" />
@@ -530,72 +534,6 @@ function EquipmentPage() {
         </ChipRow>
       </div>
 
-      {sellable.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3">
-          <Checkbox
-            checked={allSellableSelected}
-            onChange={(e) => {
-              setLevelPick('')
-              setSelected(
-                e.target.checked
-                  ? new Set(sellable.map((i) => i.id))
-                  : new Set(),
-              )
-            }}
-          />
-          <span className="text-sm text-text-light">
-            {selected.size > 0
-              ? t('equipment:bulk.selectedCount', { count: selected.size })
-              : t('equipment:bulk.selectAll')}
-            {selected.size === 0 && (
-              <span className="text-text-light/70">
-                {' · '}
-                {t('equipment:bulk.freeCount', { count: sellable.length })}
-              </span>
-            )}
-          </span>
-          <div className="w-44">
-            <Select
-              id="bulk-select-below-level"
-              placeholder={t('equipment:bulk.belowLevelPlaceholder')}
-              options={LEVEL_PICK_THRESHOLDS.map((n) => ({
-                value: String(n),
-                label: t('equipment:bulk.belowLevel', { level: n }),
-              }))}
-              value={levelPick}
-              onValueChange={selectBelowLevel}
-            />
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto gap-1 border-destructive/25 text-destructive hover:bg-destructive/10"
-            disabled={selected.size === 0 || salvageItems.isPending}
-            onClick={handleSellSelection}
-          >
-            {salvageItems.progress ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                {t('equipment:bulk.selling', {
-                  done: formatNumber(salvageItems.progress.done, locale),
-                  total: formatNumber(salvageItems.progress.total, locale),
-                })}
-              </>
-            ) : (
-              <>
-                <Coins className="h-3.5 w-3.5" />
-                {t('equipment:bulk.sellSelection')}
-                <span className="font-mono text-[10px] opacity-70">
-                  {t('common:gold.amountPlus', {
-                    amount: formatNumber(selectionGold, locale),
-                  })}
-                </span>
-              </>
-            )}
-          </Button>
-        </div>
-      )}
-
       {items.length === 0 ? (
         <div className="mt-12 rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-text-light">
           <CircleHelp className="mx-auto mb-2 h-8 w-8" />
@@ -624,6 +562,70 @@ function EquipmentPage() {
             />
           ))}
         </div>
+      )}
+
+      {sellable.length > 0 && (
+        <ActionBar>
+          <Checkbox
+            checked={allSellableSelected}
+            onChange={(e) => {
+              setLevelPick('')
+              setSelected(
+                e.target.checked
+                  ? new Set(sellable.map((i) => i.id))
+                  : new Set(),
+              )
+            }}
+          />
+          <span>
+            {selected.size > 0
+              ? t('equipment:bulk.selectedCount', { count: selected.size })
+              : t('equipment:bulk.selectAll')}
+            {selected.size === 0 && (
+              <span className="text-white/60">
+                {' · '}
+                {t('equipment:bulk.freeCount', { count: sellable.length })}
+              </span>
+            )}
+          </span>
+          <div className="w-44">
+            <Select
+              id="bulk-select-below-level"
+              placeholder={t('equipment:bulk.belowLevelPlaceholder')}
+              options={LEVEL_PICK_THRESHOLDS.map((n) => ({
+                value: String(n),
+                label: t('equipment:bulk.belowLevel', { level: n }),
+              }))}
+              value={levelPick}
+              onValueChange={selectBelowLevel}
+            />
+          </div>
+          <ActionBarDangerButton
+            className="ml-auto gap-1"
+            disabled={selected.size === 0 || salvageItems.isPending}
+            onClick={handleSellSelection}
+          >
+            {salvageItems.progress ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {t('equipment:bulk.selling', {
+                  done: formatNumber(salvageItems.progress.done, locale),
+                  total: formatNumber(salvageItems.progress.total, locale),
+                })}
+              </>
+            ) : (
+              <>
+                <Coins className="h-3.5 w-3.5" />
+                {t('equipment:bulk.sellSelection')}
+                <span className="font-mono text-[10px] opacity-70">
+                  {t('common:gold.amountPlus', {
+                    amount: formatNumber(selectionGold, locale),
+                  })}
+                </span>
+              </>
+            )}
+          </ActionBarDangerButton>
+        </ActionBar>
       )}
 
       <Popup open={confirmSell} onOpenChange={setConfirmSell}>

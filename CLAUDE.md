@@ -159,6 +159,7 @@ The site is bilingual with **react-i18next**: every URL is prefixed by its local
 | `priceButton.tsx` | `PriceButton` — buy button priced in `DUST`/`GOLD`: `amount`, `buying`, `bought` |
 | `numberStepper.tsx` | `NumberStepper` — bounded integer input: `value`, `onChange`, `min`, `max`, `step` |
 | `selectMulti.tsx` | `SelectMulti` — multi-select looking like `Select` (trigger + checked list); `multiSelect.tsx` is the searchable variant |
+| `actionBar.tsx` | `ActionBar`, `ActionBarDangerButton` — dark bar stuck to the bottom of the screen for a bulk selection and its action; place it after the list it drives |
 | `rewardChest.tsx` | `ChestButton`, `ChestBurst`, `ChestRewardTile`, `ChestGlow`, `useCountUp` — the reward-chest reveal shared by the "Welcome back" popup and the wandering-monster loot |
 | `fieldInfo.tsx` / `formField.tsx` | `FieldInfo` (TanStack Form errors), `FormField` (layout wrapper) — always via the TanStack Form factory below |
 

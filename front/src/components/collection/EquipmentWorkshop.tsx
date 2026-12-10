@@ -54,6 +54,7 @@ import {
 import { ArcadeCard } from '../shared/ArcadeCard.tsx'
 import { PageHeader } from '../shared/PageHeader.tsx'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
+import { ActionBar, ActionBarDangerButton } from '../ui/actionBar.tsx'
 import { Button } from '../ui/button.tsx'
 import { Card } from '../ui/card.tsx'
 import { Select } from '../ui/input.tsx'
@@ -770,19 +771,14 @@ function DestroyBar({
   const { t } = useTranslation('collection')
   const amount = formatNumber(gold, currentLocale())
   return (
-    <div className="sticky bottom-3 mt-1 flex items-center justify-between gap-3 rounded-[14px] bg-text py-2.5 pl-4 pr-2.5 text-[13px] text-white">
+    <ActionBar className="mt-1 flex-nowrap justify-between">
       <span>{t('collection:workshop.selected', { count })}</span>
-      <Button
-        variant="outline"
-        disabled={count === 0 || busy}
-        onClick={onClick}
-        className="h-[38px] rounded-xl border-[#fecdd3] bg-[#fff1f2] font-bold text-[#be123c] hover:border-[#be123c] hover:bg-[#ffe4e6] hover:text-[#be123c]"
-      >
+      <ActionBarDangerButton disabled={count === 0 || busy} onClick={onClick}>
         {confirming
           ? t('collection:workshop.destroyConfirm', { count, amount })
           : t('collection:workshop.destroy', { amount })}
-      </Button>
-    </div>
+      </ActionBarDangerButton>
+    </ActionBar>
   )
 }
 
