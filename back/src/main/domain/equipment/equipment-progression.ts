@@ -1,6 +1,12 @@
 // Progression des instances d'équipement : niveau, coût, sous-stats de palier.
 // Module pur — le RNG est injecté pour rester testable.
 
+/**
+ * Une pièce sort au niveau 0 et monte jusqu'à 12 : les paliers de sous-stat
+ * (3, 6, 9, 12) tombent pile toutes les 3 améliorations, la première comprise.
+ * Elle sortait au niveau 1, et le premier palier arrivait au bout de deux.
+ */
+export const EQUIP_START_LEVEL = 0
 export const EQUIP_MAX_LEVEL = 12
 export const EQUIP_SUBSTAT_MILESTONE = 3
 export const EQUIP_MAX_SUBSTATS = 4
@@ -125,7 +131,8 @@ export function upgradeGoldCost(
   exp: number,
   rarityMult: number,
 ): number {
-  return Math.round(base * exp ** (currentLevel - 1) * rarityMult)
+  // Exposant = niveau actuel : la première amélioration (0 → 1) coûte la base.
+  return Math.round(base * exp ** currentLevel * rarityMult)
 }
 
 /**
@@ -240,7 +247,8 @@ export function scaleBaseBonuses(
   bonuses: Record<string, number>,
   level: number,
 ): Record<string, number> {
-  const mult = 1 + EQUIP_LEVEL_SCALE * (level - 1)
+  // Niveau 0 = bonus du catalogue tel quel, +10 % par niveau ensuite.
+  const mult = 1 + EQUIP_LEVEL_SCALE * level
   return Object.fromEntries(
     Object.entries(bonuses).map(([k, v]) => [k, Math.round(v * mult)]),
   )

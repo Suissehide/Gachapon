@@ -141,7 +141,8 @@ export function scaledBaseBonus(
   equipLevelScale: number,
   baseBoost = 0,
 ): number {
-  const scaled = Math.round(base * (1 + equipLevelScale * (level - 1)))
+  // Une pièce sort au niveau 0 : bonus du catalogue tel quel, puis +scale/niveau.
+  const scaled = Math.round(base * (1 + equipLevelScale * level))
   return baseBoost === 0 ? scaled : Math.round(scaled + baseBoost)
 }
 
