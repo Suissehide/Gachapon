@@ -50,7 +50,9 @@
     "selectedCount_one": "{{count}} pièce sélectionnée",
     "selectedCount_other": "{{count}} pièces sélectionnées",
     "sellSelection": "Vendre la sélection",
-    "selling": "Vente… {{done}} / {{total}}"
+    "selling": "Vente… {{done}} / {{total}}",
+    "belowLevel": "Niveau < {{level}}",
+    "belowLevelPlaceholder": "Par niveau…"
   },
   "sellConfirm": {
     "subtitle": "Cette action est définitive.",
@@ -59,6 +61,10 @@
     "body_one": "La sélection contient <pieces>{{count}} pièce légendaire</pieces> sur {{total}}. Vendre rapportera <gold>{{gold}} or</gold>.",
     "body_other": "La sélection contient <pieces>{{count}} pièces légendaires</pieces> sur {{total}}. Vendre rapportera <gold>{{gold}} or</gold>.",
     "confirm": "Vendre quand même"
+  },
+  "sellMaxConfirm": {
+    "title": "Vendre {{name}} ?",
+    "body": "Cette pièce est au niveau {{level}}, le maximum : tout l'or investi pour la monter sera perdu. La vendre rapportera <gold>{{gold}} or</gold>."
   },
   "picker": {
     "subtitle": "Sélectionne la carte qui recevra cette pièce.",
