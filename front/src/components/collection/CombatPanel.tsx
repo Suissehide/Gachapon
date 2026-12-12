@@ -706,17 +706,15 @@ function BulkLevelUpAction({
       variant="amberSoft"
       onClick={onLevelUp}
       disabled={working}
-      className="mt-2 h-auto w-full justify-between gap-3 rounded-[14px] px-4 py-[11px] text-[14px]"
+      className="mt-2 h-auto w-full flex-wrap justify-between gap-x-3 gap-y-1.5 rounded-[14px] px-4 py-[11px] text-[14px] whitespace-normal"
     >
-      <span className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap">
+      <span className="inline-flex items-center gap-2 text-left">
         <ChevronsUp className="h-4 w-4 shrink-0" />
-        <span className="truncate">
-          {i18n.t('collection:combatPanel.levelUpBulk', { level: target })}
-        </span>
-        {toPalierMax && (
-          <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px font-mono text-[9.5px] font-extrabold tracking-[0.1em]">
-            {i18n.t('collection:combatPanel.levelUpMaxTag')}
-          </span>
+        {i18n.t(
+          toPalierMax
+            ? 'collection:combatPanel.levelUpBulkMax'
+            : 'collection:combatPanel.levelUpBulk',
+          { level: target },
         )}
       </span>
       <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary/10 px-[11px] py-[5px] font-mono text-xs">
@@ -760,7 +758,7 @@ function LevelUpAction({
         key={pressKey}
         onClick={handleClick}
         disabled={!canLevel || working}
-        className={`h-auto w-full justify-between rounded-[14px] bg-gradient-to-br from-[#f59e0b] to-[#f97316] px-[18px] py-[15px] text-[15.5px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(245,158,11,0.55)] hover:-translate-y-[1px] hover:from-[#f59e0b] hover:to-[#f97316] hover:shadow-[0_12px_26px_-10px_rgba(245,158,11,0.55)] active:scale-[0.98] disabled:cursor-not-allowed disabled:border disabled:border-[rgba(27,23,38,0.08)] disabled:bg-[#eceae4] disabled:bg-none disabled:text-[rgba(27,23,38,0.45)] disabled:opacity-100 disabled:shadow-none ${
+        className={`h-auto w-full flex-wrap justify-between gap-x-3 gap-y-1.5 rounded-[14px] bg-gradient-to-br from-[#f59e0b] to-[#f97316] px-[18px] py-[15px] text-[15.5px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(245,158,11,0.55)] hover:-translate-y-[1px] hover:from-[#f59e0b] hover:to-[#f97316] hover:shadow-[0_12px_26px_-10px_rgba(245,158,11,0.55)] active:scale-[0.98] disabled:cursor-not-allowed disabled:border disabled:border-[rgba(27,23,38,0.08)] disabled:bg-[#eceae4] disabled:bg-none disabled:text-[rgba(27,23,38,0.45)] disabled:opacity-100 disabled:shadow-none ${
           pressKey > 0 ? 'animate-[cardLevelUpPress_0.32s_ease]' : ''
         }`}
       >
