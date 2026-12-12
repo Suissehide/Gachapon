@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Check, Plus, Repeat, Sparkles, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -161,6 +161,32 @@ type WorkshopSort = 'gain' | 'rarity' | 'level'
 const RARITY_RANK = new Map(Object.keys(RARITY_LABEL_FR).map((r, i) => [r, i]))
 const rarityRank = (i: EquipmentInstance) => RARITY_RANK.get(i.rarity) ?? -1
 
+/**
+ * Fige l'ordre des lignes tant que `active` est vrai et que `signature` (tri,
+ * filtres) ne change pas : une ligne connue reprend sa place, une ligne
+ * nouvelle passe derrière, dans l'ordre du tri courant (tri stable).
+ */
+function useFrozenOrder<T extends { it: { id: string } }>(
+  rows: T[],
+  signature: string,
+  active: boolean,
+): T[] {
+  const frozen = useRef<{ signature: string; ids: string[] } | null>(null)
+  if (!active) {
+    frozen.current = null
+    return rows
+  }
+  if (frozen.current?.signature !== signature) {
+    frozen.current = { signature, ids: rows.map((r) => r.it.id) }
+    return rows
+  }
+  const rank = new Map(frozen.current.ids.map((id, index) => [id, index]))
+  const last = rank.size
+  return [...rows].sort(
+    (a, b) => (rank.get(a.it.id) ?? last) - (rank.get(b.it.id) ?? last),
+  )
+}
+
 export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
   const { t } = useTranslation(['collection', 'common', 'equipment'])
   const { toast } = useToast()
@@ -236,7 +262,7 @@ export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
     items.filter((i) => i.equippedOnId === ucId).map((i) => [i.slot, i]),
   )
   const slotItems = items.filter((i) => i.slot === slot)
-  const rows = slotItems
+  const sortedRows = slotItems
     .filter((i) => setFilter.length === 0 || setFilter.includes(i.setKey))
     .filter(
       (i) => mainStatFilter.length === 0 || mainStatFilter.includes(i.mainStat),
@@ -272,6 +298,23 @@ export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
       }
       return worn || gain
     })
+
+  // Tant qu'une pièce est ouverte, l'ordre se fige : « Améliorer » change son
+  // gain (et son niveau), et le tri la faisait sauter ailleurs dans la liste
+  // — le bouton fuyait sous le curseur. L'ordre se recalcule à la fermeture
+  // du détail, ou dès que l'emplacement, le tri ou un filtre change.
+  const rows = useFrozenOrder(
+    sortedRows,
+    JSON.stringify([
+      slot,
+      sort,
+      setFilter,
+      mainStatFilter,
+      hideWornElsewhere,
+      prio,
+    ]),
+    selId !== null,
+  )
 
   // Aperçu : la pièce survolée, sinon celle ouverte — si elle n'est pas déjà portée ici.
   const previewRow = destroy
