@@ -129,6 +129,7 @@ export function EquipmentDropCard({
   actions,
   trailing,
   highlight,
+  reserveSubstats = 0,
 }: {
   drop: EquipmentDrop
   scrapGold?: number
@@ -153,6 +154,14 @@ export function EquipmentDropCard({
    * voie CE QUI a bougé, pas seulement que quelque chose a bougé.
    */
   highlight?: { key: string; delta: number } | null
+  /**
+   * Nombre d'emplacements de sous-stats à réserver : les emplacements encore
+   * vides s'affichent en pointillé. L'inventaire y passe le plafond serveur
+   * pour que la fiche garde la même hauteur quand une amélioration fait
+   * apparaître une sous-stat — sinon le bouton « Améliorer » se décalait
+   * sous le curseur.
+   */
+  reserveSubstats?: number
 }) {
   const { t } = useTranslation(['equipment', 'common'])
   const locale = currentLocale()
@@ -160,6 +169,11 @@ export function EquipmentDropCard({
   const SlotIcon = SLOT_ICONS[drop.slot]
   const main = mainStat(drop, equipLevelScale)
   const subs = drop.substats.slice(0, 4)
+  // Clés positionnelles : un emplacement libre n'a pas d'identité.
+  const freeSlots = Array.from(
+    { length: Math.max(0, Math.min(reserveSubstats, 4) - subs.length) },
+    (_, i) => `free-${subs.length + i}`,
+  )
 
   return (
     <div
@@ -259,7 +273,7 @@ export function EquipmentDropCard({
           libellés trop étroits pour rester lisibles ; sous 300px de fiche, une
           seule colonne pour la même raison (« % PÉNÉTRATION ARMURE » n'y tient
           pas à deux). */}
-      {subs.length > 0 && (
+      {subs.length + freeSlots.length > 0 && (
         <div className="mt-2 grid grid-cols-2 gap-[7px] @max-[300px]:grid-cols-1">
           {subs.map((s) => (
             <div
@@ -285,6 +299,22 @@ export function EquipmentDropCard({
                   {formatValue(s.key, highlight.delta)}
                 </span>
               )}
+            </div>
+          ))}
+          {/* Même gabarit qu'une sous-stat (pastille, libellé, valeur) pour
+              occuper exactement la même hauteur. */}
+          {freeSlots.map((key) => (
+            <div
+              key={key}
+              className="flex items-center gap-1.5 rounded-[11px] border border-dashed border-border px-2.5 py-2.5"
+            >
+              <span className="h-[7px] w-[7px] shrink-0 rounded-full border border-dashed border-text-light/40" />
+              <span className="min-w-0 truncate font-display text-[12px] font-semibold whitespace-nowrap text-text-light/60">
+                {t('equipment:drop.emptySubstat')}
+              </span>
+              <span className="ml-auto shrink-0 font-display text-sm font-extrabold text-text-light/30">
+                —
+              </span>
             </div>
           ))}
         </div>

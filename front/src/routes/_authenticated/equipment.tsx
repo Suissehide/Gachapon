@@ -807,6 +807,7 @@ function EquipmentCard({
       drop={drop}
       equipLevelScale={economy.equip.levelScale}
       highlight={gain}
+      reserveSubstats={economy.equip.maxSubstats}
       actions={
         <div className="flex flex-col gap-2">
           {item.equippedOnId ? (
