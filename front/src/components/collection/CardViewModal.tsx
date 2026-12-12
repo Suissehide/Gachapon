@@ -321,7 +321,7 @@ export function CardViewModal({
           </div>
 
           <Card
-            className="pointer-events-auto relative z-[1] flex max-h-[calc(100dvh-var(--topbar-h)-5rem)] w-full max-w-[400px] flex-col overflow-y-auto overscroll-contain rounded-[22px] border-[rgba(27,23,38,0.06)] p-6 shadow-[0_2px_0_rgba(27,23,38,0.03),0_30px_60px_-28px_rgba(27,23,38,0.4)] md:w-[400px]"
+            className="pointer-events-auto relative z-[1] flex max-h-[calc(100dvh-var(--topbar-h)-5rem)] w-full max-w-[440px] flex-col overflow-y-auto overscroll-contain rounded-[22px] border-[rgba(27,23,38,0.06)] p-6 shadow-[0_2px_0_rgba(27,23,38,0.03),0_30px_60px_-28px_rgba(27,23,38,0.4)] md:w-[440px]"
             style={panelStyle}
           >
             {/* Header */}
