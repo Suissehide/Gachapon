@@ -124,8 +124,8 @@
     "spellDemoAlly": "Ally",
     "levelPalier": "Level · tier {{palier}}",
     "levelUpTo": "Level up to {{level}}",
-    "levelUpBulk": "Up to level {{level}}",
-    "levelUpMaxTag": "MAX"
+    "levelUpBulk": "Up to lvl {{level}}",
+    "levelUpBulkMax": "Up to max · lvl {{level}}"
   },
   "slotsPanel": {
     "title": "Equipment",
