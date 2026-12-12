@@ -98,6 +98,7 @@
     "substats_one": "+{{count}} substat",
     "substats_other": "+{{count}} substats",
     "noSubstats": "no substats",
+    "emptySubstat": "Free slot",
     "levelShort": "Lv. {{level}}"
   },
   "setGuide": {
