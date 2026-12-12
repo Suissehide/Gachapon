@@ -123,7 +123,9 @@
     "spellDemoError": "La démonstration n’a pas pu être chargée.",
     "spellDemoAlly": "Allié",
     "levelPalier": "Niveau · palier {{palier}}",
-    "levelUpTo": "Monter au niveau {{level}}"
+    "levelUpTo": "Monter au niveau {{level}}",
+    "levelUpBulk": "Jusqu'au niveau {{level}}",
+    "levelUpMaxTag": "MAX"
   },
   "slotsPanel": {
     "title": "Équipement",
