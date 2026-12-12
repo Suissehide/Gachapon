@@ -1,4 +1,5 @@
 import {
+  ChevronsUp,
   Coins,
   Crosshair,
   Droplets,
@@ -21,6 +22,7 @@ import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { EconomyConfig } from '../../api/economy.api'
 import type { Card, CardVariant } from '../../constants/card.constant'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
@@ -48,6 +50,7 @@ import {
   isAtTopOfPalier,
   maxLevelInPalier,
   statColorVar,
+  totalLevelCosts,
 } from '../../utils/cardStats'
 import { SpellDemo } from '../battle/grid/SpellDemo.tsx'
 import { SpellLines } from '../battle/grid/SpellLines.tsx'
@@ -64,8 +67,92 @@ type Props = {
   palier: number
 }
 
+// Miroir de `applyPercentDiscount` (back) : remise bornée à 0–100 %.
 function discounted(cost: number, discountPct = 0): number {
-  return Math.max(0, Math.round(cost * (1 - discountPct / 100)))
+  const pct = Math.min(100, Math.max(0, discountPct))
+  return Math.max(0, Math.round(cost * (1 - pct / 100)))
+}
+
+/**
+ * Le plus haut niveau du palier que les réserves permettent d'atteindre d'un
+ * coup, avec son coût total (remise appliquée au total, comme le serveur).
+ * `null` quand cela ne fait pas au moins deux niveaux : le bouton principal
+ * suffit alors.
+ */
+function bulkLevelTarget({
+  level,
+  palierMax,
+  rarity,
+  economyCard,
+  goldDiscount,
+  dustDiscount,
+  gold,
+  dust,
+}: {
+  level: number
+  palierMax: number
+  rarity: Props['card']['rarity']
+  economyCard: EconomyConfig['card']
+  goldDiscount?: number
+  dustDiscount?: number
+  gold: number
+  dust: number
+}): { target: number; gold: number; dust: number } | null {
+  let best: { target: number; gold: number; dust: number } | null = null
+  for (let to = level + 1; to <= palierMax; to++) {
+    const raw = totalLevelCosts(level, to, rarity, economyCard)
+    const cost = {
+      gold: discounted(raw.gold, goldDiscount),
+      dust: discounted(raw.dust, dustDiscount),
+    }
+    if (cost.gold > gold || cost.dust > dust) {
+      break
+    }
+    best = { target: to, ...cost }
+  }
+  return best && best.target >= level + 2 ? best : null
+}
+
+/** Coût du niveau suivant, ressources suffisantes, et montée groupée possible. */
+function levelUpState(a: {
+  atTop: boolean
+  level: number
+  palierMax: number
+  rarity: Props['card']['rarity']
+  economyCard: EconomyConfig['card']
+  goldDiscount?: number
+  dustDiscount?: number
+  gold: number
+  dust: number
+}) {
+  if (a.atTop) {
+    return {
+      goldCost: 0,
+      dustCost: 0,
+      goldOk: true,
+      dustOk: true,
+      canLevel: false,
+      bulk: null,
+    }
+  }
+  const goldCost = discounted(
+    goldCostNextLevel(a.level, a.rarity, a.economyCard),
+    a.goldDiscount,
+  )
+  const dustCost = discounted(
+    dustCostNextLevel(a.level, a.rarity, a.economyCard),
+    a.dustDiscount,
+  )
+  const goldOk = a.gold >= goldCost
+  const dustOk = a.dust >= dustCost
+  return {
+    goldCost,
+    dustCost,
+    goldOk,
+    dustOk,
+    canLevel: goldOk && dustOk,
+    bulk: bulkLevelTarget(a),
+  }
 }
 
 export function CombatPanel({
@@ -92,21 +179,17 @@ export function CombatPanel({
   const palierMax = maxLevelInPalier(palier)
   const atTop = isAtTopOfPalier(level, palier)
   const atMaxPalier = palier >= economy.card.maxPalier
-  const goldCost = atTop
-    ? 0
-    : discounted(
-        goldCostNextLevel(level, card.rarity, economy.card),
-        goldDiscount,
-      )
-  const dustCost = atTop
-    ? 0
-    : discounted(
-        dustCostNextLevel(level, card.rarity, economy.card),
-        dustDiscount,
-      )
-  const goldOk = (user?.gold ?? 0) >= goldCost
-  const dustOk = (user?.dust ?? 0) >= dustCost
-  const canLevel = !atTop && goldOk && dustOk
+  const { goldCost, dustCost, goldOk, dustOk, canLevel, bulk } = levelUpState({
+    atTop,
+    level,
+    palierMax,
+    rarity: card.rarity,
+    economyCard: economy.card,
+    goldDiscount,
+    dustDiscount,
+    gold: user?.gold ?? 0,
+    dust: user?.dust ?? 0,
+  })
   const canAscend = atTop && !atMaxPalier && quantity > 1
 
   const { data: spell } = useCardSpell(card.code, palier)
@@ -175,10 +258,10 @@ export function CombatPanel({
   // porteur de onMouseEnter serait un élément statique rendu interactif.
   const bases = displayStatBases(card, level, finishes, palier, economy.card)
 
-  const onLevelUp = async () => {
+  const onLevelUp = async (targetLevel = level + 1) => {
     setWorking(true)
     try {
-      await levelUp.mutateAsync({ userCardId, targetLevel: level + 1 })
+      await levelUp.mutateAsync({ userCardId, targetLevel })
       await fetchMe()
     } finally {
       setWorking(false)
@@ -324,7 +407,17 @@ export function CombatPanel({
             dustCost={dustCost}
             goldOk={goldOk}
             dustOk={dustOk}
-            onLevelUp={onLevelUp}
+            onLevelUp={() => onLevelUp()}
+          />
+        )}
+        {bulk && (
+          <BulkLevelUpAction
+            working={working}
+            target={bulk.target}
+            toPalierMax={bulk.target === palierMax}
+            goldCost={bulk.gold}
+            dustCost={bulk.dust}
+            onLevelUp={() => onLevelUp(bulk.target)}
           />
         )}
 
@@ -587,6 +680,51 @@ function missingResourcesKey(goldOk: boolean, dustOk: boolean): string | null {
     return 'collection:combatPanel.missingDust'
   }
   return null
+}
+
+/**
+ * Montée groupée : jusqu'au plus haut niveau abordable du palier, en un clic
+ * et une seule transaction, au lieu d'enchaîner les « niveau suivant ».
+ */
+function BulkLevelUpAction({
+  working,
+  target,
+  toPalierMax,
+  goldCost,
+  dustCost,
+  onLevelUp,
+}: {
+  working: boolean
+  target: number
+  toPalierMax: boolean
+  goldCost: number
+  dustCost: number
+  onLevelUp: () => void
+}) {
+  return (
+    <Button
+      variant="amberSoft"
+      onClick={onLevelUp}
+      disabled={working}
+      className="mt-2 h-auto w-full justify-between gap-3 rounded-[14px] px-4 py-[11px] text-[14px]"
+    >
+      <span className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap">
+        <ChevronsUp className="h-4 w-4 shrink-0" />
+        <span className="truncate">
+          {i18n.t('collection:combatPanel.levelUpBulk', { level: target })}
+        </span>
+        {toPalierMax && (
+          <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px font-mono text-[9.5px] font-extrabold tracking-[0.1em]">
+            {i18n.t('collection:combatPanel.levelUpMaxTag')}
+          </span>
+        )}
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary/10 px-[11px] py-[5px] font-mono text-xs">
+        <CostItem icon={<Coins className="h-3 w-3" />} value={goldCost} ok />
+        <CostItem icon={<Sparkles className="h-3 w-3" />} value={dustCost} ok />
+      </span>
+    </Button>
+  )
 }
 
 function LevelUpAction({

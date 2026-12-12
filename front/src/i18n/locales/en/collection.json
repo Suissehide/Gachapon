@@ -123,7 +123,9 @@
     "spellDemoError": "The demo could not be loaded.",
     "spellDemoAlly": "Ally",
     "levelPalier": "Level · tier {{palier}}",
-    "levelUpTo": "Level up to {{level}}"
+    "levelUpTo": "Level up to {{level}}",
+    "levelUpBulk": "Up to level {{level}}",
+    "levelUpMaxTag": "MAX"
   },
   "slotsPanel": {
     "title": "Equipment",

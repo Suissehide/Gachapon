@@ -603,6 +603,26 @@ export function dustCostNextLevel(
   )
 }
 
+/**
+ * Coûts cumulés de `from` à `to` (de `from` → `from + 1` jusqu'à `to - 1` →
+ * `to`) — miroir de `totalGoldCost` / `totalDustCost` du back, qui facture la
+ * montée multi-niveaux en une fois, remise appliquée au total.
+ */
+export function totalLevelCosts(
+  from: number,
+  to: number,
+  rarity: CardRarity,
+  card: EconomyConfig['card'],
+): { gold: number; dust: number } {
+  let gold = 0
+  let dust = 0
+  for (let n = from; n < to; n++) {
+    gold += goldCostNextLevel(n, rarity, card)
+    dust += dustCostNextLevel(n, rarity, card)
+  }
+  return { gold, dust }
+}
+
 export function maxLevelInPalier(palier: number): number {
   return 10 * palier
 }
