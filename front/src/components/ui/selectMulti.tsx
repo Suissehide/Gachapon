@@ -1,6 +1,7 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import type React from 'react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../../libs/utils.ts'
@@ -11,6 +12,8 @@ export type SelectMultiOption = {
   icon?: React.ReactNode
   /** Nombre d'éléments derrière l'option, affiché à droite (0 = estompée). */
   count?: number
+  /** Trace un séparateur sous l'option (option spéciale en tête de liste). */
+  separator?: boolean
 }
 
 /**
@@ -106,28 +109,32 @@ export function SelectMulti({
             {options.map((option) => {
               const checked = value.includes(option.value)
               return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => toggle(option.value)}
-                  className={cn(
-                    'relative flex w-full cursor-pointer select-none items-center rounded px-2 py-1.5 pr-8 text-left text-sm text-text hover:bg-muted focus:bg-muted focus:outline-none',
-                    option.count === 0 && !checked && 'opacity-45',
-                  )}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    {option.icon}
-                    {option.label}
-                  </span>
-                  {option.count !== undefined && (
-                    <span className="ml-auto pl-4 font-mono text-[11px] text-text-light">
-                      {option.count}
+                <Fragment key={option.value}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(option.value)}
+                    className={cn(
+                      'relative flex w-full cursor-pointer select-none items-center rounded px-2 py-1.5 pr-8 text-left text-sm text-text hover:bg-muted focus:bg-muted focus:outline-none',
+                      option.count === 0 && !checked && 'opacity-45',
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {option.icon}
+                      {option.label}
                     </span>
+                    {option.count !== undefined && (
+                      <span className="ml-auto pl-4 font-mono text-[11px] text-text-light">
+                        {option.count}
+                      </span>
+                    )}
+                    {checked && (
+                      <Check className="absolute right-2 h-4 w-4 text-primary" />
+                    )}
+                  </button>
+                  {option.separator && (
+                    <hr className="my-1 h-px border-0 bg-border" />
                   )}
-                  {checked && (
-                    <Check className="absolute right-2 h-4 w-4 text-primary" />
-                  )}
-                </button>
+                </Fragment>
               )
             })}
           </Popover.Content>

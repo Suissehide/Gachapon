@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { Repeat, Trash2, Wand2, Zap } from 'lucide-react'
+import { Repeat, ShieldOff, Wand2, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -301,6 +301,7 @@ function buildFilterOptions({
         value: ACTIVATES_SET,
         label: t('collection:workshop.filterActivates'),
         icon: <Zap className="h-3.5 w-3.5 text-primary" />,
+        separator: true,
         count: countFor('sets', (r) => r.activates),
       },
       ...setDefs.map((def) => ({
@@ -365,9 +366,12 @@ function WorkshopActions({
         disabled={busy || !canStrip}
         onClick={onStrip}
         onBlur={onStripBlur}
-        className="border-[#fecdd3] text-[#be123c] hover:border-[#be123c] hover:bg-[#fff1f2] hover:text-[#be123c]"
+        className={cn(
+          confirmStrip &&
+            'border-[#fecdd3] bg-[#fff1f2] text-[#be123c] hover:bg-[#ffe4e6] hover:text-[#be123c]',
+        )}
       >
-        <Trash2 className="h-4 w-4" />
+        <ShieldOff className="h-4 w-4" />
         {confirmStrip
           ? t('collection:workshop.stripAllConfirm')
           : t('collection:workshop.stripAll')}
@@ -859,7 +863,8 @@ export function EquipmentWorkshop({
           <WorkshopStats
             cur={cur}
             prev={prev}
-            previewName={previewRow?.it.name ?? null}
+            preview={previewRow?.it ?? null}
+            curItems={items}
             base={base}
             prio={prio}
             onTogglePrio={(k) => setPrio((p) => togglePrio(p, k))}
