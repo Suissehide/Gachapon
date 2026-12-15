@@ -1,6 +1,6 @@
 -- Poussière de farm : campagne déplafonnée au-delà de 15-10, tours au-dessus
--- de la campagne de même difficulté. AUCUN changement de schéma ; or, XP et
--- prix des packs d'énergie inchangés.
+-- de la campagne de même difficulté, packs d'énergie +30 %. AUCUN changement
+-- de schéma ; or et XP inchangés.
 --
 -- Migration de DONNÉES : le déploiement ne rejoue jamais le seed. Chaque
 -- UPDATE est gardé sur l'ANCIENNE valeur, donc idempotent, et laisse survivre
@@ -92,3 +92,14 @@ FROM (VALUES
 ) AS v(idx, old_dust, new_dust)
 WHERE f.index = v.idx
   AND (f."lootTable"->'farm'->>'dust')::int = v.old_dust;
+
+-- 3. Packs d'énergie : prix +30 %, marge d'environ ×1,5 sur le meilleur farm
+--    (sommet des tours).
+UPDATE "ShopItem" SET cost = v.new_cost
+FROM (VALUES
+  ('Petite recharge', 1450, 1900),
+  ('Recharge', 4100, 5300),
+  ('Grande recharge', 9600, 12500)
+) AS v(name_fr, old_cost, new_cost)
+WHERE "ShopItem".type = 'ENERGY_PACK'
+  AND "ShopItem"."nameFr" = v.name_fr AND "ShopItem".cost = v.old_cost;
