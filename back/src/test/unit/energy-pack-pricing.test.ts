@@ -8,6 +8,10 @@ import {
 } from '../../main/domain/content/campaign.definitions'
 import { victoryDropPreview } from '../../main/domain/combat/equipment-drop.domain'
 import { SHOP_ITEMS } from '../../main/domain/content/shop.definitions'
+import {
+  TOWER_FLOOR_COUNT,
+  towerFloorLoot,
+} from '../../main/domain/content/tower.definitions'
 import { applyShopDiscount } from '../../main/domain/shared/discount'
 import { DEFAULTS } from '../../main/infra/config/config.service'
 import { collectSkillTree } from '../helpers/skill-tree-seed'
@@ -44,6 +48,11 @@ async function meilleurRendementParEnergie(): Promise<number> {
           : lootTableNormal(chapitre, etage).farm
       meilleur = Math.max(meilleur, loot.dust)
     }
+  }
+  // Les tours aussi : depuis 2026-12-15 elles paient plus de poussière que la
+  // campagne, c'est donc leur sommet qui fixe le meilleur rendement.
+  for (let etage = 1; etage <= TOWER_FLOOR_COUNT; etage++) {
+    meilleur = Math.max(meilleur, towerFloorLoot(etage).farm.dust)
   }
   const lot = victoryDropPreview(meilleur, DEFAULTS)
   const poussiere = (lot.dustPct / 100) * lot.dustAmount
@@ -114,14 +123,16 @@ describe("prix des packs d'énergie", () => {
     }
   })
 
-  it('garde une marge d’au moins 2× sur le meilleur rendement de farm', async () => {
-    // Cible de calibrage : ×2,5. Le seuil du test est à ×2 pour laisser
-    // respirer un ajustement de butin sans devenir un test de tautologie.
+  it('garde une marge d’au moins 1,1× sur le meilleur rendement de farm', async () => {
+    // Ancienne cible ×2 (farm de campagne seul). Le 2026-12-15, Léo a choisi
+    // de ne pas monter les packs quand la poussière des tours est passée
+    // au-dessus de la campagne : la marge tombe à ~×1,13 au sommet des tours,
+    // pire cas des skills compris. Acheter de l'énergie reste perdant.
     const rendement = await meilleurRendementParEnergie()
     for (const pack of packs) {
       const points = (pack.value as { combatPoints: number }).combatPoints
       expect(prixPaye(pack.cost) / points).toBeGreaterThanOrEqual(
-        2 * rendement,
+        1.1 * rendement,
       )
     }
   })

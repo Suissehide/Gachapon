@@ -45,9 +45,10 @@ export const SHOP_ITEMS = [
   // L'énergie achetée peut dépasser le plafond (overcap) ; la regen naturelle
   // reste en pause tant qu'on est au-dessus.
   //
-  // Le prix au point vise plus de 2× la poussière que ce point rapporte au meilleur
-  // étage de farm : en dessous, acheter de l'énergie rendrait plus de poussière
-  // qu'il n'en coûte, et `shop.energyDailyCap` resterait le seul frein du jeu.
+  // Le prix au point vise plus de 1,1× la poussière que ce point rapporte au
+  // meilleur étage de farm, tours comprises (×2 avant que les tours ne paient
+  // plus que la campagne, 2026-12-15) : en dessous, acheter de l'énergie
+  // rendrait plus de poussière qu'il n'en coûte, et `shop.energyDailyCap` resterait le seul frein du jeu.
   // Gardé par `src/test/unit/energy-pack-pricing.test.ts`, qui relit la courbe
   // de butin réelle — rebuffer le farm sans retoucher ces prix le fera échouer.
   {
