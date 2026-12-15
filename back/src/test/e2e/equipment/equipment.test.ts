@@ -369,4 +369,61 @@ describe('Equipment routes', () => {
     })
     expect(res.statusCode).toBe(404)
   })
+
+  // État hérité : arme A sur userCardId, armure sur la seconde carte.
+  it('POST /equipment/loadout — equips several pieces at once, freeing the occupant', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/equipment/loadout',
+      headers: { cookie: cookies, 'content-type': 'application/json' },
+      payload: { userCardId, userEquipmentIds: [weaponInstanceB, armorInstance] },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ equipped: 2 })
+
+    const list = await app.inject({ method: 'GET', url: '/equipment', headers: { cookie: cookies } })
+    const items = list.json().items as Array<{ id: string; equippedOnId: string | null }>
+    expect(items.find((i) => i.id === weaponInstanceB)?.equippedOnId).toBe(userCardId)
+    expect(items.find((i) => i.id === armorInstance)?.equippedOnId).toBe(userCardId)
+    expect(items.find((i) => i.id === weaponInstanceA)?.equippedOnId).toBeNull()
+  })
+
+  it('POST /equipment/loadout — refuses two pieces of the same slot', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/equipment/loadout',
+      headers: { cookie: cookies, 'content-type': 'application/json' },
+      payload: { userCardId, userEquipmentIds: [weaponInstanceA, weaponInstanceB] },
+    })
+    expect(res.statusCode).toBe(400)
+  })
+
+  it('POST /equipment/unequip-all — frees every piece of the card', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/equipment/unequip-all',
+      headers: { cookie: cookies, 'content-type': 'application/json' },
+      payload: { userCardId },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ unequipped: 2 })
+
+    const list = await app.inject({ method: 'GET', url: '/equipment', headers: { cookie: cookies } })
+    const items = list.json().items as Array<{ id: string; equippedOnId: string | null }>
+    expect(items.filter((i) => i.equippedOnId === userCardId)).toHaveLength(0)
+  })
+
+  it("POST /equipment/unequip-all — refuses another user's card", async () => {
+    const { postgresOrm } = (app as any).iocContainer
+    const otherUc = await postgresOrm.prisma.userCard.findFirst({
+      where: { user: { username: `equip-other2${suffix}` } },
+    })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/equipment/unequip-all',
+      headers: { cookie: cookies, 'content-type': 'application/json' },
+      payload: { userCardId: otherUc!.id },
+    })
+    expect(res.statusCode).toBe(404)
+  })
 })

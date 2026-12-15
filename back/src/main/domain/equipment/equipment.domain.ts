@@ -419,6 +419,91 @@ export class EquipmentDomain {
     )
   }
 
+  /**
+   * Retire toutes les pièces portées par une carte (bouton « Tout retirer »
+   * de l'atelier) en une seule transaction.
+   */
+  unequipAll(
+    userId: string,
+    userCardId: string,
+  ): Promise<{ unequipped: number }> {
+    return retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const card = await tx.userCard.findUnique({
+            where: { id: userCardId },
+          })
+          if (!card || card.userId !== userId) {
+            throw Boom.notFound(errorMessage('collection.userCardNotFound'))
+          }
+          const res = await tx.userEquipment.updateMany({
+            where: { userId, equippedOnId: userCardId },
+            data: { equippedOnId: null },
+          })
+          return { unequipped: res.count }
+        },
+        { isolationLevel: 'Serializable' },
+      ),
+    )
+  }
+
+  /**
+   * Pose plusieurs pièces sur une carte d'un coup (« Équipement conseillé »).
+   * Chaque pièce prend son emplacement : l'occupante est libérée, une pièce
+   * portée par une autre carte change de carte. Deux pièces du même
+   * emplacement sont refusées, la transaction est tout ou rien.
+   */
+  applyLoadout(
+    userId: string,
+    userCardId: string,
+    userEquipmentIds: string[],
+  ): Promise<{ equipped: number }> {
+    const ids = [...new Set(userEquipmentIds)]
+    return retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const card = await tx.userCard.findUnique({
+            where: { id: userCardId },
+          })
+          if (!card || card.userId !== userId) {
+            throw Boom.notFound(errorMessage('collection.userCardNotFound'))
+          }
+          const pieces = await tx.userEquipment.findMany({
+            where: { id: { in: ids }, userId },
+            include: { equipment: { select: { slot: true } } },
+          })
+          if (pieces.length !== ids.length) {
+            throw Boom.notFound(errorMessage('equipment.userEquipmentNotFound'))
+          }
+          const slots = pieces.map((p) => p.equipment.slot)
+          if (new Set(slots).size !== slots.length) {
+            throw Boom.badRequest(
+              errorMessage('equipment.loadoutDuplicateSlot'),
+            )
+          }
+          if (pieces.length === 0) {
+            return { equipped: 0 }
+          }
+          await tx.userEquipment.updateMany({
+            where: {
+              userId,
+              equippedOnId: userCardId,
+              equipment: { slot: { in: slots } },
+              id: { notIn: ids },
+            },
+            data: { equippedOnId: null },
+          })
+          await tx.userEquipment.updateMany({
+            where: { id: { in: ids } },
+            data: { equippedOnId: userCardId },
+          })
+          return { equipped: pieces.length }
+        },
+        { isolationLevel: 'Serializable' },
+      ),
+    )
+  }
+
   async #getSubstatRanges(): Promise<SubstatRanges> {
     const c = await this.#configService.getMany(...SUBSTAT_RANGE_CONFIG_KEYS)
     return substatRangesFromConfig(c)

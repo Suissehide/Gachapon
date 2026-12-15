@@ -236,6 +236,7 @@ export const FR_MESSAGES = {
   'equipment.catalogNotSeeded': 'Aucun catalogue d’équipement seedé',
   'equipment.notFound': 'Équipement introuvable',
   'equipment.swapSameCard': 'Choisis une autre carte pour l’échange',
+  'equipment.loadoutDuplicateSlot': 'Une seule pièce par emplacement',
   'equipment.alreadyMaxLevel': 'Équipement déjà au niveau maximum',
   'equipment.cannotSalvageEquipped': 'Impossible de détruire un objet équipé',
   'skills.noPointsAvailable': 'Aucun point de compétence disponible',

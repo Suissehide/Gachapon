@@ -5,11 +5,15 @@ import {
   equipmentEquipResponseSchema,
   equipmentIdParamSchema,
   equipmentListResponseSchema,
+  equipmentLoadoutBodySchema,
+  equipmentLoadoutResponseSchema,
   equipmentSalvageBodySchema,
   equipmentSalvageResponseSchema,
   equipmentSetsResponseSchema,
   equipmentSwapBodySchema,
   equipmentSwapResponseSchema,
+  equipmentUnequipAllBodySchema,
+  equipmentUnequipAllResponseSchema,
   equipmentUnequipResponseSchema,
   equipmentUpgradeResponseSchema,
 } from '../../schemas/equipment.schema'
@@ -92,6 +96,38 @@ export const equipmentRouter: FastifyPluginCallbackZod = (fastify) => {
         request.user.userID,
         request.body.fromUserCardId,
         request.body.toUserCardId,
+      ),
+  )
+
+  fastify.post(
+    '/equipment/unequip-all',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Unequip every piece worn by a card',
+        body: equipmentUnequipAllBodySchema,
+        response: { 200: equipmentUnequipAllResponseSchema },
+      },
+    },
+    (request) =>
+      equipmentDomain.unequipAll(request.user.userID, request.body.userCardId),
+  )
+
+  fastify.post(
+    '/equipment/loadout',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'Equip several pieces on a card at once',
+        body: equipmentLoadoutBodySchema,
+        response: { 200: equipmentLoadoutResponseSchema },
+      },
+    },
+    (request) =>
+      equipmentDomain.applyLoadout(
+        request.user.userID,
+        request.body.userCardId,
+        request.body.userEquipmentIds,
       ),
   )
 

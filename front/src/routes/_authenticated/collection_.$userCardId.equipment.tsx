@@ -29,8 +29,16 @@ function EquipmentPage() {
       {userCard ? (
         <EquipmentWorkshop
           userCard={userCard}
+          cards={collection.data?.cards ?? []}
           slot={slot}
           onSlotChange={(s) => navigate({ search: { slot: s }, replace: true })}
+          onCardChange={(id) =>
+            navigate({
+              to: '/collection/$userCardId/equipment',
+              params: { userCardId: id },
+              search: { slot },
+            })
+          }
         />
       ) : (
         collection.isSuccess && (

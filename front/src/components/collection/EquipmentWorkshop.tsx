@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Check, Plus, Repeat, Sparkles, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
+import { Repeat, Trash2, Wand2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -11,35 +11,34 @@ import type {
   SubstatKey,
 } from '../../api/equipment.api.ts'
 import type { UserCard } from '../../constants/card.constant.ts'
+import { CAMPAIGN_TEAM_KEY } from '../../constants/combatTeam.constant.ts'
 import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
 import { useToast } from '../../hooks/useToast.ts'
-import i18n, { currentLocale } from '../../i18n/index.ts'
+import { currentLocale } from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR, RARITY_LABEL_FR } from '../../libs/rarity.ts'
 import { cn, formatNumber } from '../../libs/utils.ts'
+import { useCombatTeam } from '../../queries/useCombatTeam.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
 } from '../../queries/useEconomyConfig.ts'
 import {
+  useApplyLoadout,
   useEquipItem,
   useEquipmentList,
   useEquipmentSets,
   useSalvageGold,
   useSalvageItems,
   useSetColorByKey,
+  useUnequipAll,
   useUnequipItem,
   useUpgradeItem,
 } from '../../queries/useEquipment.ts'
 import { useAuthStore } from '../../stores/auth.store.ts'
-import {
-  activeSetsForCard,
-  defReductionHint,
-  formatBonusKey,
-  scaledBaseBonus,
-  statColorVar,
-} from '../../utils/cardStats.ts'
+import { scaledBaseBonus, statColorVar } from '../../utils/cardStats.ts'
 import {
   adviceFor,
+  adviseLoadout,
   LAB_STATS,
   type LabContext,
   type LabStat,
@@ -51,115 +50,106 @@ import {
   togglePrio,
   withPiece,
 } from '../../utils/equipWorkshop.ts'
-import { ArcadeCard } from '../shared/ArcadeCard.tsx'
 import { PageHeader } from '../shared/PageHeader.tsx'
-import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { ActionBar, ActionBarDangerButton } from '../ui/actionBar.tsx'
 import { Button } from '../ui/button.tsx'
 import { Card } from '../ui/card.tsx'
-import { Select } from '../ui/input.tsx'
-import { Label } from '../ui/label.tsx'
-import { SelectMulti } from '../ui/selectMulti.tsx'
-import { Switch } from '../ui/switch.tsx'
-import { Tooltip } from '../ui/tooltip.tsx'
-import { FilterField, RarityDot } from './CollectionFilters.tsx'
-import { SLOT_ICONS, SLOT_LABELS, SLOT_ORDER } from './EquipmentSlotsPanel.tsx'
-
-const STAT_LABEL: Record<LabStat, string> = {
-  hp: i18n.t('common:stats.hp'),
-  atk: i18n.t('common:stats.atk'),
-  def: i18n.t('common:stats.def'),
-  spd: i18n.t('common:stats.spd'),
-  critRate: i18n.t('common:stats.critRate'),
-  critDmg: i18n.t('common:stats.critDmgShort'),
-  armorPen: i18n.t('common:stats.armorPenShort'),
-  lifesteal: i18n.t('common:stats.lifesteal'),
-}
-
-// Même gabarit que `ArcadeCard` (rayon, bordure, ombre, padding) : les
-// panneaux de l'atelier ont le rythme des autres pages.
-const PANEL =
-  'rounded-[22px] border-[rgba(27,23,38,0.06)] shadow-[0_2px_0_rgba(27,23,38,0.03),0_16px_36px_-20px_rgba(27,23,38,0.12)]'
-const PANEL_PAD = 'p-[22px_24px] sm:p-[26px_28px_28px]'
-const KICKER =
-  'font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]'
-const ACT =
-  'h-auto min-h-[42px] w-full whitespace-normal rounded-xl py-2 text-sm font-bold leading-tight'
-
-// Clés stables des segments de jauge (un set demande 2, 3 ou 4 pièces).
-const SEGMENT_KEYS = ['pc-1', 'pc-2', 'pc-3', 'pc-4']
-
-function fmt(k: LabStat, v: number): string {
-  const n = formatNumber(Math.round(v), currentLocale())
-  return PCT_STATS.has(k) ? `${n} %` : n
-}
-
-/** `hpFlat` → `hp`, `critRatePct` → `critRate`. */
-function bonusStat(key: string): LabStat {
-  return key.replace(/Flat$|Pct$/, '') as LabStat
-}
-
-/** Libellé d'une ligne de bonus : `ATQ +12`, `ATQ +5 %`. */
-function bonusText(key: string, value: number): string {
-  const n = formatNumber(Math.round(value), currentLocale())
-  return `${STAT_LABEL[bonusStat(key)] ?? key} +${n}${key.endsWith('Pct') ? ' %' : ''}`
-}
-
-function activeSetKeys(
-  items: EquipmentInstance[],
-  userCardId: string,
-  defs: EquipmentSetDefinition[],
-): string[] {
-  const keys = items
-    .filter((i) => i.equippedOnId === userCardId)
-    .map((i) => i.setKey)
-  return activeSetsForCard(keys, defs)
-    .filter((s) => s.active)
-    .map((s) => s.key)
-}
-
-/** Effet de set d'un changement, seulement s'il y en a un : activé, sinon cassé. */
-function setEffect(
-  curActive: string[],
-  nextActive: string[],
-  setDef: Map<string, EquipmentSetDefinition>,
-): { up: boolean; def: EquipmentSetDefinition } | null {
-  const gained = nextActive.find((k) => !curActive.includes(k))
-  const lost = curActive.find((k) => !nextActive.includes(k))
-  const def = setDef.get(gained ?? lost ?? '')
-  return def ? { up: gained !== undefined, def } : null
-}
-
-function Delta({ v, k }: { v: number; k?: LabStat }) {
-  if (Math.round(v) === 0) {
-    return null
-  }
-  const abs = k
-    ? fmt(k, Math.abs(v))
-    : formatNumber(Math.abs(Math.round(v)), currentLocale())
-  return (
-    <span
-      className={cn(
-        'whitespace-nowrap font-mono text-xs font-bold tabular-nums',
-        v > 0 ? 'text-[#15803d]' : 'text-[#be123c]',
-      )}
-    >
-      {v > 0 ? '+' : '−'}
-      {abs}
-    </span>
-  )
-}
+import { RarityDot } from './CollectionFilters.tsx'
+import {
+  SLOT_LABELS,
+  SLOT_ORDER,
+  SwapEquipmentPopup,
+} from './EquipmentSlotsPanel.tsx'
+import { AdvicePopup } from './workshop/AdvicePopup.tsx'
+import { type Gain, PieceDetail, PieceRow } from './workshop/PieceRow.tsx'
+import { SlotTiles } from './workshop/SlotTiles.tsx'
+import {
+  ACTIVATES_SET,
+  DEFAULT_FILTER,
+  type WorkshopFilter,
+  WorkshopFilters,
+} from './workshop/WorkshopFilters.tsx'
+import { WorkshopRail } from './workshop/WorkshopRail.tsx'
+import { WorkshopStats } from './workshop/WorkshopStats.tsx'
+import {
+  activeSetKeys,
+  bonusLabel,
+  bonusText,
+  PANEL,
+  type SetEffect,
+  type SubstatHighlight,
+  setEffect,
+} from './workshop/workshopShared.ts'
 
 type Props = {
   userCard: UserCard
+  cards: UserCard[]
   slot: EquipmentSlot
   onSlotChange: (slot: EquipmentSlot) => void
+  onCardChange: (userCardId: string) => void
 }
 
-type WorkshopSort = 'gain' | 'rarity' | 'level'
-
-const RARITY_RANK = new Map(Object.keys(RARITY_LABEL_FR).map((r, i) => [r, i]))
+const RARITY_ORDER = Object.keys(RARITY_LABEL_FR)
+const RARITY_RANK = new Map(RARITY_ORDER.map((r, i) => [r, i]))
 const rarityRank = (i: EquipmentInstance) => RARITY_RANK.get(i.rarity) ?? -1
+const SUBSTAT_ORDER: SubstatKey[] = [
+  'hpFlat',
+  'hpPct',
+  'atkFlat',
+  'atkPct',
+  'defFlat',
+  'defPct',
+  'spdFlat',
+  'critRatePct',
+  'critDmgPct',
+  'armorPenPct',
+  'lifestealPct',
+]
+
+const RECENT_KEY = 'gachapon.workshopRecent'
+const RECENT_MAX = 4
+
+/** Dernières cartes ouvertes dans l'atelier (préférence locale, sans garantie). */
+function useRecentCards(currentId: string): string[] {
+  const [ids, setIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(RECENT_KEY)
+      const parsed: unknown = raw ? JSON.parse(raw) : []
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is string => typeof x === 'string')
+        : []
+    } catch {
+      return []
+    }
+  })
+  useEffect(() => {
+    setIds((prev) => {
+      const next = [currentId, ...prev.filter((x) => x !== currentId)].slice(
+        0,
+        RECENT_MAX + 1,
+      )
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+      } catch {
+        // Stockage indisponible : la liste reste en mémoire.
+      }
+      return next
+    })
+  }, [currentId])
+  return ids
+}
+
+/**
+ * Rejoue `reset` pendant le rendu quand `key` change (motif « ajuster l'état
+ * pendant le rendu » de React, sans effet ni rendu intermédiaire faux).
+ */
+function useResetOnChange(key: string, reset: () => void) {
+  const [seen, setSeen] = useState(key)
+  if (seen !== key) {
+    setSeen(key)
+    reset()
+  }
+}
 
 /**
  * Fige l'ordre des lignes tant que `active` est vrai et que `signature` (tri,
@@ -187,617 +177,209 @@ function useFrozenOrder<T extends { it: { id: string } }>(
   )
 }
 
-export function EquipmentWorkshop({ userCard, slot, onSlotChange }: Props) {
-  const { t } = useTranslation(['collection', 'common', 'equipment'])
-  const { toast } = useToast()
-  const locale = currentLocale()
-  const { card } = userCard
-  const { data: equip } = useEquipmentList()
-  const { data: setsData } = useEquipmentSets()
-  const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
-  const salvageGold = useSalvageGold()
-  const setColor = useSetColorByKey()
-  const gold = useAuthStore((s) => s.user?.gold ?? 0)
-
-  const equipItem = useEquipItem()
-  const unequipItem = useUnequipItem()
-  const upgradeItem = useUpgradeItem()
-  const salvage = useSalvageItems()
-  const busy =
-    equipItem.isPending ||
-    unequipItem.isPending ||
-    upgradeItem.isPending ||
-    salvage.isPending
-
-  const advice = adviceFor(card)
-  const [prio, setPrio] = useState<LabStat[]>(advice.prio)
-  const [setFilter, setSetFilter] = useState<string[]>([])
-  const [mainStatFilter, setMainStatFilter] = useState<SubstatKey[]>([])
-  // Les stats principales dépendent de l'emplacement : on repart à zéro à
-  // chaque changement, quelle qu'en soit l'origine (onglet ou URL).
-  const [filterSlot, setFilterSlot] = useState(slot)
-  if (filterSlot !== slot) {
-    setFilterSlot(slot)
-    setMainStatFilter([])
-  }
-  const [sort, setSort] = useState<WorkshopSort>('gain')
-  const [hideWornElsewhere, setHideWornElsewhere] = useState(true)
-  const [selId, setSelId] = useState<string | null>(null)
-  const [hovId, setHovId] = useState<string | null>(null)
-  const [destroy, setDestroy] = useState(false)
-  const [checked, setChecked] = useState<string[]>([])
-  const [confirm, setConfirm] = useState<string | null>(null)
-  const [highlight, setHighlight] = useState<string | null>(null)
-
-  const items = equip?.items ?? []
-  const setDefs = setsData?.sets ?? []
-  const setDef = new Map<string, EquipmentSetDefinition>(
-    setDefs.map((d) => [d.key, d]),
-  )
-  const ucId = userCard.id
-  const backKey = card.id
-
-  const ctx: LabContext = {
-    card,
-    level: userCard.level,
-    finishes: userCard.finishes,
-    palier: userCard.palier,
-    userCardId: ucId,
-    levelScale: economy.equip.levelScale,
-    curve: economy.card,
-    setDefs,
-    baseline: {
-      critRate: economy.combat.baseCritRate,
-      critDmg: economy.combat.baseCritDmg,
-      armorPen: economy.combat.baseArmorPen,
-      lifesteal: economy.combat.baseLifesteal,
-    },
-  }
-
-  const cur = labTotals(items, ctx)
-  const base = labBase(ctx)
-  const curActive = activeSetKeys(items, ucId, setDefs)
-
-  const bySlot = new Map(
-    items.filter((i) => i.equippedOnId === ucId).map((i) => [i.slot, i]),
-  )
-  const slotItems = items.filter((i) => i.slot === slot)
-  const sortedRows = slotItems
-    .filter((i) => setFilter.length === 0 || setFilter.includes(i.setKey))
-    .filter(
-      (i) => mainStatFilter.length === 0 || mainStatFilter.includes(i.mainStat),
-    )
-    .filter(
-      (i) =>
-        !hideWornElsewhere ||
-        i.equippedOnId === null ||
-        i.equippedOnId === ucId,
-    )
-    .map((it) => {
-      const simItems = withPiece(items, it, ucId)
-      const next = labTotals(simItems, ctx)
-      return {
-        it,
-        simItems,
-        next,
-        ds: it.equippedOnId === ucId ? 0 : prioScore(next, cur, prio),
-      }
-    })
-    // La pièce portée ici d'abord, puis selon le tri choisi, le gain départageant.
-    .sort((a, b) => {
-      const worn =
-        Number(b.it.equippedOnId === ucId) - Number(a.it.equippedOnId === ucId)
-      const gain = b.ds - a.ds || b.next.power - a.next.power
-      const rarity = rarityRank(b.it) - rarityRank(a.it)
-      const level = b.it.level - a.it.level
-      if (sort === 'rarity') {
-        return worn || rarity || level || gain
-      }
-      if (sort === 'level') {
-        return worn || level || rarity || gain
-      }
-      return worn || gain
-    })
-
-  // Tant qu'une pièce est ouverte, l'ordre se fige : « Améliorer » change son
-  // gain (et son niveau), et le tri la faisait sauter ailleurs dans la liste
-  // — le bouton fuyait sous le curseur. L'ordre se recalcule à la fermeture
-  // du détail, ou dès que l'emplacement, le tri ou un filtre change.
-  const rows = useFrozenOrder(
-    sortedRows,
-    JSON.stringify([
-      slot,
-      sort,
-      setFilter,
-      mainStatFilter,
-      hideWornElsewhere,
-      prio,
-    ]),
-    selId !== null,
-  )
-
-  // Aperçu : la pièce survolée, sinon celle ouverte — si elle n'est pas déjà portée ici.
-  const previewRow = destroy
-    ? undefined
-    : rows.find(
-        (r) => r.it.id === (hovId ?? selId) && r.it.equippedOnId !== ucId,
-      )
-  const prev = previewRow?.next ?? null
-  const shownItems = previewRow?.simItems ?? items
-
-  // Mode destruction : coche ; sinon : ouvre/ferme le détail.
-  const clickRow = (id: string) => {
-    setConfirm(null)
-    if (destroy) {
-      setChecked((c) =>
-        c.includes(id) ? c.filter((x) => x !== id) : [...c, id],
-      )
-    } else {
-      setSelId((cur) => (cur === id ? null : id))
-      setHighlight(null)
+/** Écart de puissance, sinon la stat de stuff qui bouge le plus. */
+function gainOf(next: LabTotals, cur: LabTotals): Gain {
+  let stat: Gain['stat'] = null
+  for (const k of LAB_STATS) {
+    if (!PCT_STATS.has(k)) {
+      continue
+    }
+    const d = next[k] - cur[k]
+    if (Math.abs(d) >= 0.5 && (!stat || Math.abs(d) > Math.abs(stat.d))) {
+      stat = { k, d }
     }
   }
+  return { power: next.power - cur.power, stat }
+}
 
-  const changeSlot = (s: EquipmentSlot) => {
-    setSelId(null)
-    setChecked([])
-    setDestroy(false)
-    setConfirm(null)
-    onSlotChange(s)
-  }
+type Row = {
+  it: EquipmentInstance
+  simItems: EquipmentInstance[]
+  next: LabTotals
+  ds: number
+  activates: boolean
+  fx: SetEffect | null
+  gain: Gain
+}
 
-  const onUpgradeSuccess = (res: { milestone: EquipmentMilestone | null }) => {
-    if (!res.milestone) {
-      return
-    }
-    setHighlight(res.milestone.key)
-    toast({
-      title:
-        res.milestone.type === 'added'
-          ? t('collection:workshop.toastNewSubstat')
-          : t('collection:workshop.toastImprovedSubstat'),
-      message: bonusText(res.milestone.key, res.milestone.rolledValue),
-      severity: TOAST_SEVERITY.SUCCESS,
-    })
-  }
+type Dim = 'sets' | 'mainStats' | 'rarities' | 'substats'
 
-  const doSalvage = (ids: string[]) => {
-    salvage.mutate(ids, {
-      onSuccess: (res) => {
-        toast({
-          title: t('collection:workshop.toastDestroyedTitle'),
-          message: t('collection:workshop.toastDestroyedMessage', {
-            count: res.destroyedCount,
-            amount: formatNumber(res.goldEarned, locale),
-          }),
-          severity: TOAST_SEVERITY.SUCCESS,
-        })
-        setChecked([])
-        setConfirm(null)
-        setDestroy(false)
-        if (selId !== null && ids.includes(selId)) {
-          setSelId(null)
-        }
-      },
-    })
-  }
-
-  const checkedGold = salvageGold(items.filter((i) => checked.includes(i.id)))
-  const isDefaultPrio = prio.join() === advice.prio.join()
-
+/** Une pièce passe-t-elle les filtres (hors dimension `skip`, pour les comptes) ? */
+function rowPasses(r: Row, f: WorkshopFilter, skip?: Dim): boolean {
+  const realSets = f.sets.filter((s) => s !== ACTIVATES_SET)
   return (
-    <>
-      <PageHeader
-        breadcrumbs={[
-          { label: 'Gachapon', to: '/play' },
-          {
-            label: t('collection:page.breadcrumbCollection'),
-            to: '/collection',
-          },
-          {
-            label: card.name,
-            to: '/collection',
-            search: { card: backKey },
-          },
-          { label: t('collection:workshop.breadcrumb') },
-        ]}
-        title={t('collection:workshop.title', { name: card.name })}
-        subtitle={t('collection:workshop.meta', {
-          set: card.set.name,
-          rarity: RARITY_LABEL_FR[card.rarity],
-          level: userCard.level,
-          count: bySlot.size,
-          total: SLOT_ORDER.length,
-        })}
-        right={
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/collection" search={{ card: backKey }}>
-              <ArrowLeft className="h-4 w-4" />
-              {t('collection:workshop.back')}
-            </Link>
-          </Button>
-        }
-      />
-
-      {/* Stats à viser */}
-      <ArcadeCard className="flex items-center gap-5">
-        {/* Rappel visuel de la carte, non cliquable (le retour est en haut). */}
-        <div className="relative aspect-[2/3] w-[84px] shrink-0">
-          <TcgCardFace
-            rarity={card.rarity}
-            name={card.name}
-            setName={card.set.name}
-            imageUrl={card.imageUrl}
-            variant={userCard.displayedFinish}
-            isOwned
-            compact
-            showName={false}
-            element={card.element}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <div className="flex flex-wrap items-baseline gap-2.5">
-            <span className={KICKER}>{t('collection:workshop.prioTitle')}</span>
-            <span className="text-[13px] text-text-light">
-              {t('collection:workshop.prioHint')}
-            </span>
-            {!isDefaultPrio && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 px-1.5 text-[13px] font-bold text-[#b45309]"
-                onClick={() => setPrio(advice.prio)}
-              >
-                {t('collection:workshop.prioReset')}
-              </Button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {LAB_STATS.map((k) => {
-              const i = prio.indexOf(k)
-              return (
-                <Button
-                  key={k}
-                  variant="outline"
-                  aria-pressed={i >= 0}
-                  onClick={() => setPrio((p) => togglePrio(p, k))}
-                  style={{ '--c': statColorVar(k) } as React.CSSProperties}
-                  className={cn(
-                    'h-[34px] rounded-full border-[rgba(27,23,38,0.1)] bg-card px-3 text-[13px] text-[rgba(27,23,38,0.6)] hover:border-[var(--c)] hover:bg-card hover:text-text',
-                    i >= 0 &&
-                      'border-[color-mix(in_oklab,var(--c)_45%,white)] bg-[color-mix(in_oklab,var(--c)_12%,white)] text-[color-mix(in_oklab,var(--c)_70%,var(--text))] hover:bg-[color-mix(in_oklab,var(--c)_12%,white)]',
-                  )}
-                >
-                  {i >= 0 && (
-                    <em className="grid h-[18px] w-[18px] place-items-center rounded-full bg-[var(--c)] font-mono text-[11px] font-bold not-italic text-white">
-                      {i + 1}
-                    </em>
-                  )}
-                  {STAT_LABEL[k]}
-                </Button>
-              )
-            })}
-          </div>
-          <p className="text-[13.5px] text-[rgba(27,23,38,0.62)]">
-            <b className="text-text">
-              {t('collection:workshop.adviceLabel', { name: card.name })}
-            </b>{' '}
-            {t(`collection:workshop.advice.${advice.role}`)}
-          </p>
-        </div>
-      </ArcadeCard>
-
-      <div className="grid grid-cols-1 items-start gap-[22px] min-[980px]:grid-cols-[210px_minmax(0,1fr)] min-[1180px]:grid-cols-[230px_minmax(0,1fr)_380px]">
-        {/* Emplacements */}
-        <div className="min-[980px]:sticky min-[980px]:top-5">
-          <Card
-            className={cn(
-              PANEL,
-              'flex gap-0.5 overflow-x-auto p-2 min-[980px]:flex-col',
-            )}
-          >
-            {SLOT_ORDER.map((s) => {
-              const it = bySlot.get(s)
-              const Icon = SLOT_ICONS[s]
-              const on = s === slot
-              return (
-                <Button
-                  key={s}
-                  variant="ghost"
-                  onClick={() => changeSlot(s)}
-                  aria-current={on}
-                  className={cn(
-                    'grid h-auto min-w-[150px] grid-cols-[34px_minmax(0,1fr)_8px] justify-normal gap-2.5 rounded-xl px-2.5 py-[9px] text-left text-text hover:bg-[rgba(27,23,38,0.04)] hover:text-text',
-                    on &&
-                      'bg-[#fff7e6] shadow-[inset_0_0_0_1px_#fde4b0] hover:bg-[#fff7e6]',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'grid h-[34px] w-[34px] place-items-center rounded-[10px]',
-                      on
-                        ? 'bg-primary text-text'
-                        : 'bg-[#faf8f4] text-[rgba(27,23,38,0.55)]',
-                    )}
-                  >
-                    <Icon className="h-[17px] w-[17px]" />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <b className="text-[14.5px]">{SLOT_LABELS[s]}</b>
-                    <small
-                      className="truncate text-xs font-semibold text-[rgba(27,23,38,0.45)]"
-                      style={
-                        it ? { color: RARITY_COLOR_VAR[it.rarity] } : undefined
-                      }
-                    >
-                      {it ? it.name : t('collection:workshop.empty')}
-                    </small>
-                  </span>
-                  {it && (
-                    <i
-                      className="h-2 w-2 rounded-full"
-                      style={{ background: setColor.get(it.setKey) }}
-                    />
-                  )}
-                </Button>
-              )
-            })}
-          </Card>
-        </div>
-
-        {/* Liste des pièces */}
-        <Card className={cn(PANEL, PANEL_PAD, 'flex min-w-0 flex-col gap-2')}>
-          <div className="mb-1 flex flex-wrap items-baseline gap-3">
-            <h2 className="font-display text-xl font-extrabold -tracking-[0.01em]">
-              {SLOT_LABELS[slot]}
-            </h2>
-            <span className="text-[13px] text-text-light">
-              {rows.length === slotItems.length
-                ? t('collection:workshop.count', { count: rows.length })
-                : t('collection:workshop.countFiltered', {
-                    count: rows.length,
-                    total: slotItems.length,
-                  })}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                'ml-auto h-7 px-1.5 text-[13px] font-bold',
-                destroy ? 'text-[#be123c]' : 'text-[#b45309]',
-              )}
-              onClick={() => {
-                setDestroy((d) => !d)
-                setChecked([])
-                setConfirm(null)
-              }}
-            >
-              {destroy
-                ? t('collection:workshop.cancel')
-                : t('collection:workshop.destroyMode')}
-            </Button>
-          </div>
-
-          <div className="mb-2 flex flex-wrap items-end gap-x-3 gap-y-2">
-            <FilterField
-              id="workshop-filter-set"
-              label={t('equipment:filters.set')}
-            >
-              <SelectMulti
-                id="workshop-filter-set"
-                options={setDefs.map((def) => {
-                  const worn = Math.min(
-                    items.filter(
-                      (i) => i.equippedOnId === ucId && i.setKey === def.key,
-                    ).length,
-                    def.pieces,
-                  )
-                  return {
-                    value: def.key,
-                    label:
-                      worn > 0
-                        ? `${def.label} · ${worn}/${def.pieces}`
-                        : def.label,
-                    icon: <RarityDot color={setColor.get(def.key) ?? ''} />,
-                  }
-                })}
-                value={setFilter}
-                onChange={setSetFilter}
-              />
-            </FilterField>
-            <FilterField
-              id="workshop-filter-mainstat"
-              label={t('equipment:filters.mainStat')}
-            >
-              <SelectMulti
-                id="workshop-filter-mainstat"
-                // Stats principales présentes dans le slot : la liste se
-                // déduit des pièces, pas d'un barème à maintenir.
-                options={[...new Set(slotItems.map((i) => i.mainStat))].map(
-                  (key) => ({ value: key, label: formatBonusKey(key) }),
-                )}
-                value={mainStatFilter}
-                onChange={(v) => setMainStatFilter(v as SubstatKey[])}
-              />
-            </FilterField>
-            <FilterField id="workshop-sort" label={t('equipment:filters.sort')}>
-              <Select
-                id="workshop-sort"
-                options={(['gain', 'rarity', 'level'] as const).map((v) => ({
-                  value: v,
-                  label: t(`equipment:sort.${v}`),
-                }))}
-                value={sort}
-                onValueChange={(v) => setSort(v as WorkshopSort)}
-                clearable={false}
-              />
-            </FilterField>
-          </div>
-
-          <div className="mb-1.5 flex items-center gap-2">
-            <Switch
-              id="hide-worn-elsewhere"
-              checked={hideWornElsewhere}
-              onCheckedChange={setHideWornElsewhere}
-            />
-            <Label htmlFor="hide-worn-elsewhere" className="text-[13px]">
-              {t('collection:workshop.hideWornElsewhere')}
-            </Label>
-          </div>
-
-          {slotItems.length === 0 ? (
-            <p className="my-2 rounded-[14px] border-[1.5px] border-dashed border-[rgba(27,23,38,0.12)] p-5 text-center text-[13px] text-text-light">
-              {t('collection:workshop.emptySlot')}
-            </p>
-          ) : (
-            rows.length === 0 && (
-              <p className="my-2 rounded-[14px] border-[1.5px] border-dashed border-[rgba(27,23,38,0.12)] p-5 text-center text-[13px] text-text-light">
-                {t('collection:workshop.emptyFilter')}
-              </p>
-            )
-          )}
-
-          {/* Liste bornée : l'en-tête et les filtres restent en vue. */}
-          <div className="-mx-1 flex max-h-[600px] flex-col gap-2 overflow-y-auto overscroll-contain px-1 py-1">
-            {rows.map(({ it, simItems, ds }) => {
-              const isCur = it.equippedOnId === ucId
-              const open = !destroy && selId === it.id
-              const free = it.equippedOnId === null
-              const ck = checked.includes(it.id)
-              const fx = isCur
-                ? null
-                : setEffect(
-                    curActive,
-                    activeSetKeys(simItems, ucId, setDefs),
-                    setDef,
-                  )
-              const mainKey = it.mainStat
-              const mainValue = scaledBaseBonus(
-                it.bonuses[mainKey] ?? 0,
-                it.level,
-                economy.equip.levelScale,
-                it.baseBoost,
-              )
-              return (
-                <div
-                  key={it.id}
-                  style={
-                    {
-                      '--r': RARITY_COLOR_VAR[it.rarity],
-                      '--s': setColor.get(it.setKey),
-                    } as React.CSSProperties
-                  }
-                  className={cn(
-                    'rounded-[14px] border border-[rgba(27,23,38,0.07)] bg-[#fcfbf8] transition-colors hover:border-[#fcd34d] hover:bg-card',
-                    isCur && 'border-[#86efac] bg-[#f0fdf4]',
-                    open &&
-                      'border-primary bg-card shadow-[0_14px_28px_-18px_rgba(245,158,11,0.5)] hover:border-primary',
-                    destroy && !free && 'opacity-45',
-                  )}
-                >
-                  <div className="flex items-center">
-                    <Button
-                      variant="transparent"
-                      size="bare"
-                      disabled={destroy && !free}
-                      aria-expanded={destroy ? undefined : open}
-                      aria-pressed={destroy ? ck : undefined}
-                      onMouseEnter={() => !destroy && setHovId(it.id)}
-                      onMouseLeave={() => setHovId(null)}
-                      onClick={() => clickRow(it.id)}
-                      className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] justify-normal gap-3 rounded-[14px] py-3 pl-2.5 pr-3.5 text-left font-normal text-text disabled:opacity-100"
-                    >
-                      <RowMarker destroy={destroy} checked={ck} />
-                      <PieceSummary
-                        item={it}
-                        isCur={isCur}
-                        open={open}
-                        prio={prio}
-                        mainValue={mainValue}
-                        setLabel={setDef.get(it.setKey)?.label}
-                        fx={fx}
-                      />
-                      {!isCur && !destroy && <Verdict ds={ds} />}
-                    </Button>
-                    {!destroy && (
-                      <RowAction
-                        isCur={isCur}
-                        slotTaken={bySlot.has(slot)}
-                        takenFrom={it.equippedOnCardName}
-                        busy={busy}
-                        onHover={() => setHovId(it.id)}
-                        onLeave={() => setHovId(null)}
-                        onClick={() =>
-                          isCur
-                            ? unequipItem.mutate(it.id)
-                            : equipItem.mutate({
-                                userEquipmentId: it.id,
-                                targetUserCardId: ucId,
-                              })
-                        }
-                      />
-                    )}
-                  </div>
-
-                  {open && (
-                    <PieceDetail
-                      item={it}
-                      mainValue={mainValue}
-                      gold={gold}
-                      busy={busy}
-                      highlight={highlight}
-                      maxSubstats={economy.equip.maxSubstats}
-                      milestone={economy.equip.substatMilestone}
-                      sellGold={salvageGold([it])}
-                      confirmSell={confirm === it.id}
-                      onUpgrade={() => {
-                        setHighlight(null)
-                        upgradeItem.mutate(it.id, {
-                          onSuccess: onUpgradeSuccess,
-                        })
-                      }}
-                      onSell={() =>
-                        confirm === it.id
-                          ? doSalvage([it.id])
-                          : setConfirm(it.id)
-                      }
-                    />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {destroy && (
-            <DestroyBar
-              count={checked.length}
-              gold={checkedGold}
-              confirming={confirm === 'batch'}
-              busy={busy}
-              onClick={() =>
-                confirm === 'batch' ? doSalvage(checked) : setConfirm('batch')
-              }
-            />
-          )}
-        </Card>
-
-        {/* Stats */}
-        <StatsPanel
-          cur={cur}
-          prev={prev}
-          base={base}
-          prio={prio}
-          shownItems={shownItems}
-          userCardId={ucId}
-          setDefs={setDefs}
-          setColor={setColor}
-        />
-      </div>
-    </>
+    (skip === 'sets' ||
+      ((realSets.length === 0 || realSets.includes(r.it.setKey)) &&
+        (!f.sets.includes(ACTIVATES_SET) || r.activates))) &&
+    (skip === 'mainStats' ||
+      f.mainStats.length === 0 ||
+      f.mainStats.includes(r.it.mainStat)) &&
+    (skip === 'rarities' ||
+      f.rarities.length === 0 ||
+      f.rarities.includes(r.it.rarity)) &&
+    (skip === 'substats' ||
+      f.substats.every((k) => r.it.substats.some((s) => s.key === k))) &&
+    (f.wornElsewhere || r.it.equippedOnId === null)
   )
 }
 
-/** Barre collante du mode destruction : décompte + bouton à double clic. */
+function compareRows(a: Row, b: Row, sort: WorkshopFilter['sort']): number {
+  const gain = b.ds - a.ds || b.next.power - a.next.power
+  const rarity = rarityRank(b.it) - rarityRank(a.it)
+  const level = b.it.level - a.it.level
+  if (sort === 'rarity') {
+    return rarity || level || gain
+  }
+  if (sort === 'level') {
+    return level || rarity || gain
+  }
+  return gain
+}
+
+/** Cartes du rail : l'équipe de campagne, puis les récentes hors équipe. */
+function railCards(
+  cardById: Map<string, UserCard>,
+  teamIds: string[],
+  recentIds: string[],
+  currentId: string,
+): { team: UserCard[]; recent: UserCard[] } {
+  const pick = (ids: string[]) =>
+    ids
+      .map((id) => cardById.get(id))
+      .filter((c): c is UserCard => c !== undefined)
+  return {
+    team: pick(teamIds),
+    recent: pick(recentIds.filter((id) => id !== currentId)).slice(
+      0,
+      RECENT_MAX,
+    ),
+  }
+}
+
+/** Plan de l'équipement conseillé et son effet sur la carte. */
+function advicePreview(
+  items: EquipmentInstance[],
+  ctx: LabContext,
+  prio: LabStat[],
+  setDefs: EquipmentSetDefinition[],
+) {
+  const plan = adviseLoadout(items, ctx, prio, SLOT_ORDER).sort(
+    (a, b) =>
+      SLOT_ORDER.indexOf(a.slot as (typeof SLOT_ORDER)[number]) -
+      SLOT_ORDER.indexOf(b.slot as (typeof SLOT_ORDER)[number]),
+  )
+  const planItems = plan.reduce(
+    (acc, piece) => withPiece(acc, piece, ctx.userCardId),
+    items,
+  )
+  return {
+    plan,
+    planTotals: labTotals(planItems, ctx),
+    planActive: activeSetKeys(planItems, ctx.userCardId, setDefs),
+  }
+}
+
+const dot = (color: string | undefined) => <RarityDot color={color ?? ''} />
+
+/** Options des quatre listes à cocher, avec le nombre de pièces de chacune. */
+function buildFilterOptions({
+  t,
+  setDefs,
+  setColor,
+  slotMainStats,
+  countFor,
+}: {
+  t: TFunction
+  setDefs: EquipmentSetDefinition[]
+  setColor: Map<string, string>
+  slotMainStats: SubstatKey[]
+  countFor: (dim: Dim, test: (r: Row) => boolean) => number
+}) {
+  return {
+    setOptions: [
+      {
+        value: ACTIVATES_SET,
+        label: t('collection:workshop.filterActivates'),
+        count: countFor('sets', (r) => r.activates),
+      },
+      ...setDefs.map((def) => ({
+        value: def.key,
+        label: def.label,
+        icon: dot(setColor.get(def.key)),
+        count: countFor('sets', (r) => r.it.setKey === def.key),
+      })),
+    ],
+    mainStatOptions: slotMainStats.map((k) => ({
+      value: k,
+      label: bonusLabel(k),
+      icon: dot(statColorVar(k)),
+      count: countFor('mainStats', (r) => r.it.mainStat === k),
+    })),
+    rarityOptions: RARITY_ORDER.map((r) => ({
+      value: r,
+      label: RARITY_LABEL_FR[r],
+      icon: dot(RARITY_COLOR_VAR[r]),
+      count: countFor('rarities', (row) => row.it.rarity === r),
+    })),
+    substatOptions: SUBSTAT_ORDER.map((k) => ({
+      value: k,
+      label: bonusLabel(k),
+      icon: dot(statColorVar(k)),
+      count: countFor('substats', (r) =>
+        r.it.substats.some((s) => s.key === k),
+      ),
+    })),
+  }
+}
+
+function WorkshopActions({
+  busy,
+  canStrip,
+  confirmStrip,
+  onSwap,
+  onStrip,
+  onStripBlur,
+  onAdvice,
+}: {
+  busy: boolean
+  canStrip: boolean
+  confirmStrip: boolean
+  onSwap: () => void
+  onStrip: () => void
+  onStripBlur: () => void
+  onAdvice: () => void
+}) {
+  const { t } = useTranslation('collection')
+  return (
+    // L'en-tête ne rétrécit pas sa colonne de droite : on borne la largeur
+    // pour que les boutons passent à la ligne sur mobile.
+    <div className="flex max-w-[calc(100vw-3rem)] flex-wrap justify-end gap-2">
+      <Button variant="outline" size="sm" disabled={busy} onClick={onSwap}>
+        <Repeat className="h-4 w-4" />
+        {t('collection:workshop.swapAll')}
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={busy || !canStrip}
+        onClick={onStrip}
+        onBlur={onStripBlur}
+        className="border-[#fecdd3] text-[#be123c] hover:border-[#be123c] hover:bg-[#fff1f2] hover:text-[#be123c]"
+      >
+        <Trash2 className="h-4 w-4" />
+        {confirmStrip
+          ? t('collection:workshop.stripAllConfirm')
+          : t('collection:workshop.stripAll')}
+      </Button>
+      <Button variant="amberSoft" size="sm" disabled={busy} onClick={onAdvice}>
+        <Wand2 className="h-4 w-4" />
+        {t('collection:workshop.adviceTitle')}
+      </Button>
+    </div>
+  )
+}
+
+/** Barre du mode destruction : décompte + bouton à double clic. */
 function DestroyBar({
   count,
   gold,
@@ -825,542 +407,508 @@ function DestroyBar({
   )
 }
 
-// Équiper / remplacer / déséquiper sans ouvrir le détail.
-function RowAction({
-  isCur,
-  slotTaken,
-  takenFrom,
-  busy,
-  onHover,
-  onLeave,
-  onClick,
+function EmptyList({
+  noItems,
+  noMatch,
 }: {
-  isCur: boolean
-  slotTaken: boolean
-  takenFrom: string | null
-  busy: boolean
-  onHover: () => void
-  onLeave: () => void
-  onClick: () => void
+  noItems: boolean
+  noMatch: boolean
 }) {
   const { t } = useTranslation('collection')
-  const label = isCur
-    ? t('collection:workshop.unequip')
-    : slotTaken
-      ? t('collection:workshop.replace')
-      : t('collection:workshop.equip')
-  const Icon = isCur ? X : slotTaken ? Repeat : Plus
-  return (
-    <Button
-      variant={isCur ? 'outline' : 'amber'}
-      size="icon-sm"
-      disabled={busy}
-      aria-label={label}
-      title={
-        takenFrom && !isCur
-          ? label + t('collection:workshop.takenFrom', { name: takenFrom })
-          : label
-      }
-      onMouseEnter={onHover}
-      onMouseLeave={onLeave}
-      onClick={onClick}
-      className="mr-3 shrink-0"
-    >
-      <Icon className="h-4 w-4" />
-    </Button>
-  )
-}
-
-function RowMarker({
-  destroy,
-  checked,
-}: {
-  destroy: boolean
-  checked: boolean
-}) {
-  if (!destroy) {
-    return <span className="w-1 self-stretch rounded bg-[var(--r)]" />
+  if (!noItems && !noMatch) {
+    return null
   }
   return (
-    <span
-      className={cn(
-        'grid h-5 w-5 place-items-center rounded-md border-[1.5px] border-[rgba(27,23,38,0.25)] bg-card text-white',
-        checked && 'border-[#be123c] bg-[#be123c]',
-      )}
-    >
-      {checked && <Check className="h-[13px] w-[13px]" />}
-    </span>
+    <p className="my-2 rounded-[14px] border-[1.5px] border-dashed border-[rgba(27,23,38,0.12)] p-5 text-center text-[13px] text-text-light">
+      {noItems
+        ? t('collection:workshop.emptySlot')
+        : t('collection:workshop.emptyFilter')}
+    </p>
   )
 }
 
-/** Verdict selon les stats visées : Mieux / Moins bien / Équivalent. */
-function Verdict({ ds }: { ds: number }) {
-  const { t } = useTranslation('collection')
-  const up = ds > 0.01
-  const down = ds < -0.01
-  return (
-    <span
-      className={cn(
-        'whitespace-nowrap rounded-full bg-[rgba(27,23,38,0.05)] px-2.5 py-[5px] text-xs font-bold text-[rgba(27,23,38,0.55)]',
-        up && 'bg-[#dcfce7] text-[#15803d]',
-        down && 'bg-[#ffe4e6] text-[#be123c]',
-      )}
-    >
-      {up
-        ? t('collection:workshop.better')
-        : down
-          ? t('collection:workshop.worse')
-          : t('collection:workshop.same')}
-    </span>
-  )
-}
-
-/**
- * Titre de la ligne + résumé (stat de base, sous-stats) + effet de set s'il
- * change. Le résumé est masqué quand le détail est ouvert.
- */
-function PieceSummary({
-  item: it,
-  isCur,
-  open,
-  prio,
-  mainValue,
-  setLabel,
-  fx,
-}: {
-  item: EquipmentInstance
-  isCur: boolean
-  open: boolean
-  prio: LabStat[]
-  mainValue: number
-  setLabel: string | undefined
-  fx: { up: boolean; def: EquipmentSetDefinition } | null
-}) {
-  const { t } = useTranslation('collection')
-  const mainKey = it.mainStat
-  return (
-    <span className="flex min-w-0 flex-col gap-[7px]">
-      <span className="flex flex-wrap items-baseline gap-2">
-        <b className="text-[15px]">{it.name}</b>
-        <span className="font-mono text-xs text-[rgba(27,23,38,0.55)]">
-          {t('collection:workshop.itemLevel', {
-            level: it.level,
-          })}
-        </span>
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[color-mix(in_oklab,var(--r)_75%,var(--text))]">
-          {RARITY_LABEL_FR[it.rarity]}
-        </span>
-        {setLabel && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[color-mix(in_oklab,var(--s)_75%,var(--text))]">
-            <i className="h-2 w-2 rounded-full bg-[var(--s)]" />
-            {setLabel}
-          </span>
-        )}
-        {isCur && (
-          <span className="text-xs font-bold text-[#15803d]">
-            {t('collection:workshop.equipped')}
-          </span>
-        )}
-        {!isCur && it.equippedOnCardName && (
-          <span className="rounded-full bg-[rgba(27,23,38,0.06)] px-2 py-0.5 text-[11.5px] font-semibold text-[rgba(27,23,38,0.6)]">
-            {t('collection:workshop.on', {
-              name: it.equippedOnCardName,
-            })}
-          </span>
-        )}
-      </span>
-      {!open && (
-        <span className="flex flex-wrap items-center gap-[5px]">
-          <span
-            style={
-              {
-                '--c': statColorVar(mainKey),
-              } as React.CSSProperties
-            }
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[color-mix(in_oklab,var(--c)_14%,white)] py-1 pl-2 pr-[9px] font-mono text-[12.5px] font-extrabold text-[color-mix(in_oklab,var(--c)_80%,var(--text))] shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--c)_40%,white)]"
-          >
-            <i className="h-1.5 w-1.5 rounded-full bg-[var(--c)]" />
-            {bonusText(mainKey, mainValue)}
-          </span>
-          {it.substats.length > 0 && (
-            <span className="mx-[3px] h-[18px] w-px bg-[rgba(27,23,38,0.14)]" />
-          )}
-          {it.substats.map((s) => (
-            <span
-              key={s.key}
-              style={
-                {
-                  '--c': statColorVar(s.key),
-                } as React.CSSProperties
-              }
-              className={cn(
-                'inline-flex items-center gap-[5px] whitespace-nowrap rounded-[7px] bg-[#f6f4ef] py-[3px] pl-[7px] pr-2 font-mono text-[11.5px] font-semibold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]',
-                prio.includes(bonusStat(s.key)) &&
-                  'bg-[color-mix(in_oklab,var(--c)_10%,white)] font-extrabold',
-              )}
-            >
-              <i className="h-1.5 w-1.5 rounded-full bg-[var(--c)]" />
-              {bonusText(s.key, s.value)}
-            </span>
-          ))}
-        </span>
-      )}
-      {fx && (
-        <span className="flex items-center gap-[7px] text-[12.5px] font-bold">
-          <i className="h-2 w-2 shrink-0 rounded-full bg-[var(--s)]" />
-          {fx.up ? (
-            <span className="text-[#15803d]">
-              {t('collection:workshop.activates', {
-                set: fx.def.label,
-                bonus: fx.def.bonus.label,
-              })}
-            </span>
-          ) : (
-            <span className="text-[#be123c]">
-              {t('collection:workshop.breaks', {
-                set: fx.def.label,
-                bonus: fx.def.bonus.label,
-              })}
-            </span>
-          )}
-        </span>
-      )}
-    </span>
-  )
-}
-
-function PieceDetail({
-  item,
-  mainValue,
-  gold,
-  busy,
-  highlight,
-  maxSubstats,
-  milestone,
-  sellGold,
-  confirmSell,
-  onUpgrade,
-  onSell,
-}: {
-  item: EquipmentInstance
-  mainValue: number
-  gold: number
-  busy: boolean
-  highlight: string | null
-  maxSubstats: number
-  milestone: number
-  sellGold: number
-  confirmSell: boolean
-  onUpgrade: () => void
-  onSell: () => void
-}) {
-  const { t } = useTranslation('collection')
+export function EquipmentWorkshop({
+  userCard,
+  cards,
+  slot,
+  onSlotChange,
+  onCardChange,
+}: Props) {
+  const { t } = useTranslation(['collection', 'common', 'equipment'])
+  const { toast } = useToast()
   const locale = currentLocale()
-  const worn = item.equippedOnId !== null
-  // Coût renvoyé par le serveur, remise d'équipe incluse ; null au niveau max.
-  const cost = item.nextUpgradeCost
-  const nextIsMilestone = cost !== null && (item.level + 1) % milestone === 0
-  // Clés positionnelles : les emplacements libres n'ont pas d'identité.
-  const freeKeys = Array.from(
-    { length: Math.max(0, maxSubstats - item.substats.length) },
-    (_, i) => `free-${item.substats.length + i}`,
-  )
-
-  const line = (key: string, value: number, hl: boolean) => (
-    <li
-      key={key}
-      style={{ '--c': statColorVar(key) } as React.CSSProperties}
-      className={cn(
-        'flex items-center gap-2 rounded-[7px] px-2 py-[3px] font-mono text-[13px] font-bold uppercase tracking-[0.02em] text-[color-mix(in_oklab,var(--c)_78%,var(--text))]',
-        hl && 'bg-primary/15',
-      )}
-    >
-      <i className="h-[7px] w-[7px] rounded-full bg-[var(--c)]" />
-      {bonusText(key, value)}
-    </li>
-  )
-
-  return (
-    <div className="grid grid-cols-1 gap-[18px] border-t border-dashed border-[rgba(27,23,38,0.1)] px-4 pb-4 pt-3.5 md:grid-cols-[minmax(0,1fr)_210px] md:pl-[26px]">
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <span className={KICKER}>{t('collection:workshop.baseBonus')}</span>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {line(item.mainStat, mainValue, false)}
-          </ul>
-        </div>
-        <div>
-          <span className={KICKER}>{t('collection:workshop.substats')}</span>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {item.substats.map((s) =>
-              line(s.key, s.value, highlight === s.key),
-            )}
-            {freeKeys.map((key) => (
-              <li
-                key={key}
-                className="rounded-[7px] border border-dashed border-[rgba(27,23,38,0.14)] px-2 py-[3px] text-xs text-[rgba(27,23,38,0.35)]"
-              >
-                {t('collection:workshop.emptySub')}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Button
-          variant="outline"
-          disabled={busy || cost === null || gold < cost}
-          onClick={onUpgrade}
-          title={
-            nextIsMilestone
-              ? item.substats.length >= maxSubstats
-                ? t('collection:workshop.upgradeHintImproved')
-                : t('collection:workshop.upgradeHintNew')
-              : undefined
-          }
-          className={ACT}
-        >
-          {cost === null ? (
-            t('collection:workshop.maxLevel')
-          ) : (
-            <>
-              <span>
-                {t('collection:workshop.upgrade', { level: item.level + 1 })}
-              </span>
-              <span className="font-mono text-xs text-[#b45309]">
-                {t('collection:workshop.upgradeCost', {
-                  amount: formatNumber(cost, locale),
-                })}
-              </span>
-              {nextIsMilestone && (
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-              )}
-            </>
-          )}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={busy || worn}
-          onClick={onSell}
-          className={cn(
-            ACT,
-            'border-[#fecdd3] bg-[#fff1f2] text-[#be123c] hover:border-[#be123c] hover:bg-[#ffe4e6] hover:text-[#be123c]',
-          )}
-        >
-          {confirmSell
-            ? t('collection:workshop.sellConfirm', {
-                amount: formatNumber(sellGold, locale),
-              })
-            : t('collection:workshop.sell', {
-                amount: formatNumber(sellGold, locale),
-              })}
-        </Button>
-        {worn && (
-          <p className="text-center text-xs text-text-light">
-            {t('collection:workshop.unequipToSell')}
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function StatsPanel({
-  cur,
-  prev,
-  base,
-  prio,
-  shownItems,
-  userCardId,
-  setDefs,
-  setColor,
-}: {
-  cur: LabTotals
-  prev: LabTotals | null
-  base: LabTotals
-  prio: LabStat[]
-  shownItems: EquipmentInstance[]
-  userCardId: string
-  setDefs: EquipmentSetDefinition[]
-  setColor: Map<string, string>
-}) {
-  const { t } = useTranslation('collection')
-  const locale = currentLocale()
-  const show = prev ?? cur
+  const { card } = userCard
+  const { data: equip } = useEquipmentList()
+  const { data: setsData } = useEquipmentSets()
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
-  const defHint = defReductionHint(show.def, economy.combat.defenseK, locale)
+  const { data: teamData } = useCombatTeam(CAMPAIGN_TEAM_KEY)
+  const salvageGold = useSalvageGold()
+  const setColor = useSetColorByKey()
+  const gold = useAuthStore((s) => s.user?.gold ?? 0)
+  const recentIds = useRecentCards(userCard.id)
+
+  const equipItem = useEquipItem()
+  const unequipItem = useUnequipItem()
+  const unequipAll = useUnequipAll()
+  const applyLoadout = useApplyLoadout()
+  const upgradeItem = useUpgradeItem()
+  const salvage = useSalvageItems()
+  const busy = [
+    equipItem,
+    unequipItem,
+    unequipAll,
+    applyLoadout,
+    upgradeItem,
+    salvage,
+  ].some((m) => m.isPending)
+
+  const advice = adviceFor(card)
+  const [prio, setPrio] = useState<LabStat[]>(advice.prio)
+  const [filter, setFilter] = useState<WorkshopFilter>(DEFAULT_FILTER)
+  // Les stats principales dépendent de l'emplacement : on repart à zéro à
+  // chaque changement, quelle qu'en soit l'origine (tuile ou URL).
+  useResetOnChange(slot, () => setFilter((f) => ({ ...f, mainStats: [] })))
+  // Les stats visées suivent la carte ouverte.
+  useResetOnChange(userCard.id, () => setPrio(advice.prio))
+  const [selId, setSelId] = useState<string | null>(null)
+  const [hovId, setHovId] = useState<string | null>(null)
+  const [destroy, setDestroy] = useState(false)
+  const [checked, setChecked] = useState<string[]>([])
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const [highlight, setHighlight] = useState<SubstatHighlight | null>(null)
+  const [swapOpen, setSwapOpen] = useState(false)
+  const [adviceOpen, setAdviceOpen] = useState(false)
+
+  const items = equip?.items ?? []
+  const setDefs = setsData?.sets ?? []
   const setDef = new Map<string, EquipmentSetDefinition>(
     setDefs.map((d) => [d.key, d]),
   )
-  // Tous les sets, toujours dans le même ordre : la hauteur du panneau ne
-  // dépend pas du survol. Sinon une ligne qui apparaît à l'aperçu agrandit la
-  // page, décale le défilement et fait sauter la pièce sous le curseur.
-  const worn = activeSetsForCard(
-    shownItems
-      .filter((i) => i.equippedOnId === userCardId)
-      .map((i) => i.setKey),
+  const ucId = userCard.id
+  const cardById = new Map(cards.map((c) => [c.id, c]))
+  const { team, recent } = railCards(
+    cardById,
+    teamData?.team.map((u) => u.userCardId) ?? [],
+    recentIds,
+    ucId,
+  )
+
+  const ctx: LabContext = {
+    card,
+    level: userCard.level,
+    finishes: userCard.finishes,
+    palier: userCard.palier,
+    userCardId: ucId,
+    levelScale: economy.equip.levelScale,
+    curve: economy.card,
     setDefs,
+    baseline: {
+      critRate: economy.combat.baseCritRate,
+      critDmg: economy.combat.baseCritDmg,
+      armorPen: economy.combat.baseArmorPen,
+      lifesteal: economy.combat.baseLifesteal,
+    },
+  }
+  const mainValueOf = (it: EquipmentInstance) =>
+    scaledBaseBonus(
+      it.bonuses[it.mainStat] ?? 0,
+      it.level,
+      economy.equip.levelScale,
+      it.baseBoost,
+    )
+
+  const cur = labTotals(items, ctx)
+  const base = labBase(ctx)
+  const curActive = activeSetKeys(items, ucId, setDefs)
+
+  const bySlot = new Map(
+    items.filter((i) => i.equippedOnId === ucId).map((i) => [i.slot, i]),
   )
-  const sets = setDefs.map(
-    (def) =>
-      worn.find((w) => w.key === def.key) ?? {
-        key: def.key,
-        label: def.label,
-        count: 0,
-        pieces: def.pieces,
-        active: false,
+  const wornHere = bySlot.get(slot)
+  const slotItems = items.filter((i) => i.slot === slot && i !== wornHere)
+  const allRows: Row[] = slotItems.map((it) => {
+    const simItems = withPiece(items, it, ucId)
+    const next = labTotals(simItems, ctx)
+    const fx = setEffect(
+      curActive,
+      activeSetKeys(simItems, ucId, setDefs),
+      setDef,
+    )
+    return {
+      it,
+      simItems,
+      next,
+      ds: prioScore(next, cur, prio),
+      activates: fx?.up === true,
+      fx,
+      gain: gainOf(next, cur),
+    }
+  })
+
+  // Une option de filtre compte les pièces qui passeraient tous les AUTRES filtres.
+  const passes = (r: Row, skip?: Dim) => rowPasses(r, filter, skip)
+  const countFor = (dim: Dim, test: (r: Row) => boolean) =>
+    allRows.filter((r) => passes(r, dim) && test(r)).length
+
+  const sortedRows = allRows
+    .filter((r) => passes(r))
+    .sort((a, b) => compareRows(a, b, filter.sort))
+
+  // Tant qu'une pièce est ouverte, l'ordre se fige : « Améliorer » change son
+  // gain, et le tri la faisait sauter ailleurs — le bouton fuyait sous le
+  // curseur. L'ordre se recalcule à la fermeture, ou si tri ou filtres changent.
+  const rows = useFrozenOrder(
+    sortedRows,
+    JSON.stringify([slot, filter, prio, ucId]),
+    selId !== null,
+  )
+
+  // Aperçu : la pièce survolée, sinon celle ouverte — hors pièce déjà portée ici.
+  const previewRow = destroy
+    ? undefined
+    : allRows.find((r) => r.it.id === (hovId ?? selId))
+  const prev = previewRow?.next ?? null
+  const shownItems = previewRow?.simItems ?? items
+
+  const { plan, planTotals, planActive } = adviceOpen
+    ? advicePreview(items, ctx, prio, setDefs)
+    : { plan: [], planTotals: cur, planActive: curActive }
+
+  const changeSlot = (s: EquipmentSlot) => {
+    setSelId(null)
+    setHovId(null)
+    setChecked([])
+    setDestroy(false)
+    setConfirm(null)
+    onSlotChange(s)
+  }
+
+  const toggleRow = (id: string) => {
+    setConfirm(null)
+    if (destroy) {
+      setChecked((c) =>
+        c.includes(id) ? c.filter((x) => x !== id) : [...c, id],
+      )
+    } else {
+      setSelId((c) => (c === id ? null : id))
+    }
+  }
+
+  const onUpgradeSuccess =
+    (itemId: string) => (res: { milestone: EquipmentMilestone | null }) => {
+      if (!res.milestone) {
+        return
+      }
+      setHighlight({
+        itemId,
+        key: res.milestone.key,
+        type: res.milestone.type,
+        rolledValue: res.milestone.rolledValue,
+      })
+      toast({
+        title:
+          res.milestone.type === 'added'
+            ? t('collection:workshop.toastNewSubstat')
+            : t('collection:workshop.toastImprovedSubstat'),
+        message: bonusText(res.milestone.key, res.milestone.rolledValue),
+        severity: TOAST_SEVERITY.SUCCESS,
+      })
+    }
+
+  const doSalvage = (ids: string[]) => {
+    salvage.mutate(ids, {
+      onSuccess: (res) => {
+        toast({
+          title: t('collection:workshop.toastDestroyedTitle'),
+          message: t('collection:workshop.toastDestroyedMessage', {
+            count: res.destroyedCount,
+            amount: formatNumber(res.goldEarned, locale),
+          }),
+          severity: TOAST_SEVERITY.SUCCESS,
+        })
+        setChecked([])
+        setConfirm(null)
+        setDestroy(false)
+        if (selId !== null && ids.includes(selId)) {
+          setSelId(null)
+        }
       },
-  )
-  const row =
-    'grid grid-cols-[8px_minmax(0,1fr)_44px_50px_50px_46px] items-center gap-1.5'
-  const head =
-    'text-right font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[rgba(27,23,38,0.4)]'
+    })
+  }
+
+  const equipPiece = (it: EquipmentInstance) => {
+    setHovId(null)
+    setSelId(null)
+    equipItem.mutate({ userEquipmentId: it.id, targetUserCardId: ucId })
+  }
+
+  const renderRow = (r: Row | null, it: EquipmentInstance, isCur: boolean) => {
+    const open = !destroy && selId === it.id
+    return (
+      <PieceRow
+        key={it.id}
+        item={it}
+        isCur={isCur}
+        open={open}
+        gain={r?.gain ?? null}
+        fx={r?.fx ?? null}
+        mainValue={mainValueOf(it)}
+        setLabel={setDef.get(it.setKey)?.label}
+        setColor={setColor.get(it.setKey)}
+        wornBy={cardById.get(it.equippedOnId ?? '')}
+        highlight={highlight}
+        maxSubstats={economy.equip.maxSubstats}
+        busy={busy}
+        slotTaken={wornHere !== undefined}
+        destroy={destroy && !isCur}
+        checked={checked.includes(it.id)}
+        onToggle={() => toggleRow(it.id)}
+        onHover={(on) => !destroy && setHovId(on && !isCur ? it.id : null)}
+        onAction={() => (isCur ? unequipItem.mutate(it.id) : equipPiece(it))}
+        detail={
+          <PieceDetail
+            item={it}
+            isCur={isCur}
+            mainValue={mainValueOf(it)}
+            levelScale={economy.equip.levelScale}
+            milestone={economy.equip.substatMilestone}
+            maxLevel={economy.equip.maxLevel}
+            maxSubstats={economy.equip.maxSubstats}
+            gold={gold}
+            busy={busy}
+            slotTaken={wornHere !== undefined}
+            sellGold={salvageGold([it])}
+            confirmSell={confirm === it.id}
+            onUpgrade={() => {
+              setHighlight(null)
+              upgradeItem.mutate(it.id, { onSuccess: onUpgradeSuccess(it.id) })
+            }}
+            onEquip={() => equipPiece(it)}
+            onSell={() =>
+              confirm === it.id ? doSalvage([it.id]) : setConfirm(it.id)
+            }
+          />
+        }
+      />
+    )
+  }
+
+  const stripAll = () => {
+    if (confirm !== 'strip') {
+      setConfirm('strip')
+      return
+    }
+    setConfirm(null)
+    unequipAll.mutate(ucId, {
+      onSuccess: () =>
+        toast({
+          title: t('collection:workshop.toastStripped'),
+          severity: TOAST_SEVERITY.SUCCESS,
+        }),
+    })
+  }
+
+  const filterOptions = buildFilterOptions({
+    t,
+    setDefs,
+    setColor,
+    slotMainStats: [
+      ...new Set(items.filter((i) => i.slot === slot).map((i) => i.mainStat)),
+    ],
+    countFor,
+  })
+  const checkedGold = salvageGold(items.filter((i) => checked.includes(i.id)))
 
   return (
-    <Card
-      className={cn(
-        PANEL,
-        'flex flex-col gap-3.5 p-[22px] min-[980px]:col-span-2 min-[1180px]:sticky min-[1180px]:top-5 min-[1180px]:col-span-1',
-      )}
-    >
-      <div className="flex items-center gap-2.5 rounded-[14px] border border-[#fde4b0] bg-[#fff7e6] px-3.5 py-3">
-        <span className={KICKER}>{t('collection:workshop.power')}</span>
-        <b className="ml-auto font-display text-[30px] font-extrabold leading-none text-[#d97706]">
-          {formatNumber(show.power, locale)}
-        </b>
-        {prev && <Delta v={prev.power - cur.power} />}
-      </div>
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[96px_minmax(0,1fr)]">
+      <WorkshopRail
+        current={userCard}
+        team={team}
+        recent={recent}
+        items={items}
+        onPick={(id) => {
+          setSelId(null)
+          setHovId(null)
+          setHighlight(null)
+          setConfirm(null)
+          onCardChange(id)
+        }}
+      />
 
-      <ul className="flex flex-col gap-0.5">
-        <li
-          className={cn(
-            row,
-            'mb-0.5 border-b border-[rgba(27,23,38,0.07)] px-2 pb-1',
-          )}
-        >
-          <span />
-          <span className={cn(head, 'text-left')}>
-            {t('collection:workshop.colStat')}
-          </span>
-          <span className={head}>{t('collection:workshop.colBase')}</span>
-          <span className={head}>{t('collection:workshop.colEquip')}</span>
-          <span className={head}>{t('collection:workshop.colTotal')}</span>
-          <span className={head}>
-            {prev ? t('collection:workshop.colPreview') : ''}
-          </span>
-        </li>
-        {LAB_STATS.map((k) => {
-          const pi = prio.indexOf(k)
-          const g = show[k] - base[k]
-          return (
-            <li
-              key={k}
-              style={{ '--c': statColorVar(k) } as React.CSSProperties}
-              className={cn(
-                row,
-                'rounded-[9px] px-2 py-1.5 text-sm',
-                pi >= 0 && 'bg-[color-mix(in_oklab,var(--c)_7%,white)]',
-              )}
-            >
-              <i className="h-2 w-2 rounded-full bg-[var(--c)]" />
-              <span
-                className={cn(
-                  'flex min-w-0 items-center gap-[5px] truncate text-[13px] text-[rgba(27,23,38,0.65)]',
-                  pi >= 0 && 'font-semibold text-text',
-                )}
-              >
-                {STAT_LABEL[k]}
-                {pi >= 0 && (
-                  <em className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[var(--c)] font-mono text-[10px] font-bold not-italic text-white">
-                    {pi + 1}
-                  </em>
-                )}
-              </span>
-              <span className="whitespace-nowrap text-right font-mono text-[12.5px] tabular-nums text-[rgba(27,23,38,0.5)]">
-                {fmt(k, base[k])}
-              </span>
-              <span
-                className={cn(
-                  'whitespace-nowrap text-right font-mono text-[12.5px] tabular-nums text-[rgba(27,23,38,0.3)]',
-                  g > 0 &&
-                    'font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]',
-                )}
-              >
-                {g > 0 ? `+${fmt(k, g)}` : '—'}
-              </span>
-              <Tooltip content={k === 'def' ? defHint : undefined}>
-                <b className="text-right font-display text-[15px] font-extrabold tabular-nums">
-                  {fmt(k, show[k])}
-                </b>
-              </Tooltip>
-              <span className="text-right">
-                {prev && <Delta v={prev[k] - cur[k]} k={k} />}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="flex min-w-0 flex-col gap-5">
+        <PageHeader
+          breadcrumbs={[
+            { label: 'Gachapon', to: '/play' },
+            {
+              label: t('collection:page.breadcrumbCollection'),
+              to: '/collection',
+            },
+            {
+              label: card.name,
+              to: '/collection',
+              search: { card: card.id },
+            },
+            { label: t('collection:workshop.breadcrumb') },
+          ]}
+          title={t('collection:workshop.title', { name: card.name })}
+          subtitle={t('collection:workshop.meta', {
+            set: card.set.name,
+            rarity: RARITY_LABEL_FR[card.rarity],
+            level: userCard.level,
+            count: bySlot.size,
+            total: SLOT_ORDER.length,
+          })}
+          right={
+            <WorkshopActions
+              busy={busy}
+              canStrip={bySlot.size > 0}
+              confirmStrip={confirm === 'strip'}
+              onSwap={() => setSwapOpen(true)}
+              onStrip={stripAll}
+              onStripBlur={() => confirm === 'strip' && setConfirm(null)}
+              onAdvice={() => setAdviceOpen(true)}
+            />
+          }
+        />
 
-      <div className="flex flex-col gap-1.5 border-t border-[rgba(27,23,38,0.07)] pt-3">
-        <span className={KICKER}>{t('collection:workshop.sets')}</span>
-        {sets.map((s) => {
-          const n = Math.min(s.count, s.pieces)
-          return (
-            <div
-              key={s.key}
-              style={{ '--s': setColor.get(s.key) } as React.CSSProperties}
-              className={cn(
-                'grid grid-cols-[minmax(0,1fr)_auto_30px] items-center gap-2.5 py-1 text-[13.5px]',
-                s.count === 0 && 'opacity-45',
-              )}
-            >
-              <span
+        <Card className={cn(PANEL, 'p-3.5')}>
+          <SlotTiles
+            bySlot={bySlot}
+            slot={slot}
+            mainValueOf={mainValueOf}
+            setColor={setColor}
+            onSlot={changeSlot}
+          />
+        </Card>
+
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <Card className={cn(PANEL, 'flex min-w-0 flex-col gap-2 p-5')}>
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <h2 className="font-display text-xl font-extrabold -tracking-[0.01em]">
+                {SLOT_LABELS[slot]}
+              </h2>
+              <span className="text-[13px] text-text-light">
+                {t('collection:workshop.pieceCount', { count: rows.length })}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
                 className={cn(
-                  'flex items-center gap-1 truncate text-[rgba(27,23,38,0.55)]',
-                  s.active &&
-                    'font-bold text-[color-mix(in_oklab,var(--s)_75%,var(--text))]',
+                  'ml-auto h-7 px-1.5 text-[13px] font-bold',
+                  destroy ? 'text-[#be123c]' : 'text-[#b45309]',
                 )}
+                onClick={() => {
+                  setDestroy((d) => !d)
+                  setChecked([])
+                  setConfirm(null)
+                  setSelId(null)
+                }}
               >
-                {s.active && <Check className="h-3 w-3 shrink-0" />}
-                <b className="text-text">{s.label}</b>
-                <span>: {setDef.get(s.key)?.bonus.label}</span>
-              </span>
-              <span className="inline-flex gap-[3px]">
-                {SEGMENT_KEYS.slice(0, s.pieces).map((key, i) => (
-                  <i
-                    key={key}
-                    className={cn(
-                      'h-1.5 w-3.5 rounded-[3px]',
-                      i < n
-                        ? 'bg-[var(--s)]'
-                        : 'bg-[color-mix(in_oklab,var(--s)_16%,white)]',
-                    )}
-                  />
-                ))}
-              </span>
-              <span
-                className={cn(
-                  'text-right font-mono text-xs',
-                  s.active &&
-                    'font-bold text-[color-mix(in_oklab,var(--s)_75%,var(--text))]',
-                )}
-              >
-                {n}/{s.pieces}
-              </span>
+                {destroy
+                  ? t('collection:workshop.cancel')
+                  : t('collection:workshop.destroyMode')}
+              </Button>
             </div>
-          )
-        })}
+
+            {/* Pièce équipée : épinglée, hors filtres. */}
+            {wornHere ? (
+              renderRow(null, wornHere, true)
+            ) : (
+              <p className="rounded-[14px] border-[1.5px] border-dashed border-[rgba(27,23,38,0.15)] bg-[#faf8f4] px-4 py-3 text-[13px] text-text-light">
+                <b className="text-text">
+                  {t('collection:workshop.slotEmptyTitle', {
+                    slot: SLOT_LABELS[slot],
+                  })}
+                </b>{' '}
+                {t('collection:workshop.slotEmptyHint')}
+              </p>
+            )}
+
+            <div className="my-1.5">
+              <WorkshopFilters
+                filter={filter}
+                onChange={setFilter}
+                {...filterOptions}
+              />
+            </div>
+
+            <EmptyList
+              noItems={slotItems.length === 0}
+              noMatch={rows.length === 0}
+            />
+
+            {/* Liste bornée : l'en-tête et les filtres restent en vue. */}
+            <div className="-mx-1 flex max-h-[640px] flex-col gap-2 overflow-y-auto overscroll-contain px-1 py-1">
+              {rows.map((r) => renderRow(r, r.it, false))}
+            </div>
+
+            {destroy && (
+              <DestroyBar
+                count={checked.length}
+                gold={checkedGold}
+                confirming={confirm === 'batch'}
+                busy={busy}
+                onClick={() =>
+                  confirm === 'batch' ? doSalvage(checked) : setConfirm('batch')
+                }
+              />
+            )}
+          </Card>
+
+          <WorkshopStats
+            cur={cur}
+            prev={prev}
+            previewName={previewRow?.it.name ?? null}
+            base={base}
+            prio={prio}
+            onTogglePrio={(k) => setPrio((p) => togglePrio(p, k))}
+            adviceRole={advice.role}
+            isDefaultPrio={prio.join() === advice.prio.join()}
+            onResetPrio={() => setPrio(advice.prio)}
+            shownItems={shownItems}
+            userCardId={ucId}
+            setDefs={setDefs}
+            setColor={setColor}
+          />
+        </div>
       </div>
 
-      {/* Toujours rendu (masqué hors aperçu) : le panneau garde sa hauteur. */}
-      <p
-        className={cn(
-          'text-center text-xs font-semibold text-[#b45309]',
-          !prev && 'invisible',
-        )}
-      >
-        {t('collection:workshop.previewHint')}
-      </p>
-    </Card>
+      {swapOpen && (
+        <SwapEquipmentPopup
+          userCardId={ucId}
+          onClose={() => setSwapOpen(false)}
+        />
+      )}
+      {adviceOpen && (
+        <AdvicePopup
+          cardName={card.name}
+          plan={plan}
+          worn={bySlot}
+          cur={cur}
+          next={planTotals}
+          setsGained={planActive
+            .filter((k) => !curActive.includes(k))
+            .map((k) => setDef.get(k))
+            .filter((d): d is EquipmentSetDefinition => d !== undefined)}
+          mainValueOf={mainValueOf}
+          busy={busy}
+          onApply={() =>
+            applyLoadout.mutate(
+              { userCardId: ucId, userEquipmentIds: plan.map((p) => p.id) },
+              {
+                onSuccess: () => {
+                  setAdviceOpen(false)
+                  toast({
+                    title: t('collection:workshop.toastAdviceApplied'),
+                    severity: TOAST_SEVERITY.SUCCESS,
+                  })
+                },
+              },
+            )
+          }
+          onClose={() => setAdviceOpen(false)}
+        />
+      )}
+    </div>
   )
 }

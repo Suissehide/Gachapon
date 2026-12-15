@@ -14,6 +14,8 @@ export interface SelectProps extends RadixUiSelect.SelectProps {
   placeholder?: string
   className?: string
   clearable?: boolean
+  /** Libellé affiché dans le déclencheur, devant la valeur (« Trier : Gain »). */
+  prefix?: string
 }
 interface CheckboxProps extends React.InputHTMLAttributes<HTMLInputElement> {
   /** Sélection partielle (case « tout » d'une liste) : affiche un tiret. */
@@ -65,6 +67,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       value,
       onValueChange,
       clearable = true,
+      prefix,
       ...props
     },
     ref,
@@ -93,7 +96,16 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               className,
             )}
           >
-            <RadixUiSelect.Value placeholder={placeholder} />
+            {prefix ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-text-light">{prefix}</span>
+                <span className="font-semibold">
+                  <RadixUiSelect.Value placeholder={placeholder} />
+                </span>
+              </span>
+            ) : (
+              <RadixUiSelect.Value placeholder={placeholder} />
+            )}
             <RadixUiSelect.Icon asChild>
               <ChevronDown className="ml-2 h-4 w-4 text-text-light" />
             </RadixUiSelect.Icon>

@@ -9,6 +9,8 @@ export type SelectMultiOption = {
   value: string
   label: string
   icon?: React.ReactNode
+  /** Nombre d'éléments derrière l'option, affiché à droite (0 = estompée). */
+  count?: number
 }
 
 /**
@@ -29,6 +31,8 @@ export function SelectMulti({
   placeholder,
   className,
   disabled,
+  prefix,
+  inline = false,
 }: {
   id?: string
   options: SelectMultiOption[]
@@ -38,6 +42,10 @@ export function SelectMulti({
   placeholder?: string
   className?: string
   disabled?: boolean
+  /** Libellé affiché dans le déclencheur, devant la valeur (« Set : Tous »). */
+  prefix?: string
+  /** Largeur ajustée au contenu, pour une barre de filtres sur une ligne. */
+  inline?: boolean
 }) {
   const { t } = useTranslation('common')
   const effectivePlaceholder = placeholder ?? t('selectMulti.all')
@@ -48,7 +56,7 @@ export function SelectMulti({
     onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])
 
   return (
-    <div className="relative w-full">
+    <div className={cn('relative', inline ? 'w-auto' : 'w-full')}>
       <Popover.Root>
         <Popover.Trigger asChild>
           <button
@@ -57,15 +65,19 @@ export function SelectMulti({
             disabled={disabled}
             className={cn(
               'inline-flex h-[36px] w-full items-center justify-between rounded-md border border-border bg-input px-3 py-2 text-sm text-text',
+              inline && 'w-auto gap-1.5 pr-2',
+              inline && value.length > 0 && 'border-primary/50 bg-primary/10',
               'transition-colors focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring',
               disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
               className,
             )}
           >
+            {prefix && <span className="text-text-light">{prefix}</span>}
             <span
               className={cn(
                 'inline-flex min-w-0 items-center gap-2 truncate',
-                selected.length === 0 && 'text-text-light',
+                selected.length === 0 && !prefix && 'text-text-light',
+                prefix && 'font-semibold',
               )}
             >
               {only?.icon}
@@ -92,12 +104,20 @@ export function SelectMulti({
                   key={option.value}
                   type="button"
                   onClick={() => toggle(option.value)}
-                  className="relative flex w-full cursor-pointer select-none items-center rounded px-2 py-1.5 text-left text-sm text-text hover:bg-muted focus:bg-muted focus:outline-none"
+                  className={cn(
+                    'relative flex w-full cursor-pointer select-none items-center rounded px-2 py-1.5 pr-8 text-left text-sm text-text hover:bg-muted focus:bg-muted focus:outline-none',
+                    option.count === 0 && !checked && 'opacity-45',
+                  )}
                 >
                   <span className="inline-flex items-center gap-2">
                     {option.icon}
                     {option.label}
                   </span>
+                  {option.count !== undefined && (
+                    <span className="ml-auto pl-4 font-mono text-[11px] text-text-light">
+                      {option.count}
+                    </span>
+                  )}
                   {checked && (
                     <Check className="absolute right-2 h-4 w-4 text-primary" />
                   )}
@@ -108,7 +128,7 @@ export function SelectMulti({
         </Popover.Portal>
       </Popover.Root>
 
-      {value.length > 0 && (
+      {value.length > 0 && !inline && (
         <button
           type="button"
           aria-label={t('selectMulti.clearFilter')}
