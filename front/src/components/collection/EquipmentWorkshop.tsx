@@ -782,7 +782,7 @@ export function EquipmentWorkshop({
           />
         </Card>
 
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-5">
           <Card className={cn(PANEL, 'flex min-w-0 flex-col gap-2 p-5')}>
             <div className="flex flex-wrap items-baseline gap-2.5">
               <h2 className="font-display text-xl font-extrabold -tracking-[0.01em]">

@@ -99,12 +99,14 @@ export function WorkshopStats({
   )
   const activeCount = worn.filter((s) => s.active).length
   const row =
-    'grid grid-cols-[8px_minmax(0,1fr)_44px_50px_50px_46px] items-center gap-1.5'
+    'grid grid-cols-[8px_minmax(0,1fr)_38px_46px_54px_38px] items-center gap-1 xl:grid-cols-[8px_minmax(0,1fr)_44px_50px_50px_46px] xl:gap-1.5'
   const head =
     'text-right font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[rgba(27,23,38,0.4)]'
 
   return (
-    <Card className={cn(PANEL, 'flex flex-col gap-3 p-5 lg:sticky lg:top-5')}>
+    <Card
+      className={cn(PANEL, 'flex flex-col gap-3 p-4 md:sticky md:top-5 xl:p-5')}
+    >
       {/* Hauteur fixe : l'aperçu ne décale pas le panneau. */}
       <div className="flex h-6 min-w-0 items-center justify-between gap-2">
         <span className={KICKER}>{t('collection:workshop.statsTitle')}</span>
@@ -127,7 +129,7 @@ export function WorkshopStats({
         <li
           className={cn(
             row,
-            'mb-0.5 border-b border-[rgba(27,23,38,0.07)] px-2 pb-1',
+            'mb-0.5 border-b border-[rgba(27,23,38,0.07)] px-1.5 pb-1 xl:px-2',
           )}
         >
           <span />
@@ -154,7 +156,7 @@ export function WorkshopStats({
                 style={{ '--c': statColorVar(k) } as React.CSSProperties}
                 className={cn(
                   row,
-                  'w-full justify-normal rounded-[9px] px-2 py-1.5 text-sm font-normal text-text hover:bg-[rgba(27,23,38,0.04)]',
+                  'w-full justify-normal rounded-[9px] px-1.5 py-1.5 xl:px-2 text-sm font-normal text-text hover:bg-[rgba(27,23,38,0.04)]',
                   pi >= 0 && 'bg-[color-mix(in_oklab,var(--c)_7%,white)]',
                   changed && 'bg-[#fffbeb]',
                 )}
@@ -186,7 +188,7 @@ export function WorkshopStats({
                   {g > 0 ? `+${fmt(k, g)}` : '—'}
                 </span>
                 <Tooltip content={k === 'def' ? defHint : undefined}>
-                  <b className="text-right font-display text-[15px] font-extrabold tabular-nums">
+                  <b className="whitespace-nowrap text-right font-display text-[14px] font-extrabold tabular-nums xl:text-[15px]">
                     {fmt(k, show[k])}
                   </b>
                 </Tooltip>

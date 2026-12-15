@@ -44,7 +44,7 @@
     "searchAria": "Chercher une pièce par nom ou set"
   },
   "sort": {
-    "gain": "Meilleur gain",
+    "gain": "Gain",
     "default": "Plus récentes",
     "rarity": "Rareté",
     "level": "Niveau",
