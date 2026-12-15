@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { Repeat, ShieldOff, Wand2, Zap } from 'lucide-react'
+import { Repeat, ShieldOff, Trash2, Wand2, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -799,8 +799,8 @@ export function EquipmentWorkshop({
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  'ml-auto h-7 px-1.5 text-[13px] font-bold',
-                  destroy ? 'text-[#be123c]' : 'text-[#b45309]',
+                  'ml-auto h-7 gap-1.5 px-1.5 text-[13px] font-bold text-[#be123c] hover:bg-[#fff1f2] hover:text-[#be123c]',
+                  destroy && 'text-text-light hover:bg-muted hover:text-text',
                 )}
                 onClick={() => {
                   setDestroy((d) => !d)
@@ -809,9 +809,14 @@ export function EquipmentWorkshop({
                   setSelId(null)
                 }}
               >
-                {destroy
-                  ? t('collection:workshop.cancel')
-                  : t('collection:workshop.destroyMode')}
+                {destroy ? (
+                  t('collection:workshop.cancel')
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {t('collection:workshop.destroyMode')}
+                  </>
+                )}
               </Button>
             </div>
 
