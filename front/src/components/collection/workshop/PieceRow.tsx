@@ -354,7 +354,7 @@ export function PieceRow(p: RowProps) {
               maxSubstats={p.maxSubstats}
             />
           </span>
-          <span className="whitespace-nowrap text-right font-display text-lg font-extrabold leading-tight">
+          <span className="whitespace-nowrap text-right font-display text-lg font-extrabold leading-tight text-[color-mix(in_oklab,var(--c)_85%,var(--text))]">
             {bonusValue(it.mainStat, p.mainValue)}
             <small className="block text-[10px] font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]">
               {bonusName(it.mainStat)}
