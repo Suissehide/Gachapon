@@ -131,8 +131,9 @@ export function AdvicePopup({
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]">
                   {t('collection:workshop.power')}
                 </span>
-                <span className="font-display font-extrabold text-[#b45309]">
-                  {formatNumber(cur.power, locale)} →{' '}
+                <span className="inline-flex items-center gap-1.5 font-display font-extrabold text-[#b45309]">
+                  {formatNumber(cur.power, locale)}
+                  <ArrowRight className="h-4 w-4" />
                   {formatNumber(next.power, locale)}
                   {dp !== 0 && (
                     <span

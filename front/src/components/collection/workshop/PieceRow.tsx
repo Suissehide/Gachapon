@@ -1,4 +1,15 @@
-import { Check, Coins, Plus, Repeat, Sparkles, Swords, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  Coins,
+  Equal,
+  Plus,
+  Repeat,
+  Sparkles,
+  Swords,
+  X,
+  Zap,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { EquipmentInstance } from '../../../api/equipment.api.ts'
@@ -35,7 +46,7 @@ function GainBadge({ gain }: { gain: Gain }) {
       : v < 0
         ? 'bg-[#ffe4e6] text-[#be123c]'
         : 'bg-[rgba(27,23,38,0.05)] text-[rgba(27,23,38,0.5)]'
-  let label = '≈'
+  let label: React.ReactNode = <Equal className="h-3 w-3" />
   if (p !== 0) {
     label = `${p > 0 ? '+' : '−'}${formatNumber(Math.abs(p), currentLocale())}`
   } else if (gain.stat && Math.round(gain.stat.d) !== 0) {
@@ -480,11 +491,10 @@ export function PieceDetail({
             >
               <Sparkles className="h-4 w-4" />
               {t('collection:workshop.upgradeShort')}
-              <span className="text-[11.5px] font-semibold text-text-light">
-                {t('collection:workshop.upgradeLevels', {
-                  from: item.level,
-                  to: next,
-                })}
+              <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-text-light">
+                {t('collection:workshop.itemLevel', { level: item.level })}
+                <ArrowRight className="h-3 w-3" />
+                {next}
               </span>
               <span className="inline-flex items-center gap-1 rounded-md bg-[#fffbeb] px-1.5 font-display text-xs font-extrabold text-[#92400e]">
                 <Coins className="h-3 w-3" />
@@ -502,14 +512,16 @@ export function PieceDetail({
                 <span className="font-semibold text-text-light">
                   {STAT_LABEL[k]}
                 </span>
-                <b className="font-display font-extrabold">
-                  {bonusValue(item.mainStat, mainValue)} →{' '}
+                <b className="inline-flex items-center gap-1 font-display font-extrabold">
+                  {bonusValue(item.mainStat, mainValue)}
+                  <ArrowRight className="h-3 w-3" />
                   {bonusValue(item.mainStat, nextMain)}
                 </b>
               </span>
               {next % milestone === 0 ? (
-                <span className="font-bold text-[#b45309]">
-                  ⚡ {t('collection:workshop.milestoneNow', { what })}
+                <span className="inline-flex items-center gap-1 font-bold text-[#b45309]">
+                  <Zap className="h-3 w-3" />
+                  {t('collection:workshop.milestoneNow', { what })}
                 </span>
               ) : (
                 <span className="text-text-light">
