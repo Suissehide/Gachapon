@@ -359,6 +359,11 @@ export function PieceRow(p: RowProps) {
             <small className="block text-[10px] font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]">
               {bonusName(it.mainStat)}
             </small>
+            {p.gain && (
+              <span className="mt-1 flex justify-end sm:hidden">
+                <GainBadge gain={p.gain} />
+              </span>
+            )}
           </span>
           <span className="hidden sm:contents">
             {p.gain ? <GainBadge gain={p.gain} /> : <span />}
@@ -404,7 +409,7 @@ function EquipButton({
       variant="amber"
       disabled={busy}
       onClick={onClick}
-      className="h-9 rounded-[10px] text-[13px]"
+      className="h-9 flex-1 whitespace-nowrap rounded-[10px] text-[13px] sm:flex-none"
     >
       <Icon className="h-4 w-4" />
       {label}
@@ -476,7 +481,7 @@ export function PieceDetail({
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-t border-dashed border-[#fde68a] px-3 pb-3 pt-2.5">
-      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[rgba(27,23,38,0.07)] bg-card py-1.5 pl-1.5 pr-3">
+      <div className="flex w-full flex-wrap items-center gap-2.5 rounded-xl border border-[rgba(27,23,38,0.07)] bg-card py-1.5 pl-1.5 pr-3 sm:w-auto">
         {cost === null ? (
           <span className="px-2 text-[13px] font-bold text-text-light">
             {t('collection:workshop.maxLevel')}
@@ -552,7 +557,7 @@ export function PieceDetail({
           ))}
         </span>
       </div>
-      <span className="flex-1" />
+      <span className="hidden flex-1 sm:block" />
       {!isCur && (
         <EquipButton
           takenFrom={takenFrom}
@@ -566,7 +571,7 @@ export function PieceDetail({
         disabled={busy || worn}
         title={worn ? t('collection:workshop.unequipToSell') : undefined}
         onClick={onSell}
-        className="h-9 rounded-[10px] border-[#fecdd3] bg-[#fff1f2] text-[13px] font-bold text-[#be123c] hover:border-[#be123c] hover:bg-[#ffe4e6] hover:text-[#be123c]"
+        className="h-9 flex-1 whitespace-nowrap rounded-[10px] border-[#fecdd3] bg-[#fff1f2] text-[13px] font-bold text-[#be123c] sm:flex-none hover:border-[#be123c] hover:bg-[#ffe4e6] hover:text-[#be123c]"
       >
         <Coins className="h-4 w-4" />
         {confirmSell

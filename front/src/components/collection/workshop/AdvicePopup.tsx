@@ -156,7 +156,7 @@ export function AdvicePopup({
                       key={it.id}
                       className="flex items-center gap-2 rounded-[10px] bg-[#faf8f4] px-2.5 py-1.5"
                     >
-                      <span className="w-[72px] shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-text-light">
+                      <span className="hidden w-[72px] shrink-0 font-mono sm:block text-[9.5px] font-bold uppercase tracking-[0.14em] text-text-light">
                         {SLOT_LABELS[it.slot]}
                       </span>
                       <PieceChip
@@ -214,7 +214,12 @@ export function AdvicePopup({
               : t('collection:workshop.cancel')}
           </Button>
           {plan.length > 0 && (
-            <Button variant="amber" disabled={busy} onClick={onApply}>
+            <Button
+              variant="amber"
+              disabled={busy}
+              onClick={onApply}
+              className="whitespace-nowrap"
+            >
               <Check className="h-4 w-4" />
               {t('collection:workshop.adviceApply', { count: plan.length })}
             </Button>
