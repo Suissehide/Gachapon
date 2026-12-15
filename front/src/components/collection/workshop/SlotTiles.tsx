@@ -30,7 +30,7 @@ export function SlotTiles({
 }) {
   const { t } = useTranslation('collection')
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+    <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-7">
       {SLOT_ORDER.map((s) => {
         const it = bySlot.get(s)
         const Icon = SLOT_ICONS[s]
@@ -49,7 +49,7 @@ export function SlotTiles({
               } as React.CSSProperties
             }
             className={cn(
-              'relative flex min-h-[100px] flex-col items-stretch justify-start gap-1.5 rounded-[14px] border-[1.5px] border-[color-mix(in_oklab,var(--r)_30%,transparent)] bg-[linear-gradient(165deg,color-mix(in_oklab,var(--r)_9%,white),white_60%)] p-2.5 text-left font-normal text-text',
+              'relative flex min-h-[100px] w-[118px] shrink-0 snap-start flex-col sm:w-auto items-stretch justify-start gap-1.5 rounded-[14px] border-[1.5px] border-[color-mix(in_oklab,var(--r)_30%,transparent)] bg-[linear-gradient(165deg,color-mix(in_oklab,var(--r)_9%,white),white_60%)] p-2.5 text-left font-normal text-text',
               !it &&
                 'border-dashed border-[rgba(27,23,38,0.14)] bg-[#fbfaf7] bg-none',
               on &&

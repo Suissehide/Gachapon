@@ -355,7 +355,7 @@ function WorkshopActions({
   return (
     // L'en-tête ne rétrécit pas sa colonne de droite : on borne la largeur
     // pour que les boutons passent à la ligne sur mobile.
-    <div className="flex max-w-[calc(100vw-3rem)] flex-wrap justify-end gap-2">
+    <div className="flex max-w-[calc(100vw-3rem)] flex-wrap gap-2 sm:justify-end">
       <Button variant="outline" size="sm" disabled={busy} onClick={onSwap}>
         <Repeat className="h-4 w-4" />
         {t('collection:workshop.swapAll')}
@@ -848,7 +848,7 @@ export function EquipmentWorkshop({
             />
 
             {/* Liste bornée : l'en-tête et les filtres restent en vue. */}
-            <div className="-mx-1 flex max-h-[640px] flex-col gap-2 overflow-y-auto overscroll-contain px-1 py-1">
+            <div className="-mx-1 flex flex-col gap-2 px-1 py-1 md:max-h-[640px] md:overflow-y-auto md:overscroll-contain">
               {rows.map((r) => renderRow(r, r.it, false))}
             </div>
 
