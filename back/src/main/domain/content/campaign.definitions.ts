@@ -87,7 +87,15 @@ export function difficultyMult(chapter: number, stageIndex: number): number {
 const LOOT_CAP_STAGE = LEGACY_STAGES + BOSS_FARM_STAGE_LEAD
 
 function lootMult(globalStageNumber: number): number {
-  const position = curvePosition(Math.min(globalStageNumber, LOOT_CAP_STAGE))
+  return curveMult(Math.min(globalStageNumber, LOOT_CAP_STAGE))
+}
+
+// Exception au plafond : la poussière de FARM continue de suivre la courbe
+// au-delà de 15-10 (87 → 126 au boss 20-10), pour que les chapitres 16-20
+// paient aussi en poussière. Or et XP restent plafonnés. Le prix des packs
+// d'énergie suit (energy-pack-pricing.test.ts).
+function curveMult(globalStageNumber: number): number {
+  const position = curvePosition(globalStageNumber)
   return (1 + CURVE_A * (position - 1)) ** CURVE_B
 }
 
@@ -328,7 +336,7 @@ function farmAt(globalStageNumber: number) {
   const progress = Math.min(1, (globalStageNumber - 1) / (LEGACY_STAGES - 1))
   return {
     gold: Math.round(FARM_GOLD_BASE * farmScale),
-    dust: Math.round(FARM_DUST_BASE * farmScale),
+    dust: Math.round(FARM_DUST_BASE * curveMult(globalStageNumber) ** FARM_EXP),
     xp: Math.round(FARM_XP_BASE * farmScale),
     equipmentDropChance: Math.round((0.15 + 0.05 * progress) * 1e4) / 1e4,
     equipmentWeights: farmWeightsAt(progress),

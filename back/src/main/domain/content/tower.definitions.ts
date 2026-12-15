@@ -32,6 +32,16 @@ const LOOT_SCALE = [
   16.9, 16.9, 16.9, 16.9, 16.9,
 ] as const
 
+// Poussière de farm par étage : ~1,25× celle du niveau de campagne de même
+// puissance ennemie (gridTeamPower) — l'étage 7 vaut la campagne 18-3, le 10
+// la 19-9 —, puis +2 par étage jusqu'à 165 au 20. Plafond de fait : le
+// meilleur farm doit rester sous le prix au point des packs d'énergie
+// (energy-pack-pricing.test.ts), qui lit aussi les tours.
+const FARM_DUST = [
+  10, 19, 29, 39, 51, 75, 129, 134, 141, 145, 147, 149, 151, 153, 155, 157, 159,
+  161, 163, 165,
+] as const
+
 // Garde-fou : floor doit rester dans 1..TOWER_FLOOR_COUNT, sinon la lecture
 // d'une table par étage renverrait undefined et un NaN silencieux se
 // propagerait dans le butin.
@@ -107,10 +117,10 @@ export function towerFloorLoot(floor: number) {
     },
     farm: {
       gold: Math.round(40 * s),
-      // Au sommet, poussière et XP de farm restent SOUS le dernier étage de
-      // campagne : la tour paie en pièces de ses emplacements propres, la
-      // campagne en XP et en poussière — gardé par tower-seed.test.ts.
-      dust: Math.round(5 * s),
+      // XP de farm SOUS le dernier étage de campagne. La poussière, elle, paie
+      // la tour AU-DESSUS de la campagne : une tour demande une équipe
+      // spécialisée par élément, sinon tout le monde farme la campagne.
+      dust: scaleAt(FARM_DUST, floor, 'Poussière de farm'),
       xp: Math.round(6 * s),
       equipmentDropChance: 1,
       equipmentWeights: RARITY_WEIGHTS[floor],

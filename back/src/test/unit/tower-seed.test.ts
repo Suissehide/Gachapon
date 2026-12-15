@@ -38,15 +38,15 @@ describe('seed des tours', () => {
     expect(new Set(etages.map((e) => e.order)).size).toBe(80)
   })
 
-  it('les étages 11 à 20 farment comme le 10 et garantissent une épique', () => {
+  it('les étages 11 à 20 farment comme le 10, sauf la poussière qui monte, et garantissent une épique', () => {
     const dix = towerFloorLoot(10)
     for (let f = 11; f <= TOWER_FLOOR_COUNT; f++) {
       const loot = towerFloorLoot(f)
-      expect([loot.farm.gold, loot.farm.dust, loot.farm.xp]).toEqual([
+      expect([loot.farm.gold, loot.farm.xp]).toEqual([
         dix.farm.gold,
-        dix.farm.dust,
         dix.farm.xp,
       ])
+      expect(loot.farm.dust).toBeGreaterThan(towerFloorLoot(f - 1).farm.dust)
       expect([loot.firstClear.gold, loot.firstClear.dust, loot.firstClear.xp]).toEqual([
         dix.firstClear.gold,
         dix.firstClear.dust,
@@ -153,9 +153,9 @@ describe('seed des tours', () => {
 
   it('le butin suit sa propre échelle, indépendante de la difficulté', () => {
     const attendu: Record<number, [number, number, number, number]> = {
-      1: [200, 120, 40, 5],
-      5: [1720, 1032, 344, 43],
-      10: [3380, 2028, 676, 85],
+      1: [200, 120, 40, 10],
+      5: [1720, 1032, 344, 51],
+      10: [3380, 2028, 676, 145],
     }
     for (const [floor, [fcGold, fcDust, farmGold, farmDust]] of Object.entries(
       attendu,
@@ -168,13 +168,13 @@ describe('seed des tours', () => {
     }
   })
 
-  it('la tour farme moins d’XP et de poussière que la fin de campagne', () => {
-    // La tour donne une pièce d'équipement par victoire : si elle payait
-    // aussi plus d'XP et de poussière, la campagne ne servirait plus à rien.
+  it('la tour farme moins d’XP mais plus de poussière que la fin de campagne', () => {
+    // La campagne garde l'XP ; la tour, qui demande une équipe spécialisée
+    // par élément, paie plus de poussière, sinon personne ne la farme.
     const tour = towerFloorLoot(TOWER_FLOOR_COUNT).farm
     const campagne = lootTableNormal(20, 9).farm
     expect(tour.xp).toBeLessThan(campagne.xp)
-    expect(tour.dust).toBeLessThan(campagne.dust)
+    expect(tour.dust).toBeGreaterThan(campagne.dust)
   })
 
   it('chaque étage a ses propres taux de rareté', () => {

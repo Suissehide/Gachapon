@@ -288,14 +288,15 @@ describe('fin de jeu — chapitres 16 à 20', () => {
     expect(curvePosition(LEGACY_STAGES + 1)).toBeGreaterThan(90)
   })
 
-  it('le farm des étages 151-200 est celui du boss 15-10, sans plus', () => {
+  it('le farm des étages 151-200 est celui du boss 15-10, sauf la poussière qui monte', () => {
     // Le boss 15-10 farme comme l'étage 152 : 151 est un cran en dessous,
-    // tout ce qui suit est au plafond.
+    // tout ce qui suit est au plafond — sauf la poussière, qui suit la courbe.
     const plafond = bossLoot(LEGACY_CHAPTERS).farm
     for (const n of nouveaux) {
       const farm = loot(n).farm
       if (n >= LEGACY_STAGES + 2) {
-        expect(farm).toEqual(plafond)
+        expect({ ...farm, dust: plafond.dust }).toEqual(plafond)
+        expect(farm.dust).toBeGreaterThanOrEqual(plafond.dust)
       } else {
         expect(farm.gold).toBeLessThanOrEqual(plafond.gold)
         expect(farm.dust).toBeLessThanOrEqual(plafond.dust)

@@ -3737,7 +3737,7 @@
     },
     "farm": {
      "gold": 40,
-     "dust": 5,
+     "dust": 10,
      "xp": 6,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3762,7 +3762,7 @@
     },
     "farm": {
      "gold": 88,
-     "dust": 11,
+     "dust": 19,
      "xp": 13,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3788,7 +3788,7 @@
     },
     "farm": {
      "gold": 160,
-     "dust": 20,
+     "dust": 29,
      "xp": 24,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3814,7 +3814,7 @@
     },
     "farm": {
      "gold": 248,
-     "dust": 31,
+     "dust": 39,
      "xp": 37,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3841,7 +3841,7 @@
     },
     "farm": {
      "gold": 344,
-     "dust": 43,
+     "dust": 51,
      "xp": 52,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3868,7 +3868,7 @@
     },
     "farm": {
      "gold": 440,
-     "dust": 55,
+     "dust": 75,
      "xp": 66,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3895,7 +3895,7 @@
     },
     "farm": {
      "gold": 520,
-     "dust": 65,
+     "dust": 129,
      "xp": 78,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3922,7 +3922,7 @@
     },
     "farm": {
      "gold": 584,
-     "dust": 73,
+     "dust": 134,
      "xp": 88,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3949,7 +3949,7 @@
     },
     "farm": {
      "gold": 636,
-     "dust": 80,
+     "dust": 141,
      "xp": 95,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -3976,7 +3976,7 @@
     },
     "farm": {
      "gold": 676,
-     "dust": 85,
+     "dust": 145,
      "xp": 101,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4002,7 +4002,7 @@
     },
     "farm": {
      "gold": 40,
-     "dust": 5,
+     "dust": 10,
      "xp": 6,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4027,7 +4027,7 @@
     },
     "farm": {
      "gold": 88,
-     "dust": 11,
+     "dust": 19,
      "xp": 13,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4053,7 +4053,7 @@
     },
     "farm": {
      "gold": 160,
-     "dust": 20,
+     "dust": 29,
      "xp": 24,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4079,7 +4079,7 @@
     },
     "farm": {
      "gold": 248,
-     "dust": 31,
+     "dust": 39,
      "xp": 37,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4106,7 +4106,7 @@
     },
     "farm": {
      "gold": 344,
-     "dust": 43,
+     "dust": 51,
      "xp": 52,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4133,7 +4133,7 @@
     },
     "farm": {
      "gold": 440,
-     "dust": 55,
+     "dust": 75,
      "xp": 66,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4160,7 +4160,7 @@
     },
     "farm": {
      "gold": 520,
-     "dust": 65,
+     "dust": 129,
      "xp": 78,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4187,7 +4187,7 @@
     },
     "farm": {
      "gold": 584,
-     "dust": 73,
+     "dust": 134,
      "xp": 88,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4214,7 +4214,7 @@
     },
     "farm": {
      "gold": 636,
-     "dust": 80,
+     "dust": 141,
      "xp": 95,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4241,7 +4241,7 @@
     },
     "farm": {
      "gold": 676,
-     "dust": 85,
+     "dust": 145,
      "xp": 101,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4267,7 +4267,7 @@
     },
     "farm": {
      "gold": 40,
-     "dust": 5,
+     "dust": 10,
      "xp": 6,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4292,7 +4292,7 @@
     },
     "farm": {
      "gold": 88,
-     "dust": 11,
+     "dust": 19,
      "xp": 13,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4318,7 +4318,7 @@
     },
     "farm": {
      "gold": 160,
-     "dust": 20,
+     "dust": 29,
      "xp": 24,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4344,7 +4344,7 @@
     },
     "farm": {
      "gold": 248,
-     "dust": 31,
+     "dust": 39,
      "xp": 37,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4371,7 +4371,7 @@
     },
     "farm": {
      "gold": 344,
-     "dust": 43,
+     "dust": 51,
      "xp": 52,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4398,7 +4398,7 @@
     },
     "farm": {
      "gold": 440,
-     "dust": 55,
+     "dust": 75,
      "xp": 66,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4425,7 +4425,7 @@
     },
     "farm": {
      "gold": 520,
-     "dust": 65,
+     "dust": 129,
      "xp": 78,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4452,7 +4452,7 @@
     },
     "farm": {
      "gold": 584,
-     "dust": 73,
+     "dust": 134,
      "xp": 88,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4479,7 +4479,7 @@
     },
     "farm": {
      "gold": 636,
-     "dust": 80,
+     "dust": 141,
      "xp": 95,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4506,7 +4506,7 @@
     },
     "farm": {
      "gold": 676,
-     "dust": 85,
+     "dust": 145,
      "xp": 101,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4532,7 +4532,7 @@
     },
     "farm": {
      "gold": 40,
-     "dust": 5,
+     "dust": 10,
      "xp": 6,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4557,7 +4557,7 @@
     },
     "farm": {
      "gold": 88,
-     "dust": 11,
+     "dust": 19,
      "xp": 13,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4583,7 +4583,7 @@
     },
     "farm": {
      "gold": 160,
-     "dust": 20,
+     "dust": 29,
      "xp": 24,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4609,7 +4609,7 @@
     },
     "farm": {
      "gold": 248,
-     "dust": 31,
+     "dust": 39,
      "xp": 37,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4636,7 +4636,7 @@
     },
     "farm": {
      "gold": 344,
-     "dust": 43,
+     "dust": 51,
      "xp": 52,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4663,7 +4663,7 @@
     },
     "farm": {
      "gold": 440,
-     "dust": 55,
+     "dust": 75,
      "xp": 66,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4690,7 +4690,7 @@
     },
     "farm": {
      "gold": 520,
-     "dust": 65,
+     "dust": 129,
      "xp": 78,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4717,7 +4717,7 @@
     },
     "farm": {
      "gold": 584,
-     "dust": 73,
+     "dust": 134,
      "xp": 88,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4744,7 +4744,7 @@
     },
     "farm": {
      "gold": 636,
-     "dust": 80,
+     "dust": 141,
      "xp": 95,
      "equipmentDropChance": 1,
      "equipmentWeights": {
@@ -4771,7 +4771,7 @@
     },
     "farm": {
      "gold": 676,
-     "dust": 85,
+     "dust": 145,
      "xp": 101,
      "equipmentDropChance": 1,
      "equipmentWeights": {
