@@ -123,16 +123,16 @@ describe("prix des packs d'énergie", () => {
     }
   })
 
-  it('garde une marge d’au moins 1,1× sur le meilleur rendement de farm', async () => {
-    // Ancienne cible ×2 (farm de campagne seul). Le 2026-12-15, Léo a choisi
-    // de ne pas monter les packs quand la poussière des tours est passée
-    // au-dessus de la campagne : la marge tombe à ~×1,13 au sommet des tours,
-    // pire cas des skills compris. Acheter de l'énergie reste perdant.
+  it('garde une marge d’au moins 1,4× sur le meilleur rendement de farm', async () => {
+    // Ancienne cible ×2 (farm de campagne seul). Le 2026-12-15, la poussière
+    // des tours est passée au-dessus de la campagne et les packs n'ont monté
+    // que de 30 % : la marge vise ~×1,5 au sommet des tours, pire cas des
+    // skills compris. Acheter de l'énergie reste nettement perdant.
     const rendement = await meilleurRendementParEnergie()
     for (const pack of packs) {
       const points = (pack.value as { combatPoints: number }).combatPoints
       expect(prixPaye(pack.cost) / points).toBeGreaterThanOrEqual(
-        1.1 * rendement,
+        1.4 * rendement,
       )
     }
   })
