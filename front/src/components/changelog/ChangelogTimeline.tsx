@@ -1,5 +1,5 @@
 // changelog-sync: dernier commit intégré au changelog. Mis à jour par la commande /changelog.
-// last-synced-commit: 04bfa642b3801c1ff2bb906e68d7850108b799df
+// last-synced-commit: 247b2dcf43ad9f8f4e28b5281856d04f97664212
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '../../libs/utils.ts'
@@ -38,6 +38,25 @@ const TYPE_META: Record<ChangeType, { className: string }> = {
  * les deux fichiers de locale, jamais ce fichier.
  */
 export const RELEASES: ChangelogRelease[] = [
+  {
+    version: '5.3',
+    entries: [
+      { type: 'new' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'new' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'fixed' },
+      { type: 'new' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'improved' },
+      { type: 'improved' },
+    ],
+  },
   {
     version: '5.2',
     entries: [

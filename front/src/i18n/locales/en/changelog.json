@@ -10,6 +10,27 @@
     "fixed": "Fixed"
   },
   "releases": {
+    "v5_3": {
+      "title": "The Workshop",
+      "date": "December 2026",
+      "summary": "Equipment workshop redesigned, more farming dust.",
+      "entries": {
+        "e1": "Equipment workshop: card rail to switch from one card to another",
+        "e2": "Workshop: 7 slots as tiles, equipped piece always visible",
+        "e3": "Workshop: one-line filters (set, stat, rarity, substat, “Completes a set”, “Already equipped”), power gain per piece",
+        "e4": "Workshop: upgrade with before/after stat and tier gauge",
+        "e5": "Workshop: click a stat to target it, sets gained or lost shown dotted on hover",
+        "e6": "Workshop: “Remove all” and “Recommended gear” buttons",
+        "e7": "Workshop: mobile and tablet layout",
+        "e8": "Pick a card: search, rarity, element, archetype and sort, up to 6 thumbnails per row",
+        "e9": "Equipment: the “Upgrade” button no longer moves while upgrading",
+        "e10": "Cards: level up to the highest affordable level of the tier in one click",
+        "e11": "Towers: more farming dust, 10 → 165 from floor 1 to 20 (was 5 → 85)",
+        "e12": "Towers: ~×1.25 the farming dust of a campaign stage of the same power",
+        "e13": "Campaign: farming dust keeps rising past 15-10 (126 at 20-10)",
+        "e14": "Energy packs: prices +30% (1,900, 5,300 and 12,500 dust)"
+      }
+    },
     "v5_2": {
       "title": "The Balance",
       "date": "December 2026",
