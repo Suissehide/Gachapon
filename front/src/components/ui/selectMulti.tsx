@@ -66,18 +66,24 @@ export function SelectMulti({
             className={cn(
               'inline-flex h-[36px] w-full items-center justify-between rounded-md border border-border bg-input px-3 py-2 text-sm text-text',
               inline && 'w-auto gap-1.5 pr-2',
-              inline && value.length > 0 && 'border-primary/50 bg-primary/10',
+              (inline || prefix) &&
+                value.length > 0 &&
+                'border-primary/50 bg-primary/10',
               'transition-colors focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring',
               disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
               className,
             )}
           >
-            {prefix && <span className="text-text-light">{prefix}</span>}
+            {prefix && (
+              <span className="shrink-0 whitespace-nowrap text-text-light">
+                {prefix}
+              </span>
+            )}
             <span
               className={cn(
                 'inline-flex min-w-0 items-center gap-2 truncate',
                 selected.length === 0 && !prefix && 'text-text-light',
-                prefix && 'font-semibold',
+                prefix && 'ml-1.5 mr-auto font-semibold',
               )}
             >
               {only?.icon}

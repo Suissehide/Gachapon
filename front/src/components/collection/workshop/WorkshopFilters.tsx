@@ -43,8 +43,9 @@ export function activeFilterCount(f: WorkshopFilter): number {
 }
 
 /**
- * Barre de filtres compacte, sur une ligne : listes à cocher avec le nombre
- * de pièces par option, interrupteur des pièces portées ailleurs, tri.
+ * Filtres de la liste, sur deux rangées qui tiennent à toute largeur : les
+ * quatre listes à cocher (2 colonnes sur mobile, 4 au-delà), puis
+ * l'interrupteur des pièces portées ailleurs et le tri.
  */
 export function WorkshopFilters({
   filter,
@@ -65,82 +66,81 @@ export function WorkshopFilters({
   const set = <K extends keyof WorkshopFilter>(k: K, v: WorkshopFilter[K]) =>
     onChange({ ...filter, [k]: v })
   const trigger = 'h-8 text-[13px]'
+  const multi = (
+    key: 'sets' | 'mainStats' | 'rarities' | 'substats',
+    prefix: string,
+    options: SelectMultiOption[],
+  ) => (
+    <SelectMulti
+      prefix={prefix}
+      options={options}
+      value={filter[key]}
+      onChange={(v) => set(key, v)}
+      className={trigger}
+    />
+  )
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <SelectMulti
-        inline
-        prefix={t('equipment:filters.set')}
-        options={setOptions}
-        value={filter.sets}
-        onChange={(v) => set('sets', v)}
-        className={trigger}
-      />
-      <SelectMulti
-        inline
-        prefix={t('collection:workshop.filterStat')}
-        options={mainStatOptions}
-        value={filter.mainStats}
-        onChange={(v) => set('mainStats', v)}
-        className={trigger}
-      />
-      <SelectMulti
-        inline
-        prefix={t('equipment:filters.rarity')}
-        options={rarityOptions}
-        value={filter.rarities}
-        onChange={(v) => set('rarities', v)}
-        className={trigger}
-      />
-      <SelectMulti
-        inline
-        prefix={t('collection:workshop.filterSubstat')}
-        options={substatOptions}
-        value={filter.substats}
-        onChange={(v) => set('substats', v)}
-        className={trigger}
-      />
-      <span className="ml-1 inline-flex items-center gap-2">
-        <Switch
-          id="workshop-worn-elsewhere"
-          checked={filter.wornElsewhere}
-          onCheckedChange={(v) => set('wornElsewhere', v)}
-        />
-        <Label
-          htmlFor="workshop-worn-elsewhere"
-          className="mb-0 whitespace-nowrap text-[13px]"
-        >
-          {t('collection:workshop.wornElsewhere')}
-        </Label>
-      </span>
-      <span className="ml-auto flex items-center gap-1.5">
-        <span className="w-[210px]">
-          <Select
-            id="workshop-sort"
-            prefix={t('collection:workshop.sortPrefix')}
-            options={(['gain', 'rarity', 'level'] as const).map((v) => ({
-              value: v,
-              label: t(`equipment:sort.${v}`),
-            }))}
-            value={filter.sort}
-            onValueChange={(v) => set('sort', v as WorkshopSort)}
-            clearable={false}
-            className={trigger}
+    // Requêtes de conteneur : la colonne centrale est étroite quand les stats
+    // restent à droite, c'est sa largeur qui compte, pas celle de l'écran.
+    <div className="@container flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-4">
+        {multi('sets', t('equipment:filters.set'), setOptions)}
+        {multi(
+          'mainStats',
+          t('collection:workshop.filterStat'),
+          mainStatOptions,
+        )}
+        {multi('rarities', t('equipment:filters.rarity'), rarityOptions)}
+        {multi(
+          'substats',
+          t('collection:workshop.filterSubstat'),
+          substatOptions,
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-2">
+          <Switch
+            id="workshop-worn-elsewhere"
+            checked={filter.wornElsewhere}
+            onCheckedChange={(v) => set('wornElsewhere', v)}
           />
+          <Label
+            htmlFor="workshop-worn-elsewhere"
+            className="mb-0 whitespace-nowrap text-[13px]"
+          >
+            {t('collection:workshop.wornElsewhere')}
+          </Label>
         </span>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label={t('collection:workshop.clearFilters')}
-          title={t('collection:workshop.clearFilters')}
-          onClick={() => onChange({ ...DEFAULT_FILTER, sort: filter.sort })}
-          className={cn(
-            'h-8 w-8 border-[#fde68a] bg-[#fffbeb] text-[#b45309] hover:bg-[#fef3c7]',
-            activeFilterCount(filter) === 0 && 'invisible',
-          )}
-        >
-          <X className="h-3.5 w-3.5" />
-        </Button>
-      </span>
+        <span className="ml-auto flex items-center gap-1.5">
+          <span className="w-[150px]">
+            <Select
+              id="workshop-sort"
+              prefix={t('collection:workshop.sortPrefix')}
+              options={(['gain', 'rarity', 'level'] as const).map((v) => ({
+                value: v,
+                label: t(`equipment:sort.${v}`),
+              }))}
+              value={filter.sort}
+              onValueChange={(v) => set('sort', v as WorkshopSort)}
+              clearable={false}
+              className={trigger}
+            />
+          </span>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={t('collection:workshop.clearFilters')}
+            title={t('collection:workshop.clearFilters')}
+            onClick={() => onChange({ ...DEFAULT_FILTER, sort: filter.sort })}
+            className={cn(
+              'h-8 w-8 border-[#fde68a] bg-[#fffbeb] text-[#b45309] hover:bg-[#fef3c7]',
+              activeFilterCount(filter) === 0 && 'hidden',
+            )}
+          >
+            <X className="h-3.5 w-3.5" />
+          </Button>
+        </span>
+      </div>
     </div>
   )
 }
