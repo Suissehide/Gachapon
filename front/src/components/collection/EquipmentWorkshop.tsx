@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { Repeat, Trash2, Wand2 } from 'lucide-react'
+import { Repeat, Trash2, Wand2, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -300,6 +300,7 @@ function buildFilterOptions({
       {
         value: ACTIVATES_SET,
         label: t('collection:workshop.filterActivates'),
+        icon: <Zap className="h-3.5 w-3.5 text-primary" />,
         count: countFor('sets', (r) => r.activates),
       },
       ...setDefs.map((def) => ({
