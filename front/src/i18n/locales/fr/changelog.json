@@ -10,6 +10,27 @@
     "fixed": "Corrigé"
   },
   "releases": {
+    "v5_3": {
+      "title": "L’Atelier",
+      "date": "Décembre 2026",
+      "summary": "Atelier d’équipement repensé, plus de poussière en farm.",
+      "entries": {
+        "e1": "Atelier d’équipement : rail de cartes pour passer d’une carte à l’autre",
+        "e2": "Atelier : 7 emplacements en tuiles, pièce équipée toujours visible",
+        "e3": "Atelier : filtres sur une ligne (set, stat, rareté, sous-stat, « Complète un set », « Déjà équipées »), gain de puissance par pièce",
+        "e4": "Atelier : amélioration avec stat avant/après et jauge des paliers",
+        "e5": "Atelier : clic sur une stat pour la viser, sets gagnés ou perdus en pointillés au survol",
+        "e6": "Atelier : boutons « Tout retirer » et « Équipement conseillé »",
+        "e7": "Atelier : affichage adapté au mobile et à la tablette",
+        "e8": "Choisir une carte : recherche, rareté, élément, archétype et tri, jusqu’à 6 vignettes par ligne",
+        "e9": "Équipement : le bouton « Améliorer » ne bouge plus pendant l’amélioration",
+        "e10": "Cartes : montée jusqu’au plus haut niveau abordable du palier en un clic",
+        "e11": "Tours : poussière de farm relevée, 10 → 165 de l’étage 1 au 20 (avant 5 → 85)",
+        "e12": "Tours : ~×1,25 la poussière de farm d’une étape de campagne de même puissance",
+        "e13": "Campagne : poussière de farm qui continue de monter après 15-10 (126 en 20-10)",
+        "e14": "Packs d’énergie : prix +30 % (1 900, 5 300 et 12 500 poussière)"
+      }
+    },
     "v5_2": {
       "title": "L’Équilibre",
       "date": "Décembre 2026",

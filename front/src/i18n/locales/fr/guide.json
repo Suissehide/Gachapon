@@ -248,7 +248,7 @@
       "intro": "Il y a quatre <strong>tours</strong>, une par élément : Braise (feu), Prisme (eau), Sève (nature) et Monolithe (terre). Chacune a 20 étages, qui se débloquent dans l'ordre.",
       "list": {
         "i1": "Chaque tour lâche un type d'équipement que la campagne ne donne pas : Gants (Braise), Bottes (Prisme), Amulette (Sève), Ceinture (Monolithe).",
-        "i2": "Le premier passage d'un étage donne une pièce. En farm, chaque victoire donne un seul lot : une pièce le plus souvent, sinon de la poussière ou de l'énergie. Plus l'étage est haut, meilleure est la rareté des pièces.",
+        "i2": "Le premier passage d'un étage donne une pièce. En farm, chaque victoire donne un seul lot : une pièce le plus souvent, sinon de la poussière ou de l'énergie. Plus l'étage est haut, meilleure est la rareté des pièces. En farm, les tours rapportent plus de poussière que les étapes de campagne de même difficulté.",
         "i3": "Les combats coûtent de l'énergie. Un étage déjà gagné se rejoue en combat multiple, comme en campagne, avec moitié moins d'XP par combat.",
         "i4": "Les monstres d'une tour sont de son élément : une équipe qui le contre part avec un gros avantage."
       }
@@ -268,7 +268,7 @@
       "cards": {
         "i1": {
           "title": "Niveau",
-          "text": "Monte le <strong>niveau</strong> d'une carte avec de l'or et de la poussière : ses stats augmentent à chaque niveau, jusqu'au plafond de son palier."
+          "text": "Monte le <strong>niveau</strong> d'une carte avec de l'or et de la poussière : ses stats augmentent à chaque niveau, jusqu'au plafond de son palier. Un second bouton monte la carte d'un coup jusqu'au plus haut niveau que ton or et ta poussière permettent."
         },
         "i2": {
           "title": "Palier & ascension",
@@ -283,7 +283,8 @@
         "i1": "La <strong>campagne</strong> lâche les Armes, Armures et Anneaux ; les <strong>tours</strong> lâchent les quatre autres types.",
         "i2": "Tu <strong>améliores</strong> une pièce avec de l'or : elle sort au niveau 0 et monte jusqu'au 12. Aux niveaux 3, 6, 9 et 12, elle gagne une stat secondaire ou en renforce une.",
         "i3": "Les pièces dont tu n'as pas besoin se <strong>vendent</strong> contre de l'or.",
-        "i4": "Le bouton <strong>Échanger</strong> transfère tout l'équipement d'une carte vers une autre, en un clic."
+        "i4": "Le bouton <strong>Échanger</strong> transfère tout l'équipement d'une carte vers une autre, en un clic.",
+        "i5": "Dans l'<strong>atelier</strong> d'une carte, chaque pièce affiche son gain de puissance. <strong>Tout retirer</strong> vide la carte, et <strong>Équipement conseillé</strong> pose d'un coup les meilleures pièces libres selon tes stats visées et les sets."
       },
       "setsIntro": "Chaque pièce appartient à un <strong>set</strong>. Porter assez de pièces du même set <strong>sur la même carte</strong> active son bonus :",
       "sets": {

@@ -248,7 +248,7 @@
       "intro": "There are four <strong>towers</strong>, one per element: Ember (fire), Prism (water), Sap (nature) and Monolith (earth). Each has 20 floors that unlock in order.",
       "list": {
         "i1": "Each tower drops one type of equipment the campaign doesn't: Gloves (Ember), Boots (Prism), Amulet (Sap), Belt (Monolith).",
-        "i2": "Your first clear of a floor gives a piece. When farming, each win gives a single lot: usually a piece, otherwise dust or energy. The higher the floor, the better the rarity of the pieces.",
+        "i2": "Your first clear of a floor gives a piece. When farming, each win gives a single lot: usually a piece, otherwise dust or energy. The higher the floor, the better the rarity of the pieces. When farming, towers pay more dust than campaign stages of the same difficulty.",
         "i3": "Fights cost energy. A floor you've already won can be replayed with multiple battle, just like in the campaign, with half the XP per fight.",
         "i4": "A tower's monsters share its element: a team that counters it starts with a big advantage."
       }
@@ -268,7 +268,7 @@
       "cards": {
         "i1": {
           "title": "Level",
-          "text": "Raise a card's <strong>level</strong> with gold and dust: its stats go up with every level, up to its tier's cap."
+          "text": "Raise a card's <strong>level</strong> with gold and dust: its stats go up with every level, up to its tier's cap. A second button takes the card straight to the highest level your gold and dust can pay for."
         },
         "i2": {
           "title": "Tier & ascension",
@@ -283,7 +283,8 @@
         "i1": "The <strong>campaign</strong> drops Weapons, Armor and Rings; the <strong>towers</strong> drop the other four types.",
         "i2": "You <strong>upgrade</strong> a piece with gold: it drops at level 0 and goes up to 12. At levels 3, 6, 9 and 12 it gains a sub-stat or improves one.",
         "i3": "Pieces you don't need can be <strong>sold</strong> for gold.",
-        "i4": "The <strong>Swap</strong> button moves all of a card's equipment to another card in one click."
+        "i4": "The <strong>Swap</strong> button moves all of a card's equipment to another card in one click.",
+        "i5": "In a card's <strong>workshop</strong>, each piece shows its power gain. <strong>Remove all</strong> strips the card, and <strong>Recommended gear</strong> equips the best free pieces at once, based on your target stats and sets."
       },
       "setsIntro": "Every piece belongs to a <strong>set</strong>. Wearing enough pieces of the same set <strong>on the same card</strong> activates its bonus:",
       "sets": {
