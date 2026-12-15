@@ -6,6 +6,7 @@ import type {
   EquipmentSetDefinition,
 } from '../../../api/equipment.api.ts'
 import { currentLocale } from '../../../i18n/index.ts'
+import { RARITY_COLOR_VAR } from '../../../libs/rarity.ts'
 import { cn, formatNumber } from '../../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
@@ -25,6 +26,7 @@ import {
 import { Button } from '../../ui/button.tsx'
 import { Card } from '../../ui/card.tsx'
 import { Tooltip } from '../../ui/tooltip.tsx'
+import { SLOT_ICONS } from '../EquipmentSlotsPanel.tsx'
 import { fmt, KICKER, PANEL, STAT_LABEL } from './workshopShared.ts'
 
 // Clés stables des segments de jauge (un set demande 2, 3 ou 4 pièces).
@@ -51,6 +53,49 @@ function Delta({ v, k }: { v: number; k?: LabStat }) {
 }
 
 /**
+ * Segment de jauge de set : plein s'il est porté avant et après l'aperçu,
+ * en pointillés s'il serait gagné (couleur du set) ou perdu (rouge).
+ */
+function segmentClass(i: number, before: number, after: number): string {
+  const base = 'h-1.5 w-3.5 rounded-[3px]'
+  if (i < Math.min(before, after)) {
+    return cn(base, 'bg-[var(--s)]')
+  }
+  if (i < after) {
+    return cn(
+      base,
+      'bg-[color-mix(in_oklab,var(--s)_40%,white)] outline-dashed outline-[1.5px] -outline-offset-1 outline-[var(--s)]',
+    )
+  }
+  if (i < before) {
+    return cn(
+      base,
+      'bg-[color-mix(in_oklab,var(--s)_16%,white)] outline-dashed outline-[1.5px] -outline-offset-1 outline-[#be123c]',
+    )
+  }
+  return cn(base, 'bg-[color-mix(in_oklab,var(--s)_16%,white)]')
+}
+
+/** Pièce en aperçu : icône de l'emplacement aux couleurs de sa rareté. */
+function PreviewPill({ item }: { item: EquipmentInstance }) {
+  const { t } = useTranslation('collection')
+  const Icon = SLOT_ICONS[item.slot]
+  return (
+    <span
+      style={{ '--r': RARITY_COLOR_VAR[item.rarity] } as React.CSSProperties}
+      className="inline-flex h-6 min-w-0 items-center gap-1.5 rounded-full border border-[#fde68a] bg-[#fffbeb] py-0.5 pl-0.5 pr-2.5 text-[11.5px] font-bold text-[#92400e]"
+    >
+      <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,var(--r),color-mix(in_oklab,var(--r)_55%,black))] text-white">
+        <Icon className="h-2.5 w-2.5" />
+      </span>
+      <span className="truncate">
+        {t('collection:workshop.previewOf', { name: item.name })}
+      </span>
+    </span>
+  )
+}
+
+/**
  * Statistiques de la carte : puissance, base / équipement / total par stat,
  * et les 7 sets. Survoler une pièce affiche l'écart. Un clic sur une stat la
  * vise (3 au plus) : le tri « Meilleur gain » et le conseil s'en servent.
@@ -58,7 +103,8 @@ function Delta({ v, k }: { v: number; k?: LabStat }) {
 export function WorkshopStats({
   cur,
   prev,
-  previewName,
+  preview,
+  curItems,
   base,
   prio,
   onTogglePrio,
@@ -72,7 +118,8 @@ export function WorkshopStats({
 }: {
   cur: LabTotals
   prev: LabTotals | null
-  previewName: string | null
+  preview: EquipmentInstance | null
+  curItems: EquipmentInstance[]
   base: LabTotals
   prio: LabStat[]
   onTogglePrio: (k: LabStat) => void
@@ -91,6 +138,10 @@ export function WorkshopStats({
   const defHint = defReductionHint(show.def, economy.combat.defenseK, locale)
   // Tous les sets, toujours dans le même ordre : la hauteur du panneau ne
   // dépend pas du survol (sinon la page saute sous le curseur).
+  const wornNow = activeSetsForCard(
+    curItems.filter((i) => i.equippedOnId === userCardId).map((i) => i.setKey),
+    setDefs,
+  )
   const worn = activeSetsForCard(
     shownItems
       .filter((i) => i.equippedOnId === userCardId)
@@ -110,11 +161,7 @@ export function WorkshopStats({
       {/* Hauteur fixe : l'aperçu ne décale pas le panneau. */}
       <div className="flex h-6 min-w-0 items-center justify-between gap-2">
         <span className={KICKER}>{t('collection:workshop.statsTitle')}</span>
-        {previewName && (
-          <span className="min-w-0 truncate rounded-full border border-[#fde68a] bg-[#fffbeb] px-2.5 py-0.5 text-[11.5px] font-bold text-[#92400e]">
-            {t('collection:workshop.previewOf', { name: previewName })}
-          </span>
-        )}
+        {preview && <PreviewPill item={preview} />}
       </div>
 
       <div className="flex items-center gap-2.5 rounded-[14px] border border-[#fde4b0] bg-[#fff7e6] px-3.5 py-3">
@@ -227,14 +274,19 @@ export function WorkshopStats({
           const s = worn.find((w) => w.key === def.key)
           const count = s?.count ?? 0
           const n = Math.min(count, def.pieces)
+          const before = Math.min(
+            wornNow.find((w) => w.key === def.key)?.count ?? 0,
+            def.pieces,
+          )
           const active = s?.active ?? false
           return (
             <div
               key={def.key}
               style={{ '--s': setColor.get(def.key) } as React.CSSProperties}
               className={cn(
-                'grid grid-cols-[minmax(0,1fr)_62px_30px] items-center gap-2 py-[3px] text-[13px]',
-                count === 0 && 'opacity-45',
+                '-mx-1.5 grid grid-cols-[minmax(0,1fr)_62px_44px] items-center gap-2 rounded-lg px-1.5 py-[3px] text-[13px]',
+                count === 0 && before === 0 && 'opacity-45',
+                before !== n && 'bg-[#fffbeb]',
               )}
             >
               <span
@@ -250,15 +302,7 @@ export function WorkshopStats({
               </span>
               <span className="inline-flex justify-end gap-[3px]">
                 {SEGMENT_KEYS.slice(0, def.pieces).map((key, i) => (
-                  <i
-                    key={key}
-                    className={cn(
-                      'h-1.5 w-3.5 rounded-[3px]',
-                      i < n
-                        ? 'bg-[var(--s)]'
-                        : 'bg-[color-mix(in_oklab,var(--s)_16%,white)]',
-                    )}
-                  />
+                  <i key={key} className={segmentClass(i, before, n)} />
                 ))}
               </span>
               <span
@@ -268,7 +312,7 @@ export function WorkshopStats({
                     'font-bold text-[color-mix(in_oklab,var(--s)_75%,var(--text))]',
                 )}
               >
-                {n}/{def.pieces}
+                {before !== n ? `${before}→${n}` : n}/{def.pieces}
               </span>
             </div>
           )
