@@ -79,7 +79,7 @@ export function SlotTiles({
             </span>
             {it ? (
               <>
-                <span className="font-display text-[15px] font-extrabold leading-none">
+                <span className="font-display text-[15px] font-extrabold leading-none text-[color-mix(in_oklab,var(--c)_85%,var(--text))]">
                   {bonusValue(it.mainStat, mainValueOf(it))}
                   <small className="ml-1 text-[10px] font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]">
                     {bonusName(it.mainStat)}
