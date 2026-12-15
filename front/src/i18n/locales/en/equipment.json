@@ -7,7 +7,9 @@
       "unequip": "Error unequipping",
       "upgrade": "Error upgrading",
       "destroy": "Error destroying",
-      "swap": "Error while swapping equipment"
+      "swap": "Error while swapping equipment",
+      "unequipAll": "Error removing the equipment",
+      "loadout": "Error applying the recommended equipment"
     }
   },
   "toasts": {

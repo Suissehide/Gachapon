@@ -169,6 +169,16 @@ h6 {
 
 /* ANIMATIONS */
 
+/* Atelier d'équipement : sous-stat touchée par un palier, jouée une fois. */
+@keyframes workshop-pop {
+  0% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes achievementToastIn {
   from {
     opacity: 0;

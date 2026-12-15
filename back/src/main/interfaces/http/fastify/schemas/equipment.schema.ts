@@ -119,3 +119,21 @@ export const equipmentSwapBodySchema = z.object({
 export const equipmentSwapResponseSchema = z.object({
   swapped: z.number().int(),
 })
+
+export const equipmentUnequipAllBodySchema = z.object({
+  userCardId: z.string().uuid(),
+})
+
+export const equipmentUnequipAllResponseSchema = z.object({
+  unequipped: z.number().int(),
+})
+
+export const equipmentLoadoutBodySchema = z.object({
+  userCardId: z.string().uuid(),
+  // Une pièce par emplacement, 7 au plus.
+  userEquipmentIds: z.array(z.string().uuid()).max(7),
+})
+
+export const equipmentLoadoutResponseSchema = z.object({
+  equipped: z.number().int(),
+})

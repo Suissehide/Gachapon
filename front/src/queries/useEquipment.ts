@@ -257,6 +257,37 @@ export function useSwapEquipment() {
   })
 }
 
+/** Invalidations communes aux changements d'équipement porté. */
+function invalidateWorn(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: EQUIPMENT_KEY })
+  qc.invalidateQueries({ queryKey: ['collection'] })
+  qc.invalidateQueries({ queryKey: ['combat'] })
+  invalidateBattleCache(qc)
+}
+
+export function useUnequipAll() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (userCardId: string) => EquipmentApi.unequipAll(userCardId),
+    onSuccess: () => invalidateWorn(qc),
+  })
+}
+
+/** Pose plusieurs pièces d'un coup (« Équipement conseillé »). */
+export function useApplyLoadout() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      userCardId,
+      userEquipmentIds,
+    }: {
+      userCardId: string
+      userEquipmentIds: string[]
+    }) => EquipmentApi.loadout(userCardId, userEquipmentIds),
+    onSuccess: () => invalidateWorn(qc),
+  })
+}
+
 export function useUpgradeItem() {
   const qc = useQueryClient()
   return useMutation({

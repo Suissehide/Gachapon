@@ -248,7 +248,7 @@ export function EquipmentSlotsPanel({ userCardId, rarityHex }: Props) {
 /**
  * Choix de la carte avec laquelle échanger tout l'équipement.
  */
-function SwapEquipmentPopup({
+export function SwapEquipmentPopup({
   userCardId,
   onClose,
 }: {

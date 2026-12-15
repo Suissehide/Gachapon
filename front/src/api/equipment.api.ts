@@ -182,6 +182,37 @@ export const EquipmentApi = {
     return res.json()
   },
 
+  unequipAll: async (userCardId: string): Promise<{ unequipped: number }> => {
+    const res = await fetchWithAuth(`${apiUrl}/equipment/unequip-all`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userCardId }),
+    })
+    if (!res.ok) {
+      handleHttpError(
+        res,
+        {},
+        i18n.t('equipment:apiTitles.operations.unequipAll'),
+      )
+    }
+    return res.json()
+  },
+
+  loadout: async (
+    userCardId: string,
+    userEquipmentIds: string[],
+  ): Promise<{ equipped: number }> => {
+    const res = await fetchWithAuth(`${apiUrl}/equipment/loadout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userCardId, userEquipmentIds }),
+    })
+    if (!res.ok) {
+      handleHttpError(res, {}, i18n.t('equipment:apiTitles.operations.loadout'))
+    }
+    return res.json()
+  },
+
   upgrade: async (
     userEquipmentId: string,
   ): Promise<{

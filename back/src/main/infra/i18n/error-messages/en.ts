@@ -205,6 +205,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'equipment.catalogNotSeeded': 'No equipment catalog seeded',
   'equipment.notFound': 'Equipment not found',
   'equipment.swapSameCard': 'Pick a different card to swap with',
+  'equipment.loadoutDuplicateSlot': 'Only one piece per slot',
   'equipment.alreadyMaxLevel': 'Equipment already at max level',
   'equipment.cannotSalvageEquipped': 'Cannot salvage an equipped item',
   'skills.noPointsAvailable': 'No skill points available',
@@ -365,7 +366,7 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'alchemy.wouldLeaveZeroCopies':
     'Cannot use {{amount}} copies — you would have 0 left (you have {{quantity}})',
   'alchemy.reservedCopies':
-    "Cannot use {{amount}} copies — your ascension reserve leaves only {{usable}}",
+    'Cannot use {{amount}} copies — your ascension reserve leaves only {{usable}}',
   'alchemy.wrongTotal':
     'The recipe needs {{expected}} cards, the selection has {{got}}',
   'alchemy.noTargetCard':
