@@ -32,8 +32,10 @@ void main() {
   float ring = smoothstep(0.16, 0.0, abs(r - ringR)) * 0.3 * uRing;
 
   // Rayons rotatifs (hauts paliers)
-  float rays = pow(abs(sin(ang * 7.0 + uTime * 0.9)), 10.0)
-    * smoothstep(1.15, 0.12, r);
+  // deux nappes de largeurs inégales qui tournent en sens contraire
+  float rays = pow(0.5 + 0.5 * sin(ang * 9.0 + uTime * 0.5 + sin(ang * 4.0) * 1.4), 5.0) * 0.55
+    + pow(0.5 + 0.5 * sin(ang * 14.0 - uTime * 0.4 + sin(ang * 3.0) * 1.1), 9.0) * 0.6;
+  rays *= smoothstep(1.0, 0.1, r) * (0.35 + 0.65 * smoothstep(0.1, 0.35, r));
 
   vec3 col = mix(uColorOuter, uColor, clamp(halo * 1.6, 0.0, 1.0));
   if (uHueCycle > 0.5) {

@@ -16,13 +16,12 @@ import {
 } from 'react'
 import * as THREE from 'three'
 
-import { AstralCapsuleVisual } from '../capsule/AstralCapsuleVisual'
 import {
   type CapsuleKind,
-  capsuleTint,
   MINI_CAPSULE_RADIUS,
   machineLightColor,
 } from '../capsule/capsuleConfig'
+import { MiniCapsule } from '../capsule/MiniCapsule'
 
 export type ClawMachineHandle = {
   startAnimation: () => Promise<void>
@@ -55,59 +54,6 @@ const CLAW_MAX_Z = BOX_D / 2 - 0.15
 const CLAW_TOP_Y = BOX_Y + BOX_H / 2 - 0.2
 const CLAW_BOTTOM_Y = BOX_Y - BOX_H / 2 + 0.25
 const CLAW_SPEED = 0.8
-
-// Mini gacha capsule visual — same as GashaponMachine
-function MiniCapsuleVisual({
-  color,
-  kind,
-}: {
-  color: string
-  kind: CapsuleKind
-}) {
-  if (kind === 'astral') {
-    return <AstralCapsuleVisual />
-  }
-  const tint = capsuleTint(kind) ?? color
-  const r = CAPSULE_RADIUS
-  return (
-    <group>
-      <mesh renderOrder={1}>
-        <sphereGeometry args={[r, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial
-          color="#7ec8e3"
-          roughness={0.2}
-          metalness={0}
-          opacity={0.38}
-          clearcoat={0.5}
-          clearcoatRoughness={0.25}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <sphereGeometry
-          args={[r, 16, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]}
-        />
-        <meshStandardMaterial
-          color={tint}
-          roughness={0.85}
-          metalness={0}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <cylinderGeometry
-          args={[r * 1.015, r * 1.015, r * 0.14, 16, 1, true]}
-        />
-        <meshStandardMaterial
-          color={tint}
-          roughness={0.7}
-          metalness={0}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  )
-}
 
 // Physics capsule
 function PhysicsCapsule({
@@ -143,7 +89,7 @@ function PhysicsCapsule({
       lockRotations
     >
       <BallCollider args={[CAPSULE_RADIUS]} />
-      <MiniCapsuleVisual color={color} kind={kind} />
+      <MiniCapsule color={color} kind={kind} />
     </RigidBody>
   )
 }
@@ -177,7 +123,7 @@ function DispensedPhysicsCapsule({
       angularDamping={0.5}
     >
       <BallCollider args={[CAPSULE_RADIUS]} />
-      <MiniCapsuleVisual color="#f4a261" kind={kind} />
+      <MiniCapsule color="#f4a261" kind={kind} />
     </RigidBody>
   )
 }
@@ -417,7 +363,7 @@ function ClawArm({
       {/* Grabbed ball — visible when claw is holding a capsule */}
       {showBall && (
         <group position={[0, -0.28, 0]}>
-          <MiniCapsuleVisual color="#f4a261" kind={kind} />
+          <MiniCapsule color="#f4a261" kind={kind} />
         </group>
       )}
     </group>

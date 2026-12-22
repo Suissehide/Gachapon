@@ -44,6 +44,13 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 // tirage en masse, le whir passe en respiration plus douce.
 const HOLD_AFTER = 0.8
 
+// Capsules élémentaires, chacune avec sa matière sonore
+export type ElementCue = 'fire' | 'water' | 'nature' | 'earth'
+
+function isElementCue(kind: string): kind is ElementCue {
+  return ['fire', 'water', 'nature', 'earth'].includes(kind)
+}
+
 class CapsuleAudioEngine {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
@@ -812,6 +819,124 @@ class CapsuleAudioEngine {
         duration: 0.9,
         gain: 0.09,
         when: 0.05 + i * 0.03,
+      })
+    }
+  }
+
+  // ── Cues d'ouverture ─────────────────────────────────────────────────────
+
+  // Le joint cède : déclic sec et souffle qui s'échappe
+  latch() {
+    if (this.muted) {
+      return
+    }
+    const ctx = this.ensureCtx()
+    if (!ctx || !this.master) {
+      return
+    }
+    this.playNoise(ctx, this.master, {
+      duration: 0.05,
+      filterType: 'bandpass',
+      freqFrom: 3400,
+      q: 4,
+      gain: 0.45,
+    })
+    this.playTone(ctx, this.master, {
+      type: 'square',
+      freq: 520,
+      freqTo: 260,
+      duration: 0.05,
+      gain: 0.1,
+    })
+    this.playNoise(ctx, this.master, {
+      duration: 0.4,
+      filterType: 'highpass',
+      freqFrom: 2600,
+      freqTo: 6000,
+      gain: 0.08,
+      when: 0.04,
+    })
+  }
+
+  // Arrivée d'une capsule élémentaire
+  kindArrival(kind: ElementCue) {
+    this.playElement(kind, 1)
+  }
+
+  // Ouverture : la même matière, plus ample, sous le burst commun
+  kindOpening(kind: string) {
+    if (isElementCue(kind)) {
+      this.playElement(kind, 1.4)
+    }
+  }
+
+  private playElement(kind: ElementCue, power: number) {
+    if (this.muted) {
+      return
+    }
+    const ctx = this.ensureCtx()
+    if (!ctx || !this.master) {
+      return
+    }
+    const out = this.master
+    if (kind === 'fire') {
+      this.playNoise(ctx, out, {
+        duration: 0.55 * power,
+        filterType: 'bandpass',
+        freqFrom: 260,
+        freqTo: 1500,
+        q: 0.8,
+        gain: 0.4 * power,
+      })
+    } else if (kind === 'water') {
+      this.playNoise(ctx, out, {
+        duration: 0.5 * power,
+        filterType: 'lowpass',
+        freqFrom: 2600,
+        freqTo: 320,
+        gain: 0.3 * power,
+      })
+      for (let i = 0; i < 4; i++) {
+        const freq = 420 + Math.random() * 500
+        this.playTone(ctx, out, {
+          type: 'sine',
+          freq,
+          freqTo: freq * 1.9,
+          duration: 0.08,
+          gain: 0.08,
+          when: 0.12 + i * 0.07,
+        })
+      }
+    } else if (kind === 'nature') {
+      for (const [i, semi] of [0, 4, 7, 11, 14].entries()) {
+        this.playTone(ctx, out, {
+          type: 'triangle',
+          freq: 587.33 * 2 ** (semi / 12),
+          duration: 0.4 * power,
+          gain: 0.06,
+          when: i * 0.06,
+        })
+      }
+      this.playNoise(ctx, out, {
+        duration: 0.5 * power,
+        filterType: 'highpass',
+        freqFrom: 4200,
+        gain: 0.06,
+      })
+    } else {
+      this.playTone(ctx, out, {
+        type: 'sine',
+        freq: 82,
+        freqTo: 30,
+        duration: 0.5 * power,
+        gain: 0.6,
+      })
+      this.playNoise(ctx, out, {
+        duration: 0.6 * power,
+        filterType: 'lowpass',
+        freqFrom: 900,
+        freqTo: 110,
+        gain: 0.45,
       })
     }
   }

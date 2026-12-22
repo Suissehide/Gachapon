@@ -1,11 +1,4 @@
-import { useFrame } from '@react-three/fiber'
-import {
-  BallCollider,
-  CuboidCollider,
-  Physics,
-  type RapierRigidBody,
-  RigidBody,
-} from '@react-three/rapier'
+import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import {
   forwardRef,
@@ -18,714 +11,331 @@ import {
 import * as THREE from 'three'
 
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion.ts'
-import { AstralCapsuleVisual } from '../capsule/AstralCapsuleVisual'
 import { capsuleAudio } from '../capsule/capsuleAudio'
 import {
   type CapsuleKind,
-  capsuleTint,
   MINI_CAPSULE_RADIUS,
   machineLightColor,
 } from '../capsule/capsuleConfig'
+import { CLASSIC_SHELL_COLOR } from '../capsule/capsuleMaterials'
+import { MiniCapsule } from '../capsule/MiniCapsule'
+import { GashaponBody } from './gashapon/GashaponBody'
+import { type GlobeCapsule, GlobePhysics } from './gashapon/GlobePhysics'
+import {
+  createMachineAnim,
+  DISPENSED_REST,
+  type DispensedPose,
+  GLOBE_Y,
+  type MachineAnim,
+} from './gashapon/machineAnim'
 
 export type GashaponMachineHandle = {
   startAnimation: () => Promise<void>
 }
 
 const BALL_COLORS = [
-  '#e63946',
-  '#1d88c4',
-  '#2a9d8f',
-  '#f4a261',
-  '#7b2d8b',
-  '#74b816',
-  '#e91e8c',
-  '#00b4d8',
+  CLASSIC_SHELL_COLOR,
+  '#2a7de1',
+  '#17a398',
+  '#ff9f2e',
+  '#8b46c9',
+  '#6fbf2a',
+  '#f0569a',
+  '#22b8e0',
 ]
 
-const CAPSULE_RADIUS = MINI_CAPSULE_RADIUS
+const CAPSULE_COUNT = 24
+// Base des pieds : la machine se tasse et saute depuis là, pas du centre
+const FLOOR_Y = -0.85
+// Capsule posée au fond du bac de réception
+const TRAY_Y = -0.643 + MINI_CAPSULE_RADIUS
+const TRAY_Z = 0.61
 
-// Globe center Y in world space
-const GLOBE_Y = 0.55
-
-// Valeurs mutées par la timeline gsap de startAnimation, lues par useFrame.
-type MachineAnim = {
-  // Rotation cumulée du knob (radians)
-  knobRot: number
-  // Squash & stretch du corps de machine (0..1)
-  squash: number
-  // Ouverture de la trappe (0..1)
-  door: number
-  // Chute de la pièce dans la fente (0..1)
-  coinDrop: number
-  // Pulse de la lumière interne (0..1)
-  litPulse: number
-  // Intensité d'agitation des capsules physiques (0..1)
-  agitation: number
-}
-
-function createMachineAnim(): MachineAnim {
-  return {
-    knobRot: 0,
-    squash: 0,
-    door: 0,
-    coinDrop: 0,
-    litPulse: 0,
-    agitation: 0,
-  }
-}
-
-// Mini gacha capsule visual — same structure as the reveal capsule
-function MiniCapsuleVisual({
-  color,
-  glow = false,
-}: {
-  color: string
-  glow?: boolean
-}) {
-  const r = CAPSULE_RADIUS
-  const bottomMatRef = useRef<THREE.MeshStandardMaterial>(null)
-
-  // La capsule distribuée « respire » en émissif chaud — teaser neutre de la
-  // suite (jamais la rareté : le résultat réseau n'est pas encore connu ici).
-  useFrame(({ clock }) => {
-    if (!glow || !bottomMatRef.current) {
-      return
+function randomCapsules(): GlobeCapsule[] {
+  return Array.from({ length: CAPSULE_COUNT }, (_, i) => {
+    const angle = Math.random() * Math.PI * 2
+    const dist = Math.random() * 0.24
+    return {
+      id: `capsule-${i}`,
+      pos: [
+        Math.cos(angle) * dist,
+        GLOBE_Y - 0.22 + i * 0.022,
+        Math.sin(angle) * dist,
+      ],
+      rot: [
+        (Math.random() - 0.5) * 2,
+        Math.random() * Math.PI * 2,
+        (Math.random() - 0.5) * 2,
+      ],
+      color: BALL_COLORS[i % BALL_COLORS.length],
     }
-    bottomMatRef.current.emissiveIntensity =
-      0.45 + Math.sin(clock.elapsedTime * 9) * 0.3
   })
-
-  return (
-    <group>
-      <mesh renderOrder={1}>
-        <sphereGeometry args={[r, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial
-          color="#7ec8e3"
-          roughness={0.2}
-          metalness={0}
-          opacity={0.38}
-          clearcoat={0.5}
-          clearcoatRoughness={0.25}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <sphereGeometry
-          args={[r, 16, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]}
-        />
-        <meshStandardMaterial
-          ref={bottomMatRef}
-          color={color}
-          roughness={0.85}
-          metalness={0}
-          emissive={glow ? '#ffd9a0' : '#000000'}
-          emissiveIntensity={glow ? 0.45 : 0}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <cylinderGeometry
-          args={[r * 1.015, r * 1.015, r * 0.14, 16, 1, true]}
-        />
-        <meshStandardMaterial
-          color={color}
-          roughness={0.7}
-          metalness={0}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  )
 }
 
-// Physics-driven capsule with ref for jiggle impulses
-function PhysicsCapsule({
-  color,
-  kind,
-  startPos,
-  rigidBodyRef,
-}: {
-  color: string
-  kind: CapsuleKind
-  startPos: [number, number, number]
-  rigidBodyRef: (el: RapierRigidBody | null) => void
-}) {
-  const rotation: [number, number, number] = useMemo(
-    () => [
-      Math.random() * Math.PI * 2,
-      Math.random() * Math.PI * 2,
-      Math.random() * Math.PI * 2,
-    ],
-    [],
+// Pièce qui vole dans la fente, puis molette à crans : la machine résiste,
+// part en arrière à chaque cran et se cale de travers avant de céder.
+function addCoinAndCrank(tl: gsap.core.Timeline, anim: MachineAnim) {
+  tl.fromTo(
+    anim,
+    { coin: 0 },
+    { coin: 1, duration: 0.55, ease: 'power1.inOut' },
   )
+  tl.call(() => capsuleAudio.coin(), undefined, '-=0.14')
+  tl.fromTo(anim, { flash: 1 }, { flash: 0, duration: 0.35 }, '-=0.08')
 
-  return (
-    <RigidBody
-      ref={rigidBodyRef}
-      type="dynamic"
-      position={startPos}
-      rotation={rotation}
-      colliders={false}
-      restitution={0.2}
-      friction={0.8}
-      linearDamping={2}
-      angularDamping={2}
-      lockRotations={true}
-    >
-      <BallCollider args={[CAPSULE_RADIUS]} />
-      {kind === 'astral' ? (
-        <AstralCapsuleVisual />
-      ) : (
-        <MiniCapsuleVisual color={capsuleTint(kind) ?? color} />
-      )}
-    </RigidBody>
+  // Anticipation : la molette recule avant de partir
+  tl.to(
+    anim,
+    { knobRot: '-=0.35', duration: 0.16, ease: 'power2.out' },
+    '-=0.2',
   )
-}
-
-// Floor collider at the bottom of the globe
-function GlobeFloorCollider() {
-  return (
-    <RigidBody type="fixed" position={[0, GLOBE_Y - 0.44, 0]}>
-      <CuboidCollider args={[0.5, 0.02, 0.5]} />
-    </RigidBody>
-  )
-}
-
-// Dispensed capsule — a real physics ball that spawns at the hole and rolls out
-function DispensedPhysicsCapsule({
-  visible,
-  color,
-  kind,
-}: {
-  visible: boolean
-  color: string
-  kind: CapsuleKind
-}) {
-  if (!visible) {
-    return null
-  }
-
-  // Spawn position: at the dispensing hole, on the ramp
-  return (
-    <RigidBody
-      type="dynamic"
-      position={[-0.2, -0.45, 0.5]}
-      colliders={false}
-      restitution={0.3}
-      friction={0.5}
-      linearDamping={0.5}
-      angularDamping={0.5}
-    >
-      <BallCollider args={[CAPSULE_RADIUS]} />
-      {kind === 'astral' ? (
-        <AstralCapsuleVisual glow />
-      ) : (
-        <MiniCapsuleVisual color={capsuleTint(kind) ?? color} glow />
-      )}
-    </RigidBody>
-  )
-}
-
-// Invisible ramp collider at the dispensing hole — tilted so the ball rolls forward and falls
-function DispensingRampCollider() {
-  return (
-    <RigidBody
-      type="fixed"
-      position={[-0.2, -0.58, 0.6]}
-      rotation={[0.35, 0, 0]}
-    >
-      <CuboidCollider args={[0.1, 0.01, 0.12]} />
-    </RigidBody>
-  )
-}
-
-const GLOBE_R = 0.42 // max distance from globe center
-
-// Clamp la vitesse puis ramène le corps dans le globe s'il s'en est échappé.
-// Renvoie sa hauteur relative au centre du globe (avant correction).
-function confineBody(body: RapierRigidBody, maxSpeed: number): number {
-  const vel = body.linvel()
-  const speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
-  if (speed > maxSpeed) {
-    const s = maxSpeed / speed
-    body.setLinvel({ x: vel.x * s, y: vel.y * s, z: vel.z * s }, true)
-  }
-
-  const pos = body.translation()
-  const rx = pos.x
-  const ry = pos.y - GLOBE_Y
-  const rz = pos.z
-  const dist = Math.sqrt(rx * rx + ry * ry + rz * rz)
-  if (dist > GLOBE_R) {
-    const s = GLOBE_R / dist
-    body.setTranslation({ x: rx * s, y: ry * s + GLOBE_Y, z: rz * s }, true)
-    body.setLinvel({ x: 0, y: 0, z: 0 }, true)
-  }
-  return ry
-}
-
-// Agitation du tirage : le fond vibre — petits pops rares, réservés aux
-// capsules de la moitié basse, la gravité garde le tas naturel.
-function agitateBody(body: RapierRigidBody, ry: number, agitation: number) {
-  if (agitation <= 0.02 || ry >= 0 || Math.random() >= agitation * 0.1) {
-    return
-  }
-  const k = agitation * 0.006
-  body.applyImpulse(
-    {
-      x: (Math.random() - 0.5) * k * 1.6,
-      y: Math.random() * k,
-      z: (Math.random() - 0.5) * k * 1.6,
-    },
-    true,
-  )
-}
-
-function jiggleBodies(bodies: (RapierRigidBody | null)[], strength: number) {
-  for (const body of bodies) {
-    if (!body) {
-      continue
-    }
-    const vel = body.linvel()
-    const speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
-    if (speed > 1.0) {
-      continue // skip if already moving fast
-    }
-    body.applyImpulse(
-      {
-        x: (Math.random() - 0.5) * strength,
-        y: 0,
-        z: (Math.random() - 0.5) * strength,
-      },
-      true,
+  for (let i = 0; i < 3; i++) {
+    const side = i % 2 === 0 ? 1 : -1
+    tl.call(() => capsuleAudio.crank())
+    tl.to(anim, {
+      knobRot: `+=${(Math.PI * 2) / 3 + (i === 0 ? 0.35 : 0)}`,
+      duration: 0.26,
+      ease: 'back.out(2.2)',
+    })
+    tl.to(
+      anim,
+      { lean: side * (0.02 + i * 0.012), duration: 0.12, ease: 'power2.out' },
+      '<',
     )
+    tl.fromTo(
+      anim,
+      { squash: 0 },
+      { squash: 0.5 + i * 0.2, duration: 0.08, yoyo: true, repeat: 1 },
+      '<',
+    )
+    tl.to(anim, { party: (i + 1) / 3, duration: 0.2 }, '<')
   }
 }
 
-// Jiggle au drag caméra + agitation pilotée par la timeline du tirage :
-// pendant la phase « brassage », les capsules reçoivent de vraies impulsions
-// physiques (latérales + pops verticaux) — la machine remue pour de vrai.
-function CapsuleStirrer({
-  bodies,
-  anim,
+// Tourbillon dans le globe, puis la machine avale une capsule : la bosse
+// descend du verre au corps.
+function addSwirlAndGulp(
+  tl: gsap.core.Timeline,
+  anim: MachineAnim,
+  onSwallow: () => void,
+) {
+  tl.call(() => capsuleAudio.rattle())
+  tl.to(anim, { swirl: 1, duration: 0.22, ease: 'power2.in' })
+  tl.to(anim, { lean: 0, squash: -0.6, duration: 0.3, ease: 'power2.out' }, '<')
+  for (let i = 0; i < 5; i++) {
+    tl.to(anim, {
+      lean: (i % 2 === 0 ? 1 : -1) * 0.022,
+      duration: 0.13,
+      ease: 'sine.inOut',
+    })
+  }
+  tl.to(anim, { lean: 0, swirl: 0, duration: 0.16 })
+
+  tl.call(onSwallow)
+  tl.fromTo(
+    anim,
+    { gulp: -0.35 },
+    { gulp: 1.35, duration: 0.55, ease: 'power1.in' },
+  )
+  tl.to(anim, { squash: 0.5, duration: 0.3, ease: 'power2.in' }, '<0.1')
+}
+
+// La trappe s'ouvre d'un coup, la machine se détend, la capsule rebondit
+// dans le bac puis bondit vers la caméra.
+function addDispense(
+  tl: gsap.core.Timeline,
+  anim: MachineAnim,
+  pose: DispensedPose,
+) {
+  tl.call(() => capsuleAudio.dispense())
+  tl.set(pose, { ...DISPENSED_REST, visible: true })
+  tl.to(anim, { door: 1, duration: 0.14, ease: 'power3.out' })
+  tl.to(anim, { squash: -1, hop: 1, duration: 0.14, ease: 'power2.out' }, '<')
+  tl.to(anim, { hop: 0, duration: 0.14, ease: 'power2.in' })
+  tl.to(anim, { squash: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' })
+  tl.to(anim, { door: 0, duration: 0.45, ease: 'bounce.out' }, '<0.1')
+
+  tl.addLabel('out', '<-0.38')
+  tl.to(pose, { z: TRAY_Z, duration: 0.42, ease: 'power2.out' }, 'out')
+  tl.to(pose, { roll: Math.PI * 1.9, duration: 0.7, ease: 'power2.out' }, 'out')
+  tl.to(pose, { y: TRAY_Y + 0.09, duration: 0.12, ease: 'power2.out' }, 'out')
+  tl.to(pose, { y: TRAY_Y, duration: 0.5, ease: 'bounce.out' }, 'out+=0.12')
+
+  tl.addLabel('leap', 'out+=0.95')
+  tl.to(
+    pose,
+    { scale: 0.86, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' },
+    'leap-=0.24',
+  )
+  tl.fromTo(anim, { flash: 0 }, { flash: 1, duration: 0.12 }, 'leap')
+  tl.to(pose, { leap: 1, duration: 0.62, ease: 'power2.inOut' }, 'leap')
+  tl.to(
+    pose,
+    {
+      roll: Math.PI * 4,
+      yaw: Math.PI * 2,
+      duration: 0.62,
+      ease: 'power1.inOut',
+    },
+    'leap',
+  )
+  tl.to(anim, { flash: 0, party: 0, duration: 0.5 }, 'leap+=0.12')
+}
+
+// Capsule sortie de la trappe. Le bond final vise un point entre la machine
+// et la caméra : elle remplit le cadre au moment du fondu vers l'ouverture.
+function DispensedCapsule({
+  pose,
+  kind,
+  color,
 }: {
-  bodies: React.RefObject<(RapierRigidBody | null)[]>
-  anim: MachineAnim
+  pose: DispensedPose
+  kind: CapsuleKind
+  color: string
 }) {
-  const prevAzimuth = useRef(0)
+  const ref = useRef<THREE.Group>(null)
+  const from = useMemo(() => new THREE.Vector3(), [])
+  const to = useMemo(() => new THREE.Vector3(), [])
 
   useFrame(({ camera }) => {
-    const azimuth = Math.atan2(camera.position.x, camera.position.z)
-    const delta = azimuth - prevAzimuth.current
-    prevAzimuth.current = azimuth
-
-    const maxSpeed = anim.agitation > 0 ? 2 : 1.5
-    for (const body of bodies.current ?? []) {
-      if (!body) {
-        continue
-      }
-      const ry = confineBody(body, maxSpeed)
-      agitateBody(body, ry, anim.agitation)
+    const capsule = ref.current
+    if (!capsule) {
+      return
     }
-
-    // Jiggle au drag caméra (comportement historique)
-    if (Math.abs(delta) > 0.005) {
-      jiggleBodies(bodies.current ?? [], Math.min(Math.abs(delta) * 0.3, 0.015))
+    capsule.visible = pose.visible
+    if (!pose.visible) {
+      return
     }
-  })
-
-  return null
-}
-
-// All physics content in a single Physics context
-function PhysicsWorld({
-  capsules,
-  showDispensed,
-  dispensedColor,
-  anim,
-  kind,
-}: {
-  capsules: { id: string; pos: [number, number, number]; color: string }[]
-  showDispensed: boolean
-  dispensedColor: string
-  anim: MachineAnim
-  kind: CapsuleKind
-}) {
-  const bodiesRef = useRef<(RapierRigidBody | null)[]>([])
-
-  return (
-    <Physics gravity={[0, -9.81, 0]}>
-      <GlobeFloorCollider />
-      <DispensingRampCollider />
-      {capsules.map((c, i) => (
-        <PhysicsCapsule
-          key={c.id}
-          color={c.color}
-          kind={kind}
-          startPos={c.pos}
-          rigidBodyRef={(el) => {
-            bodiesRef.current[i] = el
-          }}
-        />
-      ))}
-      <DispensedPhysicsCapsule
-        visible={showDispensed}
-        color={dispensedColor}
-        kind={kind}
-      />
-      <CapsuleStirrer bodies={bodiesRef} anim={anim} />
-    </Physics>
-  )
-}
-
-// Oven-knob style dial + coin slot + push button + pièce animée
-function Dial({ anim }: { anim: MachineAnim }) {
-  const knobRef = useRef<THREE.Group>(null)
-  const coinRef = useRef<THREE.Group>(null)
-
-  useFrame(() => {
-    if (knobRef.current) {
-      knobRef.current.rotation.z = -anim.knobRot
-    }
-    const coin = coinRef.current
-    if (coin) {
-      const d = anim.coinDrop
-      coin.visible = d > 0.001 && d < 0.999
-      coin.position.y = 0.1 + 0.1 - d * 0.16
-      coin.scale.setScalar(d < 0.75 ? 1 : Math.max(0.001, 1 - (d - 0.75) * 4))
-    }
+    from.set(pose.x, pose.y, pose.z)
+    to.copy(camera.position).lerp(CAMERA_TARGET, 0.4)
+    capsule.position.copy(from).lerp(to, pose.leap)
+    capsule.position.y += Math.sin(pose.leap * Math.PI) * 0.18
+    capsule.rotation.set(pose.roll, pose.yaw, 0)
+    capsule.scale.setScalar(pose.scale * (1 + pose.leap * 0.7))
   })
 
   return (
-    <group position={[0, -0.25, 0.46]}>
-      {/* Dial base plate */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 0.02, 32]} />
-        <meshStandardMaterial color="#8b1a1a" roughness={0.5} />
-      </mesh>
-
-      {/* Rotating knob */}
-      <group ref={knobRef}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.09, 0.09, 0.04, 32]} />
-          <meshStandardMaterial color="#ddd" metalness={0.7} roughness={0.2} />
-        </mesh>
-        <mesh position={[0, 0, 0.025]}>
-          <boxGeometry args={[0.14, 0.035, 0.05]} />
-          <meshStandardMaterial color="#aaa" metalness={0.6} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* Coin slot */}
-      <group position={[0.22, 0.1, 0.01]}>
-        <mesh>
-          <torusGeometry args={[0.065, 0.006, 12, 32]} />
-          <meshStandardMaterial color="#aaa" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh>
-          <boxGeometry args={[0.018, 0.085, 0.005]} />
-          <meshStandardMaterial color="#0a0a1a" />
-        </mesh>
-      </group>
-
-      {/* Pièce insérée — debout, faces vers ±X, alignée sur la fente */}
-      <group ref={coinRef} position={[0.22, 0.2, 0.02]} visible={false}>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.05, 0.05, 0.012, 20]} />
-          <meshStandardMaterial
-            color="#f5c542"
-            metalness={0.85}
-            roughness={0.25}
-            emissive="#8a6a10"
-            emissiveIntensity={0.25}
-          />
-        </mesh>
-      </group>
-
-      {/* Push button */}
-      <group position={[0.18, -0.12, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.025, 0.025, 0.03, 16]} />
-          <meshStandardMaterial color="#ccc" metalness={0.6} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 0, 0.016]}>
-          <circleGeometry args={[0.02, 16]} />
-          <meshStandardMaterial
-            color="#e0e0e0"
-            metalness={0.5}
-            roughness={0.2}
-          />
-        </mesh>
-      </group>
+    <group ref={ref} visible={false}>
+      <MiniCapsule kind={kind} color={color} glow />
     </group>
   )
+}
+
+// Point visé par la caméra de MachineStage
+export const CAMERA_TARGET = new THREE.Vector3(0, 0.24, 0)
+
+type Orbit = {
+  enabled: boolean
+  getAzimuthalAngle: () => number
+  setAzimuthalAngle: (angle: number) => void
 }
 
 export const GashaponMachine = forwardRef<
   GashaponMachineHandle,
   { capsuleKind?: CapsuleKind }
 >(({ capsuleKind = 'classic' }, ref) => {
-  const [showDispensed, setShowDispensed] = useState(false)
-  const [dispensedColor, setDispensedColor] = useState(BALL_COLORS[3])
   const anim = useMemo(createMachineAnim, [])
+  const pose = useMemo<DispensedPose>(() => ({ ...DISPENSED_REST }), [])
+  const capsules = useMemo(randomCapsules, [])
+  // Capsule avalée : elle quitte le globe et ressort par la trappe
+  const [swallowed, setSwallowed] = useState<GlobeCapsule | null>(null)
+  const [picked, setPicked] = useState(capsules[0])
+  const controls = useThree((s) => s.controls) as unknown as Orbit | null
+
   const reduced = usePrefersReducedMotion()
   const reducedRef = useRef(reduced)
   reducedRef.current = reduced
 
-  const bodyGroupRef = useRef<THREE.Group>(null)
-  const doorRef = useRef<THREE.Group>(null)
+  const rootRef = useRef<THREE.Group>(null)
   const lightRef = useRef<THREE.PointLight>(null)
-  const animatingRef = useRef(false)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
-
-  const capsules = useMemo(() => {
-    const items: {
-      id: string
-      pos: [number, number, number]
-      color: string
-    }[] = []
-    for (let i = 0; i < 24; i++) {
-      const angle = Math.random() * Math.PI * 2
-      const dist = Math.random() * 0.2
-      items.push({
-        id: `capsule-${i}`,
-        pos: [
-          Math.cos(angle) * dist,
-          GLOBE_Y + 0.1 + i * 0.06,
-          Math.sin(angle) * dist,
-        ],
-        color: BALL_COLORS[i % BALL_COLORS.length],
-      })
-    }
-    return items
-  }, [])
+  const lightColor = machineLightColor(capsuleKind, '#ffb648')
 
   useEffect(
     () => () => {
       tlRef.current?.kill()
-      gsap.killTweensOf(anim)
     },
-    [anim],
+    [],
   )
 
   useFrame(({ clock }) => {
-    const body = bodyGroupRef.current
-    if (body) {
+    const root = rootRef.current
+    if (root) {
       const s = anim.squash
-      body.scale.set(1 + s * 0.035, 1 - s * 0.06, 1 + s * 0.035)
+      root.scale.set(1 + s * 0.035, 1 - s * 0.055, 1 + s * 0.035)
+      root.rotation.z = anim.lean
+      root.position.y = FLOOR_Y + anim.hop * 0.05
     }
-    const door = doorRef.current
-    if (door) {
-      door.rotation.x = anim.door * -1.15
-    }
-    const light = lightRef.current
-    if (light) {
-      light.intensity =
-        0.6 +
-        anim.litPulse * 2.2 +
-        anim.agitation * (1.2 + Math.sin(clock.elapsedTime * 30) * 0.5)
+    if (lightRef.current) {
+      const flicker = 0.85 + Math.sin(clock.elapsedTime * 24) * 0.15
+      lightRef.current.intensity =
+        0.5 + anim.swirl * 1.8 * flicker + anim.flash * 1.5
     }
   })
 
   useImperativeHandle(ref, () => ({
-    // Chorégraphie gsap : pièce → crank à crans → brassage physique réel des
-    // capsules (lumière qui pulse) → trappe qui s'ouvre + capsule éjectée
-    // luisante. Résout quand la capsule a fini de rouler.
     async startAnimation() {
-      if (animatingRef.current) {
+      if (tlRef.current?.isActive()) {
         return
       }
-      animatingRef.current = true
-      setDispensedColor(
-        BALL_COLORS[Math.floor(Math.random() * BALL_COLORS.length)],
-      )
+      // Une rouge : c'est la couleur de la classique dans la scène d'ouverture
+      const matching = capsules.filter((c) => c.color === CLASSIC_SHELL_COLOR)
+      const chosen = matching[Math.floor(Math.random() * matching.length)]
+      setPicked(chosen)
+      setSwallowed(null)
+      Object.assign(anim, createMachineAnim())
+      Object.assign(pose, DISPENSED_REST)
 
       const tl = gsap.timeline()
       tlRef.current = tl
 
-      tl.call(() => capsuleAudio.coin())
-      tl.fromTo(
-        anim,
-        { coinDrop: 0 },
-        { coinDrop: 1, duration: 0.35, ease: 'power2.in' },
-      )
-
-      for (let i = 0; i < 3; i++) {
-        tl.call(() => capsuleAudio.crank())
-        tl.to(anim, {
-          knobRot: `+=${(Math.PI * 2) / 3}`,
-          duration: 0.24,
-          ease: 'back.out(2.5)',
+      // Le joueur a pu tourner la machine : on revient de face, sinon la
+      // trappe serait hors champ.
+      if (controls) {
+        controls.enabled = false
+        const view = { azimuth: controls.getAzimuthalAngle() }
+        tl.to(view, {
+          azimuth: 0,
+          duration: Math.min(0.5, Math.abs(view.azimuth)),
+          ease: 'power2.inOut',
+          onUpdate: () => controls.setAzimuthalAngle(view.azimuth),
         })
-        tl.fromTo(
-          anim,
-          { squash: 0 },
-          { squash: 1, duration: 0.07, yoyo: true, repeat: 1 },
-          '<',
-        )
-        tl.to({}, { duration: 0.05 })
       }
 
-      tl.call(() => capsuleAudio.rattle())
-      tl.to(anim, { agitation: 1, duration: 0.12 })
-      tl.to(anim, { litPulse: 1, duration: 0.3, yoyo: true, repeat: 1 }, '<')
-      tl.to(anim, { agitation: 0, duration: 0.45 }, '+=0.45')
+      addCoinAndCrank(tl, anim)
+      addSwirlAndGulp(tl, anim, () => setSwallowed(chosen))
+      addDispense(tl, anim, pose)
 
-      tl.call(() => {
-        capsuleAudio.dispense()
-        setShowDispensed(true)
-      })
-      tl.to(anim, { door: 1, duration: 0.22, ease: 'back.out(3)' }, '<')
-      tl.fromTo(
-        anim,
-        { squash: 0 },
-        { squash: 1, duration: 0.09, yoyo: true, repeat: 1 },
-        '<',
-      )
-      tl.to({}, { duration: 0.95 })
-      tl.to(anim, { door: 0, duration: 0.3, ease: 'power2.in' })
-
-      if (reducedRef.current) {
-        tl.timeScale(1.5)
-      }
-
+      tl.timeScale(reducedRef.current ? 1.6 : 1.15)
       await tl.then()
-      setShowDispensed(false)
-      animatingRef.current = false
+      if (controls) {
+        controls.enabled = true
+      }
     },
   }))
 
   return (
-    <group>
-      {/* Corps + socle : le groupe subit le squash & stretch */}
-      <group ref={bodyGroupRef}>
-        {/* ── BODY (square) ── */}
-        <mesh position={[0, -0.35, 0]}>
-          <boxGeometry args={[0.9, 0.7, 0.9]} />
-          <meshPhysicalMaterial
-            color="#cc2936"
-            roughness={0.35}
-            metalness={0.05}
-            clearcoat={0.6}
-            clearcoatRoughness={0.3}
+    <>
+      <group ref={rootRef} position={[0, FLOOR_Y, 0]}>
+        <group position={[0, -FLOOR_Y, 0]}>
+          <GashaponBody anim={anim} lightColor={lightColor} />
+          <GlobePhysics
+            capsules={capsules}
+            swallowed={swallowed}
+            kind={capsuleKind}
+            anim={anim}
           />
-        </mesh>
-
-        {/* ── BASE PLATE (square, slightly larger) ── */}
-        <mesh position={[0, -0.74, 0]}>
-          <boxGeometry args={[1.0, 0.08, 1.0]} />
-          <meshStandardMaterial color="#8b1a1a" roughness={0.5} />
-        </mesh>
-
-        {/* ── DISPENSING HOLE (aligned with flat front face) ── */}
-        <group position={[-0.2, -0.5, 0.46]}>
-          <mesh>
-            <planeGeometry args={[0.24, 0.2]} />
-            <meshStandardMaterial color="#0a0a1a" side={THREE.DoubleSide} />
-          </mesh>
-          {/* Trappe qui bascule vers l'avant quand la capsule sort */}
-          <group ref={doorRef} position={[0, -0.095, 0.012]}>
-            <mesh position={[0, 0.095, 0]}>
-              <planeGeometry args={[0.22, 0.19]} />
-              <meshPhysicalMaterial
-                color="#e8ebf2"
-                transparent
-                opacity={0.5}
-                roughness={0.15}
-                clearcoat={0.8}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          </group>
-          <mesh position={[0, 0.105, 0.005]}>
-            <boxGeometry args={[0.26, 0.015, 0.02]} />
-            <meshStandardMaterial color="#8b1a1a" roughness={0.5} />
-          </mesh>
-          <mesh position={[0, -0.105, 0.005]}>
-            <boxGeometry args={[0.26, 0.015, 0.02]} />
-            <meshStandardMaterial color="#8b1a1a" roughness={0.5} />
-          </mesh>
-          <mesh position={[-0.125, 0, 0.005]}>
-            <boxGeometry args={[0.015, 0.22, 0.02]} />
-            <meshStandardMaterial color="#8b1a1a" roughness={0.5} />
-          </mesh>
-          <mesh position={[0.125, 0, 0.005]}>
-            <boxGeometry args={[0.015, 0.22, 0.02]} />
-            <meshStandardMaterial color="#8b1a1a" roughness={0.5} />
-          </mesh>
+          <pointLight
+            ref={lightRef}
+            position={[0, 0.85, 0.1]}
+            color={lightColor}
+            intensity={0.5}
+            distance={1.8}
+          />
         </group>
-
-        {/* ── NECK (square transition to globe) ── */}
-        <mesh position={[0, 0.06, 0]}>
-          <boxGeometry args={[0.75, 0.12, 0.75]} />
-          <meshPhysicalMaterial
-            color="#cc2936"
-            roughness={0.35}
-            metalness={0.05}
-            clearcoat={0.6}
-            clearcoatRoughness={0.3}
-          />
-        </mesh>
-
-        {/* ── DIAL + COIN SLOT ── */}
-        <Dial anim={anim} />
       </group>
-
-      {/* ── GLOBE ── */}
-      <mesh position={[0, 0.55, 0]}>
-        <sphereGeometry args={[0.52, 32, 32]} />
-        <meshPhysicalMaterial
-          color="#ffffff"
-          transparent
-          opacity={0.18}
-          roughness={0}
-          metalness={0}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-
-      {/* ── GLOBE TOP CAP ── */}
-      <mesh position={[0, 1.05, 0]}>
-        <cylinderGeometry args={[0.15, 0.3, 0.1, 24]} />
-        <meshPhysicalMaterial
-          color="#cc2936"
-          roughness={0.35}
-          metalness={0.05}
-          clearcoat={0.6}
-          clearcoatRoughness={0.3}
-        />
-      </mesh>
-      <mesh position={[0, 1.15, 0]}>
-        <sphereGeometry args={[0.08, 12, 12]} />
-        <meshPhysicalMaterial
-          color="#cc2936"
-          roughness={0.35}
-          metalness={0.05}
-          clearcoat={0.6}
-          clearcoatRoughness={0.3}
-        />
-      </mesh>
-
-      {/* ── ALL PHYSICS (globe capsules + dispensed capsule + ramp) ── */}
-      <PhysicsWorld
-        capsules={capsules}
-        showDispensed={showDispensed}
-        dispensedColor={dispensedColor}
-        anim={anim}
-        kind={capsuleKind}
-      />
-
-      {/* ── INTERNAL LIGHT — pulse pendant le brassage ── */}
-      <pointLight
-        ref={lightRef}
-        position={[0, 0.5, 0]}
-        color={machineLightColor(capsuleKind, '#f59e0b')}
-        intensity={0.6}
-        distance={2}
-      />
-    </group>
+      <DispensedCapsule pose={pose} kind={capsuleKind} color={picked.color} />
+    </>
   )
 })
 

@@ -124,6 +124,7 @@ function DevReveal() {
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
           <CapsuleStage
             key={preview.seq}
+            cardCount={preview.results.length}
             teaseTier={computeTeaseTier({
               pulls: preview.results,
             } as PullBatchResult)}

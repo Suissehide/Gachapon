@@ -25,7 +25,6 @@ import {
   type CapsuleKind,
   capsuleTypeOf,
   computeTeaseTier,
-  hasSkyArrival,
   ownPityTypeOf,
   type TeaseTier,
   tierConfig,
@@ -129,6 +128,8 @@ const AMBIENT_PARTICLES = [
   },
 ]
 
+// Durée du fondu au noir de l'overlay de tirage (`duration-500`)
+const MACHINE_FADE_MS = 500
 const SKIP_KEY = 'play.skipAnimations'
 // Stock (en tirages) à partir duquel le tirage en masse est proposé : en
 // dessous, le ×10 reste le seul geste.
@@ -256,6 +257,7 @@ function PlayFloatingControls({
 function PullCycleOverlay({
   phase,
   capsuleKind,
+  cardCount,
   teaseTier,
   timeScale,
   result,
@@ -272,6 +274,7 @@ function PullCycleOverlay({
 }: {
   phase: Phase
   capsuleKind: CapsuleKind
+  cardCount: number
   teaseTier: TeaseTier | null
   timeScale: number
   result: PullResult | null
@@ -324,15 +327,15 @@ function PullCycleOverlay({
       )}
 
       {/* Capsule scene — chorégraphie gsap + bloom, rarity-aware */}
-      {/* Pour une capsule céleste, la scène reste montée pendant le flash :
-       *  la pluie d'étoiles du burst s'y déploie au lieu d'être coupée net. */}
-      {(phase === 'capsule' ||
-        (hasSkyArrival(capsuleKind) && phase === 'ball-flash')) && (
+      {/* La scène reste montée pendant le flash : les cartes y finissent leur
+       *  ruée vers la caméra, là où la grille pose ensuite les siennes. */}
+      {(phase === 'capsule' || phase === 'ball-flash') && (
         <div className="absolute inset-0">
           <CapsuleStage
             teaseTier={teaseTier}
             onBurst={onCapsuleBurst}
             capsuleKind={capsuleKind}
+            cardCount={cardCount}
             timeScale={timeScale}
             holdUntilTier={bulkActive}
           />
@@ -416,7 +419,13 @@ function Play() {
     level: number
     reward: LevelUpReward
   } | null>(null)
+  // Cartes demandées, montrées dans la capsule avant même la réponse
+  const [cardCount, setCardCount] = useState(1)
   const machineRef = useRef<MachineStageHandle>(null)
+  // La machine reste affichée sous le fondu au noir qui mène à la capsule ;
+  // `machineRun` la remonte à neuf quand le tirage a échoué en route.
+  const [machineLingers, setMachineLingers] = useState(false)
+  const [machineRun, setMachineRun] = useState(0)
   const [skipAnimations, setSkipAnimations] = useState<boolean>(() => {
     if (typeof window === 'undefined') {
       return false
@@ -716,6 +725,7 @@ function Play() {
           phaseRef.current = 'idle'
         },
       }
+      setCardCount(count)
       const kind = capsuleKindRef.current
       if (kind !== 'classic') {
         pullCapsuleMutation({ type: capsuleTypeOf(kind), count }, options)
@@ -762,12 +772,11 @@ function Play() {
 
       await machineRef.current?.startAnimation()
       if (pullAbortedRef.current) {
+        setMachineRun((n) => n + 1)
         return
       }
-      await new Promise((res) => setTimeout(res, 600))
-      if (pullAbortedRef.current) {
-        return
-      }
+      setMachineLingers(true)
+      setTimeout(() => setMachineLingers(false), MACHINE_FADE_MS)
       runCapsuleSequence()
     },
     [firePull, runCapsuleSequence, takeSnapshot],
@@ -819,6 +828,7 @@ function Play() {
     capsuleAudio.unlock()
     setTeaseTier(null)
     setBulkActive(true)
+    setCardCount(total)
     // La capsule démarre tout de suite et reste en charge jusqu'à la fin
     // des lots (holdUntilTier).
     runCapsuleSequence()
@@ -843,7 +853,8 @@ function Play() {
   }, [pullBulkMutation, receivePullResult, runCapsuleSequence, takeSnapshot])
 
   const showCapsule = phase === 'capsule'
-  const showMachine = phase === 'idle' || phase === 'machine-anim'
+  const showMachine =
+    phase === 'idle' || phase === 'machine-anim' || machineLingers
   // Fullscreen overlay stays mounted for the whole pull cycle so the topbar
   // and HUD never flash back in between capsule / flash / reveal / replay.
   const inPullCycleFullscreen =
@@ -933,11 +944,16 @@ function Play() {
               {showMachine && (
                 <div
                   className={cn(
-                    'absolute inset-0 origin-[45%_65%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
-                    phase === 'machine-anim' && 'motion-safe:scale-[1.3]',
+                    'absolute inset-0 origin-[50%_70%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
+                    (phase === 'machine-anim' || machineLingers) &&
+                      'motion-safe:scale-[1.3]',
                   )}
                 >
-                  <MachineStage ref={machineRef} capsuleKind={capsuleKind} />
+                  <MachineStage
+                    key={machineRun}
+                    ref={machineRef}
+                    capsuleKind={capsuleKind}
+                  />
                 </div>
               )}
             </div>
@@ -1001,6 +1017,7 @@ function Play() {
         <PullCycleOverlay
           phase={phase}
           capsuleKind={capsuleKind}
+          cardCount={cardCount}
           teaseTier={teaseTier}
           timeScale={import.meta.env.DEV ? Number(devTimeScale) : 1}
           result={result}

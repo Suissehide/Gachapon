@@ -128,7 +128,7 @@ const tailFrag = /* glsl */ `
   void main() {
     float x = vUv.y * 2.0 - 1.0;
     float across = exp(-x * x * 3.0) * (1.0 - x * x);
-    float along = pow(1.0 - vUv.x, 2.4) * smoothstep(0.0, 0.12, vUv.x);
+    float along = pow(max(0.0, 1.0 - vUv.x), 2.4) * smoothstep(0.0, 0.12, vUv.x);
     vec3 col = mix(uViolet, uGold, smoothstep(1.0, 0.35, vUv.x));
     col = mix(col, vec3(1.0), smoothstep(0.35, 0.0, vUv.x) * 0.9);
     gl_FragColor = vec4(col, across * along * 0.26 * uOpacity);
@@ -239,14 +239,16 @@ export function AstralMeteor({ anim }: { anim: CapsuleAnim }) {
       pos.y + Math.sin(t * 53 + 1.7) * shiver,
       pos.z,
     )
-    head.visible = flying || frozen
-    const scale = (0.7 + approach * 1.1) * (1 + anim.hitstop * 0.5)
+    // L'étoile d'impact tient jusqu'à ce que le flash la recouvre
+    const struck = frozen || (anim.impact > 0 && anim.pop === 0)
+    head.visible = flying || struck
+    const scale = (0.7 + approach * 1.1) * (struck ? 1.5 : 1)
     head.scale.setScalar(scale)
     // La boule s'allume au départ, puis brille de plus en plus en approchant.
     const glow = Math.min(1, approach * 5)
     uniforms.orb.uOpacity.value = glow
     uniforms.orb.uTime.value = t
-    uniforms.orb.uBurst.value = anim.hitstop
+    uniforms.orb.uBurst.value = struck ? 1 : 0
     uniforms.tail.uOpacity.value = glow
 
     updateTail(tailRef.current, ribbon, tailPoints, anim.fall, scale)

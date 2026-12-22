@@ -12,7 +12,8 @@ export const planeVert = /* glsl */ `
 `
 
 // Flash d'arrivée plein cadre : opaque au pic pour cacher l'apparition de la
-// capsule, bord teinté.
+// capsule, bord teinté. En retombant il se teinte plutôt que de laisser un
+// voile gris ; valeurs au-delà de 1 pour rester blanc après le tone mapping.
 export const flashFrag = /* glsl */ `
   uniform vec3 uTint;
   uniform float uFlash;
@@ -20,7 +21,8 @@ export const flashFrag = /* glsl */ `
   void main() {
     float r = length(vUv * 2.0 - 1.0);
     vec3 col = mix(vec3(1.0), uTint, smoothstep(0.2, 1.0, r) * 0.45);
-    gl_FragColor = vec4(col, uFlash);
+    col = mix(uTint * 0.6, col, smoothstep(0.2, 0.9, uFlash));
+    gl_FragColor = vec4(col * 2.5, uFlash);
   }
 `
 
@@ -35,6 +37,7 @@ export const dimFrag = /* glsl */ `
 
 // Onde de lumière après le flash : un front large qui s'élargit, doublé
 // d'un anneau fin et net qui le devance.
+// Carrés écrits à la main : pow() d'une base négative est indéfini.
 export const waveFrag = /* glsl */ `
   uniform vec3 uTint;
   uniform float uImpact;
@@ -42,8 +45,10 @@ export const waveFrag = /* glsl */ `
   void main() {
     float r = length(vUv * 2.0 - 1.0);
     float radius = 0.08 + uImpact * 0.62;
-    float band = exp(-pow((r - radius) * 24.0, 2.0)) * 0.7;
-    float ring = exp(-pow((r - radius * 1.25 - 0.03) * 90.0, 2.0));
+    float band0 = (r - radius) * 24.0;
+    float ring0 = (r - radius * 1.25 - 0.03) * 90.0;
+    float band = exp(-band0 * band0) * 0.7;
+    float ring = exp(-ring0 * ring0);
     float inner = exp(-r * r * 6.0) * (1.0 - uImpact) * 0.5;
     float fade = (1.0 - uImpact) * step(0.001, uImpact) * smoothstep(1.0, 0.8, r);
     float a = (band + ring + inner) * fade;

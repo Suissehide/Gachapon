@@ -69,9 +69,8 @@ export const CONSTELLATION_SPARK_COLORS = [
   '#ffffff',
 ]
 
-// Capsules livrées par un événement céleste (étoile filante, constellation)
-// au lieu d'un pop : la scène reste montée pendant le flash du burst pour
-// que leur pluie d'étoiles s'y déploie.
+// Capsules livrées par un événement céleste (étoile filante, constellation) :
+// elles éclatent en pluie d'étoiles à l'ouverture.
 export function hasSkyArrival(kind: CapsuleKind): boolean {
   return kind === 'astral' || kind === 'comet'
 }
@@ -183,14 +182,14 @@ export interface CapsuleTierConfig {
   color: string
   // Halo externe (plus sombre, donne la profondeur)
   colorOuter: string
-  // Teinte de la coque (bas de capsule)
-  shell: string
   // Couleur du flash plein écran au burst
   flash: string
   // Durée de la phase de charge/vibration (s) — plus haut = plus long
   chargeDuration: number
   // Durée de l'inhale (aspiration avant explosion, s)
   inhaleDuration: number
+  // Durée du déverrouillage, lumière qui déborde du joint (s)
+  crackDuration: number
   // Amplitude du jitter de vibration
   vibrateAmp: number
   // Intensité de l'aura shader
@@ -213,10 +212,10 @@ export const NEUTRAL_TIER: CapsuleTierConfig = {
   label: 'neutral',
   color: '#cdd5e4',
   colorOuter: '#5c6478',
-  shell: '#e6e2ee',
   flash: '#ffffff',
-  chargeDuration: 0.85,
-  inhaleDuration: 0.24,
+  chargeDuration: 0.68,
+  inhaleDuration: 0.19,
+  crackDuration: 0.26,
   vibrateAmp: 0.04,
   aura: 0.5,
   rays: 0,
@@ -231,10 +230,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'common',
     color: '#aab4c4',
     colorOuter: '#4c5361',
-    shell: '#d3d8e1',
     flash: '#e6e9ef',
-    chargeDuration: 0.8,
-    inhaleDuration: 0.22,
+    chargeDuration: 0.6,
+    inhaleDuration: 0.18,
+    crackDuration: 0.24,
     vibrateAmp: 0.035,
     aura: 0.45,
     rays: 0,
@@ -247,10 +246,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'uncommon',
     color: '#34d97b',
     colorOuter: '#0d5c34',
-    shell: '#bff0d4',
     flash: '#7cf0ae',
-    chargeDuration: 0.95,
-    inhaleDuration: 0.26,
+    chargeDuration: 0.72,
+    inhaleDuration: 0.21,
+    crackDuration: 0.27,
     vibrateAmp: 0.045,
     aura: 0.7,
     rays: 0,
@@ -263,10 +262,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'rare',
     color: '#3f8cff',
     colorOuter: '#123d8f',
-    shell: '#bcd7ff',
     flash: '#7ab5ff',
-    chargeDuration: 1.1,
-    inhaleDuration: 0.3,
+    chargeDuration: 0.85,
+    inhaleDuration: 0.24,
+    crackDuration: 0.32,
     vibrateAmp: 0.055,
     aura: 0.95,
     rays: 0.35,
@@ -279,10 +278,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'epic',
     color: '#a855f7',
     colorOuter: '#3b1276',
-    shell: '#e2c9ff',
     flash: '#c084fc',
-    chargeDuration: 1.35,
-    inhaleDuration: 0.34,
+    chargeDuration: 1.05,
+    inhaleDuration: 0.27,
+    crackDuration: 0.4,
     vibrateAmp: 0.07,
     aura: 1.2,
     rays: 0.6,
@@ -297,10 +296,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'brilliant',
     color: '#fff3d1',
     colorOuter: '#a8781c',
-    shell: '#fffaf0',
     flash: '#fffbeb',
-    chargeDuration: 1.5,
-    inhaleDuration: 0.36,
+    chargeDuration: 1.15,
+    inhaleDuration: 0.29,
+    crackDuration: 0.44,
     vibrateAmp: 0.075,
     aura: 1.35,
     rays: 0,
@@ -313,10 +312,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'legendary',
     color: '#ffb020',
     colorOuter: '#93300a',
-    shell: '#ffdf9e',
     flash: '#ffcf5c',
-    chargeDuration: 1.75,
-    inhaleDuration: 0.4,
+    chargeDuration: 1.35,
+    inhaleDuration: 0.32,
+    crackDuration: 0.5,
     vibrateAmp: 0.09,
     aura: 1.6,
     rays: 0.9,
@@ -329,10 +328,10 @@ export const CAPSULE_TIERS: readonly CapsuleTierConfig[] = [
     label: 'holographic',
     color: '#7ae0ff',
     colorOuter: '#7c2bb8',
-    shell: '#e8f7ff',
     flash: '#c9f2ff',
-    chargeDuration: 2,
-    inhaleDuration: 0.44,
+    chargeDuration: 1.55,
+    inhaleDuration: 0.35,
+    crackDuration: 0.55,
     vibrateAmp: 0.1,
     aura: 1.8,
     rays: 1,
@@ -356,23 +355,44 @@ export interface CapsuleTuning {
   dolly: number
 }
 
+// Hauteurs de la scène : capsule posée au sol, puis en lévitation à y = 0.
+export const GROUND_Y = -1.55
+export const REST_Y = GROUND_Y + 0.92
+
 // Valeurs mutées par gsap, lues par useFrame — jamais dans du state React.
 export interface CapsuleAnim {
-  // Pop d'apparition de la capsule (0→1, elastic)
+  // Échelle d'apparition de la capsule (0→1)
   pop: number
-  // Progression de l'à-coup de shake courant (0→1, ré-armé 3×)
-  burstT: number
+  // Hauteur, tour sur elle-même et bascule de la capsule
+  y: number
+  spin: number
+  tilt: number
+  // Tassement cartoon (1 = écrasée, négatif = étirée)
+  squash: number
+  // Dernier contact au sol : compteur, force et onde (0→1)
+  landings: number
+  landPower: number
+  landRing: number
+  // Lumière qui fuit par le joint (0..1)
+  leak: number
+  // Présence des débris en orbite (feuilles, pierres, gouttes… 0..1)
+  orbit: number
   // Charge/vibration (0→1 sur chargeDuration)
   charge: number
-  // Aspiration pré-explosion (0→1)
+  // Aspiration avant l'ouverture (0→1)
   inhale: number
-  // Ouverture de la capsule (0→1)
+  // Déverrouillage : le couvercle se décolle, la lumière déborde (0→1)
+  crack: number
+  // Ouverture de la coque, au style de la capsule (0→1)
   split: number
+  // Cartes : elles sortent de la coque, puis foncent vers la caméra (0→1)
+  rise: number
+  rush: number
   // Flash de tease quand la rareté tombe (pic 1 puis retombe)
   sting: number
   // Position Z caméra (dolly)
   camZ: number
-  // Secousse caméra au burst (1→0)
+  // Secousse caméra (amplitude, retombe à 0)
   camShake: number
   // Vol de l'étoile filante astrale : 1 = au fond du ciel, 0 = arrivée
   fall: number
@@ -391,10 +411,21 @@ export interface CapsuleAnim {
 export function createCapsuleAnim(): CapsuleAnim {
   return {
     pop: 0,
-    burstT: 0,
+    y: REST_Y,
+    spin: 0,
+    tilt: 0,
+    squash: 0,
+    landings: 0,
+    landPower: 0,
+    landRing: 0,
+    leak: 0,
+    orbit: 0,
     charge: 0,
     inhale: 0,
+    crack: 0,
     split: 0,
+    rise: 0,
+    rush: 0,
     sting: 0,
     camZ: 7,
     camShake: 0,
