@@ -5,7 +5,7 @@ import type { RarityKey, RarityTone } from './config.ts'
 // ── Cadre de la carte ──────────────────────────────────────────────────────────
 // Un fil à la couleur de la rareté, interrompu en haut par le niveau et en bas
 // par les losanges. Il s'enrichit avec la rareté : simple, double, équerres,
-// volutes, orfèvre. Tout est dessiné dans un repère de 240 × 360, que le SVG
+// volutes, orfèvre ajouré. Tout est dessiné dans un repère de 240 × 360, que le SVG
 // parent met à l'échelle.
 
 export const CARD_W = 240
@@ -204,8 +204,8 @@ function JewelFrame({ tone, gapTop, gapBottom, shaded }: FrameProps) {
         <path d="M10,66 V148 M10,212 V294" strokeWidth={0.7} opacity={0.6} />
         <path
           d={`${JEWEL_SIDE}Z`}
-          fill={tone.hex}
-          fillOpacity={0.95}
+          fill={CARD_INK}
+          fillOpacity={0.55}
           stroke="none"
         />
         <path d={JEWEL_SIDE} strokeWidth={1.1} />
@@ -248,8 +248,8 @@ function JewelFrame({ tone, gapTop, gapBottom, shaded }: FrameProps) {
       <FourCorners>
         <path
           d={`M5,5 L62,5 C52,8 46,14 40,14 C32,14 30,20 25,25 C20,30 14,32 14,40 C14,46 8,52 5,62Z`}
-          fill={tone.hex}
-          fillOpacity={0.95}
+          fill={CARD_INK}
+          fillOpacity={0.55}
           stroke="none"
         />
         <path d={JEWEL_CORNER} strokeWidth={1.2} />
