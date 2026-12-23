@@ -14,11 +14,19 @@ const COVERED_MS = 200
 type Props = ComponentProps<typeof CapsuleStage> & {
   /** Faux dès que la révélation prend le relais */
   active: boolean
+  /** Un récapitulatif suit, sans carte pour couvrir les cartes 3D : elles
+   *  s'effacent aussitôt, avant qu'il n'apparaisse */
+  toRecap?: boolean
 }
 
 /** La capsule plein écran et sa sortie : la scène reste sous la révélation le
  *  temps d'un fondu, les cartes 3D ne disparaissent jamais d'un coup. */
-export function CapsuleLayer({ active, onBurst, ...stage }: Props) {
+export function CapsuleLayer({
+  active,
+  toRecap = false,
+  onBurst,
+  ...stage
+}: Props) {
   const [mounted, setMounted] = useState(active)
   const [burst, setBurst] = useState(false)
   const [covered, setCovered] = useState(false)
@@ -48,7 +56,8 @@ export function CapsuleLayer({ active, onBurst, ...stage }: Props) {
       <div
         className={cn(
           'absolute inset-0',
-          !active && 'opacity-0 transition-opacity delay-200 duration-500',
+          !active && 'opacity-0 transition-opacity',
+          !active && (toRecap ? 'duration-200' : 'delay-200 duration-500'),
         )}
       >
         <CapsuleStage

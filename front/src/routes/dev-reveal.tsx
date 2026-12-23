@@ -1,11 +1,12 @@
 // TEMPORARY dev-only preview for reveal animations. Not for production — delete
 // when the reveal tuning is done. Public route so no auth/backend is needed.
 import { createFileRoute } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CapsuleLayer } from '../components/machine/capsule/CapsuleLayer.tsx'
 import { CapsulePrewarm } from '../components/machine/capsule/CapsulePrewarm.tsx'
+import { capsuleAudio } from '../components/machine/capsule/capsuleAudio.ts'
 import {
   CAPSULE_KINDS,
   type CapsuleKind,
@@ -20,10 +21,15 @@ import {
   MACHINE_REGISTRY,
   type MachineId,
 } from '../components/machine/machineRegistry.ts'
+import { PullRecap } from '../components/machine/reveal/PullRecap.tsx'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
 import { Button } from '../components/ui/button.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
-import type { PullBatchEntry, PullBatchResult } from '../queries/useGacha.ts'
+import {
+  BULK_PULL_CHUNK,
+  type PullBatchEntry,
+  type PullBatchResult,
+} from '../queries/useGacha.ts'
 
 export const Route = createFileRoute('/dev-reveal')({
   component: DevReveal,
@@ -67,6 +73,38 @@ function mix10(): PullBatchEntry[] {
   ]
 }
 
+const BULK_COUNT = 100
+// Attente d'un lot, le temps qu'un vrai serveur mettrait à répondre
+const BATCH_MS = 450
+
+// Un tirage rapide plausible : surtout des doublons, quelques nouveautés et
+// vernis, une seule légendaire
+function bulk(): PullBatchEntry[] {
+  const legendary = Math.floor(Math.random() * BULK_COUNT)
+  return Array.from({ length: BULK_COUNT }, (_, i) => {
+    const roll = Math.random()
+    const rarity =
+      i === legendary
+        ? 'LEGENDARY'
+        : (['EPIC', 'RARE', 'UNCOMMON', 'COMMON'][
+            [0.03, 0.13, 0.4, 1].findIndex((limit) => roll < limit)
+          ] ?? 'COMMON')
+    const variant = Math.random() < 0.04 ? 'BRILLIANT' : 'NORMAL'
+    const entry = makeEntry(rarity, variant)
+    const copy = Math.floor(Math.random() * 14)
+    return {
+      ...entry,
+      card: {
+        ...entry.card,
+        id: `${rarity}-${copy}`,
+        name: `${rarity} ${copy + 1}`,
+      },
+      wasDuplicate: Math.random() > 0.12,
+      newFinish: variant === 'BRILLIANT',
+    }
+  })
+}
+
 function DevReveal() {
   const { t } = useTranslation(['common', 'gacha'])
   const [kind, setKind] = useState<CapsuleKind>('classic')
@@ -78,10 +116,31 @@ function DevReveal() {
     results: PullBatchEntry[]
     seq: number
     opened: boolean
+    /** Tirage rapide : cartes déjà versées ; la capsule attend les autres */
+    drawn: number
   } | null>(null)
 
-  const show = (results: PullBatchEntry[]) =>
-    setPreview((p) => ({ results, seq: (p?.seq ?? 0) + 1, opened: false }))
+  const show = (results: PullBatchEntry[], drawn = results.length) =>
+    setPreview((p) => ({
+      results,
+      drawn,
+      seq: (p?.seq ?? 0) + 1,
+      opened: false,
+    }))
+
+  const waiting = !!preview && preview.drawn < preview.results.length
+  const drawn = preview?.drawn
+  useEffect(() => {
+    if (!waiting || drawn === undefined) {
+      return
+    }
+    const timer = setTimeout(() => {
+      capsuleAudio.tick((drawn + BULK_PULL_CHUNK) / BULK_COUNT)
+      setPreview((p) => p && { ...p, drawn: p.drawn + BULK_PULL_CHUNK })
+    }, BATCH_MS)
+    return () => clearTimeout(timer)
+  }, [waiting, drawn])
+  const isBulk = preview?.results.length === BULK_COUNT
 
   const pull = async () => {
     await machineRef.current?.startAnimation()
@@ -175,6 +234,9 @@ function DevReveal() {
         >
           MIX x10
         </button>
+        <Button className="w-fit" onClick={() => show(bulk(), 0)}>
+          {t('gacha:page.bulkPull', { count: BULK_COUNT })}
+        </Button>
       </div>
 
       {!preview && <CapsulePrewarm key={kind} kind={kind} />}
@@ -183,11 +245,16 @@ function DevReveal() {
           <CapsuleLayer
             key={preview.seq}
             active={!preview.opened}
+            toRecap={isBulk}
             capsuleKind={kind}
             cardCount={preview.results.length}
-            teaseTier={computeTeaseTier({
-              pulls: preview.results,
-            } as PullBatchResult)}
+            teaseTier={
+              waiting
+                ? null
+                : computeTeaseTier({
+                    pulls: preview.results,
+                  } as PullBatchResult)
+            }
             onBurst={() =>
               setTimeout(
                 () => setPreview((p) => p && { ...p, opened: true }),
@@ -198,7 +265,16 @@ function DevReveal() {
         </div>
       )}
 
-      {preview?.opened && (
+      {preview?.opened && isBulk && (
+        <div className="fixed inset-0">
+          <PullRecap
+            key={preview.seq}
+            pulls={preview.results}
+            onClose={() => setPreview(null)}
+          />
+        </div>
+      )}
+      {preview?.opened && !isBulk && (
         <RevealGrid
           key={preview.seq}
           results={preview.results}

@@ -319,6 +319,7 @@ function PullCycleOverlay({
 
       <CapsuleLayer
         active={phase === 'capsule' || phase === 'ball-flash'}
+        toRecap={phase === 'recap'}
         teaseTier={teaseTier}
         onBurst={onCapsuleBurst}
         capsuleKind={capsuleKind}
