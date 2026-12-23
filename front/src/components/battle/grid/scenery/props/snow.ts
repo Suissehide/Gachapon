@@ -4,11 +4,13 @@ import { blob, box, isFine, limb, paint, shard } from '../modeling.ts'
 import {
   BARK,
   boulder,
+  bridge,
   gable,
   model,
   type PropModel,
   type PropSet,
   pebbles,
+  reeds,
   ring,
 } from './shared.ts'
 
@@ -175,6 +177,8 @@ export const snow = (): PropSet => ({
     ]),
   ],
   cover: [pebbles('#7f96ab', '#c3d4e2', SNOW)],
+  shore: [reeds('#8a7a5c', '#e2d8bd', '#c9a27a')],
+  bridge: bridge({ color: '#6d4c38', top: '#a87d5c', cap: SNOW }, false),
   landmark: cabin(),
   blocker: model(2.2, [
     blob(0.8, 4, 0.04, {

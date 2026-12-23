@@ -14,12 +14,14 @@ import { hash } from '../noise.ts'
 import {
   blades,
   boulder,
+  lilies,
   model,
   type PropModel,
   type PropSet,
   palm,
   pebbles,
   petals,
+  reeds,
   ring,
   stack,
 } from './shared.ts'
@@ -268,6 +270,9 @@ export const sand = (): PropSet => ({
       true,
     ),
   ],
+  // Les palmiers se serrent au bord de l'oasis.
+  shore: [palm(), reeds('#7d9a45', '#d3d67a'), reeds('#5f9448', '#b5d368')],
+  afloat: [lilies('#4a9455', '#a5d873', '#ffffff')],
   landmark: pyramid(),
   blocker: model(2, stack('#a5603a', '#eebf84', '#f4d694')),
 })

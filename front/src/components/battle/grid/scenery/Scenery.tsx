@@ -52,6 +52,7 @@ export function Scenery({
       holes,
       seeded(board.id)() * 50,
       landmarkSpot(land, reach),
+      reach,
     )
     return {
       ...buildTerrain(theme, ground, land),

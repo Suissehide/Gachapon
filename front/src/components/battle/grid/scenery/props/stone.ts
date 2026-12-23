@@ -2,15 +2,18 @@ import { blob, box, foliage, pillar, rock } from '../modeling.ts'
 import {
   blades,
   boulder,
+  bridge,
   capital,
   column,
   cypress,
   gable,
   leafyTree,
+  lilies,
   model,
   type PropModel,
   type PropSet,
   pebbles,
+  reeds,
 } from './shared.ts'
 
 const STONE = { color: '#8f887e', top: '#dcd4c4' }
@@ -109,6 +112,9 @@ export const stone = (): PropSet => ({
     ),
     pebbles('#7d776f', '#cfc7b8'),
   ],
+  shore: [reeds('#5f7d3f', '#b3c472')],
+  afloat: [lilies('#4d7f45', '#9dbf6a', '#fff4e0')],
+  bridge: bridge({ ...STONE, cap: '#a9b27c' }, true),
   landmark: gate(),
   blocker: model(2, [
     box(1.15, 0.24, 1.15, { ...STONE, at: [0, 0.2, 0] }),

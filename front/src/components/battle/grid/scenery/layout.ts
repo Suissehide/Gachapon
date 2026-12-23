@@ -1,8 +1,9 @@
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
 import { seeded } from './noise.ts'
-import type { PropModel, PropSet } from './props/shared.ts'
+import { BRIDGE_SPAN, type PropModel, type PropSet } from './props/shared.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
+import { bridgeOf } from './waters.ts'
 
 /** Un modèle posé : [x, y, z, rotation, taille]. */
 export type Placement = readonly [number, number, number, number, number]
@@ -80,6 +81,13 @@ export function plant(
   put(props.landmark, [lx, Math.max(-0.35, ground(lx, lz)), lz, -0.55, 1])
   taken.push({ x: lx, z: lz, r: 3.1 })
 
+  const crossing = theme.waters && bridgeOf(theme.waters, reach)
+  if (crossing && props.bridge) {
+    const { at, turn, span } = crossing
+    put(props.bridge, [at[0], -0.5, at[1], turn, (span + 1.3) / BRIDGE_SPAN])
+    taken.push({ x: at[0], z: at[1], r: span / 2 + 0.7 })
+  }
+
   const free = (x: number, z: number, r: number) =>
     taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r)
   const dry = (x: number, z: number) => ground(x, z) > LIQUID_TOP + 0.14
@@ -109,10 +117,43 @@ export function plant(
         !hidesBoard(x, z, model.height * size, land)
       ) {
         taken.push({ x, z, r: gap })
-        put(model, [x, ground(x, z), z, random() * Math.PI * 2, size])
+        const turn = model.faces
+          ? -0.75 + random() * 0.55
+          : random() * Math.PI * 2
+        put(model, [x, ground(x, z), z, turn, size])
       }
     }
   }
+  // Au bord de l'eau et dessus : ce qui dit « lac » plutôt que « flaque ».
+  const soak = (
+    models: PropModel[] | undefined,
+    [low, high]: Spot,
+    tries: number,
+    gap: number,
+  ) => {
+    for (let i = 0; models && i < tries; i++) {
+      const model = pick(models)
+      const [x, z] = random() < FIELD_SHARE ? around() : along()
+      const y = ground(x, z) - LIQUID_TOP
+      const size = 0.8 + random() * 0.45
+      if (
+        y > low &&
+        y < high &&
+        distanceTo(x, z, land) > gap &&
+        free(x, z, gap) &&
+        !hidesBoard(x, z, model.height * size, land)
+      ) {
+        taken.push({ x, z, r: gap })
+        const level = LIQUID_TOP + Math.max(y, 0.02)
+        put(model, [x, level, z, random() * Math.PI * 2, size])
+      }
+    }
+  }
+  if (theme.waters) {
+    soak(props.shore, [0.02, 0.2], 1500, 0.3)
+    soak(props.afloat, [-1.1, -0.45], 260, 0.42)
+  }
+
   sow(props.tall, theme.woods, 0.62)
   sow(props.low, 280, 0.36)
 

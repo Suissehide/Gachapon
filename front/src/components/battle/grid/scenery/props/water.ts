@@ -2,13 +2,13 @@ import type { BufferGeometry } from 'three'
 
 import { blob, box, cone, drum, limb, rock } from '../modeling.ts'
 import {
-  blades,
   boulder,
   model,
   type PropModel,
   type PropSet,
   palm,
   pebbles,
+  reeds,
   ring,
   stack,
 } from './shared.ts'
@@ -116,20 +116,7 @@ export const water = (): PropSet => ({
     coral('#d8506a', '#ff9f9a'),
     coral('#e07a2f', '#ffc46a'),
     boulder(3, '#7c8b88', '#cfd0bd', '#e9dcae'),
-    model(
-      0.9,
-      [
-        ...blades(6, 0.85, 0.16, 0.035, { color: '#4d8a4d', top: '#a9cf6a' }),
-        ...ring(3, 0.13).map(([x, z], i) =>
-          drum(0.045, 0.045, 0.2, 6, {
-            color: '#7a4a2c',
-            top: '#a86c40',
-            at: [x, 0.72 + i * 0.08, z],
-          }),
-        ),
-      ],
-      true,
-    ),
+    reeds(),
   ],
   cover: [
     pebbles('#b8a888', '#f3ead2'),

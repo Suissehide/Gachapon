@@ -1,9 +1,8 @@
-// Ombre : une nécropole sous la lune. Des mares noires, une brume froide, des
-// saules pâles, et pour seule chaleur les bougies et les vitraux.
-import type { BufferGeometry } from 'three'
+// Ombre : un vieux cimetière sous la lune, au bord d'une rivière. Des cyprès,
+// des arbres mauves, et pour seule chaleur les bougies et les vitraux.
+import { type BufferGeometry, TorusGeometry } from 'three'
 
 import {
-  blade,
   blob,
   box,
   cone,
@@ -11,6 +10,8 @@ import {
   foliage,
   isFine,
   limb,
+  type Paint,
+  paint,
   rock,
 } from '../modeling.ts'
 import { hash } from '../noise.ts'
@@ -18,11 +19,16 @@ import {
   arch,
   blades,
   boulder,
+  bridge,
+  cypress,
   gable,
+  leafyTree,
+  lilies,
   model,
   type PropModel,
   type PropSet,
   pebbles,
+  reeds,
   ring,
 } from './shared.ts'
 
@@ -105,66 +111,6 @@ const bareTree = (seed: number): PropModel => {
   ])
 }
 
-/** Un saule pâle : un dôme d'où pleuvent de longs rameaux. */
-const willow = (): PropModel => {
-  const leaf = { color: '#4a6c5c', top: '#a5c6a0' }
-  const strands = isFine() ? 95 : 48
-  return model(
-    2.7,
-    [
-      limb(
-        [
-          [0, -0.12, 0],
-          [0.1, 0.6, 0],
-          [-0.05, 1.2, 0.04],
-          [0.02, 1.9, 0],
-        ],
-        0.24,
-        0.12,
-        WOOD,
-      ),
-      foliage(0.55, 3, 0.07, {
-        ...leaf,
-        at: [0, 2.05, 0],
-        size: [1.15, 0.7, 1.15],
-      }),
-      foliage(0.34, 6, 0.08, {
-        ...leaf,
-        at: [0.5, 1.95, 0.2],
-        size: [1, 0.8, 1],
-      }),
-      foliage(0.34, 8, 0.08, {
-        ...leaf,
-        at: [-0.45, 1.9, -0.2],
-        size: [1, 0.8, 1],
-      }),
-      ...Array.from({ length: strands }, (_, i) => {
-        const a = i * 2.39996
-        const r = 0.34 + hash(i, 4) * 0.62
-        const [x, z] = [Math.cos(a) * r, Math.sin(a) * r]
-        const high = 2.42 - r * r * 0.5
-        const low = high - 0.85 - hash(i, 5) * 0.95
-        const links = isFine() ? 4 : 1
-        return Array.from({ length: links }, (_link, k) => {
-          const y = (n: number) => high + ((low - high) * n) / links
-          const out = (n: number) => 1 + (n / links) * 0.12
-          return blade(
-            [x * out(k), y(k), z * out(k)],
-            [x * out(k + 1.2), y(k + 1.25), z * out(k + 1.2)],
-            0.15 - k * 0.016,
-            {
-              color: '#587c68',
-              top: '#a5c6a0',
-              tone: 0.8 + hash(i, k, 6) * 0.4 - k * 0.04,
-            },
-          )
-        })
-      }).flat(),
-    ],
-    true,
-  )
-}
-
 /** Un lampadaire de fer, sa lanterne allumée. */
 const lamp = (): PropModel =>
   model(1.9, [
@@ -187,21 +133,59 @@ const lamp = (): PropModel =>
     drum(0.07, 0.05, 0.05, 6, { ...IRON, flat: true, at: [0.36, 1.33, 0] }),
   ])
 
-const grave = (h: number, lean: number): BufferGeometry[] => [
-  box(0.78, 0.14, 0.42, { ...SLATE, at: [0, 0.02, 0] }),
-  arch(0.6, h, 0.17, {
-    ...SLATE,
-    cap: MOSS,
-    at: [0, 0.06, 0],
-    turn: [-0.05, 0, lean],
-  }),
-  arch(0.4, h * 0.72, 0.02, {
-    color: '#4c575d',
-    top: '#77858a',
-    at: [-h * lean * 0.12, 0.16, 0.085],
-    turn: [-0.05, 0, lean],
-  }),
+/** Le tertre devant une stèle. */
+const mound = (): BufferGeometry =>
+  blob(0.2, 3, 0.06, {
+    color: '#40524f',
+    top: '#6f8a7c',
+    at: [0, 0, 0.36],
+    size: [0.95, 0.42, 1.6],
+  })
+
+const ENGRAVED = { color: '#4d5a66', top: '#73828c' }
+
+/** Une petite croix en relief. */
+const cross = (y: number, z: number, h: number, p: Paint): BufferGeometry[] => [
+  box(h * 0.2, h, 0.035, { ...p, at: [0, y, z] }),
+  box(h * 0.62, h * 0.2, 0.035, { ...p, at: [0, y + h * 0.16, z] }),
 ]
+
+/** Une stèle arrondie sur son socle, un cadre creusé et une croix gravée. */
+const headstone = (h: number): BufferGeometry[] => [
+  box(0.46, 0.09, 0.24, { ...SLATE, at: [0, 0.03, 0] }),
+  box(0.39, 0.06, 0.18, { ...SLATE, at: [0, 0.1, 0] }),
+  arch(0.32, h, 0.125, { ...SLATE, cap: MOSS, at: [0, 0.12, 0] }),
+  arch(0.23, h * 0.78, 0.02, { ...ENGRAVED, at: [0, 0.16, 0.063] }),
+  ...cross(0.14 + h * 0.46, 0.075, h * 0.36, SLATE),
+  mound(),
+]
+
+/** Une croix celtique : l'anneau, les bras évasés, un socle à degrés. */
+const celticCross = (): BufferGeometry[] => [
+  box(0.42, 0.1, 0.34, { ...SLATE, cap: MOSS, at: [0, 0.03, 0] }),
+  box(0.29, 0.1, 0.23, { ...SLATE, at: [0, 0.12, 0] }),
+  box(0.11, 0.72, 0.1, { ...SLATE, at: [0, 0.5, 0] }),
+  box(0.42, 0.11, 0.1, { ...SLATE, at: [0, 0.64, 0] }),
+  paint(new TorusGeometry(0.145, 0.028, 8, isFine() ? 28 : 10), {
+    ...SLATE,
+    at: [0, 0.64, 0],
+  }),
+  mound(),
+]
+
+/** Un tombeau : une dalle biseautée sur son coffre. */
+const tomb = (): BufferGeometry[] => [
+  box(0.56, 0.08, 0.96, { ...SLATE, at: [0, 0.02, 0] }),
+  box(0.42, 0.24, 0.8, { ...SLATE, at: [0, 0.17, 0] }),
+  box(0.52, 0.07, 0.92, { ...SLATE, cap: MOSS, at: [0, 0.32, 0] }),
+  box(0.07, 0.03, 0.62, { ...ENGRAVED, at: [0, 0.37, 0] }),
+  box(0.26, 0.03, 0.07, { ...ENGRAVED, at: [0, 0.37, -0.14] }),
+]
+
+const facing = (made: PropModel): PropModel => {
+  made.geometry.scale(1.2, 1.2, 1.2)
+  return { ...made, height: made.height * 1.2, faces: true }
+}
 
 const candles = (x: number, z: number): BufferGeometry[] =>
   [
@@ -329,10 +313,19 @@ const chapel = (): PropModel => {
 }
 
 export const shadow = (): PropSet => ({
-  tall: [bareTree(1), willow(), bareTree(4), willow(), lamp()],
+  tall: [
+    bareTree(1),
+    leafyTree('#43356b', '#a184cf', 3),
+    cypress('#1f4149', '#5f9a90'),
+    leafyTree('#5a3b72', '#c39ad6', 8),
+    cypress('#1f4149', '#5f9a90'),
+    lamp(),
+  ],
   low: [
-    model(0.8, grave(0.72, 0.06)),
-    model(0.9, [...grave(0.85, -0.09), ...candles(0.3, 0.36)]),
+    facing(model(0.6, headstone(0.44))),
+    facing(model(0.6, [...headstone(0.36), ...candles(0.3, 0.16)])),
+    facing(model(0.9, celticCross())),
+    facing(model(0.4, tomb())),
     boulder(8, '#46545a', '#93a3a4', MOSS),
     railing(),
     toadstools(),
@@ -340,11 +333,14 @@ export const shadow = (): PropSet => ({
   cover: [
     model(
       0.3,
-      blades(6, 0.3, 0.13, 0.028, { color: '#38564f', top: '#8db39c' }),
+      blades(6, 0.3, 0.13, 0.028, { color: '#35566a', top: '#86b0b0' }),
       true,
     ),
     pebbles('#46545a', '#a3b1b0'),
   ],
+  shore: [reeds('#35596a', '#86b3b4', '#8a7a94')],
+  afloat: [lilies('#2f6670', '#74b3a8', '#d9c4ff')],
+  bridge: bridge({ ...SLATE, cap: MOSS }, true),
   landmark: chapel(),
   // Un caveau moussu, sa porte close et deux bougies.
   blocker: model(1.95, [

@@ -7,6 +7,7 @@ import {
 
 import type { BoardTheme } from '../boardThemes.ts'
 import { fbm } from './noise.ts'
+import { bankOf } from './waters.ts'
 
 /** Un point au sol : [x, z]. */
 export type Spot = readonly [number, number]
@@ -46,12 +47,16 @@ const smooth = (a: number, b: number, v: number) => {
 }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+/** Un plancher sans arête : la courbe s'y pose au lieu de s'y couper. */
+const atLeast = (v: number, floor: number) =>
+  (v + floor + Math.sqrt((v - floor) ** 2 + 0.03)) / 2
+
 export type Ground = (x: number, z: number) => number
 
 /**
  * Le relief : plat sous le plateau, une falaise au bord, puis le large. Un
  * plateau « île » plonge sous le liquide, d'où sortent des îlots ; ailleurs le
- * sol descend d'une marche et ondule. Les vides du plateau sont des creux.
+ * sol ondule au sec, et seuls les lacs et rivières du thème y sont creusés. Les vides du plateau sont des creux.
  */
 export function groundOf(
   theme: BoardTheme,
@@ -61,8 +66,11 @@ export function groundOf(
   shift: number,
   /** Un terre-plein, au sec, pour la pièce maîtresse. */
   terrace?: Spot,
+  /** Rayon du plateau, d'où partent les cours d'eau. */
+  reach = 7,
 ): Ground {
   const island = theme.outer < LIQUID_TOP
+  const bank = theme.waters ? bankOf(theme.waters, reach) : null
   return (x, z) => {
     const d = distanceTo(x, z, land)
     if (d <= 0) {
@@ -84,6 +92,14 @@ export function groundOf(
     if (terrace && !island) {
       const off = Math.hypot(x - terrace[0], z - terrace[1])
       level = mix(Math.max(level, -0.4), level, smooth(2.8, 4.6, off))
+    }
+    if (!island) {
+      level = atLeast(level, LIQUID_TOP + 0.3)
+    }
+    if (bank) {
+      const meander = (fbm(x * 0.35 + 5, z * 0.35 + 60, 3) - 0.5) * 1.7
+      const wet = smooth(0.5, -0.75, bank(x, z) + meander)
+      level = mix(level, LIQUID_TOP - 1.25, wet * smooth(0.5, 1.3, d))
     }
     let y = mix(LAND_TOP, level, smooth(0.1, 0.72, ragged))
     if (holes.length > 0) {

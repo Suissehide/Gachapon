@@ -120,21 +120,25 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
     color = mix(uShallow, uDeep, smoothstep(0.0, 1.0, depth + (swell - 0.5) * 0.3));
     color += uGlint * web * mix(0.42, 0.07, depth) * (0.4 + swell);
     float wave = sin(vDepth * 17.0 - uTime * 1.7 + swell * 9.0) * 0.5 + 0.5;
-    float foam = smoothstep(0.1, 0.02, vDepth + (swell - 0.5) * 0.12);
-    foam = max(foam, wave * smoothstep(0.4, 0.12, vDepth) * 0.35);
+    float foam = smoothstep(0.08, 0.02, vDepth + (swell - 0.5) * 0.08);
+    foam = max(foam, wave * smoothstep(0.45, 0.12, vDepth) * 0.22);
     color = mix(color, uGlint, foam * 0.85);
-    alpha = mix(0.72, 1.0, smoothstep(0.0, 0.5, vDepth));`,
-  // Une croûte sombre qui dérive, fendue de veines en fusion.
+    alpha = mix(0.8, 1.0, smoothstep(0.0, 0.5, vDepth));`,
+  // Un lac en fusion : clair partout, des courants plus chauds, et quelques
+  // plaques refroidies qui dérivent. Rien d'aussi sombre que la roche.
   lava: `
-    float swell = texture2D(uNoise, vWorld * 0.03 + uTime * vec2(0.003, 0.002)).r;
-    vec2 at = vWorld * 0.036 + swell * 0.34 + uTime * vec2(0.002, -0.0015);
-    float edge = texture2D(uNoise, at).b;
-    float grit = texture2D(uNoise, vWorld * 0.09).r;
-    float heat = smoothstep(0.34, 0.0, edge + (grit - 0.5) * 0.16) * (0.5 + swell * 0.7);
-    heat += smoothstep(0.6, 0.0, vDepth) * 0.4;
-    heat += (sin(uTime * 0.5 + swell * 12.0) * 0.5 + 0.5) * 0.07;
-    color = mix(uDeep * (0.8 + grit * 0.45), uShallow, smoothstep(0.05, 0.75, heat));
-    color = mix(color, uGlint, smoothstep(0.6, 1.25, heat) * 0.85);`,
+    float swell = texture2D(uNoise, vWorld * 0.028 + uTime * vec2(0.003, 0.002)).r;
+    vec2 at = vWorld * 0.045 + swell * 0.4 + uTime * vec2(0.003, -0.002);
+    float cell = texture2D(uNoise, at).b;
+    float stream = texture2D(uNoise, vWorld * vec2(0.035, 0.06) + swell * 0.5 - uTime * vec2(0.005, 0.003)).r;
+    float hot = smoothstep(0.42, 0.74, stream);
+    color = mix(uDeep, uShallow, smoothstep(0.3, 0.62, swell * 0.55 + stream * 0.5));
+    color = mix(color, uGlint, hot * 0.45);
+    color = mix(color, uGlint, smoothstep(0.16, 0.0, cell) * 0.38);
+    float plate = smoothstep(0.42, 0.56, cell) * smoothstep(0.56, 0.42, stream);
+    color = mix(color, uDeep * 0.62, plate * 0.7);
+    color = mix(color, uGlint * 1.05, smoothstep(0.34, 0.0, vDepth) * 0.75);
+    color *= 0.97 + 0.05 * sin(uTime * 0.6 + swell * 12.0);`,
   // Une glace claire, veinée de fêlures, la neige au bord.
   ice: `
     float cloud = texture2D(uNoise, vWorld * 0.05).r;

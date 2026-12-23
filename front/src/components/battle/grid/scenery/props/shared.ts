@@ -28,6 +28,8 @@ export type PropModel = {
   height: number
   /** Au vent : feuillage, roseaux. */
   sways?: boolean
+  /** Se présente de face à la caméra, à peu près : stèle. */
+  faces?: boolean
   /** Même modèle en plus simple, pour le lointain. */
   far?: BufferGeometry
   /** Une fumée qui monte de ce point du modèle. */
@@ -41,6 +43,12 @@ export type PropSet = {
   low: PropModel[]
   /** Brins, cailloux ou éclats semés partout. */
   cover: PropModel[]
+  /** Au ras de l'eau : roseaux, arbres de rive. */
+  shore?: PropModel[]
+  /** Sur l'eau : nénuphars. */
+  afloat?: PropModel[]
+  /** Un pont en travers de la rivière, long de `BRIDGE_SPAN`. */
+  bridge?: PropModel
   /** La pièce maîtresse, posée dans un angle libre. */
   landmark: PropModel
   /** Ce qui bloque une case. */
@@ -155,6 +163,107 @@ export function bend(
   return paint(geo, { ...p, turn: [0, turn * 0.1, 0] })
 }
 
+/** Des roseaux à quenouilles. */
+export const reeds = (
+  color = '#4d8a4d',
+  top = '#a9cf6a',
+  heads = '#a86c40',
+): PropModel =>
+  model(
+    0.9,
+    [
+      ...blades(9, 0.85, 0.2, 0.035, { color, top }),
+      ...ring(4, 0.15).map(([x, z], i) =>
+        drum(0.04, 0.04, 0.2, 8, {
+          color: '#7a4a2c',
+          top: heads,
+          at: [x, 0.7 + i * 0.07, z],
+        }),
+      ),
+    ],
+    true,
+  )
+
+/** Trois feuilles de nénuphar, l'une en fleur. */
+export const lilies = (color: string, top: string, bloom: string): PropModel =>
+  model(0.2, [
+    ...(
+      [
+        [0, 0, 0.27],
+        [0.42, 0.14, 0.2],
+        [0.1, -0.4, 0.17],
+      ] as const
+    ).map(([x, z, r]) =>
+      drum(r, r * 0.92, 0.035, 18, {
+        color,
+        top,
+        at: [x, 0.01, z],
+      }),
+    ),
+    ...petals([0.02, 0.03, 0.02], 0.13, bloom, '#ffd76a'),
+  ])
+
+/** Longueur d'un pont à l'échelle 1, d'une rive à l'autre. */
+export const BRIDGE_SPAN = 3.2
+
+/** Un pont bossu : planches et rambardes, ou pierre et parapets. */
+export const bridge = (p: Paint, stone: boolean): PropModel => {
+  const hump = (x: number) => 0.5 * (1 - (x / 1.6) ** 2)
+  const count = stone ? 11 : 17
+  const step = BRIDGE_SPAN / count
+  const along = Array.from({ length: count }, (_, i) => (i + 0.5) * step - 1.6)
+  const slope = (x: number) => Math.atan(-0.39 * x)
+  const deck = along.map((x, i) =>
+    box(step * (stone ? 1.04 : 0.86), stone ? 0.24 : 0.07, 1, {
+      ...p,
+      cap: undefined,
+      // Une planche sur trois, plus claire.
+      color: i % 3 === 1 ? p.top || p.color : p.color,
+      at: [x, hump(x) + 0.08, 0],
+      turn: [0, 0, slope(x)],
+    }),
+  )
+  const sides = [-0.48, 0.48].flatMap((z) =>
+    stone
+      ? [
+          ...along.map((x) =>
+            box(step * 1.02, 0.3, 0.15, {
+              ...p,
+              at: [x, hump(x) + 0.3, z],
+              turn: [0, 0, slope(x)],
+            }),
+          ),
+          // Les culées, sous les deux bouts.
+          ...[-1.35, 1.35].map((x) =>
+            box(0.55, 0.8, 0.2, { ...p, at: [x, -0.2, z * 0.86] }),
+          ),
+          ...[-1.6, 1.6].map((x) =>
+            box(0.26, 0.62, 0.26, { ...p, at: [x, 0.2, z] }),
+          ),
+        ]
+      : [
+          ...[-1.5, -0.75, 0, 0.75, 1.5].map((x) =>
+            box(0.09, 0.62, 0.09, { ...p, at: [x, hump(x) + 0.3, z] }),
+          ),
+          limb(
+            [-1.55, -0.8, 0, 0.8, 1.55].map(
+              (x) => [x, hump(x) + 0.56, z] as const,
+            ),
+            0.04,
+            0.04,
+            p,
+          ),
+          limb(
+            [-1.6, -0.8, 0, 0.8, 1.6].map((x) => [x, hump(x), z] as const),
+            0.07,
+            0.07,
+            p,
+          ),
+        ],
+  )
+  return model(1.1, [...deck, ...sides])
+}
+
 /** Un toit à deux pans, le faîte le long de x. */
 export const gable = (w: number, h: number, d: number, p: Paint) => {
   const side = new Shape()
@@ -260,7 +369,7 @@ export const capital = (h: number, x: number, z: number) => [
   }),
 ]
 
-export const cypress = (): PropModel =>
+export const cypress = (color = '#33593a', top = '#8fae58'): PropModel =>
   model(
     2.8,
     [
@@ -274,12 +383,21 @@ export const cypress = (): PropModel =>
         0.08,
         BARK,
       ),
-      foliage(0.5, 3, 0.06, {
-        color: '#33593a',
-        top: '#8fae58',
-        at: [0, 1.5, 0],
-        size: [0.85, 2.5, 0.85],
-      }),
+      // Trois masses qui s'affinent : un seul fuseau étiré serait chauve.
+      ...(
+        [
+          [0.42, 0.85, 1.35],
+          [0.38, 1.5, 1.45],
+          [0.26, 2.2, 1.7],
+        ] as const
+      ).map(([r, y, tall], i) =>
+        foliage(r, i + 3, 0.07, {
+          color,
+          top,
+          at: [0, y, 0],
+          size: [1, tall, 1],
+        }),
+      ),
     ],
     true,
   )

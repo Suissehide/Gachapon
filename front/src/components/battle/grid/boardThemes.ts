@@ -2,6 +2,7 @@
 // relief, la lumière, ce qui remplit les creux et ce qui pousse autour.
 // Les modèles de chaque décor sont dans `scenery/props/`.
 import type { LiquidColors, LiquidKind } from './scenery/materials.ts'
+import type { Waters } from './scenery/waters.ts'
 
 export type ThemeId =
   | 'meadow'
@@ -38,6 +39,8 @@ export type BoardTheme = {
   /** Relief du terrain au large. */
   hills: number
   liquid: LiquidKind
+  /** Lacs et rivières creusés autour du plateau, quand il n'est pas une île. */
+  waters?: Waters
   liquidColors: LiquidColors
   /** Case neutre, entre les deux camps. */
   tile: string
@@ -65,6 +68,33 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     outer: -0.5,
     hills: 0.75,
     liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [62, 17, 1.5],
+          [55, 7, 1.4],
+          [28, 3.4, 1.3],
+          [-10, 2.7, 1.2],
+          [-48, 2.7, 1.7],
+          [-88, 2.7, 1.3],
+          [-125, 2.9, 1],
+          [-158, 5.5, 1.3],
+          [-172, 16, 1.6],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+        [
+          [96, 13, 3],
+          [84, 16, 4],
+        ],
+      ],
+      bridge: 0.76,
+    },
     liquidColors: { shallow: '#6fd0d4', deep: '#2f8fb8', glint: '#f4ffff' },
     tile: '#e9dfc8',
     tileGrain: 0.14,
@@ -78,19 +108,19 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
   },
   lava: {
     id: 'lava',
-    land: ['#5b4a4e', '#7a6263'],
-    cliff: ['#3d3035', '#6e4b46'],
-    shore: '#9a5138',
+    land: ['#45434f', '#66636f'],
+    cliff: ['#2b2933', '#4d4854'],
+    shore: '#d9582c',
     outer: -1.7,
     hills: 1.5,
     liquid: 'lava',
-    liquidColors: { shallow: '#e5683a', deep: '#54302c', glint: '#ffc583' },
+    liquidColors: { shallow: '#f0702f', deep: '#c2412a', glint: '#ffc65e' },
     tile: '#cfc0b8',
     tileGrain: 0.2,
-    slab: '#463a40',
+    slab: '#3b3943',
     sun: { color: '#ffd9b8', power: 2.3 },
     sky: { above: '#e8cfca', below: '#e8805a', power: 1.35 },
-    haze: '#6e3f38',
+    haze: '#8a4030',
     cover: 0.5,
     woods: 420,
     motes: {
@@ -155,6 +185,30 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     outer: -0.45,
     hills: 0.95,
     liquid: 'ice',
+    waters: {
+      courses: [
+        [
+          [80, 16, 1.6],
+          [66, 6.5, 2.6],
+          [48, 4.8, 2.6],
+          [20, 4.4, 1.2],
+          [-15, 3, 1],
+          [-50, 3, 1.1],
+          [-85, 3.6, 2.2],
+          [-115, 4.6, 2.4],
+          [-140, 9, 1.4],
+          [-150, 18, 1.6],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+      bridge: 0.55,
+    },
     liquidColors: { shallow: '#bfe6f5', deep: '#5fa9cf', glint: '#ffffff' },
     tile: '#dfeaf3',
     tileGrain: 0.1,
@@ -174,6 +228,30 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     outer: -0.42,
     hills: 1.05,
     liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [-4, 14, 1.8],
+          [-10, 7, 2],
+          [-36, 4, 2.6],
+          [-62, 3.9, 2.4],
+          [-92, 3.6, 1.4],
+          [-122, 4.6, 1.1],
+          [-142, 14, 1.6],
+        ],
+        [
+          [72, 9, 2.6],
+          [58, 10, 3],
+        ],
+        [
+          [-66, 19, 1.2],
+          [-78, 20, 3.1],
+          [-90, 22, 3.6],
+          [-101, 19, 1.8],
+          [-110, 21, 1.4],
+        ],
+      ],
+    },
     liquidColors: { shallow: '#63d3b8', deep: '#1f8a96', glint: '#f6fff4' },
     tile: '#f3e6c6',
     tileGrain: 0.16,
@@ -193,6 +271,29 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     outer: -0.45,
     hills: 0.7,
     liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [88, 16, 1.4],
+          [78, 5.5, 1.3],
+          [48, 3.4, 1.2],
+          [12, 3, 1.1],
+          [-25, 3.2, 1.2],
+          [-58, 4.2, 2.6],
+          [-85, 5, 2],
+          [-115, 7, 1.3],
+          [-125, 18, 1.8],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+      bridge: 0.34,
+    },
     liquidColors: { shallow: '#7fb8a4', deep: '#2f6a70', glint: '#e8fff2' },
     tile: '#dcd7cd',
     tileGrain: 0.2,
@@ -206,13 +307,37 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
   },
   shadow: {
     id: 'shadow',
-    land: ['#46605a', '#728a70'],
-    cliff: ['#29353c', '#55666b'],
-    shore: '#2b4148',
+    land: ['#425f68', '#74988f'],
+    cliff: ['#272f42', '#566079'],
+    shore: '#33465a',
     outer: -0.6,
     hills: 1.05,
     liquid: 'water',
-    liquidColors: { shallow: '#3f8f92', deep: '#123344', glint: '#9fd0c8' },
+    waters: {
+      courses: [
+        [
+          [100, 15, 2.6],
+          [88, 5.5, 2.4],
+          [60, 3.6, 1.8],
+          [25, 3.2, 1.1],
+          [-15, 2.8, 1],
+          [-55, 2.8, 1.3],
+          [-90, 3, 1.6],
+          [-122, 3, 1],
+          [-150, 7, 1.4],
+          [-160, 17, 1.8],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+      bridge: 0.78,
+    },
+    liquidColors: { shallow: '#5fb0c4', deep: '#23567f', glint: '#b9dcf2' },
     tile: '#c6cfcd',
     tileGrain: 0.2,
     slab: '#4f5c61',

@@ -4,10 +4,13 @@ import { blob, box, cone, drum, foliage } from '../modeling.ts'
 import {
   blades,
   boulder,
+  bridge,
   leafyTree,
+  lilies,
   model,
   type PropModel,
   type PropSet,
+  reeds,
   ring,
   stack,
 } from './shared.ts'
@@ -134,6 +137,9 @@ export const meadow = (): PropSet => ({
       true,
     ),
   ],
+  shore: [reeds(), reeds('#5a8f37', '#b9d765')],
+  afloat: [lilies('#3f8a45', '#8fcf62', '#ffd0de')],
+  bridge: bridge({ color: '#7b563a', top: '#c79a6a' }, false),
   landmark: windmill(),
   blocker: model(2, stack('#7d776c', '#c9c2b2', '#86ab4a')),
 })

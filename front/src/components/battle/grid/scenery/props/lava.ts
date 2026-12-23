@@ -16,7 +16,7 @@ import {
   ring,
 } from './shared.ts'
 
-const BASALT = { color: '#3a2e33', top: '#7d676a' }
+const BASALT = { color: '#2f2d38', top: '#75727f' }
 const EMBER = { color: '#f0703a', top: '#ffc070', glow: 0.6 }
 
 const basalt = (list: [number, number, number][]): BufferGeometry[] =>
@@ -100,9 +100,9 @@ const cinderCone = (): BufferGeometry => {
   const pos = geo.attributes.position
   const colors = new Float32Array(pos.count * 3)
   const glow = new Float32Array(pos.count)
-  const ash = new Color('#35272b')
-  const rust = new Color('#7d5148')
-  const dust = new Color('#9b7c72')
+  const ash = new Color('#2d2a34')
+  const rust = new Color('#5f5258')
+  const dust = new Color('#8a818a')
   const molten = new Color('#ff8a3c')
   const core = new Color('#ffd27a')
   const c = new Color()
@@ -195,7 +195,7 @@ export const lava = (): PropSet => ({
     charred(),
   ],
   low: [
-    boulder(6, '#3a2e33', '#7d676a'),
+    boulder(6, '#2f2d38', '#75727f'),
     model(
       0.7,
       basalt([
@@ -211,7 +211,7 @@ export const lava = (): PropSet => ({
     ]),
   ],
   cover: [
-    pebbles('#3a2e33', '#7d676a'),
+    pebbles('#2f2d38', '#75727f'),
     model(0.1, [rock(0.07, 2, { ...EMBER, at: [0, 0.02, 0] })]),
   ],
   landmark: volcano(),
