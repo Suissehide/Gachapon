@@ -16,6 +16,7 @@ import type {
 import type { ITeamProgressionDomain } from '../../types/domain/team-progression/team-progression.domain.interface'
 import type { ConfigServiceInterface } from '../../types/infra/config/config.service.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
+import type { ICardBackRepository } from '../../types/infra/orm/repositories/card-back.repository.interface'
 import type { IShopItemRepository } from '../../types/infra/orm/repositories/shop-item.repository.interface'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { IUserBoostRepository } from '../../types/infra/orm/repositories/user-boost.repository.interface'
@@ -23,6 +24,7 @@ import type { IUserCapsuleRepository } from '../../types/infra/orm/repositories/
 import type { AchievementsDomainInterface } from '../achievements/achievements.domain.interface'
 import type { UnlockedAchievement } from '../achievements/events.types'
 import type { CombatPointsTx } from '../combat-points/combat-points.tx'
+import { cardBackByCode } from '../content/card-backs.definitions'
 import {
   creditTokensInTx,
   loadTokenCreditCtx,
@@ -43,15 +45,26 @@ type EnergyValue = {
   combatPoints?: number
 }
 
+type CosmeticValue = {
+  cardBack?: string
+}
+
 type CapsuleValue = {
   capsuleType?: string
   quantity?: number
 }
 
+/** Code du dos vendu par un article cosmétique, s'il en vend un. */
+const cardBackOf = (item: ShopItem): string | undefined =>
+  item.type === 'COSMETIC'
+    ? (item.value as CosmeticValue | null)?.cardBack
+    : undefined
+
 export class ShopDomain implements IShopDomain {
   readonly #shopItemRepository: IShopItemRepository
   readonly #userBoostRepository: IUserBoostRepository
   readonly #userCapsuleRepository: IUserCapsuleRepository
+  readonly #cardBackRepository: ICardBackRepository
   readonly #postgresOrm: PostgresOrm
   readonly #achievementsDomain: AchievementsDomainInterface
   readonly #combatPointsTx: CombatPointsTx
@@ -63,6 +76,7 @@ export class ShopDomain implements IShopDomain {
     shopItemRepository,
     userBoostRepository,
     userCapsuleRepository,
+    cardBackRepository,
     postgresOrm,
     achievementsDomain,
     combatPointsTx,
@@ -73,6 +87,7 @@ export class ShopDomain implements IShopDomain {
     this.#shopItemRepository = shopItemRepository
     this.#userBoostRepository = userBoostRepository
     this.#userCapsuleRepository = userCapsuleRepository
+    this.#cardBackRepository = cardBackRepository
     this.#postgresOrm = postgresOrm
     this.#achievementsDomain = achievementsDomain
     this.#combatPointsTx = combatPointsTx
@@ -152,6 +167,7 @@ export class ShopDomain implements IShopDomain {
           const updateData = this.#buildUpdateData(item, effectiveCost)
           await this.#applyBoostEffect(tx, userId, item)
           await this.#creditCapsules(tx, userId, item)
+          await this.#grantCardBack(tx, userId, item)
 
           const newCombatPoints = await this.#creditPack(
             tx,
@@ -217,6 +233,13 @@ export class ShopDomain implements IShopDomain {
       })
       if (existing) {
         throw Boom.conflict(errorMessage('shop.machineAlreadyOwned'))
+      }
+    }
+    const code = cardBackOf(item)
+    if (code) {
+      const owned = await this.#cardBackRepository.findOwned(userId, tx)
+      if (owned.some((back) => back.code === code)) {
+        throw Boom.conflict(errorMessage('shop.cardBackAlreadyOwned'))
       }
     }
   }
@@ -395,6 +418,18 @@ export class ShopDomain implements IShopDomain {
     )
   }
 
+  async #grantCardBack(
+    tx: PrimaTransactionClient,
+    userId: string,
+    item: ShopItem,
+  ): Promise<void> {
+    const code = cardBackOf(item)
+    if (code) {
+      // Acheté, donc déjà vu : pas de pastille « nouveau ».
+      await this.#cardBackRepository.grant(userId, [code], { tx, seen: true })
+    }
+  }
+
   #validateRarity(rarity?: string): void {
     const validRarities = Object.values(CardRarity)
     if (rarity && !validRarities.includes(rarity as CardRarity)) {
@@ -426,6 +461,10 @@ export class ShopDomain implements IShopDomain {
     }
     if (item.type === 'CAPSULE') {
       this.#validateCapsuleValue(item.value as CapsuleValue)
+    }
+    const code = cardBackOf(item)
+    if (code && !cardBackByCode(code)) {
+      throw Boom.internal(errorMessage('shop.cardBackUnknown', { code }))
     }
   }
 

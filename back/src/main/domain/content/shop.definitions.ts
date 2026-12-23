@@ -263,4 +263,49 @@ export const SHOP_ITEMS = [
     currency: 'DUST' as const,
     value: { background: 'starfield' },
   },
+  // Dos de carte : `cardBack` = code de content/card-backs.definitions.ts
+  {
+    nameFr: 'Dos Aurore',
+    nameEn: 'Daybreak card back',
+    descriptionFr: 'Un soleil brodé d’or et d’azur, au dos de tes cartes.',
+    descriptionEn:
+      'A sun embroidered in gold and azure, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 4000,
+    currency: 'DUST' as const,
+    value: { cardBack: 'aurore' },
+  },
+  {
+    nameFr: 'Dos Éclipse',
+    nameEn: 'Eclipse card back',
+    descriptionFr: 'Une lune violette cernée de flammes, au dos de tes cartes.',
+    descriptionEn:
+      'A violet moon ringed with flames, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 4000,
+    currency: 'DUST' as const,
+    value: { cardBack: 'eclipse' },
+  },
+  {
+    nameFr: 'Dos Rosace',
+    nameEn: 'Rose Window card back',
+    descriptionFr: 'Une fleur de vitrail brodée, au dos de tes cartes.',
+    descriptionEn:
+      'An embroidered stained-glass flower, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 2500,
+    currency: 'DUST' as const,
+    value: { cardBack: 'rosace' },
+  },
+  {
+    nameFr: 'Dos Grand rouage',
+    nameEn: 'Great Cog card back',
+    descriptionFr:
+      'Un engrenage de laiton et de turquoise, au dos de tes cartes.',
+    descriptionEn: 'A cog of brass and turquoise, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 60000,
+    currency: 'GOLD' as const,
+    value: { cardBack: 'grand-rouage' },
+  },
 ] as const

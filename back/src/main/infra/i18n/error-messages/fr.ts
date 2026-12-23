@@ -107,6 +107,10 @@ export const FR_MESSAGES = {
   'economy.notEnoughGold': "Pas assez d'or",
   'economy.notEnoughDust': 'Poussière insuffisante',
   'shop.machineAlreadyOwned': 'Machine déjà possédée',
+  'shop.cardBackAlreadyOwned': 'Dos de carte déjà possédé',
+  'shop.cardBackUnknown': 'Dos de carte inconnu : {{code}}',
+  'cardBack.notFound': 'Dos de carte introuvable',
+  'cardBack.locked': "Tu n'as pas encore débloqué ce dos",
   'shop.energyDailyCapReached':
     "Limite quotidienne d'achats d'énergie atteinte",
   'shop.itemDailyCapReached':

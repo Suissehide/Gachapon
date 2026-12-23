@@ -39,6 +39,8 @@ export const useBuyItem = () => {
       // Un CAPSULE crédite du stock de capsules — rafraîchit le compteur.
       qc.invalidateQueries({ queryKey: ['capsules'] })
       qc.invalidateQueries({ queryKey: ['shop'] })
+      // Un COSMETIC peut débloquer un dos de carte.
+      qc.invalidateQueries({ queryKey: ['card-backs'] })
       // A purchase fires MACHINE_PURCHASED + GOLD/DUST_SPENT events that feed the
       // quest + achievement engines — progress advances on every buy, not only
       // on unlock, so refresh both unconditionally.

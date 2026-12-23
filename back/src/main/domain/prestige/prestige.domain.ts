@@ -3,6 +3,7 @@ import Boom from '@hapi/boom'
 import type { Prisma } from '../../../generated/client'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
+import type { ICardBacksDomain } from '../../types/domain/card-backs/card-backs.domain.interface'
 import type {
   IPrestigeDomain,
   PrestigeStatus,
@@ -42,15 +43,21 @@ export class PrestigeDomain implements IPrestigeDomain {
   readonly #postgresOrm: PostgresORMInterface
   readonly #configService: ConfigServiceInterface
   readonly #questsDomain: IQuestsDomain
+  readonly #cardBacksDomain: ICardBacksDomain
 
   constructor({
     postgresOrm,
     configService,
     questsDomain,
-  }: Pick<IocContainer, 'postgresOrm' | 'configService' | 'questsDomain'>) {
+    cardBacksDomain,
+  }: Pick<
+    IocContainer,
+    'postgresOrm' | 'configService' | 'questsDomain' | 'cardBacksDomain'
+  >) {
     this.#postgresOrm = postgresOrm
     this.#configService = configService
     this.#questsDomain = questsDomain
+    this.#cardBacksDomain = cardBacksDomain
   }
 
   async status(userId: string): Promise<PrestigeStatus> {
@@ -90,6 +97,9 @@ export class PrestigeDomain implements IPrestigeDomain {
               snapshot: await this.#snapshot(tx, userId),
             },
           })
+          // Les dos se méritent sur la progression qu'on va effacer : ceux
+          // que le joueur n'est pas encore venu chercher sont attribués ici.
+          await this.#cardBacksDomain.syncInTx(tx, userId)
           await this.#wipe(tx, userId)
           // Valeurs d'un compte neuf : les défauts de colonne, que les
           // migrations tiennent alignés sur le schéma Prisma.
