@@ -20,10 +20,6 @@
       "name": "Cat",
       "description": "A greedy cat with a belly full of capsules"
     },
-    "clear": {
-      "name": "See-through",
-      "description": "The gashapon in clear acrylic, workings on show"
-    },
     "christmas": {
       "name": "Christmas",
       "description": "A snow globe sitting on a gift"
