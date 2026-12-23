@@ -262,6 +262,13 @@ h6 {
   }
 }
 
+/* La mer de la carte glisse d'un carreau, puis recommence sans raccord. */
+@keyframes seaDrift {
+  to {
+    transform: translate(var(--sea-w), var(--sea-h));
+  }
+}
+
 /* On arrive au-dessus du sentier d'un chapitre. */
 @keyframes trailArrive {
   from {

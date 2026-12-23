@@ -801,11 +801,13 @@ export const butterflies = (
         Math.cos(w * 0.37 + s) * 0.9 + Math.sin(w * 0.9 + s) * 0.35,
       ]
       const [dx, dz] = at(t)
-      const [nx, nz] = at(t + 0.1)
+      // Le cap se lit sur une demi-seconde : à l'arrêt, il pivoterait d'un coup.
+      const [bx, bz] = at(t - 0.25)
+      const [nx, nz] = at(t + 0.25)
       out.x = x + dx
       out.z = z + dz
       out.y = 0.35 + Math.sin(t * 1.7 + s) * 0.18 + Math.sin(t * 5 + s) * 0.05
-      out.yaw = Math.atan2(nx - dx, nz - dz)
+      out.yaw = Math.atan2(nx - bx, nz - bz)
       out.pitch = -0.3
       out.flap = 0.55 + Math.sin(t * 13 + s) * 0.75
       out.size = 1.05

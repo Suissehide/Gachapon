@@ -8,6 +8,9 @@ export type MapCloud = {
   size: number
   hides: readonly number[]
 }
+/** Carreau de mer, en largeurs de l’image. */
+export const SEA_TILE: MapPoint = [0.8, 0.4121212121212121]
+
 /** Au-dessus du monument de chaque chapitre, et à son pied. */
 export const CHAPTER_LABELS: readonly MapPoint[] = [
   [0.23, 0.652],

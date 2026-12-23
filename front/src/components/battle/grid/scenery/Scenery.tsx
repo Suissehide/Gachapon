@@ -6,6 +6,7 @@ import {
   AdditiveBlending,
   BufferGeometry,
   Color,
+  type DirectionalLight,
   Float32BufferAttribute,
   type InstancedMesh,
   type Material,
@@ -28,6 +29,7 @@ import {
 } from './materials.ts'
 import { seeded } from './noise.ts'
 import { propsOf } from './props.ts'
+import { STILL, StillShadows } from './StillShadows.tsx'
 import {
   buildTerrain,
   groundOf,
@@ -38,6 +40,9 @@ import {
 
 /** Profondeur du plateau vu de la caméra, là où la brume peut commencer. */
 const HAZE_START = 74
+
+/** Part du retard que l'horloge du décor rattrape à chaque image. */
+const CATCH_UP = 0.2
 
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -137,27 +142,17 @@ export function Scenery({
     sceneClouds.value = theme.clouds
   }, [theme])
 
-  // Les ombres coûtent une seconde fois tout le décor : elles se redessinent
-  // une image sur deux, ou sur quatre pour un petit écran.
-  const gl = useThree((state) => state.gl)
-  const tick = useRef(0)
-  useEffect(() => {
-    gl.shadowMap.autoUpdate = false
-    tick.current = 0
-    return () => {
-      gl.shadowMap.autoUpdate = true
-    }
-  }, [gl])
-  useFrame(() => {
-    if (tick.current++ % (lite ? 4 : 2) === 0) {
-      gl.shadowMap.needsUpdate = true
-    }
-  })
-
+  const sunlight = useRef<DirectionalLight>(null)
   const calm = useMemo(reducedMotion, [])
+  // La durée mesurée d'une image tremble d'une milliseconde ou deux, assez pour
+  // qu'un mouvement lent saccade : l'horloge rattrape son retard en douceur.
+  const late = useRef(0)
   useFrame((_, dt) => {
     if (!calm) {
-      sceneTime.value += Math.min(dt, 0.1)
+      late.current += Math.min(dt, 0.1)
+      const step = late.current * CATCH_UP
+      sceneTime.value += step
+      late.current -= step
     }
   })
 
@@ -170,6 +165,7 @@ export function Scenery({
       />
       <hemisphereLight args={[sky.above, sky.below, sky.power]} />
       <directionalLight
+        ref={sunlight}
         position={[-9, 15, 1]}
         color={sun.color}
         intensity={sun.power}
@@ -182,6 +178,7 @@ export function Scenery({
         shadow-normalBias={0.04}
         shadow-radius={5}
       />
+      <StillShadows light={sunlight} scenery={scene} />
       <mesh geometry={scene.soil} material={scene.soilMaterial} receiveShadow />
       <mesh geometry={scene.liquid} material={scene.liquidMaterial} />
       {scene.plantings.map((planting) => (
@@ -261,7 +258,7 @@ function Grove({
       // La géométrie est gardée d'un combat à l'autre : r3f ne la libère pas.
       dispose={null}
       args={[(far && model.far) || model.geometry, material, at.length]}
-      castShadow={!small}
+      userData={small ? undefined : STILL}
       receiveShadow
       frustumCulled={false}
       raycast={() => null}

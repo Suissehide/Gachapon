@@ -249,6 +249,10 @@ export function ground(u: number, d: number, r = regionOf(u, d)): number {
   return mix(y, poolLevel(r.best) - 0.9, pool)
 }
 
+/** Profondeur où l'eau cache tout à fait le fond, puis où elle s'efface. */
+export const DROP = 0.55
+export const SHELF = 0.92
+
 export function terrain() {
   const side = STEPS + 1
   const count = side * side
@@ -351,7 +355,9 @@ export function terrain() {
       )
     }),
   })).filter((p) => p.geometry.index?.count)
-  return { soil, sea: liquid(SEA), pools }
+  // Au large, il n'y a que la mer du fond de page : pas de nappe.
+  const sea = liquid(SEA, (k) => SEA - position[k * 3 + 1] < SHELF)
+  return { soil, sea, pools }
 }
 
 const tint = (c: string) => new Color(c)

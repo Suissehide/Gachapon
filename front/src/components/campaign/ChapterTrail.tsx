@@ -73,15 +73,15 @@ export function ChapterTrail({
   )
   // Bâtir un décor bloque la page un instant : l'image du biome s'affiche
   // d'abord, et la scène ne change de chapitre qu'à l'image suivante.
-  const [staged, setStaged] = useState<number | null>(null)
+  const [staged, setStaged] = useState<CampaignChapter | null>(null)
   const [drawn, setDrawn] = useState<number | null>(null)
   const number = chapter.chapter
   useEffect(() => {
-    const id = setTimeout(() => setStaged(number), 60)
+    const id = setTimeout(() => setStaged(chapter), 60)
     return () => clearTimeout(id)
-  }, [number])
+  }, [chapter])
   const onReady = useCallback(() => setDrawn(number), [number])
-  const ready = drawn === number && staged === number
+  const ready = drawn === number && staged?.chapter === number
 
   // Sur téléphone le sentier dépasse l'écran : on arrive sur le niveau à jouer.
   const next = Math.max(
@@ -114,9 +114,9 @@ export function ChapterTrail({
                 <TrailScene
                   // Tant que le chapitre attend son tour, la scène garde le
                   // précédent : elle est cachée par l'image du biome.
-                  chapter={staged}
-                  theme={staged === number ? chapter.theme : 'meadow'}
-                  stages={staged === number ? chapter.stages : NO_STAGES}
+                  chapter={staged.chapter}
+                  theme={staged.theme}
+                  stages={staged.stages}
                   wandererStage={here?.stageId ?? null}
                   layout={layout}
                   onReady={onReady}
@@ -125,8 +125,9 @@ export function ChapterTrail({
             )}
             <div
               className={cn(
-                'pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none',
-                ready && 'opacity-0',
+                'pointer-events-none absolute inset-0 overflow-hidden transition-[opacity,visibility] duration-500 motion-reduce:transition-none',
+                // Invisible aussi : un flou plein écran coûterait à chaque image.
+                ready && 'invisible opacity-0',
               )}
             >
               <BiomeImage theme={chapter.theme} className="scale-110 blur-md" />
@@ -202,8 +203,6 @@ export function ChapterTrail({
     </section>
   )
 }
-
-const NO_STAGES: CampaignStage[] = []
 
 function ChapterArrow({
   side,
@@ -330,7 +329,7 @@ function LevelPin({
         aria-label={name}
         aria-current={state === 'current' ? 'step' : undefined}
         className={cn(
-          'group flex flex-col items-center drop-shadow-[0_5px_7px_rgba(27,23,38,0.35)] transition-transform outline-none motion-reduce:transition-none',
+          'group flex flex-col items-center transition-transform outline-none motion-reduce:transition-none',
           locked
             ? 'cursor-not-allowed'
             : 'cursor-pointer hover:-translate-y-1.5 focus-visible:-translate-y-1.5',
@@ -338,7 +337,7 @@ function LevelPin({
       >
         <span
           className={cn(
-            'relative flex flex-col gap-1 rounded-2xl px-2 pt-1.5 pb-2 group-focus-visible:ring-3 group-focus-visible:ring-info',
+            'relative flex flex-col gap-1 rounded-2xl px-2 pt-1.5 pb-2 shadow-[0_5px_9px_rgba(27,23,38,0.32)] group-focus-visible:ring-3 group-focus-visible:ring-info',
             look.card,
           )}
         >

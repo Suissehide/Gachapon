@@ -15,6 +15,7 @@ import type { CampaignChapter } from '../../api/campaign.api.ts'
 import cloud1 from '../../assets/images/world/cloud-1.webp'
 import cloud2 from '../../assets/images/world/cloud-2.webp'
 import cloud3 from '../../assets/images/world/cloud-3.webp'
+import sea from '../../assets/images/world/sea.webp'
 import world from '../../assets/images/world/world.webp'
 import worldSmall from '../../assets/images/world/world-small.webp'
 import { useElementSize } from '../../hooks/useElementSize.ts'
@@ -34,6 +35,7 @@ import {
   CLOUDS,
   LEVEL_SPOTS,
   type MapPoint,
+  SEA_TILE,
 } from './worldMap.data.ts'
 
 const CLOUD_IMAGES = [cloud1, cloud2, cloud3]
@@ -156,6 +158,7 @@ export function WorldMap({
             className="relative overflow-hidden"
             style={{ width: layout.width, height: layout.height }}
           >
+            <Sea width={layout.image.width} />
             <div
               className={cn(
                 'absolute transition-[transform,opacity] ease-in motion-reduce:transition-none',
@@ -175,8 +178,7 @@ export function WorldMap({
                 sizes={`${Math.round(layout.image.width)}px`}
                 alt=""
                 draggable={false}
-                // Les bords se fondent dans la mer unie d'un très grand écran.
-                className="absolute inset-0 h-full w-full select-none mask-[linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent),linear-gradient(transparent,#000_5%,#000_95%,transparent)] mask-intersect"
+                className="absolute inset-0 h-full w-full select-none"
               />
               <LevelDots chapters={chapters} />
               <Clouds open={open} />
@@ -225,6 +227,26 @@ export function WorldMap({
         </Button>
       </div>
     </div>
+  )
+}
+
+/** La mer, jusqu'aux bords de l'écran : un carreau répété, au lent courant. */
+function Sea({ width }: { width: number }) {
+  const [w, h] = SEA_TILE.map((v) => v * width)
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute animate-[seaDrift_260s_linear_infinite] motion-reduce:animate-none"
+      style={
+        {
+          inset: `-${h}px 0 0 -${w}px`,
+          backgroundImage: `url(${sea})`,
+          backgroundSize: `${w}px ${h}px`,
+          '--sea-w': `${w}px`,
+          '--sea-h': `${h}px`,
+        } as CSSProperties
+      }
+    />
   )
 }
 

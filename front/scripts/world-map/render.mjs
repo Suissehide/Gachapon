@@ -74,7 +74,7 @@ await Promise.all([
     const { page, png } = await shoot('', 2400, 1400, 1.75)
     await save(page, png, 'world.webp', 4200, 0.8)
     await save(page, png, 'world-small.webp', 2100, 0.8)
-    const { labels, feet, nodes, clouds } = await page.evaluate('window.mapData')
+    const { sea, labels, feet, nodes, clouds } = await page.evaluate('window.mapData')
     const list = (name, type, value) =>
       `export const ${name}: ${type} = ${JSON.stringify(value)}\n`
     await writeFile(
@@ -90,6 +90,8 @@ await Promise.all([
         '  size: number',
         '  hides: readonly number[]',
         '}',
+        '/** Carreau de mer, en largeurs de l’image. */',
+        list('SEA_TILE', 'MapPoint', sea),
         '/** Au-dessus du monument de chaque chapitre, et à son pied. */',
         list('CHAPTER_LABELS', 'readonly MapPoint[]', labels),
         list('CHAPTER_FEET', 'readonly MapPoint[]', feet),
@@ -99,6 +101,10 @@ await Promise.all([
         list('CLOUDS', 'readonly MapCloud[]', clouds),
       ].join('\n'),
     )
+  })(),
+  (async () => {
+    const { page, png } = await shoot('?sea', 1600, 824, 1)
+    await save(page, png, 'sea.webp', 1600, 0.82)
   })(),
   (async () => {
     for (const n of [1, 2, 3]) {

@@ -1,0 +1,127 @@
+// Les ombres du décor immobile, dessinées une seule fois. Seul ce qui bouge se
+// redessine à chaque image, par-dessus une copie de cette carte : les ombres
+// suivent à la pleine cadence, sans payer deux fois tout le paysage.
+import { useFrame, useThree } from '@react-three/fiber'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
+import {
+  BufferGeometry,
+  type DirectionalLight,
+  DoubleSide,
+  Float32BufferAttribute,
+  type Mesh,
+  MeshBasicMaterial,
+  type Object3D,
+  ShaderMaterial,
+  type WebGLRenderTarget,
+} from 'three'
+
+/** À poser en `userData` sur ce qui ne bouge jamais et porte une ombre. */
+export const STILL = { still: true }
+
+/** Repose la carte gardée sur toute la carte du jour ; la plus proche gagne. */
+const stampMaterial = () =>
+  new ShaderMaterial({
+    uniforms: { uKept: { value: null } },
+    vertexShader: `
+      varying vec2 vAt;
+      void main() {
+        vAt = vec2(gl_VertexID == 1 ? 2.0 : 0.0, gl_VertexID == 2 ? 2.0 : 0.0);
+        gl_Position = vec4(vAt * 2.0 - 1.0, 0.0, 1.0);
+      }`,
+    fragmentShader: `
+      #include <packing>
+      uniform sampler2D uKept;
+      varying vec2 vAt;
+      void main() {
+        gl_FragColor = texture2D(uKept, vAt);
+        gl_FragDepth = unpackRGBAToDepth(gl_FragColor);
+      }`,
+  })
+
+export function StillShadows({
+  light,
+  scenery,
+}: {
+  light: RefObject<DirectionalLight | null>
+  /** Change quand le décor change : ses ombres sont alors à refaire. */
+  scenery: unknown
+}) {
+  const size = useThree((s) => s.size)
+  const stamp = useRef<Mesh>(null)
+  const kept = useRef<WebGLRenderTarget | null>(null)
+  const stale = useRef(true)
+  const { geometry, hidden, depth } = useMemo(() => {
+    // Trois points confondus : rien à l'écran, tout dans la carte d'ombres.
+    const dot = new BufferGeometry()
+    dot.setAttribute('position', new Float32BufferAttribute(9, 3))
+    return {
+      geometry: dot,
+      // three impose au matériau d'ombre les faces de celui-ci.
+      hidden: new MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+      depth: stampMaterial(),
+    }
+  }, [])
+
+  // La taille compte : ce qui sort du cadre n'est pas dessiné, ombre comprise.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
+  useEffect(() => {
+    stale.current = true
+  }, [scenery, size])
+  useEffect(
+    () => () => {
+      kept.current?.dispose()
+      geometry.dispose()
+      hidden.dispose()
+      depth.dispose()
+    },
+    [geometry, hidden, depth],
+  )
+
+  useFrame(({ gl, scene, camera }) => {
+    const sun = light.current
+    const print = stamp.current
+    if (!(stale.current && sun && print)) {
+      return
+    }
+    stale.current = false
+    print.castShadow = false
+    const movers: Object3D[] = []
+    const stills: Object3D[] = []
+    scene.traverse((o) => {
+      if (o.userData.still) {
+        stills.push(o)
+        o.castShadow = true
+      } else if (o.castShadow && o !== sun) {
+        movers.push(o)
+        o.castShadow = false
+      }
+    })
+    gl.render(scene, camera)
+    // On garde cette carte ; three en crée une neuve pour les images suivantes.
+    kept.current?.dispose()
+    kept.current = sun.shadow.map
+    sun.shadow.map = null
+    depth.uniforms.uKept.value = kept.current?.texture ?? null
+    for (const o of stills) {
+      o.castShadow = false
+    }
+    for (const o of movers) {
+      o.castShadow = true
+    }
+    print.castShadow = kept.current !== null
+  })
+  return (
+    <mesh
+      ref={stamp}
+      geometry={geometry}
+      material={hidden}
+      customDepthMaterial={depth}
+      frustumCulled={false}
+      raycast={() => null}
+    />
+  )
+}

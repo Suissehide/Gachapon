@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -25,7 +26,7 @@ const TILE_COLOR = {
 } as const
 
 /** Le décor animé d'un chapitre, avec une case par niveau. */
-export default function TrailScene({
+function TrailScene({
   chapter,
   theme: themeId,
   stages,
@@ -81,6 +82,9 @@ export default function TrailScene({
     </Canvas>
   )
 }
+
+/** Le décompte de la page ne doit pas repasser par la scène. */
+export default memo(TrailScene)
 
 const NO_HOLES: [number, number][] = []
 

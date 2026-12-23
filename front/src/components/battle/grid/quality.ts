@@ -11,7 +11,7 @@ export const SHARPNESS = [2, 1.5, 1.15, 0.9] as const
 
 /** Images observées avant de juger, et cadence sous laquelle on allège. */
 const SAMPLE = 45
-const TOO_SLOW = 1 / 42
+const TOO_SLOW = 1 / 52
 /** Au-delà, ce n'est pas une image lente : l'onglet était caché. */
 const PAUSE = 0.4
 
