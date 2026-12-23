@@ -1,13 +1,13 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { forwardRef, useImperativeHandle, useRef } from 'react'
+import { forwardRef, Suspense, useImperativeHandle, useRef } from 'react'
 import * as THREE from 'three'
 
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
 import type { CapsuleKind } from './capsule/capsuleConfig'
+import { MACHINE_REGISTRY, type MachineId } from './machineRegistry'
 import { StudioLights } from './StudioLights'
-import type { GashaponMachineHandle } from './type/GashaponMachine'
-import { CAMERA_TARGET, GashaponMachine } from './type/GashaponMachine'
+import { CAMERA_TARGET, type MachineHandle } from './type/shared/machineRun'
 
 export type MachineStageHandle = {
   startAnimation: () => Promise<void>
@@ -17,9 +17,10 @@ export type MachineStageHandle = {
 // pas un dolly caméra : un dolly couperait la machine aux bords du canvas.
 export const MachineStage = forwardRef<
   MachineStageHandle,
-  { capsuleKind?: CapsuleKind; paused?: boolean }
->(({ capsuleKind = 'classic', paused = false }, ref) => {
-  const machineRef = useRef<GashaponMachineHandle>(null)
+  { machine?: MachineId; capsuleKind?: CapsuleKind; paused?: boolean }
+>(({ machine = 'gashapon', capsuleKind = 'classic', paused = false }, ref) => {
+  const Machine = MACHINE_REGISTRY[machine].component
+  const machineRef = useRef<MachineHandle>(null)
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
 
   useImperativeHandle(ref, () => ({
@@ -53,7 +54,9 @@ export const MachineStage = forwardRef<
         shadow-normalBias={0.02}
         shadow-radius={5}
       />
-      <GashaponMachine ref={machineRef} capsuleKind={capsuleKind} />
+      <Suspense fallback={null}>
+        {Machine && <Machine ref={machineRef} capsuleKind={capsuleKind} />}
+      </Suspense>
       <OrbitControls
         makeDefault
         enableZoom={false}

@@ -10,7 +10,23 @@
     },
     "claw": {
       "name": "Claw Machine",
-      "description": "The claw grabber"
+      "description": "It aims, dives and brings back your capsule"
+    },
+    "observatory": {
+      "name": "Observatory",
+      "description": "Capsules circle like planets"
+    },
+    "greenhouse": {
+      "name": "Greenhouse",
+      "description": "Your capsule is picked from a tree"
+    },
+    "arcade": {
+      "name": "Arcade cabinet",
+      "description": "The capsule bounces from peg to peg"
+    },
+    "clockwork": {
+      "name": "Clockwork",
+      "description": "Gears, conveyor belt and steam"
     }
   },
   "badges": {

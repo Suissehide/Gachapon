@@ -9,8 +9,24 @@
       "description": "La machine à capsules classique"
     },
     "claw": {
-      "name": "Claw Machine",
-      "description": "La pince à grappins"
+      "name": "Pince",
+      "description": "Elle vise, plonge et remonte ta capsule"
+    },
+    "observatory": {
+      "name": "Observatoire",
+      "description": "Les capsules tournent comme des planètes"
+    },
+    "greenhouse": {
+      "name": "Serre",
+      "description": "Ta capsule se cueille sur un arbre"
+    },
+    "arcade": {
+      "name": "Borne d'arcade",
+      "description": "La capsule rebondit de clou en clou"
+    },
+    "clockwork": {
+      "name": "Horlogerie",
+      "description": "Rouages, tapis roulant et vapeur"
     }
   },
   "badges": {

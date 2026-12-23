@@ -15,6 +15,11 @@ import {
   MachineStage,
   type MachineStageHandle,
 } from '../components/machine/MachineStage.tsx'
+import {
+  MACHINE_IDS,
+  MACHINE_REGISTRY,
+  type MachineId,
+} from '../components/machine/machineRegistry.ts'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
 import { Button } from '../components/ui/button.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
@@ -65,6 +70,9 @@ function mix10(): PullBatchEntry[] {
 function DevReveal() {
   const { t } = useTranslation(['common', 'gacha'])
   const [kind, setKind] = useState<CapsuleKind>('classic')
+  const [machine, setMachine] = useState<MachineId>('gashapon')
+  // La machine se remonte à neuf une fois la capsule partie
+  const [machineRun, setMachineRun] = useState(0)
   const machineRef = useRef<MachineStageHandle>(null)
   const [preview, setPreview] = useState<{
     results: PullBatchEntry[]
@@ -74,6 +82,13 @@ function DevReveal() {
 
   const show = (results: PullBatchEntry[]) =>
     setPreview((p) => ({ results, seq: (p?.seq ?? 0) + 1, opened: false }))
+
+  const pull = async () => {
+    await machineRef.current?.startAnimation()
+    const rarity = RARITIES[Math.floor(Math.random() * RARITIES.length)]
+    show([makeEntry(rarity, 'NORMAL')])
+    setMachineRun((n) => n + 1)
+  }
 
   return (
     <div
@@ -89,6 +104,15 @@ function DevReveal() {
         {t('common:devReveal.title')}
       </h1>
       <div className="mb-4 flex flex-wrap items-center gap-4">
+        <SegmentedControl<MachineId>
+          options={MACHINE_IDS.map((id) => ({
+            value: id,
+            label: MACHINE_REGISTRY[id].name,
+          }))}
+          value={machine}
+          onChange={setMachine}
+          wrap
+        />
         <SegmentedControl<CapsuleKind>
           options={CAPSULE_KINDS.map((k) => ({
             value: k,
@@ -98,12 +122,15 @@ function DevReveal() {
           onChange={setKind}
           wrap
         />
-        <Button onClick={() => machineRef.current?.startAnimation()}>
-          {t('gacha:page.title')}
-        </Button>
+        <Button onClick={pull}>{t('gacha:page.title')}</Button>
       </div>
-      <div className="float-right h-[440px] w-[440px] rounded-2xl bg-[#fbf8f3]">
-        <MachineStage ref={machineRef} capsuleKind={kind} />
+      <div className="mb-4 aspect-square w-full md:float-right max-w-[440px] rounded-2xl bg-[#fbf8f3]">
+        <MachineStage
+          key={machineRun}
+          ref={machineRef}
+          machine={machine}
+          capsuleKind={kind}
+        />
       </div>
       <div style={{ display: 'grid', gap: 10 }}>
         {RARITIES.map((r) => (

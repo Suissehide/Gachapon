@@ -4,38 +4,12 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 import { CLASSIC_SHELL_COLOR } from '../../capsule/capsuleMaterials'
+import { Chute, DARK, Enamel, FACING, latheOf, Metal } from '../shared/parts'
 import { bulgeAt, GLOBE_R, GLOBE_Y, type MachineAnim } from './machineAnim'
 
 const BODY = '#5b46a8'
 const BODY_DEEP = '#33276a'
 const PANEL = '#ece7ff'
-const METAL = '#fff1dc'
-const DARK = '#1a1020'
-
-function Enamel({ color = BODY }: { color?: string }) {
-  return (
-    <meshPhysicalMaterial
-      color={color}
-      roughness={0.32}
-      clearcoat={1}
-      clearcoatRoughness={0.1}
-      envMapIntensity={0.8}
-    />
-  )
-}
-
-function Metal() {
-  return (
-    <meshStandardMaterial color={METAL} metalness={0.35} roughness={0.28} />
-  )
-}
-
-function latheOf(points: [number, number][], segments = 48) {
-  return new THREE.LatheGeometry(
-    points.map(([x, y]) => new THREE.Vector2(x, y)),
-    segments,
-  )
-}
 
 // Géométries du module : une seule machine à l'écran, resservies à chaque
 // montage.
@@ -141,7 +115,6 @@ function LedBand({ anim, color }: { anim: MachineAnim; color: string }) {
 
 const KNOB: [number, number, number] = [0, -0.255, 0.465]
 export const SLOT: [number, number, number] = [0.27, -0.235, 0.475]
-const FACING: [number, number, number] = [Math.PI / 2, 0, 0]
 
 function Knob({ anim }: { anim: MachineAnim }) {
   const ref = useRef<THREE.Group>(null)
@@ -225,61 +198,6 @@ function Coin({ anim }: { anim: MachineAnim }) {
         <cylinderGeometry args={[0.036, 0.036, 0.017, 28]} />
         <Metal />
       </mesh>
-    </group>
-  )
-}
-
-function Chute({ anim }: { anim: MachineAnim }) {
-  const doorRef = useRef<THREE.Group>(null)
-  useFrame(() => {
-    if (doorRef.current) {
-      doorRef.current.rotation.x = -anim.door * 1.25
-    }
-  })
-  return (
-    <group position={[0, -0.525, 0.45]}>
-      <RoundedBox args={[0.38, 0.27, 0.05]} radius={0.022} castShadow>
-        <Metal />
-      </RoundedBox>
-      <mesh position={[0, 0, 0.0265]}>
-        <planeGeometry args={[0.3, 0.2]} />
-        <meshBasicMaterial color={DARK} />
-      </mesh>
-      {/* Volet accroché en haut, poussé vers l'avant par la capsule */}
-      <group ref={doorRef} position={[0, 0.1, 0.034]}>
-        <RoundedBox
-          args={[0.29, 0.19, 0.012]}
-          radius={0.005}
-          position={[0, -0.097, 0]}
-        >
-          <meshPhysicalMaterial
-            color="#ddd6ff"
-            transparent
-            opacity={0.55}
-            roughness={0.15}
-            clearcoat={1}
-          />
-        </RoundedBox>
-      </group>
-      {/* Bac de réception */}
-      <group position={[0, -0.135, 0.14]}>
-        <RoundedBox
-          args={[0.44, 0.035, 0.3]}
-          radius={0.015}
-          castShadow
-          receiveShadow
-        >
-          <Enamel color={BODY_DEEP} />
-        </RoundedBox>
-        <RoundedBox
-          args={[0.44, 0.075, 0.03]}
-          radius={0.014}
-          position={[0, 0.03, 0.14]}
-          castShadow
-        >
-          <Metal />
-        </RoundedBox>
-      </group>
     </group>
   )
 }
@@ -375,7 +293,7 @@ function Globe({ anim }: { anim: MachineAnim }) {
       </group>
       <group ref={capRef}>
         <mesh geometry={CAP} castShadow>
-          <Enamel />
+          <Enamel color={BODY} />
         </mesh>
         <mesh geometry={CAP_RING} position={[0, 0.95, 0]} rotation={FACING}>
           <Metal />
@@ -430,7 +348,7 @@ export function GashaponBody({
           castShadow
           receiveShadow
         >
-          <Enamel />
+          <Enamel color={BODY} />
         </RoundedBox>
         <RoundedBox
           args={[0.84, 0.58, 0.05]}
@@ -468,7 +386,11 @@ export function GashaponBody({
         <Knob anim={anim} />
         <CoinSlot />
         <Coin anim={anim} />
-        <Chute anim={anim} />
+        <Chute
+          anim={anim}
+          frame={<Metal />}
+          tray={<Enamel color={BODY_DEEP} />}
+        />
       </group>
     </>
   )
