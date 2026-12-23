@@ -18,7 +18,6 @@ type FileCue =
   | 'crank'
   | 'rattle'
   | 'dispense'
-  | 'meteor'
   | 'impact'
 
 const FILE_SOURCES: Record<FileCue, string[]> = {
@@ -32,7 +31,6 @@ const FILE_SOURCES: Record<FileCue, string[]> = {
   crank: ['/audio/gacha/crank.webm', '/audio/gacha/crank.mp3'],
   rattle: ['/audio/gacha/rattle.webm', '/audio/gacha/rattle.mp3'],
   dispense: ['/audio/gacha/dispense.webm', '/audio/gacha/dispense.mp3'],
-  meteor: ['/audio/gacha/meteor.webm', '/audio/gacha/meteor.mp3'],
   impact: ['/audio/gacha/impact.webm', '/audio/gacha/impact.mp3'],
 }
 
@@ -669,17 +667,12 @@ class CapsuleAudioEngine {
     })
   }
 
-  // ── Cues astraux (étoile filante) ────────────────────────────────────────
+  // ── Cues astraux (éclipse) ───────────────────────────────────────────────
 
-  // Chute de l'étoile : souffle qui monte et se rapproche pendant tout le
-  // vol, coupé net au contact.
-  meteor() {
+  // Les astres se rapprochent : deux nappes, l'une descend, l'autre monte,
+  // jusqu'à l'unisson au moment de la totalité.
+  eclipse(duration: number) {
     if (this.muted) {
-      return
-    }
-    const file = this.fileHowl('meteor')
-    if (file) {
-      file.play()
       return
     }
     const ctx = this.ensureCtx()
@@ -687,37 +680,61 @@ class CapsuleAudioEngine {
       return
     }
     const t = ctx.currentTime
-    const duration = 1.15
-    const src = ctx.createBufferSource()
-    src.buffer = this.getNoise(ctx)
-    src.loop = true
-    const filter = ctx.createBiquadFilter()
-    filter.type = 'bandpass'
-    filter.Q.value = 1.2
-    filter.frequency.setValueAtTime(300, t)
-    filter.frequency.exponentialRampToValueAtTime(3800, t + duration)
-    const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(0.5, t + duration * 0.9)
-    gain.gain.exponentialRampToValueAtTime(0.001, t + duration + 0.04)
-    src.connect(filter).connect(gain).connect(this.master)
-    src.start(t)
-    src.stop(t + duration + 0.1)
-    const osc = ctx.createOscillator()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(160, t)
-    osc.frequency.exponentialRampToValueAtTime(1100, t + duration)
-    const oscGain = ctx.createGain()
-    oscGain.gain.setValueAtTime(0.0001, t)
-    oscGain.gain.exponentialRampToValueAtTime(0.12, t + duration * 0.9)
-    oscGain.gain.exponentialRampToValueAtTime(0.001, t + duration + 0.04)
-    osc.connect(oscGain).connect(this.master)
-    osc.start(t)
-    osc.stop(t + duration + 0.1)
+    for (const [from, to, type] of [
+      [523.25, 261.63, 'sine'],
+      [130.81, 261.63, 'triangle'],
+      [98, 196, 'sine'],
+    ] as const) {
+      const osc = ctx.createOscillator()
+      osc.type = type
+      osc.frequency.setValueAtTime(from, t)
+      osc.frequency.exponentialRampToValueAtTime(to, t + duration)
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0.0001, t)
+      gain.gain.exponentialRampToValueAtTime(0.11, t + duration * 0.9)
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration + 0.25)
+      osc.connect(gain).connect(this.master)
+      osc.start(t)
+      osc.stop(t + duration + 0.3)
+    }
   }
 
-  // Contact de l'étoile : craquement sec et coup de basse, puis le corps
-  // de l'explosion et un scintillement quand la gerbe part.
+  // La couronne s'embrase : souffle grave et accord ouvert qui résonne.
+  totality() {
+    if (this.muted) {
+      return
+    }
+    const ctx = this.ensureCtx()
+    if (!ctx || !this.master) {
+      return
+    }
+    this.playTone(ctx, this.master, {
+      type: 'sine',
+      freq: 65.41,
+      freqTo: 49,
+      duration: 1.2,
+      gain: 0.45,
+    })
+    this.playNoise(ctx, this.master, {
+      duration: 0.9,
+      filterType: 'lowpass',
+      freqFrom: 2400,
+      freqTo: 160,
+      gain: 0.22,
+    })
+    for (const [i, semi] of [0, 7, 12, 16, 23].entries()) {
+      this.playTone(ctx, this.master, {
+        type: 'sine',
+        freq: 261.63 * 2 ** (semi / 12),
+        duration: 1.5,
+        gain: 0.07,
+        when: i * 0.035,
+      })
+    }
+  }
+
+  // Une légendaire se retourne : craquement sec et coup de basse, puis le
+  // corps de l'explosion et un scintillement.
   impact() {
     if (this.muted) {
       return
@@ -764,8 +781,8 @@ class CapsuleAudioEngine {
 
   // ── Cues constellation ───────────────────────────────────────────────────
 
-  // Allumage des étoiles : un tintement cristallin par étoile, en montant la
-  // gamme, au rythme de la formation de la figure.
+  // Les étoiles tissent le globe : des tintements cristallins qui montent la
+  // gamme pendant toute l'arrivée.
   constellation(stars: number, duration: number) {
     if (this.muted) {
       return
@@ -795,7 +812,7 @@ class CapsuleAudioEngine {
     }
   }
 
-  // Repli de la figure et flash : souffle qui monte, puis accord clair.
+  // Le globe se referme sur la capsule : souffle qui monte, puis accord clair.
   constellationFlash() {
     if (this.muted) {
       return

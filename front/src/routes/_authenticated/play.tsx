@@ -422,10 +422,13 @@ function Play() {
   // Cartes demandées, montrées dans la capsule avant même la réponse
   const [cardCount, setCardCount] = useState(1)
   const machineRef = useRef<MachineStageHandle>(null)
-  // La machine reste affichée sous le fondu au noir qui mène à la capsule ;
-  // `machineRun` la remonte à neuf quand le tirage a échoué en route.
+  // La machine reste montée pendant tout le tirage, figée sous l'écran noir :
+  // libérer son contexte WebGL en pleine arrivée de la capsule la ferait
+  // saccader. `machineLingers` la laisse tourner le temps du fondu ;
+  // `machineRun` la remonte à neuf au retour, ou si le tirage a échoué.
   const [machineLingers, setMachineLingers] = useState(false)
   const [machineRun, setMachineRun] = useState(0)
+  const machineUsed = useRef(false)
   const [skipAnimations, setSkipAnimations] = useState<boolean>(() => {
     if (typeof window === 'undefined') {
       return false
@@ -562,6 +565,13 @@ function Play() {
     capsuleKindRef.current = capsuleKind
     pullPendingRef.current = pullPending
   }, [affordable, capsuleKind, pullPending])
+
+  useEffect(() => {
+    if (phase === 'idle' && machineUsed.current) {
+      machineUsed.current = false
+      setMachineRun((n) => n + 1)
+    }
+  }, [phase])
 
   // Stable handlers — useCallback because they're passed to children with effect deps.
   // La capsule vient d'exploser (burst gsap dans CapsuleScene). Fire the flash
@@ -775,6 +785,7 @@ function Play() {
         setMachineRun((n) => n + 1)
         return
       }
+      machineUsed.current = true
       setMachineLingers(true)
       setTimeout(() => setMachineLingers(false), MACHINE_FADE_MS)
       runCapsuleSequence()
@@ -853,8 +864,6 @@ function Play() {
   }, [pullBulkMutation, receivePullResult, runCapsuleSequence, takeSnapshot])
 
   const showCapsule = phase === 'capsule'
-  const showMachine =
-    phase === 'idle' || phase === 'machine-anim' || machineLingers
   // Fullscreen overlay stays mounted for the whole pull cycle so the topbar
   // and HUD never flash back in between capsule / flash / reveal / replay.
   const inPullCycleFullscreen =
@@ -941,21 +950,20 @@ function Play() {
             {/* Emplacement machine 3D — balle / flash / reveal vivent dans l'overlay plein écran.
                 Zoom CSS plutôt que dolly caméra : le canvas carré couperait la machine, ici elle déborde du cadre. */}
             <div className="relative aspect-square w-full max-w-[320px] lg:max-w-[440px]">
-              {showMachine && (
-                <div
-                  className={cn(
-                    'absolute inset-0 origin-[50%_70%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
-                    (phase === 'machine-anim' || machineLingers) &&
-                      'motion-safe:scale-[1.3]',
-                  )}
-                >
-                  <MachineStage
-                    key={machineRun}
-                    ref={machineRef}
-                    capsuleKind={capsuleKind}
-                  />
-                </div>
-              )}
+              <div
+                className={cn(
+                  'absolute inset-0 origin-[50%_70%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
+                  (phase === 'machine-anim' || machineLingers) &&
+                    'motion-safe:scale-[1.3]',
+                )}
+              >
+                <MachineStage
+                  key={machineRun}
+                  ref={machineRef}
+                  capsuleKind={capsuleKind}
+                  paused={inPullCycleFullscreen && !machineLingers}
+                />
+              </div>
             </div>
             {/* Ombre au sol */}
             <div

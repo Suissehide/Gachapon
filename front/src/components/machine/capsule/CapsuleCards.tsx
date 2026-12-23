@@ -62,6 +62,19 @@ const haloFrag = /* glsl */ `
 
 const { lerp } = THREE.MathUtils
 
+// Dos de carte partagé par toutes les ouvertures : posé dès la création du
+// matériau, il n'impose pas de recompiler le shader en cours d'animation.
+let cardBack: THREE.Texture | undefined
+export const cardBackReady = new Promise<void>((resolve) => {
+  cardBack = new THREE.TextureLoader().load(
+    cardBackImg,
+    () => resolve(),
+    undefined,
+    () => resolve(),
+  )
+  cardBack.colorSpace = THREE.SRGBColorSpace
+})
+
 function poseCard(
   card: THREE.Group,
   anim: CapsuleAnim,
@@ -114,25 +127,16 @@ export function CapsuleCards({
     () => ({ uColor: { value: color }, uPower: { value: 0 } }),
     [color],
   )
-  const material = useMemo(() => {
-    const m = new THREE.MeshBasicMaterial({
-      color: '#a8843f',
-      side: THREE.DoubleSide,
-    })
-    // Chargement sans suspense : une image en retard ne retient pas la scène
-    const texture = new THREE.TextureLoader().load(cardBackImg, () => {
-      texture.colorSpace = THREE.SRGBColorSpace
-      m.map = texture
-      m.needsUpdate = true
-    })
-    return m
-  }, [])
+  const material = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({ map: cardBack, side: THREE.DoubleSide }),
+    [],
+  )
   const base = useMemo(() => new THREE.Color(), [])
 
   useEffect(
     () => () => {
       geometry.dispose()
-      material.map?.dispose()
       material.dispose()
     },
     [geometry, material],
@@ -172,7 +176,7 @@ export function CapsuleCards({
     const lit =
       (0.25 + anim.charge * 1.1 + anim.crack * 0.8) * (1 - anim.rise * 0.8)
     material.color
-      .set(material.map ? '#ffffff' : '#a8843f')
+      .set('#ffffff')
       .multiplyScalar(0.75 + anim.rise * 0.25)
       .add(base.copy(color).multiplyScalar(lit * 0.7))
     uniforms.uPower.value =

@@ -1,12 +1,22 @@
 // TEMPORARY dev-only preview for reveal animations. Not for production — delete
 // when the reveal tuning is done. Public route so no auth/backend is needed.
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CapsuleStage } from '../components/machine/capsule/CapsuleStage.tsx'
-import { computeTeaseTier } from '../components/machine/capsule/capsuleConfig.ts'
+import {
+  CAPSULE_KINDS,
+  type CapsuleKind,
+  computeTeaseTier,
+} from '../components/machine/capsule/capsuleConfig.ts'
+import {
+  MachineStage,
+  type MachineStageHandle,
+} from '../components/machine/MachineStage.tsx'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
+import { Button } from '../components/ui/button.tsx'
+import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
 import type { PullBatchEntry, PullBatchResult } from '../queries/useGacha.ts'
 
 export const Route = createFileRoute('/dev-reveal')({
@@ -52,7 +62,9 @@ function mix10(): PullBatchEntry[] {
 }
 
 function DevReveal() {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'gacha'])
+  const [kind, setKind] = useState<CapsuleKind>('classic')
+  const machineRef = useRef<MachineStageHandle>(null)
   const [preview, setPreview] = useState<{
     results: PullBatchEntry[]
     seq: number
@@ -75,6 +87,23 @@ function DevReveal() {
       <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>
         {t('common:devReveal.title')}
       </h1>
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <SegmentedControl<CapsuleKind>
+          options={CAPSULE_KINDS.map((k) => ({
+            value: k,
+            label: t(`gacha:page.capsuleNames.${k}`),
+          }))}
+          value={kind}
+          onChange={setKind}
+          wrap
+        />
+        <Button onClick={() => machineRef.current?.startAnimation()}>
+          {t('gacha:page.title')}
+        </Button>
+      </div>
+      <div className="float-right h-[440px] w-[440px] rounded-2xl bg-[#fbf8f3]">
+        <MachineStage ref={machineRef} capsuleKind={kind} />
+      </div>
       <div style={{ display: 'grid', gap: 10 }}>
         {RARITIES.map((r) => (
           <div
@@ -124,6 +153,7 @@ function DevReveal() {
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
           <CapsuleStage
             key={preview.seq}
+            capsuleKind={kind}
             cardCount={preview.results.length}
             teaseTier={computeTeaseTier({
               pulls: preview.results,

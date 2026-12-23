@@ -17,58 +17,34 @@ import {
   type ShellMaterial,
 } from './capsuleMaterials'
 
-// Coque de la capsule d'ouverture. Chaque moitié est découpée en secteurs
-// (un seul pour la plupart) et chaque type a sa façon de s'ouvrir.
+// Coque de la capsule d'ouverture : deux moitiés entières qui s'ouvrent,
+// chaque type à sa façon. Jamais de casse.
 
 type Half = 'lid' | 'base'
 
 type Piece = {
-  id: string
   half: Half
-  // Direction du secteur autour de l'axe vertical
-  angle: number
-  // Grain propre au morceau (−1..1), pour qu'ils ne volent pas à l'unisson
-  jitter: number
   geometry: THREE.BufferGeometry
   rim: THREE.BufferGeometry | null
 }
 
-const SECTORS: Record<CapsuleKind, Record<Half, number>> = {
-  classic: { lid: 1, base: 1 },
-  fire: { lid: 1, base: 1 },
-  water: { lid: 1, base: 1 },
-  nature: { lid: 6, base: 1 },
-  earth: { lid: 6, base: 6 },
-  astral: { lid: 1, base: 1 },
-  comet: { lid: 5, base: 5 },
-}
-
 function buildPieces(kind: CapsuleKind): Piece[] {
-  return (['lid', 'base'] as const).flatMap((half) => {
-    const count = SECTORS[kind][half]
-    const length = (Math.PI * 2) / count
-    return Array.from({ length: count }, (_, i) => {
-      const slice = {
-        segments: Math.ceil(64 / count),
-        start: i * length,
-        length,
-      }
-      return {
-        id: `${half}-${i}`,
-        half,
-        angle: (i + 0.5) * length,
-        jitter: Math.sin((i + 1) * 12.9 + (half === 'lid' ? 0 : 4.1)),
-        geometry: half === 'lid' ? lidGeometry(slice) : baseGeometry(slice),
-        rim: half === 'base' && kind !== 'astral' ? rimGeometry(slice) : null,
-      }
-    })
-  })
+  const slice = { segments: 64 }
+  return [
+    { half: 'lid', geometry: lidGeometry(slice), rim: null },
+    {
+      half: 'base',
+      geometry: baseGeometry(slice),
+      rim: kind === 'astral' ? null : rimGeometry(slice),
+    },
+  ]
 }
 
 const AXIS = new THREE.Vector3()
 const PIVOT = new THREE.Vector3()
+const { smoothstep } = THREE.MathUtils
 
-// Tourne le morceau autour d'un axe passant par sa charnière, au joint.
+// Fait basculer la moitié sur une charnière au joint, du côté `angle`.
 function hinge(group: THREE.Group, angle: number, open: number) {
   AXIS.set(Math.cos(angle), 0, -Math.sin(angle))
   PIVOT.set(Math.sin(angle), 0, Math.cos(angle))
@@ -79,14 +55,14 @@ function hinge(group: THREE.Group, angle: number, open: number) {
 
 type Opening = (
   group: THREE.Group,
-  piece: Piece,
+  half: Half,
   split: number,
   t: number,
 ) => void
 
 const OPENINGS: Record<CapsuleKind, Opening> = {
   // Le couvercle saute comme un bouchon et part en vrille, le bas retombe.
-  classic: (g, { half }, s) => {
+  classic: (g, half, s) => {
     if (half === 'lid') {
       g.position.set(s * 1.5, s * 3.1 - s * s * 0.7, -s * 0.5)
       g.rotation.set(-s * 1.6, s * 5, -s * 2.4)
@@ -96,7 +72,7 @@ const OPENINGS: Record<CapsuleKind, Opening> = {
     }
   },
   // Soufflé par la colonne de flammes.
-  fire: (g, { half }, s) => {
+  fire: (g, half, s) => {
     if (half === 'lid') {
       g.position.y = s * 5.2
       g.rotation.set(s * 0.5, s * 11, s * 0.35)
@@ -105,7 +81,7 @@ const OPENINGS: Record<CapsuleKind, Opening> = {
     }
   },
   // Porté par le geyser : il tangue dessus comme une barque.
-  water: (g, { half }, s, t) => {
+  water: (g, half, s, t) => {
     if (half === 'lid') {
       g.position.set(Math.sin(t * 5) * 0.16 * s, Math.sin(s * 1.9) * 2.3, 0)
       g.rotation.set(
@@ -118,75 +94,56 @@ const OPENINGS: Record<CapsuleKind, Opening> = {
       g.rotation.z = Math.sin(t * 5) * 0.08 * s
     }
   },
-  // Le couvercle éclôt : six pétales basculent sur le joint.
-  nature: (g, piece, s) => {
-    if (piece.half === 'lid') {
-      const late = THREE.MathUtils.clamp(
-        s * 1.25 - 0.12 * (piece.jitter + 1),
-        0,
-        1,
-      )
-      hinge(g, piece.angle, late * 1.95)
+  // Le couvercle bascule en arrière comme un bouton de fleur, avec un petit
+  // dépassement ; le bas reste posé, en corolle.
+  nature: (g, half, s) => {
+    if (half === 'lid') {
+      hinge(g, Math.PI, (s + Math.sin(s * Math.PI) * 0.18) * 2.1)
+    } else {
+      g.position.y = -s * s * 0.5
     }
   },
-  // La coque vole en éclats, lourds, qui retombent.
-  earth: (g, { half, angle, jitter }, s) => {
-    const reach = s * (2.6 + jitter * 0.8)
-    const up = half === 'lid' ? 2.1 : -0.3
-    g.position.set(
-      Math.sin(angle) * reach,
-      s * (up + jitter * 0.7) - s * s * 1.9,
-      Math.cos(angle) * reach * 0.7,
-    )
-    g.rotation.set(s * 3 * jitter, s * 1.5, s * 3.4 * (jitter > 0 ? 1 : -1))
+  // Une dalle : le couvercle se soulève à peine, coulisse de côté, bascule
+  // et tombe de tout son poids.
+  earth: (g, half, s) => {
+    if (half === 'lid') {
+      const slide = smoothstep(s, 0.1, 1)
+      const fall = Math.max(0, s - 0.45)
+      g.position.set(
+        slide * 2.5,
+        Math.min(s * 2.2, 0.3) - fall * fall * 7,
+        -slide * 0.4,
+      )
+      g.rotation.z = -smoothstep(s, 0.35, 1) * 1.5
+    } else {
+      g.position.y = -s * s * 1.1
+    }
   },
-  // Éclipse : les deux ciels glissent en sens contraire autour des cartes.
-  astral: (g, { half }, s) => {
+  // Lever de jour, coucher de nuit : les deux ciels s'écartent à la
+  // verticale en tournant à l'opposé, bouches face à face.
+  astral: (g, half, s) => {
     const side = half === 'lid' ? 1 : -1
-    const a = s * 1.25
+    g.position.y = side * s * (1.2 + s * 0.9)
+    g.rotation.y = side * s * 2.6
+  },
+  // Elle se couche d'un quart de tour, puis s'ouvre comme deux portes.
+  comet: (g, half, s) => {
+    const side = half === 'lid' ? 1 : -1
+    const slide = smoothstep(s, 0.12, 1) * 2.3
+    const roll = -smoothstep(s, 0, 0.55) * (Math.PI / 2)
     g.position.set(
-      Math.sin(a) * s * 1.9 * side,
-      Math.cos(a) * s * 2.2 * side,
+      -Math.sin(roll) * slide * side,
+      Math.cos(roll) * slide * side,
       0,
     )
-    g.rotation.set(0, s * 2 * side, -a * side)
-  },
-  // Les quartiers s'écartent en spirale, comme une étoile qui se déplie.
-  comet: (g, { half, angle }, s) => {
-    const a = angle + s * 1.9
-    const reach = s * 2.2
-    const up = half === 'lid' ? 0.9 : -0.9
-    g.position.set(Math.sin(a) * reach, s * up, Math.cos(a) * reach * 0.6)
-    g.rotation.y = s * 1.9
-    g.scale.setScalar(1 - s * 0.55)
+    g.rotation.set(0, 0, roll)
   },
 }
 
-// Avant l'ouverture : la lumière pousse, les morceaux se décollent à peine et
-// tremblent. Un couvercle entier se dévisse, des secteurs s'écartent.
-function poseCrack(group: THREE.Group, piece: Piece, crack: number, t: number) {
-  const strain = crack * (1 + Math.sin(t * 47 + piece.jitter * 9) * 0.18)
-  if (piece.half === 'lid') {
-    group.position.y += strain * 0.1
-    group.rotation.y += crack * 0.7
-  }
-}
-
-function poseSectorCrack(
-  group: THREE.Group,
-  piece: Piece,
-  crack: number,
-  t: number,
-) {
-  const strain = crack * (1 + Math.sin(t * 47 + piece.jitter * 9) * 0.2)
-  group.position.x += Math.sin(piece.angle) * strain * 0.05
-  group.position.z += Math.cos(piece.angle) * strain * 0.05
-  group.position.y += strain * (piece.half === 'lid' ? 0.05 : -0.03)
-}
-
+// Avant l'ouverture : la lumière pousse, le couvercle se dévisse et tremble.
 function posePiece(
   group: THREE.Group,
-  piece: Piece,
+  half: Half,
   kind: CapsuleKind,
   anim: CapsuleAnim,
   t: number,
@@ -194,14 +151,17 @@ function posePiece(
   group.visible = anim.split < 0.95
   group.position.set(0, 0, 0)
   group.rotation.set(0, 0, 0)
-  group.scale.setScalar(1)
   if (anim.split > 0) {
-    OPENINGS[kind](group, piece, anim.split, t)
+    OPENINGS[kind](group, half, anim.split, t)
   }
   const crack = anim.crack * (1 - anim.split)
-  if (crack > 0) {
-    const pose = SECTORS[kind].lid > 1 ? poseSectorCrack : poseCrack
-    pose(group, piece, crack, t)
+  if (crack > 0 && half === 'lid') {
+    group.position.y += crack * (1 + Math.sin(t * 47) * 0.18) * 0.1
+    // Ces couvercles-là tournent sur leur charnière ou leur glissière : un
+    // vissage par-dessus les décalerait.
+    if (kind !== 'nature' && kind !== 'comet') {
+      group.rotation.y += crack * 0.7
+    }
   }
 }
 
@@ -243,15 +203,16 @@ function setFade(material: THREE.Material, fade: number) {
   material.opacity = fade
 }
 
+const LID_OPACITY = 0.3
+
 // Lumière du palier dans la coque, puis effacement en fin d'ouverture.
 function shadeMaterials(
   m: Materials,
   anim: CapsuleAnim,
   color: THREE.Color,
-  lidOpacity: number,
   t: number,
 ) {
-  const fade = 1 - THREE.MathUtils.smoothstep(anim.split, 0.55, 0.95)
+  const fade = 1 - smoothstep(anim.split, 0.55, 0.95)
   const heat =
     (anim.charge * 0.55 + anim.sting * 0.6 + anim.crack * 0.35) *
     (1 - anim.inhale * 0.6)
@@ -263,7 +224,7 @@ function shadeMaterials(
     setFade(m.shell.material, fade)
   }
   if (m.lid) {
-    m.lid.opacity = lidOpacity * fade
+    m.lid.opacity = LID_OPACITY * fade
     m.lid.emissive.copy(color)
     m.lid.emissiveIntensity = heat * 0.55
   }
@@ -292,7 +253,6 @@ export function CapsuleShell({
   const materials = useMemo(() => createMaterials(kind), [kind])
   const groups = useRef<(THREE.Group | null)[]>([])
   const bandRef = useRef<THREE.Group>(null)
-  const lidOpacity = kind === 'nature' ? 0.55 : 0.3
 
   useEffect(
     () => () => {
@@ -312,9 +272,9 @@ export function CapsuleShell({
       if (!group) {
         continue
       }
-      posePiece(group, piece, kind, anim, t)
+      posePiece(group, piece.half, kind, anim, t)
     }
-    shadeMaterials(materials, anim, color, lidOpacity, t)
+    shadeMaterials(materials, anim, color, t)
     if (bandRef.current) {
       bandRef.current.visible = anim.split < 0.6
     }
@@ -327,7 +287,7 @@ export function CapsuleShell({
     <>
       {pieces.map((piece, i) => (
         <group
-          key={piece.id}
+          key={piece.half}
           ref={(g) => {
             groups.current[i] = g
           }}

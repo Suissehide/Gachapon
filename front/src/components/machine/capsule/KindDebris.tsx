@@ -9,7 +9,7 @@ import {
   CONSTELLATION_SPARK_COLORS,
   GROUND_Y,
 } from './capsuleConfig'
-import { starGeometry } from './capsuleMaterials'
+import { CLASSIC_SHELL_COLOR, starGeometry } from './capsuleMaterials'
 
 // Matière de la capsule autour d'elle : braises, gouttes, feuilles, pierres,
 // étoiles ou confettis. Les mêmes pièces gravitent pendant la charge, sont
@@ -31,6 +31,8 @@ type DebrisStyle = {
   drag: number
   spin: number
   orbits: boolean
+  // Vigueur de la projection à l'ouverture
+  launch: number
 }
 
 function leafGeometry() {
@@ -64,19 +66,28 @@ const starStyle = {
   drag: 1.5,
   spin: 3,
   orbits: true,
+  launch: 1,
 } as const
 
 const STYLES: Record<CapsuleKind, () => DebrisStyle> = {
   classic: () => ({
     geometry: () => new THREE.BoxGeometry(1.5, 0.9, 0.08),
     material: () => new THREE.MeshStandardMaterial({ roughness: 0.5 }),
-    colors: ['#e23b42', '#2a7de1', '#ffc233', '#17a398', '#f0569a', '#fff1da'],
+    colors: [
+      CLASSIC_SHELL_COLOR,
+      '#2a7de1',
+      '#ffc233',
+      '#17a398',
+      '#f0569a',
+      '#fff1da',
+    ],
     glow: 1,
     size: 0.06,
     gravity: 3.4,
     drag: 1.7,
     spin: 9,
     orbits: false,
+    launch: 1,
   }),
   fire: () => ({
     geometry: emberGeometry,
@@ -88,6 +99,7 @@ const STYLES: Record<CapsuleKind, () => DebrisStyle> = {
     drag: 1.4,
     spin: 2,
     orbits: true,
+    launch: 1,
   }),
   water: () => ({
     geometry: () => new THREE.SphereGeometry(1, 14, 10),
@@ -105,6 +117,7 @@ const STYLES: Record<CapsuleKind, () => DebrisStyle> = {
     drag: 0.5,
     spin: 1,
     orbits: true,
+    launch: 1,
   }),
   nature: () => ({
     geometry: leafGeometry,
@@ -120,6 +133,7 @@ const STYLES: Record<CapsuleKind, () => DebrisStyle> = {
     drag: 1.9,
     spin: 3.5,
     orbits: true,
+    launch: 1,
   }),
   earth: () => ({
     geometry: () => new THREE.DodecahedronGeometry(1, 0),
@@ -132,6 +146,7 @@ const STYLES: Record<CapsuleKind, () => DebrisStyle> = {
     drag: 0.4,
     spin: 4,
     orbits: true,
+    launch: 0.4,
   }),
   astral: () => {
     const p = astralPalette()
@@ -193,15 +208,15 @@ function orbit(
 }
 
 // Passage de l'orbite au vol : la pièce part de là où elle est.
-function launch(p: Particle, y: number) {
+function launch(p: Particle, y: number, power: number) {
   if (p.position.y < -50) {
     p.position.set(0, y, 0)
   }
   const a = Math.random() * Math.PI * 2
-  const speed = 2.2 + Math.random() * 3.6
+  const speed = (2.2 + Math.random() * 3.6) * power
   p.velocity.set(
     Math.cos(a) * speed,
-    1.2 + Math.random() * 4,
+    (1.2 + Math.random() * 4) * power,
     Math.sin(a) * speed * 0.7,
   )
   p.life = 1.5
@@ -237,7 +252,12 @@ type Seen = { landings: number; burst: boolean; next: number }
 
 // Événements de la chorégraphie : éclaboussure à chaque contact au sol,
 // projection de toutes les pièces à l'ouverture.
-function react(particles: Particle[], anim: CapsuleAnim, seen: Seen) {
+function react(
+  particles: Particle[],
+  anim: CapsuleAnim,
+  seen: Seen,
+  power: number,
+) {
   if (anim.landings > seen.landings) {
     const count = Math.round(5 + anim.landPower * 9)
     for (let k = 0; k < count; k++) {
@@ -249,7 +269,7 @@ function react(particles: Particle[], anim: CapsuleAnim, seen: Seen) {
   const burst = anim.split > 0
   if (burst && !seen.burst) {
     for (const p of particles) {
-      launch(p, anim.y)
+      launch(p, anim.y, power)
     }
   }
   seen.burst = burst
@@ -297,7 +317,7 @@ export function KindDebris({
       return
     }
     const delta = Math.min(rawDelta, 0.05)
-    react(particles, anim, seen.current)
+    react(particles, anim, seen.current, style.launch)
     const burst = anim.split > 0
     for (const [i, p] of particles.entries()) {
       const presence =

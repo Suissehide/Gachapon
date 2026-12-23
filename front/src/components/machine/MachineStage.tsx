@@ -17,8 +17,8 @@ export type MachineStageHandle = {
 // pas un dolly caméra : un dolly couperait la machine aux bords du canvas.
 export const MachineStage = forwardRef<
   MachineStageHandle,
-  { capsuleKind?: CapsuleKind }
->(({ capsuleKind = 'classic' }, ref) => {
+  { capsuleKind?: CapsuleKind; paused?: boolean }
+>(({ capsuleKind = 'classic', paused = false }, ref) => {
   const machineRef = useRef<GashaponMachineHandle>(null)
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
 
@@ -33,6 +33,7 @@ export const MachineStage = forwardRef<
       key={canvasKey}
       ref={canvasRef}
       camera={{ position: [0, 0.55, 4], fov: 36 }}
+      frameloop={paused ? 'never' : 'always'}
       shadows
       gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping }}
     >

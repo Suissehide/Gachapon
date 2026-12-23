@@ -40,7 +40,7 @@ const BALL_COLORS = [
   '#ff9f2e',
   '#8b46c9',
   '#6fbf2a',
-  '#f0569a',
+  '#ffd23f',
   '#22b8e0',
 ]
 
@@ -249,7 +249,7 @@ export const GashaponMachine = forwardRef<
   const rootRef = useRef<THREE.Group>(null)
   const lightRef = useRef<THREE.PointLight>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
-  const lightColor = machineLightColor(capsuleKind, '#ffb648')
+  const lightColor = machineLightColor(capsuleKind, '#a78bfa')
 
   useEffect(
     () => () => {
@@ -278,7 +278,7 @@ export const GashaponMachine = forwardRef<
       if (tlRef.current?.isActive()) {
         return
       }
-      // Une rouge : c'est la couleur de la classique dans la scène d'ouverture
+      // Une rose : c'est la couleur de la classique dans la scène d'ouverture
       const matching = capsules.filter((c) => c.color === CLASSIC_SHELL_COLOR)
       const chosen = matching[Math.floor(Math.random() * matching.length)]
       setPicked(chosen)

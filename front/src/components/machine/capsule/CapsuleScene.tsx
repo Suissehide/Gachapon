@@ -4,8 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 import { AmbientDust } from './AmbientDust'
-import { AstralMeteor } from './AstralMeteor'
-import { CapsuleCards } from './CapsuleCards'
+import { CapsuleCards, cardBackReady } from './CapsuleCards'
 import { CapsuleLight } from './CapsuleLight'
 import { CapsuleShell } from './CapsuleShell'
 import { ChargeSparks } from './ChargeSparks'
@@ -15,21 +14,24 @@ import {
   type CapsuleAnim,
   type CapsuleKind,
   type CapsuleTuning,
-  CONSTELLATION_SPARK_COLORS,
   GROUND_Y,
-  hasSkyArrival,
   type TeaseTier,
   tierConfig,
 } from './capsuleConfig'
 import { type CapsuleSequence, playCapsuleSequence } from './choreography'
+import { Eclipse } from './Eclipse'
 import { KindDebris } from './KindDebris'
-import { StarShower } from './StarShower'
 import auraFrag from './shaders/aura.frag.glsl'
 import auraVert from './shaders/aura.vert.glsl'
 import groundFrag from './shaders/ground.frag.glsl'
+import { useSceneWarmup } from './useSceneWarmup'
 
 // Rayon de la capsule d'ouverture (les coques sont modélisées au rayon 1)
 const SHELL_R = 0.89
+
+// Tassement au contact : la capsule est en plastique dur, elle cède à peine.
+const SQUASH_WIDTH = 0.035
+const SQUASH_HEIGHT = 0.055
 
 // Coup d'éclat unique quand la couleur du palier perce pendant la charge.
 function fireStingOnce(
@@ -80,12 +82,12 @@ function poseCapsule(
   scale = Math.max(0.0001, scale * (1 - anim.inhale * 0.16))
   const s = anim.squash
   group.scale.set(
-    scale * (1 + s * 0.16),
-    scale * (1 - s * 0.24),
-    scale * (1 + s * 0.16),
+    scale * (1 + s * SQUASH_WIDTH),
+    scale * (1 - s * SQUASH_HEIGHT),
+    scale * (1 + s * SQUASH_WIDTH),
   )
   // Le tassement garde la capsule posée au sol
-  group.position.y -= Math.max(0, s) * 0.24 * scale
+  group.position.y -= Math.max(0, s) * SQUASH_HEIGHT * scale
 }
 
 type Props = {
@@ -161,7 +163,11 @@ export function CapsuleScene({
   const notifiedRef = useRef(false)
   const stingFiredRef = useRef(false)
 
+  const ready = useSceneWarmup(cardBackReady)
   useEffect(() => {
+    if (!ready) {
+      return
+    }
     const sequence = playCapsuleSequence(anim, {
       ...setup.current,
       tuning: () => live.current.tuning,
@@ -176,7 +182,7 @@ export function CapsuleScene({
     })
     sequenceRef.current = sequence
     return () => sequence.kill()
-  }, [anim])
+  }, [anim, ready])
 
   // La couleur ne se révèle qu'au build-up de charge (voir useFrame), jamais
   // à l'arrivée du réseau. Ici : mémoriser le palier + étirer la charge en vol.
@@ -236,8 +242,8 @@ export function CapsuleScene({
         Math.sin(Math.min(1, split) * Math.PI) * 9
     }
 
-    // L'aura naît avec la capsule : sans elle, son halo pulsé trahirait le
-    // point d'arrivée pendant le vol de l'étoile filante.
+    // L'aura naît avec la capsule : avant, son halo trahirait le point
+    // d'arrivée.
     auraUniforms.uTime.value = t
     auraUniforms.uIntensity.value =
       ((0.14 + c * cfg.aura * 0.75 * tuning.auraBoost + anim.sting * 0.5) *
@@ -266,8 +272,6 @@ export function CapsuleScene({
     // Le whir de charge suit la progression réelle
     capsuleAudio.setChargeLevel(c)
   })
-
-  const sky = hasSkyArrival(capsuleKind) && !reduced
 
   return (
     <>
@@ -307,17 +311,8 @@ export function CapsuleScene({
       />
       {!reduced && <KindDebris anim={anim} kind={capsuleKind} />}
 
-      {capsuleKind === 'astral' && !reduced && <AstralMeteor anim={anim} />}
+      {capsuleKind === 'astral' && !reduced && <Eclipse anim={anim} />}
       {capsuleKind === 'comet' && !reduced && <Constellation anim={anim} />}
-      {sky && (
-        <StarShower
-          anim={anim}
-          reduced={reduced}
-          palette={
-            capsuleKind === 'comet' ? CONSTELLATION_SPARK_COLORS : undefined
-          }
-        />
-      )}
 
       <CapsuleLight anim={anim} color={colors.current} kind={capsuleKind} />
 

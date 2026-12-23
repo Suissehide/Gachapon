@@ -61,19 +61,13 @@ export const OWN_PITY_LABEL_KEY = {
 // veut une couleur concrète, comme ELEMENT_COLOR.
 const COMET_CAPSULE_COLOR = '#14b8a6'
 
-// Éclats de la pluie d'étoiles au burst d'une capsule Constellation.
+// Étoiles en orbite autour d'une capsule Constellation.
 export const CONSTELLATION_SPARK_COLORS = [
   COMET_CAPSULE_COLOR,
   '#5eead4',
   '#ccfbf1',
   '#ffffff',
 ]
-
-// Capsules livrées par un événement céleste (étoile filante, constellation) :
-// elles éclatent en pluie d'étoiles à l'ouverture.
-export function hasSkyArrival(kind: CapsuleKind): boolean {
-  return kind === 'astral' || kind === 'comet'
-}
 
 // Teinte d'une capsule classique teintée ; null pour classic et astral.
 export function capsuleTint(kind: CapsuleKind): string | null {
@@ -394,18 +388,10 @@ export interface CapsuleAnim {
   camZ: number
   // Secousse caméra (amplitude, retombe à 0)
   camShake: number
-  // Vol de l'étoile filante astrale : 1 = au fond du ciel, 0 = arrivée
-  fall: number
-  // Étoile d'impact et traits de vitesse de l'arrivée astrale (0→1)
-  impact: number
-  // Flash blanc plein cadre de l'arrivée astrale (0 = absent, 1 = opaque)
-  flash: number
-  // Gel de l'image à l'impact astral (1 = tout est figé)
-  hitstop: number
-  // Constellation : repli des étoiles vers le point d'arrivée (0→1)
-  gather: number
-  // Constellation : onde de lumière après le flash (0→1)
-  ring: number
+  // Arrivée céleste, éclipse ou globe d'étoiles (0→1), et son éclat final
+  // (1 puis retombe)
+  sky: number
+  skyFlash: number
 }
 
 export function createCapsuleAnim(): CapsuleAnim {
@@ -429,11 +415,7 @@ export function createCapsuleAnim(): CapsuleAnim {
     sting: 0,
     camZ: 7,
     camShake: 0,
-    fall: 0,
-    impact: 0,
-    flash: 0,
-    hitstop: 0,
-    gather: 0,
-    ring: 0,
+    sky: 0,
+    skyFlash: 0,
   }
 }

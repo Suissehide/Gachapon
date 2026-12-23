@@ -8,7 +8,7 @@ import {
   capsuleTint,
   GROUND_Y,
 } from './capsuleConfig'
-import { ADDITIVE, planeVert } from './skyShaders'
+import { ADDITIVE, noiseGlsl, planeVert } from './skyShaders'
 
 // Lumière de l'ouverture : lame qui déborde du joint, puis colonne qui monte
 // de la coque ouverte. Les capsules élémentaires ajoutent la leur (flammes,
@@ -125,19 +125,6 @@ function OpeningLight({
     </group>
   )
 }
-
-const noiseGlsl = /* glsl */ `
-  float h2(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-  }
-  float n2(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x),
-               mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
-  }
-`
 
 // Feu : langues en aplats derrière la capsule, dessinées à la façon d'un
 // cartoon (trois tons francs plutôt qu'un dégradé flou).

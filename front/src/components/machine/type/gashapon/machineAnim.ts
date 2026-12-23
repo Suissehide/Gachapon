@@ -16,9 +16,9 @@ export type MachineAnim = {
   coin: number
   // Tourbillon des capsules dans le globe (0..1)
   swirl: number
-  // Guirlande : 0 = veille, 1 = chenillard à pleine vitesse
+  // Bandeau lumineux : 0 = veille, 1 = la lumière court autour du collier
   party: number
-  // Éclat bref de toutes les ampoules et de la lampe du globe
+  // Éclat bref du bandeau et de la lampe du globe
   flash: number
 }
 

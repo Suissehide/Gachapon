@@ -13,14 +13,6 @@
       "description": "La pince à grappins"
     }
   },
-  "impact": {
-    "uncommon": "JOLI!",
-    "rare": "SUPERBE!",
-    "epic": "ÉNORME!",
-    "legendary": "INCROYABLE!",
-    "brilliant": "SCINTILLANT!",
-    "holographic": "CHROMATIQUE!"
-  },
   "badges": {
     "newMasculine": "Nouveau",
     "newFinish": "Nouveau vernis",
@@ -30,10 +22,6 @@
     "freePull": "Gratuit"
   },
   "grid": {
-    "revealAll": "Tout révéler",
-    "cardsRemaining_one": "{{count}} carte restante",
-    "cardsRemaining_other": "{{count}} cartes restantes",
-    "skip": "Passer",
     "tokensRemaining": "Jetons restants",
     "pullAgainX1": "Nouveau tirage x1",
     "pullAgainX10": "Tirage x10",
@@ -41,8 +29,6 @@
     "capsulesRemaining": "Jetons restants"
   },
   "a11y": {
-    "revealNextCard": "Révéler la carte suivante",
-    "nextCard": "Carte suivante",
     "revealCard": "Révéler la carte",
     "inspectCard": "Inspecter {{name}}",
     "cardBackAlt": "dos de carte"

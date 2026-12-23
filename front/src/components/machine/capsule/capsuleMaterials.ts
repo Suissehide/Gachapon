@@ -3,9 +3,9 @@ import * as THREE from 'three'
 import { type CapsuleKind, capsuleTint } from './capsuleConfig'
 import shellGlsl from './shaders/shell.glsl'
 
-// Rouge de la machine : la capsule classique sort de là, et aucune rareté
-// n'utilise cette teinte — elle n'annonce donc rien.
-export const CLASSIC_SHELL_COLOR = '#e23b42'
+// Rose de la molette : la capsule classique sort de cette machine, et aucune
+// rareté ni aucun élément n'utilise cette teinte, elle n'annonce donc rien.
+export const CLASSIC_SHELL_COLOR = '#f2548c'
 
 const KIND_INDEX: Record<Exclude<CapsuleKind, 'astral'>, number> = {
   classic: 0,
@@ -103,17 +103,10 @@ export function createLidMaterial(
 
 const LID_R = 0.985
 
-function lathe(
-  points: [number, number][],
-  segments: number,
-  phiStart: number,
-  phiLength: number,
-) {
+function lathe(points: [number, number][], segments: number) {
   return new THREE.LatheGeometry(
     points.map(([x, y]) => new THREE.Vector2(Math.max(0, x), y)),
     segments,
-    phiStart,
-    phiLength,
   )
 }
 
@@ -124,42 +117,26 @@ function arc(r: number, from: number, to: number, steps: number) {
   })
 }
 
-export type ShellSlice = { segments: number; start?: number; length?: number }
+export type ShellSlice = { segments: number }
 
 // Coque basse : paroi épaisse, extérieur puis lèvre puis intérieur.
-export function baseGeometry({
-  segments,
-  start = 0,
-  length = Math.PI * 2,
-}: ShellSlice) {
+export function baseGeometry({ segments }: ShellSlice) {
   const steps = Math.max(8, Math.round(segments / 3))
   return lathe(
     [...arc(1, -Math.PI / 2, 0, steps), ...arc(0.93, 0, -Math.PI / 2, steps)],
     segments,
-    start,
-    length,
   )
 }
 
-export function lidGeometry({
-  segments,
-  start = 0,
-  length = Math.PI * 2,
-}: ShellSlice) {
+export function lidGeometry({ segments }: ShellSlice) {
   return lathe(
     arc(LID_R, 0, Math.PI / 2, Math.max(8, Math.round(segments / 3))),
     segments,
-    start,
-    length,
   )
 }
 
 // Bague du joint : bourrelet arrondi, solidaire de la coque basse.
-export function rimGeometry({
-  segments,
-  start = 0,
-  length = Math.PI * 2,
-}: ShellSlice) {
+export function rimGeometry({ segments }: ShellSlice) {
   return lathe(
     [
       [0.98, -0.1],
@@ -172,8 +149,6 @@ export function rimGeometry({
       [0.93, 0],
     ],
     segments,
-    start,
-    length,
   )
 }
 

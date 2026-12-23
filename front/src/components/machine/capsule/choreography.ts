@@ -1,6 +1,5 @@
 import gsap from 'gsap'
 
-import { FORM_DURATION, STAR_COUNT } from './Constellation'
 import { capsuleAudio } from './capsuleAudio'
 import {
   type CapsuleAnim,
@@ -22,7 +21,7 @@ const INTRO_PACE = 1.15
 
 type Timeline = gsap.core.Timeline
 
-// Contact au sol : tassement élastique, onde, secousse et bruit.
+// Contact au sol : tassement à peine marqué, onde, secousse et bruit.
 function land(anim: CapsuleAnim, power: number, reduced: boolean) {
   anim.landings++
   anim.landPower = power
@@ -37,8 +36,8 @@ function land(anim: CapsuleAnim, power: number, reduced: boolean) {
     { squash: 0.55 + power * 0.45 },
     {
       squash: 0,
-      duration: 0.5,
-      ease: 'elastic.out(1.1, 0.4)',
+      duration: 0.32,
+      ease: 'power2.out',
       overwrite: 'auto',
     },
   )
@@ -128,65 +127,33 @@ function arriveEarth(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.to(anim, { orbit: 0.35, duration: 0.5 })
 }
 
-// Astrale : l'étoile filante tombe du ciel, la caméra tremble de plus en
-// plus. À l'arrivée l'image se fige un instant (hitstop) sur l'étoile
-// d'impact, puis flash blanc, onde de choc et gerbe. La capsule est déjà là,
-// pleine taille, quand le flash retombe.
+// Durée des arrivées célestes, avant INTRO_PACE
+const ECLIPSE_DURATION = 2
+const WEAVE_DURATION = 2.2
+
+// Astrale : une éclipse. La capsule naît dans le disque noir de la lune au
+// moment où la couronne s'embrase.
 function arriveAstral(tl: Timeline, anim: CapsuleAnim) {
-  tl.set(anim, { fall: 1, y: 0 })
-  tl.call(() => capsuleAudio.meteor())
-  tl.to(anim, { fall: 0, duration: 1.15, ease: 'power2.in' })
-  tl.to(anim, { camShake: 0.5, duration: 1.15, ease: 'power3.in' }, '<')
-  tl.set(anim, { hitstop: 1, camShake: 0 })
-  tl.call(() => capsuleAudio.impact())
-  tl.to({}, { duration: 0.07 })
-  tl.set(anim, { hitstop: 0 })
-  // La gerbe et l'onde partent dès la fin du gel, sous le flash qui monte.
-  tl.call(() => {
-    gsap.fromTo(
-      anim,
-      { impact: 0 },
-      { impact: 1, duration: 0.9, ease: 'power3.out' },
-    )
-    gsap.fromTo(
-      anim,
-      { camShake: 2.4 },
-      { camShake: 0, duration: 0.8, ease: 'power2.out' },
-    )
-  })
-  addSkyReveal(tl, anim)
+  tl.call(() => capsuleAudio.eclipse(ECLIPSE_DURATION / INTRO_PACE))
+  tl.to(anim, { sky: 1, duration: ECLIPSE_DURATION, ease: 'sine.inOut' })
+  tl.call(() => capsuleAudio.totality())
+  addSkyBirth(tl, anim)
 }
 
-// Constellation : les étoiles s'allument une à une et se relient, la figure
-// tient un instant puis se replie sur le point d'arrivée : flash, onde de
-// lumière. Pas de gel ni d'onde de choc : le gros coup reste à l'astrale.
+// Constellation : les étoiles tissent un globe, la capsule apparaît dedans.
 function arriveComet(tl: Timeline, anim: CapsuleAnim) {
-  tl.set(anim, { fall: 1, y: 0 })
-  tl.call(() => capsuleAudio.constellation(STAR_COUNT, FORM_DURATION))
-  tl.to(anim, { fall: 0, duration: FORM_DURATION, ease: 'none' })
-  tl.to(anim, { gather: 1, duration: 0.55, ease: 'power3.in' }, '+=0.2')
-  tl.call(() => {
-    capsuleAudio.constellationFlash()
-    gsap.fromTo(
-      anim,
-      { ring: 0 },
-      { ring: 1, duration: 0.9, ease: 'power3.out' },
-    )
-    gsap.fromTo(
-      anim,
-      { camShake: 0.8 },
-      { camShake: 0, duration: 0.5, ease: 'power2.out' },
-    )
-  })
-  addSkyReveal(tl, anim)
+  tl.call(() => capsuleAudio.constellation(12, WEAVE_DURATION / INTRO_PACE))
+  tl.to(anim, { sky: 1, duration: WEAVE_DURATION, ease: 'none' })
+  tl.call(() => capsuleAudio.constellationFlash())
+  addSkyBirth(tl, anim)
 }
 
-// Le flash cache l'apparition ; la capsule reste suspendue en tournant.
-function addSkyReveal(tl: Timeline, anim: CapsuleAnim) {
-  tl.to(anim, { flash: 1, duration: 0.05, ease: 'power1.out' })
-  tl.set(anim, { pop: 1, spin: -Math.PI * 1.5 })
-  tl.to(anim, { flash: 0, duration: 0.4, ease: 'power3.out' }, '+=0.05')
-  tl.to(anim, { spin: 0, orbit: 0.4, duration: 0.8, ease: 'power3.out' }, '<')
+// La capsule grandit au centre de l'événement et y reste suspendue.
+function addSkyBirth(tl: Timeline, anim: CapsuleAnim) {
+  tl.set(anim, { y: 0, spin: -Math.PI * 1.5, skyFlash: 1 })
+  tl.to(anim, { skyFlash: 0, duration: 1.1, ease: 'power2.out' })
+  tl.to(anim, { pop: 1, duration: 0.55, ease: 'back.out(1.3)' }, '<')
+  tl.to(anim, { spin: 0, orbit: 0.4, duration: 1, ease: 'power3.out' }, '<')
 }
 
 const ARRIVALS: Record<
