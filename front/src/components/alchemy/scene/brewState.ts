@@ -15,14 +15,11 @@ export type BrewState = {
   swirl: number
   /** Creux du tourbillon au centre de la surface. */
   sink: number
-  /** Feu sous la marmite ; `tint` le fait virer à la teinte de la rareté. */
-  fire: number
-  tint: number
   /** Runes gravées allumées, 0 → 1. */
   runes: number
   /** Fonte changée en or, de bas en haut. */
   gold: number
-  /** Marmite soulevée du foyer, et tremblement. */
+  /** Marmite soulevée, et tremblement. */
   lift: number
   shake: number
   /** Lumière de la pièce, 1 → 0 quand la carte prend toute la place. */
@@ -42,8 +39,6 @@ export function createBrewState(rarity: CardRarity): BrewState {
     boil: 0,
     swirl: 0,
     sink: 0,
-    fire: 0.55,
-    tint: 0,
     runes: 0,
     gold: 0,
     lift: 0,
@@ -83,24 +78,17 @@ export const hash = (n: number) => {
 
 // ── Cadrage ────────────────────────────────────────────────────────────────
 
-/** Rectangle de l'écran (px) où tient la vue du chaudron. */
-export type Frame = { x: number; y: number; w: number; h: number }
-
 export const FOV = 30
 const EYE = [0, 3.75, 7.1] as const
 const LOOK = [0, 1.42, 0] as const
 
-/**
- * Cale la caméra pour que la vue du chaudron occupe `frame` dans un canvas de
- * `width` × `height`. Même décor dans l'encart de la page et en plein écran :
- * la transmutation part exactement de l'image que le joueur avait sous les
- * yeux.
- */
+/** Caméra fixe devant la marmite. `dx`, `dy` (px) et `roll` : la secousse. */
 export function frameCamera(
   camera: PerspectiveCamera,
-  frame: Frame,
   width: number,
   height: number,
+  dx = 0,
+  dy = 0,
   roll = 0,
 ) {
   camera.position.set(...EYE)
@@ -108,10 +96,10 @@ export function frameCamera(
   camera.lookAt(...LOOK)
   camera.rotateZ(roll)
   camera.fov = FOV
-  camera.aspect = frame.w / frame.h
+  camera.aspect = width / height
   camera.near = 0.1
   camera.far = 40
-  camera.setViewOffset(frame.w, frame.h, -frame.x, -frame.y, width, height)
+  camera.setViewOffset(width, height, -dx, -dy, width, height)
   camera.updateMatrixWorld()
 }
 

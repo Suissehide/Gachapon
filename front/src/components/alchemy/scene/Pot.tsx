@@ -69,15 +69,13 @@ const radiusAt = (y: number) =>
     .x
 
 /**
- * Métal du chaudron. Le feu rougit le bas, et `gold` fait monter une ligne de
+ * Métal du chaudron. `gold` fait monter une ligne de
  * fusion qui laisse de l'or derrière elle : la fonte est transmutée elle aussi.
  */
 function useMetal(state: BrewState) {
   const metal = useMemo(() => {
     const uniforms = {
       uGold: { value: 0 },
-      uHeat: { value: 0 },
-      uTime: { value: 0 },
       uLift: { value: 0 },
     }
     const bump = hammeredTexture()
@@ -103,7 +101,7 @@ function useMetal(state: BrewState) {
             '#include <common>',
             `#include <common>
             varying vec3 vW;
-            uniform float uGold, uHeat, uTime, uLift;
+            uniform float uGold, uLift;
             float goldK = 0.0, goldEdge = 0.0;
             ${NOISE_GLSL}`,
           )
@@ -135,9 +133,6 @@ function useMetal(state: BrewState) {
           .replace(
             '#include <emissivemap_fragment>',
             `#include <emissivemap_fragment>
-            float under = smoothstep(0.34, -0.02, hy);
-            float lick = 0.65 + 0.35 * vnoise(vec2(around * 4.0, uTime * 2.4));
-            totalEmissiveRadiance += vec3(1.0, 0.2, 0.02) * under * under * uHeat * lick * 0.3 * (1.0 - 0.6 * goldK);
             totalEmissiveRadiance += vec3(1.0, 0.72, 0.28) * goldEdge * 2.6;
             totalEmissiveRadiance += vec3(1.0, 0.55, 0.1) * goldK * 0.1;`,
           )
@@ -166,8 +161,6 @@ function useMetal(state: BrewState) {
   useFrame(() => {
     const u = metal.uniforms
     u.uGold.value = state.gold
-    u.uHeat.value = state.fire * (1 - state.lift * 1.6) * state.room
-    u.uTime.value = state.time
     u.uLift.value = state.lift
   })
   return metal

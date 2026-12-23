@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 
 import { Cauldron } from '../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../components/alchemy/DuplicatesPanel.tsx'
-import type { Frame } from '../components/alchemy/scene/brewState.ts'
 import { TransmuteFx } from '../components/alchemy/TransmuteFx.tsx'
 import { TRANSMUTE_TO } from '../components/alchemy/transmute/acts.ts'
 import { capsuleAudio } from '../components/machine/capsule/capsuleAudio.ts'
@@ -88,7 +87,7 @@ function DevAlchemy() {
   const [tier, setTier] = useState(() => tierOf('COMMON'))
   const [count, setCount] = useState(1)
   const [amounts, setAmounts] = useState(() => spread(tier, COST))
-  const [from, setFrom] = useState<Frame | null>(null)
+  const [playing, setPlaying] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const picked = Object.values(amounts).reduce((s, n) => s + n, 0)
   const chosen = tier.candidates.filter((c) => amounts[c.userCardId])
@@ -128,34 +127,35 @@ function DevAlchemy() {
           picked={picked}
           count={count}
           maxCount={MAX}
-          pending={from !== null}
+          pending={playing}
           reduced={false}
           onCountChange={(n) => reset(tier, n)}
           onClear={() => setAmounts({})}
-          onTransmute={(frame) => {
+          onTransmute={() => {
             capsuleAudio.setMuted(false)
             capsuleAudio.unlock()
-            setFrom(frame)
+            setPlaying(true)
           }}
+          fx={
+            playing && (
+              <TransmuteFx
+                run={{
+                  rarity: TRANSMUTE_TO[tier.fromRarity],
+                  ingredients: chosen.map((c) => ({
+                    id: c.userCardId,
+                    imageUrl: c.imageUrl,
+                    rarity: c.rarity,
+                  })),
+                  count,
+                }}
+                resolved
+                onDone={() => setRevealed(true)}
+                onGone={() => setPlaying(false)}
+              />
+            )
+          }
         />
       </div>
-      {from && (
-        <TransmuteFx
-          run={{
-            rarity: TRANSMUTE_TO[tier.fromRarity],
-            ingredients: chosen.map((c) => ({
-              id: c.userCardId,
-              imageUrl: c.imageUrl,
-              rarity: c.rarity,
-            })),
-            count,
-            from,
-          }}
-          resolved
-          onDone={() => setRevealed(true)}
-          onGone={() => setFrom(null)}
-        />
-      )}
       {revealed && (
         <RevealGrid
           results={Array.from({ length: count }, (_, i) => entryOf(tier, i))}

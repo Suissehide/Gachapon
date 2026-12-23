@@ -49,24 +49,21 @@ const STEAM_FRAGMENT = /* glsl */ `
     #include <colorspace_fragment>
   }
 `
-// Escarbilles du feu et gouttes de lumière du breuvage.
+// Gouttes de lumière du breuvage.
 const MOTE_VERTEX = /* glsl */ `
   attribute vec3 aSeed;
-  uniform float uTime, uBoil, uFire, uY;
+  uniform float uTime, uBoil, uY;
   varying vec3 vC;
   varying float vA;
   uniform vec3 uHex, uLight;
   ${POINT_SIZE}
   void main() {
-    float brew = step(0.45, aSeed.z);
     float k = fract(uTime * (0.22 + 0.3 * aSeed.x) + aSeed.y * 7.0);
     float a = aSeed.y * 43.0 + sin(uTime + aSeed.x * 9.0) * 0.4;
-    vec3 fire = vec3(cos(a) * (0.75 + 0.5 * k), 0.1 + k * 2.1, 0.75 + sin(a) * 0.4);
-    vec3 pot = vec3(cos(a) * (0.6 * aSeed.x + 0.5 * k), uY + k * 1.5, sin(a) * 0.5);
-    vec3 p = mix(fire, pot, brew);
-    vC = mix(mix(vec3(1.0, 0.75, 0.3), vec3(1.0, 0.25, 0.04), k), mix(uLight, uHex, k), brew);
+    vec3 p = vec3(cos(a) * (0.6 * aSeed.x + 0.5 * k), uY + k * 1.5, sin(a) * 0.5);
+    vC = mix(uLight, uHex, k);
     float twinkle = 0.55 + 0.45 * sin(uTime * 9.0 + aSeed.x * 60.0);
-    vA = smoothstep(0.0, 0.08, k) * (1.0 - k) * twinkle * mix(uFire, 0.15 + uBoil, brew);
+    vA = smoothstep(0.0, 0.08, k) * (1.0 - k) * twinkle * (0.15 + uBoil);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = sizeAt(0.05 + 0.07 * aSeed.x, mv);
@@ -95,14 +92,13 @@ function cloud(count: number) {
   return g
 }
 
-/** Vapeur, escarbilles et particules du breuvage. */
+/** Vapeur et particules du breuvage. */
 export function Vapor({ state }: { state: BrewState }) {
   const fx = useMemo(() => {
     const u = {
       uTime: { value: 0 },
       uBoil: { value: 0 },
       uFill: { value: 0 },
-      uFire: { value: 0 },
       uRoom: { value: 1 },
       uY: { value: 1 },
       uPx: { value: 1 },
@@ -113,7 +109,7 @@ export function Vapor({ state }: { state: BrewState }) {
     return {
       u,
       steam: cloud(20),
-      motes: cloud(70),
+      motes: cloud(40),
       steamMat: new ShaderMaterial({
         ...shared,
         vertexShader: STEAM_VERTEX,
@@ -142,7 +138,6 @@ export function Vapor({ state }: { state: BrewState }) {
     u.uTime.value = state.time
     u.uBoil.value = state.boil
     u.uFill.value = state.fill
-    u.uFire.value = state.fire
     u.uRoom.value = state.room
     u.uY.value = mouthY(state)
     u.uHex.value.copy(state.hex)

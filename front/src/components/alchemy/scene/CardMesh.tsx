@@ -1,10 +1,5 @@
 import { type RefObject, useEffect, useMemo } from 'react'
-import {
-  type Group,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  type Texture,
-} from 'three'
+import { type Group, MeshBasicMaterial, type Texture } from 'three'
 
 import type { CardRarity } from '../../../constants/card.constant.ts'
 import { getRarityTone } from '../../shared/tcg-card/config.ts'
@@ -18,8 +13,8 @@ export type Ingredient = {
 
 const geometry = cardGeometry()
 
-/** Carte d'ingrédient : éclairée par le feu et le breuvage, mais jamais au
- *  point de devenir illisible dans l'ombre. */
+/** Carte d'ingrédient, sans éclairage : la lueur du breuvage la brûlerait au
+ *  passage du col. Un peu assombrie pour rester sous le seuil du halo. */
 export function IngredientCard({
   card,
   groupRef,
@@ -31,17 +26,8 @@ export function IngredientCard({
   const mats = useMemo(() => {
     const map = faceTexture(imageUrl, rarity)
     return [
-      new MeshStandardMaterial({
-        map,
-        emissiveMap: map,
-        emissive: '#ffffff',
-        emissiveIntensity: 0.5,
-        roughness: 0.45,
-      }),
-      new MeshStandardMaterial({
-        color: getRarityTone(rarity).light,
-        roughness: 0.4,
-      }),
+      new MeshBasicMaterial({ map, color: '#c4c4c4' }),
+      new MeshBasicMaterial({ color: getRarityTone(rarity).light }),
     ]
   }, [imageUrl, rarity])
   useEffect(

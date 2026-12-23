@@ -1,12 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Volume2, VolumeX } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { Cauldron } from '../../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
-import type { Frame } from '../../components/alchemy/scene/brewState.ts'
 import type { TransmuteRun } from '../../components/alchemy/TransmuteFx.tsx'
 import { TRANSMUTE_TO } from '../../components/alchemy/transmute/acts.ts'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
@@ -92,7 +98,6 @@ function AlchemyPage() {
     tier: AlchemyTier,
     picks: AlchemyPick[],
     count: number,
-    from: Frame,
   ) => {
     entry.current = null
     fxDone.current = reduced
@@ -103,7 +108,6 @@ function AlchemyPage() {
         rarity: TRANSMUTE_TO[tier.fromRarity],
         ingredients: ingredientsOf(tier, picks),
         count,
-        from,
       })
     }
     transmute.mutate(
@@ -195,25 +199,26 @@ function AlchemyPage() {
             tier={activeTier}
             pending={transmute.isPending || fx !== null}
             reduced={reduced}
-            onTransmute={(picks, count, from) =>
-              startTransmute(activeTier, picks, count, from)
+            onTransmute={(picks, count) =>
+              startTransmute(activeTier, picks, count)
+            }
+            fx={
+              fx && (
+                <Suspense fallback={null}>
+                  <TransmuteFx
+                    run={fx}
+                    resolved={transmute.isSuccess}
+                    onDone={() => {
+                      fxDone.current = true
+                      tryReveal()
+                    }}
+                    onGone={() => setFx(null)}
+                  />
+                </Suspense>
+              )
             }
           />
         </>
-      )}
-
-      {fx && (
-        <Suspense fallback={null}>
-          <TransmuteFx
-            run={fx}
-            resolved={transmute.isSuccess}
-            onDone={() => {
-              fxDone.current = true
-              tryReveal()
-            }}
-            onGone={() => setFx(null)}
-          />
-        </Suspense>
       )}
 
       {/* Portail : le conteneur de page piégerait le plein écran sous la
@@ -269,11 +274,13 @@ function Workbench({
   pending,
   reduced,
   onTransmute,
+  fx,
 }: {
   tier: AlchemyTier
   pending: boolean
   reduced: boolean
-  onTransmute: (picks: AlchemyPick[], count: number, from: Frame) => void
+  onTransmute: (picks: AlchemyPick[], count: number) => void
+  fx: ReactNode
 }) {
   const maxCount = Math.min(tier.maxTransmutations, ALCHEMY_MAX_COUNT)
   const [count, setCount] = useState(1)
@@ -343,7 +350,8 @@ function Workbench({
           reduced={reduced}
           onCountChange={changeCount}
           onClear={() => setAmounts({})}
-          onTransmute={(from) => onTransmute(picks, count, from)}
+          onTransmute={() => onTransmute(picks, count)}
+          fx={fx}
         />
       </div>
     </div>

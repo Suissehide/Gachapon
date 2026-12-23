@@ -17,8 +17,8 @@ import {
   tintToward,
 } from './scene/brewState.ts'
 import { type Ingredient, IngredientCard } from './scene/CardMesh.tsx'
-import { Hearth } from './scene/Hearth.tsx'
-import { hoverPose, SHOWN } from './scene/hoverPose.ts'
+import { HOVER_SCALE, HOVER_Z, hoverPose, SHOWN } from './scene/hoverPose.ts'
+import { Lights } from './scene/Lights.tsx'
 import { Pot } from './scene/Pot.tsx'
 import { Vapor } from './scene/Vapor.tsx'
 
@@ -36,7 +36,7 @@ type Props = {
   amounts: Record<string, number>
   fill: number
   ready: boolean
-  /** À l'arrêt pendant la transmutation, qui rejoue la scène en plein écran. */
+  /** À l'arrêt pendant la transmutation, qui recouvre la scène. */
   paused: boolean
   /** Mouvement réduit demandé par le système. */
   reduced: boolean
@@ -93,16 +93,9 @@ function Scene({
     state.fill = ease(state.fill, fill, 5, dt)
     state.boil = ease(state.boil, ready ? 0.8 : fill * 0.3, 3, dt)
     state.runes = ease(state.runes, fill, 4, dt)
-    state.fire = ease(state.fire, 0.35 + 0.55 * fill, 3, dt)
-    state.tint = ease(state.tint, ready ? 0.6 : 0, 3, dt)
     state.swirl += flow * (0.25 + state.boil * 1.3)
     tintToward(state, toRarity, 1 - Math.exp(-5 * dt))
-    frameCamera(
-      camera as PerspectiveCamera,
-      { x: 0, y: 0, w: size.width, h: size.height },
-      size.width,
-      size.height,
-    )
+    frameCamera(camera as PerspectiveCamera, size.width, size.height)
 
     for (const [i, c] of shown.entries()) {
       const g = groups.current.get(c.userCardId)
@@ -123,10 +116,10 @@ function Scene({
       g.position.set(
         p.x,
         p.y + Math.sin(state.time * 1.7 + i * 1.3) * 0.035,
-        0.1 + i * 0.03,
+        HOVER_Z,
       )
       g.rotation.set(-0.2, Math.sin(state.time * 0.9 + i) * 0.12, p.r)
-      g.scale.setScalar(0.86)
+      g.scale.setScalar(HOVER_SCALE)
     }
 
     for (const d of dives) {
@@ -158,7 +151,7 @@ function Scene({
 
   return (
     <>
-      <Hearth state={state} />
+      <Lights state={state} />
       <Pot state={state} />
       <Vapor state={state} />
       {shown.map((c) => (

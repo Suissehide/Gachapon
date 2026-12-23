@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, type ReactNode, Suspense, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -10,7 +10,6 @@ import { CardLoadingFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../ui/button.tsx'
 import { Card } from '../ui/card.tsx'
 import { NumberStepper } from '../ui/numberStepper.tsx'
-import type { Frame } from './scene/brewState.ts'
 import { SHOWN } from './scene/hoverPose.ts'
 
 // three.js hors du chunk de la page.
@@ -31,8 +30,9 @@ type Props = {
   reduced: boolean
   onCountChange: (count: number) => void
   onClear: () => void
-  /** `from` : place du chaudron à l'écran, d'où part l'animation. */
-  onTransmute: (from: Frame) => void
+  onTransmute: () => void
+  /** Transmutation en cours, jouée par-dessus le chaudron. */
+  fx?: ReactNode
 }
 
 export function Cauldron({
@@ -47,6 +47,7 @@ export function Cauldron({
   onCountChange,
   onClear,
   onTransmute,
+  fx,
 }: Props) {
   const { t } = useTranslation(['alchemy', 'common'])
   const view = useRef<HTMLDivElement>(null)
@@ -77,10 +78,10 @@ export function Cauldron({
       </div>
 
       <div>
-        {/* L'atelier : le breuvage prend la couleur de ce qu'il va donner. */}
+        {/* Le breuvage prend la couleur de ce qu'il va donner. */}
         <div
           ref={view}
-          className="relative aspect-[6/5] overflow-hidden rounded-2xl bg-alchemy-night max-[959px]:aspect-[4/3]"
+          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] overflow-hidden rounded-2xl bg-alchemy-night max-[959px]:aspect-[4/3]"
         >
           <Suspense fallback={null}>
             <CauldronView
@@ -93,7 +94,8 @@ export function Cauldron({
               reduced={reduced}
             />
           </Suspense>
-          {chosen.length === 0 && (
+          {fx}
+          {chosen.length === 0 && !fx && (
             <p className="pointer-events-none absolute inset-x-4 top-6 text-center text-[13px] text-white/75">
               {t('alchemy:cauldron.empty')}
             </p>
@@ -175,10 +177,9 @@ export function Cauldron({
         className="h-[54px] w-full flex-none rounded-[14px] text-[17px]"
         disabled={!ready || pending}
         onClick={() => {
-          const box = view.current?.getBoundingClientRect()
-          if (box) {
-            onTransmute({ x: box.x, y: box.y, w: box.width, h: box.height })
-          }
+          // Sur téléphone, le chaudron peut être sorti de l'écran
+          view.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+          onTransmute()
         }}
       >
         {count > 1

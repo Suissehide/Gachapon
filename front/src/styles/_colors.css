@@ -63,7 +63,7 @@
   /* Promus depuis l'ancien scope .arcade-theme */
   --surface-2: #fafaf7;
   --surface-3: #f4f0eb;
-  /* Pénombre de l'atelier, avant que la scène du chaudron ne s'affiche. */
+  /* Fond du chaudron (alchimie), le même que celui de la scène 3D. */
   --alchemy-night: #0d0a14;
   --amber-soft: #fde68a;
   --amber-deep: #d97706;

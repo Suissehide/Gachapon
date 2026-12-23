@@ -299,11 +299,11 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   },
 }
 
-/** Ouverture de l'encart en plein écran (s). */
-export const OPEN = 0.55
+/** Apparition des effets d'image : lueur, vignette (s). */
+export const LENS_IN = 0.55
 /** Les ingrédients plongent entre ces deux instants. */
-export const DIVE: [number, number] = [0.3, 1.35]
+export const DIVE: [number, number] = [0.1, 1.5]
 /** La montée commence sur les derniers plongeons. */
-export const CHARGE_AT = 1.2
+export const CHARGE_AT = 1.35
 /** Un clic accélère tout ce qui reste. */
 export const HURRY = 2.6
