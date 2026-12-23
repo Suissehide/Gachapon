@@ -18,6 +18,9 @@ export const EFFECT_RANK: Record<EffectKey, number> = {
 // retournement, puis regagne sa place.
 const SPOTLIGHT_RANK = EFFECT_RANK.EPIC
 
+// Accélération au clic : chaque carte se voit encore tourner
+const HURRY = 2.5
+
 // Taille des cartes 3D quand la capsule rend la main à la grille
 const HANDOFF_WIDTH = 256
 
@@ -35,6 +38,8 @@ type Cast = {
   /** Où joue l'effet, à l'écran */
   box: Box
   shake: (amplitude: number) => void
+  /** Muet quand la révélation est accélérée : les accords se chevaucheraient */
+  audio: () => typeof capsuleAudio | null
   /** La face vient d'apparaître */
   onFace: () => void
 }
@@ -95,7 +100,7 @@ function showFace(card: CardNodes) {
 const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   // Un quart de tour sec, un peu de poussière
   COMMON: (tl, c) => {
-    tl.call(() => capsuleAudio.clack())
+    tl.call(() => c.audio()?.clack())
     flip(tl, c, 1, { duration: 0.34, ease: 'power2.out' })
     tl.call(() => c.fx.dust(c.box), undefined, 0.16)
   },
@@ -104,7 +109,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   UNCOMMON: (tl, c) => {
     tl.call(() => {
       c.fx.helix(c.box, 0.85)
-      capsuleAudio.sting(1)
+      c.audio()?.sting(1)
     })
     tl.to(c.card.mover, { y: '-=22', duration: 0.26, ease: 'power2.out' })
     flip(tl, c, 1, { duration: 0.42, ease: 'power2.inOut' }, 0.14)
@@ -124,7 +129,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   RARE: (tl, c) => {
     tl.call(() => {
       c.fx.comets(c.box, 0.95)
-      capsuleAudio.sting(2)
+      c.audio()?.sting(2)
     })
     tl.to(c.card.mover, { scale: '*=1.07', duration: 0.75, ease: 'sine.in' }, 0)
     flip(tl, c, 3, { duration: 0.95, ease: 'power2.inOut' }, 0.05)
@@ -154,7 +159,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   EPIC: (tl, c) => {
     tl.call(() => {
       c.fx.crackle(c.box, 0.75)
-      capsuleAudio.inhale()
+      c.audio()?.inhale()
     })
     tl.to(c.card.mover, { y: '-=14', duration: 0.7, ease: 'sine.out' })
     tl.to(
@@ -165,8 +170,8 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       c.fx.strike(c.box)
       c.shake(12)
-      capsuleAudio.impact()
-      capsuleAudio.sting(3)
+      c.audio()?.impact()
+      c.audio()?.sting(3)
     })
     tl.to(c.card.mover, { y: '+=14', duration: 0.12, ease: 'power4.in' })
     flip(tl, c, 1, { duration: 0.24, ease: 'power3.out' }, '<')
@@ -177,7 +182,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   LEGENDARY: (tl, c) => {
     tl.call(() => {
       c.fx.gather(c.box, 1.35)
-      capsuleAudio.eclipse(1.35)
+      c.audio()?.eclipse(1.35)
     })
     tl.to(
       c.card.mover,
@@ -188,8 +193,8 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       c.fx.sunburst(c.box, 2.4)
       c.shake(20)
-      capsuleAudio.impact()
-      capsuleAudio.sting(5)
+      c.audio()?.impact()
+      c.audio()?.sting(5)
     })
     tl.to(c.card.mover, { scale: '/=0.84', duration: 0.6, ease: 'back.out(3)' })
     tl.to({}, { duration: 1 })
@@ -199,7 +204,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   BRILLIANT: (tl, c) => {
     tl.call(() => {
       c.fx.garland(c.box, 0.8)
-      capsuleAudio.constellation(8, 0.75)
+      c.audio()?.constellation(8, 0.75)
     })
     tl.to(c.card.mover, { rotation: 3, duration: 0.8, ease: 'sine.inOut' }, 0)
     flip(tl, c, 1, { duration: 0.5, ease: 'power2.inOut' }, 0.8)
@@ -211,7 +216,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         c.fx.glint(c.box)
-        capsuleAudio.sting(4)
+        c.audio()?.sting(4)
       },
       undefined,
       1.15,
@@ -223,7 +228,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   HOLOGRAPHIC: (tl, c) => {
     tl.call(() => {
       c.fx.ghosts(c.box, 0.95)
-      capsuleAudio.inhale()
+      c.audio()?.inhale()
     })
     tl.to(c.card.flipper, { opacity: 0.35, duration: 0.25 }, 0)
     tl.to(
@@ -236,8 +241,8 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         c.fx.prism(c.box, 2)
         c.fx.flare(c.box, '#ffffff', c.box.h * 1.3, 0.5)
         c.shake(9)
-        capsuleAudio.constellationFlash()
-        capsuleAudio.sting(6)
+        c.audio()?.constellationFlash()
+        c.audio()?.sting(6)
       },
       undefined,
       0.95,
@@ -354,12 +359,15 @@ type RevealShow = {
   onDone: () => void
 }
 
-/** Distribue la pile puis retourne les cartes une à une. Renvoie de quoi tout
- *  arrêter. */
-export function playReveal(show: RevealShow): () => void {
+/** Distribue la pile puis retourne les cartes une à une. */
+export function playReveal(show: RevealShow): {
+  hurry: () => void
+  cancel: () => void
+} {
   const { cards, effects, queue, fx, stage, veil, onFace, onDone } = show
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let running: gsap.core.Animation
+  let speed = 1
   let onStage: CardNodes | null = null
 
   const turn = (idx: number) => {
@@ -376,11 +384,19 @@ export function playReveal(show: RevealShow): () => void {
         card,
         fx,
         shake: (amplitude) => shakeElement(stage, amplitude),
-        onFace: () => onFace(idx),
+        audio: () => (speed === 1 ? capsuleAudio : null),
+        onFace: () => {
+          if (speed > 1) {
+            capsuleAudio.clack()
+          }
+          onFace(idx)
+        },
       },
       veil,
       cards.length === 1,
-    ).eventCallback('onComplete', next)
+    )
+      .eventCallback('onComplete', next)
+      .timeScale(speed)
   }
 
   const next = () => {
@@ -409,7 +425,14 @@ export function playReveal(show: RevealShow): () => void {
   running = reduced
     ? gsap.delayedCall(0.4, next)
     : dealCards(cards).eventCallback('onComplete', next)
-  return () => {
-    running.kill()
+  return {
+    hurry: () => {
+      speed = HURRY
+      running.timeScale(speed)
+      fx.hurry(speed)
+    },
+    cancel: () => {
+      running.kill()
+    },
   }
 }

@@ -99,6 +99,7 @@ type Props = {
   capsuleKind?: CapsuleKind
   cardCount?: number
   holdUntilTier?: boolean
+  onWarm?: () => void
 }
 
 // Scène de la capsule. La chorégraphie (gsap) vit dans choreography.ts ; ici
@@ -112,6 +113,7 @@ export function CapsuleScene({
   capsuleKind = 'classic',
   cardCount = 1,
   holdUntilTier = false,
+  onWarm,
 }: Props) {
   const camera = useThree((s) => s.camera)
   const groupRef = useRef<THREE.Group>(null)
@@ -156,8 +158,8 @@ export function CapsuleScene({
   )
 
   // Valeurs réactives relues par la chorégraphie, lancée une seule fois
-  const live = useRef({ teaseTier, tuning, holdUntilTier, onBurst })
-  live.current = { teaseTier, tuning, holdUntilTier, onBurst }
+  const live = useRef({ teaseTier, tuning, holdUntilTier, onBurst, onWarm })
+  live.current = { teaseTier, tuning, holdUntilTier, onBurst, onWarm }
   const setup = useRef({ kind: capsuleKind, reduced })
   const sequenceRef = useRef<CapsuleSequence | null>(null)
   const notifiedRef = useRef(false)
@@ -166,6 +168,10 @@ export function CapsuleScene({
   const ready = useSceneWarmup(cardBackReady)
   useEffect(() => {
     if (!ready) {
+      return
+    }
+    if (live.current.onWarm) {
+      live.current.onWarm()
       return
     }
     const sequence = playCapsuleSequence(anim, {

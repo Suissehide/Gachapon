@@ -114,6 +114,8 @@ type Props = {
   /** La capsule reste en charge tant que le palier n'est pas connu (tirage
    *  en masse : la réponse arrive après la charge). */
   holdUntilTier?: boolean
+  /** Prépare la scène sans rien jouer, puis prévient (CapsulePrewarm). */
+  onWarm?: () => void
 }
 
 export function CapsuleStage({
@@ -123,6 +125,7 @@ export function CapsuleStage({
   cardCount = 1,
   timeScale = 1,
   holdUntilTier = false,
+  onWarm,
 }: Props) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
   const reduced = usePrefersReducedMotion()
@@ -172,6 +175,7 @@ export function CapsuleStage({
           capsuleKind={capsuleKind}
           cardCount={cardCount}
           holdUntilTier={holdUntilTier}
+          onWarm={onWarm}
         />
         <PostFX
           anim={anim}

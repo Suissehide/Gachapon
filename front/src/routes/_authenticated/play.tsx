@@ -18,6 +18,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CapsulePrewarm } from '../../components/machine/capsule/CapsulePrewarm'
 import { CapsuleStage } from '../../components/machine/capsule/CapsuleStage'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio'
 import {
@@ -1049,6 +1050,10 @@ function Play() {
             )
           }
         />
+      )}
+
+      {phase === 'idle' && (
+        <CapsulePrewarm key={capsuleKind} kind={capsuleKind} />
       )}
 
       <RatesModal open={ratesOpen} onClose={() => setRatesOpen(false)} />

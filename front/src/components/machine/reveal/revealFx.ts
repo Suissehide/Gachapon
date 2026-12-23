@@ -23,6 +23,7 @@ const alphaHex = (a: number) =>
 
 export class RevealFx {
   private active = new Set<{ layer: Layer; p: number; draw: Draw; d: number }>()
+  private speed = 1
   private layers: Record<Layer, CanvasRenderingContext2D | null>
   private dirty = false
 
@@ -73,15 +74,27 @@ export class RevealFx {
     }
   }
 
+  /** Accélère les effets en cours et à venir */
+  hurry(speed: number) {
+    this.speed = speed
+    for (const e of this.active) {
+      for (const tween of gsap.getTweensOf(e)) {
+        tween.timeScale(speed)
+      }
+    }
+  }
+
   add(layer: Layer, duration: number, draw: Draw) {
     const e = { layer, p: 0, draw, d: duration }
     this.active.add(e)
-    gsap.to(e, {
-      p: 1,
-      duration,
-      ease: 'none',
-      onComplete: () => this.active.delete(e),
-    })
+    gsap
+      .to(e, {
+        p: 1,
+        duration,
+        ease: 'none',
+        onComplete: () => this.active.delete(e),
+      })
+      .timeScale(this.speed)
   }
 
   // ── Primitives ───────────────────────────────────────────────────────────

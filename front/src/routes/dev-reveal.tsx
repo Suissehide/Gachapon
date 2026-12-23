@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CapsulePrewarm } from '../components/machine/capsule/CapsulePrewarm.tsx'
 import { CapsuleStage } from '../components/machine/capsule/CapsuleStage.tsx'
 import {
   CAPSULE_KINDS,
@@ -149,6 +150,7 @@ function DevReveal() {
         </button>
       </div>
 
+      {!preview && <CapsulePrewarm key={kind} kind={kind} />}
       {preview && !preview.opened && (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
           <CapsuleStage

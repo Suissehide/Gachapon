@@ -104,7 +104,9 @@ export function RevealGrid({
       .map(({ i }) => i)
 
     const fx = new RevealFx(back, front)
-    const cancel = playReveal({
+    // Coupe l'écoute des accélérations dès la dernière carte retournée
+    const listening = new AbortController()
+    const show = playReveal({
       cards: nodes,
       effects: results.map(effectOf),
       queue,
@@ -120,12 +122,31 @@ export function RevealGrid({
         }
       },
       onDone: () => {
+        listening.abort()
         callbacks.current.onAllRevealed?.()
         setShowActions(true)
       },
     })
+
+    // Un clic à côté des cartes, ou Espace / Entrée, accélère la suite.
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target as Element).closest('button')) {
+        show.hurry()
+      }
+    }
+    const onKey = (event: KeyboardEvent) => {
+      const busy = document.activeElement?.matches('a, :enabled')
+      if ((event.key === ' ' || event.key === 'Enter') && !busy) {
+        event.preventDefault()
+        show.hurry()
+      }
+    }
+    const { signal } = listening
+    stage.addEventListener('click', onClick, { signal })
+    window.addEventListener('keydown', onKey, { signal })
     return () => {
-      cancel()
+      listening.abort()
+      show.cancel()
       fx.dispose()
     }
   }, [results])
