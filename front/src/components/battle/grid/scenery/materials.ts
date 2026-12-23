@@ -62,6 +62,10 @@ type PaintedOptions = {
   etched?: boolean
   /** La roche s'ouvre sur la lave là où les sommets portent une lueur. */
   molten?: boolean
+  /** Force des reflets d'eau qui ondulent dessus, sous la mer. */
+  caustics?: number
+  /** Transparent, copie par copie : l'attribut `veil` dit combien il se voit. */
+  veiled?: boolean
   /** Part de sa propre teinte que la surface garde quel que soit l'éclairage. */
   own?: number
 }
@@ -107,6 +111,23 @@ const MOLTEN_ROCK = `
 const ETCHED = `
         diffuseColor.rgb *= 0.985 + relief * 0.2 + worn * 0.05 - hair * 0.13 - speck * 0.07;`
 
+/** Une traîne : le bas ondule, d'autant plus qu'il pend, et s'estompe. */
+const TRAILING = `
+        float hang = smoothstep(0.1, -0.7, position.y);
+        float wave = uTime * 2.2 + position.y * 5.0;
+        #ifdef USE_INSTANCING
+          wave += instanceMatrix[3].x;
+        #endif
+        transformed.xz += vec2(sin(wave), cos(wave * 0.8)) * hang * 0.14;
+        vVeil = veil * (1.0 - smoothstep(0.1, 0.95, hang));`
+
+/** Le filet de lumière que la surface de l'eau projette au fond. */
+const causticsOf = (force: number) => `
+        vec2 sea = vGround.xz * 0.12 + vGround.y * 0.1;
+        float netA = texture2D(uNoise, sea + uTime * vec2(0.012, 0.007)).b;
+        float netB = texture2D(uNoise, sea * 1.3 - uTime * vec2(0.009, 0.013)).b;
+        diffuseColor.rgb *= 1.0 + pow(1.0 - min(netA, netB), 8.0) * ${force.toFixed(2)} * 3.0 * max(0.0, vFacing.y);`
+
 /**
  * Un matériau éclairé, au grain peint : le bruit module la teinte sur trois
  * plans, ce qui évite l'aplat de plastique sans charger de texture.
@@ -123,6 +144,8 @@ export function groundedMaterial(
     rock,
     molten = false,
     etched = false,
+    caustics = 0,
+    veiled = false,
   }: PaintedOptions = {},
 ): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
@@ -131,6 +154,7 @@ export function groundedMaterial(
     vertexColors: painted,
     emissive: color,
     emissiveIntensity: own,
+    transparent: veiled,
   })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNoise = { value: noiseTexture() }
@@ -148,7 +172,8 @@ export function groundedMaterial(
         uniform float uTime;
         varying vec3 vGround;
         varying vec3 vFacing;
-        ${painted ? 'attribute float glow; varying float vGlow;' : ''}`,
+        ${painted ? 'attribute float glow; varying float vGlow;' : ''}
+        ${veiled ? 'attribute float veil; varying float vVeil;' : ''}`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -173,7 +198,8 @@ export function groundedMaterial(
         }
         vGround = placed.xyz;
         vFacing = normalize(mat3(place) * normal);
-        ${painted ? 'vGlow = glow;' : ''}`,
+        ${painted ? 'vGlow = glow;' : ''}
+        ${veiled ? TRAILING : ''}`,
       )
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -185,7 +211,8 @@ export function groundedMaterial(
         varying vec3 vGround;
         varying vec3 vFacing;
         ${rock ? 'uniform vec3 uLand[2]; uniform vec3 uCliff[2]; uniform vec3 uShore;' : ''}
-        ${painted ? 'varying float vGlow;' : ''}`,
+        ${painted ? 'varying float vGlow;' : ''}
+        ${veiled ? 'varying float vVeil;' : ''}`,
       )
       .replace(
         '#include <color_fragment>',
@@ -203,7 +230,9 @@ export function groundedMaterial(
         float grain = (tex.r - 0.5) * 0.9 + (tex.g - 0.5) * 1.1;
         diffuseColor.rgb *= 1.0 + grain * ${(grain * 2).toFixed(3)};
         float cloud = texture2D(uNoise, vGround.xz * 0.02 + uTime * vec2(-0.011, -0.004)).r;
-        diffuseColor.rgb *= 1.0 - uClouds * smoothstep(0.5, 0.62, cloud);`,
+        diffuseColor.rgb *= 1.0 - uClouds * smoothstep(0.5, 0.62, cloud);
+        ${caustics ? causticsOf(caustics) : ''}
+        ${veiled ? 'diffuseColor.a = vVeil * 0.9;' : ''}`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -217,11 +246,25 @@ export function groundedMaterial(
       )
   }
   material.customProgramCacheKey = () =>
-    `grounded-${grain}-${scale}-${sway}-${painted}-${afloat}-${molten}-${etched}-${rock ? `${rock.level}-${rock.glow}` : ''}`
+    `grounded-${grain}-${scale}-${sway}-${painted}-${afloat}-${molten}-${etched}-${caustics}-${veiled}-${rock ? `${rock.level}-${rock.glow}` : ''}`
   return material
 }
 
-export type LiquidKind = 'water' | 'lava' | 'ice' | 'void'
+export type LiquidKind = 'water' | 'lava' | 'ice' | 'void' | 'mist'
+
+/** Des nuées en aplats, l'une sur l'autre, au contour ourlé de clair. */
+const BILLOWS = `
+    float slow = texture2D(uNoise, vWorld * 0.02 + uTime * vec2(0.007, -0.005)).r;
+    float mist = texture2D(uNoise, vWorld * 0.035 + slow * 0.6 - uTime * vec2(0.012, 0.007)).r;
+    mist += (texture2D(uNoise, vWorld * 0.075 + slow * 0.4 - uTime * vec2(0.01, 0.004)).r - 0.5) * 0.2;
+    color = uDeep;
+    for (int i = 0; i < 4; i++) {
+      float edge = 0.43 + float(i) * 0.085;
+      float inside = smoothstep(edge, edge + 0.008, mist);
+      float hem = inside * smoothstep(edge + 0.028, edge + 0.008, mist);
+      color = mix(color, mix(uShallow, uGlint, float(i) * 0.09), inside * 0.34);
+      color += uShallow * hem * 0.28;
+    }`
 
 const LIQUID_BODY: Record<LiquidKind, string> = {
   // Du turquoise au bleu profond, un filet de lumière et une écume au bord.
@@ -279,17 +322,7 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
   // Un gouffre : des nappes de brume qui tournent, et des étoiles au fond,
   // dessinées dans le plan de l'écran pour rester rondes malgré la vue plongeante.
   void: `
-    float slow = texture2D(uNoise, vWorld * 0.02 + uTime * vec2(0.007, -0.005)).r;
-    float mist = texture2D(uNoise, vWorld * 0.035 + slow * 0.6 - uTime * vec2(0.012, 0.007)).r;
-    mist += (texture2D(uNoise, vWorld * 0.075 + slow * 0.4 - uTime * vec2(0.01, 0.004)).r - 0.5) * 0.2;
-    color = uDeep;
-    for (int i = 0; i < 4; i++) {
-      float edge = 0.43 + float(i) * 0.085;
-      float inside = smoothstep(edge, edge + 0.008, mist);
-      float hem = inside * smoothstep(edge + 0.028, edge + 0.008, mist);
-      color = mix(color, mix(uShallow, uGlint, float(i) * 0.09), inside * 0.34);
-      color += uShallow * hem * 0.28;
-    }
+    ${BILLOWS}
     vec2 screen = vec2(vWorld.x + vWorld.y, (vWorld.x - vWorld.y) * 0.51) * 0.64;
     vec2 star = fract(screen) - 0.5;
     vec2 id = floor(screen);
@@ -297,6 +330,8 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
     float twinkle = 0.55 + 0.45 * sin(uTime * (1.0 + pick * 2.0) + pick * 40.0);
     color += uGlint * step(0.86, pick) * smoothstep(0.08, 0.0, length(star)) * twinkle;
     color += uShallow * smoothstep(1.3, 0.0, vDepth) * 0.5;`,
+  // Les mêmes nuées sans étoiles : une fosse marine, ou une mer de nuages.
+  mist: BILLOWS,
 }
 
 export type LiquidColors = { shallow: string; deep: string; glint: string }

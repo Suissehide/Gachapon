@@ -5,6 +5,7 @@ import {
   AdditiveBlending,
   Color,
   DoubleSide,
+  InstancedBufferAttribute,
   type InstancedMesh,
   type Material,
   Matrix4,
@@ -32,13 +33,19 @@ const pose: Pose = {
   roll: 0,
   size: 1,
   flap: 0,
+  veil: 1,
 }
 
 export function Actors({ actors }: { actors: Actor[] }) {
-  const { painted, light } = useMemo(
+  const { painted, ghostly, light } = useMemo(
     () => ({
       // Sans grain : il glisserait sur un modèle qui avance.
       painted: groundedMaterial('#ffffff', { grain: 0, painted: true }),
+      ghostly: groundedMaterial('#ffffff', {
+        grain: 0,
+        painted: true,
+        veiled: true,
+      }),
       light: new MeshBasicMaterial({
         vertexColors: true,
         transparent: true,
@@ -52,16 +59,17 @@ export function Actors({ actors }: { actors: Actor[] }) {
   useEffect(
     () => () => {
       painted.dispose()
+      ghostly.dispose()
       light.dispose()
     },
-    [painted, light],
+    [painted, ghostly, light],
   )
   return actors.map((actor) =>
     actor.count > 0 ? (
       <Troupe
         key={actor.id}
         actor={actor}
-        material={actor.beam ? light : painted}
+        material={actor.beam ? light : actor.veiled ? ghostly : painted}
       />
     ) : null,
   )
@@ -70,16 +78,39 @@ export function Actors({ actors }: { actors: Actor[] }) {
 /** Toutes les copies d'un acteur, un appel de dessin par pièce. */
 function Troupe({ actor, material }: { actor: Actor; material: Material }) {
   const meshes = useRef<(InstancedMesh | null)[]>([])
+  // Une copie des pièces pour un fantôme : chacune porte son propre voile.
+  const { parts, veils } = useMemo(() => {
+    if (!actor.veiled) {
+      return { parts: actor.parts, veils: null }
+    }
+    const veil = new InstancedBufferAttribute(new Float32Array(actor.count), 1)
+    const copies = actor.parts.map((part) => ({
+      ...part,
+      geometry: part.geometry.clone().setAttribute('veil', veil),
+    }))
+    return { parts: copies, veils: veil }
+  }, [actor])
+  useEffect(
+    () => () => {
+      if (veils) {
+        for (const { geometry } of parts) {
+          geometry.dispose()
+        }
+      }
+    },
+    [parts, veils],
+  )
   useFrame(() => {
     for (let i = 0; i < actor.count; i++) {
       pose.yaw = pose.pitch = pose.roll = pose.flap = 0
-      pose.size = 1
+      pose.size = pose.veil = 1
       actor.pose(i, sceneTime.value, pose)
       dummy.position.set(pose.x, pose.y, pose.z)
       dummy.rotation.set(pose.pitch, pose.yaw, pose.roll)
       dummy.scale.setScalar(Math.max(1e-4, pose.size))
       dummy.updateMatrix()
-      actor.parts.forEach(({ wing }, part) => {
+      veils?.setX(i, pose.veil)
+      parts.forEach(({ wing }, part) => {
         const mesh = meshes.current[part]
         if (mesh && wing) {
           beat.makeRotationZ(pose.flap * wing).premultiply(dummy.matrix)
@@ -89,13 +120,16 @@ function Troupe({ actor, material }: { actor: Actor; material: Material }) {
         }
       })
     }
+    if (veils) {
+      veils.needsUpdate = true
+    }
     for (const mesh of meshes.current) {
       if (mesh) {
         mesh.instanceMatrix.needsUpdate = true
       }
     }
   })
-  return actor.parts.map(({ geometry }, part) => (
+  return parts.map(({ geometry }, part) => (
     <instancedMesh
       key={geometry.uuid}
       ref={(mesh) => {
@@ -104,9 +138,9 @@ function Troupe({ actor, material }: { actor: Actor; material: Material }) {
       // La géométrie est gardée d'un combat à l'autre : r3f ne la libère pas.
       dispose={null}
       args={[geometry, material, actor.count]}
-      castShadow={!actor.beam}
+      castShadow={!(actor.beam || actor.veiled)}
       // Après la nappe d'eau, transparente elle aussi, qui la recouvrirait.
-      renderOrder={actor.beam ? 2 : 0}
+      renderOrder={actor.beam || actor.veiled ? 2 : 0}
       frustumCulled={false}
       raycast={() => null}
     />

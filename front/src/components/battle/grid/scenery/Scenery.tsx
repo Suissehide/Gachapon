@@ -17,6 +17,7 @@ import {
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
 import { framing } from '../framing.ts'
+import { isLite } from '../quality.ts'
 import { Actors, Life, Mist } from './Life.tsx'
 import { landmarkSpot, type Planting, plant } from './layout.ts'
 import {
@@ -27,7 +28,13 @@ import {
 } from './materials.ts'
 import { seeded } from './noise.ts'
 import { propsOf } from './props.ts'
-import { buildTerrain, groundOf, LIQUID_TOP, type Spot } from './terrain.ts'
+import {
+  buildTerrain,
+  groundOf,
+  LIQUID_TOP,
+  LITE_STEPS,
+  type Spot,
+} from './terrain.ts'
 
 /** Profondeur du plateau vu de la caméra, là où la brume peut commencer. */
 const HAZE_START = 74
@@ -51,6 +58,7 @@ export function Scenery({
   /** Rayon du terrain. */
   reach: number
 }) {
+  const lite = useMemo(isLite, [])
   const scene = useMemo(() => {
     const ground = groundOf(
       theme,
@@ -62,11 +70,26 @@ export function Scenery({
     )
     return {
       world: { board: board.id, theme, land, reach, ground },
-      ...buildTerrain(theme, ground, land, reach),
-      plantings: plant(board, theme, propsOf(theme.id), ground, land, reach),
+      ...buildTerrain(
+        theme,
+        ground,
+        land,
+        reach,
+        lite ? LITE_STEPS : undefined,
+      ),
+      plantings: plant(
+        board,
+        theme,
+        propsOf(theme.id),
+        ground,
+        land,
+        reach,
+        lite,
+      ),
       soilMaterial: groundedMaterial('#ffffff', {
         grain: theme.rock === undefined ? 0.2 : 0.06,
         painted: true,
+        caustics: theme.caustics,
         ...(theme.rock !== undefined && {
           rock: { ...theme, level: LIQUID_TOP, glow: theme.rock },
         }),
@@ -95,7 +118,7 @@ export function Scenery({
         afloat: true,
       }),
     }
-  }, [board, theme, land, holes, reach])
+  }, [board, theme, land, holes, reach, lite])
   useEffect(
     () => () => {
       scene.soil.dispose()
@@ -113,6 +136,23 @@ export function Scenery({
   useLayoutEffect(() => {
     sceneClouds.value = theme.clouds
   }, [theme])
+
+  // Les ombres coûtent une seconde fois tout le décor : elles se redessinent
+  // une image sur deux, ou sur quatre pour un petit écran.
+  const gl = useThree((state) => state.gl)
+  const tick = useRef(0)
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false
+    tick.current = 0
+    return () => {
+      gl.shadowMap.autoUpdate = true
+    }
+  }, [gl])
+  useFrame(() => {
+    if (tick.current++ % (lite ? 4 : 2) === 0) {
+      gl.shadowMap.needsUpdate = true
+    }
+  })
 
   const calm = useMemo(reducedMotion, [])
   useFrame((_, dt) => {
@@ -134,7 +174,7 @@ export function Scenery({
         color={sun.color}
         intensity={sun.power}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-28}
         shadow-camera-right={28}
         shadow-camera-top={28}
@@ -266,7 +306,13 @@ function Particles({ theme, reach }: { theme: BoardTheme; reach: number }) {
         uniform vec3 uColor;
         varying float vFade;
         void main() {
-          float d = length(gl_PointCoord - 0.5) * 2.0;
+          ${
+            motes.rain
+              ? `vec2 at = gl_PointCoord - 0.5;
+          float along = dot(at, vec2(0.33, 0.944));
+          float d = max(abs(dot(at, vec2(0.944, -0.33))) * 70.0, abs(along) * 2.1);`
+              : 'float d = length(gl_PointCoord - 0.5) * 2.0;'
+          }
           gl_FragColor = vec4(uColor, smoothstep(1.0, 0.25, d) * vFade * 0.85);
           #include <colorspace_fragment>
         }`,

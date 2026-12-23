@@ -4,12 +4,12 @@
 import { type BufferGeometry, RingGeometry, Vector3 } from 'three'
 
 import type { BoardTheme, ThemeId } from '../boardThemes.ts'
+import { bole } from './carving.ts'
 import { hidesBoard } from './layout.ts'
 import {
   blade,
   blob,
   cone,
-  drum,
   fuse,
   limb,
   type Paint,
@@ -18,9 +18,17 @@ import {
   shard,
 } from './modeling.ts'
 import { hash, seeded } from './noise.ts'
-import { ring } from './props/shared.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
 import { type CoursePoint, traceOf } from './waters.ts'
+import {
+  deer,
+  dragonflies,
+  frogs,
+  isles,
+  jellyfish,
+  koi,
+  shoals,
+} from './wildlife.ts'
 
 /** Où est une copie : l'avant du modèle regarde vers +z. */
 export type Pose = {
@@ -33,6 +41,8 @@ export type Pose = {
   size: number
   /** Ouverture des ailes, en radians. */
   flap: number
+  /** Ce qu'on en voit, de 0 à 1, pour un acteur qui se dissipe. */
+  veil: number
 }
 
 export type Actor = {
@@ -46,6 +56,8 @@ export type Actor = {
   pose: (i: number, t: number, out: Pose) => void
   /** Un faisceau de lumière : transparent, sans ombre. */
   beam?: boolean
+  /** Un fantôme : translucide, il paraît et s'efface sans changer de taille. */
+  veiled?: boolean
 }
 
 export type World = {
@@ -56,19 +68,22 @@ export type World = {
   ground: Ground
 }
 
-const TAU = Math.PI * 2
-const fract = (v: number) => v - Math.floor(v)
-const smooth = (a: number, b: number, v: number) => {
+export const TAU = Math.PI * 2
+export const fract = (v: number) => v - Math.floor(v)
+export const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
 /** Naît et s'efface aux deux bouts d'un trajet qui recommence. */
-const fade = (u: number, edge = 0.06) =>
+export const fade = (u: number, edge = 0.06) =>
   smooth(0, edge, u) * smooth(1, 1 - edge, u)
 
 const kept = new Map<string, BufferGeometry>()
 /** Une géométrie bâtie au premier usage, puis gardée. */
-const once = (id: string, build: () => BufferGeometry[]): BufferGeometry => {
+export const once = (
+  id: string,
+  build: () => BufferGeometry[],
+): BufferGeometry => {
   const made = kept.get(id) ?? fuse(build())
   kept.set(id, made)
   return made
@@ -106,7 +121,7 @@ const here = new Vector3()
 const ahead = new Vector3()
 
 /** Suit un tracé, à la part `u` de sa longueur, le nez dans la marche. */
-const follow = (points: readonly CoursePoint[], reach: number) => {
+export const follow = (points: readonly CoursePoint[], reach: number) => {
   const trace = traceOf(points, reach)
   const length = trace.getLength()
   return {
@@ -584,52 +599,97 @@ const tumbleweed = () => ({
   ),
 })
 
+/**
+ * Un fantôme : un seul drap, du sommet du crâne à la pointe de la traîne. Le
+ * matériau voilé fait onduler le bas et l'estompe : rien ne dessine d'ourlet.
+ */
 const ghost = () => {
-  const veil = { color: '#7fc9c4', top: '#effffb', glow: 0.42 }
-  return {
-    geometry: once('ghost', () => [
-      blob(0.22, 1, 0, { ...veil, at: [0, 0.62, 0] }, 4),
-      drum(0.22, 0.27, 0.36, 24, { ...veil, at: [0, 0.44, 0] }),
-      // Le bas du drap, en festons.
-      ...ring(7, 0.2).map(([x, z], i) =>
-        cone(0.095, 0.24 + (i % 2) * 0.08, 10, {
-          ...veil,
-          at: [x, 0.2, z],
-          turn: [Math.PI, 0, 0],
-        }),
+  const veil = { color: '#7fd0d0', top: '#f6fffd', glow: 0.4 }
+  const ink = { color: '#17303a' }
+  const folds = (a: number) => Math.sin(a * 5 + 0.6)
+  // La taille : le drap s'élargit jusque-là, puis s'arrondit en tête.
+  const waist = 0.62
+  return [
+    bole(
+      [
+        [0.24, -0.74, 0.02],
+        [0.05, -0.55, -0.1],
+        [-0.03, -0.2, -0.05],
+        [0, 0.17, 0],
+        [0, 0.5, 0.02],
+      ],
+      {
+        sides: 48,
+        rings: 44,
+        radius: (t, a) => {
+          const full =
+            t < waist
+              ? smooth(-0.25, 1, t / waist) * (t / waist) ** 0.8
+              : Math.sqrt(Math.max(0, 1 - ((t - waist) / (1 - waist)) ** 2))
+          const loose = Math.max(0, 1 - Math.abs(t - 0.4) / 0.4)
+          return 0.238 * full + folds(a) * 0.016 * loose
+        },
+        shade: (t, a) =>
+          1 + folds(a) * 0.08 * Math.max(0, 1 - Math.abs(t - 0.35) / 0.4),
+      },
+      veil,
+    ),
+    // Deux petites manches qui flottent devant.
+    ...[-1, 1].flatMap((s) => [
+      limb(
+        [
+          [s * 0.15, 0.2, 0.08],
+          [s * 0.26, 0.17, 0.16],
+          [s * 0.29, 0.21, 0.25],
+        ],
+        0.075,
+        0.042,
+        veil,
       ),
-      ...[-1, 1].flatMap((s) => [
-        blob(
-          0.045,
-          1,
-          0,
-          {
-            color: '#1d3038',
-            at: [s * 0.085, 0.65, 0.2],
-            size: [0.8, 1.3, 0.5],
-          },
-          2,
-        ),
-        blob(
-          0.075,
-          1,
-          0,
-          { ...veil, at: [s * 0.27, 0.48, 0.09], size: [1.3, 0.8, 0.9] },
-          2,
-        ),
-      ]),
+      blob(0.043, 1, 0, { ...veil, at: [s * 0.29, 0.212, 0.252] }, 3),
       blob(
-        0.04,
+        0.043,
         1,
         0,
-        { color: '#1d3038', at: [0, 0.54, 0.225], size: [0.9, 1.2, 0.4] },
+        {
+          ...ink,
+          at: [s * 0.085, 0.33, 0.205],
+          size: [0.8, 1.4, 0.5],
+          turn: [0, 0, s * 0.12],
+        },
+        3,
+      ),
+      blob(
+        0.013,
+        1,
+        0,
+        { color: '#ffffff', glow: 0.8, at: [s * 0.085 + 0.012, 0.36, 0.226] },
+        1,
+      ),
+      blob(
+        0.03,
+        1,
+        0,
+        {
+          color: '#ff9fb4',
+          glow: 0.3,
+          at: [s * 0.145, 0.255, 0.185],
+          size: [1.1, 0.6, 0.4],
+        },
         2,
       ),
     ]),
-  }
+    blob(
+      0.034,
+      1,
+      0,
+      { ...ink, at: [0, 0.235, 0.232], size: [0.85, 1.15, 0.4] },
+      3,
+    ),
+  ]
 }
 
-const ripple = (id: string, color: string, glow: number) => ({
+export const ripple = (id: string, color: string, glow: number) => ({
   geometry: once(id, () => [
     paint(new RingGeometry(0.86, 1, 40), {
       color,
@@ -642,7 +702,7 @@ const ripple = (id: string, color: string, glow: number) => ({
 // ── Les comportements ────────────────────────────────────────────────────────
 
 /** Une cane et ses petits, à la file dans le courant. */
-const ducks = ({ theme, reach }: World): Actor[] => {
+export const ducks = ({ theme, reach }: World): Actor[] => {
   const course = theme.waters?.courses[0]
   if (!course) {
     return []
@@ -714,7 +774,10 @@ const penguins = ({ theme, reach }: World): Actor[] => {
   ]
 }
 
-const butterflies = (world: World, tints: [string, string][]): Actor[] => {
+export const butterflies = (
+  world: World,
+  tints: [string, string][],
+): Actor[] => {
   const spots = spotsOf(world, tints.length * 3, false, { far: 4 })
   return tints.map(([color, top], k) => ({
     id: `butterfly-${k}`,
@@ -751,7 +814,11 @@ const butterflies = (world: World, tints: [string, string][]): Actor[] => {
 }
 
 /** Un vol en V qui passe au fond, puis revient. */
-const flock = ({ reach }: World, plumage: Plumage, id: string): Actor => ({
+export const flock = (
+  { reach }: World,
+  plumage: Plumage,
+  id: string,
+): Actor => ({
   id,
   count: 5,
   parts: bird(id, plumage),
@@ -802,7 +869,7 @@ export const circling = (
 })
 
 /** Des feuilles ou des pétales que le vent arrache. */
-const leaves = ({ reach }: World, tints: [string, string][]): Actor[] =>
+export const leaves = ({ reach }: World, tints: [string, string][]): Actor[] =>
   tints.map(([color, top], k) => ({
     id: `leaf-${k}`,
     count: 14,
@@ -1017,25 +1084,35 @@ const driftingShards = (world: World): Actor[] => {
   ]
 }
 
+/** Combien de temps un fantôme se montre, d'une apparition à l'autre. */
+const HAUNT = 17
+
 const ghosts = (world: World): Actor => {
   const spots = spotsOf(world, 4, false, { near: 1.6, far: 4.5, height: 1.2 })
   return {
     id: 'ghost',
     count: spots.length,
-    parts: [ghost()],
+    veiled: true,
+    parts: [{ geometry: once('ghost', ghost) }],
     pose: (i, t, out) => {
       const [x, z] = spots[i]
       const s = i * 2.4
+      const u = fract(t / HAUNT + i * 0.31)
+      // Il se condense en montant du sol, puis se dissipe en s'élevant.
+      const born = smooth(0, 0.16, u)
+      const gone = smooth(0.8, 1, u)
+      out.veil = born * (1 - gone)
       out.x = x + Math.sin(t * 0.33 + s) * 0.7
       out.z = z + Math.cos(t * 0.27 + s) * 0.7
-      out.y = world.ground(x, z) + 0.28 + Math.sin(t * 1.4 + s) * 0.12
+      out.y =
+        world.ground(x, z) +
+        0.78 +
+        Math.sin(t * 1.4 + s) * 0.1 -
+        (1 - born) * 0.35 +
+        gone * 0.55
       out.yaw = -Math.PI / 4 + Math.sin(t * 0.5 + s) * 0.8
-      out.roll = Math.sin(t * 1.1 + s) * 0.1
-      // Il se dissipe, puis reparaît.
-      out.size =
-        1.1 *
-        smooth(0, 0.12, fract(t * 0.06 + i * 0.31)) *
-        smooth(1, 0.88, fract(t * 0.06 + i * 0.31))
+      out.roll = Math.sin(t * 1.1 + s) * 0.08
+      out.size = 1.15
     },
   }
 }
@@ -1092,6 +1169,47 @@ const LIFE: Record<ThemeId, (world: World) => Actor[]> = {
     ),
   ],
   shadow: (w) => [ghosts(w), ...leaves(w, [['#6a4a9c', '#c39ad6']])],
+  forest: (w) => [
+    ...deer(w),
+    ...butterflies(w, [['#1fa89a', '#b9fff0']]),
+    ...leaves(w, [['#4f8a3a', '#c0dc6c']]),
+  ],
+  swamp: (w) => [...frogs(w), ...dragonflies(w)],
+  abyss: (w) => [...jellyfish(w), ...shoals(w)],
+  storm: (w) => [
+    ...leaves(w, [['#4a5a4a', '#8fa08a']]),
+    flock(
+      w,
+      {
+        body: { color: '#23262f', top: '#4d5563' },
+        wing: { color: '#1d2028', top: '#4a5160' },
+        beak: '#6b6f78',
+        tip: '#14161c',
+        belly: '#3a404c',
+      },
+      'crow',
+    ),
+  ],
+  sanctuary: (w) => [
+    ...koi(w),
+    ...leaves(w, [
+      ['#e58aa6', '#ffe1ea'],
+      ['#f0a8bc', '#ffffff'],
+    ]),
+    flock(
+      w,
+      {
+        body: { color: '#e6e6e6', top: '#ffffff' },
+        wing: { color: '#dfe4ea', top: '#ffffff' },
+        beak: '#4a4a50',
+        tip: '#23252c',
+        belly: '#ffffff',
+        span: 0.62,
+      },
+      'crane',
+    ),
+  ],
+  throne: isles,
 }
 
 export const lifeOf = (world: World): Actor[] => LIFE[world.theme.id](world)

@@ -12,7 +12,7 @@ import {
 } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-import { type Paint, paint } from './modeling.ts'
+import { isFine, type Paint, paint } from './modeling.ts'
 import { fbm, hash } from './noise.ts'
 
 type Vec3 = readonly [number, number, number]
@@ -205,7 +205,8 @@ export function hewn(
   seed: number,
   p: Paint,
 ): BufferGeometry {
-  const parts = (v: number) => Math.min(12, Math.max(3, Math.round(v / 0.075)))
+  const parts = (v: number) =>
+    isFine() ? Math.min(12, Math.max(3, Math.round(v / 0.075))) : 2
   const geo = welded(new BoxGeometry(w, h, d, parts(w), parts(h), parts(d)))
   const half = new Vector3(w / 2, h / 2, d / 2)
   const r = Math.min(0.05, Math.min(w, h, d) * 0.22)

@@ -78,29 +78,35 @@ export type BoardTheme =
   | 'sand'
   | 'stone'
   | 'shadow'
+  | 'forest'
+  | 'swamp'
+  | 'abyss'
+  | 'storm'
+  | 'sanctuary'
+  | 'throne'
 
 /** Le décor de chaque chapitre, du premier au dernier. */
 const CHAPTER_THEMES: readonly BoardTheme[] = [
   'meadow', // 1 Plaines
-  'meadow', // 2 Forêt des Murmures
+  'forest', // 2 Forêt des Murmures
   'lava', // 3 Cendres
   'water', // 4 Océan
   'crystal', // 5 Cristaux
   'lava', // 6 Volcan
   'snow', // 7 Toundra
-  'water', // 8 Abysses
-  'water', // 9 Marais
+  'abyss', // 8 Abysses
+  'swamp', // 9 Marais
   'sand', // 10 Désert
   'stone', // 11 Ruines
   'snow', // 12 Cimes
-  'snow', // 13 Tempête
+  'storm', // 13 Tempête
   'stone', // 14 Citadelle
   'crystal', // 15 Faille
   'shadow', // 16 Néant
   'shadow', // 17 Éclipse
-  'stone', // 18 Sanctuaire
+  'sanctuary', // 18 Sanctuaire
   'shadow', // 19 Nécropole
-  'stone', // 20 Trône
+  'throne', // 20 Trône
 ]
 
 const TOWER_THEMES: Record<TowerElement, BoardTheme> = {

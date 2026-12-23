@@ -18,6 +18,20 @@ import {
   stump,
 } from './blockers/nature.ts'
 import {
+  armillary,
+  bellShrine,
+  bogTotem,
+  giantClam,
+  hollowTrunk,
+  mossGuardian,
+  pitcherPlant,
+  sacredPine,
+  stormCoil,
+  sunkenAnchor,
+  thunderstone,
+  wingedStele,
+} from './blockers/realms.ts'
+import {
   brokenColumn,
   crypt,
   hauntedTree,
@@ -42,4 +56,10 @@ export const BLOCKERS: Record<ThemeId, () => PropModel[]> = {
   sand: () => [hoodoo(), brokenObelisk()],
   stone: () => [brokenColumn(), ruinedWall()],
   shadow: () => [crypt(), hauntedTree()],
+  forest: () => [hollowTrunk(), mossGuardian()],
+  swamp: () => [pitcherPlant(), bogTotem()],
+  abyss: () => [giantClam(), sunkenAnchor()],
+  storm: () => [thunderstone(), stormCoil()],
+  sanctuary: () => [bellShrine(), sacredPine()],
+  throne: () => [armillary(), wingedStele()],
 }

@@ -75,6 +75,8 @@ export function plant(
   land: Spot[],
   /** Rayon du terrain. */
   reach: number,
+  /** Pour un petit écran : tout en version simple, l'herbe moins drue. */
+  lite = false,
 ): Planting[] {
   const random = seeded(`${theme.id}-${board.id}`)
   const plantings = new Map<PropModel, Placement[]>()
@@ -190,7 +192,7 @@ export function plant(
     settle(pick(props.low), x, z, 0.3, 0.55 + random() * 0.35)
   }
 
-  const blades = Math.round(theme.cover * 900 * share)
+  const blades = Math.round(theme.cover * 900 * share * (lite ? 0.6 : 1))
   for (let i = 0; i < blades; i++) {
     const r = Math.sqrt(random()) * field
     const a = random() * Math.PI * 2
@@ -205,14 +207,14 @@ export function plant(
       ])
     }
   }
+  const detailed = lite ? -1 : reach + DETAIL_REACH
   return [...plantings].flatMap(([model, at]) =>
     [false, true]
       .map((far) => ({
         model,
         far,
         at: at.filter(
-          ([x, , z]) =>
-            far === (!!model.far && Math.hypot(x, z) > reach + DETAIL_REACH),
+          ([x, , z]) => far === (!!model.far && Math.hypot(x, z) > detailed),
         ),
       }))
       .filter((planting) => planting.at.length > 0),

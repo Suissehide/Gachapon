@@ -13,6 +13,12 @@ export type ThemeId =
   | 'sand'
   | 'stone'
   | 'shadow'
+  | 'forest'
+  | 'swamp'
+  | 'abyss'
+  | 'storm'
+  | 'sanctuary'
+  | 'throne'
 
 /** Ce qui flotte dans l'air du décor. */
 export type Motes = {
@@ -24,6 +30,8 @@ export type Motes = {
   /** Dérive horizontale. */
   drift: number
   glow?: boolean
+  /** De la pluie : des traits penchés au lieu de points. */
+  rain?: boolean
 }
 
 export type BoardTheme = {
@@ -38,6 +46,8 @@ export type BoardTheme = {
   outer: number
   /** Sol de roche au trait net, sans dégradé : sa lueur au ras du liquide. */
   rock?: number
+  /** Sous la mer : la lumière ondule sur le sol. */
+  caustics?: number
   /** Relief du terrain au large. */
   hills: number
   liquid: LiquidKind
@@ -395,6 +405,258 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
       size: 0.1,
       rise: 0.12,
       drift: 0.35,
+      glow: true,
+    },
+  },
+  forest: {
+    id: 'forest',
+    land: ['#33604a', '#5f8a4c'],
+    cliff: ['#54402f', '#8a6b4a'],
+    shore: '#8a7a4e',
+    outer: -0.5,
+    hills: 0.95,
+    liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [112, 15, 1.4],
+          [98, 6, 1.3],
+          [70, 3.6, 1.1],
+          [34, 3, 1],
+          [-8, 2.8, 1.1],
+          [-44, 3, 1.9],
+          [-80, 2.9, 1.1],
+          [-118, 3.4, 1.2],
+          [-146, 8, 1.4],
+          [-158, 17, 1.6],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+      bridge: 0.6,
+    },
+    liquidColors: { shallow: '#4fc9b4', deep: '#17566b', glint: '#d6fff2' },
+    tile: '#dcd9bd',
+    tileGrain: 0.16,
+    slab: '#6f6a52',
+    sun: { color: '#e9f0c4', power: 1.95 },
+    sky: { above: '#8fd0d6', below: '#3f7060', power: 1.35 },
+    haze: '#7fae94',
+    clouds: 0.3,
+    mist: { color: '#cfeed8', opacity: 0.2, drift: 0.3 },
+    cover: 2,
+    woods: 300,
+    motes: {
+      color: '#d9ff9a',
+      count: 70,
+      size: 0.1,
+      rise: 0.1,
+      drift: 0.3,
+      glow: true,
+    },
+  },
+  swamp: {
+    id: 'swamp',
+    land: ['#5d6b38', '#8f9350'],
+    cliff: ['#4a3d2c', '#7a6a48'],
+    shore: '#6b6238',
+    outer: -0.5,
+    hills: 0.6,
+    liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [84, 15, 2],
+          [66, 5.5, 2.4],
+          [36, 3.8, 2.2],
+          [4, 3.3, 1.6],
+          [-32, 3.4, 2],
+          [-66, 3.6, 2.4],
+          [-100, 3.4, 1.8],
+          [-134, 4.4, 2.2],
+          [-164, 7, 2],
+          [-176, 16, 2],
+        ],
+        [
+          [150, 8, 2.2],
+          [139, 9.5, 2.6],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 4.4],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+    },
+    liquidColors: { shallow: '#a3b35a', deep: '#3f6650', glint: '#eef2b8' },
+    tile: '#dcd6b4',
+    tileGrain: 0.2,
+    slab: '#6b6448',
+    sun: { color: '#ffe7a8', power: 2.2 },
+    sky: { above: '#d3dcae', below: '#6b7040', power: 1.3 },
+    haze: '#a8ae7c',
+    clouds: 0.12,
+    mist: { color: '#e0e6b8', opacity: 0.34, drift: 0.22 },
+    cover: 1.3,
+    woods: 190,
+    motes: { color: '#e6ff8a', count: 60, size: 0.08, rise: 0.08, drift: 0.2 },
+  },
+  abyss: {
+    id: 'abyss',
+    land: ['#5f93ad', '#a5cfd0'],
+    cliff: ['#2b4568', '#547fa0'],
+    shore: '#5fd0d0',
+    outer: -1.1,
+    hills: 1.5,
+    caustics: 0.34,
+    liquid: 'mist',
+    liquidColors: { shallow: '#1f6f9c', deep: '#0b2347', glint: '#6fe0e6' },
+    tile: '#c9dfe0',
+    tileGrain: 0.14,
+    slab: '#4f7590',
+    sun: { color: '#cdf3ff', power: 2.2 },
+    sky: { above: '#8fd6f0', below: '#2f6a9c', power: 1.45 },
+    haze: '#14406b',
+    clouds: 0,
+    cover: 0.8,
+    woods: 420,
+    motes: {
+      color: '#c4f6ff',
+      count: 90,
+      size: 0.1,
+      rise: 0.55,
+      drift: 0.12,
+      glow: true,
+    },
+  },
+  storm: {
+    id: 'storm',
+    land: ['#4d6155', '#7b8a72'],
+    cliff: ['#333b48', '#667282'],
+    shore: '#57636a',
+    outer: -0.55,
+    hills: 1.2,
+    liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [92, 16, 1.8],
+          [80, 6, 1.9],
+          [52, 4, 1.7],
+          [18, 3.4, 1.4],
+          [-20, 3, 1.3],
+          [-56, 3.4, 2.1],
+          [-92, 3.8, 1.8],
+          [-124, 5, 1.4],
+          [-140, 16, 1.8],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+      bridge: 0.5,
+    },
+    liquidColors: { shallow: '#7fa6b4', deep: '#2b4a63', glint: '#eaf6ff' },
+    tile: '#c8cfd2',
+    tileGrain: 0.2,
+    slab: '#59636e',
+    sun: { color: '#d6e4f5', power: 1.9 },
+    sky: { above: '#a3b8cc', below: '#4a5a5c', power: 1.4 },
+    haze: '#5b6b7c',
+    clouds: 0.38,
+    mist: { color: '#c3d2dc', opacity: 0.3, drift: 2.2 },
+    cover: 1,
+    woods: 190,
+    motes: {
+      color: '#d6ecff',
+      count: 260,
+      size: 0.5,
+      rise: -9,
+      drift: 3.4,
+      rain: true,
+    },
+  },
+  sanctuary: {
+    id: 'sanctuary',
+    land: ['#86ac52', '#bccb74'],
+    cliff: ['#85807a', '#b9b3a6'],
+    shore: '#ddd2b0',
+    outer: -0.48,
+    hills: 0.6,
+    liquid: 'water',
+    waters: {
+      courses: [
+        [
+          [78, 16, 1.4],
+          [66, 6, 1.4],
+          [38, 3.4, 1.2],
+          [6, 2.9, 1.1],
+          [-28, 3.2, 1.6],
+          [-62, 4, 2.6],
+          [-94, 3.6, 1.6],
+          [-126, 4, 1.2],
+          [-146, 9, 1.4],
+          [-158, 17, 1.6],
+        ],
+        [
+          [-66, 17, 1.2],
+          [-78, 18, 3.1],
+          [-90, 20, 3.6],
+          [-101, 17, 1.8],
+          [-110, 19, 1.4],
+        ],
+      ],
+      bridge: 0.4,
+    },
+    liquidColors: { shallow: '#8fdccb', deep: '#3a8f9c', glint: '#ffffff' },
+    tile: '#ece6d8',
+    tileGrain: 0.12,
+    slab: '#a39e92',
+    sun: { color: '#ffeede', power: 2.6 },
+    sky: { above: '#ffe6ee', below: '#a5b06a', power: 1.35 },
+    haze: '#f3dfe2',
+    clouds: 0.14,
+    cover: 1.4,
+    woods: 200,
+    motes: { color: '#ffd3de', count: 60, size: 0.09, rise: -0.25, drift: 0.6 },
+  },
+  throne: {
+    id: 'throne',
+    rock: 0.3,
+    land: ['#cfc8da', '#f2edf4'],
+    cliff: ['#9a90b4', '#cfc6dc'],
+    shore: '#ffd98a',
+    outer: -1.9,
+    hills: 1.65,
+    liquid: 'mist',
+    liquidColors: { shallow: '#ffffff', deep: '#a9c1f0', glint: '#fff1dc' },
+    tile: '#f1ecf6',
+    tileGrain: 0.1,
+    slab: '#b9b0cc',
+    sun: { color: '#fff0c9', power: 2.5 },
+    sky: { above: '#e4efff', below: '#c9c0ea', power: 1.35 },
+    haze: '#cfe0f8',
+    clouds: 0,
+    mist: { color: '#ffffff', opacity: 0.4, drift: 0.5 },
+    cover: 0.6,
+    woods: 400,
+    motes: {
+      color: '#ffe9a0',
+      count: 60,
+      size: 0.1,
+      rise: 0.3,
+      drift: 0.2,
       glow: true,
     },
   },

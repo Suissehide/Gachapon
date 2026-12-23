@@ -187,7 +187,8 @@ export function foliage(
   bump: number,
   p: Paint,
 ): BufferGeometry {
-  const body = lumpy(radius, seed, bump, 3)
+  // Une petite boule se cache sous ses feuilles.
+  const body = lumpy(radius, seed, bump, fine || radius > 0.7 ? 3 : 2)
   // De loin, trois fois moins de feuilles, plus grandes.
   const [share, grow] = fine ? [1, 1] : [0.34, 1.7]
   const count = Math.round(
@@ -249,7 +250,8 @@ export function foliage(
 export function rock(radius: number, seed: number, p: Paint): BufferGeometry {
   // Un caillou n'a pas besoin des facettes d'un rocher.
   const detail = radius < 0.15 ? 2 : radius < 0.4 ? 4 : 7
-  const raw = new IcosahedronGeometry(1, fine ? detail : Math.ceil(detail / 2))
+  const plain = radius < 0.15 ? 0 : Math.ceil(detail / 2)
+  const raw = new IcosahedronGeometry(1, fine ? detail : plain)
   raw.deleteAttribute('uv')
   raw.deleteAttribute('normal')
   const geo = mergeVertices(raw)
@@ -325,11 +327,11 @@ export function limb(
 ): BufferGeometry {
   const rings = fine
     ? Math.max(points.length * 4, knots * 4)
-    : points.length * 2
+    : Math.max(points.length, knots)
   return paint(
     tube(points, {
       rings,
-      sides: fine ? 10 : 6,
+      sides: fine ? 10 : from < 0.06 ? 4 : 5,
       radius: (t, a) =>
         (from + (to - from) * t) *
         (1 +

@@ -22,10 +22,12 @@ const still = (): Pose => ({
   roll: 0,
   size: 1,
   flap: 0,
+  veil: 1,
 })
 /** Au ras du sol, ils ne doivent jamais traverser le plateau. */
-const GROUNDED = /^(duck|duckling|penguin|tumbleweed|ghost|bubble|pop|dolphin)/
-const AFLOAT = /^(duck|duckling|penguin|bubble)$/
+const GROUNDED =
+  /^(duck|duckling|penguin|tumbleweed|ghost|bubble|pop|dolphin|frog|deer|koi|jelly)/
+const AFLOAT = /^(duck|duckling|penguin|bubble|koi)$/
 
 describe.each(Object.values(BOARD_THEMES))('vie du décor « $id »', (theme) => {
   const ground = groundOf(theme, land, [], 0, undefined, 7)

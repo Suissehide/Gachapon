@@ -20,6 +20,8 @@ export const LIQUID_TOP = -0.72
 const HALF = 52
 /** Quadrillage du terrain, resserré au centre où le regard se pose. */
 const STEPS = 250
+/** Le même, pour un petit écran. */
+export const LITE_STEPS = 200
 
 const APOTHEM = Math.sqrt(3) / 2
 
@@ -111,8 +113,8 @@ export function groundOf(
 }
 
 /** Écarte les lignes du quadrillage à mesure qu'on s'éloigne du centre. */
-const spread = (i: number) => {
-  const u = (i / STEPS) * 2 - 1
+const spread = (i: number, steps: number) => {
+  const u = (i / steps) * 2 - 1
   return HALF * (0.26 * u + 0.74 * u ** 5)
 }
 
@@ -122,9 +124,10 @@ export function buildTerrain(
   ground: Ground,
   land: Spot[],
   reach: number,
+  steps = STEPS,
 ) {
   const current = theme.waters && currentOf(theme.waters.courses, reach)
-  const side = STEPS + 1
+  const side = steps + 1
   const count = side * side
   const position = new Float32Array(count * 3)
   const surface = new Float32Array(count * 3)
@@ -135,8 +138,8 @@ export function buildTerrain(
   for (let i = 0; i < side; i++) {
     for (let j = 0; j < side; j++) {
       const k = i * side + j
-      const x = spread(j)
-      const z = spread(i)
+      const x = spread(j, steps)
+      const z = spread(i, steps)
       const y = ground(x, z)
       position.set([x, y, z], k * 3)
       surface.set([x, LIQUID_TOP, z], k * 3)
@@ -147,7 +150,7 @@ export function buildTerrain(
       } else {
         course.set([x, z, 0], k * 3)
       }
-      if (i < STEPS && j < STEPS) {
+      if (i < steps && j < steps) {
         index.push(k, k + side, k + 1, k + 1, k + side, k + side + 1)
       }
     }

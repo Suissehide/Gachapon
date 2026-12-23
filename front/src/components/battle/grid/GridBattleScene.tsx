@@ -4,7 +4,7 @@
 // nets. Fond transparent : la scène se pose sur la page.
 import { Line } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type PointLight, Vector3 } from 'three'
 
 import type { GridBoard } from '../../../api/combat.api.ts'
@@ -26,6 +26,7 @@ import { createSparks, SparkField } from './combat/particles.tsx'
 import { TAUNT_COLOR } from './combat/UnitHud.tsx'
 import { UnitPiece } from './combat/UnitPiece.tsx'
 import { CAM_LOOK, CAM_POS, fitOf, frameOf } from './framing.ts'
+import { createPace, SHARPNESS } from './quality.ts'
 import {
   boardCells,
   type Cell,
@@ -126,6 +127,17 @@ function CastLight({ casting }: { casting: Fighter | null }) {
 }
 
 // ── Caméra : isométrique et fixe, cadrée une fois sur le plateau ─────────────
+
+/** Rend moins fin quand les images traînent. */
+function Pace({ onSlow }: { onSlow: () => void }) {
+  const pace = useMemo(createPace, [])
+  useFrame((_, dt) => {
+    if (pace(dt)) {
+      onSlow()
+    }
+  })
+  return null
+}
 
 function IsoCamera({
   shake,
@@ -428,6 +440,13 @@ export function GridBattleScene({
     setFloats((prev) => [...prev.slice(-30), ...labels])
   }, [frame, fighters, tickMs, obstacles, sparks])
 
+  const [step, setStep] = useState(0)
+  const sharpness = SHARPNESS[step]
+  const onSlow = useCallback(
+    () => setStep((prev) => Math.min(prev + 1, SHARPNESS.length - 1)),
+    [],
+  )
+
   // Le sort de l'unité choisie passe avant le camp, le camp avant le thème.
   const tileColor = (id: string) => {
     if (marks?.zone.has(id)) {
@@ -491,7 +510,7 @@ export function GridBattleScene({
         orthographic
         flat
         shadows
-        dpr={[1, 2]}
+        dpr={[Math.min(1, sharpness), sharpness]}
         gl={{ alpha: true, antialias: true }}
         camera={{ position: EYE.toArray(), near: 0.1, far: 120 + CAM_BACK }}
         onCreated={onReady}
@@ -499,6 +518,7 @@ export function GridBattleScene({
         // empêche son conteneur de rétrécir avec la fenêtre.
         style={{ background: 'transparent', position: 'absolute', inset: 0 }}
       >
+        <Pace onSlow={onSlow} />
         <IsoCamera shake={shake} casting={casting !== null} fit={layout.fit} />
         <CastLight casting={casting} />
 

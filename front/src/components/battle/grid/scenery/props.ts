@@ -3,15 +3,21 @@ import type { BufferGeometry } from 'three'
 
 import type { ThemeId } from '../boardThemes.ts'
 import { modelAt } from './modeling.ts'
+import { abyss } from './props/abyss.ts'
 import { BLOCKERS } from './props/blockers.ts'
 import { crystal } from './props/crystal.ts'
+import { forest } from './props/forest.ts'
 import { lava } from './props/lava.ts'
 import { meadow } from './props/meadow.ts'
+import { sanctuary } from './props/sanctuary.ts'
 import { sand } from './props/sand.ts'
 import { shadow } from './props/shadow.ts'
 import type { PropModel, PropSet } from './props/shared.ts'
 import { snow } from './props/snow.ts'
 import { stone } from './props/stone.ts'
+import { storm } from './props/storm.ts'
+import { swamp } from './props/swamp.ts'
+import { throne } from './props/throne.ts'
 import { water } from './props/water.ts'
 
 const BUILDERS: Record<ThemeId, () => PropSet> = {
@@ -23,6 +29,12 @@ const BUILDERS: Record<ThemeId, () => PropSet> = {
   sand,
   stone,
   shadow,
+  forest,
+  swamp,
+  abyss,
+  storm,
+  sanctuary,
+  throne,
 }
 
 const blockers = new Map<ThemeId, PropModel[]>()

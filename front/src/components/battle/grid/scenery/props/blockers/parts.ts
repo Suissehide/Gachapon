@@ -2,7 +2,15 @@
 import type { BufferGeometry } from 'three'
 
 import { crag } from '../../carving.ts'
-import { blade, blob, cone, drum, limb, type Paint } from '../../modeling.ts'
+import {
+  blade,
+  blob,
+  cone,
+  drum,
+  isFine,
+  limb,
+  type Paint,
+} from '../../modeling.ts'
 import { hash } from '../../noise.ts'
 import { blades, type PropModel, ring, TAU } from '../shared.ts'
 
@@ -37,7 +45,7 @@ export const moss = (
   seed: number,
   p: Paint = MOSS,
 ): BufferGeometry[] => [
-  ...ring(6, r * 0.58, seed).map(([dx, dz], i) =>
+  ...ring(isFine() ? 6 : 3, r * 0.58, seed).map(([dx, dz], i) =>
     blob(
       r * (0.42 + hash(i, seed) * 0.2),
       seed + i,
@@ -46,11 +54,17 @@ export const moss = (
       3,
     ),
   ),
-  blob(r * 0.66, seed, 0.12, { ...p, at: [x, y, z], size: [1, 0.55, 1] }, 4),
+  blob(
+    r * (isFine() ? 0.66 : 0.9),
+    seed,
+    0.12,
+    { ...p, at: [x, y, z], size: [1, 0.55, 1] },
+    isFine() ? 4 : 3,
+  ),
   // Des brins courts : le coussin accroche la lumière.
-  ...Array.from({ length: 16 }, (_, i) => {
+  ...Array.from({ length: isFine() ? 16 : 5 }, (_, i) => {
     const a = i * 2.39996
-    const far = Math.sqrt((i + 0.5) / 16) * r * 0.95
+    const far = Math.sqrt((i + 0.5) / (isFine() ? 16 : 5)) * r * 0.95
     const [px, pz] = [x + Math.cos(a) * far, z + Math.sin(a) * far]
     const py = y + r * 0.3 * (1 - (far / r) ** 2)
     return blade(
@@ -71,8 +85,8 @@ export const fern = ([x, y, z]: At, r: number, p: Paint): BufferGeometry[] =>
       y + long * (1.1 * t - 0.95 * t * t),
       z + dz * long * t,
     ]
-    return Array.from({ length: 6 }, (_, k) => {
-      const t = 0.16 + k * 0.15
+    return Array.from({ length: isFine() ? 6 : 3 }, (_, k) => {
+      const t = 0.16 + k * (isFine() ? 0.15 : 0.3)
       const [px, py, pz] = at(t)
       const size = long * 0.42 * (1.05 - t * 0.85)
       return [-1, 1].map((s) =>
@@ -83,7 +97,7 @@ export const fern = ([x, y, z]: At, r: number, p: Paint): BufferGeometry[] =>
             py - size * 0.12,
             pz + (dz * 0.5 + dx * s) * size,
           ],
-          size * 0.42,
+          size * (isFine() ? 0.42 : 0.8),
           { ...p, tone: 0.85 + (k % 2) * 0.2 },
         ),
       )
@@ -111,7 +125,7 @@ export const mushroom = (
     at: [x, y + r * 1.24, z],
   }),
   blob(r, 1, 0, { ...p, at: [x, y + r * 1.38, z], size: [1, 0.66, 1] }, 3),
-  ...ring(5, 0.62, r * 40).map(([dx, dz], i) =>
+  ...ring(isFine() ? 5 : 3, 0.62, r * 40).map(([dx, dz], i) =>
     blob(
       r * (0.12 + (i % 2) * 0.05),
       1,
