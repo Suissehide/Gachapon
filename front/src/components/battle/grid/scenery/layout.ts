@@ -1,12 +1,20 @@
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
 import { seeded } from './noise.ts'
-import type { PropModel, PropSet } from './props.ts'
+import type { PropModel, PropSet } from './props/shared.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
 
 /** Un modèle posé : [x, y, z, rotation, taille]. */
 export type Placement = readonly [number, number, number, number, number]
-export type Planting = { model: PropModel; at: Placement[] }
+export type Planting = {
+  model: PropModel
+  /** Vrai pour les copies lointaines, dessinées avec le modèle simple. */
+  far: boolean
+  at: Placement[]
+}
+
+/** Au-delà du plateau de cette distance, le modèle simple suffit. */
+const DETAIL_REACH = 7
 
 /** Vers le fond de l'écran, au sol : la caméra regarde dans ce sens. */
 const AWAY: Spot = [Math.SQRT1_2, -Math.SQRT1_2]
@@ -33,6 +41,18 @@ function hidesBoard(x: number, z: number, height: number, land: Spot[]) {
 }
 
 /**
+ * La place de la pièce maîtresse, dans l'angle libre du fond : ni derrière une
+ * équipe, ni devant le plateau. On recule jusqu'à ne toucher aucune case.
+ */
+export function landmarkSpot(land: Spot[], reach: number): Spot {
+  let back = reach * 0.75
+  while (distanceTo(-0.6, -back, land) < 2.7) {
+    back += 0.4
+  }
+  return [-0.6, -back]
+}
+
+/**
  * Sème le décor d'un plateau, toujours le même pour un plateau donné. Rien ne
  * pousse sur les cases ni sous le liquide, et rien ne cache une case.
  */
@@ -56,15 +76,9 @@ export function plant(
   }
   const pick = <T>(list: T[]): T => list[Math.floor(random() * list.length)]
 
-  // La pièce maîtresse, dans l'angle libre du fond : ni derrière une équipe,
-  // ni devant le plateau. On recule jusqu'à ce qu'elle ne touche aucune case.
-  let back = reach * 0.75
-  while (distanceTo(-0.6, -back, land) < 2.4) {
-    back += 0.4
-  }
-  const stand = Math.max(-0.35, ground(-0.6, -back))
-  put(props.landmark, [-0.6, stand, -back, -0.55, 1])
-  taken.push({ x: -0.6, z: -back, r: 2.7 })
+  const [lx, lz] = landmarkSpot(land, reach)
+  put(props.landmark, [lx, Math.max(-0.35, ground(lx, lz)), lz, -0.55, 1])
+  taken.push({ x: lx, z: lz, r: 3.1 })
 
   const free = (x: number, z: number, r: number) =>
     taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r)
@@ -117,5 +131,16 @@ export function plant(
       ])
     }
   }
-  return [...plantings].map(([model, at]) => ({ model, at }))
+  return [...plantings].flatMap(([model, at]) =>
+    [false, true]
+      .map((far) => ({
+        model,
+        far,
+        at: at.filter(
+          ([x, , z]) =>
+            far === (!!model.far && Math.hypot(x, z) > reach + DETAIL_REACH),
+        ),
+      }))
+      .filter((planting) => planting.at.length > 0),
+  )
 }

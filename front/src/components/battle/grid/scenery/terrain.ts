@@ -18,7 +18,7 @@ export const LIQUID_TOP = -0.72
 /** Demi-largeur du terrain : même un téléphone tenu droit n'en voit pas le bord. */
 const HALF = 52
 /** Quadrillage du terrain, resserré au centre où le regard se pose. */
-const STEPS = 210
+const STEPS = 250
 
 const APOTHEM = Math.sqrt(3) / 2
 
@@ -59,6 +59,8 @@ export function groundOf(
   holes: Spot[],
   /** Décale le relief : deux plateaux d'un même décor n'ont pas le même large. */
   shift: number,
+  /** Un terre-plein, au sec, pour la pièce maîtresse. */
+  terrace?: Spot,
 ): Ground {
   const island = theme.outer < LIQUID_TOP
   return (x, z) => {
@@ -78,7 +80,12 @@ export function groundOf(
           smooth(0.5, 0.64, relief) * far,
         )
       : theme.outer + (relief - 0.42) * theme.hills * 2.2 * far
-    let y = mix(LAND_TOP, wide + ripple, smooth(0.1, 0.72, ragged))
+    let level = wide + ripple
+    if (terrace && !island) {
+      const off = Math.hypot(x - terrace[0], z - terrace[1])
+      level = mix(Math.max(level, -0.4), level, smooth(2.8, 4.6, off))
+    }
+    let y = mix(LAND_TOP, level, smooth(0.1, 0.72, ragged))
     if (holes.length > 0) {
       const pit = distanceTo(x, z, holes)
       y = mix(y, Math.min(y, -1.75), smooth(0.1, -0.35, pit))

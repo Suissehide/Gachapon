@@ -16,9 +16,10 @@ import {
 
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
-import { type Planting, plant } from './layout.ts'
+import { landmarkSpot, type Placement, type Planting, plant } from './layout.ts'
 import { groundedMaterial, liquidMaterial, sceneTime } from './materials.ts'
 import { seeded } from './noise.ts'
+import type { PropModel } from './props/shared.ts'
 import { propsOf } from './props.ts'
 import { buildTerrain, groundOf, type Spot } from './terrain.ts'
 
@@ -45,7 +46,13 @@ export function Scenery({
   reach: number
 }) {
   const scene = useMemo(() => {
-    const ground = groundOf(theme, land, holes, seeded(board.id)() * 50)
+    const ground = groundOf(
+      theme,
+      land,
+      holes,
+      seeded(board.id)() * 50,
+      landmarkSpot(land, reach),
+    )
     return {
       ...buildTerrain(theme, ground, land),
       plantings: plant(board, theme, propsOf(theme.id), ground, land, reach),
@@ -108,11 +115,16 @@ export function Scenery({
       <mesh geometry={scene.liquid} material={scene.liquidMaterial} />
       {scene.plantings.map((planting) => (
         <Grove
-          key={planting.model.geometry.uuid}
+          key={`${planting.model.geometry.uuid}-${planting.far}`}
           planting={planting}
           material={planting.model.sways ? scene.swaying : scene.still}
         />
       ))}
+      {scene.plantings.map(({ model, at }) =>
+        model.smoke ? (
+          <Smoke key={model.geometry.uuid} smoke={model.smoke} from={at[0]} />
+        ) : null,
+      )}
       <Particles theme={theme} reach={reach} />
     </>
   )
@@ -122,7 +134,7 @@ const dummy = new Object3D()
 
 /** Toutes les copies d'un modèle, en un seul appel de dessin. */
 function Grove({
-  planting: { model, at },
+  planting: { model, far, at },
   material,
 }: {
   planting: Planting
@@ -150,12 +162,88 @@ function Grove({
       ref={mesh}
       // La géométrie est gardée d'un combat à l'autre : r3f ne la libère pas.
       dispose={null}
-      args={[model.geometry, material, at.length]}
+      args={[(far && model.far) || model.geometry, material, at.length]}
       castShadow={!small}
       receiveShadow
       frustumCulled={false}
       raycast={() => null}
     />
+  )
+}
+
+const PUFFS = 26
+
+/** Une fumée qui monte en s'élargissant : cratère, cheminée. */
+function Smoke({
+  smoke: { at, size, color },
+  from: [x, y, z, turn, scale],
+}: {
+  smoke: NonNullable<PropModel['smoke']>
+  from: Placement
+}) {
+  const points = useMemo(() => {
+    const geometry = new BufferGeometry()
+    const seeds = Float32Array.from({ length: PUFFS * 3 }, (_, i) =>
+      i % 3 === 1 ? Math.floor(i / 3) / PUFFS : Math.random(),
+    )
+    geometry.setAttribute('position', new Float32BufferAttribute(seeds, 3))
+    const material = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uColor: { value: new Color(color) },
+        uScale: { value: 1 },
+        uSize: { value: size },
+      },
+      vertexShader: `
+        uniform float uTime, uScale, uSize;
+        varying float vFade;
+        varying float vTone;
+        void main() {
+          float age = fract(position.y + uTime * 0.07);
+          float wide = age * uSize;
+          vec3 at = vec3(
+            (position.x - 0.5) * (0.3 + wide * 0.9) + age * age * uSize * 0.9,
+            age * uSize * 1.9,
+            (position.z - 0.5) * (0.3 + wide * 0.9));
+          vFade = smoothstep(0.0, 0.12, age) * smoothstep(1.0, 0.3, age);
+          vTone = 0.8 + position.x * 0.35;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
+          gl_PointSize = uScale * uSize * (0.35 + age * 0.85);
+        }`,
+      fragmentShader: `
+        uniform vec3 uColor;
+        varying float vFade;
+        varying float vTone;
+        void main() {
+          float d = length(gl_PointCoord - 0.5) * 2.0;
+          gl_FragColor = vec4(uColor * vTone, smoothstep(1.0, 0.1, d) * vFade * 0.4);
+          #include <colorspace_fragment>
+        }`,
+    })
+    material.uniforms.uTime = sceneTime
+    return { geometry, material }
+  }, [color, size])
+  useEffect(
+    () => () => {
+      points.geometry.dispose()
+      points.material.dispose()
+    },
+    [points],
+  )
+  useFrame(({ camera, viewport }) => {
+    points.material.uniforms.uScale.value = camera.zoom * viewport.dpr
+  })
+  return (
+    <group position={[x, y, z]} rotation-y={turn} scale={scale}>
+      <points
+        position={[...at]}
+        geometry={points.geometry}
+        material={points.material}
+        frustumCulled={false}
+        raycast={() => null}
+      />
+    </group>
   )
 }
 

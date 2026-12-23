@@ -126,16 +126,15 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
     alpha = mix(0.72, 1.0, smoothstep(0.0, 0.5, vDepth));`,
   // Une croûte sombre qui dérive, fendue de veines en fusion.
   lava: `
-    float swell = texture2D(uNoise, vWorld * 0.045 + uTime * vec2(0.004, 0.003)).r;
-    vec2 at = vWorld * 0.055 + swell * 0.28 + uTime * vec2(0.0035, -0.0025);
+    float swell = texture2D(uNoise, vWorld * 0.03 + uTime * vec2(0.003, 0.002)).r;
+    vec2 at = vWorld * 0.036 + swell * 0.34 + uTime * vec2(0.002, -0.0015);
     float edge = texture2D(uNoise, at).b;
-    float fine = texture2D(uNoise, at * 2.3 + 0.3).b;
-    float grit = texture2D(uNoise, vWorld * 0.2).g;
-    float heat = smoothstep(0.3, 0.0, edge) + 0.22 * smoothstep(0.16, 0.0, fine);
-    heat += smoothstep(0.55, 0.0, vDepth) * 0.75;
-    heat += (sin(uTime * 0.9 + swell * 14.0) * 0.5 + 0.5) * 0.1;
-    color = mix(uDeep * (0.65 + grit * 0.7), uShallow, smoothstep(0.12, 0.75, heat));
-    color = mix(color, uGlint, smoothstep(0.75, 1.35, heat));`,
+    float grit = texture2D(uNoise, vWorld * 0.09).r;
+    float heat = smoothstep(0.34, 0.0, edge + (grit - 0.5) * 0.16) * (0.5 + swell * 0.7);
+    heat += smoothstep(0.6, 0.0, vDepth) * 0.4;
+    heat += (sin(uTime * 0.5 + swell * 12.0) * 0.5 + 0.5) * 0.07;
+    color = mix(uDeep * (0.8 + grit * 0.45), uShallow, smoothstep(0.05, 0.75, heat));
+    color = mix(color, uGlint, smoothstep(0.6, 1.25, heat) * 0.85);`,
   // Une glace claire, veinée de fêlures, la neige au bord.
   ice: `
     float cloud = texture2D(uNoise, vWorld * 0.05).r;

@@ -1,0 +1,237 @@
+import {
+  type BufferGeometry,
+  Color,
+  Float32BufferAttribute,
+  PlaneGeometry,
+} from 'three'
+
+import { blob, drum, isFine, limb, paint, rock } from '../modeling.ts'
+import { fbm } from '../noise.ts'
+import {
+  boulder,
+  model,
+  type PropModel,
+  type PropSet,
+  pebbles,
+  ring,
+} from './shared.ts'
+
+const BASALT = { color: '#3a2e33', top: '#7d676a' }
+const EMBER = { color: '#f0703a', top: '#ffc070', glow: 0.6 }
+
+const basalt = (list: [number, number, number][]): BufferGeometry[] =>
+  list.map(([x, z, h]) =>
+    drum(0.25, 0.27, h, 6, {
+      ...BASALT,
+      flat: true,
+      at: [x, h / 2 - 0.1, z],
+      turn: [z * 0.08, x, -x * 0.08],
+    }),
+  )
+
+const charred = (): PropModel =>
+  model(2.2, [
+    limb(
+      [
+        [0, -0.1, 0],
+        [0.1, 0.7, 0],
+        [-0.08, 1.4, 0.05],
+        [0.08, 2.1, 0],
+      ],
+      0.17,
+      0.03,
+      BASALT,
+    ),
+    limb(
+      [
+        [0.06, 0.8, 0],
+        [0.4, 1.15, 0.05],
+        [0.55, 1.65, 0],
+      ],
+      0.08,
+      0.02,
+      BASALT,
+    ),
+    limb(
+      [
+        [-0.04, 1.1, 0],
+        [-0.4, 1.35, -0.1],
+        [-0.5, 1.8, 0],
+      ],
+      0.07,
+      0.02,
+      BASALT,
+    ),
+    limb(
+      [
+        [0.4, 1.15, 0.05],
+        [0.7, 1.25, 0.15],
+        [0.85, 1.5, 0.1],
+      ],
+      0.04,
+      0.015,
+      BASALT,
+    ),
+    blob(0.1, 1, 0.1, { ...EMBER, at: [0.2, 0, 0.18] }, 1),
+  ])
+
+const PEAK = 3.7
+const CRATER = 0.62
+/** Les coulées : leur cap, face à la caméra, et leur largeur. */
+const FLOWS = [
+  { heading: 1.75, width: 0.2 },
+  { heading: 2.75, width: 0.14 },
+  { heading: 0.55, width: 0.12 },
+]
+
+const ease = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Le cône, sculpté en relief : ravines, épaulements, cratère ébréché. La lave
+ * y creuse ses lits au lieu d'être posée dessus.
+ */
+const cinderCone = (): BufferGeometry => {
+  const around = isFine() ? 160 : 40
+  const out = isFine() ? 90 : 18
+  const geo = new PlaneGeometry(1, 1, around, out)
+  const pos = geo.attributes.position
+  const colors = new Float32Array(pos.count * 3)
+  const glow = new Float32Array(pos.count)
+  const ash = new Color('#35272b')
+  const rust = new Color('#7d5148')
+  const dust = new Color('#9b7c72')
+  const molten = new Color('#ff8a3c')
+  const core = new Color('#ffd27a')
+  const c = new Color()
+  for (let i = 0; i <= out; i++) {
+    for (let j = 0; j <= around; j++) {
+      const k = i * (around + 1) + j
+      const t = i / out
+      // À rebours, pour que les faces regardent vers l'extérieur.
+      const a = (((around - j) % around) / around) * Math.PI * 2
+      const [dx, dz] = [Math.cos(a), Math.sin(a)]
+      const rough = fbm(dx * 2.2 + 9, dz * 2.2 + t * 2 + 9, 3)
+      const r = t * (3.5 + (rough - 0.5) * 0.9)
+      const slope = Math.max(0, (r - CRATER) / 2.9)
+      // Un flanc concave, raide en haut et étalé au pied.
+      let y = PEAK * Math.max(0, 1 - slope) ** 1.75
+      const gully =
+        Math.abs(Math.sin(a * 6.5 + fbm(dx * 3, dz * 3, 2) * 5 + r * 0.5)) - 0.5
+      y += gully * 0.34 * ease(0, 0.3, slope) * ease(1.05, 0.5, slope)
+      y += (fbm(dx * r * 1.6 + 5, dz * r * 1.6 + 5, 3) - 0.5) * 0.42
+      if (r < CRATER) {
+        y = PEAK - 0.62 + ease(CRATER * 0.55, CRATER, r) * 0.62
+      }
+      // La lèvre est entamée là où la coulée principale déborde.
+      let heat = 0
+      for (const flow of FLOWS) {
+        const bend = Math.sin(r * 2.1 + flow.heading * 5) * 0.16
+        const off = Math.atan2(
+          Math.sin(a - flow.heading - bend),
+          Math.cos(a - flow.heading - bend),
+        )
+        const across = Math.abs(off) * Math.max(r, 0.35)
+        const wide = flow.width * (0.7 + r * 0.34)
+        const bed = ease(wide * 1.7, wide * 0.55, across)
+        y -= bed * 0.17
+        heat = Math.max(
+          heat,
+          ease(wide, wide * 0.45, across) * ease(3.6, 2.4, r),
+        )
+      }
+      const pool = ease(CRATER * 0.8, CRATER * 0.5, r)
+      heat = Math.max(heat, pool)
+      pos.setXYZ(k, dx * r, y - 0.35, dz * r)
+      c.lerpColors(ash, rust, ease(0.3, 0.75, rough + gully * 0.25))
+      c.lerp(dust, ease(0.55, 1, 1 - slope) * 0.45)
+      c.lerp(molten, heat).lerp(core, ease(0.6, 1, heat) * 0.55)
+      c.toArray(colors, k * 3)
+      glow[k] = heat * 0.75
+    }
+  }
+  geo.computeVertexNormals()
+  const painted = paint(geo, { color: '#ffffff' })
+  // Peinture propre au volcan, plus fine qu'un dégradé du bas vers le haut.
+  const flat = new PlaneGeometry(1, 1, around, out)
+  flat.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  flat.setAttribute('glow', new Float32BufferAttribute(glow, 1))
+  const loose = flat.toNonIndexed()
+  painted.setAttribute('color', loose.attributes.color)
+  painted.setAttribute('glow', loose.attributes.glow)
+  return painted
+}
+
+const volcano = (): PropModel =>
+  model(
+    4,
+    [
+      cinderCone(),
+      ...ring(9, 2.95, 0.4).map(([x, z], i) =>
+        rock(0.26 + (i % 3) * 0.12, i + 2, {
+          ...BASALT,
+          at: [x, -0.02, z],
+        }),
+      ),
+    ],
+    false,
+    { at: [0, PEAK - 0.3, 0], size: 1.5, color: '#8f7d7a' },
+  )
+
+export const lava = (): PropSet => ({
+  tall: [
+    model(1.9, [
+      ...basalt([
+        [0, 0, 1.9],
+        [0.44, 0.1, 1.4],
+        [-0.38, 0.24, 1.15],
+        [0.12, 0.46, 0.8],
+        [-0.2, -0.42, 1.55],
+      ]),
+      blob(0.13, 3, 0.1, { ...EMBER, at: [0.4, 0, 0.45] }, 1),
+    ]),
+    charred(),
+  ],
+  low: [
+    boulder(6, '#3a2e33', '#7d676a'),
+    model(
+      0.7,
+      basalt([
+        [0, 0, 0.6],
+        [0.4, 0.15, 0.4],
+        [-0.3, 0.3, 0.3],
+      ]),
+    ),
+    model(0.5, [
+      rock(0.38, 9, { ...BASALT, at: [0, 0.1, 0] }),
+      rock(0.24, 4, { ...EMBER, at: [0.24, 0.1, 0.18] }),
+      rock(0.18, 12, { ...BASALT, at: [0.45, 0.04, 0.1] }),
+    ]),
+  ],
+  cover: [
+    pebbles('#3a2e33', '#7d676a'),
+    model(0.1, [rock(0.07, 2, { ...EMBER, at: [0, 0.02, 0] })]),
+  ],
+  landmark: volcano(),
+  blocker: model(2.2, [
+    ...basalt([
+      [0, 0, 2.2],
+      [0.46, 0.05, 1.75],
+      [-0.42, 0.2, 1.45],
+      [0.18, 0.46, 1.1],
+      [-0.22, -0.42, 1.85],
+      [0.3, -0.42, 1.4],
+    ]),
+    ...ring(5, 0.62, 0.5).map(([x, z], i) =>
+      blob(
+        0.13,
+        i,
+        0.12,
+        { ...EMBER, at: [x, 0.12, z], size: [1.3, 0.6, 1.3] },
+        1,
+      ),
+    ),
+  ]),
+})
