@@ -1,4 +1,4 @@
-// Une unité sur le plateau : sa figurine, ses gestes, sa bulle, sa fin.
+// Une unité sur le plateau : sa carte, ses gestes, sa bulle, sa fin.
 import { Html } from '@react-three/drei'
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -7,14 +7,13 @@ import {
   type Group,
   type Mesh,
   type MeshBasicMaterial,
-  type MeshStandardMaterial,
   type Texture,
 } from 'three'
 
 import type { Fighter } from '../replay.ts'
 import { cellWorld, followPath, type Point } from '../sceneMath.ts'
 import { TILE_TOP } from '../scenery/BoardTiles.tsx'
-import { cardTurn } from './camera.ts'
+import { FACING } from './camera.ts'
 import { useCardTexture } from './cardTexture.ts'
 import {
   type Anim,
@@ -25,7 +24,7 @@ import {
   type TagFx,
 } from './choreography.ts'
 import { nowSec, pulse } from './clock.ts'
-import { CARD_FOOT, CARD_H, CARD_W, CardFigure, Plinth } from './figure.tsx'
+import { CARD_H, CARD_W, CardFigure, SideRing } from './figure.tsx'
 import { gesturePose, recoil, timingOf } from './motion.ts'
 import { shatterGeometry, shatterMaterial, wardMaterial } from './shaders.ts'
 import { UnitHud, UnitStats } from './UnitHud.tsx'
@@ -35,9 +34,11 @@ const BOSS_SCALE = 1.8
 /** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
 const HUD_FULL_WIDTH = 820
 /** Inclinaison d'une carte au repos : elle se présente à la caméra. */
-const REST_TILT = -0.14
+const REST_TILT = -0.08
 /** Durée du bris d'une carte, en secondes. */
 const SHATTER_SEC = 1.05
+const FACE_COS = Math.cos(FACING)
+const FACE_SIN = Math.sin(FACING)
 const HIT_TINT = new Color('#ff5a78')
 const BUFF_TINT = new Color('#6ee7b7')
 const DEBUFF_TINT = new Color('#a78bfa')
@@ -50,7 +51,7 @@ const shards = (() => {
   }
 })()
 
-/** La carte brisée : ses éclats volent, puis il ne reste que le socle. */
+/** La carte brisée : ses éclats volent, puis la case se libère. */
 function Shatter({ anim, texture }: { anim: Anim; texture: Texture }) {
   const mesh = useRef<Mesh>(null)
   const material = useMemo(() => shatterMaterial(texture), [texture])
@@ -65,7 +66,6 @@ function Shatter({ anim, texture }: { anim: Anim; texture: Texture }) {
   return (
     <mesh
       ref={mesh}
-      position-y={CARD_FOOT}
       geometry={shards()}
       material={material}
       dispose={null}
@@ -97,20 +97,18 @@ export function UnitPiece({
   onClick?: () => void
 }) {
   const root = useRef<Group>(null)
-  const plinth = useRef<Group>(null)
+  const ring = useRef<Group>(null)
   const body = useRef<Group>(null)
   const facing = useRef<Group>(null)
   const tilt = useRef<Group>(null)
   const figure = useRef<Group>(null)
   const art = useRef<MeshBasicMaterial>(null)
-  const mount = useRef<MeshStandardMaterial>(null)
   const bubble = useRef<Mesh>(null)
   const texture = useCardTexture(fighter.imageUrl)
   const ward = useMemo(() => wardMaterial(SHIELD_COLOR), [])
   useEffect(() => () => ward.dispose(), [ward])
   const element = elementColor(fighter)
   const size = fighter.boss ? BOSS_SCALE : 1
-  const turn = cardTurn(fighter.side)
 
   // Posée une seule fois sur sa case : ensuite c'est useFrame qui la déplace,
   // sinon un échange de cartes la téléporterait au lieu de l'animer.
@@ -124,7 +122,7 @@ export function UnitPiece({
     const g = root.current
     const b = body.current
     const t = tilt.current
-    const foot = plinth.current
+    const foot = ring.current
     if (!(g && b && t && foot && facing.current && figure.current)) {
       return
     }
@@ -171,18 +169,15 @@ export function UnitPiece({
       hit < 0 ? 0 : Math.sin(hit * 46) * 0.05 * anim.hitForce * (1 - hit)
     const lift = pose.lift + anim.cast * 0.55 + (selected ? 0.35 : 0)
 
-    // Le socle suit la case ; la carte seule s'en arrache pour frapper.
-    foot.position.y = hop
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
     b.position.set(
-      anim.dirX * lunge + anim.hitX * knock * 0.24 + shake * cos,
+      anim.dirX * lunge + anim.hitX * knock * 0.24 + shake * FACE_COS,
       hop + lift + Math.sin(now * 2 + anim.phase) * 0.018 + 0.018,
-      anim.dirZ * lunge + anim.hitZ * knock * 0.24 - shake * sin,
+      anim.dirZ * lunge + anim.hitZ * knock * 0.24 - shake * FACE_SIN,
     )
     // Une direction du plateau, dans le repère de la carte : à droite, devant.
     const local = (x: number, z: number) => [
-      x * cos - z * sin,
-      x * sin + z * cos,
+      x * FACE_COS - z * FACE_SIN,
+      x * FACE_SIN + z * FACE_COS,
     ]
     const [aimX, aimZ] = local(anim.dirX, anim.dirZ)
     const [hurtX, hurtZ] = local(anim.hitX, anim.hitZ)
@@ -197,7 +192,7 @@ export function UnitPiece({
       thrust * 0.4 -
       anim.cast * 0.1
     t.rotation.z = idle - aimX * pose.lean - hurtX * knock * 0.34 - walkX * walk
-    facing.current.rotation.y = turn + pose.spin
+    facing.current.rotation.y = FACING + pose.spin
 
     const born = Math.min(1, (now - anim.bornAt) / 0.45)
     const wide =
@@ -207,12 +202,11 @@ export function UnitPiece({
     const squash = pose.squash + knock * 0.07
     t.scale.set(wide * (1 + squash * 0.6), wide * (1 - squash), wide)
 
-    // Brisée, la carte laisse place à ses éclats, et le socle s'enfonce.
+    // Brisée, la carte laisse place à ses éclats, et son hexagone se referme.
     const broken = anim.deadAt > 0 && now >= anim.deadAt
     figure.current.visible = !broken
     const sunk = broken ? Math.min(1, (now - anim.deadAt) / SHATTER_SEC) : 0
-    const base = (size > 1 ? 1.18 : 1) * Math.max(0.001, born)
-    foot.scale.set(base, base * (1 - sunk * 0.9), base)
+    foot.scale.setScalar(Math.max(0.001, born * (1 - sunk)))
     foot.visible = sunk < 1
 
     // Coup reçu : l'illustration blanchit une image, puis vire au rouge.
@@ -230,12 +224,6 @@ export function UnitPiece({
           (1 - marked) * 0.75,
         )
       }
-    }
-    // Jauge pleine : la monture bat jusqu'à ce que le sort parte.
-    if (mount.current) {
-      const ready = fighter.alive && !placing && fighter.energy >= 100
-      mount.current.emissiveIntensity =
-        ready || casting ? 1.7 + Math.sin(now * 7) * 0.7 : 0.35
     }
     if (bubble.current) {
       const on = ward.uniforms.uOn
@@ -272,28 +260,22 @@ export function UnitPiece({
 
   return (
     <group ref={root}>
-      <group ref={plinth}>
-        <Plinth side={fighter.side} selected={selected} />
+      <group ref={ring}>
+        <SideRing side={fighter.side} selected={selected} />
       </group>
       <group ref={body}>
         {/* Seule la carte se clique : la bulle du bouclier, invisible et plus
             large qu'elle, cacherait les cases de derrière. */}
-        <group ref={facing} rotation-y={turn} {...pick}>
+        <group ref={facing} rotation-y={FACING} {...pick}>
           <group ref={tilt}>
             <group ref={figure}>
               {fighter.turret ? (
-                <mesh position-y={0.95} castShadow>
+                <mesh position-y={0.85} castShadow>
                   <octahedronGeometry args={[0.6, 0]} />
                   <meshStandardMaterial color={element} flatShading />
                 </mesh>
               ) : (
-                <CardFigure
-                  fighter={fighter}
-                  texture={texture}
-                  element={element}
-                  art={art}
-                  mount={mount}
-                />
+                <CardFigure texture={texture} art={art} />
               )}
             </group>
             {!(fighter.alive || fighter.turret) && (
@@ -303,7 +285,7 @@ export function UnitPiece({
         </group>
         <mesh
           ref={bubble}
-          position-y={(CARD_H * size) / 2 + 0.2}
+          position-y={(CARD_H * size) / 2}
           material={ward}
           renderOrder={4}
           visible={false}
@@ -314,7 +296,7 @@ export function UnitPiece({
       </group>
       <Html
         center
-        position={[0, (CARD_H + CARD_FOOT) * size + 0.5, 0]}
+        position={[0, CARD_H * size + 0.45, 0]}
         zIndexRange={[30, 0]}
         style={{ pointerEvents: 'none' }}
       >
@@ -334,7 +316,7 @@ export function UnitPiece({
       {hovered && stats && fighter.alive && (
         <Html
           center
-          position={[0, (CARD_H + CARD_FOOT) * size + 0.5, 0]}
+          position={[0, CARD_H * size + 0.45, 0]}
           zIndexRange={[40, 40]}
           style={{ pointerEvents: 'none' }}
         >

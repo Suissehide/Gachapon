@@ -50,7 +50,7 @@ export type Effect = {
 }
 
 /** Hauteur du cœur d'une carte : là où partent et arrivent les coups. */
-export const HEART = 1.15
+export const HEART = 1
 
 type ViewProps = { fx: Effect; sparks: Sparks }
 

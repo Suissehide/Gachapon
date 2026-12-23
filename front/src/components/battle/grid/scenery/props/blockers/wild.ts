@@ -1,7 +1,22 @@
 // Obstacles de la lave, de l'eau, du cristal et du désert.
-import { type BufferGeometry, TorusGeometry } from 'three'
+import {
+  type BufferGeometry,
+  Euler,
+  Quaternion,
+  TorusGeometry,
+  Vector3,
+} from 'three'
 
-import { bole, crag, gem, hewn, plank } from '../../carving.ts'
+import {
+  bole,
+  brilliant,
+  crag,
+  gem,
+  hewn,
+  husk,
+  plank,
+  roughness,
+} from '../../carving.ts'
 import {
   blob,
   box,
@@ -560,82 +575,225 @@ export const cluster = (lead: string, second: string, third: string) =>
     ...rubble(NIGHT, 8, 0.76),
   ])
 
-/** Une géode fendue : la croûte, les anneaux d'agate, le cœur hérissé. */
-export const geode = () => {
-  const LAYERS = ['#e9dcff', '#8a5fe0', '#c9a8ff', '#5b2fb8', '#a67cf0']
-  return facing(
-    model(1.9, [
-      // La croûte : une couronne de blocs, ouverte vers la caméra.
-      ...Array.from({ length: 13 }, (_, i) => {
-        const a = (i / 13) * TAU
-        return crag(0.28, i + 5, {
-          ...NIGHT,
-          detail: 8,
-          cracks: 2,
-          at: [Math.cos(a) * 0.66, 0.92 + Math.sin(a) * 0.7, -0.14],
-          size: [0.95, 0.95, 1.45],
-        })
-      }),
-      blob(
-        0.7,
-        2,
-        0.03,
-        { ...NIGHT, at: [0, 0.92, -0.34], size: [1, 1.05, 0.5] },
-        5,
-      ),
-      // Les anneaux d'agate, du bord au cœur.
-      ...LAYERS.map((color, i) =>
-        paint(new TorusGeometry(0.56 - i * 0.05, 0.036, 8, 44), {
-          color,
-          glow: 0.16,
-          at: [0, 0.92, 0.12 - i * 0.05],
-          size: [1, 1.06, 1],
-        }),
-      ),
-      blob(
-        0.4,
-        2,
-        0.02,
+/** Oriente vers `to` ce qui est modelé debout. */
+const aim = (x: number, y: number, z: number): At => {
+  const {
+    x: rx,
+    y: ry,
+    z: rz,
+  } = new Euler().setFromQuaternion(
+    new Quaternion().setFromUnitVectors(
+      new Vector3(0, 1, 0),
+      new Vector3(x, y, z).normalize(),
+    ),
+  )
+  return [rx, ry, rz]
+}
+
+type Split = {
+  /** Demi-largeur, demi-hauteur et profondeur de la pierre. */
+  size: At
+  seed: number
+  /** Du bord au fond du creux. */
+  tints: readonly string[]
+  gems: number
+}
+
+/**
+ * Une demi-géode, coupe tournée vers +z : la croûte rugueuse, les liserés
+ * d'agate sur la tranche, le creux tapissé de cristaux.
+ */
+const split = ({ size: [w, h, d], seed, tints, gems }: Split) => {
+  const HOLLOW = 0.8
+  // Plus étroite en haut qu'en bas, et jamais tout à fait ronde.
+  const outline = (a: number): [number, number] => {
+    const wobble =
+      1 + Math.sin(a * 3 + seed) * 0.035 + Math.sin(a * 7 + seed * 2) * 0.018
+    return [
+      Math.cos(a) * w * (1 - Math.sin(a) * 0.17) * wobble,
+      Math.sin(a) * h * wobble,
+    ]
+  }
+  const arc = (n: number, at: (t: number) => [number, number]) =>
+    Array.from({ length: n + 1 }, (_, i) => at((i / n) * (Math.PI / 2)))
+  const LAYERS = [
+    ['#8f7fc4', 1, 0.94],
+    ['#e6dafa', 0.94, 0.91],
+    ['#7a5cc0', 0.91, 0.85],
+    ['#f4e6ff', 0.85, HOLLOW],
+  ] as const
+  const pit = (k: number) => -d * 0.72 * Math.sqrt(1 - (k / HOLLOW) ** 2)
+  return [
+    husk(
+      {
+        outline,
+        rows: arc(22, (t) => [Math.sin(t), -d * Math.cos(t)]),
+        // La croûte se bosselle, mais la tranche reste nette.
+        bump: (v) =>
+          (roughness(v, 2.4, seed) * 0.5 + roughness(v, 7, seed) * 0.16) *
+          Math.min(1, -v.z / (d * 0.3)),
+        shade: (v) => 0.95 + roughness(v, 6, seed) * 1.3,
+      },
+      NIGHT,
+    ),
+    ...LAYERS.map(([color, from, to]) =>
+      husk(
         {
-          color: '#4a22b0',
-          top: '#a988ff',
-          glow: 0.4,
-          at: [0, 0.92, -0.16],
-          size: [1, 1.05, 0.4],
-        },
-        4,
-      ),
-      ...Array.from({ length: 34 }, (_, i) => {
-        const a = i * 2.39996
-        const r = Math.sqrt((i + 0.5) / 34) * 0.38
-        const tint = [CYAN, PINK, VIOLET][i % 3]
-        return gem(0.05 + hash(i, 4) * 0.035, 0.24 + hash(i, 6) * 0.26, i, {
-          color: tint,
-          top: PALE[tint],
-          glow: 0.42,
-          at: [Math.cos(a) * r, 0.92 + Math.sin(a) * r, -0.1],
-          turn: [
-            Math.PI / 2 - Math.sin(a) * r * 0.9,
-            0,
-            -Math.cos(a) * r * 0.9,
+          outline,
+          rows: [
+            [from, -(1 - from) * 0.12],
+            [to, -(1 - to) * 0.12],
           ],
-        })
-      }),
+        },
+        { color, glow: 0.1 },
+      ),
+    ),
+    husk(
+      {
+        outline,
+        rows: arc(10, (t) => {
+          const k = HOLLOW * Math.cos(t)
+          return [k, pit(k) - 0.03]
+        }),
+      },
+      { color: '#2c1470', top: '#5a34b8', glow: 0.2 },
+    ),
+    ...Array.from({ length: gems }, (_, i) => {
+      const a = i * 2.39996
+      const far = Math.sqrt((i + 0.5) / gems)
+      const k = far * HOLLOW * 0.95
+      const [ox, oy] = outline(a)
+      const [x, y] = [ox * k, oy * k]
+      // De petites pointes au bord, de grandes au fond.
+      const long = (0.34 - far * 0.1) * (0.75 + hash(i, seed, 1) * 0.6)
+      const tint =
+        tints[
+          Math.min(
+            tints.length - 1,
+            Math.floor((1 - far + hash(i, seed, 2) * 0.16) * tints.length),
+          )
+        ]
+      return gem(long * 0.32, long * (h + 0.35), i + seed, {
+        color: tint,
+        top: PALE[tint] ?? '#ffe3fb',
+        glow: 0.32,
+        at: [x, y, pit(k) - 0.02],
+        turn: aim(-x * 0.55, 0.3 - y * 0.25, 0.8),
+      })
+    }),
+  ]
+}
+
+/** Une géode dressée, fendue de haut en bas ; son autre moitié gît au pied. */
+export const geode = () =>
+  facing(
+    model(2.2, [
+      ...split({
+        size: [0.66, 1.02, 0.62],
+        seed: 3,
+        tints: [VIOLET, VIOLET, PINK],
+        gems: 120,
+      }).map((g) => g.rotateX(-0.2).translate(-0.08, 1.06, 0.02)),
+      ...split({
+        size: [0.3, 0.34, 0.24],
+        seed: 8,
+        tints: [VIOLET, PINK],
+        gems: 34,
+      }).map((g) =>
+        g.rotateZ(0.7).rotateX(-0.95).rotateY(-0.25).translate(0.44, 0.4, 0.5),
+      ),
+      // Les blocs qui la calent.
+      crag(0.4, 9, { ...NIGHT, at: [-0.5, 0.2, 0.2], size: [1, 0.75, 0.95] }),
+      crag(0.36, 4, { ...NIGHT, at: [0.5, 0.2, -0.1], size: [1, 0.9, 1] }),
+      crag(0.26, 6, { ...NIGHT, at: [-0.12, 0.14, 0.5], size: [1.3, 0.6, 1] }),
       ...points(
         [
-          [0.5, 0.5, 0.1, 0.62, 0.5, CYAN],
-          [-0.52, 0.46, 0.11, 0.7, 0.5, PINK],
-          [0.66, 0.3, 0.07, 0.4, 0.5, VIOLET],
-          [-0.36, 0.62, 0.06, 0.36, 0.6, CYAN],
-          [0.3, 0.64, 0.06, 0.3, 0.6, PINK],
+          [-0.66, 0.42, 0.08, 0.5, 0.5, VIOLET],
+          [-0.52, 0.56, 0.055, 0.3, 0.6, PINK],
+          [0.7, 0.16, 0.07, 0.44, 0.5, VIOLET],
         ],
         0.32,
         0.08,
       ),
-      crag(0.46, 9, { ...NIGHT, at: [0, 0.2, -0.1], size: [1.5, 0.6, 1.1] }),
-      ...rubble(NIGHT, 9, 0.74),
+      ...rubble(NIGHT, 9, 0.76),
     ]),
   )
+
+/** Des crocs de pierre dressés en cercle, un grand brillant suspendu entre eux. */
+export const heartstone = () => {
+  const claw = (a: number, long: number, r: number, seed: number) => {
+    const [x, z] = [Math.cos(a), Math.sin(a)]
+    const at = (out: number, y: number): At => [x * out, y, z * out]
+    return bole(
+      [
+        at(0.5, 0.05),
+        at(0.74, long * 0.34),
+        at(0.7, long * 0.7),
+        at(0.42, long),
+      ],
+      {
+        sides: 28,
+        rings: 34,
+        radius: (t, b) =>
+          r *
+          (1 - t ** 1.5 * 0.94) *
+          (1 +
+            Math.sin(b * 5 + seed + t * 2) * 0.09 +
+            Math.sin(t * 34 + Math.sin(b * 2 + seed) * 1.4) * 0.045),
+        shade: (t, b) =>
+          0.92 +
+          Math.sin(t * 34 + Math.sin(b * 2 + seed) * 1.4) * 0.16 +
+          hash(Math.floor(t * 34), Math.floor(b * 4), seed) * 0.12,
+      },
+      { ...NIGHT, top: '#b9a8f0' },
+    )
+  }
+  const pink = { color: '#c22fa8', top: '#ffb4ee', glow: 0.42 }
+  return model(2.4, [
+    crag(0.72, 5, {
+      ...NIGHT,
+      cracks: 5,
+      at: [0, 0.14, 0],
+      size: [1, 0.42, 1],
+    }),
+    // Les plus courts devant : ils ne cachent pas la pierre.
+    claw(2.36, 1.05, 0.2, 1),
+    claw(0.9, 1.5, 0.21, 2),
+    claw(3.9, 1.6, 0.22, 3),
+    claw(5.4, 1.95, 0.23, 4),
+    brilliant(0.44, 0.62, 0.82, 2, {
+      ...pink,
+      at: [0, 1.4, 0],
+      turn: [0, 0.3, 0.1],
+    }),
+    // Des éclats restés en suspens autour d'elle.
+    ...ring(6, 0.56, 1.7).map(([x, z], i) =>
+      brilliant(0.055 + hash(i, 3) * 0.03, 0.09, 0.13, i, {
+        ...pink,
+        glow: 0.55,
+        at: [x, 0.86 + hash(i, 5) * 1.05, z],
+        turn: [hash(i, 6), i, hash(i, 7)],
+      }),
+    ),
+    // La lueur qu'elle laisse dans la roche.
+    drum(0.3, 0.36, 0.05, 24, {
+      color: '#ff8ae6',
+      glow: 0.85,
+      at: [0, 0.41, 0],
+    }),
+    ...ring(7, 0.33, 2.1).map(([x, z], i) =>
+      crag(0.1 + hash(i, 8) * 0.04, i + 3, { ...NIGHT, at: [x, 0.4, z] }),
+    ),
+    ...points(
+      [
+        [0.02, 0.7, 0.07, 0.36, 0.5, CYAN],
+        [-0.66, 0.1, 0.06, 0.3, 0.5, CYAN],
+      ],
+      0.32,
+      0.1,
+    ),
+    ...rubble(NIGHT, 9, 0.76),
+  ])
 }
 
 // ── Sable ────────────────────────────────────────────────────────────────────

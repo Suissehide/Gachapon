@@ -39,15 +39,19 @@ function drawCardFace(
   }
   ctx.restore()
 
-  // Un filet blanc et ses coins, au ras de la monture.
-  ctx.lineWidth = 2
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)'
-  roundRect(ctx, 11, 9)
+  // Double filet blanc et coins.
+  ctx.lineWidth = 3
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'
+  roundRect(ctx, 14, 8)
   ctx.stroke()
-  ctx.lineWidth = 4
-  ctx.strokeStyle = 'rgba(255,255,255,0.8)'
-  const a = 11
-  const l = 24
+  ctx.lineWidth = 2
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)'
+  roundRect(ctx, 22, 6)
+  ctx.stroke()
+  ctx.lineWidth = 5
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+  const a = 14
+  const l = 26
   for (const [x, y, dx, dy] of [
     [a, a, 1, 1],
     [FACE_W - a, a, -1, 1],

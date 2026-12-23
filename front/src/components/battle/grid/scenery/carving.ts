@@ -353,3 +353,91 @@ export function gem(
   setTones(geo, tones)
   return paint(geo, { flat: true, ...p })
 }
+
+type Husk = {
+  /** Contour de la coupe, dans la direction `a` (0 : vers +x, tour vers +y). */
+  outline: (a: number) => readonly [number, number]
+  /** Du dos vers le cœur : part du contour, et profondeur. */
+  rows: readonly (readonly [number, number])[]
+  /** Ce que le relief ajoute au rayon, selon le point. */
+  bump?: (v: Vector3) => number
+  shade?: (v: Vector3) => number
+  sides?: number
+}
+
+/** Une coque posée de face, sculptée en anneaux : croûte, tranche ou creux. */
+export function husk(
+  { outline, rows, bump, shade, sides = 64 }: Husk,
+  p: Paint,
+): BufferGeometry {
+  const position: number[] = []
+  const tones: number[] = []
+  const index: number[] = []
+  const v = new Vector3()
+  rows.forEach(([k, z], i) => {
+    for (let j = 0; j < sides; j++) {
+      const [x, y] = outline((j / sides) * TAU)
+      v.set(x * k, y * k, z)
+      const swell = bump ? 1 + bump(v) : 1
+      position.push(v.x * swell, v.y * swell, v.z * swell)
+      tones.push(shade ? shade(v) : 1)
+      if (i < rows.length - 1) {
+        const [a, next] = [i * sides + j, i * sides + ((j + 1) % sides)]
+        index.push(a, next, a + sides, next, next + sides, a + sides)
+      }
+    }
+  })
+  const geo = new BufferGeometry()
+  geo.setAttribute('position', new Float32BufferAttribute(position, 3))
+  geo.setIndex(index)
+  setTones(geo, tones)
+  geo.computeVertexNormals()
+  return paint(geo, p)
+}
+
+/** Une pierre taillée en brillant : couronne, ceinture et culasse à facettes. */
+export function brilliant(
+  r: number,
+  up: number,
+  down: number,
+  seed: number,
+  p: Paint,
+): BufferGeometry {
+  const SIDES = 8
+  const row = (k: number, y: number, turn: number) =>
+    Array.from({ length: SIDES }, (_, i) => {
+      const a = ((i + turn) / SIDES) * TAU
+      return new Vector3(Math.sin(a) * r * k, y, Math.cos(a) * r * k)
+    })
+  const crown = row(0.62, up * 0.55, 0)
+  const girdle = row(1, 0, 0.5)
+  const pavilion = row(0.6, -down * 0.48, 1)
+  const [top, bottom] = [new Vector3(0, up, 0), new Vector3(0, -down, 0)]
+  const position: number[] = []
+  const tones: number[] = []
+  const facet = (k: number, ...vs: Vector3[]) => {
+    const tone = 0.7 + hash(k, position.length, seed) * 0.75
+    for (const v of vs) {
+      position.push(...v.toArray())
+      tones.push(tone)
+    }
+  }
+  for (let i = 0; i < SIDES; i++) {
+    const n = (i + 1) % SIDES
+    facet(1, crown[i], crown[n], top)
+    facet(2, girdle[i], crown[n], crown[i])
+    facet(3, girdle[i], girdle[n], crown[n])
+    facet(4, pavilion[i], girdle[n], girdle[i])
+    facet(5, pavilion[i], pavilion[n], girdle[n])
+    facet(6, bottom, pavilion[n], pavilion[i])
+  }
+  const geo = new BufferGeometry()
+  geo.setAttribute('position', new Float32BufferAttribute(position, 3))
+  geo.computeVertexNormals()
+  setTones(geo, tones)
+  return paint(geo, { flat: true, ...p })
+}
+
+/** Le relief de la roche, pour les formes composées ailleurs. */
+export const roughness = (v: Vector3, scale: number, seed: number) =>
+  relief(v, scale, seed) - 0.5
