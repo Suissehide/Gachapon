@@ -7,7 +7,7 @@ import {
 
 import type { BoardTheme } from '../boardThemes.ts'
 import { fbm } from './noise.ts'
-import { bankOf } from './waters.ts'
+import { currentOf } from './waters.ts'
 
 /** Un point au sol : [x, z]. */
 export type Spot = readonly [number, number]
@@ -70,7 +70,7 @@ export function groundOf(
   reach = 7,
 ): Ground {
   const island = theme.outer < LIQUID_TOP
-  const bank = theme.waters ? bankOf(theme.waters, reach) : null
+  const bank = theme.waters ? currentOf(theme.waters.courses, reach) : null
   return (x, z) => {
     const d = distanceTo(x, z, land)
     if (d <= 0) {
@@ -98,7 +98,7 @@ export function groundOf(
     }
     if (bank) {
       const meander = (fbm(x * 0.35 + 5, z * 0.35 + 60, 3) - 0.5) * 1.7
-      const wet = smooth(0.5, -0.75, bank(x, z) + meander)
+      const wet = smooth(0.5, -0.75, bank(x, z).bank + meander)
       level = mix(level, LIQUID_TOP - 1.25, wet * smooth(0.5, 1.3, d))
     }
     let y = mix(LAND_TOP, level, smooth(0.1, 0.72, ragged))
@@ -117,12 +117,20 @@ const spread = (i: number) => {
 }
 
 /** Le terrain peint au sommet, et la nappe qui en remplit les creux. */
-export function buildTerrain(theme: BoardTheme, ground: Ground, land: Spot[]) {
+export function buildTerrain(
+  theme: BoardTheme,
+  ground: Ground,
+  land: Spot[],
+  reach: number,
+) {
+  const current = theme.waters && currentOf(theme.waters.courses, reach)
   const side = STEPS + 1
   const count = side * side
   const position = new Float32Array(count * 3)
   const surface = new Float32Array(count * 3)
   const depth = new Float32Array(count)
+  // Le fil du courant : chemin, écart, et 1 dans une rivière. Ailleurs, le sol.
+  const course = new Float32Array(count * 3)
   const index: number[] = []
   for (let i = 0; i < side; i++) {
     for (let j = 0; j < side; j++) {
@@ -133,6 +141,12 @@ export function buildTerrain(theme: BoardTheme, ground: Ground, land: Spot[]) {
       position.set([x, y, z], k * 3)
       surface.set([x, LIQUID_TOP, z], k * 3)
       depth[k] = LIQUID_TOP - y
+      const flow = y < LIQUID_TOP + 0.5 && current?.(x, z)
+      if (flow && flow.bank < 2) {
+        course.set([flow.along, flow.across, 1], k * 3)
+      } else {
+        course.set([x, z, 0], k * 3)
+      }
       if (i < STEPS && j < STEPS) {
         index.push(k, k + side, k + 1, k + 1, k + side, k + side + 1)
       }
@@ -173,6 +187,7 @@ export function buildTerrain(theme: BoardTheme, ground: Ground, land: Spot[]) {
   const liquid = new BufferGeometry()
   liquid.setAttribute('position', new Float32BufferAttribute(surface, 3))
   liquid.setAttribute('depth', new Float32BufferAttribute(depth, 1))
+  liquid.setAttribute('course', new Float32BufferAttribute(course, 3))
   liquid.setIndex(soil.index)
   return { soil, liquid }
 }

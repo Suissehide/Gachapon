@@ -180,32 +180,4 @@ export const snow = (): PropSet => ({
   shore: [reeds('#8a7a5c', '#e2d8bd', '#c9a27a')],
   bridge: bridge({ color: '#6d4c38', top: '#a87d5c', cap: SNOW }, false),
   landmark: cabin(),
-  blocker: model(2.2, [
-    blob(0.8, 4, 0.04, {
-      color: '#c4dcee',
-      top: SNOW,
-      at: [0, 0.12, 0],
-      size: [1.05, 0.38, 1.05],
-    }),
-    ...(
-      [
-        [0, 0, 0.36, 2.2, 0.08],
-        [0.44, 0.08, 0.26, 1.6, 0.45],
-        [-0.4, 0.16, 0.25, 1.4, 0.5],
-        [0.1, 0.46, 0.2, 1.05, 0.5],
-      ] as const
-    ).map(([x, z, r, h, lean]) =>
-      shard(
-        r,
-        h,
-        {
-          ...ICE,
-          glow: 0.06,
-          at: [x, 0, z],
-          turn: [z * lean, x * 4, -x * lean],
-        },
-        5,
-      ),
-    ),
-  ]),
 })

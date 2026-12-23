@@ -19,12 +19,12 @@ export type Waters = {
   bridge?: number
 }
 
-type Reach = { x: number; z: number; half: number }
+type Reach = { x: number; z: number; half: number; run: number }
 
 /** Relevés entre deux points d'un cours. */
 const SAMPLES = 9
 
-const traceOf = (course: readonly CoursePoint[], reach: number) =>
+export const traceOf = (course: readonly CoursePoint[], reach: number) =>
   new CatmullRomCurve3(
     course.map(([angle, beyond, half]) => {
       const a = (angle * Math.PI) / 180
@@ -41,18 +41,33 @@ const traceOf = (course: readonly CoursePoint[], reach: number) =>
     'centripetal',
   )
 
-/** Distance à la rive la plus proche : négative dans l'eau. */
-export function bankOf(
-  { courses }: Waters,
+/** Où l'on est par rapport au cours le plus proche. */
+export type Current = {
+  /** Distance à la rive : négative dans l'eau. */
+  bank: number
+  /** Chemin parcouru depuis la source. */
+  along: number
+  /** Écart au fil de l'eau, d'un côté ou de l'autre. */
+  across: number
+}
+
+export function currentOf(
+  courses: Waters['courses'],
   reach: number,
-): (x: number, z: number) => number {
-  const traces = courses.map((course) =>
-    traceOf(course, reach)
+): (x: number, z: number) => Current {
+  const traces = courses.map((course) => {
+    let run = 0
+    let last: Reach | null = null
+    return traceOf(course, reach)
       .getPoints((course.length - 1) * SAMPLES)
-      .map((p): Reach => ({ x: p.x, z: p.z, half: p.y })),
-  )
+      .map((p) => {
+        run += last ? Math.hypot(p.x - last.x, p.z - last.z) : 0
+        last = { x: p.x, z: p.z, half: p.y, run }
+        return last
+      })
+  })
   return (x, z) => {
-    let best = 99
+    const best: Current = { bank: 99, along: 0, across: 0 }
     for (const trace of traces) {
       for (let i = 1; i < trace.length; i++) {
         const [a, b] = [trace[i - 1], trace[i]]
@@ -60,7 +75,12 @@ export function bankOf(
         const along = ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)
         const t = Math.min(1, Math.max(0, along))
         const off = Math.hypot(x - a.x - dx * t, z - a.z - dz * t)
-        best = Math.min(best, off - a.half - (b.half - a.half) * t)
+        const bank = off - a.half - (b.half - a.half) * t
+        if (bank < best.bank) {
+          best.bank = bank
+          best.along = a.run + (b.run - a.run) * t
+          best.across = off * Math.sign((x - a.x) * dz - (z - a.z) * dx)
+        }
       }
     }
     return best

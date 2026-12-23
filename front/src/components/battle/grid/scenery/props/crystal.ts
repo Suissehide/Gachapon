@@ -1,4 +1,4 @@
-import { blob, limb, rock } from '../modeling.ts'
+import { blob, limb, rock, shard } from '../modeling.ts'
 import {
   boulder,
   crystals,
@@ -100,42 +100,56 @@ export const crystal = (): PropSet => ({
       ),
     ),
   ],
-  landmark: model(4.4, [
-    ...ring(8, 1.35).map(([x, z], i) =>
-      rock(0.7 + (i % 3) * 0.16, i + 4, {
-        color: '#33265f',
-        top: '#7f6cc0',
-        at: [x, 0.1, z],
-      }),
-    ),
-    ...crystals(
-      [
-        [0, 0, 0.62, 4.4, 0.05, CYAN],
-        [0.75, 0.1, 0.42, 3, 0.35, VIOLET],
-        [-0.72, 0.2, 0.4, 2.7, 0.4, PINK],
-        [0.2, 0.75, 0.34, 2.1, 0.45, CYAN],
-        [-0.3, -0.7, 0.36, 3.1, 0.35, VIOLET],
-        [1.1, 0.6, 0.24, 1.6, 0.5, PINK],
-        [-1.05, 0.65, 0.22, 1.4, 0.5, CYAN],
-      ],
-      0.3,
-    ),
-  ]),
-  blocker: model(2.4, [
-    rock(0.6, 8, {
-      color: '#3f3170',
-      top: '#8a78c8',
-      at: [0, 0.18, 0],
-      size: [1.2, 0.7, 1.2],
-    }),
-    ...crystals(
-      [
-        [0, 0, 0.34, 2.4, 0.1, CYAN],
-        [0.42, 0.1, 0.24, 1.7, 0.6, PINK],
-        [-0.4, 0.14, 0.23, 1.5, 0.7, VIOLET],
-        [0.06, 0.46, 0.18, 1.15, 0.7, CYAN],
-      ],
-      0.28,
-    ),
-  ]),
+  landmark: model(
+    4.4,
+    [
+      ...ring(8, 1.35).map(([x, z], i) =>
+        rock(0.7 + (i % 3) * 0.16, i + 4, {
+          color: '#33265f',
+          top: '#7f6cc0',
+          at: [x, 0.1, z],
+        }),
+      ),
+      ...crystals(
+        [
+          [0, 0, 0.62, 4.4, 0.05, CYAN],
+          [0.75, 0.1, 0.42, 3, 0.35, VIOLET],
+          [-0.72, 0.2, 0.4, 2.7, 0.4, PINK],
+          [0.2, 0.75, 0.34, 2.1, 0.45, CYAN],
+          [-0.3, -0.7, 0.36, 3.1, 0.35, VIOLET],
+          [1.1, 0.6, 0.24, 1.6, 0.5, PINK],
+          [-1.05, 0.65, 0.22, 1.4, 0.5, CYAN],
+        ],
+        0.3,
+      ),
+    ],
+    false,
+    undefined,
+    [
+      {
+        id: 'orbit',
+        count: 7,
+        parts: [
+          {
+            geometry: shard(0.09, 0.42, {
+              color: CYAN,
+              top: '#d8fbff',
+              glow: 0.5,
+            }),
+          },
+        ],
+        // Des éclats en orbite, montant et descendant autour du grand cristal.
+        pose: (i, t, out) => {
+          const a = t * 0.45 + (i / 7) * Math.PI * 2
+          const r = 1.55 + (i % 3) * 0.28
+          out.x = Math.cos(a) * r
+          out.z = Math.sin(a) * r
+          out.y = 2.5 + (i % 3) * 0.55 + Math.sin(t * 0.9 + i * 1.7) * 0.28
+          out.yaw = t * 1.2 + i
+          out.roll = 0.35
+          out.size = 0.8 + (i % 2) * 0.45
+        },
+      },
+    ],
+  ),
 })

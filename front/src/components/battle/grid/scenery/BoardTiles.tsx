@@ -10,7 +10,7 @@ import {
 
 import type { BoardTheme } from '../boardThemes.ts'
 import { groundedMaterial } from './materials.ts'
-import { propsOf } from './props.ts'
+import { blockersOf } from './props.ts'
 import type { Spot } from './terrain.ts'
 
 /** Dessus d'une case : là où se posent les cartes. */
@@ -134,11 +134,14 @@ export function Tile({
 /** Une case bloquée : un obstacle sur sa dalle, que personne ne traverse. */
 export function Obstacle({
   spot: [x, z],
+  index,
   turn,
   theme,
   materialOf,
 }: {
   spot: Spot
+  /** Rang de l'obstacle : deux voisins n'ont pas le même modèle. */
+  index: number
   turn: number
   theme: BoardTheme
   materialOf: (color: string) => MeshStandardMaterial
@@ -149,6 +152,8 @@ export function Obstacle({
     [],
   )
   useEffect(() => () => material.dispose(), [material])
+  const models = blockersOf(theme.id)
+  const model = models[index % models.length]
   return (
     <group position={[x, 0, z]}>
       <mesh
@@ -158,10 +163,11 @@ export function Obstacle({
         receiveShadow
       />
       <mesh
-        geometry={propsOf(theme.id).blocker.geometry}
+        geometry={model.geometry}
         material={material}
         dispose={null}
-        rotation-y={turn}
+        // Un modèle qui a une façade la tourne vers la caméra.
+        rotation-y={model.faces ? turn * 0.12 - 1.1 : turn}
         castShadow
         receiveShadow
       />

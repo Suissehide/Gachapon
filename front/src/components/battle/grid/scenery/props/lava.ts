@@ -6,7 +6,7 @@ import {
 } from 'three'
 
 import { blob, drum, isFine, limb, paint, rock } from '../modeling.ts'
-import { fbm } from '../noise.ts'
+import { fbm, hash } from '../noise.ts'
 import {
   boulder,
   model,
@@ -178,6 +178,24 @@ const volcano = (): PropModel =>
     ],
     false,
     { at: [0, PEAK - 0.3, 0], size: 1.5, color: '#8f7d7a' },
+    [
+      {
+        id: 'ember',
+        count: 22,
+        parts: [{ geometry: rock(0.09, 5, { ...EMBER, glow: 0.9 }) }],
+        // Des bombes de lave, lancées du cratère : une simple parabole.
+        pose: (i, t, out) => {
+          const u = (t * (0.42 + hash(i, 1) * 0.2) + hash(i, 2)) % 1
+          const a = hash(i, 3) * Math.PI * 2
+          const reach = 0.5 + hash(i, 4) * 1.9
+          out.x = Math.cos(a) * u * reach
+          out.z = Math.sin(a) * u * reach
+          out.y = PEAK - 0.6 + u * (4.6 + hash(i, 5) * 1.6) - u * u * 7.4
+          out.pitch = t * 5 + i
+          out.size = (0.5 + hash(i, 6) * 0.9) * (1 - u ** 4)
+        },
+      },
+    ],
   )
 
 export const lava = (): PropSet => ({
@@ -215,23 +233,4 @@ export const lava = (): PropSet => ({
     model(0.1, [rock(0.07, 2, { ...EMBER, at: [0, 0.02, 0] })]),
   ],
   landmark: volcano(),
-  blocker: model(2.2, [
-    ...basalt([
-      [0, 0, 2.2],
-      [0.46, 0.05, 1.75],
-      [-0.42, 0.2, 1.45],
-      [0.18, 0.46, 1.1],
-      [-0.22, -0.42, 1.85],
-      [0.3, -0.42, 1.4],
-    ]),
-    ...ring(5, 0.62, 0.5).map(([x, z], i) =>
-      blob(
-        0.13,
-        i,
-        0.12,
-        { ...EMBER, at: [x, 0.12, z], size: [1.3, 0.6, 1.3] },
-        1,
-      ),
-    ),
-  ]),
 })

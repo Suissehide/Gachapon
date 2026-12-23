@@ -116,27 +116,4 @@ export const stone = (): PropSet => ({
   afloat: [lilies('#4d7f45', '#9dbf6a', '#fff4e0')],
   bridge: bridge({ ...STONE, cap: '#a9b27c' }, true),
   landmark: gate(),
-  blocker: model(2, [
-    box(1.15, 0.24, 1.15, { ...STONE, at: [0, 0.2, 0] }),
-    pillar(0.44, 0.5, 1.3, {
-      ...STONE,
-      at: [0, 0.95, 0],
-    }),
-    rock(0.42, 6, { ...STONE, at: [0, 1.65, 0], size: [1.1, 0.6, 1.1] }),
-    pillar(0.26, 0.28, 0.75, {
-      ...STONE,
-      at: [0.52, 0.34, 0.46],
-      turn: [Math.PI / 2, 0, 0.8],
-    }),
-    box(0.4, 0.34, 0.36, {
-      ...STONE,
-      at: [-0.52, 0.26, 0.46],
-      turn: [0, 0.6, 0.1],
-    }),
-    foliage(0.22, 2, 0.1, {
-      ...IVY,
-      at: [-0.2, 0.9, 0.42],
-      size: [0.9, 1.8, 0.6],
-    }),
-  ]),
 })

@@ -2,6 +2,7 @@
 // des arbres mauves, et pour seule chaleur les bougies et les vitraux.
 import { type BufferGeometry, TorusGeometry } from 'three'
 
+import { circling } from '../life.ts'
 import {
   blob,
   box,
@@ -248,68 +249,85 @@ const chapel = (): PropModel => {
     box(w, 0.03, 0.04, { ...IRON, at: [x, y + h * 0.42, z + 0.08] }),
   ]
   const [tx, tz] = [-1.35, 0.15]
-  return model(4.9, [
-    box(4, 0.2, 2.4, { ...SLATE, cap: MOSS, at: [0.1, -0.02, 0] }),
-    // La nef.
-    box(2.5, 1.35, 1.6, { ...SLATE, at: [0.35, 0.72, 0] }),
-    gable(2.45, 1.15, 1.62, { ...SLATE, at: [0.35, 1.38, 0] }),
-    ...[-1, 1].map((s) =>
-      box(2.7, 0.09, 1.5, {
-        ...ROOF,
-        at: [0.35, 2.02, s * 0.45],
-        turn: [s * 0.94, 0, 0],
-      }),
-    ),
-    box(2.74, 0.1, 0.12, { ...ROOF, at: [0.35, 2.62, 0] }),
-    // Contreforts et vitraux.
-    ...[-0.4, 0.43, 1.26].flatMap((x) => [
-      box(0.17, 1.1, 0.34, { ...SLATE, at: [x, 0.6, 0.88] }),
-      box(0.19, 0.12, 0.4, {
-        ...SLATE,
-        cap: MOSS,
-        at: [x, 1.18, 0.88],
-        turn: [0.5, 0, 0],
-      }),
-    ]),
-    ...window(0.03, 0.42, 0.8, 0.3, 0.75),
-    ...window(0.83, 0.42, 0.8, 0.3, 0.75),
-    // Le clocher et sa flèche.
-    box(1.02, 3, 1.02, { ...SLATE, at: [tx, 1.5, tz] }),
-    ...[0.95, 2.1, 3].map((y) =>
-      box(1.12, 0.1, 1.12, { ...SLATE, at: [tx, y, tz] }),
-    ),
-    arch(0.56, 0.95, 0.1, { ...WOOD, at: [tx, 0.08, tz + 0.52] }),
-    ...window(tx, 2.25, tz + 0.5, 0.3, 0.6),
-    ...window(tx, 1.2, tz + 0.5, 0.24, 0.6),
-    ...[-1, 1].flatMap((sx) =>
-      [-1, 1].map((sz) =>
-        cone(0.12, 0.42, 4, {
+  return model(
+    4.9,
+    [
+      box(4, 0.2, 2.4, { ...SLATE, cap: MOSS, at: [0.1, -0.02, 0] }),
+      // La nef.
+      box(2.5, 1.35, 1.6, { ...SLATE, at: [0.35, 0.72, 0] }),
+      gable(2.45, 1.15, 1.62, { ...SLATE, at: [0.35, 1.38, 0] }),
+      ...[-1, 1].map((s) =>
+        box(2.7, 0.09, 1.5, {
           ...ROOF,
-          flat: true,
-          at: [tx + sx * 0.46, 3.25, tz + sz * 0.46],
-          turn: [0, Math.PI / 4, 0],
+          at: [0.35, 2.02, s * 0.45],
+          turn: [s * 0.94, 0, 0],
         }),
       ),
-    ),
-    cone(0.66, 1.75, 8, { ...ROOF, flat: true, at: [tx, 3.92, tz] }),
-    blob(0.06, 1, 0, { ...CANDLE, glow: 0.3, at: [tx, 4.82, tz] }, 2),
-    // Le chevet s'est écroulé.
-    rock(0.42, 3, { ...SLATE, cap: MOSS, at: [1.75, 0.18, 0.4] }),
-    rock(0.3, 7, { ...SLATE, cap: MOSS, at: [2.05, 0.05, 0.85] }),
-    rock(0.24, 12, { ...SLATE, cap: MOSS, at: [1.55, 0.05, 1.05] }),
-    foliage(0.3, 2, 0.1, {
-      ...IVY,
-      at: [1.5, 1.1, 0.78],
-      size: [0.8, 1.9, 0.4],
-    }),
-    foliage(0.24, 5, 0.1, {
-      ...IVY,
-      at: [tx - 0.4, 0.9, tz + 0.5],
-      size: [0.7, 2, 0.4],
-    }),
-    ...candles(tx - 0.42, 1.0),
-    ...candles(tx + 0.5, 1.02),
-  ])
+      box(2.74, 0.1, 0.12, { ...ROOF, at: [0.35, 2.62, 0] }),
+      // Contreforts et vitraux.
+      ...[-0.4, 0.43, 1.26].flatMap((x) => [
+        box(0.17, 1.1, 0.34, { ...SLATE, at: [x, 0.6, 0.88] }),
+        box(0.19, 0.12, 0.4, {
+          ...SLATE,
+          cap: MOSS,
+          at: [x, 1.18, 0.88],
+          turn: [0.5, 0, 0],
+        }),
+      ]),
+      ...window(0.03, 0.42, 0.8, 0.3, 0.75),
+      ...window(0.83, 0.42, 0.8, 0.3, 0.75),
+      // Le clocher et sa flèche.
+      box(1.02, 3, 1.02, { ...SLATE, at: [tx, 1.5, tz] }),
+      ...[0.95, 2.1, 3].map((y) =>
+        box(1.12, 0.1, 1.12, { ...SLATE, at: [tx, y, tz] }),
+      ),
+      arch(0.56, 0.95, 0.1, { ...WOOD, at: [tx, 0.08, tz + 0.52] }),
+      ...window(tx, 2.25, tz + 0.5, 0.3, 0.6),
+      ...window(tx, 1.2, tz + 0.5, 0.24, 0.6),
+      ...[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sz) =>
+          cone(0.12, 0.42, 4, {
+            ...ROOF,
+            flat: true,
+            at: [tx + sx * 0.46, 3.25, tz + sz * 0.46],
+            turn: [0, Math.PI / 4, 0],
+          }),
+        ),
+      ),
+      cone(0.66, 1.75, 8, { ...ROOF, flat: true, at: [tx, 3.92, tz] }),
+      blob(0.06, 1, 0, { ...CANDLE, glow: 0.3, at: [tx, 4.82, tz] }, 2),
+      // Le chevet s'est écroulé.
+      rock(0.42, 3, { ...SLATE, cap: MOSS, at: [1.75, 0.18, 0.4] }),
+      rock(0.3, 7, { ...SLATE, cap: MOSS, at: [2.05, 0.05, 0.85] }),
+      rock(0.24, 12, { ...SLATE, cap: MOSS, at: [1.55, 0.05, 1.05] }),
+      foliage(0.3, 2, 0.1, {
+        ...IVY,
+        at: [1.5, 1.1, 0.78],
+        size: [0.8, 1.9, 0.4],
+      }),
+      foliage(0.24, 5, 0.1, {
+        ...IVY,
+        at: [tx - 0.4, 0.9, tz + 0.5],
+        size: [0.7, 2, 0.4],
+      }),
+      ...candles(tx - 0.42, 1.0),
+      ...candles(tx + 0.5, 1.02),
+    ],
+    false,
+    undefined,
+    [
+      // Des chauves-souris autour du clocher.
+      circling(
+        'bat',
+        {
+          body: { color: '#1d1a2a', top: '#4a4266' },
+          wing: { color: '#2a2440', top: '#5d5388' },
+          beak: '#1d1a2a',
+        },
+        { count: 7, radius: 1.9, height: 3.7, speed: 1.05, beat: 7, size: 0.8 },
+      ),
+    ],
+  )
 }
 
 export const shadow = (): PropSet => ({
@@ -342,26 +360,4 @@ export const shadow = (): PropSet => ({
   afloat: [lilies('#2f6670', '#74b3a8', '#d9c4ff')],
   bridge: bridge({ ...SLATE, cap: MOSS }, true),
   landmark: chapel(),
-  // Un caveau moussu, sa porte close et deux bougies.
-  blocker: model(1.95, [
-    box(1.2, 0.18, 1.1, { ...SLATE, cap: MOSS, at: [0, 0.2, 0] }),
-    box(0.94, 0.95, 0.84, { ...SLATE, at: [0, 0.74, 0] }),
-    gable(1.02, 0.52, 1.14, {
-      ...SLATE,
-      cap: MOSS,
-      at: [0, 1.2, 0],
-      turn: [0, Math.PI / 2, 0],
-    }),
-    arch(0.46, 0.74, 0.08, { ...IRON, at: [0, 0.28, 0.43] }),
-    ...[-0.4, 0.4].map((x) =>
-      drum(0.07, 0.08, 0.92, 12, { ...SLATE, at: [x, 0.74, 0.46] }),
-    ),
-    blob(0.09, 1, 0, { ...WISP, at: [0, 1.4, 0.56], size: [1, 1, 0.4] }, 3),
-    ...candles(-0.42, 0.62).map((g) => g.translate(0, 0.28, 0)),
-    foliage(0.2, 4, 0.1, {
-      ...IVY,
-      at: [0.44, 0.85, 0.34],
-      size: [0.6, 1.9, 0.7],
-    }),
-  ]),
 })

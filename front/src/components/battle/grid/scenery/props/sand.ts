@@ -1,5 +1,6 @@
 import { type BufferGeometry, Color } from 'three'
 
+import { circling } from '../life.ts'
 import {
   blob,
   box,
@@ -23,7 +24,6 @@ import {
   petals,
   reeds,
   ring,
-  stack,
 } from './shared.ts'
 
 const CACTUS = { color: '#4a8a4c', top: '#93c46c' }
@@ -170,53 +170,77 @@ const pyramid = (): PropModel => {
       turn: [0, Math.PI / 4, 0],
     }),
   ]
-  return model(3.9, [
-    ...blocks,
-    cap(smoothFrom, top - 0.12, 0.05, { color: '#eed6a6', top: '#fbeecb' }),
-    cap(top - 0.14, top + 0.36, 0.07, gold),
-    // L'entrée : deux jambages, un linteau à corniche, le seuil dans l'ombre.
-    box(1.5, 1.25, 0.75, { ...stone, at: [0, 0.55, front - 0.12] }),
-    box(0.62, 0.95, 0.1, { color: '#3b2618', at: [0, 0.45, front + 0.25] }),
-    ...[-0.46, 0.46].map((x) =>
-      box(0.24, 1.05, 0.26, {
+  return model(
+    3.9,
+    [
+      ...blocks,
+      cap(smoothFrom, top - 0.12, 0.05, { color: '#eed6a6', top: '#fbeecb' }),
+      cap(top - 0.14, top + 0.36, 0.07, gold),
+      // L'entrée : deux jambages, un linteau à corniche, le seuil dans l'ombre.
+      box(1.5, 1.25, 0.75, { ...stone, at: [0, 0.55, front - 0.12] }),
+      box(0.62, 0.95, 0.1, { color: '#3b2618', at: [0, 0.45, front + 0.25] }),
+      ...[-0.46, 0.46].map((x) =>
+        box(0.24, 1.05, 0.26, {
+          color: '#e2bb7f',
+          top: '#f7e0b0',
+          at: [x, 0.5, front + 0.3],
+        }),
+      ),
+      box(1.36, 0.2, 0.34, {
         color: '#e2bb7f',
         top: '#f7e0b0',
-        at: [x, 0.5, front + 0.3],
+        at: [0, 1.1, front + 0.3],
       }),
-    ),
-    box(1.36, 0.2, 0.34, {
-      color: '#e2bb7f',
-      top: '#f7e0b0',
-      at: [0, 1.1, front + 0.3],
-    }),
-    box(1.6, 0.1, 0.44, {
-      color: '#2f8f8a',
-      top: '#5cc4b5',
-      at: [0, 1.25, front + 0.3],
-    }),
-    blob(0.1, 1, 0, {
-      ...gold,
-      at: [0, 1.11, front + 0.48],
-      size: [1, 1, 0.4],
-    }),
-    ...[0, 1, 2].map((i) =>
-      box(1.1 + i * 0.22, 0.12, 0.3, {
-        ...stone,
-        at: [0, 0.06 - i * 0.1, front + 0.52 + i * 0.24],
+      box(1.6, 0.1, 0.44, {
+        color: '#2f8f8a',
+        top: '#5cc4b5',
+        at: [0, 1.25, front + 0.3],
       }),
-    ),
-    ...obelisk(-1.25),
-    ...obelisk(1.25),
-    // Le sable monte contre les assises.
-    ...ring(9, 2.75, 0.35).map(([x, z], i) =>
-      blob(0.8, i, 0.05, {
-        color: '#e6bf78',
-        top: '#f4d996',
-        at: [x, -0.24, z],
-        size: [1.5, 0.42, 1.2],
+      blob(0.1, 1, 0, {
+        ...gold,
+        at: [0, 1.11, front + 0.48],
+        size: [1, 1, 0.4],
       }),
-    ),
-  ])
+      ...[0, 1, 2].map((i) =>
+        box(1.1 + i * 0.22, 0.12, 0.3, {
+          ...stone,
+          at: [0, 0.06 - i * 0.1, front + 0.52 + i * 0.24],
+        }),
+      ),
+      ...obelisk(-1.25),
+      ...obelisk(1.25),
+      // Le sable monte contre les assises.
+      ...ring(9, 2.75, 0.35).map(([x, z], i) =>
+        blob(0.8, i, 0.05, {
+          color: '#e6bf78',
+          top: '#f4d996',
+          at: [x, -0.24, z],
+          size: [1.5, 0.42, 1.2],
+        }),
+      ),
+    ],
+    false,
+    undefined,
+    [
+      circling(
+        'vulture',
+        {
+          body: { color: '#4a382e', top: '#7a6350' },
+          wing: { color: '#3d2f28', top: '#8a725c' },
+          beak: '#e0b060',
+          span: 0.85,
+        },
+        {
+          count: 3,
+          radius: 3.6,
+          height: 3.3,
+          speed: 0.34,
+          beat: 1.6,
+          size: 1.5,
+        },
+      ),
+    ],
+  )
 }
 
 export const sand = (): PropSet => ({
@@ -274,5 +298,4 @@ export const sand = (): PropSet => ({
   shore: [palm(), reeds('#7d9a45', '#d3d67a'), reeds('#5f9448', '#b5d368')],
   afloat: [lilies('#4a9455', '#a5d873', '#ffffff')],
   landmark: pyramid(),
-  blocker: model(2, stack('#a5603a', '#eebf84', '#f4d694')),
 })

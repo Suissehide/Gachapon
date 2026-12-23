@@ -3,6 +3,7 @@ import type { BufferGeometry } from 'three'
 
 import type { ThemeId } from '../boardThemes.ts'
 import { modelAt } from './modeling.ts'
+import { BLOCKERS } from './props/blockers.ts'
 import { crystal } from './props/crystal.ts'
 import { lava } from './props/lava.ts'
 import { meadow } from './props/meadow.ts'
@@ -22,6 +23,15 @@ const BUILDERS: Record<ThemeId, () => PropSet> = {
   sand,
   stone,
   shadow,
+}
+
+const blockers = new Map<ThemeId, PropModel[]>()
+
+/** Les obstacles d'un décor, bâtis au premier usage puis gardés. */
+export function blockersOf(id: ThemeId): PropModel[] {
+  const made = blockers.get(id) ?? BLOCKERS[id]()
+  blockers.set(id, made)
+  return made
 }
 
 const built = new Map<ThemeId, PropSet>()

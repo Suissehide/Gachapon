@@ -2,7 +2,7 @@
 // relief, la lumière, ce qui remplit les creux et ce qui pousse autour.
 // Les modèles de chaque décor sont dans `scenery/props/`.
 import type { LiquidColors, LiquidKind } from './scenery/materials.ts'
-import type { Waters } from './scenery/waters.ts'
+import type { CoursePoint, Waters } from './scenery/waters.ts'
 
 export type ThemeId =
   | 'meadow'
@@ -52,6 +52,12 @@ export type BoardTheme = {
   sky: { above: string; below: string; power: number }
   /** Brume du lointain, et couleur du bord de l'écran. */
   haze: string
+  /** Force des ombres de nuages qui passent : 0 sous terre ou de nuit. */
+  clouds: number
+  /** Des nappes de brume, ou de neige soufflée, au ras du sol. */
+  mist?: { color: string; opacity: number; drift: number }
+  /** Les trajets gardés libres où roulent les buissons secs. */
+  trails?: readonly (readonly CoursePoint[])[]
   /** Couverture basse au mètre carré : herbe, cailloux, éclats. */
   cover: number
   /** Nombre de grands éléments tentés : une forêt, ou un désert. */
@@ -102,6 +108,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#fff0d2', power: 2.7 },
     sky: { above: '#dcefff', below: '#a8b46a', power: 1.35 },
     haze: '#cfe8dc',
+    clouds: 0.2,
     cover: 1.5,
     woods: 260,
     motes: { color: '#fff6c9', count: 40, size: 0.09, rise: 0.12, drift: 0.35 },
@@ -121,6 +128,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#ffd9b8', power: 2.3 },
     sky: { above: '#e8cfca', below: '#e8805a', power: 1.35 },
     haze: '#8a4030',
+    clouds: 0,
     cover: 0.5,
     woods: 420,
     motes: {
@@ -147,6 +155,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#fff3d6', power: 2.8 },
     sky: { above: '#d6f1ff', below: '#7fd0d0', power: 1.35 },
     haze: '#a9e0ea',
+    clouds: 0.14,
     cover: 0.35,
     woods: 300,
     motes: { color: '#ffffff', count: 30, size: 0.08, rise: 0.2, drift: 0.5 },
@@ -166,6 +175,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#fff4f2', power: 2.5 },
     sky: { above: '#e4ddff', below: '#6ad8f0', power: 1.35 },
     haze: '#3a2a78',
+    clouds: 0,
     cover: 0.6,
     woods: 420,
     motes: {
@@ -216,6 +226,8 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#fff1dc', power: 2.2 },
     sky: { above: '#cfe4ff', below: '#b9d2ea', power: 1.5 },
     haze: '#dcebf6',
+    clouds: 0.16,
+    mist: { color: '#ffffff', opacity: 0.3, drift: 1.1 },
     cover: 0.25,
     woods: 230,
     motes: { color: '#ffffff', count: 160, size: 0.09, rise: -0.7, drift: 0.5 },
@@ -259,6 +271,30 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#ffe9bd', power: 3 },
     sky: { above: '#ffeecb', below: '#e0a868', power: 1.2 },
     haze: '#f6dfae',
+    clouds: 0.13,
+    trails: [
+      [
+        [196, 15, 0.45],
+        [206, 6, 0.45],
+        [232, 1.1, 0.45],
+        [262, 0.7, 0.45],
+        [296, 0.8, 0.45],
+        [330, 1.2, 0.45],
+        [356, 2.6, 0.45],
+        [385, 6, 0.45],
+        [400, 15, 0.45],
+      ],
+      [
+        [176, 15, 0.45],
+        [166, 8, 0.45],
+        [150, 7, 0.45],
+        [120, 6.5, 0.45],
+        [95, 3.6, 0.45],
+        [70, 2.6, 0.45],
+        [45, 3.4, 0.45],
+        [32, 14, 0.45],
+      ],
+    ],
     cover: 0.35,
     woods: 120,
     motes: { color: '#f8e3b0', count: 60, size: 0.07, rise: 0.05, drift: 1.4 },
@@ -301,6 +337,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#ffe8c6', power: 2.6 },
     sky: { above: '#dde6f5', below: '#8f8f78', power: 1.35 },
     haze: '#cdd6d2',
+    clouds: 0.2,
     cover: 0.8,
     woods: 170,
     motes: { color: '#fff2cf', count: 40, size: 0.07, rise: 0.08, drift: 0.3 },
@@ -344,6 +381,8 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
     sun: { color: '#dfe8ff', power: 2.3 },
     sky: { above: '#a9c2e0', below: '#33524e', power: 1.15 },
     haze: '#1a2c36',
+    clouds: 0,
+    mist: { color: '#a9cfe0', opacity: 0.38, drift: 0.25 },
     cover: 0.9,
     woods: 170,
     motes: {

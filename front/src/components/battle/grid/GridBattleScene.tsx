@@ -1499,10 +1499,11 @@ export function GridBattleScene({
           holes={layout.holes}
           reach={layout.reach}
         />
-        {obstacles.map((at) => (
+        {obstacles.map((at, i) => (
           <Obstacle
             key={cellId(at)}
             spot={cellWorld(at)}
+            index={i}
             turn={hash(at.c, at.r) * Math.PI * 2}
             theme={theme}
             materialOf={materialOf}

@@ -6,6 +6,7 @@ import {
   Shape,
 } from 'three'
 
+import type { Actor } from '../life.ts'
 import {
   blade,
   blob,
@@ -32,6 +33,8 @@ export type PropModel = {
   faces?: boolean
   /** Même modèle en plus simple, pour le lointain. */
   far?: BufferGeometry
+  /** Pièces mobiles, posées dans le repère du modèle : ailes d'un moulin. */
+  moving?: Actor[]
   /** Une fumée qui monte de ce point du modèle. */
   smoke?: { at: readonly [number, number, number]; size: number; color: string }
 }
@@ -51,8 +54,6 @@ export type PropSet = {
   bridge?: PropModel
   /** La pièce maîtresse, posée dans un angle libre. */
   landmark: PropModel
-  /** Ce qui bloque une case. */
-  blocker: PropModel
 }
 
 export const model = (
@@ -60,7 +61,8 @@ export const model = (
   parts: BufferGeometry[],
   sways = false,
   smoke?: PropModel['smoke'],
-): PropModel => ({ geometry: fuse(parts), height, sways, smoke })
+  moving?: Actor[],
+): PropModel => ({ geometry: fuse(parts), height, sways, smoke, moving })
 
 export const TAU = Math.PI * 2
 export const ring = (n: number, r: number, phase = 0) =>
@@ -300,24 +302,6 @@ export const boulder = (
     rock(0.28, seed + 4, { color, top, cap, at: [0.52, 0.06, 0.2] }),
     rock(0.18, seed + 7, { color, top, cap, at: [-0.4, 0.02, 0.38] }),
   ])
-
-/** L'empilement qui bloque une case : plus haut qu'une carte. */
-export const stack = (
-  color: string,
-  top: string,
-  cap?: string,
-): BufferGeometry[] => [
-  rock(0.8, 11, { color, top, cap, at: [-0.05, 0.62, 0], size: [1, 0.95, 1] }),
-  rock(0.56, 23, {
-    color,
-    top,
-    cap,
-    at: [0.1, 1.5, -0.06],
-    size: [1.05, 0.85, 1],
-  }),
-  rock(0.36, 31, { color, top, cap, at: [0.52, 0.32, 0.42] }),
-  rock(0.26, 47, { color, top, cap, at: [-0.52, 0.28, 0.46] }),
-]
 
 /** Teinte de la pointe d'un cristal, selon celle de sa base. */
 export const PALE: Record<string, string> = {

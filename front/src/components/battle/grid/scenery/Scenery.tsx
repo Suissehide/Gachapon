@@ -16,8 +16,14 @@ import {
 
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
+import { Actors, Life, Mist } from './Life.tsx'
 import { landmarkSpot, type Placement, type Planting, plant } from './layout.ts'
-import { groundedMaterial, liquidMaterial, sceneTime } from './materials.ts'
+import {
+  groundedMaterial,
+  liquidMaterial,
+  sceneClouds,
+  sceneTime,
+} from './materials.ts'
 import { seeded } from './noise.ts'
 import type { PropModel } from './props/shared.ts'
 import { propsOf } from './props.ts'
@@ -55,7 +61,8 @@ export function Scenery({
       reach,
     )
     return {
-      ...buildTerrain(theme, ground, land),
+      world: { board: board.id, theme, land, reach, ground },
+      ...buildTerrain(theme, ground, land, reach),
       plantings: plant(board, theme, propsOf(theme.id), ground, land, reach),
       soilMaterial: groundedMaterial('#ffffff', { grain: 0.2, painted: true }),
       liquidMaterial: liquidMaterial(theme.liquid, theme.liquidColors),
@@ -68,7 +75,13 @@ export function Scenery({
         grain: 0.13,
         scale: 0.4,
         painted: true,
-        sway: 0.012,
+        sway: 0.018,
+      }),
+      floating: groundedMaterial('#ffffff', {
+        grain: 0.13,
+        scale: 0.4,
+        painted: true,
+        afloat: true,
       }),
     }
   }, [board, theme, land, holes, reach])
@@ -80,9 +93,14 @@ export function Scenery({
       scene.liquidMaterial.dispose()
       scene.still.dispose()
       scene.swaying.dispose()
+      scene.floating.dispose()
     },
     [scene],
   )
+
+  useLayoutEffect(() => {
+    sceneClouds.value = theme.clouds
+  }, [theme])
 
   const calm = useMemo(reducedMotion, [])
   useFrame((_, dt) => {
@@ -118,7 +136,13 @@ export function Scenery({
         <Grove
           key={`${planting.model.geometry.uuid}-${planting.far}`}
           planting={planting}
-          material={planting.model.sways ? scene.swaying : scene.still}
+          material={
+            propsOf(theme.id).afloat?.includes(planting.model)
+              ? scene.floating
+              : planting.model.sways
+                ? scene.swaying
+                : scene.still
+          }
         />
       ))}
       {scene.plantings.map(({ model, at }) =>
@@ -126,6 +150,20 @@ export function Scenery({
           <Smoke key={model.geometry.uuid} smoke={model.smoke} from={at[0]} />
         ) : null,
       )}
+      {scene.plantings.map(({ model, at: [[x, y, z, turn, size]] }) =>
+        model.moving ? (
+          <group
+            key={`moving-${model.geometry.uuid}`}
+            position={[x, y, z]}
+            rotation-y={turn}
+            scale={size}
+          >
+            <Actors actors={model.moving} />
+          </group>
+        ) : null,
+      )}
+      <Life world={scene.world} />
+      {theme.mist && <Mist mist={theme.mist} reach={reach} />}
       <Particles theme={theme} reach={reach} />
     </>
   )
@@ -241,6 +279,7 @@ function Smoke({
         position={[...at]}
         geometry={points.geometry}
         material={points.material}
+        renderOrder={2}
         frustumCulled={false}
         raycast={() => null}
       />
@@ -308,6 +347,7 @@ function Particles({ theme, reach }: { theme: BoardTheme; reach: number }) {
     <points
       geometry={points.geometry}
       material={points.material}
+      renderOrder={2}
       frustumCulled={false}
       raycast={() => null}
     />

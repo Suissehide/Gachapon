@@ -3,7 +3,7 @@ import type { BoardTheme } from '../boardThemes.ts'
 import { seeded } from './noise.ts'
 import { BRIDGE_SPAN, type PropModel, type PropSet } from './props/shared.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
-import { bridgeOf } from './waters.ts'
+import { bridgeOf, currentOf } from './waters.ts'
 
 /** Un modèle posé : [x, y, z, rotation, taille]. */
 export type Placement = readonly [number, number, number, number, number]
@@ -31,7 +31,7 @@ const FIELD_SHARE = 0.62
 const STRIP = { side: 13, front: -42, back: 26 }
 
 /** Vrai si un objet de cette hauteur cacherait une case du plateau. */
-function hidesBoard(x: number, z: number, height: number, land: Spot[]) {
+export function hidesBoard(x: number, z: number, height: number, land: Spot[]) {
   const reach = height * SHADE
   for (let s = 0; s <= reach; s += 0.5) {
     if (distanceTo(x + AWAY[0] * s, z + AWAY[1] * s, land) < 0) {
@@ -88,7 +88,10 @@ export function plant(
     taken.push({ x: at[0], z: at[1], r: span / 2 + 0.7 })
   }
 
+  // Là où roulent les buissons, rien ne pousse.
+  const trail = theme.trails && currentOf(theme.trails, reach)
   const free = (x: number, z: number, r: number) =>
+    !(trail && trail(x, z).bank < r) &&
     taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r)
   const dry = (x: number, z: number) => ground(x, z) > LIQUID_TOP + 0.14
 

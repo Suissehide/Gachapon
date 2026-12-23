@@ -1,0 +1,867 @@
+// Ce qui bouge dans un décor : bêtes, feuilles, bulles, buissons roulants.
+// Chaque acteur est une fonction pure du temps, sans état : elle place la
+// copie `i` à l'instant `t`, et l'horloge arrêtée fige toute la scène.
+import { type BufferGeometry, RingGeometry, Vector3 } from 'three'
+
+import type { BoardTheme, ThemeId } from '../boardThemes.ts'
+import { hidesBoard } from './layout.ts'
+import {
+  blade,
+  blob,
+  cone,
+  drum,
+  fuse,
+  limb,
+  type Paint,
+  paint,
+  rock,
+  shard,
+} from './modeling.ts'
+import { hash, seeded } from './noise.ts'
+import { ring } from './props/shared.ts'
+import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
+import { type CoursePoint, traceOf } from './waters.ts'
+
+/** Où est une copie : l'avant du modèle regarde vers +z. */
+export type Pose = {
+  x: number
+  y: number
+  z: number
+  yaw: number
+  pitch: number
+  roll: number
+  size: number
+  /** Ouverture des ailes, en radians. */
+  flap: number
+}
+
+export type Actor = {
+  id: string
+  count: number
+  parts: {
+    geometry: BufferGeometry
+    /** Une aile : elle bat autour de l'axe du corps, d'un côté ou de l'autre. */
+    wing?: 1 | -1
+  }[]
+  pose: (i: number, t: number, out: Pose) => void
+  /** Un faisceau de lumière : transparent, sans ombre. */
+  beam?: boolean
+}
+
+export type World = {
+  board: string
+  theme: BoardTheme
+  land: Spot[]
+  reach: number
+  ground: Ground
+}
+
+const TAU = Math.PI * 2
+const fract = (v: number) => v - Math.floor(v)
+const smooth = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+/** Naît et s'efface aux deux bouts d'un trajet qui recommence. */
+const fade = (u: number, edge = 0.06) =>
+  smooth(0, edge, u) * smooth(1, 1 - edge, u)
+
+const kept = new Map<string, BufferGeometry>()
+/** Une géométrie bâtie au premier usage, puis gardée. */
+const once = (id: string, build: () => BufferGeometry[]): BufferGeometry => {
+  const made = kept.get(id) ?? fuse(build())
+  kept.set(id, made)
+  return made
+}
+
+// ── Où vivent-ils ? ──────────────────────────────────────────────────────────
+
+/** Des endroits visibles autour du plateau, au sec ou sur le liquide. */
+export function spotsOf(
+  { board, land, reach, ground }: World,
+  count: number,
+  wet: boolean,
+  { near = 0.9, far = 6, height = 0 } = {},
+): Spot[] {
+  const random = seeded(`life-${board}-${wet}-${count}`)
+  const spots: Spot[] = []
+  for (let i = 0; i < 900 && spots.length < count; i++) {
+    const a = random() * TAU
+    const r = reach + near + random() * (far - near)
+    const [x, z] = [Math.cos(a) * r, Math.sin(a) * r]
+    const y = ground(x, z)
+    if (
+      distanceTo(x, z, land) > near &&
+      (wet ? y < LIQUID_TOP - 0.4 : y > LIQUID_TOP + 0.15) &&
+      spots.every(([sx, sz]) => Math.hypot(sx - x, sz - z) > 1.1) &&
+      !hidesBoard(x, z, height, land)
+    ) {
+      spots.push([x, z])
+    }
+  }
+  return spots
+}
+
+const here = new Vector3()
+const ahead = new Vector3()
+
+/** Suit un tracé, à la part `u` de sa longueur, le nez dans la marche. */
+const follow = (points: readonly CoursePoint[], reach: number) => {
+  const trace = traceOf(points, reach)
+  const length = trace.getLength()
+  return {
+    length,
+    at(u: number, out: Pose, aside = 0) {
+      trace.getPointAt(Math.min(0.995, Math.max(0, u)), here)
+      trace.getPointAt(Math.min(1, Math.max(0, u) + 0.005), ahead)
+      out.yaw = Math.atan2(ahead.x - here.x, ahead.z - here.z)
+      out.x = here.x + Math.cos(out.yaw) * aside
+      out.z = here.z - Math.sin(out.yaw) * aside
+    },
+  }
+}
+
+// ── Les modèles ──────────────────────────────────────────────────────────────
+
+/** Une aile effilée, attachée à l'origine, étendue vers +x ou -x. */
+const wing = (side: 1 | -1, span: number, chord: number, p: Paint) => [
+  blob(
+    0.5,
+    1,
+    0,
+    {
+      ...p,
+      at: [side * span * 0.5, 0, 0],
+      size: [span, chord * 0.09, chord],
+      turn: [0, side * 0.22, 0],
+    },
+    3,
+  ),
+]
+
+type Plumage = { body: Paint; wing: Paint; beak: string; span?: number }
+const bird = (
+  id: string,
+  { body, wing: feather, beak, span = 0.52 }: Plumage,
+) => [
+  {
+    geometry: once(`${id}-body`, () => [
+      blob(0.13, 1, 0, { ...body, size: [0.8, 0.75, 1.9] }, 3),
+      blob(0.08, 1, 0, { ...body, at: [0, 0.05, 0.25] }, 3),
+      cone(0.028, 0.11, 8, {
+        color: beak,
+        at: [0, 0.04, 0.36],
+        turn: [Math.PI / 2, 0, 0],
+      }),
+      blade([0, 0, -0.18], [0, 0.02, -0.46], 0.2, body),
+    ]),
+  },
+  ...([1, -1] as const).map((side) => ({
+    geometry: once(`${id}-wing${side}`, () => wing(side, span, 0.24, feather)),
+    wing: side,
+  })),
+]
+
+const duck = (id: string, body: Paint, head: Paint) => ({
+  geometry: once(id, () => [
+    blob(0.2, 1, 0, { ...body, at: [0, 0.08, 0], size: [0.85, 0.7, 1.35] }, 3),
+    blade([0, 0.1, -0.2], [0, 0.27, -0.36], 0.17, body),
+    limb(
+      [
+        [0, 0.1, 0.17],
+        [0, 0.22, 0.21],
+        [0, 0.3, 0.22],
+      ],
+      0.07,
+      0.06,
+      head,
+    ),
+    blob(0.1, 1, 0, { ...head, at: [0, 0.34, 0.23] }, 3),
+    blob(
+      0.055,
+      1,
+      0,
+      {
+        color: '#e58a24',
+        top: '#ffbf57',
+        at: [0, 0.32, 0.35],
+        size: [1, 0.4, 1.3],
+      },
+      2,
+    ),
+    ...[-1, 1].flatMap((s) => [
+      blob(0.016, 1, 0, { color: '#1c1c22', at: [s * 0.075, 0.37, 0.29] }, 2),
+      blob(
+        0.13,
+        1,
+        0,
+        { ...body, at: [s * 0.14, 0.12, -0.03], size: [0.35, 0.6, 1.3] },
+        3,
+      ),
+    ]),
+  ]),
+})
+
+const penguin = () => {
+  const coat = { color: '#262b3a', top: '#4a5268' }
+  const foot = { color: '#e58a24', top: '#ffb04a' }
+  return {
+    geometry: once('penguin', () => [
+      blob(0.2, 1, 0, { ...coat, at: [0, 0.28, 0], size: [0.9, 1.3, 0.82] }, 3),
+      blob(
+        0.17,
+        1,
+        0,
+        {
+          color: '#dfe8f0',
+          top: '#ffffff',
+          at: [0, 0.26, 0.055],
+          size: [0.82, 1.25, 0.72],
+        },
+        3,
+      ),
+      blob(0.13, 1, 0, { ...coat, at: [0, 0.56, 0.02] }, 3),
+      ...[-1, 1].flatMap((s) => [
+        blob(0.055, 1, 0, { color: '#ffffff', at: [s * 0.05, 0.57, 0.105] }, 2),
+        blob(0.02, 1, 0, { color: '#14161d', at: [s * 0.05, 0.58, 0.155] }, 2),
+        blob(
+          0.13,
+          1,
+          0,
+          {
+            ...coat,
+            at: [s * 0.2, 0.3, 0],
+            size: [0.25, 1.05, 0.6],
+            turn: [0, 0, s * 0.35],
+          },
+          2,
+        ),
+        blob(
+          0.07,
+          1,
+          0,
+          { ...foot, at: [s * 0.08, 0.02, 0.07], size: [0.8, 0.35, 1.4] },
+          2,
+        ),
+      ]),
+      cone(0.035, 0.11, 8, {
+        ...foot,
+        at: [0, 0.53, 0.18],
+        turn: [Math.PI / 2, 0, 0],
+      }),
+    ]),
+  }
+}
+
+const dolphin = () => {
+  const skin = { color: '#dfeef4', top: '#3f7fa6' }
+  return {
+    geometry: once('dolphin', () => [
+      blob(0.24, 1, 0, { ...skin, size: [0.8, 0.85, 2.3] }, 4),
+      blob(
+        0.09,
+        1,
+        0,
+        { ...skin, at: [0, -0.03, 0.56], size: [0.8, 0.6, 1.8] },
+        3,
+      ),
+      cone(0.1, 0.26, 10, {
+        color: '#3f7fa6',
+        at: [0, 0.27, -0.07],
+        size: [0.35, 1, 1],
+        turn: [-0.45, 0, 0],
+      }),
+      ...[-1, 1].flatMap((s) => [
+        blob(
+          0.13,
+          1,
+          0,
+          {
+            color: '#3f7fa6',
+            at: [s * 0.12, 0, -0.62],
+            size: [1.2, 0.16, 0.7],
+            turn: [0, s * 0.6, 0],
+          },
+          2,
+        ),
+        blob(
+          0.11,
+          1,
+          0,
+          {
+            color: '#3f7fa6',
+            at: [s * 0.22, -0.1, 0.14],
+            size: [1.2, 0.16, 0.6],
+            turn: [0, s * 0.5, -s * 0.5],
+          },
+          2,
+        ),
+        blob(0.02, 1, 0, { color: '#14161d', at: [s * 0.13, 0.03, 0.42] }, 2),
+      ]),
+    ]),
+  }
+}
+
+/** Un buisson roulant : une pelote de brindilles. */
+const tumbleweed = () => ({
+  geometry: once('tumbleweed', () =>
+    Array.from({ length: 46 }, (_, i) => {
+      const y = 1 - (2 * (i + 0.5)) / 46
+      const a = i * 2.39996
+      const flat = Math.sqrt(1 - y * y)
+      const n = [Math.cos(a) * flat, y, Math.sin(a) * flat] as const
+      // Chaque brindille s'enroule autour de la pelote.
+      const turn = 0.7 + hash(i, 3) * 0.7
+      const side = [-n[2], hash(i, 5) - 0.5, n[0]] as const
+      const point = (k: number, r: number): readonly [number, number, number] =>
+        [
+          (n[0] * Math.cos(k) + side[0] * Math.sin(k)) * r,
+          (n[1] * Math.cos(k) + side[1] * Math.sin(k)) * r,
+          (n[2] * Math.cos(k) + side[2] * Math.sin(k)) * r,
+        ] as const
+      return limb(
+        [
+          point(0, 0.13),
+          point(turn * 0.5, 0.3),
+          point(turn, 0.37),
+          point(turn * 1.7, 0.33),
+        ],
+        0.024,
+        0.009,
+        { color: '#8a6433', top: '#d9b46c' },
+      )
+    }),
+  ),
+})
+
+const ghost = () => {
+  const veil = { color: '#7fc9c4', top: '#effffb', glow: 0.42 }
+  return {
+    geometry: once('ghost', () => [
+      blob(0.22, 1, 0, { ...veil, at: [0, 0.62, 0] }, 4),
+      drum(0.22, 0.27, 0.36, 24, { ...veil, at: [0, 0.44, 0] }),
+      // Le bas du drap, en festons.
+      ...ring(7, 0.2).map(([x, z], i) =>
+        cone(0.095, 0.24 + (i % 2) * 0.08, 10, {
+          ...veil,
+          at: [x, 0.2, z],
+          turn: [Math.PI, 0, 0],
+        }),
+      ),
+      ...[-1, 1].flatMap((s) => [
+        blob(
+          0.045,
+          1,
+          0,
+          {
+            color: '#1d3038',
+            at: [s * 0.085, 0.65, 0.2],
+            size: [0.8, 1.3, 0.5],
+          },
+          2,
+        ),
+        blob(
+          0.075,
+          1,
+          0,
+          { ...veil, at: [s * 0.27, 0.48, 0.09], size: [1.3, 0.8, 0.9] },
+          2,
+        ),
+      ]),
+      blob(
+        0.04,
+        1,
+        0,
+        { color: '#1d3038', at: [0, 0.54, 0.225], size: [0.9, 1.2, 0.4] },
+        2,
+      ),
+    ]),
+  }
+}
+
+const ripple = (id: string, color: string, glow: number) => ({
+  geometry: once(id, () => [
+    paint(new RingGeometry(0.86, 1, 40), {
+      color,
+      glow,
+      turn: [-Math.PI / 2, 0, 0],
+    }),
+  ]),
+})
+
+// ── Les comportements ────────────────────────────────────────────────────────
+
+/** Une cane et ses petits, à la file dans le courant. */
+const ducks = ({ theme, reach }: World): Actor[] => {
+  const course = theme.waters?.courses[0]
+  if (!course) {
+    return []
+  }
+  const path = follow(course, reach)
+  const swim =
+    (rank: number) =>
+    (i: number, t: number, out: Pose): void => {
+      const lag = (rank + i) * 0.62
+      const u = fract(0.36 + (t * 0.42) / path.length)
+      path.at(
+        u - lag / path.length,
+        out,
+        Math.sin((t - lag) * 0.35) * 0.22 + (rank ? Math.sin(i * 9) * 0.1 : 0),
+      )
+      out.y = LIQUID_TOP + Math.sin(t * 2.1 + i + rank) * 0.022
+      out.yaw += Math.sin(t * 1.3 + i * 2) * 0.12
+      out.roll = Math.sin(t * 2.4 + i * 1.7) * 0.06
+      out.size = (rank ? 0.66 : 1.15) * fade(u, 0.03)
+    }
+  const down = { color: '#e3ab2e', top: '#ffe37a' }
+  return [
+    {
+      id: 'duck',
+      count: 1,
+      parts: [
+        duck(
+          'duck',
+          { color: '#a98a64', top: '#f4ead6' },
+          { color: '#1f6b4a', top: '#4fae72' },
+        ),
+      ],
+      pose: swim(0),
+    },
+    {
+      id: 'duckling',
+      count: 4,
+      parts: [duck('duckling', down, down)],
+      pose: swim(1.25),
+    },
+  ]
+}
+
+/** Des manchots qui patinent sur la rivière gelée. */
+const penguins = ({ theme, reach }: World): Actor[] => {
+  const course = theme.waters?.courses[0]
+  if (!course) {
+    return []
+  }
+  const path = follow(course, reach)
+  return [
+    {
+      id: 'penguin',
+      count: 5,
+      parts: [penguin()],
+      pose: (i, t, out) => {
+        const u = fract(
+          0.62 - i * 0.022 + (t * (0.62 + (i % 3) * 0.02)) / path.length,
+        )
+        path.at(u, out, Math.sin(t * 0.5 + i * 2.2) * 0.42)
+        out.y = LIQUID_TOP + 0.01
+        // Il prend appui d'un pied sur l'autre ; un sur trois tournoie.
+        out.roll = Math.sin(t * 4.2 + i * 1.9) * 0.2
+        const spin = i % 3 === 2 ? smooth(0.7, 0.95, fract(t * 0.13 + i)) : 0
+        out.yaw += Math.sin(t * 2.1 + i) * 0.25 + spin * TAU * 2
+        out.size = 1.15 * fade(u, 0.03)
+      },
+    },
+  ]
+}
+
+const butterflies = (world: World, tints: [string, string][]): Actor[] => {
+  const spots = spotsOf(world, tints.length * 3, false, { far: 4 })
+  return tints.map(([color, top], k) => ({
+    id: `butterfly-${k}`,
+    count: Math.floor(spots.length / tints.length),
+    parts: [
+      {
+        geometry: once('butterfly-body', () => [
+          blob(0.024, 1, 0, { color: '#3a2c2a', size: [1, 1, 4] }, 2),
+        ]),
+      },
+      ...([1, -1] as const).map((side) => ({
+        geometry: once(`butterfly-${color}-${side}`, () => [
+          blob(
+            0.1,
+            1,
+            0,
+            {
+              color,
+              top,
+              at: [side * 0.1, 0, 0.05],
+              size: [1, 0.09, 0.95],
+            },
+            2,
+          ),
+          blob(
+            0.07,
+            1,
+            0,
+            {
+              color: top,
+              at: [side * 0.08, 0, -0.08],
+              size: [1, 0.09, 1],
+            },
+            2,
+          ),
+        ]),
+        wing: side,
+      })),
+    ],
+    pose: (i, t, out) => {
+      const [x, z] = spots[i * tints.length + k]
+      const s = i * 5.1 + k * 2.3
+      const at = (w: number) => [
+        Math.sin(w * 0.45 + s) * 0.9 + Math.sin(w * 1.1 + s * 2) * 0.35,
+        Math.cos(w * 0.37 + s) * 0.9 + Math.sin(w * 0.9 + s) * 0.35,
+      ]
+      const [dx, dz] = at(t)
+      const [nx, nz] = at(t + 0.1)
+      out.x = x + dx
+      out.z = z + dz
+      out.y = 0.35 + Math.sin(t * 1.7 + s) * 0.18 + Math.sin(t * 5 + s) * 0.05
+      out.yaw = Math.atan2(nx - dx, nz - dz)
+      out.pitch = -0.3
+      out.flap = 0.55 + Math.sin(t * 13 + s) * 0.75
+      out.size = 1.35
+    },
+  }))
+}
+
+/** Un vol en V qui passe au fond, puis revient. */
+const flock = ({ reach }: World, plumage: Plumage, id: string): Actor => ({
+  id,
+  count: 5,
+  parts: bird(id, plumage),
+  pose: (i, t, out) => {
+    const rank = Math.ceil(i / 2)
+    const side = i % 2 ? 1 : -1
+    const u = fract(t / 24 + 0.3)
+    const along = (u - 0.5) * 46 - rank * 0.85
+    const away = reach + 2.6 + side * rank * 0.62 + Math.sin(u * 9) * 0.8
+    out.x = (along + away) * Math.SQRT1_2
+    out.z = (along - away) * Math.SQRT1_2
+    out.y = 3.6 + Math.sin(t * 0.9 + i) * 0.14
+    out.yaw = Math.PI / 4
+    out.flap = 0.1 + Math.sin(t * 7.5 + i * 0.9) * 0.55
+    out.size = 1.1 * fade(u, 0.04)
+  },
+})
+
+/** Des oiseaux qui tournent autour de la pièce maîtresse. */
+export const circling = (
+  id: string,
+  plumage: Plumage,
+  {
+    count = 3,
+    radius = 2.6,
+    height = 4.6,
+    speed = 0.5,
+    beat = 2.4,
+    size = 1.2,
+  },
+): Actor => ({
+  id,
+  count,
+  parts: bird(id, plumage),
+  pose: (i, t, out) => {
+    const a = -t * speed * (1 + (i % 3) * 0.12) + (i / count) * TAU
+    const r = radius * (0.8 + (i % 3) * 0.2) + Math.sin(t * 0.6 + i * 2) * 0.3
+    out.x = Math.cos(a) * r
+    out.z = Math.sin(a) * r
+    out.y = height + (i % 3) * 0.35 + Math.sin(t * 0.8 + i * 1.7) * 0.25
+    out.yaw = Math.PI - a
+    out.roll = -0.3
+    // Quelques battements, puis il plane.
+    const effort = smooth(-0.2, 0.5, Math.sin(t * 0.7 + i * 2.1))
+    out.flap = 0.12 + Math.sin(t * beat * 3 + i) * 0.5 * (0.12 + effort)
+    out.size = size
+  },
+})
+
+/** Des feuilles ou des pétales que le vent arrache. */
+const leaves = ({ reach }: World, tints: [string, string][]): Actor[] =>
+  tints.map(([color, top], k) => ({
+    id: `leaf-${k}`,
+    count: 14,
+    parts: [
+      {
+        geometry: once(`leaf-${color}`, () => [
+          blade([0, 0, -0.09], [0, 0, 0.09], 0.12, { color, top }),
+        ]),
+      },
+    ],
+    pose: (i, t, out) => {
+      const s = hash(i, k, 7)
+      const u = fract(t * (0.1 + s * 0.05) + hash(i, k, 8))
+      const wide = reach * 1.7
+      out.x =
+        (hash(i, k, 9) * 2 - 1) * wide +
+        u * 3.4 +
+        Math.sin(t * 1.6 + s * 20) * 0.35
+      out.z = (hash(i, k, 10) * 2 - 1) * wide + u * 1.2
+      out.y = 3.6 - u * 4 + Math.sin(t * 2.3 + s * 30) * 0.12
+      out.yaw = t * (1 + s) + s * 9
+      out.pitch = Math.sin(t * 2.6 + s * 12) * 1.1
+      out.roll = t * 1.9 + s * 7
+      out.size = 1.15 * fade(u, 0.12)
+    },
+  }))
+
+/** Des buissons secs que le vent pousse, en rebondissant. */
+const tumbleweeds = ({ theme, reach, ground }: World): Actor[] =>
+  (theme.trails ?? []).map((trail, k) => {
+    const path = follow(trail, reach)
+    return {
+      id: `tumbleweed-${k}`,
+      count: 2,
+      parts: [tumbleweed()],
+      pose: (i, t, out) => {
+        const gust = Math.sin(t * 0.7 + i * 3 + k) * 0.9
+        const run = t * 2.1 + gust
+        const u = fract(run / path.length + i * 0.47 + k * 0.33 + 0.28)
+        path.at(u, out)
+        const size = (0.95 + (i % 2) * 0.35) * fade(u, 0.05)
+        const hop = Math.abs(Math.sin(run * 1.5 + i)) ** 0.8
+        out.y = ground(out.x, out.z) + size * 0.34 + hop * 0.34
+        out.pitch = (u * path.length) / (0.36 * Math.max(0.3, size))
+        out.size = size
+      },
+    }
+  })
+
+/** Des dauphins qui sautent, et l'onde de leur plongeon. */
+const dolphins = (world: World): Actor[] => {
+  const spots = spotsOf(world, 4, true, { near: 1.7, far: 4.5, height: 0.6 })
+  const BEAT = 7
+  const leap = (i: number, t: number) => fract(t / BEAT + i * 0.27) * BEAT
+  const heading = (i: number) => 0.9 + hash(i, 3) * 1.4
+  return [
+    {
+      id: 'dolphin',
+      count: spots.length,
+      parts: [dolphin()],
+      pose: (i, t, out) => {
+        const u = leap(i, t) / 1.35
+        const [x, z] = spots[i]
+        const yaw = heading(i)
+        const along = (Math.min(1, u) - 0.5) * 2
+        out.x = x + Math.sin(yaw) * along
+        out.z = z + Math.cos(yaw) * along
+        out.y = LIQUID_TOP - 0.5 + (1 - along * along) * 1.45
+        out.yaw = yaw
+        out.pitch = along * 1.05
+        out.size = u < 1 ? 1.25 : 0
+      },
+    },
+    {
+      id: 'splash',
+      count: spots.length * 2,
+      parts: [ripple('splash', '#ffffff', 0.4)],
+      pose: (i, t, out) => {
+        const jump = i >> 1
+        const exit = i % 2
+        const u = (leap(jump, t) - (exit ? 1.1 : 0.12)) / 1.3
+        const [x, z] = spots[jump]
+        const yaw = heading(jump)
+        const side = exit ? 0.8 : -0.8
+        out.x = x + Math.sin(yaw) * side
+        out.z = z + Math.cos(yaw) * side
+        out.y = LIQUID_TOP + 0.02
+        out.size = u > 0 && u < 1 ? 0.15 + u * 0.75 : 0
+      },
+    },
+  ]
+}
+
+/** Des bulles qui gonflent, crèvent, et laissent un anneau sur la lave. */
+const bubbles = (world: World): Actor[] => {
+  const spots = spotsOf(world, 18, true, { near: 0.5, far: 6 })
+  const life = (i: number, t: number) =>
+    fract(t / (3.2 + hash(i, 2) * 2.4) + hash(i, 4))
+  return [
+    {
+      id: 'bubble',
+      count: spots.length,
+      parts: [
+        {
+          geometry: once('bubble', () => [
+            blob(1, 1, 0, { color: '#e2502a', top: '#ffd073', glow: 0.55 }, 4),
+          ]),
+        },
+      ],
+      pose: (i, t, out) => {
+        const u = life(i, t)
+        const [x, z] = spots[i]
+        const grown = smooth(0.1, 0.62, u) * smooth(0.7, 0.66, u)
+        out.x = x
+        out.z = z
+        out.size = (0.2 + hash(i, 5) * 0.22) * grown
+        out.y = LIQUID_TOP - out.size * 0.25 + Math.sin(t * 9 + i) * 0.01
+      },
+    },
+    {
+      id: 'pop',
+      count: spots.length,
+      parts: [ripple('pop', '#ffc765', 0.45)],
+      pose: (i, t, out) => {
+        const u = (life(i, t) - 0.68) / 0.24
+        const [x, z] = spots[i]
+        out.x = x
+        out.z = z
+        out.y = LIQUID_TOP + 0.02
+        out.size =
+          u > 0 && u < 1 ? (0.16 + hash(i, 5) * 0.2) * (1 + u * 0.9) : 0
+      },
+    },
+  ]
+}
+
+/** Des îlots de roche et de cristal qui flottent dans le vide. */
+const driftingShards = (world: World): Actor[] => {
+  const spots = spotsOf(world, 9, true, { near: 1.2, far: 6, height: 0.9 })
+  const kinds: [string, string][] = [
+    ['#1aa9d6', '#8deaf7'],
+    ['#cf3fb8', '#ff9fe6'],
+    ['#6a3be0', '#b99bff'],
+  ]
+  return [
+    ...kinds.map(
+      ([color, top], k): Actor => ({
+        id: `shard-${k}`,
+        count: Math.floor((spots.length + 2 - k) / 3),
+        parts: [
+          {
+            geometry: once(`shard-${color}`, () => [
+              rock(0.3, k + 4, {
+                color: '#33265f',
+                top: '#7f6cc0',
+                size: [1.1, 0.7, 1.1],
+              }),
+              shard(0.14, 0.75, { color, top, glow: 0.35, at: [0, 0.05, 0] }),
+              shard(0.09, 0.45, {
+                color,
+                top,
+                glow: 0.35,
+                at: [0.16, 0.05, 0.05],
+                turn: [0, 0, -0.5],
+              }),
+            ]),
+          },
+        ],
+        pose: (i, t, out) => {
+          const s = i * 3 + k
+          const [x, z] = spots[s]
+          out.x = x + Math.sin(t * 0.21 + s) * 0.3
+          out.z = z + Math.cos(t * 0.17 + s * 2) * 0.3
+          out.y = -0.25 + Math.sin(t * 0.8 + s * 1.9) * 0.22
+          out.yaw = t * 0.25 + s
+          out.roll = Math.sin(t * 0.5 + s) * 0.14
+          out.size = 0.8 + hash(s, 6) * 0.5
+        },
+      }),
+    ),
+    {
+      id: 'comet',
+      count: 3,
+      parts: [
+        {
+          geometry: once('comet', () => [
+            cone(0.035, 2.8, 8, {
+              color: '#d8fbff',
+              top: '#6a5bd0',
+              glow: 1,
+              at: [0, 0, -1.4],
+              turn: [-Math.PI / 2, 0, 0],
+            }),
+            blob(0.06, 1, 0, { color: '#ffffff', glow: 1 }, 2),
+          ]),
+        },
+      ],
+      pose: (i, t, out) => {
+        const lap = t / 8 + i * 0.37
+        const turn = Math.floor(lap)
+        const u = fract(lap) / 0.16
+        const away = world.reach * (hash(turn, i) * 2.4 - 0.9)
+        const along = (u - 0.5) * 22
+        // Sous le plateau : l'étoile file au fond du gouffre.
+        out.x = (along + away) * Math.SQRT1_2
+        out.z = (along - away) * Math.SQRT1_2
+        out.y = LIQUID_TOP + 0.03
+        out.yaw = Math.PI / 4
+        out.size = u < 1 ? fade(u, 0.3) : 0
+      },
+    },
+  ]
+}
+
+const ghosts = (world: World): Actor => {
+  const spots = spotsOf(world, 4, false, { near: 1.6, far: 4.5, height: 1.2 })
+  return {
+    id: 'ghost',
+    count: spots.length,
+    parts: [ghost()],
+    pose: (i, t, out) => {
+      const [x, z] = spots[i]
+      const s = i * 2.4
+      out.x = x + Math.sin(t * 0.33 + s) * 0.7
+      out.z = z + Math.cos(t * 0.27 + s) * 0.7
+      out.y = world.ground(x, z) + 0.28 + Math.sin(t * 1.4 + s) * 0.12
+      out.yaw = -Math.PI / 4 + Math.sin(t * 0.5 + s) * 0.8
+      out.roll = Math.sin(t * 1.1 + s) * 0.1
+      // Il se dissipe, puis reparaît.
+      out.size =
+        1.1 *
+        smooth(0, 0.12, fract(t * 0.06 + i * 0.31)) *
+        smooth(1, 0.88, fract(t * 0.06 + i * 0.31))
+    },
+  }
+}
+
+const LIFE: Record<ThemeId, (world: World) => Actor[]> = {
+  meadow: (w) => [
+    ...ducks(w),
+    ...butterflies(w, [
+      ['#e8892b', '#ffd36b'],
+      ['#4a86d8', '#b3dcff'],
+      ['#f0eee4', '#ffffff'],
+    ]),
+    ...leaves(w, [
+      ['#e58aa6', '#ffd6e2'],
+      ['#d98a35', '#ffd072'],
+    ]),
+    flock(
+      w,
+      {
+        body: { color: '#e9e4da', top: '#ffffff' },
+        wing: { color: '#c9d3dc', top: '#ffffff' },
+        beak: '#e58a24',
+      },
+      'dove',
+    ),
+  ],
+  lava: bubbles,
+  water: dolphins,
+  crystal: driftingShards,
+  snow: penguins,
+  sand: tumbleweeds,
+  stone: (w) => [
+    ...ducks(w),
+    ...butterflies(w, [
+      ['#f0eee4', '#ffffff'],
+      ['#d8b13a', '#fff0a0'],
+    ]),
+    ...leaves(w, [
+      ['#7f9a3c', '#cdd98a'],
+      ['#b98a3a', '#ecc97a'],
+    ]),
+    flock(
+      w,
+      {
+        body: { color: '#4a4f5c', top: '#7d8492' },
+        wing: { color: '#3d424e', top: '#6d7482' },
+        beak: '#d9a441',
+      },
+      'swallow',
+    ),
+  ],
+  shadow: (w) => [ghosts(w), ...leaves(w, [['#6a4a9c', '#c39ad6']])],
+}
+
+export const lifeOf = (world: World): Actor[] => LIFE[world.theme.id](world)
