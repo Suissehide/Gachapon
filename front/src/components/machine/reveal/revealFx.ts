@@ -22,6 +22,8 @@ const pick = <T>(list: readonly T[]): T =>
   list[Math.floor(Math.random() * list.length)]
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 const easeOut = (p: number) => 1 - (1 - p) ** 3
+// Dépasse un peu, puis se cale
+const easeBack = (p: number) => 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2
 const make = <T>(count: number, build: (i: number) => T): T[] =>
   Array.from({ length: Math.round(count * density()) }, (_, i) => build(i))
 
@@ -150,17 +152,6 @@ export class RevealFx {
     })
   }
 
-  // La carte vue par la tranche : une lame de lumière
-  slit(b: Box, color: string, duration: number) {
-    this.add('front', duration, (ctx, p) => {
-      const light = Math.sin(Math.PI * Math.min(1, p * 1.1)) ** 0.7
-      const tall = b.h * (1.05 + 0.5 * easeOut(p))
-      blit(ctx, grain(color), b.x, b.y, b.w * 0.55, tall * 1.25, 0, light * 0.8)
-      blit(ctx, grain('#ffffff'), b.x, b.y, b.w * 0.09, tall, 0, light)
-      blit(ctx, grain(color), b.x, b.y, b.w * 3.2 * p, b.w * 0.07, 0, light)
-    })
-  }
-
   // La face sort surexposée, puis retrouve ses couleurs. `facing` suit la
   // rotation : la lumière garde la largeur apparente de la carte.
   exposure(
@@ -207,31 +198,6 @@ export class RevealFx {
     })
   }
 
-  // Deux points de lumière courent sur le contour de la carte, qui tourne
-  contour(
-    b: Box,
-    color: string,
-    duration: number,
-    laps: number,
-    facing: () => number,
-  ) {
-    const steps = 70
-    this.add('front', duration, (ctx, p) => {
-      const fade = Math.min(1, p * 6) * Math.min(1, (1 - p) * 10)
-      const head = p * p * laps
-      const seen = { ...b, w: b.w * facing() }
-      for (let i = 0; i < steps; i++) {
-        const k = 1 - i / steps
-        const size = b.w * (0.08 + 0.1 * k * k)
-        for (const start of [0, 0.5]) {
-          const at = edgePoint(seen, start + head - i * 0.0032 * (0.5 + p))
-          const color2 = i < 3 ? '#ffffff' : color
-          blit(ctx, grain(color2), at.x, at.y, size, size, 0, k * k * fade)
-        }
-      }
-    })
-  }
-
   // Rais de lumière volumétriques : fins, inégaux, en lente rotation
   beams(
     b: Box,
@@ -268,99 +234,6 @@ export class RevealFx {
   }
 
   // ── Grains ───────────────────────────────────────────────────────────────
-
-  // Avant : la lumière alentour est aspirée par la carte, en spirale
-  gather(
-    b: Box,
-    colors: Palette,
-    o: { count: number; duration: number; reach: number; spin?: number },
-  ) {
-    const spin = o.spin ?? 1.2
-    const items = make(o.count, () => {
-      const goal = edgePoint(b, Math.random())
-      return {
-        a: Math.atan2(goal.y - b.y, goal.x - b.x),
-        r0: Math.hypot(goal.x - b.x, goal.y - b.y) * 0.9,
-        r: o.reach * rand(0.35, 1),
-        delay: rand(0, 0.35),
-        z: rand(0.5, 1.5),
-        image: grain(pick(colors)),
-      }
-    })
-    const at = (s: (typeof items)[number], k: number) => {
-      const away = 1 - k ** 2.2
-      const a = s.a - spin * away
-      const r = s.r0 + s.r * away
-      return { x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r }
-    }
-    this.add('back', o.duration, (ctx, p) => {
-      for (const s of items) {
-        const k = (p - s.delay) / (1 - s.delay)
-        if (k <= 0 || k >= 1) {
-          continue
-        }
-        const here = at(s, k)
-        const past = at(s, Math.max(0, k - 0.035))
-        streak(ctx, s.image, here, past, 7 * s.z, Math.min(1, k * 3) * 0.9)
-      }
-    })
-  }
-
-  // Un tourbillon de poussière lumineuse enveloppe la carte, devant et
-  // derrière, accélère et se resserre. `rise` le fait monter le long d'elle.
-  vortex(
-    b: Box,
-    colors: Palette,
-    o: {
-      count: number
-      duration: number
-      turns: number
-      rise?: number
-      size?: number
-    },
-  ) {
-    const rise = o.rise ?? 0
-    const items = make(o.count, () => ({
-      a: rand(0, TAU),
-      y: rand(-0.62, 0.62),
-      r: rand(0.75, 1.7),
-      delay: rand(0, 0.25),
-      lead: rand(0.8, 1.2),
-      z: 0.35 + 1.5 * Math.random() ** 2.5,
-      phase: rand(0, TAU),
-      image: grain(pick(colors)),
-    }))
-    const at = (s: (typeof items)[number], p: number) => {
-      const a = s.a + (p * 0.35 + p * p * 0.65) * TAU * o.turns * s.lead
-      const r = b.w * (0.6 + (s.r - 0.6) * (1 - p * p))
-      const depth = Math.sin(a)
-      return {
-        x: b.x + Math.cos(a) * r,
-        y: b.y + b.h * (s.y + rise * (0.5 - p)) + depth * r * 0.24,
-        depth,
-      }
-    }
-    for (const layer of ['back', 'front'] as const) {
-      this.add(layer, o.duration, (ctx, p, t) => {
-        const fade = Math.min(1, (1 - p) * 9)
-        for (const s of items) {
-          const here = at(s, p)
-          if (here.depth > 0 !== (layer === 'front')) {
-            continue
-          }
-          const past = at(s, Math.max(0, p - 0.014 / o.duration))
-          const near = 0.75 + 0.35 * here.depth
-          const shine = twinkle(t, s.phase)
-          const light = clamp01((p - s.delay) * 6) * fade
-          const size = (o.size ?? 8) * s.z * near
-          streak(ctx, s.image, here, past, size, light * (0.45 + 0.55 * shine))
-          if (shine > 0.93) {
-            sparkle(ctx, here.x, here.y, size * 6 * (shine - 0.7), light)
-          }
-        }
-      })
-    }
-  }
 
   // Après : la matière jaillit du contour, freine dans l'air et retombe.
   // Quelques grains flous passent tout près de l'œil.
@@ -442,6 +315,8 @@ export class RevealFx {
       duration: number
       gravity: number
       size: number
+      /** Part de la vitesse qui part vers le haut : 1, une fontaine */
+      lift?: number
     },
   ) {
     const drag = 2.2
@@ -453,7 +328,7 @@ export class RevealFx {
       return {
         ...from,
         vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v - o.speed * 0.18,
+        vy: Math.sin(a) * v - o.speed * (o.lift ?? 0.18) * rand(0.5, 1.2),
         size: o.size * rand(0.5, 1.25),
         angle: rand(0, TAU),
         spin: rand(-5, 5),
@@ -499,7 +374,14 @@ export class RevealFx {
   smoke(
     b: Box,
     color: string,
-    o: { count: number; reach: number; duration: number; size: number },
+    o: {
+      count: number
+      reach: number
+      duration: number
+      size: number
+      /** Nuage lumineux : ses couleurs s'additionnent */
+      glow?: boolean
+    },
   ) {
     const items = make(o.count, (i) => {
       const from = within(b, i / (o.count * density()) + rand(-0.03, 0.03))
@@ -513,7 +395,7 @@ export class RevealFx {
       }
     })
     this.add('back', o.duration, (ctx, p) => {
-      ctx.globalCompositeOperation = 'source-over'
+      ctx.globalCompositeOperation = o.glow ? 'lighter' : 'source-over'
       for (const s of items) {
         const k = p / s.life
         if (k >= 1) {
@@ -531,6 +413,15 @@ export class RevealFx {
           s.turn * k,
           Math.min(1, k * 8) * (1 - k) ** 1.6 * 0.55,
         )
+      }
+    })
+  }
+
+  /** Prépare les nuages à venir : peints et envoyés au GPU dans un temps mort */
+  prime(colors: Palette) {
+    this.add('back', 0.1, (ctx) => {
+      for (const color of colors) {
+        blit(ctx, solid('smoke', color), 0, 0, 1, 1, 0, 0.01)
       }
     })
   }
@@ -587,7 +478,381 @@ export class RevealFx {
     })
   }
 
-  // ── Signature ────────────────────────────────────────────────────────────
+  // ── Signatures : une par rareté ──────────────────────────────────────────
+
+  // Peu commune : une bourrasque traverse, s'enroule autour de la carte et
+  // l'emporte dans son mouvement
+  gust(b: Box, colors: Palette, duration: number) {
+    // Deux courants qui se suivent, plutôt que des traits en tous sens
+    const items = make(66, (i) => ({
+      y: rand(-0.55, 0.55) * b.h,
+      r: rand(0.42, 0.7) * b.h,
+      a: (i % 2) * Math.PI + rand(0, 0.9),
+      lag: rand(0, 0.3),
+      z: rand(0.5, 1.4),
+      leaf: i % 3 === 0,
+      flip: rand(5, 11),
+      image: i % 3 === 0 ? solid('leaf', pick(colors)) : grain(pick(colors)),
+    }))
+    const at = (s: (typeof items)[number], k: number) => {
+      const u = k * 1.8 - 0.8
+      const wrap = Math.exp(-((u * 2.4) ** 2))
+      const a = s.a + k * TAU * 1.5
+      return {
+        x: b.x + u * b.w * 3.4,
+        y: b.y + s.y * (1 - wrap) + Math.cos(a) * s.r * wrap - u * b.h * 0.12,
+        depth: Math.sin(a) * wrap,
+      }
+    }
+    for (const layer of ['back', 'front'] as const) {
+      this.add(layer, duration, (ctx, p, t) => {
+        for (const s of items) {
+          const k = (p - s.lag) / (1 - s.lag)
+          if (k <= 0 || k >= 1) {
+            continue
+          }
+          const here = at(s, k)
+          if (here.depth > 0 !== (layer === 'front')) {
+            continue
+          }
+          const light = Math.sin(Math.PI * k) ** 0.6
+          if (s.leaf) {
+            ctx.globalCompositeOperation = 'source-over'
+            const size = b.w * 0.17 * s.z
+            const face = Math.max(0.15, Math.abs(Math.cos(t * s.flip + s.a)))
+            blit(ctx, s.image, here.x, here.y, size * face, size, t * 5, light)
+            ctx.globalCompositeOperation = 'lighter'
+            continue
+          }
+          let from = here
+          for (let i = 1; i <= 7; i++) {
+            const past = at(s, k - i * 0.02)
+            const fade = light * (1 - i / 8) * 0.5
+            streak(ctx, s.image, from, past, 11 * s.z, fade)
+            from = past
+          }
+        }
+      })
+    }
+  }
+
+  // Rare : le givre prend la carte, des cristaux poussent sur tout son
+  // contour, puis la gangue vole en éclats
+  frost(b: Box, colors: Palette, open: number, duration: number) {
+    const items = make(84, (i) => {
+      const inward = i % 5 < 2
+      const from = edgePoint(b, i / (84 * density()) + rand(-0.01, 0.01))
+      const out = Math.atan2(from.y - b.y, from.x - b.x)
+      const angle = out + (inward ? Math.PI : 0) + rand(-0.5, 0.5)
+      const v = b.w * rand(2, 8)
+      return {
+        ...from,
+        angle,
+        len: b.w * rand(0.16, 0.5) * (inward ? 0.9 : 1),
+        start: rand(0, 0.6),
+        vx: Math.cos(out) * v,
+        vy: Math.sin(out) * v - b.w * 1.6,
+        spin: rand(-7, 7),
+        life: rand(0.55, 1),
+        image: solid('shard', pick(colors)),
+      }
+    })
+    this.add('front', duration, (ctx, _, t) => {
+      const k = clamp01(t / open)
+      ctx.globalCompositeOperation = 'source-over'
+      if (k < 1) {
+        cardPath(ctx, b)
+        ctx.globalAlpha = k ** 1.5 * 0.82
+        ctx.fillStyle = '#dff1ff'
+        ctx.fill()
+      }
+      const flying = Math.max(0, t - open)
+      const travel = (1 - Math.exp(-2.4 * flying)) / 2.4
+      const fall = b.w * 4.2 * flying * flying
+      const gone = flying / (duration - open)
+      for (const s of items) {
+        const grown = easeBack(clamp01((k - s.start) / 0.4))
+        const left = clamp01((1 - gone / s.life) * 3)
+        const len = s.len * grown * left
+        const x = s.x + Math.cos(s.angle) * len * 0.5 + s.vx * travel
+        const y = s.y + Math.sin(s.angle) * len * 0.5 + s.vy * travel + fall
+        const angle = s.angle + Math.PI / 2 + s.spin * travel * 2
+        const flash = Math.max(0, Math.cos(flying * s.spin)) * 0.35
+        blit(ctx, s.image, x, y, len * 0.36, len, angle, 0.92)
+        ctx.globalCompositeOperation = 'lighter'
+        blit(ctx, s.image, x, y, len * 0.36, len, angle, flash)
+        ctx.globalCompositeOperation = 'source-over'
+      }
+    })
+  }
+
+  // Épique : un trou noir s'ouvre derrière la carte. Son disque de lumière
+  // s'emballe en se resserrant, jusqu'à tout avaler.
+  hole(b: Box, colors: Palette, duration: number) {
+    const tilt = -0.3
+    const items = make(420, () => ({
+      a: rand(0, TAU),
+      r: b.w * (0.55 + 1.9 * Math.random() ** 1.3),
+      lift: rand(-0.05, 0.05),
+      z: rand(0.5, 1.5),
+      image: grain(pick(colors)),
+    }))
+    const at = (s: (typeof items)[number], p: number) => {
+      const r = s.r * (1 - p ** 3)
+      const a = s.a + (2.2 * p + 5 * p ** 3) * ((b.w * 1.6) / s.r) ** 0.8
+      const x = Math.cos(a) * r
+      const y = Math.sin(a) * r * 0.3 + s.lift * r
+      return {
+        x: b.x + x * Math.cos(tilt) - y * Math.sin(tilt),
+        y: b.y + x * Math.sin(tilt) + y * Math.cos(tilt),
+        depth: Math.sin(a),
+      }
+    }
+    for (const layer of ['back', 'front'] as const) {
+      this.add(layer, duration, (ctx, p) => {
+        const light = Math.min(1, p * 6)
+        if (layer === 'back') {
+          const r = b.w * 0.8 * easeOut(Math.min(1, p * 2.4)) * (1 - p ** 5)
+          blit(ctx, grain('#7c3aed'), b.x, b.y, r * 7, r * 5, tilt, light * 0.7)
+          ctx.globalCompositeOperation = 'source-over'
+          blit(ctx, voidDisc(), b.x, b.y, r * 2.2, r * 2.2, 0, 1)
+          ctx.globalCompositeOperation = 'lighter'
+          blit(ctx, ring('#e9d5ff'), b.x, b.y, r * 2.15, r * 2.15, 0, light)
+        }
+        for (const s of items) {
+          const here = at(s, p)
+          if (here.depth > 0 !== (layer === 'front')) {
+            continue
+          }
+          const past = at(s, Math.max(0, p - 0.02))
+          streak(ctx, s.image, here, past, 5.5 * s.z, light * 0.8)
+        }
+      })
+    }
+  }
+
+  // Trait de lumière horizontal, comme dans un objectif face à une étoile
+  flare(b: Box, color: string, duration: number) {
+    const wide = Math.max(window.innerWidth, b.w * 5) * 1.5
+    this.add('front', duration, (ctx, p) => {
+      const light = (1 - p) ** 2.2
+      const w = wide * (0.5 + 0.5 * easeOut(p))
+      blit(ctx, grain(color), b.x, b.y, w, b.w * 0.5 * light, 0, light)
+      blit(ctx, grain('#ffffff'), b.x, b.y, w * 0.8, b.w * 0.09, 0, light)
+      const r = b.h * 2.6 * (1 - p * 0.5)
+      blit(ctx, grain(color), b.x, b.y, r, r, 0, light)
+    })
+  }
+
+  // Brillante : deux rubans d'or montent en s'enroulant autour de la carte et
+  // sèment des paillettes, qui restent suspendues bien après leur passage
+  ribbons(b: Box, colors: Palette, climb: number, duration: number) {
+    const steps = 80
+    const at = (side: number, k: number) => {
+      const a = side * Math.PI + k * TAU * 1.6
+      const r = b.w * (0.95 - 0.25 * k)
+      return {
+        x: b.x + Math.cos(a) * r,
+        y: b.y + b.h * (0.72 - 1.4 * k) + Math.sin(a) * r * 0.22,
+        depth: Math.sin(a),
+      }
+    }
+    const dust = make(420, (i) => {
+      const born = Math.random()
+      const from = at(i % 2, born)
+      return {
+        x: from.x + rand(-0.13, 0.13) * b.w,
+        y: from.y + rand(-0.13, 0.13) * b.w,
+        depth: from.depth,
+        born: born * climb,
+        dx: rand(-14, 14),
+        fall: rand(6, 46),
+        z: 0.35 + Math.random() ** 2 * 1.2,
+        life: rand(0.55, 1),
+        phase: rand(0, TAU),
+        image: grain(pick(colors)),
+      }
+    })
+    for (const layer of ['back', 'front'] as const) {
+      this.add(layer, duration, (ctx, _, t) => {
+        const front = layer === 'front'
+        const head = (t / climb) * 1.35
+        for (const side of [0, 1]) {
+          for (let i = 0; i < steps; i++) {
+            const k = head - i * 0.0045
+            if (k < 0 || k > 1) {
+              continue
+            }
+            const here = at(side, k)
+            if (here.depth > 0 !== front) {
+              continue
+            }
+            const next = at(side, k + 0.006)
+            const thin = (1 - i / steps) * Math.min(1, (1 - k) * 8)
+            const size = b.w * 0.075 * thin
+            streak(ctx, grain('#fcd34d'), next, here, size * 1.6, thin * 0.5)
+            streak(ctx, grain('#ffffff'), next, here, size * 0.5, thin)
+          }
+        }
+        for (const s of dust) {
+          const age = t - s.born
+          if (age <= 0 || s.depth > 0 !== front) {
+            continue
+          }
+          const k = age / (duration * s.life)
+          if (k >= 1) {
+            continue
+          }
+          const shine = twinkle(t, s.phase)
+          const x = s.x + s.dx * age
+          const y = s.y + s.fall * age
+          const light = Math.min(1, age * 8) * (1 - k * k)
+          const size = 13 * s.z
+          blit(ctx, s.image, x, y, size, size, 0, light * (0.25 + 0.75 * shine))
+          if (shine > 0.8) {
+            sparkle(ctx, x, y, size * 1.8 * (shine - 0.5), light)
+          }
+        }
+      })
+    }
+  }
+
+  // De grands éclats de joaillerie s'allument tour à tour sur la carte
+  glints(b: Box, color: string, count: number, duration: number) {
+    const items = make(count, (i) => {
+      const from = edgePoint(b, i * 0.382 + rand(-0.04, 0.04))
+      return { ...from, start: (i / count) * 0.7, size: rand(0.5, 1) * b.w }
+    })
+    this.add('front', duration, (ctx, p) => {
+      for (const s of items) {
+        const k = (p - s.start) / 0.3
+        if (k <= 0 || k >= 1) {
+          continue
+        }
+        const light = Math.sin(Math.PI * k) ** 1.5
+        const size = s.size * light
+        const turn = k * 0.5
+        blit(ctx, grain(color), s.x, s.y, size, size, 0, light * 0.7)
+        for (const a of [turn, turn + Math.PI / 2]) {
+          blit(
+            ctx,
+            grain('#ffffff'),
+            s.x,
+            s.y,
+            size * 1.9,
+            size * 0.09,
+            a,
+            light,
+          )
+        }
+      }
+    })
+  }
+
+  // Légendaire : la carte tombe du ciel en météore, traînée de feu au-dessus
+  // d'elle. Même chute que la carte : `from` pixels en accélérant.
+  meteor(b: Box, from: number, duration: number) {
+    const palette = ['#fde68a', '#fbbf24', '#f97316', '#ea580c', '#b91c1c']
+    const items = make(340, () => {
+      const back = Math.random()
+      const x = rand(-1, 1)
+      // Plus chaud au cœur et près de la carte, rouge en bordure
+      const heat = back * 2.4 + Math.abs(x) * 2.2 + rand(-0.4, 0.4)
+      return {
+        back,
+        x,
+        z: rand(0.6, 1.4) * (1 - back * 0.4),
+        phase: rand(0, TAU),
+        front: Math.random() < 0.16,
+        image: grain(palette[Math.round(Math.min(4, Math.max(0, heat)))]),
+      }
+    })
+    for (const layer of ['back', 'front'] as const) {
+      this.add(layer, duration, (ctx, p, t) => {
+        const y = b.y - from * (1 - p * p)
+        const speed = 0.5 + p
+        if (layer === 'back') {
+          // L'air s'embrase devant elle
+          const r = b.w * 3.4
+          blit(ctx, grain('#f97316'), b.x, y + b.h * 0.3, r, r * 1.3, 0, 0.9)
+        }
+        for (const s of items) {
+          if (s.front !== (layer === 'front')) {
+            continue
+          }
+          const lick = Math.sin(t * 26 + s.phase) * 0.1
+          const wide = b.w * 0.78 * (1 - s.back * 0.7)
+          const x = b.x + (s.x + lick) * wide
+          const nose = b.h * (0.68 - s.x * s.x * 0.3)
+          const top = y + nose - s.back * b.h * 2.8 * speed
+          const size = b.w * 0.5 * s.z
+          const light = (1 - s.back * 0.8) * (s.front ? 0.28 : 0.5)
+          blit(ctx, s.image, x, top, size, size * (1.5 + speed), 0, light)
+        }
+      })
+    }
+  }
+
+  // L'impact : une colonne de lumière monte du sol, l'onde court à plat
+  impact(b: Box, duration: number) {
+    const floor = b.y + b.h * 0.52
+    const tall = window.innerHeight * 2.6
+    this.add('back', duration, (ctx, p) => {
+      const light = Math.min(1, p * 25) * (1 - p) ** 1.8
+      const w = b.w * (2 + 2.6 * easeOut(p))
+      blit(ctx, grain('#f97316'), b.x, floor, w * 1.7, tall, 0, light * 0.8)
+      blit(ctx, grain('#fde68a'), b.x, floor, w, tall, 0, light)
+      for (const [lag, color] of [
+        [0, '#fff3c4'],
+        [0.07, '#fb923c'],
+        [0.16, '#f59e0b'],
+      ] as const) {
+        const k = clamp01((p - lag) / (0.75 - lag))
+        const r = b.w * (0.6 + 7 * easeOut(k))
+        const fade = k > 0 ? (1 - k) ** 1.4 : 0
+        blit(ctx, ring(color), b.x, floor, r, r * 0.26, 0, fade)
+      }
+    })
+  }
+
+  // Holographique, suite : un kaléidoscope de facettes s'épanouit derrière
+  // la carte et tourne lentement
+  kaleido(b: Box, reach: number, duration: number) {
+    const folds = 10
+    const items = Array.from({ length: 9 }, (_, i) => ({
+      r: 0.18 + (i / 9) * 0.82,
+      a: rand(0.02, 0.98) * (Math.PI / folds),
+      size: rand(0.16, 0.3) * (0.6 + i / 9),
+      spin: rand(-1.4, 1.4),
+      phase: rand(0, TAU),
+      image: solid('facet', SPECTRUM[(i * 5) % SPECTRUM.length]),
+    }))
+    this.add('back', duration, (ctx, p, t) => {
+      const open = easeOut(Math.min(1, p * 2.2))
+      const light = Math.min(1, p * 12) * (1 - p) ** 1.1
+      for (const s of items) {
+        const r = reach * s.r * open
+        const size = reach * s.size * (0.4 + 0.6 * open)
+        const glow = light * (0.24 + 0.16 * Math.sin(t * 2 + s.phase))
+        const turn = s.a + Math.sin(t * 0.7 + s.phase) * 0.12
+        for (let i = 0; i < folds * 2; i++) {
+          // Un secteur sur deux est le reflet du précédent
+          const mirror = i % 2 ? -1 : 1
+          const a = ((i + (i % 2)) / folds) * Math.PI + mirror * turn + t * 0.16
+          blit(
+            ctx,
+            s.image,
+            b.x + Math.cos(a) * r,
+            b.y + Math.sin(a) * r,
+            size,
+            size,
+            a + mirror * s.spin * (1 + t * 0.4),
+            glow,
+          )
+        }
+      }
+    })
+  }
 
   // Holographique : un trait de lumière blanche entre dans la carte, qui le
   // disperse comme un prisme. L'éventail de couleurs s'ouvre jusqu'à faire le
@@ -719,6 +984,18 @@ const ring = (color: string) =>
     ),
   )
 
+// Le cœur du trou noir : opaque, à bord fondu
+const voidDisc = () =>
+  image('void', 256, 256, (ctx) =>
+    masked(ctx, '#000000', () =>
+      radial(ctx, [
+        [0, 1],
+        [0.8, 1],
+        [1, 0],
+      ]),
+    ),
+  )
+
 // Rai : intense à la source, il s'efface en longueur comme en largeur
 const beam = (color: string) =>
   image(`beam${color}`, 256, 64, (ctx) => {
@@ -747,7 +1024,7 @@ const beam = (color: string) =>
 
 // ── Éclats pleins ──────────────────────────────────────────────────────────
 
-export type Shape = 'gem' | 'coin' | 'leaf' | 'foil' | 'smoke'
+export type Shape = 'shard' | 'coin' | 'leaf' | 'foil' | 'facet' | 'smoke'
 
 function polygon(ctx: CanvasRenderingContext2D, points: [number, number][]) {
   ctx.beginPath()
@@ -769,38 +1046,58 @@ const SHAPES: Record<
   Shape,
   (ctx: CanvasRenderingContext2D, color: string) => void
 > = {
-  // Gemme taillée : une couronne claire, une culasse sombre, un reflet
-  gem: (ctx, color) => {
+  // Aiguille de glace : un flanc clair, un flanc bleu, l'arête blanche
+  shard: (ctx, color) => {
     polygon(ctx, [
-      [64, 6],
-      [98, 40],
-      [84, 104],
-      [62, 122],
-      [38, 98],
-      [30, 36],
+      [64, 0],
+      [104, 40],
+      [92, 128],
+      [36, 128],
+      [22, 48],
     ])
     ctx.fillStyle = color
+    ctx.globalAlpha = 0.85
     ctx.fill()
+    ctx.globalAlpha = 1
+    polygon(ctx, [
+      [64, 0],
+      [22, 48],
+      [36, 128],
+      [56, 128],
+      [52, 46],
+    ])
+    shade(ctx, 0.6)
+    polygon(ctx, [
+      [64, 0],
+      [104, 40],
+      [92, 128],
+      [78, 128],
+      [80, 44],
+    ])
+    shade(ctx, -0.25)
+    ctx.beginPath()
+    ctx.moveTo(64, 0)
+    ctx.lineTo(52, 46)
+    ctx.lineTo(56, 128)
+    ctx.lineWidth = 4
+    ctx.strokeStyle = 'rgb(255 255 255 / 0.9)'
+    ctx.stroke()
+  },
+  // Facette de verre : la couleur s'y perd d'un bord à l'autre
+  facet: (ctx, color) => {
+    const g = ctx.createLinearGradient(10, 110, 118, 20)
+    g.addColorStop(0, color)
+    g.addColorStop(1, faded(color))
     polygon(ctx, [
       [64, 6],
-      [30, 36],
-      [58, 50],
+      [122, 112],
+      [6, 104],
     ])
-    shade(ctx, 0.65)
-    polygon(ctx, [
-      [30, 36],
-      [58, 50],
-      [62, 122],
-      [38, 98],
-    ])
-    shade(ctx, 0.25)
-    polygon(ctx, [
-      [98, 40],
-      [58, 50],
-      [62, 122],
-      [84, 104],
-    ])
-    shade(ctx, -0.3)
+    ctx.fillStyle = g
+    ctx.fill()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = 'rgb(255 255 255 / 0.55)'
+    ctx.stroke()
   },
   // Pièce frappée du soleil qui orne le dos des cartes
   coin: (ctx, color) => {

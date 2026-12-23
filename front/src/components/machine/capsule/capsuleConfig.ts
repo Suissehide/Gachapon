@@ -382,6 +382,8 @@ export interface CapsuleAnim {
   // Cartes : elles sortent de la coque, puis foncent vers la caméra (0→1)
   rise: number
   rush: number
+  /** Déploiement de l'éventail (0..1), une fois les cartes face caméra */
+  fan: number
   // Flash de tease quand la rareté tombe (pic 1 puis retombe)
   sting: number
   // Position Z caméra (dolly)
@@ -412,6 +414,7 @@ export function createCapsuleAnim(): CapsuleAnim {
     split: 0,
     rise: 0,
     rush: 0,
+    fan: 0,
     sting: 0,
     camZ: 7,
     camShake: 0,

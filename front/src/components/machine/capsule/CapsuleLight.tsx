@@ -33,16 +33,28 @@ const leakFrag = /* glsl */ `
   }
 `
 
+// Colonne de lumière : pas de paroi, une brume lumineuse sans contour, dense à
+// la source, qui s'évase et se dissipe en montant.
 const beamFrag = /* glsl */ `
   uniform vec3 uColor;
   uniform float uBeam;
   uniform float uTime;
   varying vec2 vUv;
+  ${noiseGlsl}
   void main() {
-    float side = 0.6 + 0.4 * sin(vUv.x * 37.7 + uTime * 2.0) * sin(vUv.x * 18.85 - uTime);
-    float up = pow(max(0.0, 1.0 - vUv.y), 1.6) * smoothstep(0.0, 0.06, vUv.y);
-    vec3 col = mix(uColor, vec3(1.0), pow(max(0.0, 1.0 - vUv.y), 5.0) * 0.5);
-    gl_FragColor = vec4(col, 1.0) * up * side * uBeam;
+    float x = (vUv.x - 0.5) * 2.0;
+    float y = vUv.y;
+    float drift = (n2(vec2(y * 2.5 - uTime * 0.7, 3.0)) - 0.5) * 0.18 * y;
+    float w = mix(0.17, 0.5, pow(max(0.0, y), 0.7));
+    float u = (x + drift) / w;
+    float halo = exp(-u * u * 1.1);
+    float core = exp(-u * u * 5.0) * (1.0 - y);
+    float mist = 0.55 + 0.6 * n2(vec2(u * 1.6 + 5.0, y * 3.0 - uTime * 1.1));
+    float up = pow(max(0.0, 1.0 - y), 1.7) * smoothstep(0.0, 0.16, y);
+    float side = 1.0 - smoothstep(0.6, 1.0, abs(x));
+    vec3 col = mix(uColor, vec3(1.0), core * 0.45);
+    float light = (halo * mist * 0.75 + core * 0.45) * up * side;
+    gl_FragColor = vec4(col, 1.0) * light * uBeam;
   }
 `
 
@@ -85,7 +97,7 @@ function OpeningLight({
     const beam = Math.sin(Math.min(1, anim.split * 1.1) * Math.PI) * 1.1
     uniforms.uBeam.value = beam + anim.crack * (1 - anim.split) * 0.25
     beamRef.current.visible = uniforms.uBeam.value > 0.01
-    beamRef.current.scale.set(0.7 + anim.split * 0.7, 1, 0.7 + anim.split * 0.7)
+    beamRef.current.scale.x = 0.8 + anim.split * 0.6
     seamRef.current.visible = anim.leak > 0.01 && anim.split < 0.3
     ;(seamRef.current.material as THREE.MeshBasicMaterial).color.copy(
       seamColor.copy(color).multiplyScalar(anim.leak * 3.5),
@@ -113,7 +125,7 @@ function OpeningLight({
         <meshBasicMaterial {...ADDITIVE} />
       </mesh>
       <mesh ref={beamRef} position={[0, 2.6, 0]} visible={false}>
-        <cylinderGeometry args={[1.5, 0.72, 5.2, 48, 1, true]} />
+        <planeGeometry args={[6, 5.6]} />
         <shaderMaterial
           vertexShader={planeVert}
           fragmentShader={beamFrag}

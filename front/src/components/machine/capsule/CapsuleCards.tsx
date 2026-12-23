@@ -47,15 +47,15 @@ const haloVert = /* glsl */ `
   }
 `
 
-// Halo rectangulaire doux autour de la carte, à la couleur du palier.
+// Halo doux, sans bord visible, autour de la carte, à la couleur du palier.
 const haloFrag = /* glsl */ `
   uniform vec3 uColor;
   uniform float uPower;
   varying vec2 vP;
   void main() {
-    vec2 q = abs(vP) * vec2(1.0, 1.35) - vec2(0.28, 0.58);
+    vec2 q = abs(vP) - vec2(0.1, 0.22);
     float d = length(max(q, 0.0));
-    float a = exp(-d * 5.5) * smoothstep(1.0, 0.7, max(abs(vP.x), abs(vP.y)));
+    float a = exp(-d * d * 7.0) * (1.0 - smoothstep(0.35, 1.0, length(vP)));
     gl_FragColor = vec4(uColor, 1.0) * a * uPower;
   }
 `
@@ -83,23 +83,39 @@ function poseCard(
   t: number,
   pileScale: number,
 ) {
-  const { rise, rush } = anim
+  const { rise, rush, fan } = anim
   // Place dans l'éventail, de −1 à 1
   const u = count > 1 ? (index / (count - 1)) * 2 - 1 : 0
-  const spread = Math.min(1, 0.3 + count * 0.07)
+  const spread = Math.min(1, 0.3 + count * 0.07) * fan
   const out = Math.max(0, rise)
+  const float = Math.sin(t * 1.8) * 0.03
 
-  const float = Math.sin(t * 1.8 + index) * 0.03
-  const fanX = Math.sin(u * 0.95) * 1.05 * spread
-  const fanY = 0.35 + (Math.cos(u * 0.95) - 1) * 0.75
+  // Le paquet pivote d'un bloc : même rotation pour toutes, espacées le long
+  // de leur normale, elles ne peuvent pas se traverser. L'éventail ne s'ouvre
+  // qu'une fois face caméra. Un tour complet en sortant.
+  const turn = (1 - Math.min(1, out)) * (Math.PI * 2 + 0.55)
+  const step = Math.min(0.07, 0.4 / Math.max(1, count - 1))
+  const depth = ((count - 1) / 2 - index) * lerp(step, 0.03, fan) * anim.pop
   card.position.set(
-    lerp(lerp(u * 0.06, fanX, out), 0, rush),
-    lerp(lerp(anim.y + 0.05 + float, fanY + float, out), 0, rush),
-    lerp(lerp(u * -0.1, 0.9 - index * 0.03, out), RUSH_Z - index * 0.004, rush),
+    lerp(Math.sin(turn) * depth + Math.sin(u * 0.95) * 1.05 * spread, 0, rush),
+    lerp(
+      lerp(anim.y + 0.05, 0.35, out) +
+        float +
+        (Math.cos(u * 0.95) - 1) * 0.75 * fan,
+      0,
+      rush,
+    ),
+    lerp(
+      0.77 * out + Math.cos(turn) * depth,
+      RUSH_Z + ((count - 1) / 2 - index) * 0.012,
+      rush,
+    ),
   )
-  // Un tour complet en sortant, face caméra à l'arrivée
-  const turn = (1 - Math.min(1, out)) * (Math.PI * 2 + 0.55 + u * 0.5)
-  card.rotation.set(0, turn, lerp(lerp(0.16 + u * 0.2, -u * 0.5, out), 0, rush))
+  card.rotation.set(
+    0,
+    turn,
+    lerp(lerp(0.16 * (1 - Math.min(1, out)), -u * 0.5, fan), 0, rush),
+  )
   const outScale = count > 3 ? 1.15 : 1.5
   card.scale.setScalar(
     lerp(
@@ -199,7 +215,7 @@ export function CapsuleCards({
           <mesh geometry={geometry} material={material} />
           {/* Tranche claire : détache les cartes les unes des autres dans
               l'éventail, rentre sous la carte à l'arrivée */}
-          <mesh geometry={geometry} position={[0, 0, -0.008]}>
+          <mesh geometry={geometry} position={[0, 0, -0.004]}>
             <meshBasicMaterial color="#fbe6c2" side={THREE.DoubleSide} />
           </mesh>
         </group>
@@ -207,7 +223,7 @@ export function CapsuleCards({
       {/* Un seul halo, derrière tout l'éventail */}
       <group ref={haloRef} visible={false}>
         <mesh>
-          <planeGeometry args={[2.3, 1.75]} />
+          <planeGeometry args={[2.7, 2.7]} />
           <shaderMaterial
             vertexShader={haloVert}
             fragmentShader={haloFrag}
