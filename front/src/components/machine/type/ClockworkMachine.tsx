@@ -147,7 +147,7 @@ function choreograph(
   tl.to(anim, { party: 1, steam: 1, duration: 0.3 })
   for (let i = 0; i < steps; i++) {
     const at = 0.12 + 1.15 * (i / steps) ** 1.5
-    tl.call(() => capsuleAudio.crank(), undefined, at)
+    tl.call(() => capsuleAudio.play('gear', i), undefined, at)
     tl.to(anim, { turn: i + 1, duration: 0.7 / steps, ease: 'back.out(2)' }, at)
     tl.to(
       anim,
@@ -164,6 +164,7 @@ function choreograph(
   tl.to(anim, { lean: 0, duration: 0.15 }, 1.25)
 
   tl.addLabel('open', 1.42)
+  tl.call(() => capsuleAudio.play('valve'), undefined, 'open')
   tl.to(anim, { clamp: 1, duration: 0.12, ease: 'back.out(3)' }, 'open')
   tl.set(
     pose,
@@ -184,7 +185,7 @@ function choreograph(
   tl.to(anim, { clamp: 0, duration: 0.3 }, 'open+=0.4')
 
   tl.addLabel('land', 'open+=0.28')
-  tl.call(() => capsuleAudio.dispense(), undefined, 'land')
+  tl.call(() => capsuleAudio.play('land', 0.6), undefined, 'land')
   tl.to(
     pose,
     { y: '+=0.06', duration: 0.09, yoyo: true, repeat: 1, ease: 'power2.out' },
@@ -207,7 +208,7 @@ function choreograph(
     },
     'land+=0.12',
   )
-  tl.call(() => capsuleAudio.rattle(), undefined, 'land+=0.15')
+  tl.call(() => capsuleAudio.play('belt'), undefined, 'land+=0.15')
 
   // Le piston s'arme, siffle, et pousse
   tl.addLabel('push', 'land+=1.02')
@@ -216,7 +217,7 @@ function choreograph(
     { piston: -0.3, duration: 0.16, ease: 'power2.out' },
     'push-=0.16',
   )
-  tl.call(() => capsuleAudio.crank(), undefined, 'push')
+  tl.call(() => capsuleAudio.play('piston'), undefined, 'push')
   tl.to(anim, { piston: 1, duration: 0.12, ease: 'power3.in' }, 'push')
   tl.fromTo(
     anim,

@@ -464,4 +464,5 @@ export const ChristmasMachine = createGashapon({
   Body: ChristmasBody,
   tank: { y: GLOBE_Y, r: GLOBE_R, count: 20 },
   lamp: { position: [0, 0.7, 0.15], color: '#ffd9a0' },
+  voice: { turn: 'musicBoxTurn', swirl: 'sleighBells' },
 })

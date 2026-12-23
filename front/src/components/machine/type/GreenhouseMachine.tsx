@@ -398,7 +398,7 @@ function choreograph(
   pose: DispensedPose,
 ) {
   // Un coup de vent réveille l'arbre
-  tl.call(() => capsuleAudio.rattle())
+  tl.call(() => capsuleAudio.play('wind'))
   tl.to(anim, { wind: 1, party: 1, duration: 0.45, ease: 'power2.out' })
   for (let i = 0; i < 4; i++) {
     tl.to(anim, {
@@ -411,9 +411,10 @@ function choreograph(
 
   // La branche ploie par à-coups, puis lâche son fruit
   tl.to(anim, { bend: 0.45, duration: 0.32, ease: 'back.out(2)' }, 0.75)
-  tl.call(() => capsuleAudio.crank(), undefined, 1.2)
+  tl.call(() => capsuleAudio.play('creak'), undefined, 1.15)
   tl.to(anim, { bend: 1, duration: 0.4, ease: 'back.in(1.6)' }, 1.15)
   tl.addLabel('snap', 1.55)
+  tl.call(() => capsuleAudio.play('twig'), undefined, 'snap')
   tl.set(
     pose,
     {
@@ -446,7 +447,7 @@ function choreograph(
 
   // Elle rebondit sur la feuille et la dévale
   tl.addLabel('leaf', 'snap+=0.26')
-  tl.call(() => capsuleAudio.dispense(), undefined, 'leaf')
+  tl.call(() => capsuleAudio.play('leafBounce'), undefined, 'leaf')
   tl.fromTo(
     anim,
     { sag: 1 },

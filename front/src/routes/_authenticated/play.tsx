@@ -818,7 +818,7 @@ function Play() {
       {
         type: kind === 'classic' ? undefined : capsuleTypeOf(kind),
         total,
-        onProgress: (progress) => capsuleAudio.tick(progress),
+        onProgress: (progress) => capsuleAudio.play('tick', progress),
       },
       {
         onSuccess: receivePullResult,

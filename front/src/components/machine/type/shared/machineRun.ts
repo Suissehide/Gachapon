@@ -186,6 +186,7 @@ export function addLeap(
   at: gsap.Position,
 ) {
   tl.addLabel('leap', at)
+  tl.call(() => capsuleAudio.play('leap'), undefined, 'leap')
   tl.to(
     pose,
     { scale: 0.86, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' },
@@ -209,7 +210,7 @@ export function addLeap(
 /** La trappe s'ouvre d'un coup, la machine se détend, la capsule rebondit
  *  dans le bac puis s'élance. */
 export function addChuteExit(tl: Timeline, anim: RigAnim, pose: DispensedPose) {
-  tl.call(() => capsuleAudio.dispense())
+  tl.call(() => capsuleAudio.play('dispense'))
   tl.set(pose, { ...DISPENSED_REST, visible: true })
   tl.to(anim, { door: 1, duration: 0.14, ease: 'power3.out' })
   tl.to(anim, { squash: -1, hop: 1, duration: 0.14, ease: 'power2.out' }, '<')

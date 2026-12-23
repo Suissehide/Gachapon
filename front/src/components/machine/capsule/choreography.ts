@@ -10,6 +10,7 @@ import {
   type TeaseTier,
   tierConfig,
 } from './capsuleConfig'
+import type { SoundName } from './sounds'
 
 // Chorégraphie de la capsule : arrivée propre à chaque type → trois sauts
 // impatients → charge en lévitation → aspiration → déverrouillage → ouverture
@@ -22,6 +23,7 @@ const INTRO_PACE = 1.15
 type Timeline = gsap.core.Timeline
 
 // Contact au sol : tassement à peine marqué, onde, secousse et bruit.
+// `hop` : rang du saut, son bruit monte avec lui.
 // `intoHop` : le tassement ne se relâche pas ici, le premier saut le reprend
 // tel quel comme élan.
 function land(
@@ -29,10 +31,15 @@ function land(
   power: number,
   reduced: boolean,
   intoHop = false,
+  hop?: number,
 ) {
   anim.landings++
   anim.landPower = power
-  capsuleAudio.clack()
+  if (hop === undefined) {
+    capsuleAudio.play('land', power)
+  } else {
+    capsuleAudio.play('hop', hop)
+  }
   gsap.fromTo(
     anim,
     { landRing: 0 },
@@ -65,6 +72,7 @@ const HOPS = 'hops'
 // Classique : elle tombe de la machine en tournant et rebondit deux fois.
 function arriveClassic(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.set(anim, { pop: 1, y: 4.4, spin: -Math.PI * 3, tilt: 0.5, squash: -0.6 })
+  tl.call(() => capsuleAudio.play('fall'))
   tl.to(anim, { y: REST_Y, duration: 0.38, ease: 'power2.in' })
   tl.to(anim, { spin: 0, tilt: 0, duration: 0.9, ease: 'power2.out' }, '<')
   tl.call(() => land(anim, 0.9, reduced))
@@ -76,7 +84,7 @@ function arriveClassic(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
 
 // Feu : une braise qui plonge et s'écrase dans une gerbe d'étincelles.
 function arriveFire(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
-  tl.call(() => capsuleAudio.kindArrival('fire'))
+  tl.call(() => capsuleAudio.play('fire'))
   tl.set(anim, {
     pop: 1,
     y: 5,
@@ -95,7 +103,7 @@ function arriveFire(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
 function arriveWater(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.set(anim, { pop: 0, y: REST_Y - 0.9, orbit: 0 })
   tl.call(() => {
-    capsuleAudio.kindArrival('water')
+    capsuleAudio.play('water')
     land(anim, 0.9, reduced)
   })
   tl.to(anim, { pop: 1, duration: 0.3, ease: 'back.out(1.6)' })
@@ -114,7 +122,7 @@ function arriveWater(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
 
 // Nature : elle pousse en vrille au milieu d'un tourbillon de feuilles.
 function arriveNature(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
-  tl.call(() => capsuleAudio.kindArrival('nature'))
+  tl.call(() => capsuleAudio.play('nature'))
   tl.set(anim, { pop: 0, y: REST_Y - 0.2, spin: -Math.PI * 3, orbit: 0 })
   tl.to(anim, { orbit: 1, duration: 0.35, ease: 'power2.out' })
   tl.to(anim, { pop: 1, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, '<0.15')
@@ -129,7 +137,7 @@ function arriveEarth(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.set(anim, { pop: 1, y: 5.4, tilt: 0.12, orbit: 0 })
   tl.to(anim, { y: REST_Y, tilt: 0, duration: 0.34, ease: 'power3.in' })
   tl.call(() => {
-    capsuleAudio.kindArrival('earth')
+    capsuleAudio.play('earth')
     land(anim, 1.6, reduced, true)
     // Un poids pareil ne s'écrase pas : il se tasse à peine
     anim.squash = 0.25
@@ -145,17 +153,17 @@ const WEAVE_DURATION = 2.2
 // Astrale : une éclipse. La capsule naît dans le disque noir de la lune au
 // moment où la couronne s'embrase.
 function arriveAstral(tl: Timeline, anim: CapsuleAnim) {
-  tl.call(() => capsuleAudio.eclipse(ECLIPSE_DURATION / INTRO_PACE))
+  tl.call(() => capsuleAudio.play('eclipse', ECLIPSE_DURATION / INTRO_PACE))
   tl.to(anim, { sky: 1, duration: ECLIPSE_DURATION, ease: 'sine.inOut' })
-  tl.call(() => capsuleAudio.totality())
+  tl.call(() => capsuleAudio.play('totality'))
   addSkyBirth(tl, anim)
 }
 
 // Constellation : les étoiles tissent un globe, la capsule apparaît dedans.
 function arriveComet(tl: Timeline, anim: CapsuleAnim) {
-  tl.call(() => capsuleAudio.constellation(12, WEAVE_DURATION / INTRO_PACE))
+  tl.call(() => capsuleAudio.play('constellation', WEAVE_DURATION / INTRO_PACE))
   tl.to(anim, { sky: 1, duration: WEAVE_DURATION, ease: 'none' })
-  tl.call(() => capsuleAudio.constellationFlash())
+  tl.call(() => capsuleAudio.play('constellationFlash'))
   addSkyBirth(tl, anim)
 }
 
@@ -179,6 +187,16 @@ const ARRIVALS: Record<
   earth: arriveEarth,
   astral: arriveAstral,
   comet: arriveComet,
+}
+
+// La matière de la capsule s'entend sous l'ouverture commune
+const OPENING_SOUND: Partial<Record<CapsuleKind, SoundName>> = {
+  fire: 'fire',
+  water: 'water',
+  nature: 'nature',
+  earth: 'earth',
+  astral: 'constellationFlash',
+  comet: 'constellationFlash',
 }
 
 // Trois sauts de plus en plus hauts : la capsule veut s'ouvrir, un peu plus
@@ -209,7 +227,7 @@ function hops(anim: CapsuleAnim, reduced: boolean) {
       ease: 'power2.in',
     })
     tl.call(() => {
-      land(anim, 0.3 + i * 0.22, reduced)
+      land(anim, 0.3 + i * 0.22, reduced, false, i)
       gsap
         .timeline()
         .to(anim, { leak: 0.4 + i * 0.3, duration: 0.05 })
@@ -258,14 +276,14 @@ export function playCapsuleSequence(
     const tier = ctx.tier() ?? 0
     const cfg = tierConfig(tier)
     capsuleAudio.stopCharge()
-    capsuleAudio.inhale()
+    capsuleAudio.play('inhale')
 
     const tl = gsap.timeline()
     ending = tl
     tl.to(anim, { inhale: 1, duration: cfg.inhaleDuration, ease: 'power3.in' })
 
     // Déverrouillage : silence, le couvercle se décolle, la lumière déborde
-    tl.call(() => capsuleAudio.latch())
+    tl.call(() => capsuleAudio.play('latch'))
     tl.to(anim, {
       crack: 1,
       leak: 1,
@@ -276,8 +294,11 @@ export function playCapsuleSequence(
 
     tl.addLabel('open')
     tl.call(() => {
-      capsuleAudio.burst(tier)
-      capsuleAudio.kindOpening(kind)
+      capsuleAudio.play('burst', tier)
+      const own = OPENING_SOUND[kind]
+      if (own) {
+        capsuleAudio.play(own, 1.3)
+      }
     })
     tl.to(anim, { split: 1, duration: 1.05, ease: 'power2.out' }, 'open')
     tl.to(anim, { leak: 0, duration: 0.5 }, 'open')

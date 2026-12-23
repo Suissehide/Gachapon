@@ -49,7 +49,7 @@ function fireStingOnce(
     .to(anim, { sting: 1, duration: 0.12, ease: 'power1.out' })
     .to(anim, { sting: 0, duration: 0.7, ease: 'power2.out' })
   if (tier >= 1) {
-    capsuleAudio.sting(tier)
+    capsuleAudio.play('tease', tier)
   }
 }
 

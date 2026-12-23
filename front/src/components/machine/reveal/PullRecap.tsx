@@ -7,6 +7,7 @@ import { cn } from '../../../libs/utils'
 import type { PullBatchEntry } from '../../../queries/useGacha'
 import { CardDisplay } from '../../shared/tcg-card/CardDisplay'
 import { Button } from '../../ui/button'
+import { capsuleAudio } from '../capsule/capsuleAudio'
 import { pullTier, QUICK_MODE_SHOW_TIER } from '../capsule/capsuleConfig'
 import { RevealInspectOverlay } from './RevealInspectOverlay'
 
@@ -72,6 +73,12 @@ export function PullRecap({
   useEffect(() => {
     onShown?.()
   }, [onShown])
+
+  const best = Math.max(0, ...pulls.map(pullTier))
+  useEffect(() => {
+    const timer = setTimeout(() => capsuleAudio.play('recap', best), 100)
+    return () => clearTimeout(timer)
+  }, [best])
 
   const recap = useMemo(() => {
     const highlights = pulls

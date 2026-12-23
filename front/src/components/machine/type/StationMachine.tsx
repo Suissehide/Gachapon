@@ -215,4 +215,5 @@ export const StationMachine = createGashapon({
   Body: StationBody,
   tank: TANK,
   lamp: { position: [0, 0.85, 0.2], color: '#7fb2ff' },
+  voice: { turn: 'servoTurn', swirl: 'airlock' },
 })

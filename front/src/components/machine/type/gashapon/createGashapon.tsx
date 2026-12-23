@@ -7,6 +7,7 @@ import {
   machineLightColor,
 } from '../../capsule/capsuleConfig'
 import { CLASSIC_SHELL_COLOR } from '../../capsule/capsuleMaterials'
+import type { SoundName } from '../../capsule/sounds'
 import {
   addChuteExit,
   DISPENSED_REST,
@@ -41,13 +42,17 @@ function randomCapsules({ y, r, count = 24 }: Tank): GlobeCapsule[] {
 
 // Pièce qui vole dans la fente, puis molette à crans : la machine résiste,
 // part en arrière à chaque cran et se cale de travers avant de céder.
-function addCoinAndCrank(tl: gsap.core.Timeline, anim: MachineAnim) {
+function addCoinAndCrank(
+  tl: gsap.core.Timeline,
+  anim: MachineAnim,
+  turnSound: SoundName,
+) {
   tl.fromTo(
     anim,
     { coin: 0 },
     { coin: 1, duration: 0.55, ease: 'power1.inOut' },
   )
-  tl.call(() => capsuleAudio.coin(), undefined, '-=0.14')
+  tl.call(() => capsuleAudio.play('coin'), undefined, '-=0.14')
   tl.fromTo(anim, { flash: 1 }, { flash: 0, duration: 0.35 }, '-=0.08')
 
   // Anticipation : la molette recule avant de partir
@@ -58,7 +63,7 @@ function addCoinAndCrank(tl: gsap.core.Timeline, anim: MachineAnim) {
   )
   for (let i = 0; i < 3; i++) {
     const side = i % 2 === 0 ? 1 : -1
-    tl.call(() => capsuleAudio.crank())
+    tl.call(() => capsuleAudio.play(turnSound, i))
     tl.to(anim, {
       knobRot: `+=${(Math.PI * 2) / 3 + (i === 0 ? 0.35 : 0)}`,
       duration: 0.26,
@@ -84,9 +89,10 @@ function addCoinAndCrank(tl: gsap.core.Timeline, anim: MachineAnim) {
 function addSwirlAndGulp(
   tl: gsap.core.Timeline,
   anim: MachineAnim,
+  voice: Voice,
   onSwallow: () => void,
 ) {
-  tl.call(() => capsuleAudio.rattle())
+  tl.call(() => capsuleAudio.play(voice.swirl))
   tl.to(anim, { swirl: 1, duration: 0.22, ease: 'power2.in' })
   tl.to(anim, { lean: 0, squash: -0.6, duration: 0.3, ease: 'power2.out' }, '<')
   for (let i = 0; i < 5; i++) {
@@ -98,7 +104,10 @@ function addSwirlAndGulp(
   }
   tl.to(anim, { lean: 0, swirl: 0, duration: 0.16 })
 
-  tl.call(onSwallow)
+  tl.call(() => {
+    onSwallow()
+    capsuleAudio.play(voice.gulp)
+  })
   tl.fromTo(
     anim,
     { gulp: -0.35 },
@@ -113,16 +122,23 @@ export type BodyProps = {
   kind: CapsuleKind
 }
 
+type Voice = Record<'turn' | 'swirl' | 'gulp', SoundName>
+
+const VOICE: Voice = { turn: 'crank', swirl: 'rattle', gulp: 'gulp' }
+
 type Design = {
   Body: ComponentType<BodyProps>
   tank: Tank
   /** Lampe intérieure ; sa couleur vaut pour les capsules classiques */
   lamp: { position: Vec3; color: string }
+  /** Bruits propres : un cran de molette, le brassage, la déglutition */
+  voice?: Partial<Voice>
 }
 
 /** Un gashapon : même mécanique et même chorégraphie pour tous, seuls
  *  l'habillage et la forme de la cuve changent. */
-export function createGashapon({ Body, tank, lamp }: Design) {
+export function createGashapon({ Body, tank, lamp, voice }: Design) {
+  const sounds = { ...VOICE, ...voice }
   const Machine = forwardRef<MachineHandle, MachineProps>(
     ({ capsuleKind = 'classic' }, ref) => {
       const anim = useMemo(createMachineAnim, [])
@@ -136,8 +152,8 @@ export function createGashapon({ Body, tank, lamp }: Design) {
         const matching = capsules.filter((c) => c.color === CLASSIC_SHELL_COLOR)
         const chosen = matching[Math.floor(Math.random() * matching.length)]
         setSwallowed(null)
-        addCoinAndCrank(tl, anim)
-        addSwirlAndGulp(tl, anim, () => setSwallowed(chosen))
+        addCoinAndCrank(tl, anim, sounds.turn)
+        addSwirlAndGulp(tl, anim, sounds, () => setSwallowed(chosen))
         addChuteExit(tl, anim, pose)
       })
 

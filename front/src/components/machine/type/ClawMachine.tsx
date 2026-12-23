@@ -126,20 +126,22 @@ function choreograph(
   anim: ClawAnim,
   pose: DispensedPose,
 ) {
-  tl.call(() => capsuleAudio.coin())
+  tl.call(() => capsuleAudio.play('coin'))
   tl.to(anim, { party: 1, duration: 0.3 })
   // Elle vise : d'abord en largeur, puis en profondeur
   tl.to(anim, { stickX: 1, duration: 0.12 }, 0.05)
+  tl.call(() => capsuleAudio.play('crane', 0.5), undefined, 0.1)
   tl.to(anim, { x: PICK[0], duration: 0.6, ease: 'power2.inOut' }, 0.1)
   tl.to(anim, { swing: -0.16, duration: 0.3, ease: 'sine.out' }, 0.1)
   tl.to(anim, { swing: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }, 0.5)
   tl.to(anim, { stickX: 0, stickZ: -1, duration: 0.12 }, 0.6)
+  tl.call(() => capsuleAudio.play('crane', 0.28), undefined, 0.6)
   tl.to(anim, { z: PICK[2], duration: 0.35, ease: 'power2.inOut' }, 0.6)
   tl.to(anim, { stickZ: 0, duration: 0.12 }, 0.95)
 
   // Elle plonge, serre, remonte
   tl.addLabel('dive', 1)
-  tl.call(() => capsuleAudio.crank(), undefined, 'dive')
+  tl.call(() => capsuleAudio.play('cable'), undefined, 'dive')
   tl.to(anim, { open: 1, duration: 0.18, ease: 'back.out(2)' }, 'dive')
   tl.to(
     anim,
@@ -149,7 +151,7 @@ function choreograph(
   tl.addLabel('grab', 'dive+=0.5')
   tl.to(anim, { open: 0, duration: 0.14, ease: 'back.out(1.6)' }, 'grab')
   tl.fromTo(anim, { flash: 0.7 }, { flash: 0, duration: 0.4 }, 'grab+=0.1')
-  tl.call(() => capsuleAudio.clack(), undefined, 'grab+=0.1')
+  tl.call(() => capsuleAudio.play('grab'), undefined, 'grab+=0.1')
   tl.set(
     pose,
     {
@@ -173,6 +175,7 @@ function choreograph(
     'grab+=0.18',
   )
   tl.addLabel('carry', 'grab+=0.52')
+  tl.call(() => capsuleAudio.play('crane', 0.5), undefined, 'carry')
   tl.to(
     anim,
     {

@@ -215,4 +215,5 @@ export const DinerMachine = createGashapon({
   Body: DinerBody,
   tank: TANK,
   lamp: { position: [0, 0.7, 0.2], color: '#6ff0dc' },
+  voice: { turn: 'registerTurn', swirl: 'soda' },
 })

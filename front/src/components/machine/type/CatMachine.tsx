@@ -360,4 +360,5 @@ export const CatMachine = createGashapon({
   Body: CatBody,
   tank: TANK,
   lamp: { position: [0, 0.66, 0], color: '#ffc98a' },
+  voice: { turn: 'collarTurn', swirl: 'purr', gulp: 'meow' },
 })

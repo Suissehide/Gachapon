@@ -234,7 +234,7 @@ function addPegFall(
         : FIRST_ROW - (row + 1) * ROW_GAP + BALL_R + 0.02
     const at = `peg${row}`
     tl.addLabel(at, `press+=${0.33 + row * 0.24}`)
-    tl.call(() => capsuleAudio.clack(), undefined, at)
+    tl.call(() => capsuleAudio.play('peg', row), undefined, at)
     tl.to(pose, { x, duration: 0.24, ease: 'none' }, at)
     tl.to(pose, { roll: `-=${side * 1.6}`, duration: 0.24, ease: 'none' }, at)
     tl.to(pose, { y: '+=0.035', duration: 0.07, ease: 'power2.out' }, at)
@@ -249,7 +249,7 @@ function choreograph(
   anim: ArcadeAnim,
   pose: DispensedPose,
 ) {
-  tl.call(() => capsuleAudio.coin())
+  tl.call(() => capsuleAudio.play('coin'))
   tl.to(anim, { stick: 1, duration: 0.14, ease: 'back.out(2)' })
   tl.to(anim, { stick: -1, duration: 0.2, ease: 'back.out(2)' })
   tl.to(anim, { stick: 0, duration: 0.2, ease: 'back.out(2)' })
@@ -260,7 +260,7 @@ function choreograph(
     { button: 1, duration: 0.08, yoyo: true, repeat: 1, ease: 'power2.out' },
     'press',
   )
-  tl.call(() => capsuleAudio.crank(), undefined, 'press+=0.06')
+  tl.call(() => capsuleAudio.play('button'), undefined, 'press+=0.06')
   tl.fromTo(anim, { flash: 1 }, { flash: 0, duration: 0.4 }, 'press+=0.06')
   tl.set(
     pose,

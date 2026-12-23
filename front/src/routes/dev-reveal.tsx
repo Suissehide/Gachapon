@@ -13,6 +13,10 @@ import {
   computeTeaseTier,
 } from '../components/machine/capsule/capsuleConfig.ts'
 import {
+  SOUND_FAMILIES,
+  type SoundName,
+} from '../components/machine/capsule/sounds.ts'
+import {
   MachineStage,
   type MachineStageHandle,
 } from '../components/machine/MachineStage.tsx'
@@ -24,7 +28,10 @@ import {
 import { PullRecap } from '../components/machine/reveal/PullRecap.tsx'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
 import { Button } from '../components/ui/button.tsx'
+import { Label } from '../components/ui/label.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
+import { Switch } from '../components/ui/switch.tsx'
+import { useStoredState } from '../hooks/useStoredState.ts'
 import {
   BULK_PULL_CHUNK,
   type PullBatchEntry,
@@ -105,6 +112,78 @@ function bulk(): PullBatchEntry[] {
   })
 }
 
+// Le ronflement de charge n'est pas un coup unique : on le fait monter
+function playHum() {
+  capsuleAudio.startCharge()
+  const start = performance.now()
+  const step = () => {
+    const level = (performance.now() - start) / 1400
+    if (level >= 1) {
+      capsuleAudio.stopCharge()
+      return
+    }
+    capsuleAudio.setChargeLevel(level ** 2)
+    requestAnimationFrame(step)
+  }
+  step()
+}
+
+/** Tous les sons du tirage, un bouton chacun. */
+function SoundBoard() {
+  const { t } = useTranslation(['common', 'gacha'])
+  const [soundOn, setSoundOn] = useStoredState<'true' | 'false'>(
+    'play.soundOn',
+    'false',
+    ['true', 'false'],
+  )
+  useEffect(() => {
+    capsuleAudio.setMuted(soundOn !== 'true')
+  }, [soundOn])
+  // Un clic sur un son allume le son : on vient ici pour écouter
+  const listen = (play: () => void) => {
+    setSoundOn('true')
+    capsuleAudio.setMuted(false)
+    capsuleAudio.unlock()
+    capsuleAudio.hush()
+    play()
+  }
+  const button = (name: string, play: () => void) => (
+    <Button
+      key={name}
+      size="sm"
+      variant="secondary"
+      onClick={() => listen(play)}
+    >
+      {t(`common:devReveal.sounds.${name}`)}
+    </Button>
+  )
+  return (
+    <div className="clear-both flex flex-col gap-4 pt-8">
+      <Label className="flex w-fit items-center gap-2 text-white">
+        <Switch
+          checked={soundOn === 'true'}
+          onCheckedChange={(on) => {
+            capsuleAudio.unlock()
+            setSoundOn(on ? 'true' : 'false')
+          }}
+        />
+        {t('gacha:page.soundOn')}
+      </Label>
+      {Object.entries(SOUND_FAMILIES).map(([family, sounds]) => (
+        <div key={family} className="flex flex-wrap items-center gap-2">
+          <span className="w-24 font-bold">
+            {t(`common:devReveal.families.${family}`)}
+          </span>
+          {Object.keys(sounds).map((name) =>
+            button(name, () => capsuleAudio.play(name as SoundName)),
+          )}
+          {family === 'capsules' && button('hum', playHum)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function DevReveal() {
   const { t } = useTranslation(['common', 'gacha'])
   const [kind, setKind] = useState<CapsuleKind>('classic')
@@ -135,7 +214,7 @@ function DevReveal() {
       return
     }
     const timer = setTimeout(() => {
-      capsuleAudio.tick((drawn + BULK_PULL_CHUNK) / BULK_COUNT)
+      capsuleAudio.play('tick', (drawn + BULK_PULL_CHUNK) / BULK_COUNT)
       setPreview((p) => p && { ...p, drawn: p.drawn + BULK_PULL_CHUNK })
     }, BATCH_MS)
     return () => clearTimeout(timer)
@@ -238,6 +317,8 @@ function DevReveal() {
           {t('gacha:page.bulkPull', { count: BULK_COUNT })}
         </Button>
       </div>
+
+      <SoundBoard />
 
       {!preview && <CapsulePrewarm key={kind} kind={kind} />}
       {preview && (

@@ -182,7 +182,14 @@ function ignite(tl: Timeline, c: Cast, o: Fuse): Box {
   const build = o.open - still - windup
   // Le cadre de la carte, qui se tasse avec elle
   const live = { ...box }
-  tl.call(() => fx.charge(live, o.colors, build, o.power), undefined, 0)
+  tl.call(
+    () => {
+      fx.charge(live, o.colors, build, o.power)
+      c.audio()?.play('charge', build, o.power)
+    },
+    undefined,
+    0,
+  )
   const state = { p: 0 }
   tl.to(
     state,
@@ -244,7 +251,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         fx.blast(box, SILVER, 0.22, 1.1)
         fx.shock(box, '#e2e8f0', box.h * 1.25, 0.6)
         c.shake(8)
-        c.audio()?.clack()
+        c.audio()?.play('common')
       },
       undefined,
       open,
@@ -271,8 +278,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           duration: 3,
         })
         c.shake(12)
-        c.audio()?.impact()
-        c.audio()?.sting(1)
+        c.audio()?.play('uncommon')
       },
       undefined,
       open,
@@ -290,7 +296,14 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     const { fx, box } = c
     const open = 0.5
     const live = ignite(tl, c, { open, colors: BLUE, power: 0.65, settle: 0.5 })
-    tl.call(() => fx.crackle(live, '#60a5fa', open - 0.1), undefined, 0.05)
+    tl.call(
+      () => {
+        fx.crackle(live, '#60a5fa', open - 0.1)
+        c.audio()?.play('static', open - 0.14)
+      },
+      undefined,
+      0.05,
+    )
     const arcs = (count: number, reach: number, duration: number) =>
       fx.discharge(box, '#3b82f6', {
         count,
@@ -305,8 +318,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         fx.shock(box, '#93c5fd', box.h * 2.2, 0.8)
         arcs(12, 2.1, 0.7)
         c.shake(18)
-        c.audio()?.impact()
-        c.audio()?.sting(2)
+        c.audio()?.play('rare')
       },
       undefined,
       open,
@@ -317,6 +329,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         arcs(8, 1.4, 0.55)
         fx.crackle(box, '#60a5fa', 1.4)
         c.shake(8)
+        c.audio()?.play('discharge')
       },
       undefined,
       open + 0.34,
@@ -333,7 +346,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.sigil(box, VIOLET, { open, duration: open + 2.6, radius })
-        c.audio()?.inhale()
+        c.audio()?.play('sigil', open - 0.09)
       },
       undefined,
       0,
@@ -346,8 +359,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         fx.shock(box, '#e9d5ff', box.h * 2.6, 0.8)
         fx.drift(box, VIOLET, 26, 2.8)
         c.shake(24)
-        c.audio()?.impact()
-        c.audio()?.sting(3)
+        c.audio()?.play('epic')
       },
       undefined,
       open,
@@ -370,7 +382,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       fx.ribbons(box, DIAMOND, 0.95, 3.4)
       fx.swell(box, '#fbbf24', 0.95, 0.8)
-      c.audio()?.constellation(10, 0.75)
+      c.audio()?.play('ribbons', 0.8)
     })
     tl.to(
       card.mover,
@@ -405,8 +417,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           size: 5,
           glitter: true,
         })
-        c.audio()?.constellationFlash()
-        c.audio()?.sting(4)
+        c.audio()?.play('brilliant')
       },
       undefined,
       open,
@@ -437,7 +448,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.sunrise(live, GOLD, open - still - 0.09)
-        c.audio()?.eclipse(0.9)
+        c.audio()?.play('sunrise', open - still - 0.09)
       },
       undefined,
       0,
@@ -463,8 +474,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         })
         fx.rain(GOLD, 170, 4.6)
         c.shake(34)
-        c.audio()?.impact()
-        c.audio()?.sting(5)
+        c.audio()?.play('legendary')
       },
       undefined,
       open,
@@ -480,6 +490,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
             duration: 2.4,
           })
           c.shake(14 - i * 5)
+          c.audio()?.play('aftershock', i)
         },
         undefined,
         open + late,
@@ -509,8 +520,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.prism(box, { open, duration: open + 1.9, reach: screen * 0.6 })
-        c.audio()?.constellation(8, 0.7)
-        c.audio()?.inhale()
+        c.audio()?.play('beam', open)
       },
       undefined,
       0,
@@ -538,8 +548,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           glitter: true,
         })
         c.shake(10)
-        c.audio()?.constellationFlash()
-        c.audio()?.sting(6)
+        c.audio()?.play('holographic')
       },
       undefined,
       open,
@@ -584,6 +593,9 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
  *  apparaît d'abord en fondu, exactement par-dessus les cartes 3D. */
 function dealCards(cards: CardNodes[]): Timeline {
   const tl = gsap.timeline()
+  if (cards.length > 1) {
+    tl.call(() => capsuleAudio.play('deal', cards.length), undefined, 0)
+  }
   cards.forEach((card, i) => {
     gsap.set(card.mover, {
       ...toCenter(card),
@@ -737,7 +749,8 @@ export function playReveal(show: RevealShow): {
         audio: () => (speed === 1 ? capsuleAudio : null),
         onFace: () => {
           if (speed > 1) {
-            capsuleAudio.clack()
+            capsuleAudio.hush()
+            capsuleAudio.play('flip')
           }
           onFace(idx)
         },
