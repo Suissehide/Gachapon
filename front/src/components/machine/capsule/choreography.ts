@@ -290,14 +290,10 @@ export function playCapsuleSequence(
       )
       tl.to(anim, { camZ: '+=1.1', duration: 0.3, ease: 'power2.out' }, 'open')
     }
-    tl.to(
-      anim,
-      { rise: 1, duration: 0.72, ease: 'back.out(1.3)' },
-      'open+=0.06',
-    )
-    tl.to(anim, { rush: 1, duration: 0.6, ease: 'power2.inOut' }, 'open+=0.6')
+    tl.to(anim, { rise: 1, duration: 0.5, ease: 'back.out(1.3)' }, 'open+=0.06')
+    tl.to(anim, { rush: 1, duration: 0.42, ease: 'power2.inOut' }, 'open+=0.36')
     // La carte de la révélation se pose par-dessus celle-ci, une fois arrêtée
-    tl.call(ctx.onBurst, undefined, 'open+=1')
+    tl.call(ctx.onBurst, undefined, 'open+=0.52')
     tl.timeScale(pace)
   }
 

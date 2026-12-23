@@ -106,7 +106,8 @@ type Props = {
   teaseTier: TeaseTier | null
   onBurst: () => void
   capsuleKind?: CapsuleKind
-  /** Cartes du tirage, visibles dans la capsule et à sa sortie. */
+  /** Cartes du tirage, visibles dans la capsule et à sa sortie. 0 : la grille
+   *  a pris le relais. */
   cardCount?: number
   /** Ralenti de toute la chorégraphie gsap (1 = vitesse normale), pour régler
    *  la séquence à l'œil : labo capsule et sélecteur de dev du tirage. */

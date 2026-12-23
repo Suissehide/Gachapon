@@ -119,7 +119,7 @@ export function CapsuleCards({
   count: number
   color: THREE.Color
 }) {
-  const shown = Math.min(MAX_CARDS, Math.max(1, count))
+  const shown = Math.min(MAX_CARDS, count)
   const cards = useRef<(THREE.Group | null)[]>([])
   const haloRef = useRef<THREE.Group>(null)
   const geometry = useMemo(cardGeometry, [])
@@ -161,7 +161,9 @@ export function CapsuleCards({
     // Le halo suit la carte du milieu, un cran derrière la dernière
     const middle = cards.current[Math.floor(shown / 2)]
     const halo = haloRef.current
-    if (halo && middle) {
+    if (halo && !middle) {
+      halo.visible = false
+    } else if (halo && middle) {
       halo.visible = middle.visible
       halo.position.copy(middle.position)
       halo.position.x = 0

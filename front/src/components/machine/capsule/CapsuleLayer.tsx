@@ -7,6 +7,9 @@ import { tierConfig } from './capsuleConfig'
 // Le temps que la carte de la révélation soit posée par-dessus la carte 3D
 // et que la scène ait fini de s'effacer
 const LINGER_MS = 750
+// La carte de la révélation est opaque : la 3D s'efface dessous, sinon elle
+// dépasserait dès que la première se retourne
+const COVERED_MS = 200
 
 type Props = ComponentProps<typeof CapsuleStage> & {
   /** Faux dès que la révélation prend le relais */
@@ -18,17 +21,23 @@ type Props = ComponentProps<typeof CapsuleStage> & {
 export function CapsuleLayer({ active, onBurst, ...stage }: Props) {
   const [mounted, setMounted] = useState(active)
   const [burst, setBurst] = useState(false)
+  const [covered, setCovered] = useState(false)
 
   useEffect(() => {
     if (active) {
       setMounted(true)
+      setCovered(false)
       return
     }
+    const cover = setTimeout(() => setCovered(true), COVERED_MS)
     const timer = setTimeout(() => {
       setMounted(false)
       setBurst(false)
     }, LINGER_MS)
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(cover)
+      clearTimeout(timer)
+    }
   }, [active])
 
   if (!mounted && !active) {
@@ -44,6 +53,7 @@ export function CapsuleLayer({ active, onBurst, ...stage }: Props) {
       >
         <CapsuleStage
           {...stage}
+          cardCount={covered ? 0 : stage.cardCount}
           onBurst={() => {
             setBurst(true)
             onBurst()

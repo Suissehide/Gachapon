@@ -30,6 +30,8 @@ export type CardNodes = {
   flipper: HTMLElement
   back: HTMLElement
   front: HTMLElement
+  /** Pellicule irisée, sur les seules cartes holographiques */
+  foil: HTMLElement | null
 }
 
 type Cast = {
@@ -158,6 +160,12 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         c.audio()?.clack()
         fx.exposure(box, '#dbe4f0', 0.4, 0.45, facing(c))
         fx.shock(box, '#94a3b8', box.w * 0.85, 0.55, 0.4)
+        fx.smoke(box, '#cbd5e1', {
+          count: 12,
+          reach: box.w * 0.5,
+          duration: 0.7,
+          size: box.w * 0.6,
+        })
         fx.burst(box, SILVER, {
           count: 45,
           speed: box.w * 2.4,
@@ -176,16 +184,21 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   UNCOMMON: (tl, c) => {
     const { fx, box } = c
     tl.call(() => {
-      fx.vortex(box, GREEN, { count: 90, duration: 0.8, turns: 0.9, rise: 0.7 })
-      fx.swell(box, '#22c55e', 0.55, 0.5)
+      fx.vortex(box, GREEN, {
+        count: 90,
+        duration: 0.55,
+        turns: 0.9,
+        rise: 0.7,
+      })
+      fx.swell(box, '#22c55e', 0.36, 0.5)
       c.audio()?.sting(1)
     })
-    tl.to(c.card.mover, { y: '-=16', duration: 0.5, ease: 'sine.out' }, 0)
+    tl.to(c.card.mover, { y: '-=16', duration: 0.34, ease: 'sine.out' }, 0)
     const open = flip(tl, c, {
-      at: 0.18,
+      at: 0.06,
       turns: 1,
-      windup: 0.34,
-      hold: 0.03,
+      windup: 0.28,
+      hold: 0.02,
       settle: 0.42,
     })
     tl.to(c.card.mover, { y: '+=16', duration: 0.36, ease: 'sine.inOut' }, open)
@@ -201,6 +214,13 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           gravity: -30,
         })
         fx.embers(box, GREEN, 22, 1.7)
+        fx.shatter(box, 'leaf', ['#22c55e', '#4ade80', '#a3e635'], {
+          count: 18,
+          speed: box.w * 3.2,
+          duration: 1.6,
+          gravity: 260,
+          size: box.w * 0.11,
+        })
       },
       undefined,
       open,
@@ -214,20 +234,20 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       fx.gather(box, BLUE, {
         count: 130,
-        duration: 0.74,
+        duration: 0.5,
         reach: box.w * 3,
         spin: 1.8,
       })
-      fx.contour(box, '#60a5fa', 0.55, 0.7)
-      fx.swell(box, '#3b82f6', 0.78, 0.8)
+      fx.contour(box, '#60a5fa', 0.4, 0.7, facing(c))
+      fx.swell(box, '#3b82f6', 0.5, 0.8)
       c.audio()?.sting(2)
     })
-    tl.to(c.card.mover, { scale: '*=0.94', duration: 0.7, ease: 'sine.in' }, 0)
+    tl.to(c.card.mover, { scale: '*=0.94', duration: 0.46, ease: 'sine.in' }, 0)
     const open = flip(tl, c, {
-      at: 0.05,
+      at: 0,
       turns: 2,
-      windup: 0.68,
-      hold: 0.06,
+      windup: 0.46,
+      hold: 0.05,
       settle: 0.5,
     })
     tl.set(c.card.mover, { scale: '/=0.94' }, open)
@@ -252,6 +272,13 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           gravity: 40,
         })
         fx.embers(box, BLUE, 26, 1.8)
+        fx.shatter(box, 'gem', ['#3b82f6', '#60a5fa', '#22d3ee'], {
+          count: 24,
+          speed: box.w * 4.4,
+          duration: 1.6,
+          gravity: 520,
+          size: box.w * 0.12,
+        })
       },
       undefined,
       open,
@@ -260,50 +287,58 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.to({}, { duration: 0.2 }, open + 0.65)
   },
 
-  // Elle se charge en crépitant, l'éclair la frappe et l'ouvre
+  // Un tourbillon violet la soulève, puis elle retombe d'un coup sec dans une
+  // gerbe d'améthystes et de fumée
   EPIC: (tl, c) => {
     const { fx, box } = c
     tl.call(() => {
-      fx.gather(box, VIOLET, {
-        count: 170,
-        duration: 0.86,
-        reach: box.w * 3.4,
-        spin: 0.7,
+      fx.vortex(box, VIOLET, {
+        count: 130,
+        duration: 0.62,
+        turns: 0.6,
+        rise: 0.6,
+        size: 15,
       })
-      fx.crackle(box, 0.9, true)
-      fx.swell(box, '#7c3aed', 0.92, 1)
+      fx.contour(box, '#a78bfa', 0.52, 0.9, facing(c))
+      fx.swell(box, '#7c3aed', 0.62, 1)
       c.audio()?.inhale()
     })
-    tl.to(c.card.mover, { y: '-=14', duration: 0.8, ease: 'sine.out' }, 0)
-    tl.to(
-      c.card.flipper,
-      { x: 2.5, duration: 0.04, repeat: 17, yoyo: true, ease: 'none' },
-      0.1,
-    )
+    tl.to(c.card.mover, { y: '-=26', duration: 0.56, ease: 'power2.out' }, 0)
     const open = flip(tl, c, {
-      at: 0.5,
-      turns: 1,
-      windup: 0.32,
-      hold: 0.1,
+      at: 0.04,
+      turns: 2,
+      windup: 0.5,
+      hold: 0.08,
       settle: 0.5,
     })
-    tl.to(c.card.mover, { y: '+=14', duration: 0.12, ease: 'power4.in' }, open)
+    tl.to(c.card.mover, { y: '+=26', duration: 0.12, ease: 'power4.in' }, open)
     punch(tl, c, open, 1.1)
-    tl.call(() => fx.slit(box, '#a78bfa', 0.26), undefined, open - 0.14)
+    tl.call(() => fx.slit(box, '#a78bfa', 0.24), undefined, open - 0.13)
     tl.call(
       () => {
-        fx.strike(box)
         fx.exposure(box, '#ddd6fe', 0.6, 0.85, facing(c))
         fx.glow(box, '#7c3aed', box.h * 1.7, 1.4)
         fx.shock(box, '#c4b5fd', box.w * 2.4, 0.7)
         fx.shock(box, '#7c3aed', box.w * 3.6, 1.2, 0.7)
-        fx.burst(box, VIOLET, {
-          count: 260,
-          speed: box.w * 7.5,
-          duration: 1.8,
-          gravity: 130,
+        fx.smoke(box, '#a78bfa', {
+          count: 22,
+          reach: box.w * 1.1,
+          duration: 1.1,
+          size: box.w * 1,
         })
-        fx.crackle(box, 1.2, false)
+        fx.shatter(box, 'gem', ['#7c3aed', '#a855f7', '#c084fc', '#e879f9'], {
+          count: 44,
+          speed: box.w * 6,
+          duration: 1.9,
+          gravity: 760,
+          size: box.w * 0.16,
+        })
+        fx.burst(box, VIOLET, {
+          count: 190,
+          speed: box.w * 7,
+          duration: 1.7,
+          gravity: 110,
+        })
         fx.embers(box, VIOLET, 40, 2.2)
         c.shake(10)
         c.audio()?.impact()
@@ -323,21 +358,25 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       fx.vortex(box, DIAMOND, {
         count: 380,
-        duration: 1.35,
-        turns: 1.7,
+        duration: 0.85,
+        turns: 1.5,
         size: 9,
       })
-      fx.swell(box, '#fbbf24', 1.3, 0.75)
-      c.audio()?.constellation(10, 1.1)
+      fx.swell(box, '#fbbf24', 0.8, 0.75)
+      c.audio()?.constellation(10, 0.7)
     })
-    tl.call(() => fx.contour(box, '#fde68a', 0.75, 1), undefined, 0.5)
-    tl.to(c.card.mover, { y: '-=12', duration: 1.2, ease: 'sine.inOut' }, 0)
-    tl.to(c.card.mover, { rotation: -3, duration: 1.2, ease: 'sine.inOut' }, 0)
+    tl.call(
+      () => fx.contour(box, '#fde68a', 0.55, 1, facing(c)),
+      undefined,
+      0.2,
+    )
+    tl.to(c.card.mover, { y: '-=12', duration: 0.72, ease: 'sine.inOut' }, 0)
+    tl.to(c.card.mover, { rotation: -3, duration: 0.66, ease: 'sine.inOut' }, 0)
     const open = flip(tl, c, {
-      at: 0.75,
+      at: 0.28,
       turns: 1,
-      windup: 0.48,
-      hold: 0.12,
+      windup: 0.44,
+      hold: 0.1,
       settle: 0.6,
     })
     tl.to(c.card.mover, { rotation: 0, duration: 0.12 }, open - 0.12)
@@ -364,6 +403,13 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           size: 5,
           glitter: true,
         })
+        fx.shatter(box, 'gem', ['#fef3c7', '#fde68a', '#dbeafe'], {
+          count: 30,
+          speed: box.w * 5,
+          duration: 2,
+          gravity: 420,
+          size: box.w * 0.12,
+        })
         c.audio()?.constellationFlash()
         c.audio()?.sting(4)
       },
@@ -386,24 +432,28 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       fx.gather(box, GOLD, {
         count: 340,
-        duration: 1.5,
-        reach: screen * 0.5,
+        duration: 0.86,
+        reach: screen * 0.42,
         spin: 1.5,
       })
-      fx.swell(box, '#f59e0b', 1.55, 1)
-      c.audio()?.eclipse(1.35)
+      fx.swell(box, '#f59e0b', 0.9, 1)
+      c.audio()?.eclipse(0.75)
     })
-    tl.call(() => fx.contour(box, '#fcd34d', 0.8, 1.4), undefined, 0.6)
+    tl.call(
+      () => fx.contour(box, '#fcd34d', 0.6, 1.3, facing(c)),
+      undefined,
+      0.2,
+    )
     tl.to(
       c.card.mover,
-      { scale: '*=0.84', duration: 1.4, ease: 'power2.in' },
+      { scale: '*=0.84', duration: 0.76, ease: 'power2.in' },
       0,
     )
     const open = flip(tl, c, {
       at: 0,
-      turns: 8,
-      windup: 1.42,
-      hold: 0.18,
+      turns: 6,
+      windup: 0.78,
+      hold: 0.13,
       settle: 0.7,
     })
     tl.set(c.card.mover, { scale: '/=0.84' }, open)
@@ -428,6 +478,19 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           gravity: 150,
           size: 7,
         })
+        fx.smoke(box, '#fcd34d', {
+          count: 26,
+          reach: box.w * 1.5,
+          duration: 1.3,
+          size: box.w * 1.25,
+        })
+        fx.shatter(box, 'coin', ['#f59e0b', '#fbbf24', '#fde047'], {
+          count: 54,
+          speed: box.w * 7.5,
+          duration: 2.6,
+          gravity: 620,
+          size: box.w * 0.19,
+        })
         fx.rain(GOLD, 170, 4)
         fx.embers(box, GOLD, 60, 3)
         c.shake(18)
@@ -445,50 +508,55 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.to({}, { duration: 0.6 }, open + 1)
   },
 
-  // Trois spectres se rejoignent dans un tourbillon irisé, et la carte se
-  // disperse en arc-en-ciel comme à travers un prisme
+  // Un trait de lumière blanche la traverse : elle devient prisme, le spectre
+  // s'ouvre en éventail et fait le tour de l'écran. Elle s'incline ensuite d'un
+  // côté puis de l'autre, comme on fait jouer une carte holo à la lumière.
   HOLOGRAPHIC: (tl, c) => {
     const { fx, box } = c
     const screen = Math.hypot(window.innerWidth, window.innerHeight)
-    tl.call(() => {
-      fx.ghosts(box, 1.3)
-      fx.vortex(box, SPECTRUM, { count: 240, duration: 1.35, turns: 1.5 })
-      fx.swell(box, '#e0f2fe', 1.35, 0.6)
-      c.audio()?.constellation(8, 1)
-      c.audio()?.inhale()
-    })
-    tl.to(c.card.flipper, { opacity: 0.4, duration: 0.3 }, 0)
-    tl.to(c.card.flipper, { opacity: 1, duration: 0.3 }, 0.9)
     const open = flip(tl, c, {
-      at: 0.55,
+      at: 0,
       turns: 3,
-      windup: 0.7,
-      hold: 0.15,
-      settle: 0.65,
+      windup: 0.78,
+      hold: 0.12,
+      settle: 0.6,
     })
-    punch(tl, c, open, 1.12)
-    tl.call(() => fx.slit(box, '#a5f3fc', 0.32), undefined, open - 0.19)
     tl.call(
       () => {
-        fx.exposure(box, '#ffffff', 0.75, 0.95, facing(c))
-        fx.glow(box, '#a855f7', box.h * 1.9, 1.8, 0.8)
-        fx.shock(box, '#22d3ee', box.w * 2.6, 0.9)
-        fx.shock(box, '#ec4899', box.w * 3.6, 1.3, 0.8)
-        fx.beams(box, SPECTRUM, {
-          count: 48,
-          reach: screen * 0.5,
-          duration: 2.5,
-          power: 0.65,
+        fx.prism(box, { open, duration: open + 1.9, reach: screen * 0.6 })
+        fx.contour(box, '#e0f2fe', 0.8, 1.2, facing(c))
+        c.audio()?.constellation(8, 0.7)
+        c.audio()?.inhale()
+      },
+      undefined,
+      0,
+    )
+    tl.to(c.card.mover, { scale: '*=0.92', duration: 0.76, ease: 'sine.in' }, 0)
+    tl.set(c.card.mover, { scale: '/=0.92' }, open)
+    punch(tl, c, open, 1.12)
+    tl.call(() => fx.slit(box, '#ffffff', 0.3), undefined, open - 0.17)
+    tl.call(
+      () => {
+        fx.exposure(box, '#ffffff', 0.6, 0.95, facing(c))
+        // Une seule onde, dont les couleurs se décalent en s'éloignant
+        fx.shock(box, '#ff4d6d', box.w * 2.9, 1)
+        fx.shock(box, '#4dff9d', box.w * 3.1, 1)
+        fx.shock(box, '#4d8bff', box.w * 3.3, 1)
+        fx.shatter(box, 'foil', SPECTRUM, {
+          count: 60,
+          speed: box.w * 6.5,
+          duration: 2.8,
+          gravity: 260,
+          size: box.w * 0.15,
         })
         fx.burst(box, SPECTRUM, {
-          count: 400,
-          speed: box.w * 9,
-          duration: 2.6,
+          count: 220,
+          speed: box.w * 8,
+          duration: 2.2,
           drag: 3.4,
           gravity: 20,
           glitter: true,
         })
-        fx.embers(box, SPECTRUM, 55, 2.8)
         c.shake(10)
         c.audio()?.constellationFlash()
         c.audio()?.sting(6)
@@ -496,8 +564,39 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
       undefined,
       open,
     )
-    tl.call(() => fx.sweep(box, SPECTRUM, 1, 0.6), undefined, open + 0.4)
-    tl.to({}, { duration: 0.4 }, open + 1)
+    // La pellicule s'allume, et ses reflets glissent à contresens du geste
+    const { foil, mover } = c.card
+    const gleam = foil?.firstElementChild
+    const tilt = { transformPerspective: 900, ease: 'sine.inOut' }
+    const poses = [
+      { rotationY: 24, rotationX: -7, duration: 0.45, shine: -10 },
+      { rotationY: -20, rotationX: 6, duration: 0.62, shine: -56 },
+      { rotationY: 0, rotationX: 0, duration: 0.45, shine: -33 },
+    ]
+    tl.addLabel('tilt', open + 0.3)
+    if (foil && gleam) {
+      tl.set(gleam, { xPercent: -33 }, 0)
+      tl.to(foil, { opacity: 1, duration: 0.3 }, 'tilt')
+    }
+    let at = 0
+    for (const { shine, ...pose } of poses) {
+      tl.to(mover, { ...pose, ...tilt }, `tilt+=${at}`)
+      if (gleam) {
+        tl.to(
+          gleam,
+          {
+            xPercent: shine,
+            duration: pose.duration,
+            ease: 'sine.inOut',
+          },
+          `tilt+=${at}`,
+        )
+      }
+      at += pose.duration
+    }
+    if (foil) {
+      tl.to(foil, { opacity: 0, duration: 0.5 }, `tilt+=${at - 0.3}`)
+    }
   },
 }
 
@@ -516,16 +615,16 @@ function dealCards(cards: CardNodes[]): Timeline {
     // cadre noir
     tl.to(
       card.mover,
-      { opacity: 1, duration: 0.28, ease: 'sine.inOut' },
-      i === 0 ? 0 : 0.2,
+      { opacity: 1, duration: 0.16, ease: 'sine.inOut' },
+      i === 0 ? 0 : 0.1,
     )
     if (cards.length === 1) {
       return
     }
-    const start = 0.34 + (i / cards.length) * 0.4
+    const start = 0.16 + (i / cards.length) * 0.3
     tl.to(
       card.mover,
-      { x: 0, y: 0, scale: 1, duration: 0.6, ease: 'power3.inOut' },
+      { x: 0, y: 0, scale: 1, duration: 0.5, ease: 'power3.inOut' },
       start,
     )
     // Chaque carte s'incline en vol, vers le côté où elle part
@@ -533,7 +632,7 @@ function dealCards(cards: CardNodes[]): Timeline {
       card.mover,
       {
         rotation: i % 2 ? 7 : -7,
-        duration: 0.3,
+        duration: 0.25,
         ease: 'sine.inOut',
         yoyo: true,
         repeat: 1,

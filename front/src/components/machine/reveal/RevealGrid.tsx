@@ -23,7 +23,7 @@ import { RevealAmbientBackground } from './RevealAmbientBackground'
 import { RevealInspectOverlay } from './RevealInspectOverlay'
 import { type EffectKey, resolveEffectKey } from './rarityConfig'
 import { type CardNodes, EFFECT_RANK, playReveal } from './revealChoreography'
-import { RevealFx } from './revealFx'
+import { RevealFx, SPECTRUM } from './revealFx'
 
 const effectOf = (entry: PullBatchEntry) =>
   resolveEffectKey(entry.card.rarity as CardRarity, entry.card.variant)
@@ -406,6 +406,17 @@ function VariantLabel({
   )
 }
 
+// Pellicule holographique : un reflet blanc pris dans deux passages du spectre,
+// et de fines stries en biais. Large de trois cartes, elle glisse sous l'œil.
+const FOIL: CSSProperties = {
+  backgroundImage: [
+    'repeating-linear-gradient(65deg, rgb(255 255 255 / 0.16) 0 1px, transparent 1px 5px)',
+    `linear-gradient(115deg, ${[...SPECTRUM, 'hsl(0 0% 100%)', ...SPECTRUM]
+      .map((color) => color.replace(')', ' / 0.62)'))
+      .join(', ')})`,
+  ].join(', '),
+}
+
 type CardProps = {
   entry: PullBatchEntry
   flipped: boolean
@@ -433,6 +444,7 @@ function RevealCard({
   const flipper = useRef<HTMLButtonElement>(null)
   const back = useRef<HTMLImageElement>(null)
   const front = useRef<HTMLDivElement>(null)
+  const foil = useRef<HTMLDivElement>(null)
 
   // Les effets de mise en page des enfants passent avant celui de la grille,
   // qui trouve donc toutes ses cartes prêtes.
@@ -450,6 +462,7 @@ function RevealCard({
         flipper: flipper.current,
         back: back.current,
         front: front.current,
+        foil: foil.current,
       })
     }
   }, [register])
@@ -531,6 +544,17 @@ function RevealCard({
               newBadge={false}
             />
           </div>
+          {entry.card.variant === 'HOLOGRAPHIC' && (
+            <div
+              ref={foil}
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[7%/4.7%] opacity-0 mix-blend-hard-light"
+            >
+              <div
+                className="h-full w-[300%] will-change-transform"
+                style={FOIL}
+              />
+            </div>
+          )}
           {flipped && <SpecialBadges entry={entry} />}
         </button>
       </div>
