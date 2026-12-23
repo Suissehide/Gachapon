@@ -322,9 +322,18 @@ const chapel = (): PropModel => {
         {
           body: { color: '#1d1a2a', top: '#4a4266' },
           wing: { color: '#2a2440', top: '#5d5388' },
+          tip: '#3b3358',
           beak: '#1d1a2a',
+          bat: true,
         },
-        { count: 7, radius: 1.9, height: 3.7, speed: 1.05, beat: 7, size: 0.8 },
+        {
+          count: 7,
+          radius: 1.9,
+          height: 3.7,
+          speed: 1.05,
+          beat: 7,
+          size: 0.72,
+        },
       ),
     ],
   )

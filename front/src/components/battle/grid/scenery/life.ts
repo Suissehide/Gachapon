@@ -123,44 +123,294 @@ const follow = (points: readonly CoursePoint[], reach: number) => {
 
 // ── Les modèles ──────────────────────────────────────────────────────────────
 
-/** Une aile effilée, attachée à l'origine, étendue vers +x ou -x. */
-const wing = (side: 1 | -1, span: number, chord: number, p: Paint) => [
-  blob(
-    0.5,
-    1,
-    0,
-    {
-      ...p,
-      at: [side * span * 0.5, 0, 0],
-      size: [span, chord * 0.09, chord],
-      turn: [0, side * 0.22, 0],
-    },
-    3,
-  ),
-]
+type Plumage = {
+  body: Paint
+  wing: Paint
+  beak: string
+  /** Bout des rémiges. */
+  tip?: string
+  /** Gorge et ventre. */
+  belly?: string
+  span?: number
+  /** Ailes de peau et oreilles, au lieu de plumes et d'un bec. */
+  bat?: boolean
+}
 
-type Plumage = { body: Paint; wing: Paint; beak: string; span?: number }
-const bird = (
-  id: string,
-  { body, wing: feather, beak, span = 0.52 }: Plumage,
-) => [
-  {
-    geometry: once(`${id}-body`, () => [
-      blob(0.13, 1, 0, { ...body, size: [0.8, 0.75, 1.9] }, 3),
-      blob(0.08, 1, 0, { ...body, at: [0, 0.05, 0.25] }, 3),
-      cone(0.028, 0.11, 8, {
-        color: beak,
-        at: [0, 0.04, 0.36],
-        turn: [Math.PI / 2, 0, 0],
+/**
+ * Une aile de plumes, attachée à l'origine et tendue vers +x ou -x : un bras
+ * charnu, les couvertures, puis les rémiges en éventail.
+ */
+const feathered = (side: 1 | -1, span: number, p: Plumage) => {
+  const QUILLS = 9
+  return [
+    blob(
+      0.5,
+      1,
+      0,
+      {
+        ...p.wing,
+        at: [side * span * 0.3, 0.004, 0.035],
+        size: [span * 0.68, 0.035, 0.1],
+        turn: [0, side * 0.1, 0],
+      },
+      3,
+    ),
+    ...Array.from({ length: QUILLS }, (_, i) => {
+      const t = i / (QUILLS - 1)
+      const root = side * span * (0.08 + t * 0.52)
+      // Courtes et vers l'arrière près du corps, longues et ouvertes au bout.
+      const open = t * t * 1.25
+      const long = 0.17 + t * 0.09 + span * t * 0.22
+      return blade(
+        [root, -0.004 * i, 0.045 - t * 0.01],
+        [
+          root + side * Math.sin(open) * long,
+          0.012 * t,
+          0.045 - Math.cos(open) * long,
+        ],
+        0.084,
+        {
+          ...(t > 0.55 && p.tip ? { color: p.tip } : p.wing),
+          tone: 0.84 + (i % 2) * 0.2,
+        },
+      )
+    }),
+    // Les couvertures, plus claires, par-dessus.
+    ...Array.from({ length: 6 }, (_, i) => {
+      const root = side * span * (0.07 + i * 0.085)
+      return blade(
+        [root, 0.018, 0.055],
+        [root + side * i * 0.008, 0.02, -0.045],
+        0.06,
+        { color: p.wing.top ?? p.wing.color, tone: 0.95 + (i % 2) * 0.12 },
+      )
+    }),
+  ]
+}
+
+/** Une aile de peau : le bras, trois doigts, la membrane festonnée. */
+const leathery = (side: 1 | -1, span: number, p: Plumage) => {
+  const wrist = [side * span * 0.42, 0.02, 0.07] as const
+  const tips = [
+    [side * span, 0, -0.02],
+    [side * span * 0.74, 0, -0.17],
+    [side * span * 0.42, 0, -0.2],
+    [side * 0.04, 0, -0.13],
+  ] as const
+  return [
+    limb(
+      [[0, 0, 0.03], [side * span * 0.2, 0.02, 0.06], wrist],
+      0.017,
+      0.012,
+      p.wing,
+    ),
+    ...tips.map((to) =>
+      limb(
+        [
+          wrist,
+          [(wrist[0] + to[0]) / 2, 0.014, (wrist[2] + to[2]) / 2 + 0.012],
+          to,
+        ],
+        0.009,
+        0.004,
+        p.wing,
+      ),
+    ),
+    ...tips.map((to, i) =>
+      blade(wrist, to, i === 0 ? 0.1 : 0.17, {
+        color: p.tip ?? p.wing.color,
+        tone: 0.8 + (i % 2) * 0.16,
       }),
-      blade([0, 0, -0.18], [0, 0.02, -0.46], 0.2, body),
+    ),
+  ]
+}
+
+const bird = (id: string, p: Plumage) => {
+  const { body, beak, belly, bat, span = 0.46 } = p
+  const [x, y] = [0.038, 0.068]
+  return [
+    {
+      geometry: once(`${id}-body`, () => [
+        blob(0.1, 1, 0, { ...body, size: [0.82, 0.78, 1.95] }, 4),
+        blob(
+          0.088,
+          1,
+          0,
+          {
+            color: belly ?? body.top ?? body.color,
+            at: [0, -0.016, 0.03],
+            size: [0.8, 0.76, 1.7],
+          },
+          3,
+        ),
+        blob(0.062, 1, 0, { ...body, at: [0, 0.045, 0.19] }, 3),
+        ...[-1, 1].flatMap((s) => [
+          blob(
+            0.013,
+            1,
+            0,
+            { color: '#fdf6e4', at: [s * x, y - 0.012, 0.224] },
+            1,
+          ),
+          blob(
+            0.009,
+            1,
+            0,
+            { color: '#15151c', at: [s * (x + 0.005), y - 0.012, 0.23] },
+            1,
+          ),
+        ]),
+        ...(bat
+          ? [-1, 1].flatMap((s) => [
+              cone(0.026, 0.085, 6, {
+                ...body,
+                at: [s * 0.034, 0.115, 0.175],
+                turn: [0, 0, -s * 0.25],
+              }),
+              cone(0.006, 0.022, 4, {
+                color: '#f4efe4',
+                at: [s * 0.012, 0.012, 0.245],
+                turn: [Math.PI, 0, 0],
+              }),
+            ])
+          : [
+              // Le bec : deux mandibules, la haute un peu crochue.
+              cone(0.018, 0.075, 8, {
+                color: beak,
+                at: [0, 0.04, 0.272],
+                turn: [Math.PI / 2 + 0.12, 0, 0],
+              }),
+              cone(0.012, 0.05, 6, {
+                color: beak,
+                at: [0, 0.029, 0.26],
+                turn: [Math.PI / 2, 0, 0],
+              }),
+              // La queue, en éventail, et les pattes repliées.
+              ...[-2, -1, 0, 1, 2].map((i) =>
+                blade(
+                  [i * 0.012, 0.004, -0.14],
+                  [
+                    i * 0.045,
+                    0.008 - Math.abs(i) * 0.004,
+                    -0.34 + Math.abs(i) * 0.02,
+                  ],
+                  0.055,
+                  {
+                    ...(p.tip && i % 2 ? { color: p.tip } : p.wing),
+                    tone: 0.88 + (i & 1) * 0.16,
+                  },
+                ),
+              ),
+              ...[-1, 1].map((s) =>
+                limb(
+                  [
+                    [s * 0.03, -0.055, -0.05],
+                    [s * 0.03, -0.075, -0.11],
+                    [s * 0.028, -0.06, -0.19],
+                  ],
+                  0.008,
+                  0.005,
+                  { color: beak },
+                ),
+              ),
+            ]),
+      ]),
+    },
+    ...([1, -1] as const).map((side) => ({
+      geometry: once(`${id}-wing${side}`, () =>
+        bat ? leathery(side, span, p) : feathered(side, span, p),
+      ),
+      wing: side,
+    })),
+  ]
+}
+
+/** Une paire d'ailes de papillon : bord sombre, plage vive, ocelles. */
+const scaly = (side: 1 | -1, color: string, top: string) => {
+  /** Un lobe à plat, cerné : chaque couche, plus petite, passe devant. */
+  const lobe = (
+    [x, z]: readonly [number, number],
+    [w, d]: readonly [number, number],
+    turn: number,
+  ) =>
+    (
+      [
+        ['#2e2430', 1, 0],
+        [color, 0.86, 0.003],
+        [top, 0.56, 0.006],
+      ] as const
+    ).map(([tint, k, y]) =>
+      blob(
+        1,
+        1,
+        0,
+        {
+          color: tint,
+          at: [side * x, y, z],
+          size: [w * k, 0.004, d * k],
+          turn: [0, side * turn, 0],
+        },
+        2,
+      ),
+    )
+  const dot = (x: number, z: number, r: number, tint: string) =>
+    blob(
+      1,
+      1,
+      0,
+      { color: tint, at: [side * x, 0.011, z], size: [r, 0.003, r] },
+      1,
+    )
+  return [
+    ...lobe([0.088, 0.058], [0.095, 0.062], -0.5),
+    ...lobe([0.064, -0.048], [0.066, 0.056], 0.45),
+    // Les nervures.
+    ...[-0.2, 0.25, 0.7].map((a) =>
+      limb(
+        [
+          [side * 0.012, 0.01, 0.012],
+          [side * Math.cos(a) * 0.08, 0.013, 0.012 + Math.sin(a) * 0.08],
+          [side * Math.cos(a) * 0.15, 0.008, 0.012 + Math.sin(a) * 0.15],
+        ],
+        0.0032,
+        0.0018,
+        { color: '#2e2430' },
+      ),
+    ),
+    dot(0.13, 0.092, 0.015, '#fff8ea'),
+    dot(0.152, 0.062, 0.01, '#fff8ea'),
+    dot(0.076, -0.066, 0.019, '#2e2430'),
+    dot(0.076, -0.066, 0.01, '#fff8ea'),
+  ]
+}
+
+const butterfly = () => {
+  const coat = { color: '#2c2126', top: '#6b5348' }
+  return [
+    blob(
+      0.015,
+      1,
+      0,
+      { ...coat, at: [0, 0, -0.045], size: [0.9, 0.9, 3.6] },
+      2,
+    ),
+    blob(0.021, 1, 0, { ...coat, at: [0, 0.002, 0.02], size: [1, 1, 1.5] }, 2),
+    blob(0.016, 1, 0, { ...coat, at: [0, 0.004, 0.062] }, 2),
+    ...[-1, 1].flatMap((s) => [
+      limb(
+        [
+          [s * 0.006, 0.012, 0.072],
+          [s * 0.022, 0.034, 0.11],
+          [s * 0.044, 0.038, 0.142],
+        ],
+        0.0028,
+        0.002,
+        coat,
+      ),
+      blob(0.0065, 1, 0, { ...coat, at: [s * 0.045, 0.038, 0.144] }, 1),
     ]),
-  },
-  ...([1, -1] as const).map((side) => ({
-    geometry: once(`${id}-wing${side}`, () => wing(side, span, 0.24, feather)),
-    wing: side,
-  })),
-]
+  ]
+}
 
 const duck = (id: string, body: Paint, head: Paint) => ({
   geometry: once(id, () => [
@@ -471,36 +721,12 @@ const butterflies = (world: World, tints: [string, string][]): Actor[] => {
     count: Math.floor(spots.length / tints.length),
     parts: [
       {
-        geometry: once('butterfly-body', () => [
-          blob(0.024, 1, 0, { color: '#3a2c2a', size: [1, 1, 4] }, 2),
-        ]),
+        geometry: once('butterfly-body', butterfly),
       },
       ...([1, -1] as const).map((side) => ({
-        geometry: once(`butterfly-${color}-${side}`, () => [
-          blob(
-            0.1,
-            1,
-            0,
-            {
-              color,
-              top,
-              at: [side * 0.1, 0, 0.05],
-              size: [1, 0.09, 0.95],
-            },
-            2,
-          ),
-          blob(
-            0.07,
-            1,
-            0,
-            {
-              color: top,
-              at: [side * 0.08, 0, -0.08],
-              size: [1, 0.09, 1],
-            },
-            2,
-          ),
-        ]),
+        geometry: once(`butterfly-${color}-${side}`, () =>
+          scaly(side, color, top),
+        ),
         wing: side,
       })),
     ],
@@ -519,7 +745,7 @@ const butterflies = (world: World, tints: [string, string][]): Actor[] => {
       out.yaw = Math.atan2(nx - dx, nz - dz)
       out.pitch = -0.3
       out.flap = 0.55 + Math.sin(t * 13 + s) * 0.75
-      out.size = 1.35
+      out.size = 1.05
     },
   }))
 }
@@ -540,7 +766,7 @@ const flock = ({ reach }: World, plumage: Plumage, id: string): Actor => ({
     out.y = 3.6 + Math.sin(t * 0.9 + i) * 0.14
     out.yaw = Math.PI / 4
     out.flap = 0.1 + Math.sin(t * 7.5 + i * 0.9) * 0.55
-    out.size = 1.1 * fade(u, 0.04)
+    out.size = 0.9 * fade(u, 0.04)
   },
 })
 
@@ -554,7 +780,7 @@ export const circling = (
     height = 4.6,
     speed = 0.5,
     beat = 2.4,
-    size = 1.2,
+    size = 0.95,
   },
 ): Actor => ({
   id,
@@ -832,6 +1058,8 @@ const LIFE: Record<ThemeId, (world: World) => Actor[]> = {
         body: { color: '#e9e4da', top: '#ffffff' },
         wing: { color: '#c9d3dc', top: '#ffffff' },
         beak: '#e58a24',
+        tip: '#8e9dac',
+        belly: '#ffffff',
       },
       'dove',
     ),
@@ -857,6 +1085,8 @@ const LIFE: Record<ThemeId, (world: World) => Actor[]> = {
         body: { color: '#4a4f5c', top: '#7d8492' },
         wing: { color: '#3d424e', top: '#6d7482' },
         beak: '#d9a441',
+        tip: '#23262f',
+        belly: '#e6c9a4',
       },
       'swallow',
     ),

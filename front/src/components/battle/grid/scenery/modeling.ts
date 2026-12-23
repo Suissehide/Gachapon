@@ -41,6 +41,8 @@ export type Paint = {
   size?: number | Vec3
   /** Facettes nettes (pierre taillée, cristal) au lieu d'un relief adouci. */
   flat?: boolean
+  /** Des strates : une teinte par couche, qui ondulent un peu. */
+  bands?: { colors: string[]; pitch: number }
 }
 
 /**
@@ -93,12 +95,18 @@ export function paint(source: BufferGeometry, p: Paint): BufferGeometry {
   const base = new Color(p.color)
   const top = new Color(p.top ?? p.color)
   const cap = p.cap ? new Color(p.cap) : null
+  const layers = p.bands?.colors.map((v) => new Color(v)) ?? []
   const c = new Color()
   const colors = new Float32Array(pos.count * 3)
   // Nuance propre à chaque sommet, posée par la forme elle-même.
   const shade = geo.attributes.shade
   for (let i = 0; i < pos.count; i++) {
     c.lerpColors(base, top, smooth(0, 1, (pos.getY(i) - low) / span))
+    if (p.bands) {
+      const wave = Math.sin(pos.getX(i) * 4 + pos.getZ(i) * 3) * 0.12
+      const layer = Math.floor(pos.getY(i) / p.bands.pitch + wave)
+      c.lerp(layers[Math.abs(layer) % layers.length], 0.75)
+    }
     if (cap) {
       c.lerp(cap, smooth(0.35, 0.7, normal.getY(i)))
     }

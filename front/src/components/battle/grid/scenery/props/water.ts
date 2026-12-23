@@ -171,6 +171,8 @@ const lighthouse = (): PropModel => {
           body: { color: '#dfe5ea', top: '#ffffff' },
           wing: { color: '#a9b7c4', top: '#ffffff' },
           beak: '#f0a030',
+          tip: '#4a5562',
+          belly: '#ffffff',
         },
         { count: 4, radius: 2.9, height: 3 },
       ),
