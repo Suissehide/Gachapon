@@ -170,10 +170,10 @@ export function RevealGrid({
   }, [flipped, results])
 
   return (
-    <div
-      data-reveal-modal
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md"
-    >
+    <div data-reveal-modal className="fixed inset-0 z-50">
+      {/* Le fond arrive après les cartes : il ne voile pas la capsule d'où
+       *  elles sortent. */}
+      <div className="fade-in-0 absolute inset-0 animate-in bg-black/70 fill-mode-both backdrop-blur-md delay-200 duration-500" />
       <RevealAmbientBackground effectKey={bestRevealed} />
 
       {/* Une seule pile de calques, du fond vers l'avant : cartes, voile et

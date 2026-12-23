@@ -4,8 +4,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CapsuleLayer } from '../components/machine/capsule/CapsuleLayer.tsx'
 import { CapsulePrewarm } from '../components/machine/capsule/CapsulePrewarm.tsx'
-import { CapsuleStage } from '../components/machine/capsule/CapsuleStage.tsx'
 import {
   CAPSULE_KINDS,
   type CapsuleKind,
@@ -151,16 +151,22 @@ function DevReveal() {
       </div>
 
       {!preview && <CapsulePrewarm key={kind} kind={kind} />}
-      {preview && !preview.opened && (
+      {preview && (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-          <CapsuleStage
+          <CapsuleLayer
             key={preview.seq}
+            active={!preview.opened}
             capsuleKind={kind}
             cardCount={preview.results.length}
             teaseTier={computeTeaseTier({
               pulls: preview.results,
             } as PullBatchResult)}
-            onBurst={() => setPreview((p) => p && { ...p, opened: true })}
+            onBurst={() =>
+              setTimeout(
+                () => setPreview((p) => p && { ...p, opened: true }),
+                220,
+              )
+            }
           />
         </div>
       )}

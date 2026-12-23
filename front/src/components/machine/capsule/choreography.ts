@@ -11,8 +11,8 @@ import {
   tierConfig,
 } from './capsuleConfig'
 
-// Chorégraphie de la capsule : arrivée propre à chaque type → trois sauts
-// impatients → charge en lévitation → aspiration → déverrouillage → ouverture
+// Chorégraphie de la capsule : arrivée propre à chaque type → un saut
+// impatient → charge en lévitation → aspiration → déverrouillage → ouverture
 // → les cartes sortent et foncent vers la caméra. Tout passe par `anim`, lu
 // image par image dans la scène.
 
@@ -58,8 +58,10 @@ function arriveClassic(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.call(() => land(anim, 0.9, reduced))
   tl.to(anim, { y: REST_Y + 0.75, duration: 0.2, ease: 'power2.out' })
   tl.to(anim, { y: REST_Y, duration: 0.18, ease: 'power2.in' })
-  tl.call(() => land(anim, 0.45, reduced))
-  tl.to({}, { duration: 0.18 })
+  tl.call(() => {
+    land(anim, 0.45, reduced)
+    leakLight(anim)
+  })
 }
 
 // Feu : une braise qui plonge et s'écrase dans une gerbe d'étincelles.
@@ -75,7 +77,7 @@ function arriveFire(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   })
   tl.to(anim, { y: REST_Y, spin: 0, duration: 0.42, ease: 'power3.in' })
   tl.call(() => land(anim, 1.2, reduced))
-  tl.to(anim, { charge: 0, orbit: 0.35, duration: 0.45 })
+  tl.to(anim, { charge: 0, orbit: 0.35, duration: 0.3 })
 }
 
 // Eau : elle jaillit du sol comme d'une source, flotte un instant, retombe.
@@ -95,7 +97,6 @@ function arriveWater(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.to(anim, { tilt: 0.18, duration: 0.14, yoyo: true, repeat: 1 }, '-=0.12')
   tl.to(anim, { y: REST_Y, duration: 0.24, ease: 'power2.in' }, '<0.04')
   tl.call(() => land(anim, 0.6, reduced))
-  tl.to(anim, { orbit: 0.35, duration: 0.2 })
 }
 
 // Nature : elle pousse en vrille au milieu d'un tourbillon de feuilles.
@@ -106,7 +107,6 @@ function arriveNature(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
   tl.to(anim, { pop: 1, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, '<0.15')
   tl.to(anim, { spin: 0, y: REST_Y, duration: 0.7, ease: 'power3.out' }, '<')
   tl.call(() => land(anim, 0.35, reduced))
-  tl.to(anim, { orbit: 0.45, duration: 0.2 }, '<')
 }
 
 // Terre : un bloc qui tombe d'un coup, sans rebond, et fait trembler l'image.
@@ -124,7 +124,7 @@ function arriveEarth(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
     )
   })
   tl.set(anim, { tilt: 0 })
-  tl.to(anim, { orbit: 0.35, duration: 0.5 })
+  tl.to(anim, { orbit: 0.35, duration: 0.3 })
 }
 
 // Durée des arrivées célestes, avant INTRO_PACE
@@ -169,41 +169,49 @@ const ARRIVALS: Record<
   comet: arriveComet,
 }
 
-// Trois sauts de plus en plus hauts : la capsule veut s'ouvrir, un peu plus
-// de lumière fuit du joint à chaque retombée. Les capsules célestes, encore
-// en l'air, descendent se poser au premier.
-function addHops(tl: Timeline, anim: CapsuleAnim, reduced: boolean) {
-  for (let i = 0; i < 3; i++) {
-    const side = i % 2 === 0 ? 1 : -1
-    const height = 0.22 + i * 0.2
-    tl.to(anim, {
-      squash: 0.45,
-      duration: 0.08,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    })
-    tl.to(anim, {
-      y: `+=${height}`,
-      tilt: side * (0.2 + i * 0.09),
+// Un peu de lumière fuit du joint à la retombée.
+function leakLight(anim: CapsuleAnim) {
+  gsap
+    .timeline()
+    .to(anim, { leak: 0.8, duration: 0.05 })
+    .to(anim, { leak: 0.15, duration: 0.3 })
+}
+
+// Ce que le saut mord sur la fin de chaque arrivée. La capsule classique n'en
+// fait pas : son rebond en tient lieu.
+const HOP_OVERLAP: Record<Exclude<CapsuleKind, 'classic'>, number> = {
+  fire: 0.3,
+  water: 0,
+  nature: 0.1,
+  earth: 0.25,
+  astral: 0.7,
+  comet: 0.7,
+}
+
+// Un saut : la capsule veut s'ouvrir. Les célestes, encore en l'air,
+// descendent s'y poser.
+function addHop(
+  tl: Timeline,
+  anim: CapsuleAnim,
+  overlap: number,
+  reduced: boolean,
+) {
+  tl.to(
+    anim,
+    {
+      y: '+=0.4',
+      tilt: 0.24,
       squash: -0.45,
-      duration: 0.13 + i * 0.015,
+      duration: 0.15,
       ease: 'power2.out',
-    })
-    tl.to(anim, {
-      y: REST_Y,
-      tilt: 0,
-      duration: 0.13 + i * 0.015,
-      ease: 'power2.in',
-    })
-    tl.call(() => {
-      land(anim, 0.3 + i * 0.22, reduced)
-      gsap
-        .timeline()
-        .to(anim, { leak: 0.4 + i * 0.3, duration: 0.05 })
-        .to(anim, { leak: 0.06 + i * 0.07, duration: 0.3 })
-    })
-    tl.to({}, { duration: 0.07 })
-  }
+    },
+    `-=${overlap}`,
+  )
+  tl.to(anim, { y: REST_Y, tilt: 0, duration: 0.15, ease: 'power2.in' })
+  tl.call(() => {
+    land(anim, 0.6, reduced)
+    leakLight(anim)
+  })
 }
 
 export type SequenceContext = {
@@ -211,8 +219,6 @@ export type SequenceContext = {
   reduced: boolean
   tuning: () => CapsuleTuning
   tier: () => TeaseTier | null
-  /** Vrai tant que la capsule doit attendre la réponse du serveur. */
-  holding: () => boolean
   onBurst: () => void
 }
 
@@ -239,7 +245,7 @@ export function playCapsuleSequence(
   const open = () => {
     // Palier encore inconnu : la capsule reste chargée et vibre jusqu'à la
     // réponse.
-    if (ctx.holding() && ctx.tier() === null) {
+    if (ctx.tier() === null) {
       hold = gsap.delayedCall(0.1, open)
       return
     }
@@ -283,10 +289,9 @@ export function playCapsuleSequence(
       { rise: 1, duration: 0.72, ease: 'back.out(1.3)' },
       'open+=0.06',
     )
-    tl.to(anim, { rush: 1, duration: 0.34, ease: 'power3.in' }, 'open+=0.84')
-    // Le flash plein écran prend 0,2 s à monter : il part pendant la ruée,
-    // et la carte de la révélation prend la place de celle-ci dessous.
-    tl.call(ctx.onBurst, undefined, 'open+=1.0')
+    tl.to(anim, { rush: 1, duration: 0.6, ease: 'power2.inOut' }, 'open+=0.6')
+    // La carte de la révélation se pose par-dessus celle-ci, une fois arrêtée
+    tl.call(ctx.onBurst, undefined, 'open+=1')
     tl.timeScale(pace)
   }
 
@@ -317,7 +322,9 @@ export function playCapsuleSequence(
   } else {
     ARRIVALS[kind](intro, anim, reduced)
   }
-  addHops(intro, anim, reduced)
+  if (kind !== 'classic') {
+    addHop(intro, anim, reduced ? 0 : HOP_OVERLAP[kind], reduced)
+  }
   intro.call(startCharge)
   intro.timeScale(pace * INTRO_PACE)
 

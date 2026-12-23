@@ -1,0 +1,63 @@
+import { type ComponentProps, useEffect, useState } from 'react'
+
+import { cn } from '../../../libs/utils'
+import { CapsuleStage } from './CapsuleStage'
+import { tierConfig } from './capsuleConfig'
+
+// Le temps que la carte de la révélation soit posée par-dessus la carte 3D
+// et que la scène ait fini de s'effacer
+const LINGER_MS = 750
+
+type Props = ComponentProps<typeof CapsuleStage> & {
+  /** Faux dès que la révélation prend le relais */
+  active: boolean
+}
+
+/** La capsule plein écran et sa sortie : la scène reste sous la révélation le
+ *  temps d'un fondu, les cartes 3D ne disparaissent jamais d'un coup. */
+export function CapsuleLayer({ active, onBurst, ...stage }: Props) {
+  const [mounted, setMounted] = useState(active)
+  const [burst, setBurst] = useState(false)
+
+  useEffect(() => {
+    if (active) {
+      setMounted(true)
+      return
+    }
+    const timer = setTimeout(() => {
+      setMounted(false)
+      setBurst(false)
+    }, LINGER_MS)
+    return () => clearTimeout(timer)
+  }, [active])
+
+  if (!mounted && !active) {
+    return null
+  }
+  return (
+    <div className="pointer-events-none absolute inset-0">
+      <div
+        className={cn(
+          'absolute inset-0',
+          !active && 'opacity-0 transition-opacity delay-200 duration-500',
+        )}
+      >
+        <CapsuleStage
+          {...stage}
+          onBurst={() => {
+            setBurst(true)
+            onBurst()
+          }}
+        />
+      </div>
+      {burst && (
+        <div
+          className="absolute inset-0 animate-[capsuleGlow_950ms_ease-in-out_both] mix-blend-screen"
+          style={{
+            background: `radial-gradient(circle at 50% 50%, ${tierConfig(stage.teaseTier).flash} 0%, transparent 62%)`,
+          }}
+        />
+      )}
+    </div>
+  )
+}

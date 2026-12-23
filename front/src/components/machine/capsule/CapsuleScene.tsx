@@ -98,7 +98,6 @@ type Props = {
   tuning: CapsuleTuning
   capsuleKind?: CapsuleKind
   cardCount?: number
-  holdUntilTier?: boolean
   onWarm?: () => void
 }
 
@@ -112,7 +111,6 @@ export function CapsuleScene({
   tuning,
   capsuleKind = 'classic',
   cardCount = 1,
-  holdUntilTier = false,
   onWarm,
 }: Props) {
   const camera = useThree((s) => s.camera)
@@ -158,8 +156,8 @@ export function CapsuleScene({
   )
 
   // Valeurs réactives relues par la chorégraphie, lancée une seule fois
-  const live = useRef({ teaseTier, tuning, holdUntilTier, onBurst, onWarm })
-  live.current = { teaseTier, tuning, holdUntilTier, onBurst, onWarm }
+  const live = useRef({ teaseTier, tuning, onBurst, onWarm })
+  live.current = { teaseTier, tuning, onBurst, onWarm }
   const setup = useRef({ kind: capsuleKind, reduced })
   const sequenceRef = useRef<CapsuleSequence | null>(null)
   const notifiedRef = useRef(false)
@@ -178,7 +176,6 @@ export function CapsuleScene({
       ...setup.current,
       tuning: () => live.current.tuning,
       tier: () => live.current.teaseTier,
-      holding: () => live.current.holdUntilTier,
       onBurst: () => {
         if (!notifiedRef.current) {
           notifiedRef.current = true
@@ -225,7 +222,7 @@ export function CapsuleScene({
       tier === null || anim.landings === 0
         ? 0
         : THREE.MathUtils.smoothstep(c, 0.3, 0.85)
-    const k = 1 - Math.exp(-5 * delta)
+    const k = 1 - Math.exp(-10 * delta)
     colors.tmp.copy(colors.neutral).lerp(colors.target, rawReveal)
     colors.current.lerp(colors.tmp, k)
     colors.tmp.copy(colors.neutralOuter).lerp(colors.targetOuter, rawReveal)

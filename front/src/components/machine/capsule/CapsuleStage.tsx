@@ -111,9 +111,6 @@ type Props = {
   /** Ralenti de toute la chorégraphie gsap (1 = vitesse normale), pour régler
    *  la séquence à l'œil : labo capsule et sélecteur de dev du tirage. */
   timeScale?: number
-  /** La capsule reste en charge tant que le palier n'est pas connu (tirage
-   *  en masse : la réponse arrive après la charge). */
-  holdUntilTier?: boolean
   /** Prépare la scène sans rien jouer, puis prévient (CapsulePrewarm). */
   onWarm?: () => void
 }
@@ -124,7 +121,6 @@ export function CapsuleStage({
   capsuleKind = 'classic',
   cardCount = 1,
   timeScale = 1,
-  holdUntilTier = false,
   onWarm,
 }: Props) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
@@ -174,7 +170,6 @@ export function CapsuleStage({
           tuning={tuning}
           capsuleKind={capsuleKind}
           cardCount={cardCount}
-          holdUntilTier={holdUntilTier}
           onWarm={onWarm}
         />
         <PostFX
