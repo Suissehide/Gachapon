@@ -22,7 +22,11 @@
     },
     "clear": {
       "name": "Translucide",
-      "description": "Coque transparente, engrenages à nu"
+      "description": "Le gashapon en acrylique, mécanique à nu"
+    },
+    "christmas": {
+      "name": "Noël",
+      "description": "Une boule à neige posée sur un cadeau"
     },
     "claw": {
       "name": "Pince",

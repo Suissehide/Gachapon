@@ -22,7 +22,11 @@
     },
     "clear": {
       "name": "See-through",
-      "description": "Clear shell, gears on show"
+      "description": "The gashapon in clear acrylic, workings on show"
+    },
+    "christmas": {
+      "name": "Christmas",
+      "description": "A snow globe sitting on a gift"
     },
     "claw": {
       "name": "Claw Machine",

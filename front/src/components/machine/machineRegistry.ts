@@ -17,6 +17,7 @@ export const MACHINE_IDS = [
   'diner',
   'cat',
   'clear',
+  'christmas',
   'claw',
   'greenhouse',
   'arcade',
@@ -54,6 +55,9 @@ const COMPONENTS: Record<MachineId, MachineComponent | null> = {
   })),
   clear: lazy(async () => ({
     default: (await import('./type/ClearMachine')).ClearMachine,
+  })),
+  christmas: lazy(async () => ({
+    default: (await import('./type/ChristmasMachine')).ChristmasMachine,
   })),
   claw: lazy(async () => ({
     default: (await import('./type/ClawMachine')).ClawMachine,
