@@ -7,23 +7,17 @@ const VIEWS = import.meta.glob<string>('../../assets/images/biomes/*.webp', {
   import: 'default',
 })
 
-/**
- * Le décor où se bat un chapitre. `thumb` : la vignette, cadrée sur le
- * monument du décor. Rien pour un thème sans image.
- */
+/** Le décor où se bat un chapitre. Rien pour un thème sans image. */
 export function BiomeImage({
   theme,
-  thumb = false,
   locked = false,
   className,
 }: {
   theme: string
-  thumb?: boolean
   locked?: boolean
   className?: string
 }) {
-  const src =
-    VIEWS[`../../assets/images/biomes/${theme}${thumb ? '-thumb' : ''}.webp`]
+  const src = VIEWS[`../../assets/images/biomes/${theme}.webp`]
   if (!src) {
     return null
   }

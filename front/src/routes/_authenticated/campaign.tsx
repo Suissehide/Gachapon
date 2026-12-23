@@ -590,25 +590,20 @@ function ChapterTab({
             : 'border-[rgba(27,23,38,0.08)] bg-white'
       } ${isLocked ? 'opacity-60' : ''}`}
     >
-      <span className="relative h-12 w-16 shrink-0">
-        <span className="block h-full w-full overflow-hidden rounded-xl bg-surface-3">
-          <BiomeImage theme={chapter.theme} thumb locked={isLocked} />
-        </span>
-        <span
-          className={`absolute -bottom-1.5 -left-1.5 flex h-6 min-w-6 items-center justify-center rounded-lg px-1 font-display text-[13px] font-extrabold text-white ring-2 ring-card ${
-            isLocked ? 'bg-[#a8a39a]' : ''
-          }`}
-          style={{
-            background: isLocked
-              ? undefined
-              : `linear-gradient(135deg, hsl(${meta.hue}, 75%, 58%), hsl(${meta.hue + 25}, 70%, 50%))`,
-            boxShadow: isLocked
-              ? undefined
-              : `0 4px 12px hsl(${meta.hue}, 70%, 50%, 0.35)`,
-          }}
-        >
-          {chapter.chapter}
-        </span>
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-lg font-extrabold text-white ${
+          isLocked ? 'bg-[#cbc6bd] shadow-none' : ''
+        }`}
+        style={{
+          background: isLocked
+            ? undefined
+            : `linear-gradient(135deg, hsl(${meta.hue}, 75%, 58%), hsl(${meta.hue + 25}, 70%, 50%))`,
+          boxShadow: isLocked
+            ? undefined
+            : `0 4px 12px hsl(${meta.hue}, 70%, 50%, 0.35)`,
+        }}
+      >
+        {chapter.chapter}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-display text-[15px] font-bold leading-tight text-text">
