@@ -400,28 +400,79 @@ export class RevealFx {
     })
   }
 
-  // La carte se fissure depuis son centre, et la lumière passe au travers.
-  // Elle reste ouverte pendant le silence `still` qui précède l'explosion
-  cracks(b: Box, color: string, build: number, still: number) {
-    const first = { ...b }
-    const lines = Array.from({ length: 11 }, (_, i) => ({
-      points: jag(b, edgePoint(b, i / 11 + rand(-0.03, 0.03)), 0.16, 4),
-      late: rand(0, 0.35),
+  // Un soleil s'allume au centre de la carte : sa spirale se trace, ses rayons
+  // prennent l'un après l'autre, de plus en plus vite, et une lumière liquide
+  // gagne le cadre. Puis tout est ravalé par le centre. Le soleil est fait de
+  // lumière seule : il se pose sur n'importe quel dos de carte.
+  sunrise(b: Box, colors: Palette, duration: number) {
+    const swirls = Array.from({ length: 6 }, (_, i) => ({
+      a: (i / 6) * TAU,
+      pace: rand(1.6, 3),
+      image: puff(colors[i % colors.length]),
     }))
-    this.add('front', build + still, (ctx, _, t) => {
-      const p = Math.min(1, t / build)
-      follow(ctx, first, b)
-      cardPath(ctx, first)
+    const state = (p: number) => {
+      const gone = clamp01((p - 0.86) / 0.14) ** 2
+      return {
+        size: 1 - gone,
+        turn: 0.7 * p ** 2.4 + gone * 1.6,
+        // Rayons devenus lumière, au-delà des bords
+        long: clamp01((p - 0.5) / 0.36) ** 1.5 * (1 - gone),
+      }
+    }
+    // Chaque rayon s'allume plus tôt après le précédent
+    const lit = (i: number, p: number) =>
+      clamp01((p - 0.2 - 0.36 * (i / 7) ** 0.6) / 0.12)
+
+    this.add('back', duration, (ctx, p) => {
+      const { turn, long } = state(p)
+      for (let i = 0; i < SUN_RAYS; i++) {
+        const a = (i / SUN_RAYS) * TAU - Math.PI / 2 + turn
+        const len = b.h * 1.9 * long
+        const x = b.x + Math.cos(a) * len * 0.5
+        const y = b.y + Math.sin(a) * len * 0.5
+        blit(ctx, beam(colors[i % 2]), x, y, len, b.w * 0.42, a, long)
+      }
+    })
+    this.add('front', duration, (ctx, p, t) => {
+      const { size, turn } = state(p)
+      cardPath(ctx, b)
       ctx.clip()
-      const core = b.w * (0.3 + 1.5 * p ** 2)
-      for (const s of lines) {
-        const grown = clamp01((p - s.late) * 1.8)
-        if (grown > 0) {
-          const width = b.w * (0.006 + 0.014 * p)
-          trace(ctx, s.points, color, grown, width, 0.5 + 0.5 * p)
+      const flood = clamp01((p - 0.14) / 0.6) * size
+      const pool = b.h * 1.5 * flood
+      for (const s of swirls) {
+        const a = s.a + t * s.pace
+        const x = b.x + Math.cos(a) * pool * 0.2
+        const y = b.y + Math.sin(a) * pool * 0.26
+        blit(ctx, s.image, x, y, pool, pool, 0, 0.7 * flood)
+      }
+      const r = b.w * 0.29 * size * (1 + 0.5 * p ** 3)
+      // L'emblème imprimé dessous disparaît dans la lumière
+      const bed = r * 2.9 * flood
+      blit(ctx, puff('#fcd34d'), b.x, b.y, bed, bed, 0, flood)
+      for (let i = 0; i < SUN_RAYS; i++) {
+        const k = easeOut(lit(i, p))
+        if (k > 0) {
+          const a = (i / SUN_RAYS) * TAU - Math.PI / 2 + turn
+          const len = r * 1.3 * k
+          const x = b.x + Math.cos(a) * (r * 0.2 + len * 0.42)
+          const y = b.y + Math.sin(a) * (r * 0.2 + len * 0.42)
+          // Il jaillit plus blanc qu'il ne reste
+          const light = 0.8 + 0.2 * (1 - lit(i, p))
+          blit(ctx, sunRay(), x, y, len, r * 0.62, a, light)
         }
       }
-      blit(ctx, grain(color), b.x, b.y, core, core, 0, p)
+      spiral(ctx, b, r * 0.27, clamp01(p / 0.26), turn)
+      const core = r * (0.8 + 1.5 * p ** 2) + b.w * 0.5 * (1 - size)
+      blit(
+        ctx,
+        grain(colors[1]),
+        b.x,
+        b.y,
+        core,
+        core,
+        0,
+        p * 0.9 * (size > 0 ? 1 : 0),
+      )
     })
   }
 
@@ -1329,6 +1380,7 @@ const BLADES = ['#fbbf24', '#f97316'] as const
  *  l'être au moment de l'explosion. */
 export function warmImages(palettes: readonly Palette[]) {
   const jobs = [
+    () => sunRay(),
     ...BLADES.map((color) => () => blade(color)),
     ...palettes.flatMap((palette) =>
       palette.flatMap((color) => [
@@ -1374,6 +1426,50 @@ const blade = (color: string) =>
     ctx.fillStyle = core
     ctx.fill()
   })
+
+const SUN_RAYS = 8
+
+// Rayon plein du soleil, effilé vers la droite, dans son halo
+const sunRay = () =>
+  image('sunRay', 256, 128, (ctx) => {
+    ctx.shadowColor = '#fbbf24'
+    ctx.fillStyle = '#fff7dc'
+    for (const blur of [26, 10]) {
+      ctx.shadowBlur = blur
+      ctx.beginPath()
+      ctx.moveTo(34, 38)
+      ctx.quadraticCurveTo(92, 56, 226, 64)
+      ctx.quadraticCurveTo(92, 72, 34, 90)
+      ctx.quadraticCurveTo(46, 64, 34, 38)
+      ctx.fill()
+    }
+  })
+
+// La spirale du soleil, tracée depuis son centre jusqu'à `grown`
+function spiral(
+  ctx: CanvasRenderingContext2D,
+  at: Point,
+  radius: number,
+  grown: number,
+  turn: number,
+) {
+  ctx.beginPath()
+  for (let i = 0; i <= 60 * grown; i++) {
+    const k = i / 60
+    const a = k * TAU * 2.2 + turn
+    ctx.lineTo(at.x + Math.cos(a) * radius * k, at.y + Math.sin(a) * radius * k)
+  }
+  ctx.lineCap = 'round'
+  for (const [width, color, light] of [
+    [0.5, '#f59e0b', 0.35],
+    [0.2, '#fffbeb', 1],
+  ] as const) {
+    ctx.lineWidth = radius * width
+    ctx.strokeStyle = color
+    ctx.globalAlpha = light
+    ctx.stroke()
+  }
+}
 
 // Volute de fumée : un amas de bouffées creusé d'ombres, peint une fois puis
 // teinté

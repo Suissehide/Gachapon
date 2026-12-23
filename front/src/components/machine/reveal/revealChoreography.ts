@@ -168,6 +168,8 @@ type Fuse = {
   settle: number
   /** Silence entre la charge et la détonation */
   still?: number
+  /** Elle gonfle avant de se tasser d'un coup */
+  swell?: boolean
 }
 
 /** La carte se charge : elle se tasse, tremble de plus en plus fort et laisse
@@ -202,20 +204,19 @@ function ignite(tl: Timeline, c: Cast, o: Fuse): Box {
     0,
   )
   const squeeze = 1 - 0.2 * o.power
-  tl.to(
-    card.mover,
-    { scale: `*=${squeeze}`, duration: build, ease: 'power2.in' },
-    0,
-  )
+  const swell = o.swell ? 1.1 : 1
+  const crunch = o.swell ? build * 0.14 : build
+  if (o.swell) {
+    const vars = { duration: build - crunch, ease: 'sine.in' }
+    tl.to(card.mover, { scale: `*=${swell}`, ...vars }, 0)
+    tl.to(live, { w: box.w * swell, h: box.h * swell, ...vars }, 0)
+  }
+  const vars = { duration: crunch, ease: 'power2.in' }
+  tl.to(card.mover, { scale: `*=${squeeze / swell}`, ...vars }, build - crunch)
   tl.to(
     live,
-    {
-      w: box.w * squeeze,
-      h: box.h * squeeze,
-      duration: build,
-      ease: 'power2.in',
-    },
-    0,
+    { w: box.w * squeeze, h: box.h * squeeze, ...vars },
+    build - crunch,
   )
   flip(tl, c, {
     at: o.open - windup,
@@ -418,7 +419,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.to({}, { duration: 0.35 }, open + 0.95)
   },
 
-  // Supernova : elle se fissure, tout s'éteint un instant, puis l'explosion
+  // Supernova : un soleil s'allume sur son dos, tout s'éteint un instant, puis l'explosion
   // emplit l'écran, relancée deux fois, sous un halo de rayons d'or
   LEGENDARY: (tl, c) => {
     const { fx, box } = c
@@ -428,13 +429,14 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     const live = ignite(tl, c, {
       open,
       still,
+      swell: true,
       colors: GOLD,
       power: 1,
       settle: 0.75,
     })
     tl.call(
       () => {
-        fx.cracks(live, '#fbbf24', open - still - 0.09, still)
+        fx.sunrise(live, GOLD, open - still - 0.09)
         c.audio()?.eclipse(0.9)
       },
       undefined,
