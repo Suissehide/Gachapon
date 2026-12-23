@@ -33,6 +33,11 @@ export const BALL_COLORS = [
   '#ffd23f',
   '#22b8e0',
 ]
+/** Couleur du site, lue dans les jetons de `_colors.css` : three.js veut des
+ *  couleurs concrètes. */
+export const token = (name: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
 export const DARK = '#1a1020'
 // Couche un cylindre face à la caméra
 export const FACING: Vec3 = [Math.PI / 2, 0, 0]

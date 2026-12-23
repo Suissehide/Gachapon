@@ -2,7 +2,10 @@ import type gsap from 'gsap'
 import { type ComponentType, forwardRef, useMemo, useState } from 'react'
 
 import { capsuleAudio } from '../../capsule/capsuleAudio'
-import { machineLightColor } from '../../capsule/capsuleConfig'
+import {
+  type CapsuleKind,
+  machineLightColor,
+} from '../../capsule/capsuleConfig'
 import { CLASSIC_SHELL_COLOR } from '../../capsule/capsuleMaterials'
 import {
   addChuteExit,
@@ -104,7 +107,11 @@ function addSwirlAndGulp(
   tl.to(anim, { squash: 0.5, duration: 0.3, ease: 'power2.in' }, '<0.1')
 }
 
-export type BodyProps = { anim: MachineAnim; lightColor: string }
+export type BodyProps = {
+  anim: MachineAnim
+  lightColor: string
+  kind: CapsuleKind
+}
 
 type Design = {
   Body: ComponentType<BodyProps>
@@ -141,7 +148,7 @@ export function createGashapon({ Body, tank, lamp }: Design) {
           kind={capsuleKind}
           lamp={{ position: lamp.position, color: lightColor }}
         >
-          <Body anim={anim} lightColor={lightColor} />
+          <Body anim={anim} lightColor={lightColor} kind={capsuleKind} />
           <GlobePhysics
             capsules={capsules}
             swallowed={swallowed}

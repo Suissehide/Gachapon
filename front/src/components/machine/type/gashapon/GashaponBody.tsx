@@ -3,14 +3,15 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
 
-import { CLASSIC_SHELL_COLOR } from '../../capsule/capsuleMaterials'
-import { Chute, Enamel, FACING, latheOf, Metal } from '../shared/parts'
+import { Chute, Enamel, FACING, latheOf, Metal, token } from '../shared/parts'
 import { bulgeAt, GLOBE_R, GLOBE_Y, type MachineAnim } from './machineAnim'
 import { Bulge, Coin, CoinSlot, Crank, GlassSkin, LedRing } from './parts'
 
-const BODY = '#5b46a8'
-const BODY_DEEP = '#33276a'
-const PANEL = '#ece7ff'
+const BODY = token('--currency-token')
+const BODY_DEEP = token('--destructive')
+
+const EMBER = token('--astral-day-ember')
+const WHITE = token('--card')
 
 // Géométries du module : une seule machine à l'écran, resservies à chaque
 // montage.
@@ -67,7 +68,7 @@ function Knob({ anim }: { anim: MachineAnim }) {
       <Crank anim={anim} at={KNOB}>
         <mesh rotation={FACING} position={[0, 0, 0.026]} castShadow>
           <cylinderGeometry args={[0.112, 0.124, 0.04, 40]} />
-          <Enamel color={PANEL} />
+          <Enamel color={WHITE} />
         </mesh>
         {/* Poignée : barre arrondie, de la couleur des capsules */}
         <RoundedBox
@@ -77,7 +78,7 @@ function Knob({ anim }: { anim: MachineAnim }) {
           position={[0, 0, 0.075]}
           castShadow
         >
-          <Enamel color={CLASSIC_SHELL_COLOR} />
+          <Enamel color={BODY_DEEP} />
         </RoundedBox>
         <mesh position={[0.075, 0, 0.114]} rotation={FACING}>
           <cylinderGeometry args={[0.014, 0.014, 0.01, 16]} />
@@ -141,7 +142,7 @@ function Globe({ anim }: { anim: MachineAnim }) {
         </mesh>
         <mesh position={[0, 1.215, 0]} castShadow>
           <sphereGeometry args={[0.062, 32, 24]} />
-          <Enamel color={CLASSIC_SHELL_COLOR} />
+          <Enamel color={BODY_DEEP} />
         </mesh>
       </group>
     </>
@@ -184,7 +185,7 @@ export function GashaponBody({
           position={[0, -0.385, 0.43]}
           receiveShadow
         >
-          <Enamel color={PANEL} />
+          <Enamel color={EMBER} />
         </RoundedBox>
         <RoundedBox
           args={[1.05, 0.035, 0.93]}
@@ -206,7 +207,7 @@ export function GashaponBody({
         {FEET.map(([x, z]) => (
           <mesh key={`${x}${z}`} position={[x, -0.825, z]}>
             <cylinderGeometry args={[0.075, 0.06, 0.05, 20]} />
-            <meshStandardMaterial color="#241b45" roughness={0.8} />
+            <meshStandardMaterial color="#3a0d16" roughness={0.8} />
           </mesh>
         ))}
         <Vents />
@@ -217,6 +218,7 @@ export function GashaponBody({
           anim={anim}
           frame={<Metal />}
           tray={<Enamel color={BODY_DEEP} />}
+          door="#ffd9c2"
         />
       </Bulge>
     </>
