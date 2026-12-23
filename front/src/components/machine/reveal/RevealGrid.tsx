@@ -452,6 +452,7 @@ function RevealCard({
   const flipper = useRef<HTMLButtonElement>(null)
   const back = useRef<HTMLImageElement>(null)
   const front = useRef<HTMLDivElement>(null)
+  const heat = useRef<HTMLDivElement>(null)
   const foil = useRef<HTMLDivElement>(null)
 
   // Les effets de mise en page des enfants passent avant celui de la grille,
@@ -462,7 +463,8 @@ function RevealCard({
       mover.current &&
       flipper.current &&
       back.current &&
-      front.current
+      front.current &&
+      heat.current
     ) {
       register({
         slot: slot.current,
@@ -470,6 +472,7 @@ function RevealCard({
         flipper: flipper.current,
         back: back.current,
         front: front.current,
+        heat: heat.current,
         foil: foil.current,
       })
     }
@@ -552,6 +555,10 @@ function RevealCard({
               newBadge={false}
             />
           </div>
+          <div
+            ref={heat}
+            className="pointer-events-none absolute inset-0 rounded-[7%/4.7%] opacity-0"
+          />
           {entry.card.variant === 'HOLOGRAPHIC' && (
             <div
               ref={foil}

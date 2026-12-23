@@ -30,6 +30,8 @@ export type CardNodes = {
   flipper: HTMLElement
   back: HTMLElement
   front: HTMLElement
+  /** Voile de lumière, posé sur la carte : il tourne et grandit avec elle */
+  heat: HTMLElement
   /** Pellicule irisée, sur les seules cartes holographiques */
   foil: HTMLElement | null
 }
@@ -130,6 +132,19 @@ function punch(tl: Timeline, c: Cast, at: number, by: number) {
   )
 }
 
+// La face sort chauffée à blanc, puis retrouve ses couleurs
+function sear(
+  tl: Timeline,
+  c: Cast,
+  at: number,
+  color: string,
+  duration: number,
+  power: number,
+) {
+  tl.set(c.card.heat, { backgroundColor: color, opacity: power }, at)
+  tl.to(c.card.heat, { opacity: 0, duration, ease: 'power1.out' }, at)
+}
+
 // Largeur apparente de la carte pendant qu'elle s'ouvre
 const facing = (c: Cast) => () =>
   Math.abs(Math.cos((c.spin.deg * Math.PI) / 180))
@@ -222,11 +237,11 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     const { fx, box } = c
     const open = 0.19
     ignite(tl, c, { open, colors: SILVER, power: 0.3, settle: 0.34 })
+    sear(tl, c, open, '#ffffff', 0.35, 0.8)
     tl.call(
       () => {
         fx.blast(box, SILVER, 0.22, 1.1)
         fx.shock(box, '#e2e8f0', box.h * 1.25, 0.6)
-        fx.exposure(box, '#ffffff', 0.35, 0.8, facing(c))
         c.shake(8)
         c.audio()?.clack()
       },
@@ -241,6 +256,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     const { fx, box } = c
     const open = 0.36
     ignite(tl, c, { open, colors: GREEN, power: 0.45, settle: 0.45 })
+    sear(tl, c, open, '#dcfce7', 0.45, 0.9)
     tl.call(
       () => {
         fx.blast(box, GREEN, 0.38, 1.5)
@@ -253,7 +269,6 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           power: 6,
           duration: 3,
         })
-        fx.exposure(box, '#dcfce7', 0.45, 0.9, facing(c))
         c.shake(12)
         c.audio()?.impact()
         c.audio()?.sting(1)
@@ -282,12 +297,12 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
         width: box.w * 0.015,
         duration,
       })
+    sear(tl, c, open, '#e0f2fe', 0.5, 0.95)
     tl.call(
       () => {
         fx.blast(box, BLUE, 0.52, 1.7)
         fx.shock(box, '#93c5fd', box.h * 2.2, 0.8)
         arcs(12, 2.1, 0.7)
-        fx.exposure(box, '#e0f2fe', 0.5, 0.95, facing(c))
         c.shake(18)
         c.audio()?.impact()
         c.audio()?.sting(2)
@@ -322,12 +337,12 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
       undefined,
       0,
     )
+    sear(tl, c, open, '#f5d0fe', 0.6, 1)
     tl.call(
       () => {
         fx.flash(box, '#7e22ce', 0.7, 0.8)
         fx.blast(box, VIOLET, 0.74, 2.3)
         fx.shock(box, '#e9d5ff', box.h * 2.6, 0.8)
-        fx.exposure(box, '#f5d0fe', 0.6, 1, facing(c))
         fx.drift(box, VIOLET, 26, 2.8)
         c.shake(24)
         c.audio()?.impact()
@@ -425,6 +440,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
       undefined,
       0,
     )
+    sear(tl, c, open, '#fff3c4', 0.85, 1)
     tl.call(
       () => {
         fx.flash(box, '#f59e0b', 1.1, 1)
@@ -443,7 +459,6 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
           lean: 0.3,
           roll: 0.5,
         })
-        fx.exposure(box, '#fff3c4', 0.85, 1, facing(c))
         fx.rain(GOLD, 170, 4.6)
         c.shake(34)
         c.audio()?.impact()
