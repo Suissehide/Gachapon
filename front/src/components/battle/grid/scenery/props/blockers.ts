@@ -2,6 +2,14 @@
 // coup d'œil, plus haut qu'une carte et tenu dans l'hexagone.
 import type { ThemeId } from '../../boardThemes.ts'
 import {
+  CYAN,
+  cluster,
+  giantMushrooms,
+  mineCart,
+  PINK,
+  VIOLET,
+} from './blockers/crystal.ts'
+import {
   iceSpires,
   logs,
   mossyRock,
@@ -17,17 +25,11 @@ import {
 } from './blockers/ruins.ts'
 import {
   brokenObelisk,
-  CYAN,
   cargo,
-  cluster,
   emberRock,
-  geode,
-  heartstone,
   hoodoo,
   organ,
-  PINK,
   reef,
-  VIOLET,
 } from './blockers/wild.ts'
 import type { PropModel } from './shared.ts'
 
@@ -35,7 +37,7 @@ export const BLOCKERS: Record<ThemeId, () => PropModel[]> = {
   meadow: () => [mossyRock(), stump(), logs()],
   lava: () => [organ(), emberRock()],
   water: () => [reef(), cargo()],
-  crystal: () => [cluster(CYAN, PINK, VIOLET), geode(), heartstone()],
+  crystal: () => [cluster(CYAN, PINK, VIOLET), mineCart(), giantMushrooms()],
   snow: () => [iceSpires(), snowman(), snowyRock()],
   sand: () => [hoodoo(), brokenObelisk()],
   stone: () => [brokenColumn(), ruinedWall()],

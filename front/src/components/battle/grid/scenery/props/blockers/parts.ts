@@ -2,7 +2,7 @@
 import type { BufferGeometry } from 'three'
 
 import { crag } from '../../carving.ts'
-import { blade, blob, drum, limb, type Paint } from '../../modeling.ts'
+import { blade, blob, cone, drum, limb, type Paint } from '../../modeling.ts'
 import { hash } from '../../noise.ts'
 import { blades, type PropModel, ring, TAU } from '../shared.ts'
 
@@ -275,3 +275,26 @@ export const skull = ([x, y, z]: At, r: number, turn = 0) => {
     ),
   ].map((g) => g.rotateY(turn).translate(x, y, z))
 }
+
+const IRON = { color: '#1f262b', top: '#56646d' }
+/** Une lanterne de fer, pendue à sa chaîne. */
+export const lantern = ([x, y, z]: At, drop: number): BufferGeometry[] => [
+  drum(0.007, 0.007, drop, 5, { ...IRON, at: [x, y - drop / 2, z] }),
+  cone(0.09, 0.075, 6, { ...IRON, flat: true, at: [x, y - drop - 0.03, z] }),
+  drum(0.055, 0.045, 0.14, 6, {
+    ...CANDLE,
+    flat: true,
+    at: [x, y - drop - 0.135, z],
+  }),
+  ...ring(6, 0.062).map(([dx, dz]) =>
+    drum(0.007, 0.007, 0.15, 4, {
+      ...IRON,
+      at: [x + dx, y - drop - 0.135, z + dz],
+    }),
+  ),
+  drum(0.075, 0.075, 0.025, 6, {
+    ...IRON,
+    flat: true,
+    at: [x, y - drop - 0.215, z],
+  }),
+]

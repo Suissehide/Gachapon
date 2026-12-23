@@ -22,6 +22,7 @@ import {
   facing,
   fern,
   IVY,
+  lantern,
   moss,
   rubble,
   skull,
@@ -383,28 +384,6 @@ const crow = ([x, y, z]: At, turn: number): BufferGeometry[] => {
     blade([0, 0.07, -0.1], [0, -0.03, -0.27], 0.09, coat),
   ].map((g) => g.rotateY(turn).translate(x, y, z))
 }
-
-/** Une lanterne de fer, pendue à sa chaîne. */
-const lantern = ([x, y, z]: At, drop: number): BufferGeometry[] => [
-  drum(0.007, 0.007, drop, 5, { ...IRON, at: [x, y - drop / 2, z] }),
-  cone(0.09, 0.075, 6, { ...IRON, flat: true, at: [x, y - drop - 0.03, z] }),
-  drum(0.055, 0.045, 0.14, 6, {
-    ...CANDLE,
-    flat: true,
-    at: [x, y - drop - 0.135, z],
-  }),
-  ...ring(6, 0.062).map(([dx, dz]) =>
-    drum(0.007, 0.007, 0.15, 4, {
-      ...IRON,
-      at: [x + dx, y - drop - 0.135, z + dz],
-    }),
-  ),
-  drum(0.075, 0.075, 0.025, 6, {
-    ...IRON,
-    flat: true,
-    at: [x, y - drop - 0.215, z],
-  }),
-]
 
 /**
  * Un vieil arbre mort, tordu sur lui-même. Son tronc s'est ouvert ; au fond
