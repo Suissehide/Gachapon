@@ -3,9 +3,9 @@ import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Card, CardVariant } from '../../api/collection.api.ts'
-import i18n, { currentLocale } from '../../i18n/index.ts'
+import i18n from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR } from '../../libs/rarity.ts'
-import { cn, formatNumber } from '../../libs/utils.ts'
+import { cn } from '../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -16,7 +16,6 @@ import {
 } from '../../queries/useEquipment.ts'
 import type { StatBonuses, StatCurve } from '../../utils/cardStats.ts'
 import { computePower, displayStats } from '../../utils/cardStats.ts'
-import type { CardStats } from '../shared/tcg-card/TcgCardFace.tsx'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
 import { SLOT_ICONS, SLOT_LABELS, SLOT_ORDER } from './EquipmentSlotsPanel.tsx'
@@ -86,12 +85,10 @@ type Props = {
 }
 
 /**
- * Stats de la face de carte : finales, base hors équipement, et puissance.
- *
- * Hors composant à dessein — ces trois calculs conditionnels faisaient franchir
- * à `CollectionCard` le seuil de complexité cognitive.
+ * Puissance affichée sur la face, bonus d'équipement compris ; `null` si la
+ * carte n'est pas possédée.
  */
-function cardFaceStats(
+function cardFacePower(
   input: {
     card: Props['card']
     level: number
@@ -100,24 +97,18 @@ function cardFaceStats(
     bonuses: StatBonuses
     curve: StatCurve
   } | null,
-): {
-  stats: CardStats | null
-  power: number | null
-} {
+): number | null {
   if (input === null) {
-    return { stats: null, power: null }
+    return null
   }
   const { card, level, finishes, palier, bonuses, curve } = input
   const stats = displayStats(card, level, finishes, palier, bonuses, curve)
-  return {
-    stats,
-    power: computePower({
-      hp: stats.pv,
-      atk: stats.atq,
-      def: stats.def,
-      spd: stats.vit,
-    }),
-  }
+  return computePower({
+    hp: stats.pv,
+    atk: stats.atq,
+    def: stats.def,
+    spd: stats.vit,
+  })
 }
 
 /**
@@ -252,12 +243,11 @@ export const CollectionCard = memo(function CollectionCard({
   onClick,
 }: Props) {
   const { t } = useTranslation('collection')
-  const locale = currentLocale()
   // Bonus d'équipement de cette carte (vides si non possédée ou si l'équipement
   // n'est pas le nôtre — ex. collection d'un autre joueur).
   const bonuses = useCardEquipmentBonuses(userCardId ?? '')
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
-  const { stats, power } = cardFaceStats(
+  const power = cardFacePower(
     isOwned && level && palier
       ? { card, level, finishes, palier, bonuses, curve: economy.card }
       : null,
@@ -283,15 +273,8 @@ export const CollectionCard = memo(function CollectionCard({
           level={shownLevel}
           element={card.element}
           archetype={card.archetype}
-          stats={isOwned ? stats : null}
+          power={power}
         />
-
-        {isOwned && power !== null && (
-          <span className="pointer-events-none absolute top-1.5 left-1/2 z-[6] inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-2 py-[3px] font-display text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
-            <Swords className="h-2.5 w-2.5 text-primary" />
-            {formatNumber(power, locale)}
-          </span>
-        )}
 
         {isOwned && userCardId && <EquippedBadges userCardId={userCardId} />}
 

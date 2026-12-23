@@ -1,23 +1,43 @@
-import { Heart, type LucideIcon, Shield, Sword, Zap } from 'lucide-react'
-import { type CSSProperties, type RefObject, useEffect, useState } from 'react'
+import {
+  Heart,
+  type LucideIcon,
+  Shield,
+  Sword,
+  Swords,
+  Zap,
+} from 'lucide-react'
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useState,
+} from 'react'
 
 import placeholderImg from '../../../assets/data/not-found.png'
-import {
-  ARCHETYPE_ICONS,
-  archetypeName,
-} from '../../../constants/archetypes.constant.ts'
+import { ARCHETYPE_ICONS } from '../../../constants/archetypes.constant.ts'
 import {
   type CardArchetype,
   type CardElement,
   ELEMENT_COLOR,
   ELEMENT_ICON,
-  ELEMENT_LABELS,
 } from '../../../constants/card.constant.ts'
+import { currentLocale } from '../../../i18n/index.ts'
+import { cn, formatNumber } from '../../../libs/utils.ts'
+import {
+  CARD_H,
+  CARD_INK,
+  CARD_W,
+  CardFrame,
+  RarityGems,
+  rarityRank,
+} from './CardFrame.tsx'
 import {
   type CardImageSize,
   cardImage,
   handleCardImageError,
 } from './cardImage.ts'
+import { fitFontSize, splitCardName } from './cardName.ts'
 import {
   getRarityTone,
   type RarityTone,
@@ -81,7 +101,7 @@ export type CardStats = Record<StatKey, number>
 type Props = {
   rarity: string
   name: string
-  /** Family / set label shown above the name as a small breadcrumb tag. */
+  /** Famille, écrite en petit au-dessus du nom. */
   setName: string
   imageUrl?: string | null
   isOwned?: boolean
@@ -90,30 +110,26 @@ type Props = {
   compact?: boolean
   /** Largeur d'affichage, pilote l'attribut `sizes` du `<img>` (défaut : déduit de `compact`). */
   imageSize?: CardImageSize
-  /** When provided, renders the level square at the top of the right column. */
+  /** Niveau, au centre du bord haut : il interrompt le fil du cadre. */
   level?: number | null
-  /** When provided, renders the vertical stat pill column on the right. */
+  /** Ligne de stats sous le nom. Ignorée en `compact`. */
   stats?: CardStats | null
-  /** When provided, renders the element badge under the level square. */
+  /** Puissance, à la place des stats sur une carte `compact`. */
+  power?: number | null
+  /** Icône d'élément, à gauche du niveau. */
   element?: CardElement | null
-  /** When provided, renders the archetype badge under the element badge. */
+  /** Icône d'archétype, à droite du niveau. */
   archetype?: CardArchetype | null
   /** CSS `object-position` for the art image (e.g. `'50% 18%'`). */
   artPosition?: string
-  /** Hide the family tag + name band stack (art-only mode). */
+  /** Masque famille et nom ; stats ou puissance restent. */
   showName?: boolean
-  /** Hide just the family/set tag above the name band, independently of
-   *  `showName` — for subjects with no set to label (e.g. a raid boss)
-   *  where the name band should still render. */
+  /** Masque la seule famille, pour un sujet sans set (un boss de raid). */
   showSetName?: boolean
   /** Show a "NOUVEAU" badge in the top-right corner. Used by the pull reveal to
    *  flag first-time cards without extra external wrappers. */
   newBadge?: boolean
 }
-
-// Trapezoidal tag: straight left edge, right edge slanted toward the right
-// (bottom-right pulled in so the slope goes `/`).
-const TAG_CLIP_PATH = 'polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%)'
 
 const getFoilLayers = (variant: string | null | undefined, isOwned: boolean) =>
   isOwned && variant && variant !== 'NORMAL'
@@ -170,7 +186,15 @@ export function CardLoadingFace({
         } as CSSProperties
       }
     >
-      <InternalFrame compact={compact} />
+      <CardSvg>
+        {/* Fond pâle : le fil prend la teinte pleine, la claire s'y perdrait. */}
+        <CardFrame
+          rarity={rarity}
+          tone={{ ...tone, light: tone.hex }}
+          gapTop={0}
+          shaded={false}
+        />
+      </CardSvg>
     </div>
   )
 }
@@ -186,10 +210,11 @@ export function TcgCardFace({
   variant,
   compact = false,
   imageSize,
-  level,
-  stats,
-  element,
-  archetype,
+  level = null,
+  stats = null,
+  power = null,
+  element = null,
+  archetype = null,
   artPosition,
   showName = true,
   showSetName = true,
@@ -227,13 +252,10 @@ export function TcgCardFace({
     '--rar-dark': tone.dark,
   } as CSSProperties
 
-  // Frame inset values — content (name, tag, stats) aligns to these edges.
-  const frameInset = compact ? '6px' : '8px'
-
   return (
     <div
       ref={rootRef}
-      className="absolute inset-0 overflow-hidden shadow-[0_2px_4px_rgba(0,0,0,0.06),0_14px_30px_-18px_rgba(27,23,38,0.4)]"
+      className="@container absolute inset-0 overflow-hidden shadow-[0_2px_4px_rgba(0,0,0,0.06),0_14px_30px_-18px_rgba(27,23,38,0.4)]"
       // Fond teinté par la rareté plutôt que blanc : quand l'image ne charge
       // pas — connexion coupée, S3 qui throttle — la carte garde sa couleur au
       // lieu de virer au blanc.
@@ -292,320 +314,437 @@ export function TcgCardFace({
       {isOwned && element && <ElementAuraOverlay element={element} />}
       {isHolo && <HoloOverlay active={holoActive} />}
 
-      {/* Internal stylized frame — double outline + corner accents */}
-      <InternalFrame compact={compact} />
-
-      {/* Level + element — top-left column, aligned with the inner frame */}
-      <BadgeColumn
-        level={level}
-        element={element ?? null}
-        archetype={archetype}
+      <CardChrome
+        rarity={rarity}
         tone={tone}
+        name={showName ? name : null}
+        setName={showName && showSetName ? setName : ''}
+        level={level}
+        element={element}
+        archetype={archetype}
+        stats={compact ? null : stats}
+        power={compact ? power : null}
         compact={compact}
       />
+      <FinishRim variant={isOwned ? variant : null} radius={outerRadius} />
 
-      {/* NEW badge — top-right, for freshly pulled cards */}
+      {/* Sous le fil du haut, pour ne couvrir ni le niveau ni un coin. */}
       {newBadge && (
-        <span className="absolute top-2 right-2 z-40 rounded-full bg-emerald-500/95 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-600/40">
+        <span className="absolute top-[13%] right-[7%] z-40 rounded-full bg-emerald-500/95 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-600/40">
           Nouveau
         </span>
       )}
-
-      {/* Bottom stack: family tag + name band.
-       *  Stats column floats just above this stack, inset from the frame. */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col">
-        {!compact && stats && (
-          <div
-            className="absolute right-0 z-20 flex flex-col items-end gap-3"
-            style={{
-              bottom: 'calc(100% + 8px)',
-            }}
-          >
-            {STAT_DEFS.map((def) => (
-              <StatLine
-                key={def.key}
-                icon={STAT_ICONS[def.key]}
-                color={def.color}
-                value={stats[def.key]}
-              />
-            ))}
-          </div>
-        )}
-
-        {showName && (
-          <>
-            {showSetName && (
-              <FamilyHeader
-                setName={setName}
-                compact={compact}
-                frameInset={frameInset}
-              />
-            )}
-            <Band
-              name={name}
-              tone={tone}
-              compact={compact}
-              frameInset={frameInset}
-            />
-            {/* Souffle sous le nom. */}
-            <div className="relative z-10 min-h-[10px]" />
-          </>
-        )}
-      </div>
     </div>
   )
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────────
+// ── Habillage ─────────────────────────────────────────────────────────────────
 
-function InternalFrame({ compact }: { compact: boolean }) {
+const FADE_BOTTOM =
+  'linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--card-ink) 68%, transparent) 60%, color-mix(in srgb, var(--card-ink) 90%, transparent) 100%)'
+const FADE_TOP =
+  'linear-gradient(180deg, color-mix(in srgb, var(--card-ink) 72%, transparent) 0%, transparent 100%)'
+
+type ChromeProps = {
+  rarity: string
+  tone: RarityTone
+  /** `null` = nom masqué. */
+  name: string | null
+  setName: string
+  level: number | null
+  element: CardElement | null
+  archetype: CardArchetype | null
+  stats: CardStats | null
+  power: number | null
+  compact: boolean
+}
+
+/**
+ * Tout ce qui se pose sur l'illustration : fondus, cadre, niveau, nom, stats.
+ * Un seul SVG de 240 × 360 mis à l'échelle de la carte, donc la même
+ * composition de la fiche à la grille. Sous 95 px de large (bandeau d'équipe),
+ * le détail devient illisible : un second dessin, plus gros, prend le relais.
+ */
+function CardChrome(props: ChromeProps) {
+  const { compact, name, stats, power } = props
+  const hasBottomText = name !== null || stats !== null || power !== null
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-10"
+      style={{ '--card-ink': CARD_INK } as CSSProperties}
+    >
+      <div
+        className="absolute inset-x-0 top-0 h-[18%]"
+        style={{ background: FADE_TOP }}
+      />
+      <div
+        className="absolute inset-x-0 bottom-0"
+        style={{
+          height: hasBottomText ? '39%' : '18%',
+          background: FADE_BOTTOM,
+        }}
+      />
+      <CardSvg className={compact ? '@max-[95px]:hidden' : ''}>
+        <FullLayout {...props} />
+      </CardSvg>
+      {compact && (
+        <CardSvg className="hidden @max-[95px]:block">
+          <TinyLayout {...props} />
+        </CardSvg>
+      )}
+    </div>
+  )
+}
+
+/** Repère de dessin de la carte. Décoratif : le nom est l'`alt` de l'image. */
+function CardSvg({
+  className,
+  children,
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <svg
+      viewBox={`0 0 ${CARD_W} ${CARD_H}`}
+      className={cn(
+        'absolute inset-0 h-full w-full select-none font-display',
+        className,
+      )}
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+
+function ChromeText({
+  x = CARD_W / 2,
+  y,
+  size,
+  fill = '#fff',
+  weight = 800,
+  stretch = 75,
+  anchor = 'middle',
+  children,
+}: {
+  x?: number
+  y: number
+  size: number
+  fill?: string
+  weight?: number
+  stretch?: number
+  anchor?: 'start' | 'middle'
+  children: ReactNode
+}) {
+  return (
+    <text
+      x={x}
+      y={y}
+      fontSize={size}
+      fill={fill}
+      textAnchor={anchor}
+      style={{ fontWeight: weight, fontStretch: `${stretch}%` }}
+    >
+      {children}
+    </text>
+  )
+}
+
+/** Élément, niveau et archétype sur une ligne centrée. */
+function headerLayout(
+  { level, element, archetype }: ChromeProps,
+  levelSize: number,
+  iconSize: number,
+) {
+  const levelWidth =
+    level === null ? 0 : String(level).length * levelSize * 0.47
+  const gap = iconSize * 0.45
+  const parts = [
+    element && iconSize,
+    level !== null && levelWidth,
+    archetype && iconSize,
+  ].filter((w): w is number => typeof w === 'number')
+  // Le niveau reste au milieu même si une seule icône l'accompagne.
+  const iconOffset =
+    level === null
+      ? element && archetype
+        ? iconSize * 0.72
+        : 0
+      : levelWidth / 2 + gap + iconSize / 2
+  const halfWidth =
+    parts.length === 0
+      ? 0
+      : level !== null && !(element || archetype)
+        ? levelWidth / 2
+        : iconOffset + iconSize / 2
+  return { iconOffset, halfWidth }
+}
+
+function HeaderIcons({
+  props: { element, archetype },
+  offset,
+  y,
+  size,
+}: {
+  props: ChromeProps
+  offset: number
+  y: number
+  size: number
+}) {
+  const ElementIcon = element ? ELEMENT_ICON[element] : null
+  const ArchetypeIcon = archetype ? ARCHETYPE_ICONS[archetype] : null
+  const left = CARD_W / 2 - size / 2
   return (
     <>
-      {/* Outer thin line */}
-      <div
-        className={`pointer-events-none absolute z-[5] border border-white/45 ${
-          compact ? 'inset-[6px] rounded-[3px]' : 'inset-[8px] rounded-[4px]'
-        }`}
-      />
-      {/* Inner faint line — gives the double-frame effect */}
-      <div
-        className={`pointer-events-none absolute z-[5] border border-white/15 ${
-          compact ? 'inset-[9px] rounded-[2px]' : 'inset-[12px] rounded-[3px]'
-        }`}
-      />
-      {/* Corner accents */}
-      {(['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const).map(
-        (corner) => (
-          <CornerAccent key={corner} corner={corner} compact={compact} />
-        ),
+      {element && ElementIcon && (
+        <ElementIcon
+          x={left - offset}
+          y={y - size / 2}
+          width={size}
+          height={size}
+          color="#fff"
+          fill={ELEMENT_COLOR[element]}
+          strokeWidth={1.6}
+        />
+      )}
+      {ArchetypeIcon && (
+        <ArchetypeIcon
+          x={left + offset}
+          y={y - size / 2}
+          width={size}
+          height={size}
+          color="#fff"
+          strokeWidth={2}
+        />
       )}
     </>
   )
 }
 
-function CornerAccent({
-  corner,
-  compact,
-}: {
-  corner: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
-  compact: boolean
-}) {
-  const offset = compact ? '6px' : '8px'
-  const size = compact ? '6px' : '8px'
-  const styles: CSSProperties = { width: size, height: size }
-  if (corner.includes('top')) {
-    styles.top = offset
-    styles.borderTop = '1.5px solid rgba(255,255,255,0.75)'
-  } else {
-    styles.bottom = offset
-    styles.borderBottom = '1.5px solid rgba(255,255,255,0.75)'
-  }
-  if (corner.includes('left')) {
-    styles.left = offset
-    styles.borderLeft = '1.5px solid rgba(255,255,255,0.75)'
-  } else {
-    styles.right = offset
-    styles.borderRight = '1.5px solid rgba(255,255,255,0.75)'
-  }
-  return <span className="pointer-events-none absolute z-[5]" style={styles} />
-}
-
-// Top-left column: level square, then the element and archetype badges.
-function BadgeColumn({
-  level,
-  element,
-  archetype,
-  tone,
-  compact,
-}: {
-  level: number | null | undefined
-  element: CardElement | null
-  archetype: CardArchetype | null | undefined
-  tone: RarityTone
-  compact: boolean
-}) {
-  const hasLevel = level !== null && level !== undefined
-  if (!hasLevel && !element && !archetype) {
-    return null
-  }
+function FullLayout(props: ChromeProps) {
+  const { rarity, tone, level, stats, power, compact } = props
+  // Une carte de grille fait la moitié d'une fiche : ses textes sont dessinés
+  // plus gros pour rester lisibles.
+  // Au niveau 100, trois chiffres et deux icônes doivent tenir au cartouche.
+  const digits = String(level ?? '').length
+  const levelSize = (compact ? 32 : 28) * (digits > 2 ? 0.8 : 1)
+  const iconSize = compact ? 18 : 14
+  const { iconOffset, halfWidth } = headerLayout(props, levelSize, iconSize)
   return (
-    <div
-      className={`absolute z-40 flex flex-col items-center ${
-        // Sur une vignette compacte (52 px dans le bandeau d'équipe), un
-        // retrait de 12 px mange le quart de la largeur : on serre le coin.
-        compact ? 'top-1.5 left-1.5 gap-1' : 'top-3 left-3 gap-1.5'
-      }`}
-    >
-      {hasLevel && <LevelSquare level={level} tone={tone} compact={compact} />}
-      {element && <ElementBadge element={element} compact={compact} />}
-      {archetype && <ArchetypeBadge archetype={archetype} compact={compact} />}
-    </div>
-  )
-}
-
-function LevelSquare({
-  level,
-  tone,
-  compact,
-}: {
-  level: number
-  tone: RarityTone
-  compact: boolean
-}) {
-  return (
-    <div
-      className={`flex items-center justify-center rounded-md border-[0.5px] border-white font-display font-extrabold leading-none text-white shadow-[0_2px_6px_rgba(0,0,0,0.4)] ${
-        compact ? 'h-6 w-6 text-xs' : 'h-8 w-8 text-base'
-      }`}
-      style={{ background: tone.hex }}
-    >
-      {level}
-    </div>
-  )
-}
-
-// Element badge — sits directly under the level square, same footprint and same
-// treatment (colour fill, white icon, thin white ring) so the two read as a
-// single top-left column: rarity tints the level, element tints this one.
-function ElementBadge({
-  element,
-  compact,
-}: {
-  element: CardElement
-  compact: boolean
-}) {
-  const Icon = ELEMENT_ICON[element]
-  if (!Icon) {
-    return null
-  }
-  return (
-    <div
-      className={`flex items-center justify-center rounded-full border-[0.5px] border-white text-white shadow-[0_2px_6px_rgba(0,0,0,0.4)] ${
-        compact ? 'h-6 w-6' : 'h-8 w-8'
-      }`}
-      style={{ background: ELEMENT_COLOR[element] }}
-      title={ELEMENT_LABELS[element]}
-    >
-      <Icon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-    </div>
-  )
-}
-
-function ArchetypeBadge({
-  archetype,
-  compact,
-}: {
-  archetype: CardArchetype
-  compact: boolean
-}) {
-  const Icon = ARCHETYPE_ICONS[archetype]
-  return (
-    <div
-      className={`flex items-center justify-center rounded-full border-[0.5px] border-white bg-card text-text shadow-[0_2px_6px_rgba(0,0,0,0.4)] ${
-        compact ? 'h-6 w-6' : 'h-8 w-8'
-      }`}
-      title={archetypeName(archetype)}
-    >
-      <Icon className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-    </div>
-  )
-}
-
-function StatLine({
-  icon: Icon,
-  color,
-  value,
-}: {
-  icon: LucideIcon
-  color: string
-  value: number
-}) {
-  return (
-    <div className="flex items-center">
-      {/* Icon on the left */}
-      <div className="relative z-10">
-        <Icon
-          className="h-9 w-9 -scale-x-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
-          style={{ color }}
-          strokeWidth={0.5}
-          stroke="white"
-          fill="currentColor"
-        />
-        {/* Value badge */}
-        <span className="absolute -bottom-1.5 -left-1.5 flex h-6 w-6 items-center justify-center rounded-full border-[0.5px] border-white bg-[#1b1726] font-display text-[10px] font-bold leading-none tabular-nums text-white shadow-[0_2px_4px_rgba(0,0,0,0.55)]">
-          {value}
-        </span>
-      </div>
-      {/* Thick black line */}
-      <div
-        className="-ml-5 h-4.5 w-11 bg-[#1b1726] shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 10px 100%)' }}
+    <>
+      <CardFrame
+        rarity={rarity}
+        tone={tone}
+        gapTop={halfWidth && halfWidth + 7}
       />
-    </div>
+      {level !== null && (
+        <ChromeText y={compact ? 26 : 24} size={levelSize}>
+          {level}
+        </ChromeText>
+      )}
+      <HeaderIcons
+        props={props}
+        offset={iconOffset}
+        y={compact ? 15 : 14}
+        size={iconSize}
+      />
+      <NameBlock {...props} />
+      {stats && <StatsRow stats={stats} color={tone.light} />}
+      {power !== null && <PowerRow power={power} color={tone.light} />}
+    </>
   )
 }
 
-function FamilyHeader({
-  setName,
-  compact,
-  frameInset,
-}: {
-  setName: string
-  compact: boolean
-  frameInset: string
-}) {
-  return (
-    <div
-      className={`relative z-10 flex flex-col items-start mb-1`}
-      style={{ paddingLeft: frameInset, paddingRight: frameInset }}
-    >
-      <span
-        className={`relative z-0 inline-block bg-[#1b1726] text-white ${
-          compact ? 'pl-1 pr-2 py-0.5' : 'pl-1.5 pr-3.5 py-[3px]'
-        }`}
-        style={{ clipPath: TAG_CLIP_PATH }}
-      >
-        <span
-          className={`block font-mono font-bold uppercase leading-none tracking-[0.16em] text-white/90 ${
-            compact ? 'text-[5.5px]' : 'text-[7px]'
-          }`}
-        >
-          {setName.toUpperCase()}
-        </span>
-      </span>
-    </div>
-  )
-}
-
-function Band({
-  name,
+/** Famille, nom et titre, juste au-dessus des stats ou de la puissance. */
+function NameBlock({
   tone,
+  name,
+  setName,
+  stats,
+  power,
   compact,
-  frameInset,
+}: ChromeProps) {
+  if (!name) {
+    return null
+  }
+  const { short, title } = splitCardName(name)
+  const titleSize = fitFontSize(title, 190, compact ? 16 : 13.5, 0.44)
+  const nameSize = fitFontSize(short, 196, compact ? 34 : 31, 0.47)
+  const baseline = power !== null ? 313 : stats ? 317 : 333
+  const nameY = baseline - (title ? titleSize : 0)
+  return (
+    <>
+      {setName && (
+        <ChromeText
+          y={nameY - nameSize * 0.86}
+          size={compact ? 13 : 10.5}
+          fill={tone.light}
+          weight={600}
+          stretch={100}
+        >
+          {setName}
+        </ChromeText>
+      )}
+      <ChromeText y={nameY} size={nameSize}>
+        {short}
+      </ChromeText>
+      {title && (
+        <ChromeText
+          y={baseline + 1}
+          size={titleSize}
+          fill={tone.light}
+          weight={600}
+          stretch={85}
+        >
+          {title}
+        </ChromeText>
+      )}
+    </>
+  )
+}
+
+/** Vignette : niveau, icônes et losanges en grand, sans texte. */
+function TinyLayout(props: ChromeProps) {
+  const { rarity, tone, level } = props
+  const { iconOffset } = headerLayout(props, 66, 46)
+  return (
+    <>
+      <rect
+        x={7}
+        y={7}
+        width={CARD_W - 14}
+        height={CARD_H - 14}
+        rx={26}
+        fill="none"
+        stroke={tone.light}
+        strokeWidth={7}
+      />
+      {level !== null && (
+        <ChromeText y={70} size={66}>
+          {level}
+        </ChromeText>
+      )}
+      <HeaderIcons props={props} offset={iconOffset} y={47} size={46} />
+      <RarityGems
+        rank={rarityRank(rarity)}
+        y={324}
+        size={14}
+        fill={tone.light}
+      />
+    </>
+  )
+}
+
+function StatsRow({ stats, color }: { stats: CardStats; color: string }) {
+  const iconSize = 10
+  const gap = 10
+  const items = STAT_DEFS.map(({ key }) => ({
+    key,
+    value: stats[key],
+    width: iconSize + 3 + String(stats[key]).length * 6.6,
+  }))
+  const total =
+    items.reduce((sum, item) => sum + item.width, 0) + gap * (items.length - 1)
+  // Des stats de fin de partie à cinq chiffres : la ligne rétrécit en bloc.
+  const scale = Math.min(1, 164 / total)
+  let x = 0
+  return (
+    <g
+      transform={`translate(${(CARD_W - total * scale) / 2} 336) scale(${scale})`}
+    >
+      {items.map(({ key, value, width }) => {
+        const Icon = STAT_ICONS[key]
+        const left = x
+        x += width + gap
+        return (
+          <g key={key}>
+            <Icon
+              x={left}
+              y={-9.5}
+              width={iconSize}
+              height={iconSize}
+              color={color}
+              fill={color}
+              strokeWidth={1.5}
+            />
+            <ChromeText
+              x={left + iconSize + 3}
+              y={0}
+              size={12.5}
+              weight={700}
+              stretch={85}
+              anchor="start"
+            >
+              {value}
+            </ChromeText>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function PowerRow({ power, color }: { power: number; color: string }) {
+  const label = formatNumber(power, currentLocale())
+  const width = 16 + 4 + label.length * 8.6
+  const left = (CARD_W - width) / 2
+  return (
+    <>
+      <Swords
+        x={left}
+        y={322}
+        width={16}
+        height={16}
+        color={color}
+        strokeWidth={2.4}
+      />
+      <ChromeText
+        x={left + 20}
+        y={336}
+        size={16.5}
+        weight={700}
+        stretch={85}
+        anchor="start"
+      >
+        {label}
+      </ChromeText>
+    </>
+  )
+}
+
+/** Tranche de la carte : or pour la brillante, irisée pour l'holographique. */
+const FINISH_RIM: Record<string, string> = {
+  BRILLIANT:
+    'linear-gradient(135deg, #fff3c4 0%, #f2b13c 22%, #9a5f12 45%, #ffe08a 62%, #c98420 82%, #fff3c4 100%)',
+  HOLOGRAPHIC:
+    'conic-gradient(from 40deg, #7cf5ff, #a78bfa, #ff8ad8, #ffd36e, #8dffb0, #7cf5ff)',
+}
+
+function FinishRim({
+  variant,
+  radius,
 }: {
-  name: string
-  tone: RarityTone
-  compact: boolean
-  frameInset: string
+  variant: string | null | undefined
+  radius: string
 }) {
+  const background = variant ? FINISH_RIM[variant] : undefined
+  if (!background) {
+    return null
+  }
   return (
     <div
-      className={`relative z-20 flex shrink-0 items-center text-left text-white ${
-        compact ? 'py-1.5 pl-1.5 pr-2' : 'py-2 pl-2 pr-3'
-      }`}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-10 p-[1.25%]"
       style={{
-        marginLeft: frameInset,
-        marginRight: frameInset,
-        background: `linear-gradient(90deg, ${tone.hex} 0%, transparent 100%)`,
+        background,
+        borderRadius: radius,
+        // Deux masques soustraits : il ne reste que la bordure (le padding).
+        maskImage: 'linear-gradient(#000 0 0), linear-gradient(#000 0 0)',
+        maskClip: 'content-box, border-box',
+        maskComposite: 'exclude',
       }}
-    >
-      <span
-        className={`min-w-0 max-w-full truncate font-display font-extrabold leading-none -tracking-[0.01em] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] ${
-          compact ? 'text-[12px]' : 'text-[17px]'
-        }`}
-      >
-        {name}
-      </span>
-    </div>
+    />
   )
 }
