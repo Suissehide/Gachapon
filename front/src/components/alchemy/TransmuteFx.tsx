@@ -1,569 +1,473 @@
-import { advance, Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  type Group,
-  type Mesh,
-  PlaneGeometry,
-  ShaderMaterial,
-} from 'three'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { type Group, type PerspectiveCamera, Quaternion, Vector3 } from 'three'
 
-import type { CardRarity } from '../../constants/card.constant.ts'
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
+import { cn } from '../../libs/utils.ts'
 import { capsuleAudio } from '../machine/capsule/capsuleAudio.ts'
-import { getRarityTone } from '../shared/tcg-card/config.ts'
+import {
+  type BrewState,
+  clamp01,
+  createBrewState,
+  easeOut,
+  FOV,
+  type Frame,
+  frameCamera,
+  hash,
+  mix,
+  mouthY,
+  smooth,
+  span,
+} from './scene/brewState.ts'
+import {
+  BackCards,
+  type Ingredient,
+  IngredientCard,
+} from './scene/CardMesh.tsx'
+import { Hearth } from './scene/Hearth.tsx'
+import { hoverPose, SHOWN } from './scene/hoverPose.ts'
+import { Pot } from './scene/Pot.tsx'
+import { Vapor } from './scene/Vapor.tsx'
+import {
+  ACTS,
+  CHARGE_AT,
+  DIVE,
+  HURRY,
+  OPEN,
+  type TransmuteRarity,
+} from './transmute/acts.ts'
+import { Blast } from './transmute/Blast.tsx'
+import { createLens, Lens } from './transmute/Lens.tsx'
+import { Bubble, Circles, Spout, Suction } from './transmute/Omens.tsx'
 
-/** Palier sonore de l'éclatement : plus la rareté visée est haute, plus la fanfare est longue. */
-const BURST_TIER: Record<CardRarity, number> = {
-  COMMON: 0,
+/** Palier sonore de l'éclatement. */
+const BURST_TIER: Record<TransmuteRarity, number> = {
   UNCOMMON: 1,
   RARE: 2,
   EPIC: 3,
   LEGENDARY: 4,
 }
 
-/** Spirale vers le cœur (s). Au-delà, le cœur pulse tant que le serveur n'a pas répondu. */
-const SWIRL = 1.5
-/** Éclatement final (s) — 2 s au total quand la réponse arrive à temps. */
-const BURST = 0.5
+/** Cartes qui plongent, au plus. */
+const MAX_DIVERS = 8
+/** Dos de cartes qui ressortent, au plus. */
+const MAX_CARDS = 5
+/** Largeur (px) de la carte à l'arrivée : celle de la révélation qui suit
+ *  (`w-64` dans RevealGrid), et son décalage vertical. */
+const CARD_PX = 256
+const CARD_RISE_PX = 36
+/** Fondu de sortie, par-dessus la révélation déjà montée (ms). */
+const LEAVE = 420
+/** La révélation fait tomber sa carte en 240 ms : elle le fait sous la scène,
+ *  encore opaque, pour que la carte ne disparaisse pas puis retombe (ms). */
+const HOLD = 320
 
-const ARMS = 3
-const ARM_HEADS = 110
-const SPARK_HEADS = 70
-/** Copies traînantes par particule : chaque copie rejoue la trajectoire un peu
- *  plus tôt, en plus petit — elles se chevauchent en un trait effilé. */
-const ARM_TRAIL = 8
-/** Les étincelles sont des étoiles BD, sans traînée. */
-const SPARK_TRAIL = 1
-const FOV = 50
-/** Encre des contours : le `--text` du site. */
-const INK = '#1b1726'
-
-/** Dev seulement : `?fxProgress=0.5` fige l'animation (0 → 1 sur les 2 s). */
-const FIXED_PROGRESS = (() => {
-  if (!import.meta.env.DEV) {
-    return null
-  }
-  const raw = new URLSearchParams(window.location.search).get('fxProgress')
-  return raw === null ? null : Number(raw)
-})()
-
-// Commun aux shaders de points : couleur en aplats (teinte postérisée en
-// 4 crans sombre → teinte → clair → blanc selon `h`), et taille de point.
-// Cel-shading en deux passes : `uOutline` = 1 trace chaque point un peu plus
-// gros à l'encre, la passe couleur repeint par-dessus — les points qui se
-// chevauchent fusionnent en un seul trait cerné de noir.
-const COMMON_GLSL = /* glsl */ `
-  uniform float uTime;
-  uniform float uSwirl;
-  uniform float uBurst;
-  uniform float uBurstT;
-  uniform float uPx;
-  uniform float uOutline;
-  uniform vec3 uDark;
-  uniform vec3 uHex;
-  uniform vec3 uLight;
-  varying vec3 vColor;
-  float hash(float n) { return fract(sin(n) * 43758.5453); }
-  vec3 heat(float h) {
-    h = floor(h * 3.0 + 0.5) / 3.0;
-    vec3 c = mix(uDark, uHex, smoothstep(0.0, 0.35, h));
-    c = mix(c, uLight, smoothstep(0.35, 0.75, h));
-    return mix(c, vec3(1.0), smoothstep(0.75, 1.0, h));
-  }
-  void emit(vec3 pos, float size) {
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-    gl_Position = projectionMatrix * mv;
-    float s = size <= 0.0 ? 0.0 : size + uOutline * (0.018 + 0.3 * size);
-    gl_PointSize = s * uPx / -mv.z;
-  }
-`
-
-// STAR : étoile à 4 branches ; HIGHLIGHT : reflet blanc en haut à gauche.
-const SPRITE_FRAGMENT = /* glsl */ `
-  uniform float uOutline;
-  uniform vec3 uInk;
-  varying vec3 vColor;
-  void main() {
-    vec2 p = (gl_PointCoord - 0.5) * 2.0;
-    #ifdef STAR
-      float d = pow(abs(p.x), 0.5) + pow(abs(p.y), 0.5);
-    #else
-      float d = length(p);
-    #endif
-    if (d > 1.0) discard;
-    vec3 col = vColor;
-    #ifdef HIGHLIGHT
-      col = mix(col, vec3(1.0), step(length(p - vec2(-0.35, -0.35)), 0.3) * 0.85);
-    #endif
-    gl_FragColor = vec4(mix(col, uInk, uOutline), 1.0);
-    #include <colorspace_fragment>
-  }
-`
-
-const ARM_VERTEX = /* glsl */ `
-  ${COMMON_GLSL}
-  attribute vec4 aSeed; // arm, phase, spread, size
-  attribute float aTrail;
-  vec3 armPos(float t) {
-    float arm = floor(aSeed.x * ${ARMS}.0);
-    float speed = 0.5 + 0.35 * hash(aSeed.y * 91.0);
-    float s = fract(t * speed + aSeed.y); // 0 = rim, 1 = core
-    float reach = 2.5 - 0.6 * uSwirl;
-    float r = reach * pow(1.0 - s, 1.35) + 0.04;
-    float ang = arm * 6.2831853 / ${ARMS}.0 + (1.0 - s) * 4.4 - t * 1.4;
-    vec2 dir = vec2(cos(ang), sin(ang));
-    float spread = (aSeed.z - 0.5) * (0.12 + 0.28 * r);
-    vec2 p = dir * r + vec2(-dir.y, dir.x) * spread;
-    return vec3(p, (hash(aSeed.y * 17.0) - 0.5) * 0.4 * r);
-  }
-  void main() {
-    // The spiral speeds up as it tightens.
-    float t = uTime + uSwirl * uSwirl * 1.2 - aTrail * 0.014;
-    float speed = 0.5 + 0.35 * hash(aSeed.y * 91.0);
-    float s = fract(t * speed + aSeed.y);
-    float trail = 1.0 - aTrail / ${ARM_TRAIL}.0;
-    vColor = heat(clamp(s * 0.85 + 0.15 * uSwirl, 0.0, 1.0));
-    // Flat fill, no opacity fade: particles are born and die by shrinking.
-    float grow = smoothstep(0.0, 0.12, s) * smoothstep(1.0, 0.9, s)
-      * smoothstep(0.0, 0.25, uTime) * (1.0 - smoothstep(0.0, 0.3, uBurst));
-    emit(armPos(t), (0.08 + 0.1 * aSeed.w) * (0.35 + 0.65 * trail) * (0.6 + 0.4 * s) * grow);
-  }
-`
-
-const SPARK_VERTEX = /* glsl */ `
-  ${COMMON_GLSL}
-  attribute vec4 aSeed; // angle, elevation, speed, size
-  attribute float aTrail;
-  void main() {
-    float tb = max(uBurstT - aTrail * 0.012, 0.0);
-    float e = (aSeed.y - 0.5) * 2.2;
-    vec3 dir = vec3(cos(aSeed.x) * cos(e), sin(aSeed.x) * cos(e), sin(e) * 0.6);
-    float v = 4.0 + aSeed.z * aSeed.z * 12.0;
-    float drag = 3.5;
-    vec3 pos = dir * v * (1.0 - exp(-drag * tb)) / drag;
-    pos.y -= 1.6 * tb * tb;
-    vColor = heat(1.0 - uBurst * (0.5 + 0.4 * aSeed.w));
-    emit(pos, step(0.0001, uBurst) * pow(1.0 - uBurst, 0.8) * (0.16 + 0.18 * aSeed.w));
-  }
-`
-
-// Cercle runique : positions fixes (anneaux, hexagramme, glyphes), la rotation
-// vient du mesh ; une onde claire court le long du trait.
-const CIRCLE_VERTEX = /* glsl */ `
-  ${COMMON_GLSL}
-  attribute float aSize;
-  uniform float uOpacity;
-  void main() {
-    float ang = atan(position.y, position.x);
-    float wave = pow(0.5 + 0.5 * sin(ang * 3.0 - uTime * 7.0), 3.0);
-    vColor = heat(wave > 0.5 ? 0.75 : 0.4);
-    emit(position, aSize * uOpacity * (1.0 + 0.35 * wave));
-  }
-`
-
-const QUAD_VERTEX = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`
-
-// Cœur : étoile d'impact BD qui tourne, cerclée d'encre, blanchit au flash.
-const CORE_FRAGMENT = /* glsl */ `
-  uniform vec3 uHex;
-  uniform vec3 uLight;
-  uniform vec3 uInk;
-  uniform float uTime;
-  uniform float uIntensity;
-  varying vec2 vUv;
-  void main() {
-    vec2 p = vUv - 0.5;
-    float d = length(p) * 2.0;
-    float a = atan(p.y, p.x);
-    float spike = abs(fract(a * 10.0 / 6.2831853 + uTime * 0.25) - 0.5) * 2.0;
-    float r = 0.42 + 0.22 * spike;
-    if (d > r || uIntensity <= 0.01) discard;
-    vec3 col = d < r * 0.55 ? uLight : uHex;
-    col = mix(col, vec3(1.0), smoothstep(1.2, 2.0, uIntensity));
-    col = d > r - 0.06 ? uInk : col;
-    gl_FragColor = vec4(col, clamp(uIntensity * 4.0, 0.0, 1.0));
-    #include <colorspace_fragment>
-  }
-`
-
-// Onde de choc : anneau plein bordé d'encre.
-const RING_FRAGMENT = /* glsl */ `
-  uniform vec3 uHex;
-  uniform vec3 uLight;
-  uniform vec3 uInk;
-  uniform float uBurst;
-  varying vec2 vUv;
-  void main() {
-    float d = length(vUv - 0.5) * 2.0;
-    float r = (1.0 - pow(1.0 - uBurst, 2.0)) * 0.95;
-    float w = 0.012 + 0.03 * (1.0 - uBurst);
-    float x = abs(d - r);
-    if (uBurst <= 0.0001 || x > w) discard;
-    vec3 col = x > w - 0.008 ? uInk : mix(uLight, uHex, uBurst);
-    gl_FragColor = vec4(col, 1.0 - uBurst * uBurst);
-    #include <colorspace_fragment>
-  }
-`
-
-function buildCircle() {
-  const pts: number[] = []
-  const sizes: number[] = []
-  const add = (x: number, y: number, size: number) => {
-    pts.push(x, y, 0)
-    sizes.push(size)
-  }
-  const ring = (r: number, n: number, size: number) => {
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2
-      add(Math.cos(a) * r, Math.sin(a) * r, size)
-    }
-  }
-  const line = (
-    ax: number,
-    ay: number,
-    bx: number,
-    by: number,
-    n: number,
-    size: number,
-  ) => {
-    for (let i = 0; i <= n; i++) {
-      add(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n, size)
-    }
-  }
-  ring(1.2, 260, 0.06)
-  ring(1.02, 220, 0.045)
-  ring(0.55, 120, 0.04)
-  // Hexagramme inscrit dans l'anneau intérieur.
-  for (let tri = 0; tri < 2; tri++) {
-    for (let k = 0; k < 3; k++) {
-      const a0 = (k / 3) * Math.PI * 2 + tri * (Math.PI / 3) + Math.PI / 2
-      const a1 = a0 + (Math.PI * 2) / 3
-      line(
-        Math.cos(a0) * 1.02,
-        Math.sin(a0) * 1.02,
-        Math.cos(a1) * 1.02,
-        Math.sin(a1) * 1.02,
-        70,
-        0.035,
-      )
-    }
-  }
-  // Glyphes : 3 traits aléatoires dans une petite case, entre les deux anneaux.
-  for (let g = 0; g < 18; g++) {
-    const a = (g / 18) * Math.PI * 2
-    const cx = Math.cos(a) * 1.11
-    const cy = Math.sin(a) * 1.11
-    for (let s = 0; s < 3; s++) {
-      const j = () => (Math.random() - 0.5) * 0.1
-      line(cx + j(), cy + j(), cx + j(), cy + j(), 6, 0.045)
-    }
-  }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3))
-  g.setAttribute('aSize', new BufferAttribute(new Float32Array(sizes), 1))
-  return g
+export type TransmuteRun = {
+  rarity: TransmuteRarity
+  /** Exemplaires jetés, un par carte à l'écran. */
+  ingredients: Ingredient[]
+  /** Nombre de cartes obtenues. */
+  count: number
+  /** Emplacement du chaudron de la page, d'où part la scène. */
+  from: Frame
 }
 
-function buildTrailed(heads: number, trail: number, seed: () => number[]) {
-  const n = heads * trail
-  const seeds = new Float32Array(n * 4)
-  const trails = new Float32Array(n)
-  for (let i = 0; i < heads; i++) {
-    const s = seed()
-    for (let k = 0; k < trail; k++) {
-      seeds.set(s, (i * trail + k) * 4)
-      // Tête en dernier : elle se peint par-dessus sa traînée.
-      trails[i * trail + k] = trail - 1 - k
-    }
-  }
-  const g = new BufferGeometry()
-  g.setAttribute('aSeed', new BufferAttribute(seeds, 4))
-  g.setAttribute('aTrail', new BufferAttribute(trails, 1))
-  // Positions calculées dans le shader : seul le compte de sommets compte.
-  g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3))
-  return g
-}
+const right = new Vector3()
+const upward = new Vector3()
+const toward = new Vector3()
+const point = new Vector3()
+const facing = new Quaternion()
 
-type Fx = {
-  core: ShaderMaterial
-  circle: ShaderMaterial[]
-}
-
-/** Cœur et cercle runique, pilotés depuis le CPU (le reste vit dans les shaders). */
-function paint(
-  fx: Fx,
-  core: Mesh | null,
-  circle: Group | null,
-  p: {
-    t: number
-    swirl: number
-    eased: number
-    burst: number
-    burstT: number
-    burstEased: number
-    waiting: boolean
-    bursting: boolean
-  },
-) {
-  const { t, swirl, eased, burst, burstT, burstEased } = p
-  // Cœur : grossit avec la spirale, pulse en attente, flash puis s'éteint.
-  const pulse = 0.5 + 0.5 * Math.sin(t * (p.waiting ? 9 : 6))
-  const flash = p.bursting ? Math.exp(-burstT * 9) * 2.2 : 0
-  fx.core.uniforms.uIntensity.value =
-    (0.2 + 0.75 * eased + 0.25 * pulse * eased + flash) * (1 - burst ** 2)
-  core?.scale.setScalar(
-    1.0 + 1.6 * eased + 0.3 * pulse * eased + burstEased * 3,
-  )
-  // Cercle runique : apparaît à mi-spirale, tourne, s'ouvre à l'éclatement.
-  fx.circle[0].uniforms.uOpacity.value =
-    Math.min(Math.max((swirl - 0.25) / 0.45, 0), 1) * (1 - burstEased)
-  if (circle) {
-    circle.rotation.z = -t * (0.6 + 0.8 * eased)
-    circle.scale.setScalar(0.8 + 0.25 * eased + 0.03 * pulse + burstEased * 1.4)
+/** Cadre de la scène en plein écran : la marmite en bas, la carte au centre. */
+function fullFrame(w: number, h: number): Frame {
+  const height = Math.min(h * 0.98, w * 1.35)
+  const width = height * 1.2
+  return {
+    x: (w - width) / 2,
+    y: (h - height) / 2 + h * 0.07,
+    w: width,
+    h: height,
   }
 }
 
-function Swirl({
-  rarity,
+function Scene({
+  run,
+  small,
   resolved,
+  speed,
+  mask,
   onDone,
 }: {
-  rarity: CardRarity
+  run: TransmuteRun
+  small: boolean
   resolved: boolean
+  speed: RefObject<number>
+  mask: RefObject<HTMLDivElement | null>
   onDone: () => void
 }) {
-  const tone = getRarityTone(rarity)
-  const fx = useMemo(() => {
-    const u = {
-      uTime: { value: 0 },
-      uSwirl: { value: 0 },
-      uBurst: { value: 0 },
-      uBurstT: { value: 0 },
-      uPx: { value: 1 },
-      uDark: { value: new Color(tone.dark) },
-      uHex: { value: new Color(tone.hex) },
-      uLight: { value: new Color(tone.light) },
-      uInk: { value: new Color(INK) },
-    }
-    const material = (
-      vertexShader: string,
-      fragmentShader: string,
-      extra = {},
-      defines = {},
-    ) =>
-      new ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        defines,
-        uniforms: { uOutline: { value: 0 }, ...u, ...extra },
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-      })
-    // Passe contour (encre, sous tout) + passe couleur d'un même nuage de points.
-    const inked = (vertexShader: string, extra = {}, defines = {}) => {
-      const outline = material(vertexShader, SPRITE_FRAGMENT, extra, defines)
-      outline.uniforms.uOutline.value = 1
-      return [outline, material(vertexShader, SPRITE_FRAGMENT, extra, defines)]
-    }
-    const quad = new PlaneGeometry(1, 1)
-    return {
-      u,
-      quad,
-      geometries: [
-        buildTrailed(ARM_HEADS, ARM_TRAIL, () => [
-          Math.random(),
-          Math.random(),
-          // Écart au centre du bras : resserré, quelques égarées.
-          0.5 + (Math.random() - 0.5) * Math.random() ** 1.5,
-          Math.random(),
-        ]),
-        buildTrailed(SPARK_HEADS, SPARK_TRAIL, () => [
-          Math.random() * Math.PI * 2,
-          Math.random(),
-          Math.random(),
-          Math.random(),
-        ]),
-        buildCircle(),
-        quad,
-      ],
-      arms: inked(ARM_VERTEX, {}, { HIGHLIGHT: '' }),
-      sparks: inked(SPARK_VERTEX, {}, { STAR: '' }),
-      // uOpacity partagé par les deux passes : un seul objet uniform.
-      circle: inked(CIRCLE_VERTEX, { uOpacity: { value: 0 } }),
-      core: material(QUAD_VERTEX, CORE_FRAGMENT, { uIntensity: { value: 0 } }),
-      ring: material(QUAD_VERTEX, RING_FRAGMENT),
-    }
-  }, [tone.dark, tone.hex, tone.light])
+  const { rarity } = run
+  const act = ACTS[rarity]
+  const chargeEnd = CHARGE_AT + act.charge
+  const boom = chargeEnd + act.hush
 
-  useEffect(
-    () => () => {
-      for (const g of fx.geometries) {
-        g.dispose()
-      }
-      for (const m of [
-        ...fx.arms,
-        ...fx.sparks,
-        ...fx.circle,
-        fx.core,
-        fx.ring,
-      ]) {
-        m.dispose()
-      }
-    },
-    [fx],
-  )
+  const [state] = useState<BrewState>(() => {
+    const s = createBrewState(rarity)
+    // Même état que le chaudron prêt de la page
+    s.fill = 1
+    s.runes = 1
+    s.boil = 0.8
+    s.fire = 0.9
+    s.tint = 0.6
+    return s
+  })
+  const [omen] = useState(() => ({ charge: 0, gone: 0 }))
+  const [blast] = useState(() => ({ t: -1, time: 0 }))
+  const [lens] = useState(createLens)
+  const t = useRef(0)
+  const divers = useRef<(Group | null)[]>([])
+  const cards = useRef<(Group | null)[]>([])
+  const blastRef = useRef<Group>(null)
+  const fired = useRef({ splashes: 0, boom: false, echo: false, done: false })
+  const count = Math.min(run.count, MAX_CARDS)
 
-  // Whir qui monte avec la spirale, coupé à l'éclatement ou au démontage.
   useEffect(() => {
     capsuleAudio.startCharge()
     return () => capsuleAudio.stopAll()
   }, [])
 
-  const burstAt = useRef<number | null>(null)
-  const done = useRef(false)
-  const coreRef = useRef<Mesh>(null)
-  const circleRef = useRef<Group>(null)
+  /** Un ingrédient tourne autour de la marmite, puis plonge. */
+  const moveDivers = () => {
+    const n = run.ingredients.length
+    const each = 0.62
+    const step = n > 1 ? (DIVE[1] - DIVE[0] - each) / (n - 1) : 0
+    for (let i = 0; i < n; i++) {
+      const g = divers.current[i]
+      if (!g) {
+        continue
+      }
+      const start = DIVE[0] + i * step
+      const k = span(t.current, start, start + each)
+      const home = hoverPose(Math.min(i, SHOWN - 1), Math.min(n, SHOWN))
+      const spread = i < SHOWN ? 0 : (i - SHOWN + 1) * 0.12
+      const turn = k * Math.PI * (i % 2 ? 1.6 : -1.6)
+      const radius = Math.sin(k * Math.PI) * 1.15
+      const bow = Math.sin(clamp01(k * 1.25) * Math.PI) * 0.5
+      const end = mouthY(state) - 0.4
+      g.visible = k < 1 && (i < SHOWN || k > 0)
+      g.position.set(
+        mix(home.x + spread, 0, smooth(k)) + Math.sin(turn) * radius,
+        mix(home.y, end, k ** 2.6) + bow,
+        0.1 + i * 0.03 + (1 - Math.cos(turn)) * 0.5 * radius,
+      )
+      g.rotation.set(-0.2 - k * 1.2, turn * 0.9, home.r + k * k * 3)
+      g.scale.setScalar(mix(0.86, 0.5, k * k))
+      if (k > 0.93 && fired.current.splashes <= i) {
+        fired.current.splashes = i + 1
+        state.splash = {
+          x: (hash(i) - 0.5) * 0.4,
+          z: (hash(i + 0.5) - 0.5) * 0.3,
+          at: state.time,
+          power: 1.4,
+        }
+        capsuleAudio.tick(i / Math.max(1, n - 1))
+      }
+    }
+  }
 
-  // Horloge murale (pas de delta cumulé) : un onglet qui rame ne rallonge
-  // pas l'animation, il saute des images.
-  useFrame(({ clock, size, viewport }) => {
-    const t =
-      FIXED_PROGRESS === null
-        ? clock.getElapsedTime()
-        : FIXED_PROGRESS * (SWIRL + BURST)
-    const swirl = Math.min(t / SWIRL, 1)
-    const eased = swirl * swirl * (3 - 2 * swirl)
-    if (
-      burstAt.current === null &&
-      swirl >= 1 &&
-      (resolved || FIXED_PROGRESS !== null)
-    ) {
-      burstAt.current = FIXED_PROGRESS === null ? t : SWIRL
+  /** Chaudron, feu et lumières pendant la montée puis l'explosion. */
+  const moveBrew = (dt: number) => {
+    const c = omen.charge
+    const calm = blast.t > 0 ? 1 - easeOut(span(blast.t, 0, 0.5)) : 1
+    const hush = span(t.current, chargeEnd, boom)
+    state.time += dt
+    state.boil = (0.8 + 0.2 * c) * calm
+    state.sink =
+      rarity === 'UNCOMMON'
+        ? 0
+        : smooth(c) * (rarity === 'RARE' ? 1 : 0.7) * calm
+    state.swirl += dt * (1.3 + 11 * c * c)
+    state.fire = (0.9 + 0.35 * c) * calm
+    state.tint = mix(0.6, 1, c)
+    state.shake = c ** 1.6 * (0.5 + act.shake) * (1 - hush) * calm
+    state.lift =
+      rarity === 'EPIC'
+        ? 0.42 * smooth(c) * calm
+        : rarity === 'LEGENDARY'
+          ? 0.16 * smooth(span(c, 0.4, 1)) * calm
+          : 0
+    state.gold = rarity === 'LEGENDARY' ? span(c, 0.08, 0.82) : 0
+    // Le noir se fait juste avant, puis la carte garde seule la lumière
+    const dusk = (0.2 + act.suction * 0.45) * smooth(c) + hush * 0.2
+    state.room =
+      blast.t > 0 ? mix(1, 0.06, smooth(span(blast.t, 0.1, 0.7))) : 1 - dusk
+  }
+
+  /** Pose les cartes obtenues et l'explosion au point d'arrivée. */
+  const moveCards = (
+    camera: PerspectiveCamera,
+    frame: Frame,
+    width: number,
+    height: number,
+  ) => {
+    const distance = 5
+    const px = (2 * distance * Math.tan((FOV * Math.PI) / 360)) / frame.h
+    camera.matrixWorld.extractBasis(right, upward, toward)
+    point
+      .set(0, 1 - ((height / 2 - CARD_RISE_PX) / height) * 2, 0.5)
+      .applyMatrix4(camera.projectionMatrixInverse)
+    point.multiplyScalar(distance / -point.z).applyMatrix4(camera.matrixWorld)
+    facing.setFromRotationMatrix(camera.matrixWorld)
+    const tall = CARD_PX * 1.5 * px
+
+    const k = span(blast.t, 0, 0.2)
+    // Jaillit, dépasse, puis se pose
+    const flight = k < 1 ? easeOut(k) : 1
+    // L'éventail tient dans l'écran, téléphone compris
+    const gap =
+      count > 1
+        ? Math.min(CARD_PX * 0.6, (width * 0.94 - CARD_PX) / (count - 1)) * px
+        : 0
+    const over =
+      blast.t > 0 ? Math.exp(-blast.t * 7) * Math.sin(blast.t * 24) : 0
+    for (let i = 0; i < count; i++) {
+      const g = cards.current[i]
+      if (!g) {
+        continue
+      }
+      g.visible = blast.t > 0
+      const jitter = count > 1 ? 1 : 0
+      const fan =
+        Math.sin(span(blast.t, 0.05, 0.75) * Math.PI) *
+        (i - (count - 1) / 2) *
+        jitter
+      g.position.set(0, mouthY(state) + 0.3, 0).lerp(point, flight)
+      g.position.addScaledVector(right, fan * gap)
+      g.position.addScaledVector(toward, i * 0.03)
+      g.quaternion.copy(facing)
+      g.rotateZ(-fan * 0.2 + (hash(i + 3) - 0.5) * 0.12 * jitter)
+      g.rotateY((1 - flight) * 5)
+      g.scale.setScalar(tall * mix(0.35, 1, flight) * (1 + over * 0.13))
+    }
+    if (blastRef.current) {
+      blastRef.current.position.copy(point)
+      blastRef.current.quaternion.copy(facing)
+      // La carte mesure 1 × 1,5 dans le repère de l'explosion
+      blastRef.current.scale.setScalar(tall / 1.5)
+    }
+    lens.center.set(0.5, 0.5 + CARD_RISE_PX / height)
+    lens.bloom =
+      mix(0, 0.35 + act.flash * 0.15, smooth(span(t.current, 0, OPEN))) *
+        (0.7 + 0.8 * omen.charge) +
+      (blast.t > 0 ? Math.exp(-blast.t * 7) * act.flash * 0.35 : 0)
+    lens.vignette = 0.5 * span(t.current, 0, OPEN)
+    const wave = (at: number, i: 0 | 1, power: number) => {
+      const age = blast.t - at
+      const live = age > 0 && age < 1
+      lens.waves[i].set(
+        easeOut(clamp01(age / 0.9)) * 1.5 * (width > height ? 1 : 1.3),
+        live ? (width > height ? 0.07 : 0.04) * power * (1 - age) ** 2 : 0,
+        0.09 + age * 0.1,
+      )
+    }
+    wave(0, 0, 0.5 + act.shake * 0.5)
+    wave(act.echo ?? 99, 1, act.shake * 0.8)
+    lens.split =
+      blast.t > 0
+        ? Math.exp(-blast.t * 8) * 0.008 * act.shake
+        : omen.charge ** 3 * 0.003 * act.shake
+  }
+
+  const cue = () => {
+    const f = fired.current
+    capsuleAudio.setChargeLevel(omen.charge)
+    if (blast.t > 0 && !f.boom) {
+      f.boom = true
       capsuleAudio.stopCharge()
       capsuleAudio.burst(BURST_TIER[rarity])
+      if (rarity === 'LEGENDARY') {
+        capsuleAudio.impact()
+      }
     }
-    const burstT = burstAt.current === null ? 0 : t - burstAt.current
-    const burst = Math.min(burstT / BURST, 1)
-    const burstEased = 1 - (1 - burst) ** 3
-    const { u } = fx
-    // Sans effet une fois la charge coupée à l'éclatement.
-    capsuleAudio.setChargeLevel(eased)
-    u.uTime.value = t
-    u.uSwirl.value = eased
-    u.uBurst.value = burst
-    u.uBurstT.value = burstT
-    // Taille des points en unités monde, quelle que soit la résolution.
-    u.uPx.value =
-      (size.height * viewport.dpr) / (2 * Math.tan((FOV * Math.PI) / 360))
-
-    paint(fx, coreRef.current, circleRef.current, {
-      t,
-      swirl,
-      eased,
-      burst,
-      burstT,
-      burstEased,
-      waiting: swirl >= 1 && burstAt.current === null,
-      bursting: burstAt.current !== null,
-    })
-
-    if (burst >= 1 && !done.current) {
-      done.current = true
+    if (blast.t >= act.after && !f.done) {
+      f.done = true
       onDone()
     }
-  })
+  }
 
-  // Ordre fixe : cœur, puis tous les contours, puis toutes les couleurs —
-  // les contours de nuages qui se croisent fusionnent au lieu de se couper.
+  useFrame(({ camera, size }, delta) => {
+    // Un à-coup (shaders compilés, onglet en veille) ne fait rien sauter
+    const dt = Math.min(delta, 0.1) * speed.current
+    const next = t.current + dt
+    // La montée tient son sommet tant que le serveur n'a pas répondu
+    t.current = !resolved && next > chargeEnd ? Math.min(next, chargeEnd) : next
+    omen.charge = span(t.current, CHARGE_AT, chargeEnd)
+    blast.t = t.current - boom
+    blast.time += dt
+    omen.gone = blast.t > 0 ? span(blast.t, 0, 0.55) : 0
+    moveBrew(dt)
+    moveDivers()
+
+    // La vue s'ouvre depuis l'encart de la page
+    const open = smooth(span(t.current, 0, OPEN))
+    const full = fullFrame(size.width, size.height)
+    // La caméra s'avance pendant la montée, recule sous le choc
+    const push =
+      1 +
+      0.1 * smooth(omen.charge) -
+      (blast.t > 0 ? 0.1 * easeOut(span(blast.t, 0, 0.3)) : 0)
+    const sinkPx =
+      blast.t > 0 ? size.height * 0.16 * easeOut(span(blast.t, 0, 0.7)) : 0
+    const quake =
+      blast.t > 0
+        ? Math.exp(-blast.t * 5.5) +
+          (act.echo !== null && blast.t > act.echo
+            ? 0.7 * Math.exp(-(blast.t - act.echo) * 6)
+            : 0)
+        : omen.charge ** 3 * 0.12
+    const amp = quake * act.shake * Math.min(26, size.height * 0.028)
+    const now = blast.time
+    const w = full.w * push
+    const h = full.h * push
+    const frame = {
+      x:
+        mix(run.from.x, size.width / 2 - w / 2, open) +
+        (Math.sin(now * 83) + Math.sin(now * 47 + 1)) * 0.5 * amp,
+      y:
+        mix(run.from.y, full.y + (full.h - h) * 0.6 + sinkPx, open) +
+        (Math.cos(now * 71) + Math.sin(now * 59 + 2)) * 0.5 * amp,
+      w: mix(run.from.w, w, open),
+      h: mix(run.from.h, h, open),
+    }
+    frameCamera(
+      camera as PerspectiveCamera,
+      frame,
+      size.width,
+      size.height,
+      Math.sin(now * 61) * 0.0011 * amp,
+    )
+    moveCards(camera as PerspectiveCamera, frame, size.width, size.height)
+    if (mask.current) {
+      const inset = [
+        run.from.y,
+        size.width - run.from.x - run.from.w,
+        size.height - run.from.y - run.from.h,
+        run.from.x,
+      ].map((v) => `${Math.max(0, v * (1 - open)).toFixed(1)}px`)
+      mask.current.style.clipPath =
+        open < 1
+          ? `inset(${inset.join(' ')} round ${((1 - open) * 16).toFixed(1)}px)`
+          : 'none'
+    }
+    cue()
+  }, -1)
+
+  const omens = { state, rarity, clock: omen }
   return (
     <>
-      <mesh
-        ref={coreRef}
-        geometry={fx.quad}
-        material={fx.core}
-        renderOrder={0}
-      />
-      <group ref={circleRef}>
-        {[0, 1].map((pass) => (
-          <points
-            key={pass}
-            geometry={fx.geometries[2]}
-            material={fx.circle[pass]}
-            renderOrder={1 + pass}
-          />
-        ))}
-      </group>
-      {(['arms', 'sparks'] as const).map((name, i) =>
-        [0, 1].map((pass) => (
-          <points
-            key={`${name}-${pass}`}
-            geometry={fx.geometries[i]}
-            material={fx[name][pass]}
-            renderOrder={1 + pass}
-          />
-        )),
-      )}
-      <mesh geometry={fx.quad} material={fx.ring} scale={5.5} renderOrder={3} />
+      <Hearth state={state} />
+      <Pot state={state} />
+      <Vapor state={state} />
+      <Suction {...omens} />
+      {rarity === 'UNCOMMON' && <Bubble {...omens} />}
+      {rarity === 'RARE' && <Spout {...omens} />}
+      {(rarity === 'EPIC' || rarity === 'LEGENDARY') && <Circles {...omens} />}
+      {run.ingredients.map((card, i) => (
+        <IngredientCard
+          key={card.id}
+          card={card}
+          groupRef={(g) => {
+            divers.current[i] = g
+          }}
+        />
+      ))}
+      <BackCards count={count} rarity={rarity} refs={cards} />
+      <Blast rarity={rarity} clock={blast} groupRef={blastRef} small={small} />
+      <Lens lens={lens} small={small} />
     </>
   )
 }
 
-/** Tourbillon cartoon plein écran joué pendant la transmutation.
- *  `resolved` = la réponse serveur est là : la spirale éclate puis `onDone`. */
+/**
+ * Transmutation plein écran. La vue s'ouvre depuis le chaudron de la page, les
+ * ingrédients plongent, la rareté visée monte à sa manière, puis tout explose
+ * depuis la carte obtenue, qui se pose là où la révélation la reprend.
+ * `resolved` : la réponse du serveur est là ; sinon la montée tient son sommet.
+ * `onDone` ouvre la révélation, `onGone` démonte une fois le fondu terminé.
+ */
 export function TransmuteFx({
-  rarity,
+  run,
   resolved,
   onDone,
+  onGone,
 }: {
-  rarity: CardRarity
+  run: TransmuteRun
   resolved: boolean
   onDone: () => void
+  onGone: () => void
 }) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
-  const tone = getRarityTone(rarity)
-  // Image figée : l'onglet automatisé est souvent masqué (rAF coupé), on rend
-  // à la main.
+  const mask = useRef<HTMLDivElement>(null)
+  const speed = useRef(1)
+  const [done, setDone] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const small = useMemo(() => window.innerWidth < 768, [])
+  const divers = useMemo(
+    () => ({ ...run, ingredients: run.ingredients.slice(0, MAX_DIVERS) }),
+    [run],
+  )
+
+  const gone = useRef(onGone)
+  gone.current = onGone
   useEffect(() => {
-    if (FIXED_PROGRESS === null) {
+    if (!done) {
       return
     }
-    const id = setInterval(() => advance(performance.now()), 200)
-    return () => clearInterval(id)
-  }, [])
-  return (
+    const fade = setTimeout(() => setLeaving(true), HOLD)
+    const end = setTimeout(() => gone.current(), HOLD + LEAVE)
+    return () => {
+      clearTimeout(fade)
+      clearTimeout(end)
+    }
+  }, [done])
+
+  // Portail : la scène couvre aussi la barre du haut.
+  return createPortal(
     <div
+      ref={mask}
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-50 animate-[fadeIn_250ms_ease-out]"
-      // Voile BD teinté de la rareté visée : trame Ben-Day sur un fond clair
-      // qui masque la page, assombri sur les bords.
-      style={{
-        background: `radial-gradient(color-mix(in srgb, ${tone.hex} 30%, transparent) 26%, transparent 30%) 0 0 / 14px 14px, radial-gradient(circle, color-mix(in srgb, ${tone.light} 70%, var(--background)) 0%, color-mix(in srgb, var(--background) 92%, transparent) 55%, color-mix(in srgb, ${tone.dark} 55%, transparent) 100%)`,
+      onPointerDown={() => {
+        speed.current = HURRY
       }}
+      className={cn(
+        'fixed inset-0 z-50 bg-black transition-opacity ease-in',
+        leaving && 'pointer-events-none opacity-0',
+      )}
+      // Invisible jusqu'à la première image, qui pose la vraie découpe : le
+      // chaudron de la page reste affiché pendant que la scène se prépare.
+      style={{ transitionDuration: `${LEAVE}ms`, clipPath: 'inset(50%)' }}
     >
       <Canvas
         key={canvasKey}
         ref={canvasRef}
-        camera={{ position: [0, 0, 6], fov: FOV }}
-        gl={{
-          alpha: true,
-          antialias: false,
-          preserveDrawingBuffer: FIXED_PROGRESS !== null,
-        }}
-        dpr={[1, 2]}
-        frameloop={FIXED_PROGRESS === null ? 'always' : 'never'}
+        flat
+        camera={{ manual: true }}
+        dpr={[1, small ? 1.5 : 1.75]}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
       >
-        <Swirl rarity={rarity} resolved={resolved} onDone={onDone} />
+        <Scene
+          run={divers}
+          small={small}
+          resolved={resolved}
+          speed={speed}
+          mask={mask}
+          onDone={() => {
+            setDone(true)
+            onDone()
+          }}
+        />
       </Canvas>
-    </div>
+    </div>,
+    document.body,
   )
 }

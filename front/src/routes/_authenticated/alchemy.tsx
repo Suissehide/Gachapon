@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next'
 
 import { Cauldron } from '../../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
+import type { Frame } from '../../components/alchemy/scene/brewState.ts'
+import type { TransmuteRun } from '../../components/alchemy/TransmuteFx.tsx'
+import { TRANSMUTE_TO } from '../../components/alchemy/transmute/acts.ts'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
 import { PullRecap } from '../../components/machine/reveal/PullRecap.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
@@ -23,7 +26,6 @@ import {
   type AlchemyTier,
   suggestPicks,
 } from '../../constants/alchemy.constant.ts'
-import type { CardRarity } from '../../constants/card.constant.ts'
 import type { PullBatchEntry } from '../../constants/gacha.constant.ts'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.ts'
 import { useStoredState } from '../../hooks/useStoredState.ts'
@@ -72,7 +74,7 @@ function AlchemyPage() {
   const transmute = useTransmute()
   const reveal = useRewardRevealStore((s) => s.reveal)
   const reduced = usePrefersReducedMotion()
-  const [fx, setFx] = useState<CardRarity | null>(null)
+  const [fx, setFx] = useState<TransmuteRun | null>(null)
   // Le reveal attend l'animation ET la réponse : le premier arrivé attend l'autre.
   const entry = useRef<PullBatchEntry[] | null>(null)
   const fxDone = useRef(true)
@@ -89,14 +91,20 @@ function AlchemyPage() {
   const startTransmute = (
     tier: AlchemyTier,
     picks: AlchemyPick[],
-    count = 1,
+    count: number,
+    from: Frame,
   ) => {
     entry.current = null
     fxDone.current = reduced
     // Geste utilisateur → déverrouille le contexte WebAudio
     capsuleAudio.unlock()
     if (!reduced) {
-      setFx(tier.toRarity)
+      setFx({
+        rarity: TRANSMUTE_TO[tier.fromRarity],
+        ingredients: ingredientsOf(tier, picks),
+        count,
+        from,
+      })
     }
     transmute.mutate(
       { fromRarity: tier.fromRarity, picks, count },
@@ -186,15 +194,10 @@ function AlchemyPage() {
           <Workbench
             tier={activeTier}
             pending={transmute.isPending || fx !== null}
-            onTransmute={(picks, count) =>
-              startTransmute(activeTier, picks, count)
+            reduced={reduced}
+            onTransmute={(picks, count, from) =>
+              startTransmute(activeTier, picks, count, from)
             }
-            // Change de cran ou de stock (transmutation réussie, carte sortie
-            // des candidats) → reset : `amounts` ne doit jamais garder des
-            // quantités qui dépassent le nouveau disponible.
-            key={`${activeTier.fromRarity}:${activeTier.candidates
-              .map((c) => `${c.userCardId}:${c.available}`)
-              .join(',')}`}
           />
         </>
       )}
@@ -202,13 +205,13 @@ function AlchemyPage() {
       {fx && (
         <Suspense fallback={null}>
           <TransmuteFx
-            rarity={fx}
+            run={fx}
             resolved={transmute.isSuccess}
             onDone={() => {
-              setFx(null)
               fxDone.current = true
               tryReveal()
             }}
+            onGone={() => setFx(null)}
           />
         </Suspense>
       )}
@@ -239,20 +242,56 @@ const fill = (tier: AlchemyTier, count: number): Record<string, number> =>
     ]),
   )
 
+/** Cartes à voir plonger : d'abord une par pile, puis les exemplaires en plus. */
+function ingredientsOf(tier: AlchemyTier, picks: AlchemyPick[]) {
+  const piles = [...picks].sort((a, b) => b.amount - a.amount)
+  const most = piles[0]?.amount ?? 0
+  const cards: TransmuteRun['ingredients'] = []
+  for (let copy = 0; copy < most && cards.length < 10; copy++) {
+    for (const p of piles) {
+      const card = tier.candidates.find((c) => c.userCardId === p.userCardId)
+      if (card && p.amount > copy) {
+        cards.push({
+          id: `${p.userCardId}-${copy}`,
+          imageUrl: card.imageUrl,
+          rarity: card.rarity,
+        })
+      }
+    }
+  }
+  return cards
+}
+
 /** Sélection partagée entre la liste des doublons et le chaudron : remplie
  *  automatiquement pour `count` transmutations, retouchable carte par carte. */
 function Workbench({
   tier,
   pending,
+  reduced,
   onTransmute,
 }: {
   tier: AlchemyTier
   pending: boolean
-  onTransmute: (picks: AlchemyPick[], count: number) => void
+  reduced: boolean
+  onTransmute: (picks: AlchemyPick[], count: number, from: Frame) => void
 }) {
   const maxCount = Math.min(tier.maxTransmutations, ALCHEMY_MAX_COUNT)
   const [count, setCount] = useState(1)
   const [amounts, setAmounts] = useState(() => fill(tier, 1))
+
+  // Change de cran ou de stock (transmutation réussie, carte sortie des
+  // candidats) → reset : `amounts` ne doit jamais garder des quantités qui
+  // dépassent le nouveau disponible. Pas de `key` : remonter le composant
+  // détruirait la scène 3D du chaudron à chaque transmutation.
+  const stock = `${tier.fromRarity}:${tier.candidates
+    .map((c) => `${c.userCardId}:${c.available}`)
+    .join(',')}`
+  const [seenStock, setSeenStock] = useState(stock)
+  if (seenStock !== stock) {
+    setSeenStock(stock)
+    setCount(1)
+    setAmounts(fill(tier, 1))
+  }
 
   // Seules les piles encore candidates comptent : une carte sortie du cran
   // (duel, plus de doublon) ne doit ni gonfler le total ni partir au serveur.
@@ -296,13 +335,15 @@ function Workbench({
         <Cauldron
           tier={tier}
           chosen={chosen}
+          amounts={amounts}
           picked={picked}
           count={count}
           maxCount={maxCount}
           pending={pending}
+          reduced={reduced}
           onCountChange={changeCount}
           onClear={() => setAmounts({})}
-          onTransmute={() => onTransmute(picks, count)}
+          onTransmute={(from) => onTransmute(picks, count, from)}
         />
       </div>
     </div>

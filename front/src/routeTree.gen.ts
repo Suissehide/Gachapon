@@ -18,6 +18,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DiscordRouteImport } from './routes/discord'
 import { Route as DevToastsRouteImport } from './routes/dev-toasts'
 import { Route as DevRevealRouteImport } from './routes/dev-reveal'
+import { Route as DevAlchemyRouteImport } from './routes/dev-alchemy'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as AboutRouteImport } from './routes/about'
@@ -109,6 +110,11 @@ const DevToastsRoute = DevToastsRouteImport.update({
 const DevRevealRoute = DevRevealRouteImport.update({
   id: '/dev-reveal',
   path: '/dev-reveal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevAlchemyRoute = DevAlchemyRouteImport.update({
+  id: '/dev-alchemy',
+  path: '/dev-alchemy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChangelogRoute = ChangelogRouteImport.update({
@@ -357,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/api-docs': typeof ApiDocsRoute
   '/changelog': typeof ChangelogRoute
+  '/dev-alchemy': typeof DevAlchemyRoute
   '/dev-reveal': typeof DevRevealRoute
   '/dev-toasts': typeof DevToastsRoute
   '/discord': typeof DiscordRoute
@@ -413,6 +420,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/api-docs': typeof ApiDocsRoute
   '/changelog': typeof ChangelogRoute
+  '/dev-alchemy': typeof DevAlchemyRoute
   '/dev-reveal': typeof DevRevealRoute
   '/dev-toasts': typeof DevToastsRoute
   '/discord': typeof DiscordRoute
@@ -471,6 +479,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/api-docs': typeof ApiDocsRoute
   '/changelog': typeof ChangelogRoute
+  '/dev-alchemy': typeof DevAlchemyRoute
   '/dev-reveal': typeof DevRevealRoute
   '/dev-toasts': typeof DevToastsRoute
   '/discord': typeof DiscordRoute
@@ -529,6 +538,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/api-docs'
     | '/changelog'
+    | '/dev-alchemy'
     | '/dev-reveal'
     | '/dev-toasts'
     | '/discord'
@@ -585,6 +595,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/api-docs'
     | '/changelog'
+    | '/dev-alchemy'
     | '/dev-reveal'
     | '/dev-toasts'
     | '/discord'
@@ -642,6 +653,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/api-docs'
     | '/changelog'
+    | '/dev-alchemy'
     | '/dev-reveal'
     | '/dev-toasts'
     | '/discord'
@@ -701,6 +713,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ApiDocsRoute: typeof ApiDocsRoute
   ChangelogRoute: typeof ChangelogRoute
+  DevAlchemyRoute: typeof DevAlchemyRoute
   DevRevealRoute: typeof DevRevealRoute
   DevToastsRoute: typeof DevToastsRoute
   DiscordRoute: typeof DiscordRoute
@@ -777,6 +790,13 @@ declare module '@tanstack/react-router' {
       path: '/dev-reveal'
       fullPath: '/dev-reveal'
       preLoaderRoute: typeof DevRevealRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev-alchemy': {
+      id: '/dev-alchemy'
+      path: '/dev-alchemy'
+      fullPath: '/dev-alchemy'
+      preLoaderRoute: typeof DevAlchemyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/changelog': {
@@ -1226,6 +1246,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ApiDocsRoute: ApiDocsRoute,
   ChangelogRoute: ChangelogRoute,
+  DevAlchemyRoute: DevAlchemyRoute,
   DevRevealRoute: DevRevealRoute,
   DevToastsRoute: DevToastsRoute,
   DiscordRoute: DiscordRoute,

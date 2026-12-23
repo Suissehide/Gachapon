@@ -93,6 +93,7 @@
   --color-badge-alert: var(--badge-alert);
   --color-badge-gain: var(--badge-gain);
 
+  --color-alchemy-night: var(--alchemy-night);
   --color-rarity-common: var(--rarity-common);
   --color-rarity-uncommon: var(--rarity-uncommon);
   --color-rarity-rare: var(--rarity-rare);
@@ -1752,21 +1753,6 @@ h6 {
     animation-iteration-count: 1 !important;
     /* biome-ignore lint/complexity/noImportantStyles: a11y override of inline animations */
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Bulles du chaudron (alchimie) : montent et éclatent à la surface. */
-@keyframes brewBubble {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-34px) scale(1.15);
-    opacity: 0;
   }
 }
 
