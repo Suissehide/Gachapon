@@ -3,6 +3,7 @@ import Boom from '@hapi/boom'
 import type { Prisma } from '../../../generated/client'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
+import type { IMachinesDomain } from '../../types/domain/machines/machines.domain.interface'
 import type {
   IPrestigeDomain,
   PrestigeStatus,
@@ -42,15 +43,21 @@ export class PrestigeDomain implements IPrestigeDomain {
   readonly #postgresOrm: PostgresORMInterface
   readonly #configService: ConfigServiceInterface
   readonly #questsDomain: IQuestsDomain
+  readonly #machinesDomain: IMachinesDomain
 
   constructor({
     postgresOrm,
     configService,
     questsDomain,
-  }: Pick<IocContainer, 'postgresOrm' | 'configService' | 'questsDomain'>) {
+    machinesDomain,
+  }: Pick<
+    IocContainer,
+    'postgresOrm' | 'configService' | 'questsDomain' | 'machinesDomain'
+  >) {
     this.#postgresOrm = postgresOrm
     this.#configService = configService
     this.#questsDomain = questsDomain
+    this.#machinesDomain = machinesDomain
   }
 
   async status(userId: string): Promise<PrestigeStatus> {
@@ -90,6 +97,9 @@ export class PrestigeDomain implements IPrestigeDomain {
               snapshot: await this.#snapshot(tx, userId),
             },
           })
+          // Les machines se méritent sur la progression qu'on va effacer :
+          // celles que le joueur n'a pas encore reçues le sont ici.
+          await this.#machinesDomain.syncInTx(tx, userId)
           await this.#wipe(tx, userId)
           // Valeurs d'un compte neuf : les défauts de colonne, que les
           // migrations tiennent alignés sur le schéma Prisma.

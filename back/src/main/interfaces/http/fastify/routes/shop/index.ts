@@ -1,10 +1,13 @@
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 
+import { machineByCode } from '../../../../../domain/content/machines.definitions'
+import { isMachineOnSale } from '../../../../../domain/machines/machine-rules'
 import { applyShopDiscount } from '../../../../../domain/shared/discount'
 import {
   effectiveEnergyDailyCap,
   itemDailyCap,
 } from '../../../../../domain/shop/energy-cap'
+import { machineOf } from '../../../../../domain/shop/shop.domain'
 import {
   buyShopItemResponseSchema,
   getShopResponseSchema,
@@ -46,6 +49,12 @@ function activeBoostOf(
             !b.satisfied,
         )
   return matchingBoost ? { pullsRemaining: matchingBoost.pullsRemaining } : null
+}
+
+/** Une machine de saison ne se montre que pendant sa saison. */
+function isOnSale(item: { type: string; value: unknown }): boolean {
+  const machine = machineByCode(machineOf(item) ?? '')
+  return !machine || isMachineOnSale(machine.unlock, new Date())
 }
 
 export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
@@ -95,7 +104,7 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
           ),
           used: energyUsed,
         },
-        items: items.map((item) => {
+        items: items.filter(isOnSale).map((item) => {
           const dailyCap = itemDailyCap(item.value)
           return {
             id: item.id,
@@ -117,29 +126,6 @@ export const shopRouter: FastifyPluginCallbackZod = (fastify) => {
                 : { cap: dailyCap, used: usedToday.get(item.id) ?? 0 },
           }
         }),
-      }
-    },
-  )
-
-  fastify.get(
-    '/shop/machines',
-    {
-      onRequest: [fastify.verifySessionCookie],
-      schema: { summary: 'List machines owned by the user' },
-    },
-    async (request) => {
-      const purchases =
-        await fastify.iocContainer.postgresOrm.prisma.purchase.findMany({
-          where: {
-            userId: request.user.userID,
-            shopItem: { type: 'MACHINE' },
-          },
-          include: { shopItem: true },
-        })
-      return {
-        machineIds: purchases.map(
-          (p) => (p.shopItem.value as { machineId: string }).machineId,
-        ),
       }
     },
   )

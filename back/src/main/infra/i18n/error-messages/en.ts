@@ -91,6 +91,10 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'economy.notEnoughGold': 'Not enough gold',
   'economy.notEnoughDust': 'Not enough dust',
   'shop.machineAlreadyOwned': 'Machine already owned',
+  'shop.machineOutOfSeason': 'This machine is out of season',
+  'shop.machineUnknown': 'Unknown machine: {{code}}',
+  'machine.notFound': 'Machine not found',
+  'machine.locked': "You haven't unlocked this machine yet",
   'shop.energyDailyCapReached': 'Daily energy purchase limit reached',
   'shop.itemDailyCapReached': 'Daily purchase limit reached for this item',
   'shop.boostMissingEffect':

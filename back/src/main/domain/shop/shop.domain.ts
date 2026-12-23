@@ -16,6 +16,7 @@ import type {
 import type { ITeamProgressionDomain } from '../../types/domain/team-progression/team-progression.domain.interface'
 import type { ConfigServiceInterface } from '../../types/infra/config/config.service.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
+import type { IMachineRepository } from '../../types/infra/orm/repositories/machine.repository.interface'
 import type { IShopItemRepository } from '../../types/infra/orm/repositories/shop-item.repository.interface'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { IUserBoostRepository } from '../../types/infra/orm/repositories/user-boost.repository.interface'
@@ -23,11 +24,13 @@ import type { IUserCapsuleRepository } from '../../types/infra/orm/repositories/
 import type { AchievementsDomainInterface } from '../achievements/achievements.domain.interface'
 import type { UnlockedAchievement } from '../achievements/events.types'
 import type { CombatPointsTx } from '../combat-points/combat-points.tx'
+import { machineByCode } from '../content/machines.definitions'
 import {
   creditTokensInTx,
   loadTokenCreditCtx,
   type TokenCreditCtx,
 } from '../economy/token-credit'
+import { isMachineOnSale } from '../machines/machine-rules'
 import { applyShopDiscount } from '../shared/discount'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { effectiveEnergyDailyCap, itemDailyCap } from './energy-cap'
@@ -43,15 +46,29 @@ type EnergyValue = {
   combatPoints?: number
 }
 
+type MachineValue = {
+  machineId?: string
+}
+
 type CapsuleValue = {
   capsuleType?: string
   quantity?: number
 }
 
+/** Code de la machine vendue par un article, s'il en vend une. */
+export const machineOf = (item: {
+  type: string
+  value: unknown
+}): string | undefined =>
+  item.type === 'MACHINE'
+    ? (item.value as MachineValue | null)?.machineId
+    : undefined
+
 export class ShopDomain implements IShopDomain {
   readonly #shopItemRepository: IShopItemRepository
   readonly #userBoostRepository: IUserBoostRepository
   readonly #userCapsuleRepository: IUserCapsuleRepository
+  readonly #machineRepository: IMachineRepository
   readonly #postgresOrm: PostgresOrm
   readonly #achievementsDomain: AchievementsDomainInterface
   readonly #combatPointsTx: CombatPointsTx
@@ -63,6 +80,7 @@ export class ShopDomain implements IShopDomain {
     shopItemRepository,
     userBoostRepository,
     userCapsuleRepository,
+    machineRepository,
     postgresOrm,
     achievementsDomain,
     combatPointsTx,
@@ -73,6 +91,7 @@ export class ShopDomain implements IShopDomain {
     this.#shopItemRepository = shopItemRepository
     this.#userBoostRepository = userBoostRepository
     this.#userCapsuleRepository = userCapsuleRepository
+    this.#machineRepository = machineRepository
     this.#postgresOrm = postgresOrm
     this.#achievementsDomain = achievementsDomain
     this.#combatPointsTx = combatPointsTx
@@ -130,7 +149,7 @@ export class ShopDomain implements IShopDomain {
             )
           }
 
-          await this.#checkItemConflicts(tx, userId, shopItemId, item)
+          await this.#checkItemConflicts(tx, userId, item)
           await this.#checkEnergyDailyCap(
             tx,
             userId,
@@ -152,6 +171,7 @@ export class ShopDomain implements IShopDomain {
           const updateData = this.#buildUpdateData(item, effectiveCost)
           await this.#applyBoostEffect(tx, userId, item)
           await this.#creditCapsules(tx, userId, item)
+          await this.#grantMachine(tx, userId, item)
 
           const newCombatPoints = await this.#creditPack(
             tx,
@@ -208,14 +228,12 @@ export class ShopDomain implements IShopDomain {
   async #checkItemConflicts(
     tx: PrimaTransactionClient,
     userId: string,
-    shopItemId: string,
     item: ShopItem,
   ): Promise<void> {
-    if (item.type === 'MACHINE') {
-      const existing = await tx.purchase.findFirst({
-        where: { userId, shopItemId },
-      })
-      if (existing) {
+    const code = machineOf(item)
+    if (code) {
+      const owned = await this.#machineRepository.findOwned(userId, tx)
+      if (owned.some((machine) => machine.code === code)) {
         throw Boom.conflict(errorMessage('shop.machineAlreadyOwned'))
       }
     }
@@ -395,6 +413,18 @@ export class ShopDomain implements IShopDomain {
     )
   }
 
+  async #grantMachine(
+    tx: PrimaTransactionClient,
+    userId: string,
+    item: ShopItem,
+  ): Promise<void> {
+    const code = machineOf(item)
+    if (code) {
+      // Achetée, donc déjà vue : pas de pastille « nouveau ».
+      await this.#machineRepository.grant(userId, [code], { tx, seen: true })
+    }
+  }
+
   #validateRarity(rarity?: string): void {
     const validRarities = Object.values(CardRarity)
     if (rarity && !validRarities.includes(rarity as CardRarity)) {
@@ -426,6 +456,21 @@ export class ShopDomain implements IShopDomain {
     }
     if (item.type === 'CAPSULE') {
       this.#validateCapsuleValue(item.value as CapsuleValue)
+    }
+    if (item.type === 'MACHINE') {
+      this.#validateMachine(machineOf(item))
+    }
+  }
+
+  #validateMachine(code?: string): void {
+    const machine = code ? machineByCode(code) : undefined
+    if (!machine) {
+      throw Boom.internal(
+        errorMessage('shop.machineUnknown', { code: `${code}` }),
+      )
+    }
+    if (!isMachineOnSale(machine.unlock, new Date())) {
+      throw Boom.conflict(errorMessage('shop.machineOutOfSeason'))
     }
   }
 

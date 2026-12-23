@@ -25,7 +25,8 @@ const swaggerPlugin = fastifyPlugin(async (fastify: FastifyInstance) => {
       tags: [
         {
           name: 'Gacha',
-          description: 'Pull capsules, token balance, pull history and rates.',
+          description:
+            'Pull capsules, pull machines, token balance, pull history and rates.',
         },
         {
           name: 'Collection',
