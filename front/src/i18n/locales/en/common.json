@@ -112,7 +112,6 @@
     "amountPlus": "+{{amount}} gold"
   },
   "devReveal": {
-    "take": "Reveals",
     "title": "Reveal preview (dev) — click a card to play the burst"
   },
   "pagination": {

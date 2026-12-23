@@ -21,7 +21,6 @@ import {
   type MachineId,
 } from '../components/machine/machineRegistry.ts'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
-import type { RevealTake } from '../components/machine/reveal/revealChoreography.ts'
 import { Button } from '../components/ui/button.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
 import type { PullBatchEntry, PullBatchResult } from '../queries/useGacha.ts'
@@ -72,7 +71,6 @@ function DevReveal() {
   const { t } = useTranslation(['common', 'gacha'])
   const [kind, setKind] = useState<CapsuleKind>('classic')
   const [machine, setMachine] = useState<MachineId>('gashapon')
-  const [take, setTake] = useState<RevealTake>('A')
   // La machine se remonte à neuf une fois la capsule partie
   const [machineRun, setMachineRun] = useState(0)
   const machineRef = useRef<MachineStageHandle>(null)
@@ -123,14 +121,6 @@ function DevReveal() {
           value={kind}
           onChange={setKind}
           wrap
-        />
-        <SegmentedControl<RevealTake>
-          options={[
-            { value: 'A', label: `${t('common:devReveal.take')} A` },
-            { value: 'B', label: `${t('common:devReveal.take')} B` },
-          ]}
-          value={take}
-          onChange={setTake}
         />
         <Button onClick={pull}>{t('gacha:page.title')}</Button>
       </div>
@@ -212,7 +202,6 @@ function DevReveal() {
         <RevealGrid
           key={preview.seq}
           results={preview.results}
-          take={take}
           onClose={() => setPreview(null)}
         />
       )}

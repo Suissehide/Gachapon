@@ -22,12 +22,7 @@ import { Button } from '../../ui/button'
 import { RevealAmbientBackground } from './RevealAmbientBackground'
 import { RevealInspectOverlay } from './RevealInspectOverlay'
 import { type EffectKey, resolveEffectKey } from './rarityConfig'
-import {
-  type CardNodes,
-  EFFECT_RANK,
-  playReveal,
-  type RevealTake,
-} from './revealChoreography'
+import { type CardNodes, EFFECT_RANK, playReveal } from './revealChoreography'
 import { BLEED, RevealFx, SPECTRUM } from './revealFx'
 
 const BLED: CSSProperties = {
@@ -55,8 +50,6 @@ type Props = {
   // Fired once every card has been flipped. Used to play deferred celebrations
   // (level-up) after the whole reveal is done.
   onAllRevealed?: () => void
-  /** Série de révélations à l'essai, sur la page de démonstration */
-  take?: RevealTake
 }
 
 export function RevealGrid({
@@ -67,7 +60,6 @@ export function RevealGrid({
   onPullAgain,
   onCardRevealed,
   onAllRevealed,
-  take,
 }: Props) {
   const { t } = useTranslation(['machine', 'common'])
   const showPullAgain = onPullAgain !== undefined
@@ -127,7 +119,6 @@ export function RevealGrid({
       fx,
       stage,
       veil,
-      take,
       onFace: (idx) => {
         setFlipped((prev) => new Set(prev).add(idx))
         callbacks.current.onCardRevealed?.(idx)
@@ -164,7 +155,7 @@ export function RevealGrid({
       show.cancel()
       fx.dispose()
     }
-  }, [results, take])
+  }, [results])
 
   // Toucher une carte face cachée la fait passer devant les autres.
   const hurry = useCallback((idx: number) => {

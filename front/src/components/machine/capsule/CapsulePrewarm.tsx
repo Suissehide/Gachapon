@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { warmReveal } from '../reveal/revealFx'
+import { warmReveal } from '../reveal/revealChoreography'
 import { CapsuleStage } from './CapsuleStage'
 import type { CapsuleKind } from './capsuleConfig'
 

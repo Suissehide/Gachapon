@@ -37,7 +37,7 @@ const faded = (color: string) =>
 
 let dpr = 1
 // Les canvas débordent de l'écran : une secousse n'en montre pas le bord
-export const BLEED = 24
+export const BLEED = 40
 
 export class RevealFx {
   private active = new Set<{ layer: Layer; p: number; draw: Draw; d: number }>()
@@ -358,79 +358,226 @@ export class RevealFx {
     })
   }
 
-  // ── Commune : le sol ─────────────────────────────────────────────────────
+  // ── La carte se charge ───────────────────────────────────────────────────
 
-  // Onde qui court sur le sol, vue en perspective, au pied de la carte
-  ripple(b: Box, color: string, radius: number, duration: number, power = 1) {
-    this.add('back', duration, (ctx, p) => {
-      const r = b.w * 0.3 + easeOut(p) * radius
-      const light = (1 - p) ** 1.6 * power
-      blit(ctx, band(color), b.x, floorOf(b), r * 2, r * 2 * FLOOR, 0, light)
+  // L'énergie monte dans la carte : son contour s'embrase et la lumière fuit
+  // par les bords, de plus en plus loin, jusqu'à la détonation
+  charge(b: Box, colors: Palette, duration: number, power: number) {
+    const leaks = make(26 * power + 8, (i) => ({
+      at: Math.random(),
+      wide: rand(0.05, 0.16),
+      long: rand(0.4, 1),
+      pace: rand(9, 24),
+      phase: rand(0, TAU),
+      image: beam(colors[i % colors.length]),
+    }))
+    this.add('back', duration, (ctx, p, t) => {
+      const heat = p ** 1.6
+      const glow = b.h * (1.3 + 0.9 * heat * power)
+      blit(ctx, puff(colors[0]), b.x, b.y, glow, glow, 0, 0.25 + heat * 0.75)
+      for (const s of leaks) {
+        const root = edgePoint(b, s.at)
+        const a = Math.atan2(root.y - b.y, root.x - b.x)
+        const beat = 0.5 + 0.5 * Math.sin(t * s.pace + s.phase)
+        const len = b.h * s.long * (0.3 + 1.1 * heat * power)
+        const x = root.x + Math.cos(a) * len * 0.4
+        const y = root.y + Math.sin(a) * len * 0.4
+        blit(ctx, s.image, x, y, len, b.h * s.wide, a, heat * beat)
+      }
+    })
+    this.add('front', duration, (ctx, p) => {
+      cardPath(ctx, b)
+      ctx.strokeStyle = colors[1]
+      for (const [width, light] of [
+        [0.08, 0.14],
+        [0.035, 0.3],
+        [0.012, 0.9],
+      ]) {
+        ctx.lineWidth = b.w * width
+        ctx.globalAlpha = light * p ** 1.4
+        ctx.stroke()
+      }
     })
   }
 
-  // La carte s'écrase : la poussière roule sur les côtés et des éclats sautent
-  slam(b: Box, colors: Palette, duration: number) {
-    const floor = floorOf(b)
-    const dust = make(90, (i) => {
-      const side = i % 2 ? 1 : -1
+  // La carte se fissure depuis son centre, et la lumière passe au travers.
+  // Elle reste ouverte pendant le silence `still` qui précède l'explosion
+  cracks(b: Box, color: string, build: number, still: number) {
+    const first = { ...b }
+    const lines = Array.from({ length: 11 }, (_, i) => ({
+      points: jag(b, edgePoint(b, i / 11 + rand(-0.03, 0.03)), 0.16, 4),
+      late: rand(0, 0.35),
+    }))
+    this.add('front', build + still, (ctx, _, t) => {
+      const p = Math.min(1, t / build)
+      follow(ctx, first, b)
+      cardPath(ctx, first)
+      ctx.clip()
+      const core = b.w * (0.3 + 1.5 * p ** 2)
+      for (const s of lines) {
+        const grown = clamp01((p - s.late) * 1.8)
+        if (grown > 0) {
+          const width = b.w * (0.006 + 0.014 * p)
+          trace(ctx, s.points, color, grown, width, 0.5 + 0.5 * p)
+        }
+      }
+      blit(ctx, grain(color), b.x, b.y, core, core, 0, p)
+    })
+  }
+
+  // ── La carte explose ─────────────────────────────────────────────────────
+
+  // Détonation au centre de la carte : un éclair blanc, une boule de gaz qui
+  // gonfle et se déchire, une gerbe d'étincelles, et des éclats flous qui
+  // passent au ras de l'œil. `power` règle l'ensemble, de 0,3 à 1.
+  blast(b: Box, colors: Palette, power: number, duration: number) {
+    const reach = b.h * (0.75 + 1.6 * power)
+    const gas = make(16 + 74 * power, (i) => {
+      const a = rand(0, TAU)
       return {
-        x: b.x + side * rand(0.1, 0.5) * b.w,
-        go: side * b.w * rand(0.15, 1.5),
-        up: b.w * rand(0, 0.34) * Math.random(),
-        size: b.w * rand(0.22, 0.6),
-        life: rand(0.5, 1),
-        light: rand(0.1, 0.32),
-        image: puff(pick(colors)),
+        cos: Math.cos(a),
+        sin: Math.sin(a),
+        r: reach * rand(0.1, 0.85),
+        size: reach * rand(0.32, 0.75),
+        angle: rand(0, TAU),
+        turn: rand(-1.2, 1.2),
+        life: rand(0.35, 0.85),
+        light: rand(0.2, 0.5),
+        image: cloud(colors[i % colors.length], i % 3),
       }
     })
-    const chips = make(34, () => ({
-      x: b.x + rand(-0.55, 0.55) * b.w,
-      vx: rand(-1, 1) * b.w * 1.5,
-      vy: -b.h * rand(0.6, 1.9),
-      size: b.w * rand(0.018, 0.05),
-      spin: rand(-9, 9),
-      image: solid('chip', pick(colors)),
-    }))
-    const gravity = b.h * 5.2
-    this.add('back', duration, (ctx, p, _t) => {
-      for (const s of dust) {
+    this.add('back', duration, (ctx, p, t) => {
+      const out = 1 - Math.exp(-6.5 * t)
+      const core = reach * (0.9 + 1.5 * out)
+      blit(ctx, puff(colors[0]), b.x, b.y, core, core, 0, (1 - p) ** 5)
+      for (const s of gas) {
         const k = p / s.life
         if (k >= 1) {
           continue
         }
-        const out = easeOut(k)
-        const size = s.size * (0.4 + out)
-        const light = s.light * Math.min(1, k * 9) * (1 - k)
-        const y = floor - s.up * out
-        blit(ctx, s.image, s.x + s.go * out, y, size, size * 0.62, 0, light)
+        const x = b.x + s.cos * s.r * out
+        const y = b.y + s.sin * s.r * out - reach * 0.12 * p
+        const size = s.size * (0.3 + 1.1 * out)
+        const light = s.light * (1 - k) ** 1.5
+        blit(ctx, s.image, x, y, size, size, s.angle + s.turn * out, light)
       }
     })
-    this.add('front', duration, (ctx, _, t) => {
-      ctx.globalCompositeOperation = 'source-over'
-      for (const s of chips) {
-        const y = s.vy * t + (gravity * t * t) / 2
-        if (y > b.h * 0.04) {
-          continue
-        }
-        blit(
-          ctx,
-          s.image,
-          s.x + s.vx * t,
-          floor + y,
-          s.size,
-          s.size,
-          s.spin * t,
-          1,
-        )
+    // L'éclair : deux images presque blanches, puis plus rien
+    this.add('front', 0.24, (ctx, p) => {
+      const size = b.h * (1.2 + 2.6 * power) * (0.6 + 0.4 * easeOut(p))
+      const light = (1 - p) ** 2 * (0.5 + 0.5 * power)
+      blit(ctx, puff('#ffffff'), b.x, b.y, size, size, 0, light)
+      const wide = size * 2.6
+      blit(ctx, grain(colors[1]), b.x, b.y, wide, b.h * 0.13, 0, light)
+    })
+    this.spray(b, colors, {
+      count: 70 + 430 * power,
+      speed: b.h * (3.6 + 8 * power),
+      size: 5 + 3 * power,
+      duration: duration * 1.15,
+    })
+    // Vers l'œil : ils grossissent en s'éloignant du centre
+    const near = make(5 + 20 * power, () => ({
+      a: rand(0, TAU),
+      v: b.h * rand(1.1, 2.6),
+      size: b.w * rand(0.06, 0.2),
+      image: puff(pick(colors)),
+    }))
+    this.add('front', 0.75, (ctx, p) => {
+      for (const s of near) {
+        const d = s.v * p * (0.4 + p)
+        const size = s.size * (0.3 + 2.4 * p * p)
+        const light = Math.sin(Math.PI * p) * 0.5
+        const x = b.x + Math.cos(s.a) * d
+        blit(ctx, s.image, x, b.y + Math.sin(s.a) * d, size, size, 0, light)
       }
     })
   }
 
-  // ── Peu commune : la fête ────────────────────────────────────────────────
+  // Étincelles parties du centre : très vite, puis freinées net ; elles
+  // restent suspendues, scintillent et retombent
+  spray(
+    b: Box,
+    colors: Palette,
+    o: { count: number; speed: number; size: number; duration: number },
+  ) {
+    const drag = 4.6
+    const items = make(o.count, () => {
+      const a = rand(0, TAU)
+      const v = o.speed * (0.12 + 0.88 * Math.random() ** 1.6)
+      return {
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        z: rand(0.4, 1.5),
+        fall: b.h * rand(0.02, 0.16),
+        phase: rand(0, TAU),
+        life: rand(0.4, 1),
+        front: Math.random() < 0.3,
+        image: grain(pick(colors)),
+      }
+    })
+    const at = (s: (typeof items)[number], t: number) => {
+      const travel = (1 - Math.exp(-drag * t)) / drag
+      return {
+        x: b.x + s.vx * travel,
+        y: b.y + s.vy * travel + s.fall * t * t,
+      }
+    }
+    for (const layer of ['back', 'front'] as const) {
+      const own = items.filter((s) => s.front === (layer === 'front'))
+      this.add(layer, o.duration, (ctx, p, t) => {
+        const calm = clamp01(t * 1.6)
+        for (const s of own) {
+          const k = p / s.life
+          if (k >= 1) {
+            continue
+          }
+          const here = at(s, t)
+          const past = at(s, Math.max(0, t - 0.055))
+          const shine = 1 - calm * 0.65 * (1 - twinkle(t, s.phase))
+          const light = (1 - k * k) * shine
+          streak(ctx, s.image, here, past, o.size * s.z * (1 - k * 0.4), light)
+        }
+      })
+    }
+  }
 
-  // Un canon à confettis : du papier, pas de la lumière. Il part d'un coup,
-  // freine dans l'air, puis redescend en tournoyant, serpentins compris.
+  // Onde de choc : un front net, né au centre, qui balaie l'écran
+  shock(b: Box, color: string, radius: number, duration: number, power = 1) {
+    this.add('back', duration, (ctx, p) => {
+      const r = b.w * 0.15 + easeOut(p) * radius
+      const light = (1 - p) ** 1.4 * power
+      blit(ctx, front(color), b.x, b.y, r * 2, r * 2, 0, light)
+    })
+  }
+
+  // Anneau de matière projeté à plat autour de la carte, qui passe devant puis
+  // derrière elle : une onde vue de côté, comme celle d'une supernova
+  belt(
+    b: Box,
+    color: string,
+    o: { radius: number; duration: number; lean: number; roll: number },
+  ) {
+    for (const layer of ['back', 'front'] as const) {
+      this.add(layer, o.duration, (ctx, p) => {
+        const r = b.w * 0.2 + easeOut(p) * o.radius
+        ctx.translate(b.x, b.y)
+        ctx.rotate(o.roll)
+        ctx.beginPath()
+        ctx.rect(-r, layer === 'front' ? 0 : -r, r * 2, r)
+        ctx.clip()
+        ctx.scale(1, o.lean)
+        ctx.globalAlpha = (1 - p) ** 1.3
+        ctx.drawImage(front(color), -r, -r, r * 2, r * 2)
+        ctx.drawImage(front('#ffffff'), -r, -r, r * 2, r * 2)
+      })
+    }
+  }
+
+  // ── Signatures des raretés ───────────────────────────────────────────────
+
+  // Confettis soufflés par l'explosion : du papier, pas de la lumière. Ils
+  // partent d'un coup, freinent, puis redescendent en tournoyant.
   popper(
     b: Box,
     from: Point,
@@ -534,38 +681,57 @@ export class RevealFx {
     })
   }
 
-  // ── Rare : l'orage ───────────────────────────────────────────────────────
-
-  // La foudre part du bord de l'écran et frappe `to`. Elle repasse une fois par un
-  // autre chemin, comme une vraie, puis s'éteint.
-  bolt(
-    from: Point,
-    to: Point,
+  // Décharge : des éclairs jaillissent de la carte dans toutes les directions,
+  // et un anneau de plasma s'élargit avec eux
+  discharge(
+    b: Box,
     color: string,
-    o: { width: number; duration: number },
+    o: { count: number; reach: number; width: number; duration: number },
   ) {
-    const passes = [0, 1].map(() => forge(from, to))
-    const wide = Math.max(260, Math.hypot(to.x - from.x, to.y - from.y))
-    this.add('front', o.duration, (ctx, p, t) => {
-      const again = p > 0.3
-      const local = again ? (p - 0.3) / 0.7 : p / 0.3
-      const light = (1 - local) ** 1.3 * (again ? 0.75 : 1)
-      const grown = again ? 1 : Math.min(1, t * 22)
-      for (const s of passes[again ? 1 : 0]) {
-        trace(ctx, s.points, color, grown, o.width * s.width, light)
+    const turn = rand(0, TAU)
+    const arcs = make(o.count, (i) => {
+      const a = turn + (i / (o.count * density())) * TAU + rand(-0.2, 0.2)
+      const far = o.reach * rand(0.6, 1)
+      const tip = { x: b.x + Math.cos(a) * far, y: b.y + Math.sin(a) * far }
+      return {
+        strands: [forge(b, tip), forge(b, tip)],
+        late: rand(0, 0.12),
+        phase: rand(0, TAU),
       }
-      // Le ciel et le point d'impact s'éclairent avec elle
-      const sky = wide * 2.4
-      blit(ctx, puff(color), from.x, from.y, sky, sky * 0.6, 0, light * 0.45)
-      if (grown === 1) {
-        const r = o.width * 60
-        blit(ctx, grain(color), to.x, to.y, r, r, 0, light * 0.9)
+    })
+    const waves = [0, 1, 2].map(() =>
+      Array.from({ length: 90 }, () => rand(-1, 1)),
+    )
+    this.add('back', o.duration, (ctx, p, t) => {
+      for (const s of arcs) {
+        const k = clamp01((p - s.late) / (1 - s.late))
+        if (k === 0) {
+          continue
+        }
+        const grown = Math.min(1, k * 9)
+        const light =
+          (1 - k) ** 1.5 * (0.75 + 0.25 * Math.sin(t * 60 + s.phase))
+        for (const strand of s.strands[k > 0.3 ? 1 : 0]) {
+          const width = o.width * strand.width
+          trace(ctx, strand.points, color, grown, width, light)
+        }
       }
+      // L'anneau : un cercle qui tremble
+      const r = b.w * 0.3 + easeOut(p) * o.reach * 0.62
+      const noise = waves[Math.floor(t * 22) % waves.length]
+      const ring = noise.map((n, i) => {
+        const a = (i / noise.length) * TAU
+        const d = r * (1 + n * 0.035)
+        return { x: b.x + Math.cos(a) * d, y: b.y + Math.sin(a) * d }
+      })
+      ring.push(ring[0])
+      trace(ctx, ring, color, 1, o.width * 0.8, (1 - p) ** 1.2)
     })
   }
 
   // La carte reste chargée : des arcs courent sur son contour
   crackle(b: Box, color: string, duration: number) {
+    const still = { ...b }
     const arcs = make(26, (i) => {
       const at = Math.random()
       const out = { ...b, w: b.w * 1.05, h: b.h * 1.04 }
@@ -578,7 +744,8 @@ export class RevealFx {
       }
     })
     this.add('front', duration, (ctx, p) => {
-      cardPath(ctx, b)
+      follow(ctx, still, b)
+      cardPath(ctx, still)
       ctx.strokeStyle = color
       for (const [width, light] of [
         [b.w * 0.07, 0.14],
@@ -598,111 +765,69 @@ export class RevealFx {
     })
   }
 
-  // Gerbe d'étincelles lourdes : elles partent en cône et retombent en pluie
-  sparks(
-    from: Point,
-    colors: Palette,
-    o: {
-      count: number
-      aim: number
-      cone: number
-      speed: number
-      gravity: number
-      duration: number
-      size: number
-      spread?: number
-    },
-  ) {
-    const items = make(o.count, () => {
-      const a = o.aim + rand(-1, 1) * o.cone
-      const v = o.speed * (0.25 + 0.75 * Math.random())
-      return {
-        x: from.x + rand(-0.5, 0.5) * (o.spread ?? 0),
-        y: from.y + rand(-0.22, 0.22) * (o.spread ?? 0),
-        vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v,
-        z: rand(0.5, 1.4),
-        life: rand(0.45, 1),
-        image: grain(pick(colors)),
-      }
-    })
-    const at = (s: (typeof items)[number], t: number) => {
-      const travel = (1 - Math.exp(-1.1 * t)) / 1.1
-      return {
-        x: s.x + s.vx * travel,
-        y: s.y + s.vy * travel + (o.gravity * t * t) / 2,
-      }
-    }
-    this.add('front', o.duration, (ctx, p, t) => {
-      for (const s of items) {
-        const k = p / s.life
-        if (k < 1) {
-          const past = at(s, Math.max(0, t - 0.03))
-          const light = Math.min(1, t * 14) * (1 - k * k)
-          streak(ctx, s.image, at(s, t), past, o.size * s.z, light)
-        }
-      }
-    })
-  }
-
-  // ── Épique : les runes ───────────────────────────────────────────────────
-
-  // Un cercle magique se trace derrière la carte, ses runes s'allument une à
-  // une, tout s'aligne à `open`, puis les runes se détachent et s'envolent.
+  // Sceau : il se trace sur le dos de la carte pendant la charge. À `open`,
+  // il est soufflé hors d'elle, prend tout l'écran en tournoyant, et ses runes
+  // sont projetées par cercles successifs.
   sigil(
     b: Box,
     colors: Palette,
     o: { open: number; duration: number; radius: number },
   ) {
-    const count = 18
-    const runes = Array.from({ length: count }, (_, i) => ({
-      a: (i / count) * TAU - Math.PI / 2,
-      lit: (i / count) * 0.78,
-      far: rand(0.5, 1.7),
-      swirl: rand(0.5, 1.2),
-      tumble: rand(-3, 3),
-      image: rune(i, colors[i % 2]),
-      halo: puff(colors[0]),
-    }))
     const dial = sigilDial(colors[0])
     const star = sigilStar(colors[1])
-    this.add('back', o.duration, (ctx, _, t) => {
-      const k = clamp01(t / o.open)
-      const u = clamp01((t - o.open) / (o.duration - o.open))
-      const flash = u > 0 ? (1 - u) ** 10 : 0
-      const light = u > 0 ? (1 - u) ** 1.7 : 0.85
-      const r = o.radius * (1 + 0.1 * easeOut(Math.min(1, u * 5)))
-      const size = r * 2 * DIAL
-      const glow = r * 2.7
-      const heat = (0.15 + 0.5 * k ** 2) * light + flash * 0.5
-      blit(ctx, puff(colors[0]), b.x, b.y, glow, glow, 0, heat)
-      // Le cadran se trace au compas
-      ctx.save()
+    const count = 16
+    const runes = Array.from({ length: count * 3 }, (_, i) => ({
+      a: ((i % count) / count) * TAU + Math.floor(i / count) * 0.2,
+      row: Math.floor(i / count),
+      spin: rand(-2, 2),
+      image: rune(i * 7, colors[i % 2]),
+      halo: puff(colors[0]),
+    }))
+    this.add('front', o.open, (ctx, p, t) => {
+      const size = b.w * 0.92
+      const drawn = easeOut(clamp01(p * 1.4)) * TAU
       ctx.beginPath()
       ctx.moveTo(b.x, b.y)
-      const drawn = easeOut(clamp01(k * 1.5)) * TAU
       ctx.arc(b.x, b.y, size, -Math.PI / 2, drawn - Math.PI / 2)
       ctx.clip()
-      for (const power of [light, flash]) {
-        blit(ctx, dial, b.x, b.y, size, size, t * 0.22, power)
+      const spin = t * 0.8 + p ** 4 * 5
+      blit(ctx, dial, b.x, b.y, size, size, spin, 0.4 + 0.6 * p)
+      blit(ctx, star, b.x, b.y, size, size, -spin, 0.4 + 0.6 * p)
+      const heart = b.w * (0.2 + p ** 3)
+      blit(ctx, grain(colors[1]), b.x, b.y, heart, heart, 0, p)
+    })
+    const after = o.duration - o.open
+    this.add('back', o.duration, (ctx, _, time) => {
+      const t = time - o.open
+      if (t < 0) {
+        return
       }
-      ctx.restore()
-      const lock = (1 - easeOut(k)) * -2.6 - t * 0.16
-      const open = easeOut(clamp01((k - 0.15) * 1.5))
-      for (const power of [open * light, flash]) {
-        blit(ctx, star, b.x, b.y, size * open, size * open, lock, power)
+      const u = clamp01(t / after)
+      const out = 1 - Math.exp(-7 * t)
+      // Un léger dépassement, puis il se pose
+      const swell = out * (1 + 0.16 * Math.exp(-3 * t) * Math.sin(t * 9))
+      const size = o.radius * 2 * swell
+      const spin = 5 * (1 - out) + t * 0.25
+      const light = (1 - u) ** 1.4
+      const hot = Math.exp(-5 * t)
+      for (const power of [light, hot]) {
+        blit(ctx, dial, b.x, b.y, size, size, -spin, power)
+        blit(ctx, star, b.x, b.y, size, size, spin * 1.4, power)
       }
       for (const s of runes) {
-        const on = clamp01((k - s.lit) * 7)
-        const gone = easeOut(u)
-        const a = s.a + t * 0.22 + gone * s.swirl
-        const d = r * (1 + gone * s.far)
+        const age = t - s.row * 0.11
+        if (age <= 0) {
+          continue
+        }
+        const go = 1 - Math.exp((-4.2 + s.row) * age)
+        const d = o.radius * go * (0.78 + s.row * 0.55)
+        const a = s.a - spin + go * 0.5
         const x = b.x + Math.cos(a) * d
-        const y = b.y + Math.sin(a) * d - u * u * r * 0.3
-        const side = r * 0.17 * (1 + (1 - on) * 0.9 + gone * 0.5)
-        const turn = a + Math.PI / 2 + gone * s.tumble
-        const shine = on * (u > 0 ? (1 - u) ** 1.1 : 1)
-        blit(ctx, s.halo, x, y, side * 2.6, side * 2.6, 0, shine * 0.4)
+        const y = b.y + Math.sin(a) * d
+        const side = o.radius * (0.13 + 0.09 * s.row) * (0.4 + 0.6 * go)
+        const shine = Math.min(1, age * 12) * (1 - u) ** (1.2 + s.row)
+        const turn = a + Math.PI / 2 + s.row * s.spin * go
+        blit(ctx, s.halo, x, y, side * 2.4, side * 2.4, 0, shine * 0.4)
         blit(ctx, s.image, x, y, side, side, turn, shine)
       }
     })
@@ -733,81 +858,7 @@ export class RevealFx {
     })
   }
 
-  // ── Légendaire : le ciel s'ouvre ─────────────────────────────────────────
-
-  // Pilier de lumière diffuse : un fil tombe du ciel, s'élargit en colonne où
-  // monte une poussière d'or, puis se dissout en s'évasant à `open`.
-  pillar(
-    b: Box,
-    colors: Palette,
-    o: { open: number; duration: number; width: number; motes: number },
-  ) {
-    const floor = floorOf(b) + b.h * 0.08
-    const tall = floor + 40
-    const veils = Array.from({ length: 6 }, (_, i) => ({
-      x: rand(-0.3, 0.3),
-      wide: rand(0.18, 0.5),
-      pace: rand(0.6, 1.6),
-      phase: rand(0, TAU),
-      image: column(colors[i % colors.length]),
-    }))
-    const motes = make(o.motes, () => ({
-      x: (Math.random() + Math.random() - 1) * 0.42,
-      v: rand(0.5, 1.5),
-      phase: Math.random(),
-      z: rand(0.4, 1.4),
-      image: grain(pick(colors)),
-    }))
-    const shape = (t: number) => {
-      const fall = clamp01(t / (o.open * 0.24)) ** 2
-      const k = clamp01((t - o.open * 0.2) / (o.open * 0.8))
-      const u = clamp01((t - o.open) / (o.duration - o.open))
-      return {
-        fall,
-        width: o.width * (0.07 + 0.93 * k * k) * (1 + 1.6 * easeOut(u)),
-        light: (0.45 + 0.55 * k) * (1 - u) ** 2,
-        k,
-      }
-    }
-    this.add('back', o.duration, (ctx, _, t) => {
-      const { fall, width, light, k } = shape(t)
-      const h = tall * fall
-      const y = h / 2 - 40
-      blit(ctx, column(colors[0]), b.x, y, width * 2.6, h, 0, light * 0.42)
-      blit(ctx, column(colors[1]), b.x, y, width * 1.3, h, 0, light * 0.6)
-      blit(ctx, column('#ffffff'), b.x, y, width * 0.42, h, 0, light * 0.7)
-      for (const s of veils) {
-        const x = b.x + (s.x + Math.sin(t * s.pace + s.phase) * 0.16) * width
-        const breath = 0.6 + 0.4 * Math.sin(t * s.pace * 2.3 + s.phase)
-        blit(ctx, s.image, x, y, width * s.wide, h, 0, light * breath * 0.4)
-      }
-      if (fall === 1) {
-        const pool = width * 2.8
-        const y0 = floor - b.h * 0.02
-        blit(ctx, puff(colors[0]), b.x, y0, pool, pool * FLOOR, 0, light)
-        const hot = pool * 0.6
-        blit(ctx, puff('#fff3c4'), b.x, y0, hot, hot * FLOOR, 0, light)
-      }
-      for (const s of motes) {
-        const way = (s.phase + t * s.v * (0.3 + 0.5 * k)) % 1
-        const x = b.x + s.x * width
-        const high = floor - way * tall
-        const shine = light * k * Math.sin(Math.PI * way)
-        const past = { x, y: high + 14 + 30 * s.v }
-        streak(ctx, s.image, { x, y: high }, past, 5 * s.z, shine)
-      }
-    })
-    // La carte baigne dedans
-    this.add('front', o.duration, (ctx, _, t) => {
-      const { fall, width, light } = shape(t)
-      const h = tall * fall
-      const y = h / 2 - 40
-      blit(ctx, column(colors[1]), b.x, y, width * 1.2, h, 0, light * 0.2)
-    })
-  }
-
-  // Halo : un soleil se lève derrière la carte. Des
-  // lames de lumière en sortent une à une, du haut vers le bas, et respirent.
+  // Halo : des lames de lumière jaillissent du centre de la carte et respirent
   halo(b: Box, radius: number, duration: number) {
     const count = 56
     const blades = Array.from({ length: count }, (_, i) => ({
@@ -819,13 +870,13 @@ export class RevealFx {
       image: blade(BLADES[i % 2]),
     }))
     this.add('back', duration, (ctx, p, t) => {
-      const fade = Math.min(1, (1 - p) * 2) ** 1.5
+      const fade = (1 - p) ** 1.3
       const rise = easeOut(clamp01(t * 3))
       const rim = radius * rise
       const glow = radius * 5
       blit(ctx, puff('#f59e0b'), b.x, b.y, glow, glow, 0, fade * 0.55)
       for (const s of blades) {
-        const k = easeOut(clamp01((t - 0.08 - s.late * 0.3) * 2.6))
+        const k = easeOut(clamp01((t - s.late * 0.12) * 3.6))
         const breath = 1 + 0.13 * Math.sin(t * 2.6 + s.phase)
         const len = radius * s.long * k * breath
         const d = rim * 0.3 + len / 2
@@ -838,7 +889,7 @@ export class RevealFx {
           len,
           radius * s.wide * (0.6 + 0.4 * breath),
           a,
-          fade * k * 0.9,
+          fade * k * (0.32 + 0.18 * breath),
         )
       }
       const heart = rim * 3.1
@@ -852,309 +903,6 @@ export class RevealFx {
       const size = Math.hypot(window.innerWidth, window.innerHeight) * 1.5
       const light = (1 - p) ** 2.4 * power
       blit(ctx, puff(color), b.x, b.y, size, size, 0, light)
-    })
-  }
-
-  // ── Série B ──────────────────────────────────────────────────────────────
-
-  // Commune : la silhouette de la carte se répète, de plus en plus grande
-  echo(b: Box, colors: Palette, duration: number) {
-    this.add('back', duration, (ctx, _, t) => {
-      for (let i = 0; i < 5; i++) {
-        const k = clamp01((t - i * 0.075) / (duration - 0.3))
-        if (k === 0 || k === 1) {
-          continue
-        }
-        const by = 1 + easeOut(k) * (0.35 + i * 0.13)
-        const light = (1 - k) ** 1.8 * (1 - i * 0.12)
-        cardPath(ctx, { ...b, w: b.w * by, h: b.h * by })
-        ctx.strokeStyle = colors[i % colors.length]
-        for (const [width, power] of [
-          [0.1, 0.12],
-          [0.045, 0.25],
-          [0.012, 1],
-        ]) {
-          ctx.lineWidth = b.w * width * (1 - k * 0.6)
-          ctx.globalAlpha = light * power
-          ctx.stroke()
-        }
-      }
-    })
-  }
-
-  // Peu commune : une fleur de lumière s'ouvre derrière la carte, corolle après
-  // corolle, puis se referme
-  bloom(b: Box, colors: Palette, duration: number) {
-    const crowns = [
-      { count: 9, long: 1.12, wide: 0.5, late: 0.3, color: colors[0] },
-      { count: 9, long: 0.92, wide: 0.42, late: 0.14, color: colors[1] },
-      { count: 9, long: 0.72, wide: 0.34, late: 0, color: colors[2] },
-    ]
-    const pollen = make(70, () => ({
-      a: rand(0, TAU),
-      r: b.h * rand(0.45, 1.05),
-      phase: rand(0, TAU),
-      z: rand(0.4, 1.3),
-    }))
-    this.add('back', duration, (ctx, p, t) => {
-      const close = easeOut(clamp01((p - 0.62) / 0.38))
-      const fade = 1 - close ** 2
-      const glow = b.h * 2.6
-      const rise = Math.min(1, t * 4)
-      blit(ctx, puff(colors[0]), b.x, b.y, glow, glow, 0, fade * rise * 0.5)
-      crowns.forEach((c, row) => {
-        const k = clamp01((t - c.late * 0.6) * 1.9)
-        const open = (1 - (1 - k) ** 4) * (1 - close * 0.45)
-        for (let i = 0; i < c.count; i++) {
-          const sway = Math.sin(t * 1.5 + i * 2.1 + row) * 0.03
-          const a =
-            ((i + row * 0.5) / c.count) * TAU +
-            (1 - open) * 1.1 +
-            sway +
-            t * 0.05
-          const len = b.h * c.long * (0.2 + 0.8 * open)
-          const wide = b.h * c.wide * (0.25 + 0.75 * open)
-          const x = b.x + (Math.cos(a) * len) / 2
-          const y = b.y + (Math.sin(a) * len) / 2
-          blit(ctx, petal(c.color), x, y, len, wide, a, fade * k * 0.55)
-        }
-      })
-      for (const s of pollen) {
-        const out = easeOut(clamp01(t * 0.9))
-        const a = s.a + t * 0.12
-        const x = b.x + Math.cos(a) * s.r * out
-        const y = b.y + Math.sin(a) * s.r * out - t * 12
-        const light = fade * (0.3 + 0.7 * twinkle(t, s.phase))
-        blit(ctx, grain(colors[2]), x, y, 9 * s.z, 9 * s.z, 0, light)
-      }
-    })
-  }
-
-  // Rare : des cristaux arrivent des bords de l'écran et enferment la carte
-  // dans la glace, qui vole en éclats à `open`
-  freeze(b: Box, colors: Palette, o: { open: number; duration: number }) {
-    const far = Math.hypot(window.innerWidth, window.innerHeight) * 0.55
-    const fly = o.open * 0.55
-    const items = make(76, (i) => {
-      const root = edgePoint(b, i / (76 * density()) + rand(-0.01, 0.01))
-      const out = Math.atan2(root.y - b.y, root.x - b.x) + rand(-0.35, 0.35)
-      const v = b.h * rand(0.9, 2.9)
-      return {
-        ...root,
-        out,
-        late: rand(0, 0.4),
-        long: b.h * rand(0.12, 0.44) * (i % 3 ? 0.7 : 1),
-        wide: rand(0.2, 0.34),
-        vx: Math.cos(out) * v,
-        vy: Math.sin(out) * v - b.h * 0.5,
-        spin: rand(-5, 5),
-        front: i % 3 === 0,
-        image: solid('ice', pick(colors)),
-      }
-    })
-    const mist = make(64, () => ({
-      a: rand(0, TAU),
-      r: b.h * rand(0.3, 1.2),
-      size: b.h * rand(0.5, 1.1),
-    }))
-    for (const layer of ['back', 'front'] as const) {
-      const own = items.filter((s) => s.front === (layer === 'front'))
-      this.add(layer, o.duration, (ctx, _, t) => {
-        const after = Math.max(0, t - o.open)
-        const u = after / (o.duration - o.open)
-        if (layer === 'back') {
-          const cold = after ? (1 - u) ** 2 * 0.14 : clamp01(t / o.open) * 0.07
-          for (const s of mist) {
-            const r = s.r * (after ? 0.5 + easeOut(u) : 0.5)
-            const x = b.x + Math.cos(s.a) * r
-            const y = b.y + Math.sin(s.a) * r * 0.8
-            blit(ctx, puff(colors[1]), x, y, s.size, s.size, 0, cold)
-          }
-        }
-        ctx.globalCompositeOperation = 'source-over'
-        for (const s of own) {
-          const come = clamp01((t - s.late * fly) / (fly * 0.6))
-          if (come === 0) {
-            continue
-          }
-          // En vol il pique vers la carte ; planté, il pousse vers l'extérieur
-          const away = far * (1 - come) ** 2
-          const grown =
-            0.45 + 0.55 * easeOut(clamp01((t - fly) / (o.open - fly)))
-          const drift = (1 - Math.exp(-2.4 * after)) / 2.4
-          const len = s.long * (after ? 1 - u * 0.4 : grown)
-          const x = s.x + Math.cos(s.out) * (away + len * 0.36) + s.vx * drift
-          const y =
-            s.y +
-            Math.sin(s.out) * (away + len * 0.36) +
-            s.vy * drift +
-            b.h * 1.5 * after * after
-          const light = Math.min(1, come * 3) * Math.min(1, (1 - u) * 2.5)
-          blit(
-            ctx,
-            s.image,
-            x,
-            y,
-            len,
-            len * s.wide,
-            s.out + s.spin * drift,
-            light,
-          )
-        }
-      })
-    }
-  }
-
-  // Épique : un gouffre avale tout ce qui l'entoure. Le noir se fait un
-  // instant, puis il recrache une fumée épaisse, éclairée du dedans.
-  abyss(b: Box, colors: Palette, o: { open: number; duration: number }) {
-    const pull = o.open * 0.86
-    const wisps = make(150, () => ({
-      a: rand(0, TAU),
-      r: b.h * rand(0.8, 2.1),
-      late: rand(0, 0.45),
-      swirl: rand(1.6, 3.4),
-      size: rand(3, 9),
-      image: grain(pick(colors)),
-    }))
-    const smoke = make(110, (i) => {
-      const a = rand(0, TAU)
-      return {
-        cos: Math.cos(a),
-        sin: Math.sin(a),
-        r: b.h * rand(0.25, 1.5),
-        size: b.h * rand(0.5, 1.15),
-        turn: rand(-0.9, 0.9),
-        angle: rand(0, TAU),
-        life: rand(0.55, 1),
-        light: rand(0.16, 0.42),
-        image: cloud(colors[i % colors.length], i % 3),
-      }
-    })
-    const place = (s: (typeof wisps)[number], t: number) => {
-      const k = clamp01((t - s.late * pull) / (pull * (1 - s.late)))
-      const fall = 1 - k ** 2.2
-      const a = s.a + s.swirl * k * k
-      return {
-        x: b.x + Math.cos(a) * s.r * fall,
-        y: b.y + Math.sin(a) * s.r * fall * 0.86,
-        k,
-      }
-    }
-    this.add('back', o.duration, (ctx, _, t) => {
-      if (t < o.open) {
-        const k = clamp01(t / pull)
-        const rim = b.h * (1.75 - 0.55 * k)
-        blit(ctx, puff(colors[0]), b.x, b.y, rim * 1.7, rim * 1.7, 0, k * 0.8)
-        ctx.globalCompositeOperation = 'source-over'
-        blit(ctx, puff('#000000'), b.x, b.y, rim * 1.25, rim * 1.25, 0, k)
-        blit(ctx, puff('#000000'), b.x, b.y, rim, rim, 0, k)
-        ctx.globalCompositeOperation = 'lighter'
-        for (const s of wisps) {
-          const here = place(s, t)
-          const light = Math.min(1, here.k * 5) * (here.k < 1 ? 0.9 : 0)
-          const past = place(s, t - 0.05)
-          streak(ctx, s.image, here, past, s.size * (1.2 - here.k), light)
-        }
-        return
-      }
-      const u = (t - o.open) / (o.duration - o.open)
-      const out = 1 - (1 - u) ** 5
-      const core = b.h * (1.4 + 2 * out)
-      blit(ctx, puff(colors[1]), b.x, b.y, core, core, 0, (1 - u) ** 4)
-      for (const s of smoke) {
-        const k = u / s.life
-        if (k >= 1) {
-          continue
-        }
-        const x = b.x + s.cos * s.r * out
-        const y = b.y + s.sin * s.r * out * 0.85 - u * b.h * 0.18
-        const size = s.size * (0.35 + 0.95 * out)
-        const light = s.light * (1 - k) ** 1.3 * Math.min(1, u * 40)
-        blit(ctx, s.image, x, y, size, size, s.angle + s.turn * out, light)
-      }
-    })
-  }
-
-  // Légendaire : deux ailes de feu se déplient derrière la carte, battent une
-  // fois, puis se consument en laissant monter des braises
-  wings(b: Box, duration: number) {
-    // Écran étroit : elles se dressent au lieu de sortir du cadre
-    const narrow = window.innerWidth < b.w * 2.6
-    const span = b.h * (narrow ? 1.15 : 1.5)
-    const raise = narrow ? -0.32 : 0
-    const rows = [
-      { count: 15, long: 1, wide: 0.17, from: -1.22, to: 0.5, tone: 0 },
-      { count: 12, long: 0.7, wide: 0.15, from: -1.1, to: 0.55, tone: 1 },
-      { count: 9, long: 0.45, wide: 0.13, from: -0.95, to: 0.6, tone: 2 },
-    ]
-    const feathers = rows.flatMap((row) =>
-      Array.from({ length: row.count }, (_, i) => {
-        const k = i / (row.count - 1)
-        return {
-          k,
-          a: row.from + raise + (row.to - row.from) * k,
-          // Les rémiges du haut sont les plus longues
-          long: span * row.long * (1 - 0.6 * k ** 1.2) * rand(0.96, 1.04),
-          wide: span * row.wide,
-          tone: row.tone,
-          phase: rand(0, TAU),
-        }
-      }),
-    )
-    const embers = make(170, (i) => {
-      const f = feathers[Math.floor(rand(0, feathers.length))]
-      const d = f.long * rand(0.35, 1)
-      return {
-        x: (i % 2 ? 1 : -1) * (b.w * 0.24 + Math.cos(f.a) * d),
-        y: Math.sin(f.a) * d - b.h * 0.05,
-        born: rand(0.3, duration * 0.6),
-        up: b.h * rand(0.3, 1.1),
-        z: rand(0.4, 1.5),
-        phase: rand(0, TAU),
-        image: grain(pick(['#f97316', '#fbbf24', '#fde68a'])),
-      }
-    })
-    this.add('back', duration, (ctx, p, t) => {
-      const spread = 1 - (1 - clamp01(t * 1.9)) ** 4
-      const beat = Math.sin(clamp01((t - 0.55) / 0.75) * TAU) * 0.13
-      const burn = clamp01((p - 0.5) * 2)
-      const heat = b.h * 3.4
-      const lit = Math.min(1, t * 6) * (1 - burn)
-      blit(ctx, puff('#ea580c'), b.x, b.y, heat, heat * 0.8, 0, lit * 0.55)
-      // Peintes, pas additionnées : chaque plume garde son dessin
-      ctx.globalCompositeOperation = 'source-over'
-      for (const side of [-1, 1]) {
-        for (const s of feathers) {
-          const flick = Math.sin(t * 4.5 + s.phase)
-          const lean = s.a * spread + (1 - spread) * 1.35
-          const a = lean + beat * (1.4 - s.k) + flick * 0.018
-          const len = s.long * (0.35 + 0.65 * spread) * (1 + flick * 0.025)
-          const x = b.x + side * (b.w * 0.24 + (Math.cos(a) * len) / 2)
-          const y = b.y - b.h * 0.05 + (Math.sin(a) * len) / 2
-          // Elles se consument de la pointe vers l'épaule
-          const left = clamp01(1 - burn * (1.7 - s.tone * 0.35))
-          const light = Math.min(1, t * 9) * left * 0.94
-          const angle = side > 0 ? a : Math.PI - a
-          blit(ctx, plume(s.tone), x, y, len, s.wide, angle, light)
-        }
-      }
-      // Le brasier, à l'épaule
-      ctx.globalCompositeOperation = 'lighter'
-      const hearth = b.h * (1.25 + 0.05 * Math.sin(t * 7))
-      blit(ctx, puff('#f59e0b'), b.x, b.y, hearth, hearth, 0, lit * 0.8)
-    })
-    this.add('front', duration, (ctx, _, t) => {
-      for (const s of embers) {
-        const age = (t - s.born) / (duration - s.born)
-        if (age > 0) {
-          const x = b.x + s.x + Math.sin(t * 2.2 + s.phase) * 14
-          const y = b.y + s.y - s.up * age
-          const light =
-            Math.sin(Math.PI * age) * (0.4 + 0.6 * twinkle(t, s.phase))
-          blit(ctx, s.image, x, y, 9 * s.z, 9 * s.z, 0, light)
-        }
-      }
     })
   }
 
@@ -1420,21 +1168,29 @@ const grain = (color: string) =>
     ])
   })
 
-// Anneau fin, sans voile à l'intérieur
-const band = (color: string) =>
-  image(`band${color}`, 512, 512, (ctx) =>
+// Front d'une onde de choc : une arête vive, et un voile qui la suit
+const front = (color: string) =>
+  image(`front${color}`, 512, 512, (ctx) => {
     masked(ctx, color, () =>
       radial(ctx, [
         [0, 0],
-        [0.84, 0],
-        [0.91, 0.16],
-        [0.935, 0.9],
-        [0.95, 0.9],
-        [0.97, 0.16],
+        [0.66, 0],
+        [0.84, 0.1],
+        [0.92, 0.4],
+        [0.955, 1],
+        [0.975, 0.5],
         [1, 0],
       ]),
-    ),
-  )
+    )
+    ctx.globalCompositeOperation = 'lighter'
+    radial(ctx, [
+      [0, 0],
+      [0.93, 0],
+      [0.955, 0.9],
+      [0.97, 0],
+      [1, 0],
+    ])
+  })
 
 // Rai : intense à la source, il s'efface en longueur comme en largeur
 const beam = (color: string) =>
@@ -1475,28 +1231,6 @@ const puff = (color: string) =>
       ]),
     ),
   )
-
-// Colonne de lumière : elle s'efface doucement sur les bords et au pied
-const column = (color: string) =>
-  image(`column${color}`, 128, 128, (ctx) => {
-    masked(ctx, color, () => {
-      const g = ctx.createLinearGradient(0, 0, 128, 0)
-      for (let i = 0; i <= 16; i++) {
-        const x = (i / 16) * 2 - 1
-        const alpha = Math.exp(-x * x * 5) * (1 - x * x)
-        g.addColorStop(i / 16, `rgb(255 255 255 / ${alpha.toFixed(3)})`)
-      }
-      ctx.fillStyle = g
-      ctx.fillRect(0, 0, 128, 128)
-    })
-    ctx.globalCompositeOperation = 'destination-in'
-    const down = ctx.createLinearGradient(0, 0, 0, 128)
-    down.addColorStop(0, 'rgb(0 0 0 / 1)')
-    down.addColorStop(0.82, 'rgb(0 0 0 / 0.9)')
-    down.addColorStop(1, 'rgb(0 0 0 / 0)')
-    ctx.fillStyle = down
-    ctx.fillRect(0, 0, 128, 128)
-  })
 
 // Trait gravé : lueur de la couleur, cœur presque blanc
 function engrave(ctx: CanvasRenderingContext2D, color: string, width: number) {
@@ -1542,9 +1276,6 @@ const rune = (i: number, color: string) => {
     engrave(ctx, color, 5)
   })
 }
-
-// Le cercle déborde de l'anneau des runes : rapport entre les deux
-const DIAL = 1.3
 
 function circle(ctx: CanvasRenderingContext2D, r: number, x = 512, y = 512) {
   ctx.moveTo(x + r, y)
@@ -1594,15 +1325,21 @@ const sigilStar = (color: string) =>
 
 const BLADES = ['#fbbf24', '#f97316'] as const
 
-/** Peint d'avance, une par une, les images trop lourdes pour l'être en pleine
- *  révélation. */
-export function warmReveal() {
+/** Peint d'avance, une par une, les images des révélations : trop lourdes pour
+ *  l'être au moment de l'explosion. */
+export function warmImages(palettes: readonly Palette[]) {
   const jobs = [
     ...BLADES.map((color) => () => blade(color)),
-    ...[0, 1, 2].map((tone) => () => plume(tone)),
+    ...palettes.flatMap((palette) =>
+      palette.flatMap((color) => [
+        () => [0, 1, 2].map((seed) => cloud(color, seed)),
+        () => [grain(color), puff(color), beam(color)],
+        () => front(color),
+      ]),
+    ),
   ]
   jobs.forEach((job, i) => {
-    setTimeout(job, i * 60)
+    setTimeout(job, i * 25)
   })
 }
 
@@ -1638,122 +1375,34 @@ const blade = (color: string) =>
     ctx.fill()
   })
 
-// ── Images de la série B ───────────────────────────────────────────────────
-
-// Pétale : translucide au cœur, liseré de lumière
-const petal = (color: string) =>
-  image(`petal${color}`, 256, 128, (ctx) => {
-    const outline = () => {
-      ctx.beginPath()
-      ctx.moveTo(6, 64)
-      ctx.bezierCurveTo(70, 40, 130, 0, 200, 22)
-      ctx.quadraticCurveTo(236, 38, 250, 64)
-      ctx.quadraticCurveTo(236, 90, 200, 106)
-      ctx.bezierCurveTo(130, 128, 70, 88, 6, 64)
+// Volute de fumée : un amas de bouffées creusé d'ombres, peint une fois puis
+// teinté
+const volute = (seed: number) =>
+  image(`volute${seed}`, 256, 256, (ctx) => {
+    const dab = (x: number, y: number, size: number, alpha: number) => {
+      ctx.globalAlpha = alpha
+      ctx.drawImage(puff('#ffffff'), x - size / 2, y - size / 2, size, size)
     }
-    masked(ctx, color, () => {
-      const g = ctx.createLinearGradient(0, 0, 256, 0)
-      g.addColorStop(0, 'rgb(255 255 255 / 0.9)')
-      g.addColorStop(0.55, 'rgb(255 255 255 / 0.25)')
-      g.addColorStop(1, 'rgb(255 255 255 / 0.7)')
-      ctx.filter = 'blur(2px)'
-      outline()
-      ctx.fillStyle = g
-      ctx.fill()
-      ctx.filter = 'none'
-    })
-    ctx.globalCompositeOperation = 'lighter'
-    ctx.filter = 'blur(1.5px)'
-    outline()
-    ctx.lineWidth = 2.5
-    ctx.strokeStyle = 'rgb(255 255 255 / 0.55)'
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(20, 64)
-    ctx.lineTo(225, 64)
-    ctx.strokeStyle = 'rgb(255 255 255 / 0.25)'
-    ctx.stroke()
-    ctx.filter = 'none'
-  })
-
-// Volute de fumée : un amas de bouffées, éclairé d'un côté
-const cloud = (color: string, seed: number) =>
-  image(`cloud${seed}${color}`, 256, 256, (ctx) => {
-    masked(ctx, color, () => {
-      for (let i = 0; i < 34; i++) {
-        const a = rand(0, TAU)
-        const d = rand(0, 74)
-        const size = rand(40, 104)
-        ctx.globalAlpha = rand(0.12, 0.4)
-        ctx.drawImage(
-          puff('#ffffff'),
-          128 + Math.cos(a) * d - size / 2,
-          128 + Math.sin(a) * d - size / 2,
-          size,
-          size,
-        )
-      }
-      ctx.globalAlpha = 1
-    })
-    // Des creux d'ombre donnent l'épaisseur
+    for (let i = 0; i < 34; i++) {
+      const a = rand(0, TAU)
+      const d = rand(0, 74)
+      const x = 128 + Math.cos(a) * d
+      dab(x, 128 + Math.sin(a) * d, rand(40, 104), rand(0.12, 0.4))
+    }
     ctx.globalCompositeOperation = 'destination-out'
     for (let i = 0; i < 12; i++) {
-      const size = rand(24, 70)
-      ctx.globalAlpha = rand(0.2, 0.55)
-      ctx.drawImage(puff('#ffffff'), rand(40, 170), rand(40, 170), size, size)
+      dab(rand(50, 200), rand(50, 200), rand(24, 70), rand(0.2, 0.55))
     }
-    ctx.globalAlpha = 1
   })
 
-// Plume de feu : barbes effilées le long d'une hampe, du blanc d'or au rouge
-const plume = (tone: number) =>
-  image(`plume${tone}`, 320, 96, (ctx) => {
-    const [hot, mid, tip] = [
-      ['#ea580c', '#dc2626', '#f97316'],
-      ['#f59e0b', '#ea580c', '#fbbf24'],
-      ['#fde68a', '#f59e0b', '#fef3c7'],
-    ][tone]
-    const g = ctx.createLinearGradient(0, 0, 320, 0)
-    g.addColorStop(0, hot)
-    g.addColorStop(0.5, mid)
-    g.addColorStop(0.85, tip)
-    g.addColorStop(1, faded(tip))
-    ctx.strokeStyle = g
-    ctx.lineCap = 'round'
-    ctx.filter = 'blur(1.2px)'
-    for (let i = 0; i < 74; i++) {
-      const k = i / 73
-      const x = 6 + k * 236
-      const reach = 40 * Math.sin(Math.PI * Math.min(1, 0.12 + k * 0.8)) ** 0.7
-      for (const side of [-1, 1]) {
-        // Un vexille plus étroit que l'autre, comme sur une vraie rémige
-        const wide = reach * (side > 0 ? 1 : 0.55)
-        ctx.globalAlpha = 0.5
-        ctx.lineWidth = 3.4
-        ctx.beginPath()
-        ctx.moveTo(x, 48)
-        ctx.quadraticCurveTo(
-          x + 34,
-          48 + side * wide * 0.4,
-          x + 66,
-          48 + side * wide,
-        )
-        ctx.stroke()
-      }
-    }
-    ctx.globalAlpha = 0.9
-    ctx.lineWidth = 3
-    ctx.strokeStyle = 'rgb(255 247 214 / 0.75)'
-    ctx.beginPath()
-    ctx.moveTo(60, 48)
-    ctx.lineTo(236, 48)
-    ctx.stroke()
-    ctx.filter = 'none'
-  })
+const cloud = (color: string, seed: number) =>
+  image(`cloud${seed}${color}`, 256, 256, (ctx) =>
+    masked(ctx, color, () => ctx.drawImage(volute(seed), 0, 0)),
+  )
 
 // ── Éclats pleins ──────────────────────────────────────────────────────────
 
-export type Shape = 'foil' | 'facet' | 'chip' | 'paper' | 'paperBack' | 'ice'
+export type Shape = 'foil' | 'facet' | 'paper' | 'paperBack'
 
 function polygon(ctx: CanvasRenderingContext2D, points: [number, number][]) {
   ctx.beginPath()
@@ -1813,73 +1462,6 @@ const SHAPES: Record<
     ])
     shade(ctx, 0.6)
   },
-  // Éclat de pierre
-  chip: (ctx, color) => {
-    polygon(ctx, [
-      [14, 50],
-      [58, 8],
-      [116, 40],
-      [98, 108],
-      [36, 116],
-    ])
-    ctx.fillStyle = color
-    ctx.fill()
-    polygon(ctx, [
-      [14, 50],
-      [62, 62],
-      [98, 108],
-      [36, 116],
-    ])
-    shade(ctx, -0.45)
-  },
-  // Cristal de glace, pointe à droite : facettes claires et sombres
-  ice: (ctx, color) => {
-    for (const [points, light] of [
-      [
-        [
-          [0, 44],
-          [84, 14],
-          [128, 60],
-          [20, 62],
-        ],
-        0.5,
-      ],
-      [
-        [
-          [20, 62],
-          [128, 60],
-          [84, 74],
-          [10, 78],
-        ],
-        0.12,
-      ],
-      [
-        [
-          [10, 78],
-          [84, 74],
-          [128, 60],
-          [70, 112],
-          [0, 92],
-        ],
-        -0.32,
-      ],
-    ] as [[number, number][], number][]) {
-      polygon(ctx, points)
-      ctx.globalAlpha = 0.82
-      ctx.fillStyle = color
-      ctx.fill()
-      shade(ctx, light)
-    }
-    ctx.globalAlpha = 1
-    polygon(ctx, [
-      [0, 44],
-      [84, 14],
-      [128, 60],
-    ])
-    ctx.lineWidth = 3
-    ctx.strokeStyle = 'rgb(255 255 255 / 0.85)'
-    ctx.stroke()
-  },
   // Confetti, et son envers dans l'ombre
   paper: (ctx, color) => {
     ctx.fillStyle = color
@@ -1921,10 +1503,6 @@ function blit(
 }
 
 type Point = { x: number; y: number }
-
-// Le sol, au pied de la carte, vu sous cet aplatissement
-const FLOOR = 0.24
-const floorOf = (b: Box) => b.y + b.h * 0.5
 
 // Ligne brisée : chaque segment se coupe en deux et son milieu s'écarte
 function jag(from: Point, to: Point, rough: number, depth: number): Point[] {
@@ -2043,6 +1621,14 @@ function sparkle(
 // Scintillement d'une paillette qui tourne : terne, puis un bref éclat
 const twinkle = (t: number, phase: number) =>
   Math.abs(Math.sin(t * 3.1 + phase * 3)) ** 5
+
+// Ce qui a été tracé sur la carte immobile la suit quand elle se tasse
+function follow(ctx: CanvasRenderingContext2D, still: Box, now: Box) {
+  const k = now.w / still.w
+  ctx.translate(now.x, now.y)
+  ctx.scale(k, k)
+  ctx.translate(-still.x, -still.y)
+}
 
 function cardPath(ctx: CanvasRenderingContext2D, b: Box) {
   ctx.beginPath()
