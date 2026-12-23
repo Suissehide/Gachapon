@@ -25,6 +25,7 @@ import { type Effect, EffectView } from './combat/EffectView.tsx'
 import { createSparks, SparkField } from './combat/particles.tsx'
 import { TAUNT_COLOR } from './combat/UnitHud.tsx'
 import { UnitPiece } from './combat/UnitPiece.tsx'
+import { CAM_LOOK, CAM_POS, fitOf, frameOf } from './framing.ts'
 import {
   boardCells,
   type Cell,
@@ -58,19 +59,10 @@ import { Scenery } from './scenery/Scenery.tsx'
  * Vue isométrique : caméra orthographique fixe, tournée de 45° autour du
  * plateau. Ton équipe est en bas à gauche, l'adversaire en haut à droite.
  */
-const CAM_POS = new Vector3(-20, 18, 20)
-const CAM_LOOK = new Vector3(0, 1, 0)
-/** Étendue de la scène à l'écran, en unités monde : la caméra s'y ajuste. */
-const VIEW_W = 18.5
-const VIEW_H = 13
-/** Rayon du socle de l'hexagone de rayon 3 : la vue de référence. */
-const BASE_REACH = 8
+const EYE = new Vector3(...CAM_POS)
+const TARGET = new Vector3(...CAM_LOOK)
 /** Ce que le socle dépasse de la case de terre la plus lointaine. */
 const SOCLE_MARGIN = 1.1
-/** Un petit plateau ne grossit pas au-delà : les cartes resteraient lisibles. */
-const MAX_FIT = 1.2
-/** Part de la hauteur dont le plateau remonte, pour dégager le bas de l'écran. */
-const LIFT = 0.06
 const CAM_BACK = 40
 /** Durée de l'annonce d'un statut à vitesse normale, en ms. */
 const STAMP_MS = 1500
@@ -149,7 +141,7 @@ function IsoCamera({
   const view = usePinchZoom()
   const focus = useRef(0)
   useFrame(({ camera, size }, dt) => {
-    camera.position.copy(CAM_POS)
+    camera.position.copy(EYE)
     // Une brève secousse latérale quand un gros coup touche.
     const quake = calm ? -1 : pulse(nowSec(), shake.current.at, 0.34)
     if (quake >= 0) {
@@ -159,15 +151,13 @@ function IsoCamera({
     }
     const aim = casting && !calm ? 1 : 0
     focus.current += (aim - focus.current) * (1 - Math.exp(-dt * 5))
-    const base = Math.min(size.width / VIEW_W, size.height / VIEW_H) * fit
+    // Le plateau remonte dans le cadre : le bas de l'écran porte les cartes du
+    // joueur.
+    const { base, lift } = frameOf(size.width, size.height, fit)
     const { scale, x, y } = view.current
     const zoom = base * scale * (1 + focus.current * 0.05)
     camera.zoom = zoom
-    camera.lookAt(CAM_LOOK)
-    // Le plateau remonte dans le cadre : le bas de l'écran porte les cartes du
-    // joueur, et un écran plus haut que le plateau ne laisse pas de vide en haut.
-    const spare = Math.max(0, size.height - (VIEW_H / fit) * base)
-    const lift = size.height * LIFT + spare * 0.3
+    camera.lookAt(TARGET)
     view.anchor = [size.width / 2, size.height / 2 - lift]
     view.size = [size.width, size.height]
     // Le zoom à deux doigts grossit autour du point ci-dessus, puis décale.
@@ -347,7 +337,7 @@ export function GridBattleScene({
       ground,
       holes: (board.holes ?? []).map((at) => cellWorld(toOffset(at))),
       reach,
-      fit: Math.min(MAX_FIT, BASE_REACH / reach),
+      fit: fitOf(reach),
       zoneA: deployIds(board, 'A'),
       zoneB: deployIds(board, 'B'),
     }
@@ -503,7 +493,7 @@ export function GridBattleScene({
         shadows
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
-        camera={{ position: CAM_POS.toArray(), near: 0.1, far: 120 + CAM_BACK }}
+        camera={{ position: EYE.toArray(), near: 0.1, far: 120 + CAM_BACK }}
         onCreated={onReady}
         // Hors flux : un canevas dans le flux garde sa hauteur en pixels et
         // empêche son conteneur de rétrécir avec la fenêtre.

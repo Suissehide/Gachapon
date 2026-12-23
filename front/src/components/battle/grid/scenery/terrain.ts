@@ -176,6 +176,10 @@ export function buildTerrain(
     flank.lerpColors(cliffA, cliffB, strata)
     color.lerp(flank, smooth(0.86, 0.62, normal.getY(k)))
     color.lerp(shore, smooth(0.22, 0.02, y - LIQUID_TOP) * 0.85)
+    if (theme.rock !== undefined) {
+      // La roche se peint au pixel : le sommet ne porte que l'ombre des cases.
+      color.setScalar(mix(0.8, 1, smooth(-0.2, 0.5, near)))
+    }
     color.toArray(colors, k * 3)
   }
   soil.setAttribute('color', new Float32BufferAttribute(colors, 3))

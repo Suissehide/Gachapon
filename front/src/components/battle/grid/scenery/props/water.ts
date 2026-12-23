@@ -138,7 +138,6 @@ const lighthouse = (): PropModel => {
       }),
     ],
     false,
-    undefined,
     [
       {
         id: 'rowboat',

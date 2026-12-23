@@ -5,6 +5,9 @@ import { BRIDGE_SPAN, type PropModel, type PropSet } from './props/shared.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
 import { bridgeOf, currentOf } from './waters.ts'
 
+/** Essais semés au ras du plateau. */
+const HEDGE = 260
+
 /** Un modèle posé : [x, y, z, rotation, taille]. */
 export type Placement = readonly [number, number, number, number, number]
 export type Planting = {
@@ -15,20 +18,26 @@ export type Planting = {
 }
 
 /** Au-delà du plateau de cette distance, le modèle simple suffit. */
-const DETAIL_REACH = 7
+const DETAIL_REACH = 4.5
 
 /** Vers le fond de l'écran, au sol : la caméra regarde dans ce sens. */
 const AWAY: Spot = [Math.SQRT1_2, -Math.SQRT1_2]
 /** Ce qu'un objet de hauteur 1 cache de sol derrière lui, vu de la caméra. */
 const SHADE = 1.9
-/** Rayon semé autour du plateau, et part des essais qui y vont. */
-const FIELD = 17
-const FIELD_SHARE = 0.62
+/**
+ * Rayon semé, en rayons du plateau : la caméra recule avec lui, et un écran
+ * large montre encore du sol loin sur les côtés.
+ */
+const FIELD = 3.2
+/** Rayon du plateau pour lequel les décors sont dosés. */
+const USUAL_REACH = 7
+/** Part des essais qui vont autour du plateau. */
+const FIELD_SHARE = 0.65
 /**
  * Le reste garnit la bande que montre un téléphone tenu droit : étroite, mais
  * profonde, surtout devant le plateau. En unités du sol, vers le fond.
  */
-const STRIP = { side: 13, front: -42, back: 26 }
+const STRIP = { side: 14, front: -54, back: 28 }
 
 /** Vrai si un objet de cette hauteur cacherait une case du plateau. */
 export function hidesBoard(x: number, z: number, height: number, land: Spot[]) {
@@ -95,36 +104,49 @@ export function plant(
     taken.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + r)
   const dry = (x: number, z: number) => ground(x, z) > LIQUID_TOP + 0.14
 
+  const field = Math.max(FIELD * reach, 21)
+  // Un grand plateau montre plus de sol : il en faut plus pour le garnir.
+  const wide = field / (FIELD * USUAL_REACH)
+  const share = wide ** 2 * 1.6
   // Plus dense près du plateau, clairsemé au large.
   const around = (): Spot => {
-    const r = random() ** 0.7 * FIELD
+    const r = random() ** 0.62 * field
     const a = random() * Math.PI * 2
     return [Math.cos(a) * r, Math.sin(a) * r]
   }
   const along = (): Spot => {
-    const depth = STRIP.front + random() * (STRIP.back - STRIP.front)
-    const side = (random() * 2 - 1) * STRIP.side
+    const depth = (STRIP.front + random() * (STRIP.back - STRIP.front)) * wide
+    const side = (random() * 2 - 1) * STRIP.side * wide
     // L'axe de l'écran est à angle droit de celui du regard.
     return [AWAY[0] * depth - AWAY[1] * side, AWAY[1] * depth + AWAY[0] * side]
   }
 
+  /** Pose un modèle s'il a la place, au sec, et ne cache aucune case. */
+  const settle = (
+    model: PropModel,
+    x: number,
+    z: number,
+    gap: number,
+    size: number,
+  ) => {
+    if (
+      distanceTo(x, z, land) > gap &&
+      dry(x, z) &&
+      free(x, z, gap) &&
+      !hidesBoard(x, z, model.height * size, land)
+    ) {
+      taken.push({ x, z, r: gap })
+      const turn = model.faces
+        ? -0.75 + random() * 0.55
+        : random() * Math.PI * 2
+      put(model, [x, ground(x, z), z, turn, size])
+    }
+  }
   const sow = (models: PropModel[], tries: number, gap: number) => {
     for (let i = 0; i < tries; i++) {
       const model = pick(models)
       const [x, z] = random() < FIELD_SHARE ? around() : along()
-      const size = 0.82 + random() * 0.4
-      if (
-        distanceTo(x, z, land) > gap &&
-        dry(x, z) &&
-        free(x, z, gap) &&
-        !hidesBoard(x, z, model.height * size, land)
-      ) {
-        taken.push({ x, z, r: gap })
-        const turn = model.faces
-          ? -0.75 + random() * 0.55
-          : random() * Math.PI * 2
-        put(model, [x, ground(x, z), z, turn, size])
-      }
+      settle(model, x, z, gap, 0.82 + random() * 0.4)
     }
   }
   // Au bord de l'eau et dessus : ce qui dit « lac » plutôt que « flaque ».
@@ -157,12 +179,20 @@ export function plant(
     soak(props.afloat, [-1.1, -0.45], 260, 0.42)
   }
 
-  sow(props.tall, theme.woods, 0.62)
-  sow(props.low, 280, 0.36)
+  sow(props.tall, Math.round(theme.woods * share), 0.62)
+  sow(props.low, Math.round(300 * share), 0.36)
+  // La lisière : de petits éléments serrés contre le plateau.
+  for (let i = 0; i < HEDGE; i++) {
+    const [cx, cz] = pick(land)
+    const a = random() * Math.PI * 2
+    const r = 1.1 + random() * 1.5
+    const [x, z] = [cx + Math.cos(a) * r, cz + Math.sin(a) * r]
+    settle(pick(props.low), x, z, 0.3, 0.55 + random() * 0.35)
+  }
 
-  const blades = Math.round(theme.cover * 700)
+  const blades = Math.round(theme.cover * 900 * share)
   for (let i = 0; i < blades; i++) {
-    const r = Math.sqrt(random()) * 17
+    const r = Math.sqrt(random()) * field
     const a = random() * Math.PI * 2
     const [x, z] = [Math.cos(a) * r, Math.sin(a) * r]
     if (distanceTo(x, z, land) > 0.05 && dry(x, z)) {

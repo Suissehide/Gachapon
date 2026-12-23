@@ -7,6 +7,7 @@ import {
 
 import { blob, drum, isFine, limb, paint, rock } from '../modeling.ts'
 import { fbm, hash } from '../noise.ts'
+import { plume } from './plume.ts'
 import {
   boulder,
   model,
@@ -75,7 +76,7 @@ const charred = (): PropModel =>
     blob(0.1, 1, 0.1, { ...EMBER, at: [0.2, 0, 0.18] }, 1),
   ])
 
-const PEAK = 3.7
+const PEAK = 3.5
 const CRATER = 0.62
 /** Les coulées : leur cap, face à la caméra, et leur largeur. */
 const FLOWS = [
@@ -103,8 +104,6 @@ const cinderCone = (): BufferGeometry => {
   const ash = new Color('#2d2a34')
   const rust = new Color('#5f5258')
   const dust = new Color('#8a818a')
-  const molten = new Color('#ff8a3c')
-  const core = new Color('#ffd27a')
   const c = new Color()
   for (let i = 0; i <= out; i++) {
     for (let j = 0; j <= around; j++) {
@@ -147,9 +146,9 @@ const cinderCone = (): BufferGeometry => {
       pos.setXYZ(k, dx * r, y - 0.35, dz * r)
       c.lerpColors(ash, rust, ease(0.3, 0.75, rough + gully * 0.25))
       c.lerp(dust, ease(0.55, 1, 1 - slope) * 0.45)
-      c.lerp(molten, heat).lerp(core, ease(0.6, 1, heat) * 0.55)
       c.toArray(colors, k * 3)
-      glow[k] = heat * 0.75
+      // La chaleur seule : le matériau y découpe la coulée.
+      glow[k] = heat
     }
   }
   geo.computeVertexNormals()
@@ -164,8 +163,9 @@ const cinderCone = (): BufferGeometry => {
   return painted
 }
 
-const volcano = (): PropModel =>
-  model(
+const volcano = (): PropModel => ({
+  molten: true,
+  ...model(
     4,
     [
       cinderCone(),
@@ -177,8 +177,24 @@ const volcano = (): PropModel =>
       ),
     ],
     false,
-    { at: [0, PEAK - 0.3, 0], size: 1.5, color: '#8f7d7a' },
     [
+      plume('plume', 12, [0, PEAK - 0.75, 0], {
+        seed: 3,
+        paint: { color: '#6d5f6b', top: '#e9dcd8', glow: 0.1 },
+        rise: 2.5,
+        // Vers la droite de l'écran, une fois tourné comme le volcan.
+        drift: [3.5, 0.8],
+        size: 1.15,
+        speed: 0.055,
+      }),
+      plume('plume-low', 6, [0, PEAK - 0.75, 0], {
+        seed: 8,
+        paint: { color: '#c2573a', top: '#d8b6a8', glow: 0.22 },
+        rise: 0.95,
+        drift: [0.7, 0.16],
+        size: 0.62,
+        speed: 0.11,
+      }),
       {
         id: 'ember',
         count: 22,
@@ -196,7 +212,8 @@ const volcano = (): PropModel =>
         },
       },
     ],
-  )
+  ),
+})
 
 export const lava = (): PropSet => ({
   tall: [

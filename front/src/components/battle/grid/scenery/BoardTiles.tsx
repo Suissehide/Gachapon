@@ -58,7 +58,8 @@ export function useTileMaterials(theme: BoardTheme) {
         let material = made.get(color)
         if (!material) {
           material = groundedMaterial(color, {
-            grain: theme.tileGrain,
+            grain: theme.tileGrain * 0.35,
+            etched: true,
             scale: 0.23,
             // Les couleurs des camps se lisent sous toutes les lumières.
             own: 0.16,

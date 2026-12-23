@@ -13,6 +13,38 @@ export const sceneTime = { value: 0 }
 /** Force des ombres de nuages, propre au décor affiché. */
 export const sceneClouds = { value: 0 }
 
+/** Les teintes d'un sol de roche, choisies au pixel et non au sommet. */
+export type RockLook = {
+  land: readonly [string, string]
+  cliff: readonly [string, string]
+  shore: string
+  /** Niveau du liquide, d'où part le liseré. */
+  level: number
+  /** Lueur propre du liseré. */
+  glow: number
+}
+
+/**
+ * Le dessin de la roche. Le bruit partagé est flou de près : on ne garde que
+ * ses seuils, qui restent francs à toute échelle. `relief` tient le bord éclairé et le bord
+ * à l'ombre de chaque pan.
+ */
+const rockLines = (flat: number) => `
+        vec3 axis = abs(vFacing);
+        vec2 at = axis.y > ${flat} ? vGround.xz : (axis.x > axis.z ? vGround.zy : vGround.xy);
+        float fine = texture2D(uNoise, at * 0.55).g;
+        vec2 bend = vec2(texture2D(uNoise, at * 0.21).r, fine * 0.25) * 0.09;
+        float slab = texture2D(uNoise, at * 0.115 + bend).b;
+        float chip = texture2D(uNoise, at * 0.31 + bend * 1.7).b;
+        float slabLit = texture2D(uNoise, (at + vec2(-0.05, 0.03)) * 0.115 + bend).b - slab;
+        float chipLit = texture2D(uNoise, (at + vec2(-0.03, 0.018)) * 0.31 + bend * 1.7).b - chip;
+        float worn = smoothstep(0.48, 0.52, texture2D(uNoise, at * 0.08).r + (fine - 0.5) * 0.16);
+        float crack = smoothstep(0.1, 0.055, slab);
+        float hair = smoothstep(0.075, 0.035, chip) * worn;
+        float relief = clamp(-slabLit * 5.0, -0.5, 0.5) * smoothstep(0.32, 0.1, slab)
+          + clamp(-chipLit * 2.6, -0.4, 0.4) * smoothstep(0.24, 0.08, chip) * worn;
+        float speck = smoothstep(0.16, 0.12, texture2D(uNoise, at * 0.42 + 0.3).a) * (1.0 - worn);`
+
 type PaintedOptions = {
   /** Force du grain : 0 pour une surface lisse. */
   grain?: number
@@ -24,9 +56,56 @@ type PaintedOptions = {
   afloat?: boolean
   /** Les sommets portent leur couleur et leur lueur (décor modelé). */
   painted?: boolean
+  /** Une roche au trait net, dessinée au pixel : pans, fissures, liserés. */
+  rock?: RockLook
+  /** Un trait léger : usure, fêlures et éclats, pour une pierre taillée. */
+  etched?: boolean
+  /** La roche s'ouvre sur la lave là où les sommets portent une lueur. */
+  molten?: boolean
   /** Part de sa propre teinte que la surface garde quel que soit l'éclairage. */
   own?: number
 }
+
+/** Le sol : dalles, à-pics en strates, et un liseré franc au ras du liquide.
+ * L'ombre des cases, posée au sommet, reste sur la terre qui les borde. */
+const rockSoil = ({ level, glow }: RockLook) => `
+        vec3 stone = mix(uLand[0], uLand[1], worn * 0.75 + relief * 0.9);
+        stone *= 1.0 - crack * 0.5 - hair * 0.3;
+        stone = mix(stone, uLand[1] * 1.25, speck * 0.45);
+        float steep = smoothstep(0.8, 0.74, vFacing.y + (fine - 0.5) * 0.24);
+        float bed = vGround.y * 2.6 + (texture2D(uNoise, vGround.xz * 0.12).r - 0.5) * 4.5;
+        float layer = smoothstep(0.42, 0.5, abs(fract(bed) - 0.5) * 2.0 + (fine - 0.5) * 0.3);
+        float rib = texture2D(uNoise, vec2((vGround.x + vGround.z) * 0.24, vGround.y * 0.07)).b;
+        vec3 wall = mix(uCliff[0], uCliff[1], layer * 0.45);
+        wall *= 1.0 - smoothstep(0.12, 0.07, rib) * 0.5;
+        wall *= 1.0 + smoothstep(0.12, 0.17, rib) * smoothstep(0.3, 0.2, rib) * 0.35;
+        stone = mix(stone, wall, steep);
+        diffuseColor.rgb = stone * vColor.r;
+        float above = vGround.y - ${level.toFixed(2)} + (fine - 0.5) * 0.1;
+        float wash = smoothstep(0.34, 0.29, above);
+        float rim = smoothstep(0.15, 0.11, above);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uShore, wash * 0.4 + rim * 0.55);
+        kindled = uShore * (wash * 0.25 + rim * 0.75) * ${glow.toFixed(2)};`
+
+/**
+ * Le volcan : la coulée se découpe net dans la roche, le cœur plus clair, et
+ * des écailles à demi figées glissent dessus.
+ */
+const MOLTEN_ROCK = `
+        diffuseColor.rgb *= 1.0 + relief * 1.1 + worn * 0.14 - crack * 0.5 - hair * 0.32;
+        float heat = vGlow + (fine - 0.5) * 0.4 + (texture2D(uNoise, at * 0.3).r - 0.5) * 0.3;
+        float flow = smoothstep(0.44, 0.49, heat) * step(0.02, vGlow);
+        float core = smoothstep(0.84, 0.89, heat) * 0.85;
+        float scorch = smoothstep(0.24, 0.3, heat) * step(0.02, vGlow);
+        vec3 lava = mix(vec3(0.93, 0.2, 0.045), vec3(1.0, 0.55, 0.12), core);
+        float scale = texture2D(uNoise, vec2(vGround.x + vGround.z, vGround.y * 1.3 + uTime * 0.05) * 0.5).b;
+        lava = mix(lava, vec3(0.5, 0.07, 0.03), smoothstep(0.42, 0.48, scale) * 0.6);
+        diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - scorch * 0.45), lava, flow);
+        kindled = lava * flow * 0.6;`
+
+/** Une dalle : mêmes traits que la roche, assez pâles pour laisser lire le camp. */
+const ETCHED = `
+        diffuseColor.rgb *= 0.985 + relief * 0.2 + worn * 0.05 - hair * 0.13 - speck * 0.07;`
 
 /**
  * Un matériau éclairé, au grain peint : le bruit module la teinte sur trois
@@ -41,6 +120,9 @@ export function groundedMaterial(
     afloat = false,
     painted = false,
     own = 0,
+    rock,
+    molten = false,
+    etched = false,
   }: PaintedOptions = {},
 ): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
@@ -54,6 +136,11 @@ export function groundedMaterial(
     shader.uniforms.uNoise = { value: noiseTexture() }
     shader.uniforms.uTime = sceneTime
     shader.uniforms.uClouds = sceneClouds
+    if (rock) {
+      shader.uniforms.uLand = { value: rock.land.map((c) => new Color(c)) }
+      shader.uniforms.uCliff = { value: rock.cliff.map((c) => new Color(c)) }
+      shader.uniforms.uShore = { value: new Color(rock.shore) }
+    }
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -97,11 +184,17 @@ export function groundedMaterial(
         uniform float uClouds;
         varying vec3 vGround;
         varying vec3 vFacing;
+        ${rock ? 'uniform vec3 uLand[2]; uniform vec3 uCliff[2]; uniform vec3 uShore;' : ''}
         ${painted ? 'varying float vGlow;' : ''}`,
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
+        vec3 kindled = vec3(0.0);
+        ${rock || molten || etched ? rockLines(molten ? 0.3 : 0.55) : ''}
+        ${rock ? rockSoil(rock) : ''}
+        ${molten ? MOLTEN_ROCK : ''}
+        ${etched ? ETCHED : ''}
         vec3 side = abs(vFacing);
         side /= side.x + side.y + side.z;
         vec4 tex = texture2D(uNoise, vGround.zy * ${scale.toFixed(3)}) * side.x
@@ -118,13 +211,13 @@ export function groundedMaterial(
         ${
           painted
             ? `float lit = uTime * 6.0 + dot(vGround, vec3(5.0, 3.0, 7.0)) * 0.6;
-        totalEmissiveRadiance += vColor * vGlow * (0.92 + 0.1 * sin(lit) * sin(lit * 0.37 + 1.0));`
+        totalEmissiveRadiance += ${rock || molten ? 'kindled' : 'vColor * vGlow'} * (0.92 + 0.1 * sin(lit) * sin(lit * 0.37 + 1.0));`
             : ''
         }`,
       )
   }
   material.customProgramCacheKey = () =>
-    `grounded-${grain}-${scale}-${sway}-${painted}-${afloat}`
+    `grounded-${grain}-${scale}-${sway}-${painted}-${afloat}-${molten}-${etched}-${rock ? `${rock.level}-${rock.glow}` : ''}`
   return material
 }
 
@@ -161,12 +254,16 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
     vec2 at = vWorld * 0.045 + swell * 0.4 + uTime * vec2(0.012, -0.008);
     float cell = texture2D(uNoise, at).b;
     float stream = texture2D(uNoise, vWorld * vec2(0.035, 0.06) + swell * 0.5 - uTime * vec2(0.02, 0.012)).r;
-    float hot = smoothstep(0.42, 0.74, stream);
+    float bite = (texture2D(uNoise, vWorld * 0.11 + swell * 0.2).r - 0.5) * 0.14;
+    float hot = smoothstep(0.56, 0.6, stream + bite);
     color = mix(uDeep, uShallow, smoothstep(0.3, 0.62, swell * 0.55 + stream * 0.5));
-    color = mix(color, uGlint, hot * 0.45);
-    color = mix(color, uGlint, smoothstep(0.16, 0.0, cell) * 0.38);
-    float plate = smoothstep(0.42, 0.56, cell) * smoothstep(0.56, 0.42, stream);
-    color = mix(color, uDeep * 0.62, plate * 0.7);
+    color = mix(color, uGlint, hot * 0.22 + smoothstep(0.64, 0.68, stream + bite) * 0.2);
+    color = mix(color, uGlint, smoothstep(0.2, 0.0, cell) * 0.2 + smoothstep(0.09, 0.06, cell + bite * 0.3) * 0.32);
+    float crust = min(cell * 1.15, 1.02 - stream) + bite;
+    float plate = smoothstep(0.5, 0.52, crust);
+    color = mix(color, uDeep * 0.62, plate * 0.72);
+    color = mix(color, uDeep * 0.4, smoothstep(0.62, 0.64, crust) * 0.5);
+    color = mix(color, uGlint, smoothstep(0.455, 0.48, crust) * (1.0 - plate) * 0.45);
     color = mix(color, uGlint * 1.05, smoothstep(0.34, 0.0, vDepth) * 0.75);
     color *= 0.97 + 0.07 * sin(uTime * 1.1 + swell * 14.0);`,
   // Une glace claire, veinée de fêlures, la neige au bord.
@@ -184,8 +281,15 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
   void: `
     float slow = texture2D(uNoise, vWorld * 0.02 + uTime * vec2(0.007, -0.005)).r;
     float mist = texture2D(uNoise, vWorld * 0.035 + slow * 0.6 - uTime * vec2(0.012, 0.007)).r;
-    color = mix(uDeep, uShallow, smoothstep(0.42, 0.78, mist));
-    color = mix(color, uGlint, smoothstep(0.62, 0.85, mist * 0.6 + slow * 0.5) * 0.45);
+    mist += (texture2D(uNoise, vWorld * 0.075 + slow * 0.4 - uTime * vec2(0.01, 0.004)).r - 0.5) * 0.2;
+    color = uDeep;
+    for (int i = 0; i < 4; i++) {
+      float edge = 0.43 + float(i) * 0.085;
+      float inside = smoothstep(edge, edge + 0.008, mist);
+      float hem = inside * smoothstep(edge + 0.028, edge + 0.008, mist);
+      color = mix(color, mix(uShallow, uGlint, float(i) * 0.09), inside * 0.34);
+      color += uShallow * hem * 0.28;
+    }
     vec2 screen = vec2(vWorld.x + vWorld.y, (vWorld.x - vWorld.y) * 0.51) * 0.64;
     vec2 star = fract(screen) - 0.5;
     vec2 id = floor(screen);

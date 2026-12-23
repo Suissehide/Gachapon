@@ -36,6 +36,8 @@ export type BoardTheme = {
   shore: string
   /** Hauteur du terrain au large ; sous le liquide, le plateau est une île. */
   outer: number
+  /** Sol de roche au trait net, sans dégradé : sa lueur au ras du liquide. */
+  rock?: number
   /** Relief du terrain au large. */
   hills: number
   liquid: LiquidKind
@@ -115,6 +117,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
   },
   lava: {
     id: 'lava',
+    rock: 0.7,
     land: ['#45434f', '#66636f'],
     cliff: ['#2b2933', '#4d4854'],
     shore: '#d9582c',
@@ -162,6 +165,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardTheme> = {
   },
   crystal: {
     id: 'crystal',
+    rock: 0.55,
     land: ['#6d5ca6', '#8b78c4'],
     cliff: ['#3b2d6b', '#5f4d99'],
     shore: '#7fd6ea',

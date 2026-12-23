@@ -220,7 +220,6 @@ const pyramid = (): PropModel => {
       ),
     ],
     false,
-    undefined,
     [
       circling(
         'vulture',

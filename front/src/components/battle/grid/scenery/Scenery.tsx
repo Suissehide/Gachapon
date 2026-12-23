@@ -1,6 +1,6 @@
 // Le décor d'un plateau : relief, nappe, végétation et particules. Tout est
 // bâti une fois par plateau, fondu en quelques appels de dessin.
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   AdditiveBlending,
@@ -16,8 +16,9 @@ import {
 
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
+import { framing } from '../framing.ts'
 import { Actors, Life, Mist } from './Life.tsx'
-import { landmarkSpot, type Placement, type Planting, plant } from './layout.ts'
+import { landmarkSpot, type Planting, plant } from './layout.ts'
 import {
   groundedMaterial,
   liquidMaterial,
@@ -25,9 +26,8 @@ import {
   sceneTime,
 } from './materials.ts'
 import { seeded } from './noise.ts'
-import type { PropModel } from './props/shared.ts'
 import { propsOf } from './props.ts'
-import { buildTerrain, groundOf, type Spot } from './terrain.ts'
+import { buildTerrain, groundOf, LIQUID_TOP, type Spot } from './terrain.ts'
 
 /** Profondeur du plateau vu de la caméra, là où la brume peut commencer. */
 const HAZE_START = 74
@@ -64,12 +64,23 @@ export function Scenery({
       world: { board: board.id, theme, land, reach, ground },
       ...buildTerrain(theme, ground, land, reach),
       plantings: plant(board, theme, propsOf(theme.id), ground, land, reach),
-      soilMaterial: groundedMaterial('#ffffff', { grain: 0.2, painted: true }),
+      soilMaterial: groundedMaterial('#ffffff', {
+        grain: theme.rock === undefined ? 0.2 : 0.06,
+        painted: true,
+        ...(theme.rock !== undefined && {
+          rock: { ...theme, level: LIQUID_TOP, glow: theme.rock },
+        }),
+      }),
       liquidMaterial: liquidMaterial(theme.liquid, theme.liquidColors),
       still: groundedMaterial('#ffffff', {
         grain: 0.13,
         scale: 0.4,
         painted: true,
+      }),
+      molten: groundedMaterial('#ffffff', {
+        grain: 0.05,
+        painted: true,
+        molten: true,
       }),
       swaying: groundedMaterial('#ffffff', {
         grain: 0.13,
@@ -92,6 +103,7 @@ export function Scenery({
       scene.soilMaterial.dispose()
       scene.liquidMaterial.dispose()
       scene.still.dispose()
+      scene.molten.dispose()
       scene.swaying.dispose()
       scene.floating.dispose()
     },
@@ -136,20 +148,18 @@ export function Scenery({
         <Grove
           key={`${planting.model.geometry.uuid}-${planting.far}`}
           planting={planting}
+          reach={reach}
           material={
             propsOf(theme.id).afloat?.includes(planting.model)
               ? scene.floating
-              : planting.model.sways
-                ? scene.swaying
-                : scene.still
+              : planting.model.molten
+                ? scene.molten
+                : planting.model.sways
+                  ? scene.swaying
+                  : scene.still
           }
         />
       ))}
-      {scene.plantings.map(({ model, at }) =>
-        model.smoke ? (
-          <Smoke key={model.geometry.uuid} smoke={model.smoke} from={at[0]} />
-        ) : null,
-      )}
       {scene.plantings.map(({ model, at: [[x, y, z, turn, size]] }) =>
         model.moving ? (
           <group
@@ -174,26 +184,35 @@ const dummy = new Object3D()
 /** Toutes les copies d'un modèle, en un seul appel de dessin. */
 function Grove({
   planting: { model, far, at },
+  reach,
   material,
 }: {
   planting: Planting
+  reach: number
   material: Material
 }) {
   const mesh = useRef<InstancedMesh>(null)
+  const size = useThree((state) => state.size)
   useLayoutEffect(() => {
     const m = mesh.current
     if (!m) {
       return
     }
-    at.forEach(([x, y, z, turn, size], i) => {
+    // La caméra ne tourne pas : seul ce qui entre dans le cadre est dessiné.
+    const shown = framing(size.width, size.height, reach)
+    const seen = at.filter(([x, , z, , scale]) =>
+      shown(x, z, model.height * scale),
+    )
+    m.count = seen.length
+    seen.forEach(([x, y, z, turn, scale], i) => {
       dummy.position.set(x, y, z)
       dummy.rotation.set(0, turn, 0)
-      dummy.scale.setScalar(size)
+      dummy.scale.setScalar(scale)
       dummy.updateMatrix()
       m.setMatrixAt(i, dummy.matrix)
     })
     m.instanceMatrix.needsUpdate = true
-  }, [at])
+  }, [at, model, reach, size])
   // L'herbe et les cailloux sont trop petits pour que leur ombre se voie.
   const small = model.height < 0.35
   return (
@@ -207,83 +226,6 @@ function Grove({
       frustumCulled={false}
       raycast={() => null}
     />
-  )
-}
-
-const PUFFS = 26
-
-/** Une fumée qui monte en s'élargissant : cratère, cheminée. */
-function Smoke({
-  smoke: { at, size, color },
-  from: [x, y, z, turn, scale],
-}: {
-  smoke: NonNullable<PropModel['smoke']>
-  from: Placement
-}) {
-  const points = useMemo(() => {
-    const geometry = new BufferGeometry()
-    const seeds = Float32Array.from({ length: PUFFS * 3 }, (_, i) =>
-      i % 3 === 1 ? Math.floor(i / 3) / PUFFS : Math.random(),
-    )
-    geometry.setAttribute('position', new Float32BufferAttribute(seeds, 3))
-    const material = new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        uColor: { value: new Color(color) },
-        uScale: { value: 1 },
-        uSize: { value: size },
-      },
-      vertexShader: `
-        uniform float uTime, uScale, uSize;
-        varying float vFade;
-        varying float vTone;
-        void main() {
-          float age = fract(position.y + uTime * 0.07);
-          float wide = age * uSize;
-          vec3 at = vec3(
-            (position.x - 0.5) * (0.3 + wide * 0.9) + age * age * uSize * 0.9,
-            age * uSize * 1.9,
-            (position.z - 0.5) * (0.3 + wide * 0.9));
-          vFade = smoothstep(0.0, 0.12, age) * smoothstep(1.0, 0.3, age);
-          vTone = 0.8 + position.x * 0.35;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
-          gl_PointSize = uScale * uSize * (0.35 + age * 0.85);
-        }`,
-      fragmentShader: `
-        uniform vec3 uColor;
-        varying float vFade;
-        varying float vTone;
-        void main() {
-          float d = length(gl_PointCoord - 0.5) * 2.0;
-          gl_FragColor = vec4(uColor * vTone, smoothstep(1.0, 0.1, d) * vFade * 0.4);
-          #include <colorspace_fragment>
-        }`,
-    })
-    material.uniforms.uTime = sceneTime
-    return { geometry, material }
-  }, [color, size])
-  useEffect(
-    () => () => {
-      points.geometry.dispose()
-      points.material.dispose()
-    },
-    [points],
-  )
-  useFrame(({ camera, viewport }) => {
-    points.material.uniforms.uScale.value = camera.zoom * viewport.dpr
-  })
-  return (
-    <group position={[x, y, z]} rotation-y={turn} scale={scale}>
-      <points
-        position={[...at]}
-        geometry={points.geometry}
-        material={points.material}
-        renderOrder={2}
-        frustumCulled={false}
-        raycast={() => null}
-      />
-    </group>
   )
 }
 

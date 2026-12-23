@@ -35,8 +35,8 @@ export type PropModel = {
   far?: BufferGeometry
   /** Pièces mobiles, posées dans le repère du modèle : ailes d'un moulin. */
   moving?: Actor[]
-  /** Une fumée qui monte de ce point du modèle. */
-  smoke?: { at: readonly [number, number, number]; size: number; color: string }
+  /** Sa lueur est une coulée de lave, découpée net dans la roche. */
+  molten?: boolean
 }
 
 export type PropSet = {
@@ -60,9 +60,8 @@ export const model = (
   height: number,
   parts: BufferGeometry[],
   sways = false,
-  smoke?: PropModel['smoke'],
   moving?: Actor[],
-): PropModel => ({ geometry: fuse(parts), height, sways, smoke, moving })
+): PropModel => ({ geometry: fuse(parts), height, sways, moving })
 
 export const TAU = Math.PI * 2
 export const ring = (n: number, r: number, phase = 0) =>

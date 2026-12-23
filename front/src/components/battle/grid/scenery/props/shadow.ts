@@ -314,7 +314,6 @@ const chapel = (): PropModel => {
       ...candles(tx + 0.5, 1.02),
     ],
     false,
-    undefined,
     [
       // Des chauves-souris autour du clocher.
       circling(

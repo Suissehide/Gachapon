@@ -1,4 +1,5 @@
-import { blob, limb, rock, shard } from '../modeling.ts'
+import { crag } from '../carving.ts'
+import { blob, limb, shard } from '../modeling.ts'
 import {
   boulder,
   crystals,
@@ -104,9 +105,11 @@ export const crystal = (): PropSet => ({
     4.4,
     [
       ...ring(8, 1.35).map(([x, z], i) =>
-        rock(0.7 + (i % 3) * 0.16, i + 4, {
+        crag(0.78 + (i % 3) * 0.17, i + 4, {
           color: '#33265f',
-          top: '#7f6cc0',
+          top: '#9a86dc',
+          detail: 12,
+          cracks: 4,
           at: [x, 0.1, z],
         }),
       ),
@@ -124,7 +127,6 @@ export const crystal = (): PropSet => ({
       ),
     ],
     false,
-    undefined,
     [
       {
         id: 'orbit',

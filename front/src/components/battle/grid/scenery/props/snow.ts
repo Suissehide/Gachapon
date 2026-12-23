@@ -1,6 +1,7 @@
 import { ConeGeometry } from 'three'
 
 import { blob, box, isFine, limb, paint, shard } from '../modeling.ts'
+import { plume } from './plume.ts'
 import {
   BARK,
   boulder,
@@ -131,7 +132,16 @@ const cabin = (): PropModel => {
       ),
     ],
     false,
-    { at: [0.6, 2.75, -0.35], size: 0.8, color: '#e9f0f6' },
+    [
+      plume('plume', 9, [0.6, 2.7, -0.35], {
+        seed: 4,
+        paint: { color: '#a9bccd', top: '#ffffff', glow: 0.12 },
+        rise: 1.7,
+        drift: [1.5, 0.35],
+        size: 0.42,
+        speed: 0.075,
+      }),
+    ],
   )
 }
 
