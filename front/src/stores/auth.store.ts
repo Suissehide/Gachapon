@@ -26,6 +26,8 @@ export type AuthUser = {
   banner: string | null
   skillPoints: number
   prestigeRank: number
+  /** Machine de tirage choisie ; `null` : celle de base. */
+  machine: string | null
   pendingRewardsCount: number
   skillTreeResetNoticePending: boolean
   prestigeGiftNoticePending: boolean

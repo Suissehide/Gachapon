@@ -1,0 +1,13 @@
+{
+  "title": "Machines",
+  "subtitle": "Pick the machine for your pulls. The odds are the same on all of them.",
+  "open": "Machines",
+  "base": "Gashapon",
+  "goToShop": "See in shop",
+  "new": "New",
+  "choose": "Pick the {{name}} machine",
+  "apiTitles": {
+    "load": "Couldn't load the machines",
+    "select": "Couldn't change your machine"
+  }
+}

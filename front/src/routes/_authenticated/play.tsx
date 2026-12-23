@@ -31,8 +31,10 @@ import {
 } from '../../components/machine/capsule/capsuleConfig'
 import type { MachineStageHandle } from '../../components/machine/MachineStage'
 import { MachineStage } from '../../components/machine/MachineStage'
+import { ownMachineId } from '../../components/machine/machineRegistry'
 import { PullRecap } from '../../components/machine/reveal/PullRecap'
 import { RevealGrid } from '../../components/machine/reveal/RevealGrid'
+import { MachinePicker } from '../../components/machines/MachinePicker.tsx'
 import { AchievementsCard } from '../../components/play/AchievementsCard.tsx'
 import { activeBoostsOf, BoostCard } from '../../components/play/BoostCard.tsx'
 import { LevelCard } from '../../components/play/LevelCard.tsx'
@@ -478,6 +480,7 @@ function Play() {
 
   // Étoile filante astrale, coupée en reduced motion
   const username = useAuthStore((s) => s.user?.username ?? '')
+  const machineId = useAuthStore((s) => ownMachineId(s.user?.machine))
   const { toast } = useToast()
   const qc = useQueryClient()
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
@@ -899,6 +902,7 @@ function Play() {
         {/* Machine + actions */}
         <div className="order-1 flex flex-col items-center lg:order-2 lg:self-center">
           <div className="relative flex min-h-[280px] w-full flex-col items-center justify-end lg:min-h-[400px]">
+            <MachinePicker busy={phase !== 'idle' || pullPending} />
             <PlayFloatingControls
               soundOn={soundOn === 'true'}
               onToggleSound={toggleSound}
@@ -929,6 +933,7 @@ function Play() {
                 <MachineStage
                   key={machineRun}
                   ref={machineRef}
+                  machine={machineId}
                   capsuleKind={capsuleKind}
                   paused={inPullCycleFullscreen && !machineLingers}
                 />

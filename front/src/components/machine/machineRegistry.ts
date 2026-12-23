@@ -24,6 +24,13 @@ export const MACHINE_IDS = [
 ] as const
 export type MachineId = (typeof MACHINE_IDS)[number]
 
+/**
+ * Machine à montrer pour le choix enregistré du joueur : celle de base si rien
+ * n'est choisi, ou si le code n'est pas connu de cette version du front.
+ */
+export const ownMachineId = (code: string | null | undefined): MachineId =>
+  MACHINE_IDS.find((id) => id === code && id !== 'none') ?? 'gashapon'
+
 type MachineComponent = LazyExoticComponent<
   ForwardRefExoticComponent<MachineProps & RefAttributes<MachineHandle>>
 >

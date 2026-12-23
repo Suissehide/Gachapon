@@ -5,6 +5,7 @@ import * as THREE from 'three'
 
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
 import type { CapsuleKind } from './capsule/capsuleConfig'
+import { MachineFallback } from './MachineFallback'
 import { MACHINE_REGISTRY, type MachineId } from './machineRegistry'
 import { StudioLights } from './StudioLights'
 import { CAMERA_TARGET, type MachineHandle } from './type/shared/machineRun'
@@ -20,6 +21,7 @@ export const MachineStage = forwardRef<
   { machine?: MachineId; capsuleKind?: CapsuleKind; paused?: boolean }
 >(({ machine = 'gashapon', capsuleKind = 'classic', paused = false }, ref) => {
   const Machine = MACHINE_REGISTRY[machine].component
+  const BaseMachine = MACHINE_REGISTRY.gashapon.component
   const machineRef = useRef<MachineHandle>(null)
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
 
@@ -55,7 +57,16 @@ export const MachineStage = forwardRef<
         shadow-radius={5}
       />
       <Suspense fallback={null}>
-        {Machine && <Machine ref={machineRef} capsuleKind={capsuleKind} />}
+        <MachineFallback
+          key={machine}
+          fallback={
+            BaseMachine && (
+              <BaseMachine ref={machineRef} capsuleKind={capsuleKind} />
+            )
+          }
+        >
+          {Machine && <Machine ref={machineRef} capsuleKind={capsuleKind} />}
+        </MachineFallback>
       </Suspense>
       <OrbitControls
         makeDefault

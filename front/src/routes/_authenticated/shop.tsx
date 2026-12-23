@@ -16,6 +16,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { ELEMENT_CAPSULE_KINDS } from '../../components/machine/capsule/capsuleConfig'
+import { MachineTile } from '../../components/machines/MachineTile.tsx'
 import { NotificationBadge } from '../../components/notifications/NotificationBadge.tsx'
 import { CapsuleSwatch } from '../../components/shared/CapsuleSwatch'
 import { PageHeader } from '../../components/shared/PageHeader'
@@ -36,12 +37,9 @@ import { useToast } from '../../hooks/useToast'
 import { cn } from '../../libs/utils.ts'
 import { useBuyDailyShopItem, useDailyShop } from '../../queries/useDailyShop'
 import { useCometCapsule } from '../../queries/useGacha'
+import { useMachines } from '../../queries/useMachines.ts'
 import type { ShopItem } from '../../queries/useShop'
-import {
-  useBuyItem,
-  useOwnedMachines,
-  useShopItems,
-} from '../../queries/useShop'
+import { useBuyItem, useShopItems } from '../../queries/useShop'
 import { usePurchaseWishlist, useWishlist } from '../../queries/useWishlist'
 import { useAuthStore } from '../../stores/auth.store'
 
@@ -508,7 +506,8 @@ function TokensTab({ items, buy }: { items: ShopItem[]; buy: BuyState }) {
         </ShopSection>
       )}
 
-      <OtherItemsSection items={items} types={['BOOST', 'MACHINE']} buy={buy} />
+      <OtherItemsSection items={items} types={['BOOST']} buy={buy} />
+      <MachinesSection items={items} buy={buy} />
     </>
   )
 }
@@ -644,13 +643,12 @@ function EnergySection({
   )
 }
 
-// ── Autres articles : boosts et machines (Jetons), cosmétiques (Cartes) ─────
+// ── Autres articles : boosts (Jetons), cosmétiques (Cartes) ─────────────────
 
-type OtherType = 'BOOST' | 'MACHINE' | 'COSMETIC'
+type OtherType = 'BOOST' | 'COSMETIC'
 
 const OTHER_ICONS: Record<OtherType, ReactNode> = {
   BOOST: <Sparkles className="h-4 w-4 text-secondary" />,
-  MACHINE: <Cog className="h-4 w-4 text-primary" />,
   COSMETIC: <Package className="h-4 w-4 text-accent" />,
 }
 
@@ -664,8 +662,6 @@ function OtherItemsSection({
   buy: BuyState
 }) {
   const { t } = useTranslation('shop')
-  const { data: machinesData } = useOwnedMachines()
-  const ownedMachineIds = machinesData?.machineIds ?? []
   return (
     <>
       {types.map((type) => {
@@ -681,26 +677,67 @@ function OtherItemsSection({
             aside={<ItemCountAside count={typeItems.length} />}
           >
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {typeItems.map((item) => {
-                const machineId = (item.value as { machineId?: string } | null)
-                  ?.machineId
-                return (
-                  <StaticShopCard
-                    key={item.id}
-                    item={item}
-                    colorClass="border-primary/30 bg-primary/5"
-                    buy={buy}
-                    owned={
-                      machineId ? ownedMachineIds.includes(machineId) : false
-                    }
-                  />
-                )
-              })}
+              {typeItems.map((item) => (
+                <StaticShopCard
+                  key={item.id}
+                  item={item}
+                  colorClass="border-primary/30 bg-primary/5"
+                  buy={buy}
+                />
+              ))}
             </div>
           </ShopSection>
         )
       })}
     </>
+  )
+}
+
+// ── Onglet Jetons : machines de tirage ──────────────────────────────────────
+
+const machineOfItem = (item: ShopItem) =>
+  item.type === 'MACHINE'
+    ? (item.value as { machineId?: string } | null)?.machineId
+    : undefined
+
+function MachinesSection({ items, buy }: { items: ShopItem[]; buy: BuyState }) {
+  const { t } = useTranslation('shop')
+  const { data } = useMachines()
+  const offers = items
+    .filter((item) => item.type === 'MACHINE')
+    .sort(byCost)
+    .flatMap((item) => {
+      const machine = data?.machines.find((m) => m.code === machineOfItem(item))
+      return machine ? [{ item, machine }] : []
+    })
+  if (offers.length === 0) {
+    return null
+  }
+  return (
+    <ShopSection
+      icon={<Cog className="h-4 w-4 text-primary" />}
+      title={t('shop:typeLabels.MACHINE')}
+      aside={<ItemCountAside count={offers.length} />}
+    >
+      <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+        {offers.map(({ item, machine }) => (
+          <MachineTile
+            key={item.id}
+            code={machine.code}
+            name={machine.name}
+            hint={item.description}
+            action={
+              <StaticShopCardAction
+                item={item}
+                buy={buy}
+                owned={machine.owned}
+                className="w-full"
+              />
+            }
+          />
+        ))}
+      </div>
+    </ShopSection>
   )
 }
 
@@ -933,16 +970,23 @@ function StaticShopCardAction({
   buy,
   owned,
   capReached,
+  className,
 }: {
   item: ShopItem
   buy: BuyState
   owned?: boolean
   capReached?: boolean
+  className?: string
 }) {
   const { t } = useTranslation('shop')
   if (owned) {
     return (
-      <Button size="price" variant="secondary" disabled className="gap-1.5">
+      <Button
+        size="price"
+        variant="secondary"
+        disabled
+        className={cn('gap-1.5', className)}
+      >
         <Check className="h-3.5 w-3.5" />
         {t('shop:staticCard.owned')}
       </Button>
@@ -950,7 +994,12 @@ function StaticShopCardAction({
   }
   if (!SUPPORTED_TYPES.has(item.type)) {
     return (
-      <Button size="price" variant="secondary" disabled className="gap-1.5">
+      <Button
+        size="price"
+        variant="secondary"
+        disabled
+        className={cn('gap-1.5', className)}
+      >
         <Lock className="h-3.5 w-3.5" />
         {t('shop:staticCard.comingSoon')}
       </Button>
@@ -958,7 +1007,12 @@ function StaticShopCardAction({
   }
   if (capReached && buy.boughtId !== item.id) {
     return (
-      <Button size="price" variant="secondary" disabled className="gap-1.5">
+      <Button
+        size="price"
+        variant="secondary"
+        disabled
+        className={cn('gap-1.5', className)}
+      >
         <Clock className="h-3.5 w-3.5" />
         {t('shop:apiTitles.dailyLimitTitle')}
       </Button>
@@ -973,6 +1027,7 @@ function StaticShopCardAction({
       bought={buy.boughtId === item.id}
       disabled={funds < item.cost}
       onClick={() => buy.onBuy(item)}
+      className={className}
     />
   )
 }
@@ -981,13 +1036,11 @@ function StaticShopCard({
   item,
   colorClass,
   buy,
-  owned,
   capReached,
 }: {
   item: ShopItem
   colorClass: string
   buy: BuyState
-  owned?: boolean
   capReached?: boolean
 }) {
   const { t } = useTranslation('shop')
@@ -1009,12 +1062,7 @@ function StaticShopCard({
         )}
       </div>
       <div className="mt-auto flex justify-end">
-        <StaticShopCardAction
-          item={item}
-          buy={buy}
-          owned={owned}
-          capReached={capReached}
-        />
+        <StaticShopCardAction item={item} buy={buy} capReached={capReached} />
       </div>
     </OfferBlock>
   )
