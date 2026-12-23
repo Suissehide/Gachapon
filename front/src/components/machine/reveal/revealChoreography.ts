@@ -21,6 +21,19 @@ const SPOTLIGHT_RANK = EFFECT_RANK.EPIC
 // Accélération au clic : chaque carte se voit encore tourner
 const HURRY = 2.5
 
+// Dans un lot, seule la meilleure carte a droit au spectacle entier, en dernier.
+// Les autres jouent la même explosion sur place, en plus vif (`pace`), et la
+// suivante part `next` secondes après, pendant que la lumière retombe encore.
+const COMPACT: Record<EffectKey, { pace: number; next: number }> = {
+  COMMON: { pace: 1, next: 0.18 },
+  UNCOMMON: { pace: 1, next: 0.26 },
+  RARE: { pace: 1.4, next: 0.5 },
+  EPIC: { pace: 1.6, next: 0.65 },
+  BRILLIANT: { pace: 1.6, next: 0.8 },
+  LEGENDARY: { pace: 1.5, next: 1.05 },
+  HOLOGRAPHIC: { pace: 1.6, next: 0.9 },
+}
+
 // Taille des cartes 3D quand la capsule rend la main à la grille
 const HANDOFF_WIDTH = 256
 
@@ -48,6 +61,8 @@ type Cast = {
   audio: () => typeof capsuleAudio | null
   /** La face vient d'apparaître */
   onFace: () => void
+  /** Plus de 1 : version courte, dans un lot */
+  pace: number
 }
 
 type Timeline = gsap.core.Timeline
@@ -181,7 +196,7 @@ function ignite(tl: Timeline, c: Cast, o: Fuse): Box {
   tl.call(
     () => {
       fx.charge(live, o.colors, build, o.power)
-      c.audio()?.play('charge', build, o.power)
+      c.audio()?.play('charge', build / c.pace, o.power)
     },
     undefined,
     0,
@@ -295,7 +310,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.crackle(live, '#60a5fa', open - 0.1)
-        c.audio()?.play('static', open - 0.14)
+        c.audio()?.play('static', (open - 0.14) / c.pace)
       },
       undefined,
       0.05,
@@ -342,7 +357,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.sigil(box, VIOLET, { open, duration: open + 2.6, radius })
-        c.audio()?.play('sigil', open - 0.09)
+        c.audio()?.play('sigil', (open - 0.09) / c.pace)
       },
       undefined,
       0,
@@ -378,7 +393,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(() => {
       fx.ribbons(box, DIAMOND, 0.95, 3.4)
       fx.swell(box, '#fbbf24', 0.95, 0.8)
-      c.audio()?.play('ribbons', 0.8)
+      c.audio()?.play('ribbons', 0.8 / c.pace)
     })
     tl.to(
       card.mover,
@@ -442,7 +457,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.sunrise(live, GOLD, open - still - 0.09)
-        c.audio()?.play('sunrise', open - still - 0.09)
+        c.audio()?.play('sunrise', (open - still - 0.09) / c.pace)
       },
       undefined,
       0,
@@ -514,7 +529,7 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.call(
       () => {
         fx.prism(box, { open, duration: open + 1.9, reach: screen * 0.6 })
-        c.audio()?.play('beam', open)
+        c.audio()?.play('beam', open / c.pace)
       },
       undefined,
       0,
@@ -634,14 +649,14 @@ function dealCards(cards: CardNodes[]): Timeline {
  *  derniers feux de l'effet : à l'appelant de la rabaisser. */
 function playCard(
   key: EffectKey,
-  cast: Omit<Cast, 'box' | 'spin'>,
+  cast: Omit<Cast, 'box' | 'spin' | 'pace'>,
   veil: HTMLElement,
-  alone: boolean,
+  o: { alone: boolean; full: boolean; onNext: () => void },
 ): Timeline {
   const { card } = cast
   const tl = gsap.timeline()
   const rect = card.slot.getBoundingClientRect()
-  const spotlight = !alone && EFFECT_RANK[key] >= SPOTLIGHT_RANK
+  const spotlight = !o.alone && o.full && EFFECT_RANK[key] >= SPOTLIGHT_RANK
   const width = spotlight
     ? Math.min(280, window.innerWidth * 0.6, window.innerHeight * 0.4)
     : rect.width
@@ -653,7 +668,7 @@ function playCard(
   }
   tl.set(card.mover, { zIndex: 30 })
   if (spotlight) {
-    tl.to(veil, { opacity: 1, duration: 0.3 })
+    tl.to(veil, { opacity: 1, duration: 0.3, overwrite: 'auto' })
     tl.to(
       card.mover,
       {
@@ -665,17 +680,21 @@ function playCard(
       '<',
     )
   }
-  const act = gsap.timeline()
+  const { pace, next } = o.full ? { pace: 1, next: undefined } : COMPACT[key]
+  const act = gsap.timeline().timeScale(pace)
   ACTS[key](act, {
     ...cast,
+    fx: cast.fx.paced(pace),
+    pace,
     box,
     spin: { deg: 0 },
     // Une petite carte secoue moins l'écran
     shake: (amplitude) => cast.shake(amplitude * Math.min(1, width / 256)),
   })
   tl.add(act)
+  tl.call(o.onNext, undefined, next)
   if (spotlight) {
-    tl.to(veil, { opacity: 0, duration: 0.4 })
+    tl.to(veil, { opacity: 0, duration: 0.4, overwrite: 'auto' }, '<')
     tl.to(
       card.mover,
       { x: 0, y: 0, scale: 1, duration: 0.45, ease: 'power3.inOut' },
@@ -715,81 +734,109 @@ type RevealShow = {
   onDone: () => void
 }
 
-/** Distribue la pile puis retourne les cartes une à une. */
+/** Distribue la pile puis retourne les cartes l'une après l'autre. */
 export function playReveal(show: RevealShow): {
   hurry: () => void
   cancel: () => void
 } {
   const { cards, effects, queue, fx, stage, veil, onFace, onDone } = show
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  let running: gsap.core.Animation
+  // La dernière de la file, donc la plus rare
+  const best = queue.current[queue.current.length - 1]
+  // Plusieurs cartes d'un lot se terminent pendant que la suivante commence
+  const running = new Set<gsap.core.Animation>()
   let speed = 1
-  let onStage: CardNodes | null = null
+  const onStage = new Set<CardNodes>()
+
+  const run = (animation: gsap.core.Animation, then?: () => void) => {
+    running.add(animation)
+    animation.timeScale(speed).eventCallback('onComplete', () => {
+      running.delete(animation)
+      then?.()
+      if (running.size === 0) {
+        onDone()
+      }
+    })
+  }
+  const wait = (seconds: number, then: () => void) =>
+    run(gsap.to({}, { duration: seconds }), then)
 
   const turn = (idx: number) => {
     const card = cards[idx]
     if (reduced) {
       showFace(card)
       onFace(idx)
-      running = gsap.delayedCall(0.25, next)
+      wait(0.25, next)
       return
     }
-    running = playCard(
-      effects[idx],
-      {
-        card,
-        fx,
-        shake: (amplitude) => shakeElement(stage, amplitude),
-        audio: () => (speed === 1 ? capsuleAudio : null),
-        onFace: () => {
-          if (speed > 1) {
-            capsuleAudio.hush()
-            capsuleAudio.play('flip')
-          }
-          onFace(idx)
+    run(
+      playCard(
+        effects[idx],
+        {
+          card,
+          fx,
+          shake: (amplitude) => shakeElement(stage, amplitude),
+          audio: () => (speed === 1 ? capsuleAudio : null),
+          onFace: () => {
+            if (speed > 1) {
+              capsuleAudio.hush()
+              capsuleAudio.play('flip')
+            }
+            onFace(idx)
+          },
         },
-      },
-      veil,
-      cards.length === 1,
+        veil,
+        { alone: cards.length === 1, full: idx === best, onNext: next },
+      ),
     )
-      .eventCallback('onComplete', next)
-      .timeScale(speed)
   }
 
   const next = () => {
     const idx = queue.current.shift()
     if (idx === undefined) {
-      onDone()
       return
     }
-    if (onStage) {
-      onStage.mover.style.zIndex = ''
+    const card = cards[idx]
+    if (idx === best) {
+      for (const { mover } of onStage) {
+        mover.style.zIndex = ''
+      }
     }
-    onStage = cards[idx]
+    onStage.add(card)
     // Grand lot sur petit écran : la carte vient d'abord sous les yeux
-    const rect = onStage.slot.getBoundingClientRect()
+    const rect = card.slot.getBoundingClientRect()
     if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
       turn(idx)
       return
     }
-    onStage.slot.scrollIntoView({
-      block: 'center',
-      behavior: reduced ? 'auto' : 'smooth',
+    // La précédente a le temps d'être lue avant que l'écran ne bouge
+    wait(reduced || running.size === 0 ? 0.01 : 0.4, () => {
+      card.slot.scrollIntoView({
+        block: 'center',
+        behavior: reduced ? 'auto' : 'smooth',
+      })
+      wait(reduced ? 0.01 : 0.45, () => turn(idx))
     })
-    running = gsap.delayedCall(reduced ? 0 : 0.45, () => turn(idx))
   }
 
-  running = reduced
-    ? gsap.delayedCall(0.4, next)
-    : dealCards(cards).eventCallback('onComplete', next)
+  if (reduced) {
+    wait(0.4, next)
+  } else {
+    run(dealCards(cards), next)
+  }
   return {
     hurry: () => {
       speed = HURRY
-      running.timeScale(speed)
+      for (const animation of running) {
+        animation.timeScale(speed)
+      }
       fx.hurry(speed)
     },
     cancel: () => {
-      running.kill()
+      for (const animation of running) {
+        animation.kill()
+      }
+      running.clear()
     },
   }
 }

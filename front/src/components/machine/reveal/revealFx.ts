@@ -42,6 +42,7 @@ export const BLEED = 40
 export class RevealFx {
   private active = new Set<{ layer: Layer; p: number; draw: Draw; d: number }>()
   private speed = 1
+  private pace = 1
   private layers: Record<Layer, CanvasRenderingContext2D | null>
   private dirty = false
 
@@ -97,6 +98,11 @@ export class RevealFx {
     }
   }
 
+  /** Le même moteur, dont les effets lancés d'ici passent plus vite */
+  paced(pace: number): RevealFx {
+    return Object.assign(Object.create(this), { pace })
+  }
+
   /** Accélère les effets en cours et à venir */
   hurry(speed: number) {
     this.speed = speed
@@ -117,7 +123,7 @@ export class RevealFx {
         ease: 'none',
         onComplete: () => this.active.delete(e),
       })
-      .timeScale(this.speed)
+      .timeScale(Math.max(this.speed, this.pace))
   }
 
   // ── Lumières ─────────────────────────────────────────────────────────────
