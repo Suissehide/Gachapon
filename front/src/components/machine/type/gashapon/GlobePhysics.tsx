@@ -14,7 +14,7 @@ import {
   MINI_CAPSULE_RADIUS,
 } from '../../capsule/capsuleConfig'
 import { MiniCapsule } from '../../capsule/MiniCapsule'
-import { GLOBE_R, GLOBE_Y, type MachineAnim } from './machineAnim'
+import type { MachineAnim, Tank } from './machineAnim'
 
 export type GlobeCapsule = {
   id: string
@@ -23,48 +23,77 @@ export type GlobeCapsule = {
   color: string
 }
 
-// Paroi du globe : maillage sphérique fixe, fond aplati au niveau de la
+// Le verre a une épaisseur ; le fond d'une boule est aplati au niveau de la
 // trémie, pour que les capsules reposent en cuvette.
-const WALL_R = GLOBE_R - 0.012
-const FLOOR_Y = -0.4
+const GLASS = 0.012
+const BOWL = 0.77
 
-function wallMesh(): [Float32Array, Uint32Array] {
-  const sphere = new THREE.SphereGeometry(WALL_R, 24, 18)
-  const position = sphere.attributes.position
-  const vertices = new Float32Array(position.count * 3)
-  for (let i = 0; i < position.count; i++) {
-    vertices[i * 3] = position.getX(i)
-    vertices[i * 3 + 1] = Math.max(FLOOR_Y, position.getY(i))
-    vertices[i * 3 + 2] = position.getZ(i)
+function wallGeometry({ r, height, square }: Tank): THREE.BufferGeometry {
+  const wall = r - GLASS
+  if (!height) {
+    const sphere = new THREE.SphereGeometry(wall, 24, 18)
+    const position = sphere.attributes.position
+    for (let i = 0; i < position.count; i++) {
+      position.setY(i, Math.max(-r * BOWL, position.getY(i)))
+    }
+    return sphere
   }
-  const indices = Uint32Array.from(sphere.index?.array ?? [])
-  sphere.dispose()
+  return square
+    ? new THREE.BoxGeometry(wall * 2, height, wall * 2)
+    : new THREE.CylinderGeometry(wall, wall, height, 24)
+}
+
+function wallMesh(tank: Tank): [Float32Array, Uint32Array] {
+  const geometry = wallGeometry(tank)
+  const vertices = Float32Array.from(geometry.attributes.position.array)
+  const indices = Uint32Array.from(geometry.index?.array ?? [])
+  geometry.dispose()
   return [vertices, indices]
 }
 
+// Ramène un point (relatif au centre) là où une capsule tient dans la cuve
+function clampInside(p: THREE.Vector3, { r, height, square }: Tank) {
+  const max = r - GLASS - MINI_CAPSULE_RADIUS + 0.015
+  if (!height) {
+    return p.clampLength(0, max)
+  }
+  const half = height / 2 - MINI_CAPSULE_RADIUS + 0.015
+  p.y = THREE.MathUtils.clamp(p.y, -half, half)
+  if (square) {
+    p.x = THREE.MathUtils.clamp(p.x, -max, max)
+    p.z = THREE.MathUtils.clamp(p.z, -max, max)
+    return p
+  }
+  const k = Math.min(1, max / Math.max(1e-6, Math.hypot(p.x, p.z)))
+  p.x *= k
+  p.z *= k
+  return p
+}
+
+const here = new THREE.Vector3()
+const inside = new THREE.Vector3()
+
 // Filet de sécurité : une capsule qui traverse le maillage est ramenée à
 // l'intérieur et perd sa vitesse sortante.
-const MAX_R = WALL_R - MINI_CAPSULE_RADIUS + 0.015
-
-function confine(body: RapierRigidBody) {
+function confine(body: RapierRigidBody, tank: Tank) {
   const p = body.translation()
-  const y = p.y - GLOBE_Y
-  const dist = Math.hypot(p.x, y, p.z)
-  if (dist <= MAX_R) {
+  here.set(p.x, p.y - tank.y, p.z)
+  clampInside(inside.copy(here), tank)
+  const normal = here.sub(inside)
+  if (normal.lengthSq() < 1e-10) {
     return
   }
-  const nx = p.x / dist
-  const ny = y / dist
-  const nz = p.z / dist
-  body.setTranslation(
-    { x: nx * MAX_R, y: ny * MAX_R + GLOBE_Y, z: nz * MAX_R },
-    true,
-  )
+  normal.normalize()
+  body.setTranslation({ x: inside.x, y: inside.y + tank.y, z: inside.z }, true)
   const v = body.linvel()
-  const out = v.x * nx + v.y * ny + v.z * nz
+  const out = v.x * normal.x + v.y * normal.y + v.z * normal.z
   if (out > 0) {
     body.setLinvel(
-      { x: v.x - out * nx, y: v.y - out * ny, z: v.z - out * nz },
+      {
+        x: v.x - out * normal.x,
+        y: v.y - out * normal.y,
+        z: v.z - out * normal.z,
+      },
       true,
     )
   }
@@ -114,7 +143,9 @@ function jiggle(body: RapierRigidBody, strength: number) {
 function Stirrer({
   bodies,
   anim,
+  tank,
 }: {
+  tank: Tank
   bodies: React.RefObject<Map<string, RapierRigidBody>>
   anim: MachineAnim
 }) {
@@ -130,7 +161,7 @@ function Stirrer({
 
     let i = 0
     for (const body of bodies.current.values()) {
-      confine(body)
+      confine(body, tank)
       if (anim.swirl > 0.01) {
         swirlBody(body, i, anim.swirl, clock.elapsedTime, Math.min(delta, 0.05))
       } else if (shake > 0) {
@@ -148,7 +179,9 @@ export function GlobePhysics({
   swallowed,
   kind,
   anim,
+  tank,
 }: {
+  tank: Tank
   capsules: GlobeCapsule[]
   /** Capsule avalée : masquée, son corps reste en place dans la physique. */
   swallowed: GlobeCapsule | null
@@ -156,14 +189,14 @@ export function GlobePhysics({
   anim: MachineAnim
 }) {
   const bodies = useRef(new Map<string, RapierRigidBody>())
-  const wall = useMemo(wallMesh, [])
+  const wall = useMemo(() => wallMesh(tank), [tank])
 
   return (
     <Physics gravity={[0, -9.81, 0]}>
       <RigidBody
         type="fixed"
         colliders={false}
-        position={[0, GLOBE_Y, 0]}
+        position={[0, tank.y, 0]}
         friction={0.4}
       >
         <TrimeshCollider args={wall} />
@@ -190,7 +223,7 @@ export function GlobePhysics({
           </group>
         </RigidBody>
       ))}
-      <Stirrer bodies={bodies} anim={anim} />
+      <Stirrer bodies={bodies} anim={anim} tank={tank} />
     </Physics>
   )
 }

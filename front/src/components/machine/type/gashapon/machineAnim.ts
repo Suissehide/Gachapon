@@ -20,6 +20,16 @@ export function createMachineAnim(): MachineAnim {
 export const GLOBE_Y = 0.55
 export const GLOBE_R = 0.52
 
+/** Volume où dorment les capsules, centré en `y` : une boule, ou avec
+ *  `height` un cylindre, une boîte carrée si `square`. */
+export type Tank = {
+  y: number
+  r: number
+  height?: number
+  square?: boolean
+  count?: number
+}
+
 // Renflement local (0..1) d'une partie de la machine au passage de la capsule
 export function bulgeAt(gulp: number, at: number): number {
   return Math.exp(-(((gulp - at) / 0.2) ** 2))

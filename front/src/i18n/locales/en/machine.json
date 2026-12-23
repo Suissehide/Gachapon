@@ -8,13 +8,25 @@
       "name": "Gashapon",
       "description": "The classic capsule machine"
     },
+    "station": {
+      "name": "Station",
+      "description": "Japanese column with a square window"
+    },
+    "diner": {
+      "name": "Diner",
+      "description": "Mint, chrome and 50s neon"
+    },
+    "cat": {
+      "name": "Cat",
+      "description": "A greedy cat with a belly full of capsules"
+    },
+    "clear": {
+      "name": "See-through",
+      "description": "Clear shell, gears on show"
+    },
     "claw": {
       "name": "Claw Machine",
       "description": "It aims, dives and brings back your capsule"
-    },
-    "observatory": {
-      "name": "Observatory",
-      "description": "Capsules circle like planets"
     },
     "greenhouse": {
       "name": "Greenhouse",

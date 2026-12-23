@@ -13,8 +13,11 @@ import type { MachineHandle, MachineProps } from './type/shared/machineRun'
 export const MACHINE_IDS = [
   'none',
   'gashapon',
+  'station',
+  'diner',
+  'cat',
+  'clear',
   'claw',
-  'observatory',
   'greenhouse',
   'arcade',
   'clockwork',
@@ -40,11 +43,20 @@ const COMPONENTS: Record<MachineId, MachineComponent | null> = {
   gashapon: lazy(async () => ({
     default: (await import('./type/GashaponMachine')).GashaponMachine,
   })),
+  station: lazy(async () => ({
+    default: (await import('./type/StationMachine')).StationMachine,
+  })),
+  diner: lazy(async () => ({
+    default: (await import('./type/DinerMachine')).DinerMachine,
+  })),
+  cat: lazy(async () => ({
+    default: (await import('./type/CatMachine')).CatMachine,
+  })),
+  clear: lazy(async () => ({
+    default: (await import('./type/ClearMachine')).ClearMachine,
+  })),
   claw: lazy(async () => ({
     default: (await import('./type/ClawMachine')).ClawMachine,
-  })),
-  observatory: lazy(async () => ({
-    default: (await import('./type/ObservatoryMachine')).ObservatoryMachine,
   })),
   greenhouse: lazy(async () => ({
     default: (await import('./type/GreenhouseMachine')).GreenhouseMachine,

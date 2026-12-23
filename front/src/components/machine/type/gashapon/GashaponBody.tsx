@@ -1,11 +1,12 @@
 import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import * as THREE from 'three'
 
 import { CLASSIC_SHELL_COLOR } from '../../capsule/capsuleMaterials'
-import { Chute, DARK, Enamel, FACING, latheOf, Metal } from '../shared/parts'
+import { Chute, Enamel, FACING, latheOf, Metal } from '../shared/parts'
 import { bulgeAt, GLOBE_R, GLOBE_Y, type MachineAnim } from './machineAnim'
+import { Bulge, Coin, CoinSlot, Crank, GlassSkin, LedRing } from './parts'
 
 const BODY = '#5b46a8'
 const BODY_DEEP = '#33276a'
@@ -51,85 +52,19 @@ const FEET: [number, number][] = [
   [0.42, -0.36],
 ]
 
-// ── Bandeau lumineux du collier ───────────────────────────────────────
-
-// Segments affleurants, presque jointifs : une ligne de lumière continue
-const LEDS = 32
-const LED_GEOMETRY = new THREE.BoxGeometry(0.088, 0.016, 0.012)
-
-function ledLevel(i: number, t: number, anim: MachineAnim): number {
-  // Veille : tout le bandeau respire ensemble. Tirage : deux comètes de
-  // lumière en font le tour.
-  const idle = 0.3 + 0.15 * Math.sin(t * 1.6)
-  const lap = ((((i / LEDS) * 2 - t * 1.6) % 1) + 1) % 1
-  const chase = 0.05 + 1.7 * lap ** 3
-  return THREE.MathUtils.lerp(idle, chase, anim.party) + anim.flash * 2
-}
-
-function LedBand({ anim, color }: { anim: MachineAnim; color: string }) {
-  const ref = useRef<THREE.InstancedMesh>(null)
-  const lit = useMemo(
-    () => new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.25),
-    [color],
-  )
-  const tmp = useMemo(() => new THREE.Color(), [])
-
-  useEffect(() => {
-    const m = new THREE.Matrix4()
-    for (let i = 0; i < LEDS; i++) {
-      const a = (i / LEDS) * Math.PI * 2
-      m.makeRotationY(a).setPosition(
-        Math.sin(a) * 0.5,
-        -0.004,
-        Math.cos(a) * 0.5,
-      )
-      ref.current?.setMatrixAt(i, m)
-    }
-    if (ref.current) {
-      ref.current.instanceMatrix.needsUpdate = true
-    }
-  }, [])
-
-  useFrame(({ clock }) => {
-    const mesh = ref.current
-    if (!mesh) {
-      return
-    }
-    for (let i = 0; i < LEDS; i++) {
-      const level = ledLevel(i, clock.elapsedTime, anim)
-      mesh.setColorAt(i, tmp.copy(lit).multiplyScalar(0.55 + level))
-    }
-    if (mesh.instanceColor) {
-      mesh.instanceColor.needsUpdate = true
-    }
-  })
-
-  return (
-    <instancedMesh ref={ref} args={[LED_GEOMETRY, undefined, LEDS]}>
-      <meshBasicMaterial toneMapped={false} />
-    </instancedMesh>
-  )
-}
-
 // ── Façade : molette, fente, trappe ───────────────────────────────────────
 
 const KNOB: [number, number, number] = [0, -0.255, 0.465]
-export const SLOT: [number, number, number] = [0.27, -0.235, 0.475]
+const SLOT: [number, number, number] = [0.27, -0.235, 0.475]
 
 function Knob({ anim }: { anim: MachineAnim }) {
-  const ref = useRef<THREE.Group>(null)
-  useFrame(() => {
-    if (ref.current) {
-      ref.current.rotation.z = -anim.knobRot
-    }
-  })
   return (
-    <group position={KNOB}>
-      <mesh rotation={FACING} castShadow>
+    <>
+      <mesh position={KNOB} rotation={FACING} castShadow>
         <cylinderGeometry args={[0.148, 0.158, 0.03, 40]} />
         <Metal />
       </mesh>
-      <group ref={ref}>
+      <Crank anim={anim} at={KNOB}>
         <mesh rotation={FACING} position={[0, 0, 0.026]} castShadow>
           <cylinderGeometry args={[0.112, 0.124, 0.04, 40]} />
           <Enamel color={PANEL} />
@@ -148,57 +83,8 @@ function Knob({ anim }: { anim: MachineAnim }) {
           <cylinderGeometry args={[0.014, 0.014, 0.01, 16]} />
           <Metal />
         </mesh>
-      </group>
-    </group>
-  )
-}
-
-function CoinSlot() {
-  return (
-    <group position={SLOT}>
-      <RoundedBox args={[0.105, 0.17, 0.03]} radius={0.014} castShadow>
-        <Metal />
-      </RoundedBox>
-      <mesh position={[0, 0, 0.016]}>
-        <boxGeometry args={[0.018, 0.115, 0.004]} />
-        <meshBasicMaterial color={DARK} />
-      </mesh>
-    </group>
-  )
-}
-
-// La pièce arrive de la droite en tournoyant, se met de chant et disparaît
-// dans la fente.
-function Coin({ anim }: { anim: MachineAnim }) {
-  const ref = useRef<THREE.Group>(null)
-  useFrame(() => {
-    const coin = ref.current
-    if (!coin) {
-      return
-    }
-    const t = anim.coin
-    coin.visible = t > 0.001 && t < 0.999
-    const fly = Math.min(1, t / 0.75)
-    const enter = Math.max(0, (t - 0.75) / 0.25)
-    coin.position.set(
-      SLOT[0] + (1 - fly) * 0.42,
-      SLOT[1] + Math.sin(fly * Math.PI) * 0.26 - (1 - fly) * 0.2,
-      SLOT[2] + 0.075 + (1 - fly) * 0.55 - enter * 0.11,
-    )
-    coin.rotation.y = (1 - fly) * Math.PI * 5
-    coin.scale.setScalar(Math.min(1, fly * 5))
-  })
-  return (
-    <group ref={ref} visible={false}>
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.052, 0.052, 0.013, 28]} />
-        <Metal />
-      </mesh>
-      <mesh rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.036, 0.036, 0.017, 28]} />
-        <Metal />
-      </mesh>
-    </group>
+      </Crank>
+    </>
   )
 }
 
@@ -220,35 +106,14 @@ function Vents() {
   )
 }
 
-// Reflet de bord du verre : presque invisible au centre, net sur le contour.
-const glassFrag = /* glsl */ `
-  varying vec3 vN;
-  varying vec3 vV;
-  void main() {
-    float f = max(0.0, 1.0 - abs(dot(normalize(vN), normalize(vV))));
-    float a = pow(f, 3.2) * 0.75 + 0.02;
-    gl_FragColor = vec4(mix(vec3(0.93, 0.97, 1.0), vec3(0.62, 0.75, 0.95), f), a);
-  }
-`
-const glassVert = /* glsl */ `
-  varying vec3 vN;
-  varying vec3 vV;
-  void main() {
-    vN = normalMatrix * normal;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vV = -mv.xyz;
-    gl_Position = projectionMatrix * mv;
-  }
-`
+const GLASS = new THREE.SphereGeometry(GLOBE_R, 48, 40)
 
 function Globe({ anim }: { anim: MachineAnim }) {
-  const glassRef = useRef<THREE.Group>(null)
   const capRef = useRef<THREE.Group>(null)
   const hopperRef = useRef<THREE.Group>(null)
 
   useFrame(({ clock }) => {
     const b = bulgeAt(anim.gulp, 0)
-    glassRef.current?.scale.set(1 + b * 0.05, 1 - b * 0.03, 1 + b * 0.05)
     if (capRef.current) {
       capRef.current.position.y = b * -0.03 + anim.swirl * 0.012
       capRef.current.rotation.y =
@@ -261,31 +126,7 @@ function Globe({ anim }: { anim: MachineAnim }) {
 
   return (
     <>
-      <group ref={glassRef} position={[0, GLOBE_Y, 0]}>
-        {/* Verre : un voile laqué pour les reflets, puis le liseré de bord */}
-        <mesh renderOrder={3}>
-          <sphereGeometry args={[GLOBE_R, 48, 40]} />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={0.09}
-            roughness={0.02}
-            clearcoat={1}
-            clearcoatRoughness={0}
-            envMapIntensity={1.6}
-            depthWrite={false}
-          />
-        </mesh>
-        <mesh renderOrder={4}>
-          <sphereGeometry args={[GLOBE_R * 1.003, 48, 40]} />
-          <shaderMaterial
-            vertexShader={glassVert}
-            fragmentShader={glassFrag}
-            transparent
-            depthWrite={false}
-          />
-        </mesh>
-      </group>
+      <GlassSkin anim={anim} geometry={GLASS} y={GLOBE_Y} />
       <group ref={hopperRef}>
         <mesh geometry={HOPPER} receiveShadow>
           <Metal />
@@ -314,32 +155,18 @@ export function GashaponBody({
   anim: MachineAnim
   lightColor: string
 }) {
-  const bodyRef = useRef<THREE.Group>(null)
-  const collarRef = useRef<THREE.Group>(null)
-
-  useFrame(() => {
-    const body = bulgeAt(anim.gulp, 0.8)
-    bodyRef.current?.scale.set(
-      1 + body * 0.07,
-      1 - body * 0.03,
-      1 + body * 0.07,
-    )
-    const collar = 1 + bulgeAt(anim.gulp, 0.4) * 0.12
-    collarRef.current?.scale.set(collar, 1, collar)
-  })
-
   return (
     <>
       <Globe anim={anim} />
 
-      <group ref={collarRef}>
+      <Bulge anim={anim} at={0.4} amount={0.12}>
         <mesh geometry={COLLAR} castShadow receiveShadow>
           <Enamel color={BODY_DEEP} />
         </mesh>
-        <LedBand anim={anim} color={lightColor} />
-      </group>
+        <LedRing anim={anim} color={lightColor} />
+      </Bulge>
 
-      <group ref={bodyRef}>
+      <Bulge anim={anim} at={0.8} amount={0.07}>
         <RoundedBox
           args={[1, 0.66, 0.88]}
           radius={0.11}
@@ -384,14 +211,14 @@ export function GashaponBody({
         ))}
         <Vents />
         <Knob anim={anim} />
-        <CoinSlot />
-        <Coin anim={anim} />
+        <CoinSlot at={SLOT} />
+        <Coin anim={anim} at={SLOT} />
         <Chute
           anim={anim}
           frame={<Metal />}
           tray={<Enamel color={BODY_DEEP} />}
         />
-      </group>
+      </Bulge>
     </>
   )
 }

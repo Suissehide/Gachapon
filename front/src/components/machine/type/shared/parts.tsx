@@ -99,13 +99,67 @@ export function latheOf(points: [number, number][], segments = 48) {
   )
 }
 
-export function tubeOf(points: Vec3[], radius: number, segments = 32) {
+export function tubeOf(
+  points: Vec3[],
+  radius: number,
+  segments = 32,
+  sides = 8,
+) {
   return new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))),
     segments,
     radius,
-    8,
+    sides,
   )
+}
+
+// Roue dentée percée, face vers le joueur
+export function gear(radius: number, teeth: number, depth: number, hole = 0.3) {
+  const shape = new THREE.Shape()
+  const tooth = Math.min(0.055, radius * 0.22)
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2
+    const w = (Math.PI * 2) / teeth
+    const corners: [number, number][] = [
+      [radius - tooth, a],
+      [radius, a + w * 0.18],
+      [radius, a + w * 0.42],
+      [radius - tooth, a + w * 0.6],
+    ]
+    for (const [r, at] of corners) {
+      if (i === 0 && at === 0) {
+        shape.moveTo(r, 0)
+      } else {
+        shape.lineTo(Math.cos(at) * r, Math.sin(at) * r)
+      }
+    }
+  }
+  shape.closePath()
+  // Fenêtres entre les rayons
+  const inner = radius * hole
+  const outer = radius - tooth * 2.1
+  const spokes = 5
+  if (outer > inner + 0.02) {
+    for (let i = 0; i < spokes; i++) {
+      const from = (i / spokes) * Math.PI * 2 + 0.16
+      const to = ((i + 1) / spokes) * Math.PI * 2 - 0.16
+      const window = new THREE.Path()
+      window.absarc(0, 0, outer, from, to, false)
+      window.absarc(0, 0, inner, to, from, true)
+      window.closePath()
+      shape.holes.push(window)
+    }
+  }
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.006,
+    bevelSegments: 2,
+    curveSegments: 10,
+  })
+  geometry.translate(0, 0, -depth / 2)
+  return geometry
 }
 
 // ── Châssis ─────────────────────────────────────────────────────────────

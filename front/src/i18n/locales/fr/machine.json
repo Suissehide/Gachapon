@@ -8,13 +8,25 @@
       "name": "Gashapon",
       "description": "La machine à capsules classique"
     },
+    "station": {
+      "name": "Station",
+      "description": "Colonne japonaise à vitrine carrée"
+    },
+    "diner": {
+      "name": "Diner",
+      "description": "Menthe, chrome et néons des années 50"
+    },
+    "cat": {
+      "name": "Chat",
+      "description": "Un chat gourmand, le ventre plein de capsules"
+    },
+    "clear": {
+      "name": "Translucide",
+      "description": "Coque transparente, engrenages à nu"
+    },
     "claw": {
       "name": "Pince",
       "description": "Elle vise, plonge et remonte ta capsule"
-    },
-    "observatory": {
-      "name": "Observatoire",
-      "description": "Les capsules tournent comme des planètes"
     },
     "greenhouse": {
       "name": "Serre",
