@@ -62,6 +62,7 @@ export const campaignStageSchema = z.object({
 
 export const campaignChapterSchema = z.object({
   chapter: z.number().int(),
+  theme: z.string(),
   stages: z.array(campaignStageSchema),
 })
 

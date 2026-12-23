@@ -59,6 +59,13 @@
      page de tirage et la barre de PV du raid peignaient du transparent en
      silence. Un jeton non mappe en --color-* est un utilitaire mort, sans
      erreur ni avertissement. */
+  --color-board-tile: var(--board-tile);
+  --color-board-ally: var(--board-ally);
+  --color-board-enemy: var(--board-enemy);
+  --color-board-edge: var(--board-edge);
+  --color-board-rock: var(--board-rock);
+  --color-board-rock-top: var(--board-rock-top);
+  --color-board-water: var(--board-water);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-track: var(--track);

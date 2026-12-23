@@ -2,8 +2,11 @@ import Boom from '@hapi/boom'
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
 import { z } from 'zod/v4'
 
+import { BOARDS } from '../../../../../domain/combat/grid/board'
+import { boardView } from '../../../../../domain/content/monsters/encounter-boards'
 import { cardSpellView } from '../../../../../domain/content/spells/card-spell-view'
 import {
+  combatBoardsResponseSchema,
   combatDummyBodySchema,
   combatDummyResponseSchema,
   combatPointsResponseSchema,
@@ -43,6 +46,18 @@ export const combatRouter: FastifyPluginCallbackZod = (fastify) => {
       },
     },
     (request) => combatPointsTx.getView(request.user.userID),
+  )
+
+  fastify.get(
+    '/combat/boards',
+    {
+      onRequest: [fastify.verifySessionCookie],
+      schema: {
+        summary: 'List the combat boards',
+        response: { 200: combatBoardsResponseSchema },
+      },
+    },
+    () => ({ boards: Object.values(BOARDS).map((b) => boardView(b)) }),
   )
 
   fastify.get(

@@ -30,6 +30,8 @@ const [RISE, RUN] = (() => {
   const far = Math.hypot(x, y, z)
   return [y / far, Math.hypot(x, z) / far]
 })()
+/** Écrasement du sol vu par cette caméra plongeante. */
+export const TILT = RISE
 /** Ce qu'on garde hors champ : les ombres portées, et la secousse. */
 const MARGIN = 3
 

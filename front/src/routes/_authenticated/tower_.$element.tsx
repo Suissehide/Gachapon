@@ -33,6 +33,7 @@ import { BoardTag } from '../../components/battle/BoardTag.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
 import { BattlePrep } from '../../components/battle/grid/BattlePrep.tsx'
 import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
+import { MiniBoard } from '../../components/battle/MiniBoard.tsx'
 import {
   DustLootTile,
   EnergyLootTile,
@@ -61,6 +62,7 @@ import { towerTeamKey } from '../../constants/combatTeam.constant.ts'
 import { useLevelUpCelebration } from '../../hooks/useLevelUpCelebration.ts'
 import i18n from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR, RARITY_LABEL_FR } from '../../libs/rarity.ts'
+import { cn } from '../../libs/utils.ts'
 import { useCombatPoints } from '../../queries/useCombatPoints.ts'
 import { useCombatTeam } from '../../queries/useCombatTeam.ts'
 import {
@@ -760,9 +762,16 @@ function FloorRow({
       data-floor={floor.index}
       className={`flex items-center justify-between gap-3 rounded-2xl border-[1.5px] p-4 transition-all ${floorStateClasses(floor)}`}
     >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <FloorStatusIcon floor={floor} />
+      <div className="flex min-w-0 items-center gap-2">
+        <MiniBoard
+          boardId={floor.boardId}
+          className={cn(
+            '-my-1.5 h-12 w-14 sm:w-[76px] shrink-0',
+            isLocked && 'opacity-60 grayscale',
+          )}
+        />
+        <FloorStatusIcon floor={floor} />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span
             className={`font-display text-[15px] font-extrabold ${
               isLocked ? 'text-text-light/50' : 'text-text'

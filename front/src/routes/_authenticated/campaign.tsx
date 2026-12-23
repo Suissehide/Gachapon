@@ -36,8 +36,10 @@ import {
 } from '../../components/battle/BattlePrepModal.tsx'
 import { BoardTag } from '../../components/battle/BoardTag.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
+import { MiniBoard } from '../../components/battle/MiniBoard.tsx'
 import { FarmResultPopup, XP_TONE } from '../../components/battle/resultKit.tsx'
 import { TeamDock } from '../../components/battle/TeamDock.tsx'
+import { BiomeImage } from '../../components/campaign/BiomeImage.tsx'
 import { WandererLevelCard } from '../../components/campaign/WandererLevelCard.tsx'
 import { WandererModal } from '../../components/campaign/WandererModal.tsx'
 import { WeeklyChallengeSection } from '../../components/campaign/WeeklyChallenge.tsx'
@@ -54,7 +56,7 @@ import {
 } from '../../constants/combatTeam.constant.ts'
 import { useLevelUpCelebration } from '../../hooks/useLevelUpCelebration.ts'
 import i18n, { currentLocale } from '../../i18n/index.ts'
-import { formatPct } from '../../libs/utils.ts'
+import { cn, formatPct } from '../../libs/utils.ts'
 import {
   useCampaign,
   useSweepStage,
@@ -282,8 +284,9 @@ function CampaignPage() {
 
         {/* Chapter panel */}
         {chapter && (
-          <div className="mt-5 rounded-3xl border border-[rgba(27,23,38,0.06)] bg-white p-5 shadow-[0_2px_0_rgba(27,23,38,0.03),0_20px_44px_-26px_rgba(27,23,38,0.16)] sm:p-7">
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3">
+          <div className="mt-5 overflow-hidden rounded-3xl border border-[rgba(27,23,38,0.06)] bg-white shadow-[0_2px_0_rgba(27,23,38,0.03),0_20px_44px_-26px_rgba(27,23,38,0.16)]">
+            <ChapterBanner chapter={chapter} />
+            <div className="grid grid-cols-1 gap-3.5 p-5 sm:grid-cols-2 sm:p-7 md:grid-cols-3">
               {chapter.stages.map((stage) =>
                 wanderer?.stageId === stage.id ? (
                   <WandererLevelCard
@@ -587,20 +590,25 @@ function ChapterTab({
             : 'border-[rgba(27,23,38,0.08)] bg-white'
       } ${isLocked ? 'opacity-60' : ''}`}
     >
-      <span
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-lg font-extrabold text-white ${
-          isLocked ? 'bg-[#cbc6bd] shadow-none' : ''
-        }`}
-        style={{
-          background: isLocked
-            ? undefined
-            : `linear-gradient(135deg, hsl(${meta.hue}, 75%, 58%), hsl(${meta.hue + 25}, 70%, 50%))`,
-          boxShadow: isLocked
-            ? undefined
-            : `0 4px 12px hsl(${meta.hue}, 70%, 50%, 0.35)`,
-        }}
-      >
-        {chapter.chapter}
+      <span className="relative h-12 w-16 shrink-0">
+        <span className="block h-full w-full overflow-hidden rounded-xl bg-surface-3">
+          <BiomeImage theme={chapter.theme} thumb locked={isLocked} />
+        </span>
+        <span
+          className={`absolute -bottom-1.5 -left-1.5 flex h-6 min-w-6 items-center justify-center rounded-lg px-1 font-display text-[13px] font-extrabold text-white ring-2 ring-card ${
+            isLocked ? 'bg-[#a8a39a]' : ''
+          }`}
+          style={{
+            background: isLocked
+              ? undefined
+              : `linear-gradient(135deg, hsl(${meta.hue}, 75%, 58%), hsl(${meta.hue + 25}, 70%, 50%))`,
+            boxShadow: isLocked
+              ? undefined
+              : `0 4px 12px hsl(${meta.hue}, 70%, 50%, 0.35)`,
+          }}
+        >
+          {chapter.chapter}
+        </span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-display text-[15px] font-bold leading-tight text-text">
@@ -621,6 +629,34 @@ function ChapterTab({
         <span className="absolute left-3 top-3 h-2.5 w-2.5 rounded-full bg-currency-energy ring-[3px] ring-card" />
       )}
     </button>
+  )
+}
+
+/** Le décor du chapitre ouvert, son nom et son avancée. */
+function ChapterBanner({ chapter }: { chapter: CampaignChapter }) {
+  const { t } = useTranslation('combat')
+  const cleared = chapter.stages.filter((s) => s.status === 'cleared').length
+  const isLocked = chapter.stages.every((s) => s.status === 'locked')
+  return (
+    <div className="relative h-32 bg-surface-3 sm:h-56">
+      <BiomeImage
+        // Une image par chapitre : la précédente ne reste pas à l'écran.
+        key={chapter.theme}
+        theme={chapter.theme}
+        locked={isLocked}
+        className="object-[center_15%]"
+      />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t from-foreground/75 to-transparent px-5 pt-10 pb-3.5 text-white sm:px-7">
+        <h2 className="font-display text-xl font-extrabold sm:text-2xl">
+          {chapterMeta(chapter.chapter).title}
+        </h2>
+        <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-[0.1em]">
+          {isLocked
+            ? t('combat:campaign.locked')
+            : `${cleared}/${chapter.stages.length}`}
+        </span>
+      </div>
+    </div>
   )
 }
 
@@ -721,7 +757,26 @@ function LevelCard({
 
       {/* Sous le titre : à côté, l'étiquette poussait « En cours » à la ligne
           sur un téléphone. */}
-      {!isLocked && <BoardTag boardId={stage.boardId} className="mt-2" />}
+      <div
+        className={cn(
+          'mt-2 flex items-end justify-between gap-2',
+          isLocked && 'opacity-50 grayscale',
+        )}
+      >
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <BoardTag boardId={stage.boardId} />
+          {!isLocked && !isCurrent && (
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-text-light/60">
+              <Zap className="h-3 w-3 text-violet-500" />
+              {battleCost}
+            </span>
+          )}
+        </div>
+        <MiniBoard
+          boardId={stage.boardId}
+          className="-mt-1 -mb-1.5 h-[72px] w-28 shrink-0"
+        />
+      </div>
 
       {isCurrent && (
         <span
@@ -734,15 +789,6 @@ function LevelCard({
           {t('combat:campaign.fight')}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </span>
-      )}
-
-      {!isLocked && !isCurrent && (
-        <div className="mt-3 flex items-center gap-3.5 font-mono text-[11px] text-text-light/60">
-          <span className="inline-flex items-center gap-1">
-            <Zap className="h-3 w-3 text-violet-500" />
-            {battleCost}
-          </span>
-        </div>
       )}
 
       {isCleared && (
