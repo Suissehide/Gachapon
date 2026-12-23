@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { warmReveal } from '../reveal/revealFx'
 import { CapsuleStage } from './CapsuleStage'
 import type { CapsuleKind } from './capsuleConfig'
 
@@ -37,6 +38,7 @@ export function CapsulePrewarm({ kind }: { kind: CapsuleKind }) {
         capsuleKind={kind}
         onWarm={() => {
           warmed.add(kind)
+          warmReveal()
           setActive(false)
         }}
       />

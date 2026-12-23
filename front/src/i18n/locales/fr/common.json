@@ -112,6 +112,7 @@
     "amountPlus": "+{{amount}} or"
   },
   "devReveal": {
+    "take": "Révélations",
     "title": "Reveal preview (dev) — clique une carte pour jouer le burst"
   },
   "pagination": {

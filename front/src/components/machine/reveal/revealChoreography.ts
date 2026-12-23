@@ -130,235 +130,242 @@ function punch(tl: Timeline, c: Cast, at: number, by: number) {
   )
 }
 
+// La carte s'élève ou redescend de `by`. Renvoie le cadre qui la suit : la
+// lumière posée sur la face monte avec elle.
+function hover(
+  tl: Timeline,
+  c: Cast,
+  by: number,
+  up: { at: number; duration: number },
+  down: { at: number; duration: number },
+): Box {
+  const face = { ...c.box }
+  for (const [sign, { at, duration }] of [
+    ['-=', up],
+    ['+=', down],
+  ] as const) {
+    const move = { y: `${sign}${by}`, duration, ease: 'sine.inOut' }
+    tl.to(c.card.mover, move, at)
+    tl.to(face, move, at)
+  }
+  return face
+}
+
 // Largeur apparente de la carte pendant qu'elle s'ouvre
 const facing = (c: Cast) => () =>
   Math.abs(Math.cos((c.spin.deg * Math.PI) / 180))
 
-const SILVER = ['#ffffff', '#dbe4f0', '#a5b8d4', '#c7d2fe']
-const GREEN = ['#22c55e', '#86efac', '#a3e635', '#2dd4bf']
-const BLUE = ['#3b82f6', '#7dd3fc', '#22d3ee', '#e0f2fe']
-const VIOLET = ['#8b5cf6', '#e879f9', '#c4b5fd', '#d946ef']
-const GOLD = ['#f59e0b', '#fcd34d', '#fb923c', '#fff3c4']
+const STONE = ['#e2e8f0', '#cbd5e1', '#94a3b8']
+const PARTY = ['#22c55e', '#86efac', '#a3e635', '#facc15', '#f0fdf4', '#14b8a6']
+const STORM = ['#60a5fa', '#bae6fd', '#e0f2fe']
+const ARCANE = ['#a855f7', '#e879f9', '#c4b5fd']
+const GOLD = ['#f59e0b', '#fcd34d', '#fff3c4']
+const FIRE = ['#ea580c', '#fbbf24', '#fde68a']
 const DIAMOND = ['#fff7e0', '#fde68a', '#fbbf24', '#ffffff', '#bfdbfe']
 
-// Une même promesse, de plus en plus grande : des anneaux se resserrent sur la
-// carte, elle s'ouvre, et tout explose autour d'elle. Le dessin des anneaux et
-// celui de l'explosion signent la rareté.
+// Chaque rareté a sa matière, son geste et son endroit de l'écran : le sol, le
+// papier, la foudre, les runes, le ciel. Aucune ne reprend l'idée d'une autre.
 const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
-  // Un anneau net, une gerbe d'argent
+  // Onde de choc : la carte saute, se retourne en l'air et s'écrase au sol
   COMMON: (tl, c) => {
     const { fx, box } = c
-    const open = flip(tl, c, {
-      at: 0,
-      turns: 1,
-      windup: 0.17,
-      hold: 0,
-      settle: 0.36,
-    })
-    punch(tl, c, open, 1.05)
+    const { mover } = c.card
+    const lift = box.h * 0.17
+    const land = 0.38
+    flip(tl, c, { at: 0, turns: 1, windup: 0.18, hold: 0, settle: 0.2 })
+    tl.to(
+      mover,
+      { y: `-=${lift}`, scale: '*=1.12', duration: 0.24, ease: 'power2.out' },
+      0,
+    )
+    tl.to(
+      mover,
+      { y: `+=${lift}`, scale: '/=1.12', duration: 0.12, ease: 'power3.in' },
+      land - 0.12,
+    )
     tl.call(
       () => {
+        fx.slam(box, STONE, 1.5)
+        fx.ripple(box, '#f1f5f9', box.w * 1.9, 0.75)
+        fx.ripple(box, '#94a3b8', box.w * 1.3, 1.1, 0.8)
+        c.shake(7)
         c.audio()?.clack()
-        fx.exposure(box, '#eef2ff', 0.4, 0.7, facing(c))
-        fx.glow(box, '#b6c6e3', box.h * 1.3, 1.1)
-        fx.wave(box, '#dbe4f0', {
-          lean: 0.42,
-          roll: -0.22,
-          radius: box.w * 1.7,
-          duration: 0.8,
-        })
-        fx.nova(box, SILVER, {
-          count: 240,
-          speed: box.w * 6,
-          duration: 2,
-          size: 6,
-        })
       },
       undefined,
-      open,
+      land,
     )
-    tl.to({}, { duration: 0.05 })
+    tl.to({}, { duration: 0.22 }, land)
   },
 
-  // Deux anneaux, une galaxie verte qui s'enroule
+  // Confettis : deux canons la saluent, elle fait une pirouette au milieu
   UNCOMMON: (tl, c) => {
     const { fx, box } = c
-    const open = 0.36
-    tl.call(() => {
-      fx.orbit(box, GREEN, {
-        planes: [
-          [0.34, -0.3],
-          [0.34, 0.3],
-        ],
-        count: 130,
-        radius: 1,
-        open,
-        duration: 1.3,
-        out: 2,
-      })
-      fx.swell(box, '#22c55e', open, 0.8)
-      c.audio()?.sting(1)
+    const { mover } = c.card
+    const lift = box.h * 0.14
+    const cannon = (side: number) =>
+      fx.popper(
+        box,
+        { x: box.x + side * box.w * 1.05, y: box.y + box.h * 0.62 },
+        PARTY,
+        {
+          count: 95,
+          streamers: 7,
+          aim: -Math.PI / 2 - side * 0.32,
+          cone: 0.5,
+          power: 4.4,
+          duration: 3,
+        },
+      )
+    tl.call(() => cannon(-1), undefined, 0)
+    tl.call(() => cannon(1), undefined, 0.1)
+    const open = flip(tl, c, {
+      at: 0,
+      turns: 3,
+      windup: 0.36,
+      hold: 0,
+      settle: 0.4,
     })
-    flip(tl, c, { at: 0, turns: 1, windup: 0.33, hold: 0.03, settle: 0.45 })
-    punch(tl, c, open, 1.08)
+    tl.to(mover, { y: `-=${lift}`, duration: 0.36, ease: 'power2.out' }, 0)
+    tl.to(mover, { rotation: -9, duration: 0.36, ease: 'power1.out' }, 0)
+    tl.to(mover, { y: `+=${lift}`, duration: 0.5, ease: 'bounce.out' }, open)
+    tl.to(mover, { rotation: 0, duration: 0.7, ease: 'elastic.out' }, open)
     tl.call(
       () => {
-        fx.exposure(box, '#dcfce7', 0.5, 0.8, facing(c))
-        fx.glow(box, '#22c55e', box.h * 1.4, 1.3)
-        fx.shock(box, '#4ade80', box.w * 1.9, 0.8, 0.9)
-        for (const swirl of [1.9, 1.2]) {
-          fx.nova(box, GREEN, {
-            count: 150,
-            speed: box.w * 7,
-            duration: 2,
-            arms: 6,
-            swirl,
-            trail: 0.07,
-          })
-        }
+        // Le bouquet part de derrière la carte
+        fx.popper(box, { x: box.x, y: box.y }, PARTY, {
+          count: 110,
+          streamers: 8,
+          aim: -Math.PI / 2,
+          cone: 1.5,
+          power: 4.2,
+          duration: 3.2,
+        })
+        c.audio()?.sting(1)
       },
       undefined,
       open,
     )
-    tl.to({}, { duration: 0.15 }, open + 0.5)
+    tl.to({}, { duration: 0.1 }, open + 0.6)
   },
 
-  // Deux anneaux croisés comme un atome, une étoile bleue à longues branches
+  // Éclairs : la foudre la cherche deux fois, la troisième la retourne
   RARE: (tl, c) => {
     const { fx, box } = c
-    const open = 0.51
-    tl.call(() => {
-      fx.orbit(box, BLUE, {
-        planes: [
-          [0.3, 0.85],
-          [0.3, -0.85],
-        ],
-        count: 220,
-        radius: 1.15,
-        open,
-        duration: 1.7,
-        out: 2.3,
+    const { mover } = c.card
+    const top = box.y - box.h / 2
+    const jolt = (at: number, by: number) =>
+      tl.to(
+        mover,
+        { x: `+=${by}`, duration: 0.035, yoyo: true, repeat: 3, ease: 'none' },
+        at,
+      )
+    const strike = (side: number, width: number, duration: number) => {
+      const to = { x: box.x + side * box.w * 0.46, y: top + box.h * 0.02 }
+      fx.bolt({ x: to.x + side * box.w * 0.9, y: -20 }, to, '#3b82f6', {
+        width,
+        duration,
       })
-      fx.swell(box, '#3b82f6', open, 1)
-      c.audio()?.sting(2)
+      fx.sparks(to, STORM, {
+        count: 34,
+        aim: -Math.PI / 2 + side * 0.5,
+        cone: 0.9,
+        speed: box.h * 1.7,
+        gravity: box.h * 4.5,
+        duration: 0.9,
+        size: 4,
+      })
+    }
+    tl.call(() => {
+      strike(-1, 3.2, 0.34)
+      c.audio()?.clack()
     })
-    tl.to(c.card.mover, { scale: '*=0.93', duration: 0.46, ease: 'sine.in' }, 0)
-    flip(tl, c, { at: 0, turns: 2, windup: 0.46, hold: 0.05, settle: 0.5 })
-    tl.set(c.card.mover, { scale: '/=0.93' }, open)
-    punch(tl, c, open, 1.12)
+    jolt(0.04, 7)
+    tl.call(() => strike(1, 3.6, 0.36), undefined, 0.2)
+    jolt(0.24, -9)
+    const open = flip(tl, c, {
+      at: 0.42,
+      turns: 1,
+      windup: 0.09,
+      hold: 0,
+      settle: 0.26,
+    })
+    punch(tl, c, open, 1.14)
     tl.call(
       () => {
-        fx.exposure(box, '#e0f2fe', 0.6, 0.9, facing(c))
-        fx.glow(box, '#2563eb', box.h * 1.9, 1.6)
-        fx.shock(box, '#7dd3fc', box.w * 2.6, 0.8)
-        fx.glints(box, '#7dd3fc', 5, 1.3)
-        fx.beams(box, BLUE, {
-          count: 18,
-          reach: box.h * 2,
-          duration: 1.4,
-          power: 0.45,
+        const to = { x: box.x, y: top }
+        // Du ciel, et des deux bords de l'écran
+        for (const [from, hit, width] of [
+          [{ x: box.x + box.w * 0.4, y: -20 }, to, 7.5],
+          [
+            { x: -20, y: box.y - box.h * 0.6 },
+            { x: box.x - box.w / 2, y: box.y - box.h * 0.12 },
+            5,
+          ],
+          [
+            { x: window.innerWidth + 20, y: box.y + box.h * 0.1 },
+            { x: box.x + box.w / 2, y: box.y + box.h * 0.2 },
+            5,
+          ],
+        ] as const) {
+          fx.bolt(from, hit, '#3b82f6', { width, duration: 0.7 })
+        }
+        fx.flash(box, '#1d4ed8', 0.6, 0.5)
+        fx.exposure(box, '#e0f2fe', 0.45, 0.95, facing(c))
+        fx.sparks(to, STORM, {
+          count: 170,
+          aim: -Math.PI / 2,
+          cone: 1.5,
+          speed: box.h * 2.6,
+          gravity: box.h * 4.2,
+          duration: 1.5,
+          size: 5,
+          spread: box.w,
         })
-        fx.nova(box, BLUE, {
-          count: 230,
-          speed: box.w * 13,
-          duration: 2,
-          arms: 8,
-          trail: 0.1,
-        })
-        fx.nova(box, BLUE, {
-          count: 240,
-          speed: box.w * 8,
-          duration: 2.8,
-          size: 6,
-        })
-        c.shake(6)
+        c.shake(13)
         c.audio()?.impact()
+        c.audio()?.sting(2)
       },
       undefined,
       open,
     )
-    tl.call(() => fx.sweep(box, ['#e0f2fe'], 0.7, 0.7), undefined, open + 0.3)
+    // La carte reste chargée, une fois à plat
+    tl.call(() => fx.crackle(box, '#60a5fa', 1.5), undefined, open + 0.2)
     tl.to({}, { duration: 0.3 }, open + 0.65)
   },
 
-  // Trois anneaux en gyroscope, deux détonations violettes
+  // Runes : un cercle magique se trace, s'aligne, puis libère ses signes
   EPIC: (tl, c) => {
     const { fx, box } = c
-    const open = 0.63
-    tl.call(() => {
-      fx.orbit(box, VIOLET, {
-        planes: [
-          [0.24, 0],
-          [0.3, 1.05],
-          [0.3, -1.05],
-        ],
-        count: 380,
-        radius: 1.2,
-        open,
-        duration: 2,
-        out: 2.8,
-        size: 7,
-      })
-      fx.swell(box, '#7c3aed', open, 1)
-      c.audio()?.inhale()
-    })
-    tl.to(c.card.mover, { scale: '*=0.88', duration: 0.55, ease: 'sine.in' }, 0)
-    flip(tl, c, { at: 0, turns: 3, windup: 0.55, hold: 0.08, settle: 0.6 })
-    tl.set(c.card.mover, { scale: '/=0.88' }, open)
-    punch(tl, c, open, 1.16)
+    const open = 0.92
+    const face = hover(
+      tl,
+      c,
+      box.h * 0.05,
+      { at: 0, duration: 0.8 },
+      { at: open + 0.3, duration: 0.5 },
+    )
+    const radius = Math.min(box.h * 0.8, window.innerWidth * 0.52)
     tl.call(
       () => {
-        fx.exposure(box, '#f5e8ff', 0.7, 1, facing(c))
-        fx.flare(box, '#a78bfa', 0.7)
-        fx.glow(box, '#7c3aed', box.h * 2.6, 2)
-        fx.shock(box, '#e9d5ff', box.w * 3.2, 0.8)
-        fx.glints(box, '#e879f9', 8, 1.8)
-        fx.beams(box, VIOLET, {
-          count: 26,
-          reach: box.h * 2.6,
-          duration: 1.9,
-          power: 0.5,
-        })
-        fx.nova(box, VIOLET, {
-          count: 340,
-          speed: box.w * 14,
-          duration: 2.4,
-          size: 7,
-          trail: 0.08,
-        })
-        c.shake(12)
+        fx.sigil(box, ARCANE, { open, duration: 3, radius })
+        c.audio()?.inhale()
+      },
+      undefined,
+      0,
+    )
+    flip(tl, c, { at: 0.36, turns: 2, windup: 0.48, hold: 0.08, settle: 0.8 })
+    tl.call(
+      () => {
+        fx.exposure(face, '#f0abfc', 0.8, 0.95, facing(c))
+        fx.drift(box, ARCANE, 34, 2.8)
+        c.shake(9)
         c.audio()?.impact()
         c.audio()?.sting(3)
       },
       undefined,
       open,
     )
-    // La seconde souffle ce que la première a laissé
-    tl.call(
-      () => {
-        fx.glow(box, '#d946ef', box.h * 2, 1.3)
-        for (const roll of [0.5, -0.5]) {
-          fx.wave(box, '#f0abfc', {
-            lean: 0.36,
-            roll,
-            radius: box.w * 3.6,
-            duration: 1.1,
-          })
-        }
-        fx.nova(box, ['#f0abfc', '#e879f9', '#ffffff'], {
-          count: 260,
-          speed: box.w * 9,
-          duration: 3,
-          swirl: 0.8,
-          size: 6,
-        })
-        c.shake(7)
-      },
-      undefined,
-      open + 0.26,
-    )
-    tl.call(() => fx.sweep(box, ['#f5d0fe'], 0.7), undefined, open + 0.5)
-    tl.to({}, { duration: 0.35 }, open + 0.75)
+    tl.to({}, { duration: 0.1 }, open + 0.8)
   },
 
   // Rubans d'or : ils montent en spirale autour d'elle. Elle s'élève et tourne
@@ -417,72 +424,50 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.to({}, { duration: 0.35 }, open + 0.95)
   },
 
-  // Tout l'or de l'écran la rejoint, elle s'emballe, le temps s'arrête, puis
-  // des explosions en chaîne, sous une couronne qui continue de tourner
+  // Le ciel s'ouvre : un pilier de lumière la soulève, explose, et laisse
+  // derrière elle un soleil d'or
   LEGENDARY: (tl, c) => {
     const { fx, box } = c
-    const screen = Math.hypot(window.innerWidth, window.innerHeight)
-    const open = 0.91
-    tl.call(() => {
-      fx.orbit(box, GOLD, {
-        planes: [
-          [0.26, 0.12],
-          [0.32, 1.15],
-          [0.32, -0.95],
-        ],
-        count: 460,
-        radius: 1.5,
-        open,
-        duration: 2,
-        out: 3.4,
-        size: 7,
-      })
-      fx.swell(box, '#f59e0b', open, 1)
-      c.audio()?.eclipse(0.75)
-    })
-    tl.to(
-      c.card.mover,
-      { scale: '*=0.82', duration: 0.78, ease: 'power2.in' },
+    const open = 1.12
+    const face = hover(
+      tl,
+      c,
+      box.h * 0.07,
+      { at: 0.24, duration: 0.8 },
+      { at: open + 0.55, duration: 0.7 },
+    )
+    tl.call(
+      () => {
+        fx.pillar(box, GOLD, {
+          open,
+          duration: open + 1,
+          width: box.w * 1.7,
+          motes: 130,
+        })
+        c.audio()?.eclipse(0.9)
+      },
+      undefined,
       0,
     )
-    flip(tl, c, { at: 0, turns: 6, windup: 0.78, hold: 0.13, settle: 0.75 })
-    tl.set(c.card.mover, { scale: '/=0.82' }, open)
+    flip(tl, c, { at: 0.2, turns: 4, windup: 0.8, hold: 0.12, settle: 0.8 })
     punch(tl, c, open, 1.2)
     tl.call(
       () => {
-        fx.exposure(box, '#fff3c4', 0.9, 1, facing(c))
-        fx.flare(box, '#fbbf24', 0.9)
-        fx.glow(box, '#f59e0b', screen * 0.7, 3)
-        fx.shock(box, '#fff3c4', box.w * 3.4, 0.8)
-        fx.glints(box, '#fcd34d', 14, 2.8)
-        fx.shock(box, '#f59e0b', box.w * 6, 1.5, 0.9)
-        fx.beams(box, GOLD, {
-          count: 44,
-          reach: screen * 0.6,
-          duration: 3.6,
-          power: 0.65,
+        fx.flash(box, '#f59e0b', 1, 0.95)
+        fx.exposure(face, '#fff3c4', 0.9, 1, facing(c))
+        fx.halo(box, box.h * 0.68, 4.2)
+        // La gerbe monte plus haut que l'écran et retombe en pluie d'or
+        fx.sparks({ x: box.x, y: box.y + box.h * 0.5 }, GOLD, {
+          count: 330,
+          aim: -Math.PI / 2,
+          cone: 1.05,
+          speed: box.h * 4.2,
+          gravity: box.h * 3.1,
+          duration: 2.6,
+          size: 7,
+          spread: box.w * 1.4,
         })
-        fx.nova(box, GOLD, {
-          count: 420,
-          speed: box.w * 17,
-          duration: 3,
-          size: 8,
-          trail: 0.09,
-        })
-        // La couronne qui reste autour d'elle
-        fx.orbit(box, GOLD, {
-          planes: [
-            [0.26, -0.16],
-            [0.26, 0.16],
-          ],
-          count: 200,
-          radius: 1.15,
-          open: 0,
-          duration: 3.8,
-          out: 1.15,
-          size: 6,
-        })
-        fx.rain(GOLD, 170, 4.4)
+        fx.rain(GOLD, 150, 4.6)
         c.shake(20)
         c.audio()?.impact()
         c.audio()?.sting(5)
@@ -490,37 +475,29 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
       undefined,
       open,
     )
-    // Le bouquet : des éclats partent tout autour, l'un après l'autre
-    for (let i = 0; i < 7; i++) {
-      const a = i * 2.4 + 0.6
-      const pop = {
-        x: box.x + Math.cos(a) * box.w * 1.25,
-        y: box.y + Math.sin(a) * box.h * 0.72,
-        w: 8,
-        h: 8,
-      }
+    // D'autres piliers tombent, de plus en plus loin
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1
+      const x = box.x + side * box.w * (1.75 + Math.floor(i / 2) * 1.2)
       tl.call(
         () => {
-          fx.glow(pop, '#fcd34d', box.w * 0.9, 0.7)
-          fx.nova(pop, GOLD, {
-            count: 75,
-            speed: box.w * 6,
+          const far = { ...box, x }
+          fx.pillar(far, GOLD, {
+            open: 0.3,
             duration: 1.5,
-            size: 6,
-            gravity: 40,
-            trail: 0.08,
+            width: box.w * 0.55,
+            motes: 26,
           })
         },
         undefined,
-        open + 0.3 + i * 0.13,
+        open + 0.28 + i * 0.13,
       )
     }
     tl.call(
-      () => fx.sweep(box, ['#fcd34d', '#fffbeb', '#fcd34d'], 0.95, 0.8),
+      () => fx.sweep(face, ['#fcd34d', '#fffbeb', '#fcd34d'], 0.95, 0.8),
       undefined,
-      open + 0.6,
+      open + 0.45,
     )
-    tl.to({}, { duration: 0.6 }, open + 1)
   },
 
   // Un trait de lumière blanche la traverse : elle devient prisme, le spectre
@@ -610,6 +587,175 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
   },
 }
 
+const LEAF = ['#16a34a', '#4ade80', '#d9f99d']
+const FROST = ['#7dd3fc', '#bae6fd', '#38bdf8']
+const VOID = ['#7e22ce', '#d946ef', '#4c1d95']
+
+// Série B : une autre idée pour chacune des cinq raretés
+const ACTS_B: Partial<typeof ACTS> = {
+  // La carte claque, et sa silhouette se propage autour d'elle
+  COMMON: (tl, c) => {
+    const { fx, box } = c
+    const open = flip(tl, c, {
+      at: 0,
+      turns: 1,
+      windup: 0.17,
+      hold: 0,
+      settle: 0.3,
+    })
+    punch(tl, c, open, 1.1)
+    tl.call(
+      () => {
+        fx.echo(box, STONE, 1.05)
+        c.audio()?.clack()
+      },
+      undefined,
+      open,
+    )
+    tl.to({}, { duration: 0.1 }, open + 0.33)
+  },
+
+  // Une fleur s'épanouit derrière elle
+  UNCOMMON: (tl, c) => {
+    const { fx, box } = c
+    tl.call(() => {
+      fx.bloom(box, LEAF, 3)
+      c.audio()?.sting(1)
+    })
+    tl.to(
+      c.card.mover,
+      { scale: '*=0.9', duration: 0.34, ease: 'sine.inOut' },
+      0,
+    )
+    const open = flip(tl, c, {
+      at: 0,
+      turns: 1,
+      windup: 0.36,
+      hold: 0,
+      settle: 0.55,
+    })
+    tl.to(
+      c.card.mover,
+      { scale: '/=0.9', duration: 0.6, ease: 'back.out(1.6)' },
+      open,
+    )
+    tl.to({}, { duration: 0.1 }, open + 0.6)
+  },
+
+  // Prise dans la glace, elle la brise en se retournant
+  RARE: (tl, c) => {
+    const { fx, box } = c
+    const open = 0.51
+    tl.call(() => {
+      fx.freeze(box, FROST, { open, duration: 2.4 })
+      c.audio()?.inhale()
+    })
+    // Elle force sur la gangue
+    tl.to(
+      c.card.mover,
+      { rotation: 2, duration: 0.03, yoyo: true, repeat: 5, ease: 'none' },
+      0.26,
+    )
+    flip(tl, c, { at: 0.41, turns: 1, windup: 0.1, hold: 0, settle: 0.45 })
+    punch(tl, c, open, 1.13)
+    tl.call(
+      () => {
+        fx.exposure(box, '#e0f2fe', 0.5, 0.9, facing(c))
+        fx.flash(box, '#0ea5e9', 0.6, 0.35)
+        c.shake(10)
+        c.audio()?.impact()
+        c.audio()?.sting(2)
+      },
+      undefined,
+      open,
+    )
+    tl.to({}, { duration: 0.3 }, open + 0.65)
+  },
+
+  // Tout s'effondre dans la carte, noir, puis la fumée jaillit
+  EPIC: (tl, c) => {
+    const { fx, box } = c
+    const open = 0.92
+    tl.call(() => {
+      fx.abyss(box, VOID, { open, duration: 3.7 })
+      c.audio()?.inhale()
+    })
+    tl.to(
+      c.card.mover,
+      { scale: '*=0.62', duration: 0.78, ease: 'power3.in' },
+      0,
+    )
+    flip(tl, c, { at: 0, turns: 5, windup: 0.78, hold: 0.14, settle: 0.65 })
+    tl.set(c.card.mover, { scale: '/=0.62' }, open)
+    punch(tl, c, open, 1.22)
+    tl.call(
+      () => {
+        fx.exposure(box, '#f5d0fe', 0.7, 1, facing(c))
+        fx.flash(box, '#a21caf', 0.8, 0.7)
+        c.shake(16)
+        c.audio()?.impact()
+        c.audio()?.sting(3)
+      },
+      undefined,
+      open,
+    )
+    tl.to({}, { duration: 0.1 }, open + 0.8)
+  },
+
+  // Elle prend feu, et des ailes de phénix s'ouvrent dans son dos
+  LEGENDARY: (tl, c) => {
+    const { fx, box } = c
+    const open = 1.12
+    const face = hover(
+      tl,
+      c,
+      box.h * 0.06,
+      { at: 0, duration: 0.9 },
+      { at: open + 0.55, duration: 0.7 },
+    )
+    tl.call(
+      () => {
+        fx.swell(box, '#ea580c', open, 1)
+        fx.sparks({ x: box.x, y: box.y + box.h * 0.5 }, FIRE, {
+          count: 110,
+          aim: -Math.PI / 2,
+          cone: 0.35,
+          speed: box.h * 1.1,
+          gravity: -box.h * 0.9,
+          duration: 1.3,
+          size: 6,
+          spread: box.w * 1.1,
+        })
+        c.audio()?.eclipse(0.9)
+      },
+      undefined,
+      0,
+    )
+    flip(tl, c, { at: 0.1, turns: 4, windup: 0.9, hold: 0.12, settle: 0.8 })
+    punch(tl, c, open, 1.2)
+    tl.call(
+      () => {
+        fx.exposure(face, '#ffedd5', 0.9, 1, facing(c))
+        fx.flash(box, '#ea580c', 1.1, 0.95)
+        fx.wings(box, 4.4)
+        c.shake(20)
+        c.audio()?.impact()
+        c.audio()?.sting(5)
+      },
+      undefined,
+      open,
+    )
+    tl.call(
+      () => fx.sweep(face, ['#fb923c', '#fff7ed', '#fb923c'], 0.95, 0.7),
+      undefined,
+      open + 0.45,
+    )
+  },
+}
+
+/** Série de révélations jouée : A partout, B seulement à l'essai */
+export type RevealTake = 'A' | 'B'
+
 /** La pile que rend la capsule, au centre de l'écran, se distribue. Elle
  *  apparaît d'abord en fondu, exactement par-dessus les cartes 3D. */
 function dealCards(cards: CardNodes[]): Timeline {
@@ -661,6 +807,7 @@ function playCard(
   cast: Omit<Cast, 'box' | 'spin'>,
   veil: HTMLElement,
   alone: boolean,
+  take: RevealTake,
 ): Timeline {
   const { card } = cast
   const tl = gsap.timeline()
@@ -690,7 +837,8 @@ function playCard(
     )
   }
   const act = gsap.timeline()
-  ACTS[key](act, { ...cast, box, spin: { deg: 0 } })
+  const play = (take === 'B' && ACTS_B[key]) || ACTS[key]
+  play(act, { ...cast, box, spin: { deg: 0 } })
   tl.add(act)
   if (spotlight) {
     tl.to(veil, { opacity: 0, duration: 0.4 })
@@ -729,6 +877,7 @@ type RevealShow = {
   fx: RevealFx
   stage: HTMLElement
   veil: HTMLElement
+  take?: RevealTake
   onFace: (index: number) => void
   onDone: () => void
 }
@@ -768,6 +917,7 @@ export function playReveal(show: RevealShow): {
       },
       veil,
       cards.length === 1,
+      show.take ?? 'A',
     )
       .eventCallback('onComplete', next)
       .timeScale(speed)

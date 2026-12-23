@@ -22,8 +22,19 @@ import { Button } from '../../ui/button'
 import { RevealAmbientBackground } from './RevealAmbientBackground'
 import { RevealInspectOverlay } from './RevealInspectOverlay'
 import { type EffectKey, resolveEffectKey } from './rarityConfig'
-import { type CardNodes, EFFECT_RANK, playReveal } from './revealChoreography'
-import { RevealFx, SPECTRUM } from './revealFx'
+import {
+  type CardNodes,
+  EFFECT_RANK,
+  playReveal,
+  type RevealTake,
+} from './revealChoreography'
+import { BLEED, RevealFx, SPECTRUM } from './revealFx'
+
+const BLED: CSSProperties = {
+  inset: -BLEED,
+  width: `calc(100% + ${BLEED * 2}px)`,
+  height: `calc(100% + ${BLEED * 2}px)`,
+}
 
 const effectOf = (entry: PullBatchEntry) =>
   resolveEffectKey(entry.card.rarity as CardRarity, entry.card.variant)
@@ -44,6 +55,8 @@ type Props = {
   // Fired once every card has been flipped. Used to play deferred celebrations
   // (level-up) after the whole reveal is done.
   onAllRevealed?: () => void
+  /** Série de révélations à l'essai, sur la page de démonstration */
+  take?: RevealTake
 }
 
 export function RevealGrid({
@@ -54,6 +67,7 @@ export function RevealGrid({
   onPullAgain,
   onCardRevealed,
   onAllRevealed,
+  take,
 }: Props) {
   const { t } = useTranslation(['machine', 'common'])
   const showPullAgain = onPullAgain !== undefined
@@ -113,6 +127,7 @@ export function RevealGrid({
       fx,
       stage,
       veil,
+      take,
       onFace: (idx) => {
         setFlipped((prev) => new Set(prev).add(idx))
         callbacks.current.onCardRevealed?.(idx)
@@ -149,7 +164,7 @@ export function RevealGrid({
       show.cancel()
       fx.dispose()
     }
-  }, [results])
+  }, [results, take])
 
   // Toucher une carte face cachée la fait passer devant les autres.
   const hurry = useCallback((idx: number) => {
@@ -210,11 +225,13 @@ export function RevealGrid({
         />
         <canvas
           ref={backRef}
-          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+          style={BLED}
+          className="pointer-events-none absolute z-20"
         />
         <canvas
           ref={frontRef}
-          className="pointer-events-none absolute inset-0 z-40 h-full w-full"
+          style={BLED}
+          className="pointer-events-none absolute z-40"
         />
       </div>
 
@@ -492,7 +509,7 @@ function RevealCard({
             )}
             style={{
               color: tone.hex,
-              textShadow: `0 0 8px ${tone.hex}, 0 1px 3px rgba(0,0,0,0.6)`,
+              textShadow: `0 0 3px #000, 0 0 8px #000, 0 0 14px #000, 0 0 22px ${tone.hex}`,
             }}
           >
             {tone.label}
