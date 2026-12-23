@@ -555,10 +555,6 @@ function RevealCard({
               newBadge={false}
             />
           </div>
-          <div
-            ref={heat}
-            className="pointer-events-none absolute inset-0 rounded-[7%/4.7%] opacity-0"
-          />
           {entry.card.variant === 'HOLOGRAPHIC' && (
             <div
               ref={foil}
@@ -570,6 +566,10 @@ function RevealCard({
               />
             </div>
           )}
+          <div
+            ref={heat}
+            className="pointer-events-none absolute inset-0 rounded-[7%/4.7%] opacity-0"
+          />
           {flipped && <SpecialBadges entry={entry} />}
         </button>
       </div>

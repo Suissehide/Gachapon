@@ -149,23 +149,6 @@ export class RevealFx {
     })
   }
 
-  // La face sort surexposée, puis retrouve ses couleurs. `facing` suit la
-  // rotation : la lumière garde la largeur apparente de la carte.
-  exposure(
-    b: Box,
-    color: string,
-    duration: number,
-    power: number,
-    facing: () => number,
-  ) {
-    this.add('front', duration, (ctx, p) => {
-      ctx.globalAlpha = (1 - p) ** 2 * power
-      ctx.fillStyle = color
-      cardPath(ctx, { ...b, w: b.w * facing() })
-      ctx.fill()
-    })
-  }
-
   // Un reflet doux traverse la carte, suivi d'un second plus fin
   sweep(b: Box, colors: Palette, duration: number, power = 0.75) {
     this.add('front', duration, (ctx, p) => {

@@ -145,10 +145,6 @@ function sear(
   tl.to(c.card.heat, { opacity: 0, duration, ease: 'power1.out' }, at)
 }
 
-// Largeur apparente de la carte pendant qu'elle s'ouvre
-const facing = (c: Cast) => () =>
-  Math.abs(Math.cos((c.spin.deg * Math.PI) / 180))
-
 const SILVER = ['#cbd5e1', '#f8fafc', '#94a3b8']
 const GREEN = ['#16a34a', '#86efac', '#a3e635']
 const PARTY = ['#22c55e', '#86efac', '#a3e635', '#facc15', '#f0fdf4', '#14b8a6']
@@ -401,11 +397,9 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
       { y: `+=${box.h * 0.1}`, duration: 0.8, ease: 'sine.inOut' },
       open + 0.4,
     )
+    sear(tl, c, open, '#fff7e0', 0.5, 0.9)
     tl.call(
       () => {
-        // La carte est encore en l'air
-        const lifted = { ...box, y: box.y - box.h * 0.1 }
-        fx.exposure(lifted, '#fff7e0', 0.5, 0.9, facing(c))
         fx.glow(box, '#fcd34d', box.h * 1.7, 2.2)
         fx.glints(box, '#fde68a', 11, 1.9)
         fx.burst(box, DIAMOND, {
@@ -528,9 +522,9 @@ const ACTS: Record<EffectKey, (tl: Timeline, cast: Cast) => void> = {
     tl.to(c.card.mover, { scale: '*=0.92', duration: 0.76, ease: 'sine.in' }, 0)
     tl.set(c.card.mover, { scale: '/=0.92' }, open)
     punch(tl, c, open, 1.12)
+    sear(tl, c, open, '#ffffff', 0.6, 0.95)
     tl.call(
       () => {
-        fx.exposure(box, '#ffffff', 0.6, 0.95, facing(c))
         fx.kaleido(box, screen * 0.5, 3.2)
         fx.shatter(box, 'foil', SPECTRUM, {
           count: 60,
