@@ -6,8 +6,7 @@
   "card": {
     "title": "Stage {{stage}}, new rules",
     "ariaLabel": "Weekly challenge on stage {{stage}}",
-    "cleared": "Cleared this week",
-    "clearedFlawless": "Cleared without a loss"
+    "cleared": "Cleared this week"
   },
   "reward": {
     "capsules_one": "{{count}} astral capsule",

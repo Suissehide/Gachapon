@@ -100,14 +100,9 @@
     "chapterFallback": "Chapter {{n}}",
     "loading": "Loading the campaign…",
     "loadError": "Error loading the campaign.",
-    "subtitle": "Progress through the chapters to unlock drops and power",
     "understandElements": "Understand the elements",
     "prepTitle": "Battle preparation",
-    "prevChapters": "Previous chapters",
-    "nextChapters": "Next chapters",
     "locked": "Locked",
-    "lockedShort": "Locked",
-    "current": "Current",
     "bossLabel": "Boss",
     "fight": "Fight",
     "prepEyebrow": "Preparation",
@@ -123,7 +118,17 @@
     "energyDropChance": "+{{amount}} Energy · {{pct}}%",
     "oneDropHint": "One of these per victory",
     "guaranteedEquipment": "Guaranteed equipment",
-    "guaranteedCard": "Guaranteed card"
+    "guaranteedCard": "Guaranteed card",
+    "map": {
+      "openChapter": "Chapter {{n}}, {{title}} ({{progress}})",
+      "back": "Map",
+      "levels": "{{done}}/{{total}} levels",
+      "previous": "Previous chapter",
+      "next": "Next chapter",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "recenter": "Back to my chapter"
+    }
   },
   "towerList": {
     "breadcrumb": "Towers",

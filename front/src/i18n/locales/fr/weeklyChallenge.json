@@ -6,8 +6,7 @@
   "card": {
     "title": "Étage {{stage}}, règles changées",
     "ariaLabel": "Défi de la semaine sur l'étage {{stage}}",
-    "cleared": "Réussi cette semaine",
-    "clearedFlawless": "Réussi sans perte"
+    "cleared": "Réussi cette semaine"
   },
   "reward": {
     "capsules_one": "{{count}} capsule astrale",

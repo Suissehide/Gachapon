@@ -100,14 +100,9 @@
     "chapterFallback": "Chapitre {{n}}",
     "loading": "Chargement de la campagne…",
     "loadError": "Erreur de chargement de la campagne.",
-    "subtitle": "Progresse à travers les chapitres pour débloquer drops et puissance",
     "understandElements": "Comprendre les éléments",
     "prepTitle": "Préparation du combat",
-    "prevChapters": "Chapitres précédents",
-    "nextChapters": "Chapitres suivants",
     "locked": "Verrouillé",
-    "lockedShort": "Verrou.",
-    "current": "Actuel",
     "bossLabel": "Boss",
     "fight": "Combattre",
     "prepEyebrow": "Préparation",
@@ -123,7 +118,17 @@
     "energyDropChance": "+{{amount}} Énergie · {{pct}}%",
     "oneDropHint": "Un de ces lots par victoire",
     "guaranteedEquipment": "Équipement garanti",
-    "guaranteedCard": "Carte garantie"
+    "guaranteedCard": "Carte garantie",
+    "map": {
+      "openChapter": "Chapitre {{n}}, {{title}} ({{progress}})",
+      "back": "Carte",
+      "levels": "{{done}}/{{total}} niveaux",
+      "previous": "Chapitre précédent",
+      "next": "Chapitre suivant",
+      "zoomIn": "Agrandir la carte",
+      "zoomOut": "Réduire la carte",
+      "recenter": "Revenir à mon chapitre"
+    }
   },
   "towerList": {
     "breadcrumb": "Tours",

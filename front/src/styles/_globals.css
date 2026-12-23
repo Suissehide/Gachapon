@@ -59,6 +59,7 @@
      page de tirage et la barre de PV du raid peignaient du transparent en
      silence. Un jeton non mappe en --color-* est un utilitaire mort, sans
      erreur ni avertissement. */
+  --color-map-sea: var(--map-sea);
   --color-board-tile: var(--board-tile);
   --color-board-ally: var(--board-ally);
   --color-board-enemy: var(--board-enemy);
@@ -251,15 +252,21 @@ h6 {
   animation: rewardClaim 300ms ease-in forwards;
 }
 
-/* Case du monstre errant : le fond et les couleurs de l'aura dérivent
-   lentement. */
-@keyframes wandererDrift {
-  0%,
-  100% {
-    background-position: 0% 0%;
+/* Carte du monde : les nuages des chapitres verrouillés. */
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-5px);
   }
-  50% {
-    background-position: 100% 100%;
+  to {
+    transform: translateX(6px);
+  }
+}
+
+/* On arrive au-dessus du sentier d'un chapitre. */
+@keyframes trailArrive {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
   }
 }
 

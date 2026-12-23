@@ -26,7 +26,8 @@ import { createSparks, SparkField } from './combat/particles.tsx'
 import { TAUNT_COLOR } from './combat/UnitHud.tsx'
 import { UnitPiece } from './combat/UnitPiece.tsx'
 import { CAM_LOOK, CAM_POS, fitOf, frameOf } from './framing.ts'
-import { createPace, SHARPNESS } from './quality.ts'
+import { Pace } from './Pace.tsx'
+import { SHARPNESS } from './quality.ts'
 import {
   boardCells,
   type Cell,
@@ -127,17 +128,6 @@ function CastLight({ casting }: { casting: Fighter | null }) {
 }
 
 // ── Caméra : isométrique et fixe, cadrée une fois sur le plateau ─────────────
-
-/** Rend moins fin quand les images traînent. */
-function Pace({ onSlow }: { onSlow: () => void }) {
-  const pace = useMemo(createPace, [])
-  useFrame((_, dt) => {
-    if (pace(dt)) {
-      onSlow()
-    }
-  })
-  return null
-}
 
 function IsoCamera({
   shake,

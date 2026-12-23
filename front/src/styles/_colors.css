@@ -63,6 +63,8 @@
   /* Promus depuis l'ancien scope .arcade-theme */
   --surface-2: #fafaf7;
   --surface-3: #f4f0eb;
+  /* La mer de la carte du monde, sous et autour de son image. */
+  --map-sea: #2f8cbc;
   /* Miniature d'une grille de combat (`MiniBoard`) : dalles, camps, relief. */
   --board-tile: #e9e2d6;
   --board-ally: #f5cf73;
