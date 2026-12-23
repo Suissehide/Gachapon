@@ -1,14 +1,12 @@
 import { useFrame } from '@react-three/fiber'
 import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import {
-  AdditiveBlending,
   Color,
   DoubleSide,
   type Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   type Mesh,
-  NormalBlending,
   PlaneGeometry,
   ShaderMaterial,
   type Texture,
@@ -17,7 +15,7 @@ import {
 import { getRarityTone } from '../../shared/tcg-card/config.ts'
 import { easeOut, hash, span } from '../scene/brewState.ts'
 import { atlasTexture, circleTexture } from '../scene/glyphs.ts'
-import { NOISE_GLSL, UV_VERTEX } from '../scene/shaderLib.ts'
+import { GLOW_OUT, NOISE_GLSL, UV_VERTEX } from '../scene/shaderLib.ts'
 import { ACTS, type Family, type Grain, type TransmuteRarity } from './acts.ts'
 
 // Tout ce qui jaillit de la carte. Le groupe est posé sur elle et lui fait
@@ -91,7 +89,7 @@ const GRAIN_FRAGMENT = /* glsl */ `
     vec2 p = (vUv - 0.5) * 2.0;
     // White at birth, then the rarity tone
     vec3 col = mix(mix(uLight, vec3(1.0), 0.6), uLight, smoothstep(0.0, 0.07, vAge));
-    col = mix(col, uHex, smoothstep(0.04, 0.34, vAge));
+    col = mix(col, mix(uHex, uLight, 0.3), smoothstep(0.04, 0.34, vAge));
     float fade = 1.0 - vAge * vAge;
     #if GRAIN == 0
       float d = dot(p, p);
@@ -118,7 +116,11 @@ const GRAIN_FRAGMENT = /* glsl */ `
       float a = texture2D(uAtlas, (cell + vUv) / vec2(4.0, 3.0)).a;
       gl_FragColor = vec4(mix(col, uLight, 0.4) * a * fade * uPower * 1.3, 1.0);
     #endif
-    #include <colorspace_fragment>
+    #if GRAIN == 0 || GRAIN == 3
+    ${GLOW_OUT}
+    #else
+      #include <colorspace_fragment>
+    #endif
   }
 `
 
@@ -200,7 +202,7 @@ const RING_FRAGMENT = /* glsl */ `
     float fade = pow(1.0 - uK, 1.4) * step(0.0001, uK);
     float rim = smoothstep(1.0, 0.95, r);
     gl_FragColor = vec4((uHex * body + mix(uLight, vec3(1.0), 0.6) * core * 0.9) * tear * fade * rim * 1.15, 1.0);
-    #include <colorspace_fragment>
+    ${GLOW_OUT}
   }
 `
 // Éclair de cœur, halo qui respire et rayons lents, derrière la carte.
@@ -222,7 +224,7 @@ const HALO_FRAGMENT = /* glsl */ `
       + 0.7 * pow(vnoise(vec2(abs(fract(turn - uTime * 0.017) - 0.5) * 58.0, 9.0)), 3.0);
     col += mix(uHex, uLight, 0.4) * ray * exp(-r * 3.8) * uRays * 1.9;
     gl_FragColor = vec4(col * edge, 1.0);
-    #include <colorspace_fragment>
+    ${GLOW_OUT}
   }
 `
 const SEAL_FRAGMENT = /* glsl */ `
@@ -240,7 +242,7 @@ const SEAL_FRAGMENT = /* glsl */ `
     float glow = exp(-abs(length(p) - 0.86) * 13.0) * 0.16;
     vec3 col = mix(uHex, uLight, 0.45) * (a * 1.5 + glow) * keep + vec3(1.0) * a * burn * step(0.01, uBreak);
     gl_FragColor = vec4(col * uPower, 1.0);
-    #include <colorspace_fragment>
+    ${GLOW_OUT}
   }
 `
 
@@ -266,7 +268,7 @@ export function sealMaterial(rarity: TransmuteRarity, map: Texture) {
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
-    blending: AdditiveBlending,
+    premultipliedAlpha: true,
   })
 }
 
@@ -292,11 +294,13 @@ export function Blast({
     const tone = toneUniforms(rarity)
     const atlas = atlasTexture()
     const sealMap = circleTexture(0, 18)
-    const additive = {
+    // Lumières prémultipliées plutôt qu'additives : empilées, elles gardent leur
+    // teinte au lieu de virer au blanc ou au jaune citron
+    const light = {
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
-      blending: AdditiveBlending,
+      premultipliedAlpha: true,
     }
     return {
       atlas,
@@ -305,12 +309,9 @@ export function Blast({
         f,
         geometry: sprayGeometry(f, Math.round(f.count * (small ? 0.5 : 1))),
         material: new ShaderMaterial({
-          ...additive,
+          ...light,
           defines: { GRAIN: GRAIN_ID[f.grain] },
-          blending:
-            f.grain === 'drop' || f.grain === 'flake'
-              ? NormalBlending
-              : AdditiveBlending,
+          premultipliedAlpha: f.grain === 'glow' || f.grain === 'rune',
           vertexShader: GRAIN_VERTEX,
           fragmentShader: GRAIN_FRAGMENT,
           uniforms: {
@@ -328,7 +329,7 @@ export function Blast({
       rings: act.rings.map(
         (r) =>
           new ShaderMaterial({
-            ...additive,
+            ...light,
             vertexShader: UV_VERTEX,
             fragmentShader: RING_FRAGMENT,
             uniforms: {
@@ -340,7 +341,7 @@ export function Blast({
       ),
       // Dessiné derrière la carte quoi qu'il arrive, même pendant son vol
       halo: new ShaderMaterial({
-        ...additive,
+        ...light,
         depthTest: false,
         vertexShader: UV_VERTEX,
         fragmentShader: HALO_FRAGMENT,
@@ -393,7 +394,7 @@ export function Blast({
     const echo = act.echo === null ? 0 : hit(act.echo) * 0.75
     const h = fx.halo.uniforms
     h.uTime.value = clock.time
-    h.uFlash.value = (hit(0) + echo) * act.flash
+    h.uFlash.value = (hit(0) + echo) * act.flash * 0.7
     const settled = t > 0 ? easeOut(span(t, 0.05, 0.6)) : 0
     h.uHalo.value =
       settled * (0.32 + act.rays * 0.3) * (1 + 0.1 * Math.sin(clock.time * 3))

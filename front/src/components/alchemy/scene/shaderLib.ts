@@ -1,3 +1,14 @@
+/**
+ * Sortie d'une lumière sur un canvas transparent : l'opacité suit
+ * l'éclat, sinon chaque plan poserait un carré noir sur la page. La matière doit
+ * porter `premultipliedAlpha`.
+ */
+export const GLOW_OUT = /* glsl */ `
+    #include <colorspace_fragment>
+    gl_FragColor = clamp(gl_FragColor, 0.0, 1.0);
+    gl_FragColor.a = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+`
+
 /** Bruit commun aux shaders de la scène. */
 export const NOISE_GLSL = /* glsl */ `
   float hash21(vec2 p) {

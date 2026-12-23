@@ -20,7 +20,7 @@ import {
 
 import { type BrewState, brewLevel, hash, mix, POT_Y } from './brewState.ts'
 import { BAND_GLYPHS, bandTexture, hammeredTexture } from './glyphs.ts'
-import { NOISE_GLSL } from './shaderLib.ts'
+import { GLOW_OUT, NOISE_GLSL } from './shaderLib.ts'
 
 // Profil de la marmite (rayon, hauteur) : panse ronde, col resserré, lèvre
 // épaisse, puis la paroi intérieure.
@@ -171,7 +171,7 @@ function useMetal(state: BrewState) {
 const BAND_FRAGMENT = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec3 uHex, uLight;
-  uniform float uLit, uTime, uRoom;
+  uniform float uLit, uTime;
   varying vec2 vUv;
   void main() {
     float a = texture2D(uMap, vUv).a;
@@ -182,7 +182,7 @@ const BAND_FRAGMENT = /* glsl */ `
     float on = smoothstep(away * 0.62 - 0.02, away * 0.62 + 0.05, uLit);
     float pulse = 0.82 + 0.18 * sin(uTime * 3.0 - away * 9.0);
     vec3 cold = vec3(0.05, 0.04, 0.07);
-    vec3 hot = mix(uHex, uLight, 0.55) * 1.7 * pulse * uRoom;
+    vec3 hot = mix(uHex, uLight, 0.55) * 1.7 * pulse;
     gl_FragColor = vec4(mix(cold, hot, on), a * mix(0.75, 1.0, on));
     #include <colorspace_fragment>
   }
@@ -218,7 +218,7 @@ const BREW_VERTEX = /* glsl */ `
 `
 const BREW_FRAGMENT = /* glsl */ `
   uniform vec3 uHex, uLight, uDark;
-  uniform float uTime, uBoil, uSwirl, uSink, uFill, uRoom;
+  uniform float uTime, uBoil, uSwirl, uSink, uFill;
   uniform vec4 uSplash;
   varying vec2 vP;
   varying float vH;
@@ -244,7 +244,7 @@ const BREW_FRAGMENT = /* glsl */ `
     float ringD = distance(vP, uSplash.xy);
     col += uLight * exp(-abs(ringD - uSplash.z * 1.5) * 13.0) * exp(-uSplash.z * 3.6) * uSplash.w;
     col *= 0.55 + 0.3 * uFill + 0.2 * uBoil;
-    gl_FragColor = vec4(col * uRoom, 1.0);
+    gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -264,8 +264,7 @@ function Bubbles({ state }: { state: BrewState }) {
     material.current?.color.copy(state.light)
     material.current?.emissive.copy(state.hex)
     if (material.current) {
-      material.current.emissiveIntensity =
-        (0.35 + state.boil * 0.5) * state.room
+      material.current.emissiveIntensity = 0.35 + state.boil * 0.5
     }
     for (let i = 0; i < BUBBLES; i++) {
       const beat = 0.5 + hash(i) * 0.7 + state.boil * 0.9
@@ -332,7 +331,6 @@ export function Pot({ state }: { state: BrewState }) {
       uLight: { value: new Color() },
       uDark: { value: new Color() },
       uTime: { value: 0 },
-      uRoom: { value: 1 },
     }
     const map = bandTexture()
     return {
@@ -363,6 +361,18 @@ export function Pot({ state }: { state: BrewState }) {
           uSplash: { value: { x: 0, y: 0, z: 10, w: 0 } },
         },
       }),
+      shadowMat: new ShaderMaterial({
+        vertexShader: LATHE_UV_VERTEX,
+        fragmentShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() {
+            float d = length(vUv - 0.5) * 2.0;
+            gl_FragColor = vec4(0.07, 0.05, 0.1, 0.42 * pow(max(0.0, 1.0 - d), 1.6));
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+      }),
       glowMat: new ShaderMaterial({
         vertexShader: LATHE_UV_VERTEX,
         fragmentShader: /* glsl */ `
@@ -373,13 +383,14 @@ export function Pot({ state }: { state: BrewState }) {
             float d = length(vUv - 0.5) * 2.0;
             float g = pow(max(0.0, 1.0 - d), 2.2);
             gl_FragColor = vec4(mix(uHex, uLight, g) * g * uPower, 1.0);
-            #include <colorspace_fragment>
+            ${GLOW_OUT}
           }
         `,
         uniforms: { ...colors, uPower: { value: 0 } },
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
+        premultipliedAlpha: true,
       }),
     }
   }, [])
@@ -395,6 +406,7 @@ export function Pot({ state }: { state: BrewState }) {
         parts.bandMat,
         parts.brewMat,
         parts.glowMat,
+        parts.shadowMat,
       ]) {
         it.dispose()
       }
@@ -408,7 +420,6 @@ export function Pot({ state }: { state: BrewState }) {
     c.uLight.value.copy(state.light)
     c.uDark.value.copy(state.dark)
     c.uTime.value = state.time
-    c.uRoom.value = state.room
     parts.bandMat.uniforms.uLit.value = state.runes
     const b = parts.brewMat.uniforms
     b.uBoil.value = state.boil
@@ -421,7 +432,7 @@ export function Pot({ state }: { state: BrewState }) {
     s.z = state.time - state.splash.at
     s.w = state.splash.power
     parts.glowMat.uniforms.uPower.value =
-      (0.08 + 0.14 * state.fill + 0.26 * state.boil) * state.room
+      0.08 + 0.14 * state.fill + 0.26 * state.boil
     if (group.current) {
       const j = state.shake
       const t = state.time
@@ -443,76 +454,90 @@ export function Pot({ state }: { state: BrewState }) {
   })
 
   return (
-    <group ref={group}>
-      <mesh geometry={parts.pot} material={metal.iron} />
-      {/* Bourrelet de la lèvre et ses rivets */}
+    <>
+      {/* Ombre de contact, posée au sol pendant que la marmite tremble */}
       <mesh
-        material={metal.rim}
-        position={[0, 1.3, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
+        position={[0, -0.05, 0.05]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={parts.shadowMat}
       >
-        <torusGeometry args={[0.965, 0.072, 14, 96]} />
+        <planeGeometry args={[3.6, 2.9]} />
       </mesh>
-      {[0.375, 0.765].map((y) => (
+      <group ref={group}>
+        <mesh geometry={parts.pot} material={metal.iron} />
+        {/* Bourrelet de la lèvre et ses rivets */}
         <mesh
-          key={y}
-          material={metal.brass}
-          position={[0, y, 0]}
+          material={metal.rim}
+          position={[0, 1.3, 0]}
           rotation={[Math.PI / 2, 0, 0]}
         >
-          <torusGeometry args={[radiusAt(y) + 0.004, 0.026, 10, 96]} />
+          <torusGeometry args={[0.965, 0.072, 14, 96]} />
         </mesh>
-      ))}
-      {Array.from({ length: 14 }, (_, i) => {
-        const a = ((i + 0.5) / 14) * Math.PI * 2
-        const r = radiusAt(1.08) + 0.004
-        return (
+        {[0.375, 0.765].map((y) => (
           <mesh
-            key={a}
+            key={y}
             material={metal.brass}
-            position={[Math.sin(a) * r, 1.08, Math.cos(a) * r]}
+            position={[0, y, 0]}
+            rotation={[Math.PI / 2, 0, 0]}
           >
-            <sphereGeometry args={[0.032, 12, 8]} />
+            <torusGeometry args={[radiusAt(y) + 0.004, 0.026, 10, 96]} />
           </mesh>
-        )
-      })}
-      <mesh geometry={parts.band} material={parts.bandMat} renderOrder={1} />
-      {/* Anneaux de portage */}
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.98, 0.98, 0]}>
-          <mesh material={metal.brass} rotation={[0, 0, side * -0.5]}>
-            <boxGeometry args={[0.16, 0.13, 0.2]} />
-          </mesh>
+        ))}
+        {Array.from({ length: 14 }, (_, i) => {
+          const a = ((i + 0.5) / 14) * Math.PI * 2
+          const r = radiusAt(1.08) + 0.004
+          return (
+            <mesh
+              key={a}
+              material={metal.brass}
+              position={[Math.sin(a) * r, 1.08, Math.cos(a) * r]}
+            >
+              <sphereGeometry args={[0.032, 12, 8]} />
+            </mesh>
+          )
+        })}
+        <mesh geometry={parts.band} material={parts.bandMat} renderOrder={1} />
+        {/* Anneaux de portage */}
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * 0.98, 0.98, 0]}>
+            <mesh material={metal.brass} rotation={[0, 0, side * -0.5]}>
+              <boxGeometry args={[0.16, 0.13, 0.2]} />
+            </mesh>
+            <mesh
+              material={metal.brass}
+              position={[side * 0.12, -0.16, 0]}
+              rotation={[0, Math.PI / 2 - side * 0.35, side * 0.2]}
+            >
+              <torusGeometry args={[0.19, 0.036, 12, 40]} />
+            </mesh>
+          </group>
+        ))}
+        {[Math.PI / 2 - 0.02, -0.62, Math.PI + 0.62].map((a) => (
+          <group key={a} rotation={[0, a, 0]}>
+            <mesh geometry={parts.foot} material={metal.iron} />
+            <mesh material={metal.brass} position={[0.95, -0.29, 0]}>
+              <sphereGeometry args={[0.115, 18, 12]} />
+            </mesh>
+          </group>
+        ))}
+        <group ref={inner}>
           <mesh
-            material={metal.brass}
-            position={[side * 0.12, -0.16, 0]}
-            rotation={[0, Math.PI / 2 - side * 0.35, side * 0.2]}
-          >
-            <torusGeometry args={[0.19, 0.036, 12, 40]} />
-          </mesh>
+            ref={surface}
+            geometry={parts.disc}
+            material={parts.brewMat}
+            rotation={[-Math.PI / 2, 0, 0]}
+          />
+          <Bubbles state={state} />
         </group>
-      ))}
-      {[Math.PI / 2 - 0.02, -0.62, Math.PI + 0.62].map((a) => (
-        <group key={a} rotation={[0, a, 0]}>
-          <mesh geometry={parts.foot} material={metal.iron} />
-          <mesh material={metal.brass} position={[0.95, -0.29, 0]}>
-            <sphereGeometry args={[0.115, 18, 12]} />
-          </mesh>
-        </group>
-      ))}
-      <group ref={inner}>
+        {/* Lueur au-dessus du col */}
         <mesh
-          ref={surface}
-          geometry={parts.disc}
-          material={parts.brewMat}
-          rotation={[-Math.PI / 2, 0, 0]}
-        />
-        <Bubbles state={state} />
+          position={[0, 1.55, 0.2]}
+          material={parts.glowMat}
+          renderOrder={6}
+        >
+          <planeGeometry args={[4.2, 2.7]} />
+        </mesh>
       </group>
-      {/* Lueur au-dessus du col */}
-      <mesh position={[0, 1.55, 0.2]} material={parts.glowMat} renderOrder={6}>
-        <planeGeometry args={[4.2, 2.7]} />
-      </mesh>
-    </group>
+    </>
   )
 }

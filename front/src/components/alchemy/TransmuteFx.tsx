@@ -1,262 +1,181 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { type Group, type PerspectiveCamera, Quaternion, Vector3 } from 'three'
 
+import { ALCHEMY_REVEAL_LIMIT } from '../../constants/alchemy.constant.ts'
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
-import { capsuleAudio } from '../machine/capsule/capsuleAudio.ts'
+import { alchemyAudio } from './alchemyAudio.ts'
 import {
-  type BrewState,
-  clamp01,
-  createBrewState,
   easeOut,
   FOV,
   frameCamera,
-  hash,
   mix,
-  mouthY,
   smooth,
   span,
 } from './scene/brewState.ts'
-import {
-  BackCards,
-  type Ingredient,
-  IngredientCard,
-} from './scene/CardMesh.tsx'
-import { HOVER_SCALE, HOVER_Z, hoverPose, SHOWN } from './scene/hoverPose.ts'
-import { Lights } from './scene/Lights.tsx'
-import { Pot } from './scene/Pot.tsx'
-import { Vapor } from './scene/Vapor.tsx'
+import { BackCards } from './scene/CardMesh.tsx'
 import {
   ACTS,
   CHARGE_AT,
-  DIVE,
   HURRY,
-  LENS_IN,
+  RISE_AT,
   type TransmuteRarity,
+  tempo,
 } from './transmute/acts.ts'
 import { Blast } from './transmute/Blast.tsx'
-import { createLens, Lens } from './transmute/Lens.tsx'
-import { Bubble, Circles, Spout, Suction } from './transmute/Omens.tsx'
+import { createTide, Tide } from './transmute/Tide.tsx'
 
-/** Palier sonore de l'éclatement. */
-const BURST_TIER: Record<TransmuteRarity, number> = {
-  UNCOMMON: 1,
-  RARE: 2,
-  EPIC: 3,
-  LEGENDARY: 4,
-}
-
-/** Plongée d'une carte (s). */
-const DIVE_EACH = 0.45
 /** Dos de cartes qui ressortent, au plus. */
 const MAX_CARDS = 5
-/** Hauteur de la carte à l'arrivée, en part de la hauteur de la vue. */
-const CARD_TALL = 0.66
+/** Carte de la révélation (px) : la scène dépose la sienne au même endroit. */
+const CARD_TALL = 384
+/** Un lot s'étale, puis se range en pile comme la révélation l'attend (s). */
+const GATHER = 0.35
 /** La scène reste sous la révélation le temps qu'elle s'installe (ms). */
 const HOLD = 740
+/** Distance (unités) du plan où flottent les cartes. */
+const DISTANCE = 5
 
 export type TransmuteRun = {
   rarity: TransmuteRarity
-  /** Exemplaires jetés, un par carte à l'écran. */
-  ingredients: Ingredient[]
   /** Nombre de cartes obtenues. */
   count: number
+}
+
+/** De combien la révélation place sa carte au-dessus du milieu (px) : elle
+ *  réserve la place d'un bouton, d'un compteur et, sur mobile, d'une barre. */
+function revealRise(count: number, width: number) {
+  if (count > ALCHEMY_REVEAL_LIMIT) {
+    return 0
+  }
+  return (count > 1 ? 64 : 36) + (width < 768 ? 64 : 0)
 }
 
 const right = new Vector3()
 const upward = new Vector3()
 const toward = new Vector3()
-const point = new Vector3()
+const center = new Vector3()
 const facing = new Quaternion()
-
-/** Indices d'un éventail de `n` cartes, du centre vers les bords. */
-const diveOrder = (n: number) =>
-  Array.from({ length: n }, (_, i) => i).sort(
-    (a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2),
-  )
 
 function Scene({
   run,
   small,
   resolved,
-  speed,
   onDone,
 }: {
   run: TransmuteRun
   small: boolean
   resolved: boolean
-  speed: RefObject<number>
   onDone: () => void
 }) {
   const { rarity } = run
   const act = ACTS[rarity]
   const chargeEnd = CHARGE_AT + act.charge
   const boom = chargeEnd + act.hush
+  const count = Math.min(run.count, MAX_CARDS)
+  const piled = count > 1 && run.count <= ALCHEMY_REVEAL_LIMIT
+  const after = act.after + (piled ? GATHER + 0.15 : 0)
 
-  const [state] = useState<BrewState>(() => {
-    const s = createBrewState(rarity)
-    // Même état que le chaudron prêt de la page
-    s.fill = 1
-    s.runes = 1
-    s.boil = 0.8
-    return s
-  })
-  const [omen] = useState(() => ({ charge: 0, gone: 0 }))
+  const [tide] = useState(createTide)
   const [blast] = useState(() => ({ t: -1, time: 0 }))
-  const [lens] = useState(createLens)
   const t = useRef(0)
-  const divers = useRef<(Group | null)[]>([])
   const cards = useRef<(Group | null)[]>([])
   const blastRef = useRef<Group>(null)
-  const fired = useRef({ splashes: 0, boom: false, echo: false, done: false })
-  const count = Math.min(run.count, MAX_CARDS)
+  const bubbleRef = useRef<Group>(null)
+  const fired = useRef({ inhale: false, hush: false, boom: false, done: false })
 
-  useEffect(() => {
-    capsuleAudio.startCharge()
-    return () => capsuleAudio.stopAll()
-  }, [])
+  useEffect(() => () => alchemyAudio.stopBrew(), [])
 
-  /** Les cartes plongent une à une, celle du centre d'abord : le chemin vers
-   *  le col est toujours libre, aucune n'en croise une autre. */
-  const moveDivers = () => {
-    const n = run.ingredients.length
-    const step = n > 1 ? (DIVE[1] - DIVE[0] - DIVE_EACH) / (n - 1) : 0
-    for (const [turn, i] of diveOrder(n).entries()) {
-      const g = divers.current[i]
-      if (!g) {
-        continue
-      }
-      const start = DIVE[0] + turn * step
-      const k = span(t.current, start, start + DIVE_EACH)
-      const home = hoverPose(i, n)
-      g.visible = k < 1
-      g.position.set(
-        mix(home.x, 0, smooth(k)),
-        mix(home.y, mouthY(state) - 0.4, k ** 2.2) +
-          Math.sin(clamp01(k * 1.6) * Math.PI) * 0.12,
-        mix(HOVER_Z, 0.1, k),
-      )
-      g.rotation.set(-0.2 - k * 1.2, 0, home.r * (1 - k))
-      g.scale.setScalar(mix(HOVER_SCALE, 0.4, k))
-      if (k > 0.93 && fired.current.splashes <= turn) {
-        fired.current.splashes = turn + 1
-        state.splash = {
-          x: (hash(i) - 0.5) * 0.4,
-          z: (hash(i + 0.5) - 0.5) * 0.3,
-          at: state.time,
-          power: 1.4,
-        }
-        capsuleAudio.tick(turn / Math.max(1, n - 1))
-      }
-    }
-  }
-
-  /** Chaudron et lumières pendant la montée puis l'explosion. */
-  const moveBrew = (dt: number) => {
-    const c = omen.charge
-    const calm = blast.t > 0 ? 1 - easeOut(span(blast.t, 0, 0.5)) : 1
+  /** Breuvage et bulle, en part de la hauteur de l'écran. */
+  const moveTide = (dt: number, width: number, height: number) => {
+    const c = span(t.current, CHARGE_AT, chargeEnd)
     const hush = span(t.current, chargeEnd, boom)
-    state.time += dt
-    state.boil = (0.8 + 0.2 * c) * calm
-    state.sink =
-      rarity === 'UNCOMMON'
-        ? 0
-        : smooth(c) * (rarity === 'RARE' ? 1 : 0.7) * calm
-    state.swirl += dt * (1.3 + 11 * c * c)
-    state.shake = c ** 1.6 * (0.5 + act.shake) * (1 - hush) * calm
-    state.lift =
-      rarity === 'EPIC'
-        ? 0.42 * smooth(c) * calm
-        : rarity === 'LEGENDARY'
-          ? 0.16 * smooth(span(c, 0.4, 1)) * calm
-          : 0
-    state.gold = rarity === 'LEGENDARY' ? span(c, 0.08, 0.82) : 0
-    // Le noir se fait juste avant, puis la carte garde seule la lumière
-    const dusk = (0.2 + act.suction * 0.45) * smooth(c) + hush * 0.2
-    state.room =
-      blast.t > 0 ? mix(1, 0.06, smooth(span(blast.t, 0.1, 0.7))) : 1 - dusk
+    const pull = act.suction * smooth(span(c, 0.35, 1))
+    const drain = smooth(span(blast.t, 0.45, after))
+    tide.time += dt
+    tide.pop = blast.t
+    tide.tense = smooth(span(c, 0.45, 1))
+    tide.suck = blast.t > 0 ? 0 : pull * (1 - hush)
+    tide.veil = 0.6 * span(blast.t, after - 0.3, after)
+    tide.level =
+      mix(-0.1, 0.17, easeOut(span(t.current, RISE_AT, RISE_AT + 0.8))) +
+      (rarity === 'RARE' ? -0.045 : 0.03) * c -
+      0.05 * pull -
+      0.33 * drain
+    if (blast.t > 0) {
+      return
+    }
+    // Elle gonfle à la surface, par à-coups, se décolle, puis monte au centre
+    // Plus petite sur sa colonne d'eau, qui doit se voir
+    const full =
+      Math.min(0.34, (0.44 * width) / height) * (rarity === 'RARE' ? 0.74 : 1)
+    const puff = span(c, 0, 0.72)
+    const swell = smooth(puff) + Math.sin(puff * 22) * 0.025 * (1 - puff)
+    const squeeze = rarity === 'EPIC' ? smooth(span(c, 0.84, 1)) * 0.36 : 0
+    const radius =
+      full * swell * (1 - squeeze) * (1 + (squeeze ? -0.12 : 0.05) * hush)
+    const lift = smooth(span(c, 0.4, 0.92))
+    const top = 0.5 + revealRise(run.count, width) / height
+    tide.bubble.set(
+      Math.sin(tide.time * 2.3) * 0.012 * lift * (1 - tide.tense * 0.8),
+      mix(tide.level + radius * 0.4, top, lift),
+      radius,
+    )
   }
 
-  /** Pose les cartes obtenues et l'explosion au milieu de la vue. */
-  const moveCards = (
-    camera: PerspectiveCamera,
-    width: number,
-    height: number,
-  ) => {
-    const distance = 5
-    const px = (2 * distance * Math.tan((FOV * Math.PI) / 360)) / height
-    camera.matrixWorld.extractBasis(right, upward, toward)
-    point.copy(camera.position).addScaledVector(toward, -distance)
-    facing.setFromRotationMatrix(camera.matrixWorld)
-    // À plusieurs, côte à côte : elles rapetissent plutôt que de se recouvrir
-    const gap = Math.min(
-      (height * CARD_TALL) / 1.5,
-      (width * 0.9) / count / 1.1,
-    )
-    const tall = gap * 1.5 * px
-
-    const k = span(blast.t, 0, 0.2)
-    // Jaillit, dépasse, puis se pose
-    const flight = k < 1 ? easeOut(k) : 1
-    const spread = smooth(span(blast.t, 0.05, 0.35))
+  const moveCards = (width: number, height: number, px: number) => {
+    const full = CARD_TALL * px
+    // Dans la bulle, la carte tient tout entière
+    const inside = Math.min(full, tide.bubble.z * height * 1.22 * px)
+    const shown = smooth(span(t.current, CHARGE_AT + act.charge * 0.3, boom))
+    const flight = easeOut(span(blast.t, 0, 0.22))
     const over =
       blast.t > 0 ? Math.exp(-blast.t * 7) * Math.sin(blast.t * 24) : 0
+    const spread =
+      flight * (piled ? 1 - smooth(span(blast.t, after - GATHER, after)) : 1)
+    // Côte à côte, elles rapetissent plutôt que de se recouvrir
+    const lane = Math.min(CARD_TALL / 1.5, (width * 0.92) / count / 1.08) * px
+    const tall = mix(full, lane * 1.5, spread)
     for (let i = 0; i < count; i++) {
       const g = cards.current[i]
       if (!g) {
         continue
       }
-      g.visible = blast.t > 0
-      g.position.set(0, mouthY(state) + 0.3, 0).lerp(point, flight)
-      g.position.addScaledVector(
-        right,
-        (i - (count - 1) / 2) * gap * 1.1 * px * spread,
-      )
-      g.position.addScaledVector(toward, i * 0.03)
+      const slot = i - (count - 1) / 2
+      g.visible = shown > 0.01
+      g.position
+        .copy(center)
+        .addScaledVector(right, slot * lane * 1.08 * spread)
+        .addScaledVector(toward, i * 0.01)
       g.quaternion.copy(facing)
-      g.rotateY((1 - flight) * 5)
-      g.scale.setScalar(tall * mix(0.35, 1, flight) * (1 + over * 0.13))
-    }
-    if (blastRef.current) {
-      blastRef.current.position.copy(point)
-      blastRef.current.quaternion.copy(facing)
-      // Une carte seule mesure 1 × 1,5 dans le repère de l'explosion
-      blastRef.current.scale.setScalar((height * CARD_TALL * px) / 1.5)
-    }
-    lens.bloom =
-      mix(0, 0.35 + act.flash * 0.15, smooth(span(t.current, 0, LENS_IN))) *
-        (0.7 + 0.8 * omen.charge) +
-      (blast.t > 0 ? Math.exp(-blast.t * 7) * act.flash * 0.35 : 0)
-    lens.vignette = 0.5 * span(t.current, 0, LENS_IN)
-    const wave = (at: number, i: 0 | 1, power: number) => {
-      const age = blast.t - at
-      const live = age > 0 && age < 1
-      lens.waves[i].set(
-        easeOut(clamp01(age / 0.9)) * 1.5,
-        live ? 0.07 * power * (1 - age) ** 2 : 0,
-        0.09 + age * 0.1,
+      g.rotateY(Math.sin(tide.time * 1.6) * 0.5 * (1 - flight))
+      g.rotateZ((slot * 0.09 + Math.sin(tide.time * 2.1) * 0.06) * (1 - flight))
+      g.scale.setScalar(
+        mix(inside * (0.25 + 0.75 * shown), tall, flight) * (1 + over * 0.12),
       )
     }
-    wave(0, 0, 0.5 + act.shake * 0.5)
-    wave(act.echo ?? 99, 1, act.shake * 0.8)
-    lens.split =
-      blast.t > 0
-        ? Math.exp(-blast.t * 8) * 0.008 * act.shake
-        : omen.charge ** 3 * 0.003 * act.shake
   }
 
   const cue = () => {
     const f = fired.current
-    capsuleAudio.setChargeLevel(omen.charge)
+    const c = span(t.current, CHARGE_AT, chargeEnd)
+    if (t.current > RISE_AT && !f.hush) {
+      alchemyAudio.brew(0.2 * span(t.current, RISE_AT, CHARGE_AT) + 0.8 * c)
+    }
+    if (act.suction > 0 && c > 0.7 && !f.inhale) {
+      f.inhale = true
+      alchemyAudio.inhale((act.charge * 0.3 + act.hush) / tempo.speed)
+    }
+    if (t.current > chargeEnd && !f.hush) {
+      f.hush = true
+      alchemyAudio.stopBrew()
+    }
     if (blast.t > 0 && !f.boom) {
       f.boom = true
-      capsuleAudio.stopCharge()
-      capsuleAudio.burst(BURST_TIER[rarity])
-      if (rarity === 'LEGENDARY') {
-        capsuleAudio.impact()
-      }
+      alchemyAudio.burst(rarity, act.echo, tempo.speed)
     }
-    if (blast.t >= act.after && !f.done) {
+    if (blast.t >= after && !f.done) {
       f.done = true
       onDone()
     }
@@ -264,69 +183,65 @@ function Scene({
 
   useFrame(({ camera, size }, delta) => {
     // Un à-coup (shaders compilés, onglet en veille) ne fait rien sauter
-    const dt = Math.min(delta, 0.1) * speed.current
+    const dt = Math.min(delta, 0.1) * tempo.speed
     const next = t.current + dt
-    // La montée tient son sommet tant que le serveur n'a pas répondu
+    // La bulle tient, tendue, tant que le serveur n'a pas répondu
     t.current = !resolved && next > chargeEnd ? Math.min(next, chargeEnd) : next
-    omen.charge = span(t.current, CHARGE_AT, chargeEnd)
     blast.t = t.current - boom
     blast.time += dt
-    omen.gone = blast.t > 0 ? span(blast.t, 0, 0.55) : 0
-    moveBrew(dt)
-    moveDivers()
+    moveTide(dt, size.width, size.height)
 
-    const quake =
-      blast.t > 0
-        ? Math.exp(-blast.t * 5.5) +
-          (act.echo !== null && blast.t > act.echo
-            ? 0.7 * Math.exp(-(blast.t - act.echo) * 6)
-            : 0)
-        : omen.charge ** 3 * 0.12
+    const kick = (at: number | null, power: number) =>
+      at !== null && blast.t > at ? power * Math.exp(-(blast.t - at) * 5.5) : 0
+    const quake = kick(0, 1) + kick(act.echo, 0.7) + tide.tense ** 3 * 0.06
     const amp = quake * act.shake * Math.min(26, size.height * 0.028)
     const now = blast.time
-    frameCamera(
-      camera as PerspectiveCamera,
-      size.width,
-      size.height,
-      (Math.sin(now * 83) + Math.sin(now * 47 + 1)) * 0.5 * amp,
-      (Math.cos(now * 71) + Math.sin(now * 59 + 2)) * 0.5 * amp,
-      Math.sin(now * 61) * 0.0011 * amp,
-    )
-    moveCards(camera as PerspectiveCamera, size.width, size.height)
+    const dx = (Math.sin(now * 83) + Math.sin(now * 47 + 1)) * 0.5 * amp
+    const dy = (Math.cos(now * 71) + Math.sin(now * 59 + 2)) * 0.5 * amp
+    tide.shake.set(dx / size.height, -dy / size.height)
+    const view = camera as PerspectiveCamera
+    frameCamera(view, size.width, size.height, dx, dy)
+
+    const px = (2 * DISTANCE * Math.tan((FOV * Math.PI) / 360)) / size.height
+    view.matrixWorld.extractBasis(right, upward, toward)
+    facing.setFromRotationMatrix(view.matrixWorld)
+    center
+      .copy(view.position)
+      .addScaledVector(toward, -DISTANCE)
+      .addScaledVector(right, tide.bubble.x * size.height * px)
+      .addScaledVector(upward, (tide.bubble.y - 0.5) * size.height * px)
+    moveCards(size.width, size.height, px)
+    if (blastRef.current) {
+      blastRef.current.position.copy(center)
+      blastRef.current.quaternion.copy(facing)
+      // Une carte seule mesure 1 × 1,5 dans le repère de l'explosion
+      blastRef.current.scale.setScalar(
+        (Math.max(CARD_TALL, size.height * 0.56) * px) / 1.5,
+      )
+    }
+    if (bubbleRef.current) {
+      bubbleRef.current.position.copy(center)
+      bubbleRef.current.quaternion.copy(facing)
+      bubbleRef.current.scale.setScalar(
+        Math.max(0.001, tide.bubble.z * size.height * px),
+      )
+    }
     cue()
   }, -1)
 
-  const omens = { state, rarity, clock: omen }
   return (
     <>
-      <Lights state={state} />
-      <Pot state={state} />
-      <Vapor state={state} />
-      <Suction {...omens} />
-      {rarity === 'UNCOMMON' && <Bubble {...omens} />}
-      {rarity === 'RARE' && <Spout {...omens} />}
-      {(rarity === 'EPIC' || rarity === 'LEGENDARY') && <Circles {...omens} />}
-      {run.ingredients.map((card, i) => (
-        <IngredientCard
-          key={card.id}
-          card={card}
-          groupRef={(g) => {
-            divers.current[i] = g
-          }}
-        />
-      ))}
+      <Tide tide={tide} rarity={rarity} bubbleRef={bubbleRef} />
       <BackCards count={count} rarity={rarity} refs={cards} />
       <Blast rarity={rarity} clock={blast} groupRef={blastRef} small={small} />
-      <Lens lens={lens} small={small} />
     </>
   )
 }
 
 /**
- * Transmutation, jouée à la place du chaudron de la page, même cadrage : les
- * ingrédients plongent, la rareté visée monte à sa manière, puis tout explose
- * depuis la carte obtenue.
- * `resolved` : la réponse du serveur est là ; sinon la montée tient son sommet.
+ * Transmutation plein écran, posée sur la page : le bas de l'écran devient le
+ * chaudron, une bulle y gonfle, monte avec la carte, puis tout explose.
+ * `resolved` : la réponse du serveur est là ; sinon la bulle tient, tendue.
  * `onDone` ouvre la révélation, `onGone` démonte une fois qu'elle a pris place.
  */
 export function TransmuteFx({
@@ -341,13 +256,15 @@ export function TransmuteFx({
   onGone: () => void
 }) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
-  const speed = useRef(1)
   const [done, setDone] = useState(false)
   const small = useMemo(() => window.innerWidth < 768, [])
-  const divers = useMemo(
-    () => ({ ...run, ingredients: run.ingredients.slice(0, SHOWN) }),
-    [run],
-  )
+
+  useEffect(() => {
+    tempo.speed = 1
+    return () => {
+      tempo.speed = 1
+    }
+  }, [])
 
   const gone = useRef(onGone)
   gone.current = onGone
@@ -359,33 +276,35 @@ export function TransmuteFx({
     return () => clearTimeout(end)
   }, [done])
 
-  return (
+  // Portail : le conteneur de page piégerait le plein écran. Sous la
+  // révélation (z-50), qui s'ouvre par-dessus.
+  return createPortal(
     <div
       aria-hidden
       onPointerDown={() => {
-        speed.current = HURRY
+        tempo.speed = HURRY
       }}
-      className="absolute inset-0"
+      className="fixed inset-0 z-[49]"
     >
       <Canvas
         key={canvasKey}
         ref={canvasRef}
         flat
         camera={{ manual: true }}
-        dpr={[1, small ? 1.5 : 1.75]}
-        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        dpr={[1, 1.5]}
+        gl={{ powerPreference: 'high-performance' }}
       >
         <Scene
-          run={divers}
+          run={run}
           small={small}
           resolved={resolved}
-          speed={speed}
           onDone={() => {
             setDone(true)
             onDone()
           }}
         />
       </Canvas>
-    </div>
+    </div>,
+    document.body,
   )
 }

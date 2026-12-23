@@ -2,13 +2,14 @@
 // ni doublons. Redirigé vers l'accueil en production.
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { alchemyAudio } from '../components/alchemy/alchemyAudio.ts'
 import { Cauldron } from '../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../components/alchemy/DuplicatesPanel.tsx'
 import { TransmuteFx } from '../components/alchemy/TransmuteFx.tsx'
 import { TRANSMUTE_TO } from '../components/alchemy/transmute/acts.ts'
-import { capsuleAudio } from '../components/machine/capsule/capsuleAudio.ts'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
 import { PageShell } from '../components/shared/PageShell.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
@@ -132,8 +133,8 @@ function DevAlchemy() {
           onCountChange={(n) => reset(tier, n)}
           onClear={() => setAmounts({})}
           onTransmute={() => {
-            capsuleAudio.setMuted(false)
-            capsuleAudio.unlock()
+            alchemyAudio.setMuted(false)
+            alchemyAudio.unlock()
             setPlaying(true)
           }}
           fx={
@@ -141,11 +142,6 @@ function DevAlchemy() {
               <TransmuteFx
                 run={{
                   rarity: TRANSMUTE_TO[tier.fromRarity],
-                  ingredients: chosen.map((c) => ({
-                    id: c.userCardId,
-                    imageUrl: c.imageUrl,
-                    rarity: c.rarity,
-                  })),
                   count,
                 }}
                 resolved
@@ -156,12 +152,14 @@ function DevAlchemy() {
           }
         />
       </div>
-      {revealed && (
-        <RevealGrid
-          results={Array.from({ length: count }, (_, i) => entryOf(tier, i))}
-          onClose={() => setRevealed(false)}
-        />
-      )}
+      {revealed &&
+        createPortal(
+          <RevealGrid
+            results={Array.from({ length: count }, (_, i) => entryOf(tier, i))}
+            onClose={() => setRevealed(false)}
+          />,
+          document.body,
+        )}
     </PageShell>
   )
 }

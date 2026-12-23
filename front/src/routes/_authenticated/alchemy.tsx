@@ -11,11 +11,11 @@ import {
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { alchemyAudio } from '../../components/alchemy/alchemyAudio.ts'
 import { Cauldron } from '../../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
 import type { TransmuteRun } from '../../components/alchemy/TransmuteFx.tsx'
 import { TRANSMUTE_TO } from '../../components/alchemy/transmute/acts.ts'
-import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
 import { PullRecap } from '../../components/machine/reveal/PullRecap.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
@@ -64,7 +64,7 @@ function AlchemyPage() {
     ['true', 'false'],
   )
   useEffect(() => {
-    capsuleAudio.setMuted(soundOn !== 'true')
+    alchemyAudio.setMuted(soundOn !== 'true')
   }, [soundOn])
   const soundLabel =
     soundOn === 'true' ? t('gacha:page.soundOff') : t('gacha:page.soundOnShort')
@@ -102,11 +102,10 @@ function AlchemyPage() {
     entry.current = null
     fxDone.current = reduced
     // Geste utilisateur → déverrouille le contexte WebAudio
-    capsuleAudio.unlock()
+    alchemyAudio.unlock()
     if (!reduced) {
       setFx({
         rarity: TRANSMUTE_TO[tier.fromRarity],
-        ingredients: ingredientsOf(tier, picks),
         count,
       })
     }
@@ -246,26 +245,6 @@ const fill = (tier: AlchemyTier, count: number): Record<string, number> =>
       p.amount,
     ]),
   )
-
-/** Cartes à voir plonger : d'abord une par pile, puis les exemplaires en plus. */
-function ingredientsOf(tier: AlchemyTier, picks: AlchemyPick[]) {
-  const piles = [...picks].sort((a, b) => b.amount - a.amount)
-  const most = piles[0]?.amount ?? 0
-  const cards: TransmuteRun['ingredients'] = []
-  for (let copy = 0; copy < most && cards.length < 10; copy++) {
-    for (const p of piles) {
-      const card = tier.candidates.find((c) => c.userCardId === p.userCardId)
-      if (card && p.amount > copy) {
-        cards.push({
-          id: `${p.userCardId}-${copy}`,
-          imageUrl: card.imageUrl,
-          rarity: card.rarity,
-        })
-      }
-    }
-  }
-  return cards
-}
 
 /** Sélection partagée entre la liste des doublons et le chaudron : remplie
  *  automatiquement pour `count` transmutations, retouchable carte par carte. */

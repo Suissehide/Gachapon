@@ -43,7 +43,7 @@ export type Ring = {
 }
 
 export type Act = {
-  /** Durée de la montée propre à la rareté, puis silence avant l'explosion. */
+  /** Durée du gonflement de la bulle, puis silence avant l'explosion. */
   charge: number
   hush: number
   /** Temps donné à l'explosion avant de passer à la révélation. */
@@ -51,7 +51,7 @@ export type Act = {
   shake: number
   flash: number
   rays: number
-  /** Force de l'aspiration vers le col pendant la montée. */
+  /** Force de l'aspiration vers la bulle pendant la montée. */
   suction: number
   /** Seconde détonation (s après la première), ou null. */
   echo: number | null
@@ -60,6 +60,20 @@ export type Act = {
   /** Couronnes de runes projetées depuis la carte. */
   runes: number
 }
+
+/** Gouttes projetées qui retombent dans le breuvage. */
+const drops = (count: number, speed: number): Family => ({
+  spray: 'crown',
+  grain: 'drop',
+  count,
+  speed: [2, speed],
+  drag: 1.4,
+  gravity: 8.5,
+  size: [0.018, 0.085],
+  life: [0.7, 1.6],
+  stretch: 0.05,
+  delay: 0,
+})
 
 const motes = (count: number, speed: number): Family => ({
   spray: 'sphere',
@@ -75,48 +89,34 @@ const motes = (count: number, speed: number): Family => ({
 })
 
 /**
- * Quatre transmutations, de plus en plus lourdes. Chacune a son geste — la
- * bulle, la trombe, l'implosion, la fonte changée en or — et toutes finissent
- * de la même façon : une explosion qui part de la carte.
+ * Quatre transmutations, de plus en plus lourdes. Toutes soufflent une bulle au
+ * bas de l'écran, chacune à sa façon — simple, sur une colonne d'eau, aspirant
+ * tout, couverte de runes — puis une explosion part de la carte.
  */
 export const ACTS: Record<TransmuteRarity, Act> = {
-  // La potion déborde : une bulle enfle, crève, tout gicle.
+  // Une bulle enfle, crève, tout gicle.
   UNCOMMON: {
-    charge: 0.75,
+    charge: 1.5,
     hush: 0.05,
     after: 0.85,
     shake: 0.35,
     flash: 0.8,
     rays: 0.12,
-    suction: 0.15,
+    suction: 0,
     echo: null,
     runes: 0,
     rings: [{ radius: 2.7, width: 0.09, delay: 0, duration: 0.7 }],
-    families: [
-      {
-        spray: 'crown',
-        grain: 'drop',
-        count: 260,
-        speed: [2, 9.5],
-        drag: 1.4,
-        gravity: 8.5,
-        size: [0.018, 0.085],
-        life: [0.7, 1.5],
-        stretch: 0.05,
-        delay: 0,
-      },
-      motes(110, 7),
-    ],
+    families: [drops(260, 9.5), motes(110, 7)],
   },
-  // La trombe : le breuvage se dresse en spirale, puis se déchire.
+  // La colonne d'eau et ses bulles satellites, un éclat en étoile.
   RARE: {
-    charge: 1.0,
+    charge: 1.8,
     hush: 0.06,
     after: 0.95,
     shake: 0.55,
     flash: 1,
     rays: 0.25,
-    suction: 0.45,
+    suction: 0,
     echo: null,
     runes: 0,
     rings: [
@@ -159,9 +159,9 @@ export const ACTS: Record<TransmuteRarity, Act> = {
       motes(130, 8),
     ],
   },
-  // L'implosion : la marmite décolle, tout est aspiré, le noir, deux coups.
+  // L'implosion : tout est aspiré, la bulle se contracte, deux coups.
   EPIC: {
-    charge: 1.3,
+    charge: 2.1,
     hush: 0.12,
     after: 1.2,
     shake: 0.9,
@@ -213,12 +213,13 @@ export const ACTS: Record<TransmuteRarity, Act> = {
         stretch: 0,
         delay: 0.03,
       },
+      drops(170, 11),
       motes(150, 9),
     ],
   },
-  // Le Grand Œuvre : la fonte elle-même devient or avant d'éclater.
+  // Le Grand Œuvre : breuvage d'or, bulle gravée de runes, feuilles d'or.
   LEGENDARY: {
-    charge: 1.9,
+    charge: 2.6,
     hush: 0.16,
     after: 1.6,
     shake: 1.25,
@@ -294,16 +295,19 @@ export const ACTS: Record<TransmuteRarity, Act> = {
         stretch: 0,
         delay: 0.03,
       },
+      drops(170, 12),
       motes(200, 10),
     ],
   },
 }
 
-/** Apparition des effets d'image : lueur, vignette (s). */
-export const LENS_IN = 0.55
-/** Les ingrédients plongent entre ces deux instants. */
+/** Les ingrédients plongent dans le chaudron entre ces deux instants (s). */
 export const DIVE: [number, number] = [0.1, 1.5]
-/** La montée commence sur les derniers plongeons. */
-export const CHARGE_AT = 1.35
-/** Un clic accélère tout ce qui reste. */
+/** Plongée d'une carte (s). */
+export const DIVE_EACH = 0.45
+/** Le breuvage monte du bas de l'écran, puis la bulle commence à gonfler. */
+export const RISE_AT = 1.2
+export const CHARGE_AT = 1.65
+/** Un clic accélère tout ce qui reste, chaudron de la page compris. */
 export const HURRY = 2.6
+export const tempo = { speed: 1 }

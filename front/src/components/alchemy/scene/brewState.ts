@@ -22,8 +22,6 @@ export type BrewState = {
   /** Marmite soulevée, et tremblement. */
   lift: number
   shake: number
-  /** Lumière de la pièce, 1 → 0 quand la carte prend toute la place. */
-  room: number
   /** Dernière éclaboussure : position, instant, force. */
   splash: { x: number; z: number; at: number; power: number }
   hex: Color
@@ -43,7 +41,6 @@ export function createBrewState(rarity: CardRarity): BrewState {
     gold: 0,
     lift: 0,
     shake: 0,
-    room: 1,
     splash: { x: 0, z: 0, at: -10, power: 0 },
     hex: new Color(tone.hex),
     light: new Color(tone.light),

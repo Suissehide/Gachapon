@@ -10,7 +10,7 @@ import {
 } from 'three'
 
 import { type BrewState, FOV, mouthY } from './brewState.ts'
-import { NOISE_GLSL } from './shaderLib.ts'
+import { GLOW_OUT, NOISE_GLSL } from './shaderLib.ts'
 
 const POINT_SIZE = /* glsl */ `
   uniform float uPx;
@@ -36,7 +36,7 @@ const STEAM_VERTEX = /* glsl */ `
 `
 const STEAM_FRAGMENT = /* glsl */ `
   uniform vec3 uHex, uLight;
-  uniform float uBoil, uRoom, uFill;
+  uniform float uBoil, uFill;
   varying float vA;
   varying float vSeed;
   ${NOISE_GLSL}
@@ -44,7 +44,7 @@ const STEAM_FRAGMENT = /* glsl */ `
     vec2 p = gl_PointCoord - 0.5;
     float soft = smoothstep(0.5, 0.05, length(p));
     float n = fbm(gl_PointCoord * 2.6 + vSeed);
-    float a = soft * smoothstep(0.3, 0.75, n) * vA * (0.1 + 0.16 * uFill + 0.34 * uBoil) * uRoom;
+    float a = soft * smoothstep(0.3, 0.75, n) * vA * (0.1 + 0.16 * uFill + 0.34 * uBoil);
     gl_FragColor = vec4(mix(mix(uHex, uLight, 0.7), vec3(1.0), 0.25), a);
     #include <colorspace_fragment>
   }
@@ -70,14 +70,13 @@ const MOTE_VERTEX = /* glsl */ `
   }
 `
 const MOTE_FRAGMENT = /* glsl */ `
-  uniform float uRoom;
   varying vec3 vC;
   varying float vA;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float g = exp(-d * d * 5.0) + exp(-d * d * 40.0) * 1.5;
-    gl_FragColor = vec4(vC * g * vA * uRoom * 1.6, 1.0);
-    #include <colorspace_fragment>
+    gl_FragColor = vec4(vC * g * vA * 1.6, 1.0);
+    ${GLOW_OUT}
   }
 `
 
@@ -99,7 +98,6 @@ export function Vapor({ state }: { state: BrewState }) {
       uTime: { value: 0 },
       uBoil: { value: 0 },
       uFill: { value: 0 },
-      uRoom: { value: 1 },
       uY: { value: 1 },
       uPx: { value: 1 },
       uHex: { value: new Color() },
@@ -121,6 +119,7 @@ export function Vapor({ state }: { state: BrewState }) {
         vertexShader: MOTE_VERTEX,
         fragmentShader: MOTE_FRAGMENT,
         blending: AdditiveBlending,
+        premultipliedAlpha: true,
       }),
     }
   }, [])
@@ -138,7 +137,6 @@ export function Vapor({ state }: { state: BrewState }) {
     u.uTime.value = state.time
     u.uBoil.value = state.boil
     u.uFill.value = state.fill
-    u.uRoom.value = state.room
     u.uY.value = mouthY(state)
     u.uHex.value.copy(state.hex)
     u.uLight.value.copy(state.light)

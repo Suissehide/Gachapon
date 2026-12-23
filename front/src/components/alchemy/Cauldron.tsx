@@ -78,10 +78,9 @@ export function Cauldron({
       </div>
 
       <div>
-        {/* Le breuvage prend la couleur de ce qu'il va donner. */}
         <div
           ref={view}
-          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] overflow-hidden rounded-2xl bg-alchemy-night max-[959px]:aspect-[4/3]"
+          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] max-[959px]:aspect-[4/3]"
         >
           <Suspense fallback={null}>
             <CauldronView
@@ -90,13 +89,13 @@ export function Cauldron({
               amounts={amounts}
               fill={fill}
               ready={ready}
-              paused={pending}
+              brewing={pending && !reduced}
               reduced={reduced}
             />
           </Suspense>
           {fx}
           {chosen.length === 0 && !fx && (
-            <p className="pointer-events-none absolute inset-x-4 top-6 text-center text-[13px] text-white/75">
+            <p className="pointer-events-none absolute inset-x-4 top-6 text-center text-[13px] text-text-light">
               {t('alchemy:cauldron.empty')}
             </p>
           )}
