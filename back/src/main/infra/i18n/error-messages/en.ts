@@ -95,6 +95,10 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'shop.machineUnknown': 'Unknown machine: {{code}}',
   'machine.notFound': 'Machine not found',
   'machine.locked': "You haven't unlocked this machine yet",
+  'shop.cardBackAlreadyOwned': 'Card back already owned',
+  'shop.cardBackUnknown': 'Unknown card back: {{code}}',
+  'cardBack.notFound': 'Card back not found',
+  'cardBack.locked': "You haven't unlocked this card back yet",
   'shop.energyDailyCapReached': 'Daily energy purchase limit reached',
   'shop.itemDailyCapReached': 'Daily purchase limit reached for this item',
   'shop.boostMissingEffect':

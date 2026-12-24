@@ -21,7 +21,7 @@ import {
 } from '../../ui/popup.tsx'
 
 const LOSE_KEYS = Array.from({ length: 9 }, (_, i) => `popup.lose${i}` as const)
-const KEEP_KEYS = Array.from({ length: 5 }, (_, i) => `popup.keep${i}` as const)
+const KEEP_KEYS = Array.from({ length: 6 }, (_, i) => `popup.keep${i}` as const)
 
 function ItemList({ title, items }: { title: string; items: string[] }) {
   return (

@@ -29,6 +29,7 @@ export const userResponseSchema = z.object({
   gold: z.number(),
   avatar: z.string().nullable(),
   banner: z.string().nullable(),
+  cardBack: z.string().nullable(),
   createdAt: z.date(),
   skillPoints: z.number().int().nonnegative(),
   prestigeRank: z.number().int().nonnegative(),

@@ -45,6 +45,8 @@
     "MACHINE": "Machines"
   },
   "sections": {
+    "cardBacksLink": "See all backs",
+    "cardBacksTitle": "Card backs",
     "wishlistTitle": "Wishes",
     "dailyShopTitle": "Market",
     "nextRefreshIn": "New pull in",
@@ -65,6 +67,7 @@
   },
   "staticCard": {
     "owned": "Owned",
+    "ownedBack": "Owned",
     "comingSoon": "Coming soon",
     "activeBoost_one": "Active — {{count}} pull remaining",
     "activeBoost_other": "Active — {{count}} pulls remaining",

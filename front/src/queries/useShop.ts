@@ -42,6 +42,8 @@ export const useBuyItem = () => {
       qc.invalidateQueries({ queryKey: ['shop'] })
       // Un MACHINE débloque une machine de tirage.
       qc.invalidateQueries({ queryKey: MACHINES_KEY })
+      // Un COSMETIC peut débloquer un dos de carte.
+      qc.invalidateQueries({ queryKey: ['card-backs'] })
       // A purchase fires MACHINE_PURCHASED + GOLD/DUST_SPENT events that feed the
       // quest + achievement engines — progress advances on every buy, not only
       // on unlock, so refresh both unconditionally.

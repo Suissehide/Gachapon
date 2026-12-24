@@ -31,7 +31,7 @@ const swaggerPlugin = fastifyPlugin(async (fastify: FastifyInstance) => {
         {
           name: 'Collection',
           description:
-            'Cards, sets, a player collection, card upgrades and alchemy.',
+            'Cards, sets, a player collection, card backs, card upgrades and alchemy.',
         },
         { name: 'Wishlist', description: 'Cards a player is hunting for.' },
         {

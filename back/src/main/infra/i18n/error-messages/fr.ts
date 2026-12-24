@@ -111,6 +111,10 @@ export const FR_MESSAGES = {
   'shop.machineUnknown': 'Machine inconnue : {{code}}',
   'machine.notFound': 'Machine introuvable',
   'machine.locked': "Tu n'as pas encore débloqué cette machine",
+  'shop.cardBackAlreadyOwned': 'Dos de carte déjà possédé',
+  'shop.cardBackUnknown': 'Dos de carte inconnu : {{code}}',
+  'cardBack.notFound': 'Dos de carte introuvable',
+  'cardBack.locked': "Tu n'as pas encore débloqué ce dos",
   'shop.energyDailyCapReached':
     "Limite quotidienne d'achats d'énergie atteinte",
   'shop.itemDailyCapReached':

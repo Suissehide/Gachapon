@@ -206,7 +206,7 @@
       "intro": "Au niveau 100, une fois l'étape 20-10 battue, le <strong>prestige</strong> te fait repartir de zéro en échange de points de compétence en plus. Il se lance depuis l'arbre de compétences.",
       "list": {
         "i1": "Tu perds ton niveau, tes cartes, ton équipement, ton or, ta poussière, tes jetons et ton énergie, ton arbre de compétences, ta progression en campagne et dans les tours, ta liste de souhaits, tes commandes en cours, tes capsules et tes boosts.",
-        "i2": "Tu gardes ton compte, ton équipe de joueurs, tes succès, ta série de connexion, tes machines et ton historique.",
+        "i2": "Tu gardes ton compte, ton équipe de joueurs, tes succès, ta série de connexion, tes machines, tes dos de cartes et ton historique.",
         "i3": "Chaque rang donne <strong>15 points de compétence</strong> de plus dès le niveau 1. Ton rang s'affiche en badge, et les classements Collectionneurs et Combats peuvent se trier par rang de prestige.",
         "i4": "Pas de prestige pendant un duel ou un pari en cours, ni tant que des récompenses attendent dans la cloche."
       },

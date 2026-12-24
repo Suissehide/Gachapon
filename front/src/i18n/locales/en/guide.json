@@ -206,7 +206,7 @@
       "intro": "At level 100, once stage 20-10 is beaten, <strong>prestige</strong> lets you start over from scratch in exchange for extra skill points. You start it from the skill tree.",
       "list": {
         "i1": "You lose your level, cards, equipment, gold, dust, tokens and energy, your skill tree, your campaign and tower progress, your wishlist, your ongoing orders, your capsules and your boosts.",
-        "i2": "You keep your account, your player team, your achievements, your login streak, your machines and your history.",
+        "i2": "You keep your account, your player team, your achievements, your login streak, your machines, your card backs and your history.",
         "i3": "Each rank gives <strong>15 more skill points</strong> from level 1. Your rank shows as a badge, and the Collectors and Combat leaderboards can be sorted by prestige rank.",
         "i4": "No prestige during an ongoing duel or bet, or while rewards are waiting in the bell."
       },

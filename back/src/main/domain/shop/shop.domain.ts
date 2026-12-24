@@ -16,6 +16,7 @@ import type {
 import type { ITeamProgressionDomain } from '../../types/domain/team-progression/team-progression.domain.interface'
 import type { ConfigServiceInterface } from '../../types/infra/config/config.service.interface'
 import type { PrimaTransactionClient } from '../../types/infra/orm/client'
+import type { ICardBackRepository } from '../../types/infra/orm/repositories/card-back.repository.interface'
 import type { IMachineRepository } from '../../types/infra/orm/repositories/machine.repository.interface'
 import type { IShopItemRepository } from '../../types/infra/orm/repositories/shop-item.repository.interface'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
@@ -24,6 +25,7 @@ import type { IUserCapsuleRepository } from '../../types/infra/orm/repositories/
 import type { AchievementsDomainInterface } from '../achievements/achievements.domain.interface'
 import type { UnlockedAchievement } from '../achievements/events.types'
 import type { CombatPointsTx } from '../combat-points/combat-points.tx'
+import { cardBackByCode } from '../content/card-backs.definitions'
 import { machineByCode } from '../content/machines.definitions'
 import {
   creditTokensInTx,
@@ -50,6 +52,10 @@ type MachineValue = {
   machineId?: string
 }
 
+type CosmeticValue = {
+  cardBack?: string
+}
+
 type CapsuleValue = {
   capsuleType?: string
   quantity?: number
@@ -64,11 +70,18 @@ export const machineOf = (item: {
     ? (item.value as MachineValue | null)?.machineId
     : undefined
 
+/** Code du dos vendu par un article cosmétique, s'il en vend un. */
+const cardBackOf = (item: ShopItem): string | undefined =>
+  item.type === 'COSMETIC'
+    ? (item.value as CosmeticValue | null)?.cardBack
+    : undefined
+
 export class ShopDomain implements IShopDomain {
   readonly #shopItemRepository: IShopItemRepository
   readonly #userBoostRepository: IUserBoostRepository
   readonly #userCapsuleRepository: IUserCapsuleRepository
   readonly #machineRepository: IMachineRepository
+  readonly #cardBackRepository: ICardBackRepository
   readonly #postgresOrm: PostgresOrm
   readonly #achievementsDomain: AchievementsDomainInterface
   readonly #combatPointsTx: CombatPointsTx
@@ -81,6 +94,7 @@ export class ShopDomain implements IShopDomain {
     userBoostRepository,
     userCapsuleRepository,
     machineRepository,
+    cardBackRepository,
     postgresOrm,
     achievementsDomain,
     combatPointsTx,
@@ -92,6 +106,7 @@ export class ShopDomain implements IShopDomain {
     this.#userBoostRepository = userBoostRepository
     this.#userCapsuleRepository = userCapsuleRepository
     this.#machineRepository = machineRepository
+    this.#cardBackRepository = cardBackRepository
     this.#postgresOrm = postgresOrm
     this.#achievementsDomain = achievementsDomain
     this.#combatPointsTx = combatPointsTx
@@ -172,6 +187,7 @@ export class ShopDomain implements IShopDomain {
           await this.#applyBoostEffect(tx, userId, item)
           await this.#creditCapsules(tx, userId, item)
           await this.#grantMachine(tx, userId, item)
+          await this.#grantCardBack(tx, userId, item)
 
           const newCombatPoints = await this.#creditPack(
             tx,
@@ -230,11 +246,18 @@ export class ShopDomain implements IShopDomain {
     userId: string,
     item: ShopItem,
   ): Promise<void> {
-    const code = machineOf(item)
-    if (code) {
+    const machineCode = machineOf(item)
+    if (machineCode) {
       const owned = await this.#machineRepository.findOwned(userId, tx)
-      if (owned.some((machine) => machine.code === code)) {
+      if (owned.some((machine) => machine.code === machineCode)) {
         throw Boom.conflict(errorMessage('shop.machineAlreadyOwned'))
+      }
+    }
+    const backCode = cardBackOf(item)
+    if (backCode) {
+      const owned = await this.#cardBackRepository.findOwned(userId, tx)
+      if (owned.some((back) => back.code === backCode)) {
+        throw Boom.conflict(errorMessage('shop.cardBackAlreadyOwned'))
       }
     }
   }
@@ -425,6 +448,18 @@ export class ShopDomain implements IShopDomain {
     }
   }
 
+  async #grantCardBack(
+    tx: PrimaTransactionClient,
+    userId: string,
+    item: ShopItem,
+  ): Promise<void> {
+    const code = cardBackOf(item)
+    if (code) {
+      // Acheté, donc déjà vu : pas de pastille « nouveau ».
+      await this.#cardBackRepository.grant(userId, [code], { tx, seen: true })
+    }
+  }
+
   #validateRarity(rarity?: string): void {
     const validRarities = Object.values(CardRarity)
     if (rarity && !validRarities.includes(rarity as CardRarity)) {
@@ -459,6 +494,10 @@ export class ShopDomain implements IShopDomain {
     }
     if (item.type === 'MACHINE') {
       this.#validateMachine(machineOf(item))
+    }
+    const code = cardBackOf(item)
+    if (code && !cardBackByCode(code)) {
+      throw Boom.internal(errorMessage('shop.cardBackUnknown', { code }))
     }
   }
 

@@ -10,10 +10,10 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import cardBackImg from '../../../assets/data/card-back/star.png'
 import type { CardRarity } from '../../../constants/card.constant'
 import i18n from '../../../i18n/index.ts'
 import { cn } from '../../../libs/utils.ts'
+import { useSelectedCardBackImage } from '../../../queries/useCardBacks'
 import type { PullBatchEntry } from '../../../queries/useGacha'
 import { useGuestNudgeStore } from '../../guest/GuestSaveBanner.tsx'
 import { CardDisplay } from '../../shared/tcg-card/CardDisplay'
@@ -445,6 +445,7 @@ function RevealCard({
   register,
 }: CardProps) {
   const { t } = useTranslation('machine')
+  const cardBackImage = useSelectedCardBackImage()
   const rarity = entry.card.rarity as CardRarity
   const tone = getRarityTone(rarity)
   const slot = useRef<HTMLDivElement>(null)
@@ -529,7 +530,7 @@ function RevealCard({
         >
           <img
             ref={back}
-            src={cardBackImg}
+            src={cardBackImage}
             alt={t('machine:a11y.cardBackAlt')}
             className="absolute inset-0 h-full w-full rounded-[7%/4.7%] object-cover shadow-[0_0_10px_rgba(0,0,0,0.55)] outline outline-1 -outline-offset-1 outline-black/25"
             draggable={false}

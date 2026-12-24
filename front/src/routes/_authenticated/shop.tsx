@@ -4,6 +4,7 @@ import {
   Check,
   Clock,
   Cog,
+  GalleryHorizontalEnd,
   Lock,
   Package,
   Sparkles,
@@ -15,6 +16,10 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
+import {
+  CardBackGrid,
+  CardBackTile,
+} from '../../components/cardBacks/CardBackTile.tsx'
 import { ELEMENT_CAPSULE_KINDS } from '../../components/machine/capsule/capsuleConfig'
 import { MachineTile } from '../../components/machines/MachineTile.tsx'
 import { NotificationBadge } from '../../components/notifications/NotificationBadge.tsx'
@@ -35,6 +40,7 @@ import {
 } from '../../hooks/useDailyShopIsNew.ts'
 import { useToast } from '../../hooks/useToast'
 import { cn } from '../../libs/utils.ts'
+import { useCardBacks } from '../../queries/useCardBacks.ts'
 import { useBuyDailyShopItem, useDailyShop } from '../../queries/useDailyShop'
 import { useCometCapsule } from '../../queries/useGacha'
 import { useMachines } from '../../queries/useMachines.ts'
@@ -103,6 +109,11 @@ function timeLeftParts(endsAt: string, now: number) {
 const capsuleTypeOfItem = (item: ShopItem) =>
   item.type === 'CAPSULE'
     ? (item.value as { capsuleType?: string } | null)?.capsuleType
+    : undefined
+
+const cardBackOfItem = (item: ShopItem) =>
+  item.type === 'COSMETIC'
+    ? (item.value as { cardBack?: string } | null)?.cardBack
     : undefined
 
 // Nombre de jetons d'un article : capsules d'un lot, ou jetons d'un pack.
@@ -245,7 +256,12 @@ function ShopPage() {
         <>
           <WishlistSection dust={dust} />
           <DailyShopSection dust={dust} />
-          <OtherItemsSection items={shopItems} types={['COSMETIC']} buy={buy} />
+          <CardBacksSection items={shopItems} buy={buy} />
+          <OtherItemsSection
+            items={shopItems.filter((i) => !cardBackOfItem(i))}
+            types={['COSMETIC']}
+            buy={buy}
+          />
         </>
       ) : shopLoading ? (
         <Card className="flex h-48 items-center justify-center p-6">
@@ -737,6 +753,76 @@ function MachinesSection({ items, buy }: { items: ShopItem[]; buy: BuyState }) {
           />
         ))}
       </div>
+    </ShopSection>
+  )
+}
+
+// ── Onglet Cartes : dos de cartes ────────────────────────────────────────────
+
+function CardBacksSection({
+  items,
+  buy,
+}: {
+  items: ShopItem[]
+  buy: BuyState
+}) {
+  const { t } = useTranslation('shop')
+  const { data } = useCardBacks()
+  const backs = data?.backs ?? []
+  const offers = items
+    .map((item) => ({
+      item,
+      back: backs.find((b) => b.code === cardBackOfItem(item)),
+    }))
+    .sort((a, b) => byCost(a.item, b.item))
+    .flatMap(({ item, back }) => (back ? [{ item, back }] : []))
+  if (offers.length === 0) {
+    return null
+  }
+  return (
+    <ShopSection
+      icon={<GalleryHorizontalEnd className="h-4 w-4 text-accent" />}
+      title={t('shop:sections.cardBacksTitle')}
+      aside={
+        <Link to="/card-backs" className="hover:text-text">
+          {t('shop:sections.cardBacksLink')}
+        </Link>
+      }
+    >
+      <CardBackGrid>
+        {offers.map(({ item, back }) => (
+          <CardBackTile
+            key={item.id}
+            code={back.code}
+            name={back.name}
+            action={
+              back.owned ? (
+                <Button
+                  size="price"
+                  variant="secondary"
+                  disabled
+                  className="w-full gap-1.5"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {t('shop:staticCard.ownedBack')}
+                </Button>
+              ) : (
+                <PriceButton
+                  currency={item.currency}
+                  amount={item.cost}
+                  buying={buy.buyingId === item.id}
+                  bought={buy.boughtId === item.id}
+                  disabled={
+                    (item.currency === 'GOLD' ? buy.gold : buy.dust) < item.cost
+                  }
+                  onClick={() => buy.onBuy(item)}
+                  className="w-full"
+                />
+              )
+            }
+          />
+        ))}
+      </CardBackGrid>
     </ShopSection>
   )
 }
