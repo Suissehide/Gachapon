@@ -4,13 +4,14 @@
 import type { BufferGeometry } from 'three'
 
 import { bole, crag, plank } from '../../battle/grid/scenery/carving.ts'
-import { circling } from '../../battle/grid/scenery/life.ts'
+import { type Actor, circling } from '../../battle/grid/scenery/life.ts'
 import {
   blade,
   blob,
   box,
   cone,
   drum,
+  fuse,
   isFine,
   limb,
   type Paint,
@@ -29,7 +30,7 @@ import {
   torus,
   WHITEWASH,
 } from '../../battle/grid/scenery/props/harbor.ts'
-import { arch, gable, ring } from '../../battle/grid/scenery/props/shared.ts'
+import { arch, ring } from '../../battle/grid/scenery/props/shared.ts'
 import { RADIUS } from '../climbLayout.ts'
 import {
   balcony,
@@ -53,6 +54,8 @@ import {
   RIGHT_BAY,
   rightOf,
   SPAN,
+  SPIRE_FOOT,
+  SPIRES,
 } from './kit.ts'
 
 /** Le même spectre, assourdi : une couleur de façade, pas un néon. */
@@ -443,73 +446,108 @@ const lanternHouse = (): BufferGeometry[] => {
   ]
 }
 
-/** Trois façons d'habiter une terrasse : un feu, un cottage, un moulin. */
-const homestead = (seed: number): BufferGeometry[] => {
-  const [house, roof] = [COAT[seed % 6], seed % 2 ? CORAL : SLATE]
-  const lit = (x: number, y: number, z: number, k = 1) => [
-    box(0.24 * k, 0.28 * k, 0.03, { ...TRIM, at: [x, y, z] }),
-    box(0.17 * k, 0.21 * k, 0.05, { ...LAMPLIGHT, at: [x, y, z] }),
-  ]
-  switch (seed % 3) {
-    case 0:
-      return [
-        drum(0.3, 0.42, 1.3, 28, { ...PLASTER, at: [0, 0.65, 0] }),
-        ...[0.4, 0.95].map((y) =>
-          drum(0.39 - y * 0.07, 0.42 - y * 0.07, 0.24, 28, {
-            ...house,
-            at: [0, y, 0],
-          }),
+/** Hauteur du moyeu au-dessus de la terrasse d'un phare lointain. */
+const HUB = 1.3
+/** Un phare sur deux porte des ailes de moulin ; l'autre, une hélice à plat. */
+const upright = (seed: number) => seed % 2 === 0
+
+/** Le mât qui porte les pales, coiffé d'un petit dôme. */
+const mast = (seed: number): BufferGeometry[] => [
+  drum(0.24, 0.4, HUB - 0.1, 24, {
+    ...PLASTERS[seed % 3],
+    at: [0, (HUB - 0.1) / 2, 0],
+  }),
+  drum(0.44, 0.44, 0.1, 24, { ...SLATE, at: [0, 0.05, 0] }),
+  drum(0.31, 0.31, 0.12, 24, { ...COAT[seed % 6], at: [0, 0.72, 0] }),
+  ...(upright(seed)
+    ? [
+        blob(
+          0.33,
+          1,
+          0,
+          { ...CORAL, at: [0, HUB, 0], size: [1, 0.95, 1.1] },
+          4,
         ),
-        drum(0.46, 0.32, 0.12, 28, { ...TRIM, at: [0, 1.34, 0] }),
-        torus(0.42, 0.022, {
+        drum(0.07, 0.07, 0.5, 14, {
           ...BRASS,
-          at: [0, 1.52, 0],
+          at: [0, HUB, 0.38],
           turn: [Math.PI / 2, 0, 0],
         }),
-        drum(0.22, 0.22, 0.34, 18, {
-          ...LAMPLIGHT,
-          glow: 0.9,
-          at: [0, 1.56, 0],
-        }),
-        cone(0.36, 0.36, 28, { ...CORAL, at: [0, 1.9, 0] }),
-        blob(0.06, 1, 0, { ...BRASS, at: [0, 2.1, 0] }, 2),
       ]
-    case 1:
-      return [
-        box(1, 0.6, 0.72, { ...house, at: [0, 0.32, 0] }),
-        gable(1, 0.5, 0.74, { ...house, at: [0, 0.6, 0] }),
-        ...[-1, 1].map((s) =>
-          box(0.76, 0.06, 0.92, {
-            ...roof,
-            at: [s * 0.29, 0.88, 0],
-            turn: [0, 0, -s * 0.78],
-          }),
-        ),
-        box(0.18, 0.5, 0.18, { ...SLATE, at: [0.28, 1.18, -0.1] }),
-        ...lit(-0.24, 0.4, 0.37),
-        ...lit(0.02, 0.86, 0.38, 0.7),
-        box(0.22, 0.4, 0.05, { ...CORAL, at: [0.2, 0.22, 0.37] }),
-      ]
-    default:
-      return [
-        drum(0.3, 0.46, 1.15, 24, { ...PLASTER, at: [0, 0.56, 0] }),
-        ...lit(0.02, 0.7, 0.4),
-        cone(0.44, 0.5, 24, { ...roof, at: [0, 1.38, 0] }),
-        ...[0, 1, 2, 3].flatMap((i) =>
-          [
-            box(0.05, 0.95, 0.04, { ...DRIFTWOOD, at: [0, 0.5, 0] }),
-            box(0.2, 0.7, 0.02, {
-              ...(i % 2 ? TRIM : house),
-              at: [0.11, 0.58, 0],
-            }),
-          ].map((g) =>
-            g.rotateZ((i * Math.PI) / 2 + 0.4).translate(0, 1.12, 0.48),
-          ),
-        ),
-        blob(0.08, 1, 0, { ...BRASS, at: [0, 1.12, 0.5] }, 2),
-      ]
-  }
-}
+    : [drum(0.09, 0.2, 0.24, 18, { ...BRASS, at: [0, HUB - 0.08, 0] })]),
+]
+
+/** Quatre ailes entoilées, face à la caméra. */
+const sails = (): BufferGeometry[] => [
+  ...[0, 1, 2, 3].flatMap((i) =>
+    [
+      box(0.07, 1.75, 0.06, { ...DRIFTWOOD, at: [0, 0.9, 0] }),
+      box(0.38, 1.25, 0.025, {
+        ...(i % 2 ? CORAL : TRIM),
+        glow: 0.15,
+        at: [0.22, 1.1, 0.01],
+      }),
+      ...[0.5, 0.92, 1.34, 1.7].map((y) =>
+        box(0.44, 0.035, 0.05, { ...DRIFTWOOD, at: [0.21, y, 0.02] }),
+      ),
+      box(0.035, 1.25, 0.05, { ...DRIFTWOOD, at: [0.41, 1.1, 0.02] }),
+    ].map((g) => g.rotateZ((i * Math.PI) / 2)),
+  ),
+  drum(0.17, 0.17, 0.12, 20, { ...BRASS, turn: [Math.PI / 2, 0, 0] }),
+  blob(0.1, 1, 0, { ...BRASS, at: [0, 0, 0.08] }, 3),
+]
+
+/** Une hélice à plat : trois pales vrillées autour d'une ogive. */
+const propeller = (): BufferGeometry[] => [
+  ...[0, 1, 2].flatMap((i) =>
+    [
+      box(1.35, 0.045, 0.4, {
+        color: '#4fa6d6',
+        top: '#b4e6fb',
+        glow: 0.12,
+        turn: [0.36, 0, 0],
+        at: [0.88, 0, 0],
+      }),
+      box(0.24, 0.055, 0.42, {
+        ...CORAL,
+        turn: [0.36, 0, 0],
+        at: [1.52, 0, 0],
+      }),
+      drum(0.05, 0.07, 0.35, 12, {
+        ...BRASS,
+        turn: [0, 0, -Math.PI / 2],
+        at: [0.22, 0, 0],
+      }),
+    ].map((g) => g.rotateY((i * Math.PI * 2) / 3)),
+  ),
+  drum(0.2, 0.2, 0.16, 22, BRASS),
+  blob(0.18, 1, 0, { ...CORAL, at: [0, 0.1, 0], size: [1, 1.3, 1] }, 4),
+]
+
+/** Les pales des phares lointains, en rotation. */
+const rotors = (): Actor[] =>
+  [true, false].map((standing) => {
+    const spots = SPIRES.map((spot, i) => ({ spot, seed: i + 1 })).filter(
+      ({ seed }) => upright(seed) === standing,
+    )
+    return {
+      id: standing ? 'spire-sails' : 'spire-propeller',
+      fixture: true,
+      count: spots.length,
+      parts: [{ geometry: fuse(standing ? sails() : propeller()) }],
+      pose: (i, t, out) => {
+        const [x, d, h] = spots[i].spot
+        out.x = x
+        out.y = SPIRE_FOOT + h + 0.1 + HUB + (standing ? 0 : 0.12)
+        out.z = -d + (standing ? 0.62 : 0)
+        if (standing) {
+          out.roll = 0.4 + i - t * (0.5 + (i % 3) * 0.12)
+        } else {
+          out.yaw = i + t * (1.1 + (i % 3) * 0.25)
+        }
+      },
+    }
+  })
 
 export const harborTower: Architecture = {
   storey: (k) => {
@@ -720,6 +758,7 @@ export const harborTower: Architecture = {
   ],
   life: (top) => [
     { ...beams('tower-beam', top + 2.87, 19), fixture: true },
+    ...rotors(),
     motes(top, { color: '#ffffff', top: '#dff6ff', glow: 0.6 }, 0.035),
     ...[0.15, 0.42, 0.68, 0.93].map((k, i) =>
       circling(
@@ -794,7 +833,7 @@ export const harborTower: Architecture = {
         at: [0, h + 0.42, 0],
         turn: [Math.PI / 2, 0, 0],
       }),
-      ...homestead(seed).map((g) => g.translate(0, h + 0.1, 0)),
+      ...mast(seed).map((g) => g.translate(0, h + 0.1, 0)),
     ]
   },
   cloud: { color: '#d5e6f2', top: '#ffffff', glow: 0.14 },

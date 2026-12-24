@@ -276,7 +276,7 @@ export const LIGHT_BLENDING = {
   blendDstAlpha: OneFactor,
 } as const
 
-export type LiquidKind = 'water' | 'lava' | 'ice' | 'void' | 'mist'
+export type LiquidKind = 'water' | 'lava' | 'ice' | 'void' | 'mist' | 'clouds'
 
 /** Des nuées en aplats, l'une sur l'autre, au contour ourlé de clair. */
 const BILLOWS = `
@@ -358,6 +358,40 @@ const LIQUID_BODY: Record<LiquidKind, string> = {
     color += uShallow * smoothstep(1.3, 0.0, vDepth) * 0.5;`,
   // Les mêmes nuées sans étoiles : une fosse marine, ou une mer de nuages.
   mist: BILLOWS,
+  // Une mer de nuages : des houppes rondes serrées les unes contre les autres,
+  // éclairées d'un côté. Deux tailles, qui dérivent à peine.
+  clouds: `
+    vec2 bend = vec2(texture2D(uNoise, vWorld * 0.05).r, texture2D(uNoise, vWorld * 0.05 + 0.37).r) * 1.6;
+    float lift = 0.0;
+    vec2 lean = vec2(0.0);
+    for (int k = 0; k < 2; k++) {
+      float size = k == 0 ? 0.42 : 0.95;
+      vec2 at = vWorld * size + bend + vec2(0.05, -0.03) * uTime * (k == 0 ? 1.0 : 1.7) + float(k) * 7.3;
+      vec2 cell = floor(at);
+      float mass = 0.0001;
+      float top = 0.0;
+      vec2 side = vec2(0.0);
+      for (int i = -1; i <= 1; i++) {
+        for (int j = -1; j <= 1; j++) {
+          vec2 id = cell + vec2(float(i), float(j));
+          vec2 seed = fract(sin(vec2(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)))) * 43758.5453);
+          vec2 away = at - id - 0.5 - (seed - 0.5) * 0.7;
+          float dome = (0.75 + seed.x * 0.4) - dot(away, away) * 1.25;
+          float hold = exp(dome * 9.0);
+          mass += hold;
+          top += dome * hold;
+          side += away * hold;
+        }
+      }
+      float part = (k == 0 ? 0.68 : 0.32) / mass;
+      lift += top * part;
+      lean += side * part;
+    }
+    float light = 0.5 + dot(lean, vec2(-0.55, -0.75)) * 0.75;
+    color = mix(uDeep, uShallow, smoothstep(0.3, 0.88, lift));
+    color = mix(color, uDeep, smoothstep(0.42, 0.1, light) * 0.55);
+    color = mix(color, uGlint, smoothstep(0.56, 0.86, light) * 0.6);
+    color = mix(color, uShallow, smoothstep(0.5, 0.0, vDepth) * 0.6);`,
 }
 
 export type LiquidColors = { shallow: string; deep: string; glint: string }

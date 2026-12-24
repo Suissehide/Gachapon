@@ -7,7 +7,12 @@ import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
 import { bridgeOf, currentOf } from './waters.ts'
 
 /** Essais semés au ras du plateau. */
-const HEDGE = 260
+const HEDGE = 36
+/** Essais de petits éléments, et brins au sol, pour un plateau courant. */
+const LOW = 75
+const COVER = 260
+/** Part gardée des grands éléments d'un biome. */
+const WOODS = 0.8
 
 /** Un modèle posé : [x, y, z, rotation, taille]. */
 export type Placement = readonly [number, number, number, number, number]
@@ -178,15 +183,15 @@ export function plant(
     }
   }
   if (theme.waters) {
-    soak(props.shore, [0.02, 0.2], 1500, 0.3)
-    soak(props.afloat, [-1.1, -0.45], 260, 0.42)
+    soak(props.shore, [0.02, 0.2], 520, 0.45)
+    soak(props.afloat, [-1.1, -0.45], 120, 0.6)
   } else {
     // En pleine mer, le fond est plus bas : des barques, au large.
-    soak(props.afloat, [-1.7, -0.7], (props.afloatTries ?? 0) * share, 1.2)
+    soak(props.afloat, [-1.7, -0.7], (props.afloatTries ?? 0) * share, 2.4)
   }
 
-  sow(props.tall, Math.round(theme.woods * share), 0.62)
-  sow(props.low, Math.round(300 * share), 0.36)
+  sow(props.tall, Math.round(theme.woods * WOODS * share), 0.62)
+  sow(props.low, Math.round(LOW * share), 0.36)
   // La lisière : de petits éléments serrés contre le plateau.
   for (let i = 0; i < HEDGE; i++) {
     const [cx, cz] = pick(land)
@@ -197,7 +202,7 @@ export function plant(
   }
 
   const blades = Math.round(
-    theme.cover * 900 * share * (tier === 'full' ? 1 : 0.6),
+    theme.cover * COVER * share * (tier === 'full' ? 1 : 0.6),
   )
   for (let i = 0; i < blades; i++) {
     const r = Math.sqrt(random()) * field

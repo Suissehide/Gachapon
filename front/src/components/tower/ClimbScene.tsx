@@ -24,7 +24,13 @@ import { fuse, modelAt } from '../battle/grid/scenery/modeling.ts'
 import { Scenery } from '../battle/grid/scenery/Scenery.tsx'
 import { STILL } from '../battle/grid/scenery/StillShadows.tsx'
 import { useGraphics } from '../battle/grid/useGraphics.ts'
-import { cloudBank, flight, SPAN } from './architecture/kit.ts'
+import {
+  cloudBank,
+  flight,
+  SPAN,
+  SPIRE_FOOT,
+  SPIRES,
+} from './architecture/kit.ts'
 import { architectureOf } from './architectures.ts'
 import {
   type ClimbLayout,
@@ -146,23 +152,6 @@ function ClimbCamera({
 
 type Piece = { geometry: BufferGeometry; at: [number, number, number] }
 
-/**
- * Où se dressent les hauteurs du lointain : [travers, fond, hauteur]. À gauche,
- * la place est laissée à la pièce maîtresse du biome, vers [-5.5, 4.7].
- */
-const SPIRES = [
-  [-9.3, 3.4, 8.5],
-  [6.4, 5.4, 10.5],
-  [-12, 6.6, 13.5],
-  [9.8, 4, 6.5],
-  [10.8, 8.2, 18],
-  [-8.7, 9.6, 20.5],
-  [6.3, 9.6, 26],
-  [-12.4, 9.8, 28],
-  [3.9, 10.6, 14.5],
-  [-2.9, 11, 32.5],
-] as const
-
 function Tower({
   theme,
   floors,
@@ -193,7 +182,7 @@ function Tower({
       ...SPIRES.map(
         ([u, d, h], i): Piece => ({
           geometry: modelAt(false, () => fuse(design.spire(h, i + 1))),
-          at: [u, -0.9, -d],
+          at: [u, SPIRE_FOOT, -d],
         }),
       ),
     ]

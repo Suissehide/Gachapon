@@ -452,30 +452,6 @@ const worldTree = (): PropModel => {
   )
 }
 
-/** Une cime vue d'en haut : trois houppiers qui se bousculent. */
-const crown = (seed: number, p: Paint): PropModel =>
-  model(
-    0.6,
-    [
-      foliage(0.72, seed, 0.12, {
-        ...p,
-        at: [0, 0, 0],
-        size: [1.1, 0.72, 1.1],
-      }),
-      foliage(0.48, seed + 1, 0.12, {
-        ...p,
-        at: [0.68, -0.08, 0.2],
-        size: [1.1, 0.7, 1.1],
-      }),
-      foliage(0.42, seed + 2, 0.12, {
-        ...p,
-        at: [-0.5, -0.1, 0.45],
-        size: [1.1, 0.7, 1.1],
-      }),
-    ],
-    true,
-  )
-
 export const canopy = (): PropSet => ({
   tall: [
     leafFan(2, 1.25, LEAF),
@@ -522,14 +498,6 @@ export const canopy = (): PropSet => ({
     model(0.2, petals([0, 0.1, 0], 0.11, '#ffd0e2', '#ffd76a')),
     pebbles('#c06f14', '#ffc65a'),
   ],
-  // Les cimes des autres arbres percent la brume.
-  afloat: [
-    crown(2, LEAF),
-    crown(5, { color: '#3f8a35', top: '#a8dc58' }),
-    crown(8, { color: '#6aa83a', top: '#e4f27a' }),
-    crown(11, { color: '#d9762e', top: '#ffd06a' }),
-  ],
-  afloatTries: 420,
   landmark: worldTree(),
 })
 

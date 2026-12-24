@@ -63,6 +63,24 @@ export const RIGHT_BAY = { angle: 0.36, y: FIRST - 0.8 } as const
  */
 export const rightOf = (k: number) => (k + Math.floor(k / 4)) % 4
 
+/**
+ * Où se dressent les hauteurs du lointain : [travers, fond, hauteur]. À gauche,
+ * la place est laissée à la pièce maîtresse du biome, vers [-5.5, 4.7].
+ */
+export const SPIRES = [
+  [-9.3, 3.4, 8.5],
+  [6.4, 5.4, 10.5],
+  [-12, 6.6, 13.5],
+  [9.8, 4, 6.5],
+  [10.8, 8.2, 18],
+  [-8.7, 9.6, 20.5],
+  [6.3, 9.6, 26],
+  [-12.4, 9.8, 28],
+  [3.9, 10.6, 14.5],
+  [-2.9, 11, 32.5],
+] as const
+export const SPIRE_FOOT = -0.9
+
 const TREADS = 11
 const STAIR = RADIUS + 0.52
 /** Ce que la case d'un palier prend sur l'escalier. */

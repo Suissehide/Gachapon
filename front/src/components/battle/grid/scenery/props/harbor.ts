@@ -426,7 +426,7 @@ export const harbor = (): PropSet => ({
     buoy({ color: '#e0a02c', top: '#ffe07a' }),
     buoy(CORAL),
   ],
-  afloatTries: 120,
+  afloatTries: 26,
   landmark: lighthouse(),
 })
 
