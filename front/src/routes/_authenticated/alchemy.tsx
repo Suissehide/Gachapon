@@ -16,6 +16,7 @@ import { Cauldron } from '../../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
 import type { TransmuteRun } from '../../components/alchemy/TransmuteFx.tsx'
 import { TRANSMUTE_TO } from '../../components/alchemy/transmute/acts.ts'
+import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
 import { PullRecap } from '../../components/machine/reveal/PullRecap.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
@@ -65,6 +66,8 @@ function AlchemyPage() {
   )
   useEffect(() => {
     alchemyAudio.setMuted(soundOn !== 'true')
+    // La révélation a sa propre sortie sonore
+    capsuleAudio.setMuted(soundOn !== 'true')
   }, [soundOn])
   const soundLabel =
     soundOn === 'true' ? t('gacha:page.soundOff') : t('gacha:page.soundOnShort')
@@ -103,6 +106,7 @@ function AlchemyPage() {
     fxDone.current = reduced
     // Geste utilisateur → déverrouille le contexte WebAudio
     alchemyAudio.unlock()
+    capsuleAudio.unlock()
     if (!reduced) {
       setFx({
         rarity: TRANSMUTE_TO[tier.fromRarity],

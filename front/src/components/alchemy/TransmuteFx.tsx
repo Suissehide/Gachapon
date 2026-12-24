@@ -34,8 +34,10 @@ const MAX_CARDS = 5
 const CARD_TALL = 384
 /** Un lot s'étale, puis se range en pile comme la révélation l'attend (s). */
 const GATHER = 0.35
-/** La scène reste sous la révélation le temps qu'elle s'installe (ms). */
-const HOLD = 740
+/** Fondu par lequel la révélation recouvre les cartes d'ici (s). */
+const COVERED = 0.18
+/** Les dernières gouttes retombent derrière la révélation (ms). */
+const HOLD = 850
 /** Distance (unités) du plan où flottent les cartes. */
 const DISTANCE = 5
 
@@ -43,15 +45,6 @@ export type TransmuteRun = {
   rarity: TransmuteRarity
   /** Nombre de cartes obtenues. */
   count: number
-}
-
-/** De combien la révélation place sa carte au-dessus du milieu (px) : elle
- *  réserve la place d'un bouton, d'un compteur et, sur mobile, d'une barre. */
-function revealRise(count: number, width: number) {
-  if (count > ALCHEMY_REVEAL_LIMIT) {
-    return 0
-  }
-  return (count > 1 ? 64 : 36) + (width < 768 ? 64 : 0)
 }
 
 const right = new Vector3()
@@ -76,7 +69,9 @@ function Scene({
   const chargeEnd = CHARGE_AT + act.charge
   const boom = chargeEnd + act.hush
   const count = Math.min(run.count, MAX_CARDS)
-  const piled = count > 1 && run.count <= ALCHEMY_REVEAL_LIMIT
+  // Un gros lot passe au récapitulatif, sans révélation
+  const listed = run.count > ALCHEMY_REVEAL_LIMIT
+  const piled = count > 1 && !listed
   const after = act.after + (piled ? GATHER + 0.15 : 0)
 
   const [tide] = useState(createTide)
@@ -86,6 +81,8 @@ function Scene({
   const cards = useRef<(Group | null)[]>([])
   const blastRef = useRef<Group>(null)
   const bubbleRef = useRef<Group>(null)
+  /** Temps réel depuis que la révélation a pris la main (s). */
+  const handed = useRef(0)
   const fired = useRef({ inhale: false, hush: false, boom: false, done: false })
 
   useEffect(() => () => alchemyAudio.stopBrew(), [])
@@ -95,12 +92,11 @@ function Scene({
     const c = span(t.current, CHARGE_AT, chargeEnd)
     const hush = span(t.current, chargeEnd, boom)
     const pull = act.suction * smooth(span(c, 0.35, 1))
-    const drain = smooth(span(blast.t, after - 0.45, after + 0.2))
+    const drain = smooth(span(blast.t, after - 0.1, after + 0.7))
     tide.time += dt
     tide.pop = blast.t
     tide.tense = smooth(span(c, 0.45, 1))
     tide.suck = blast.t > 0 ? 0 : pull * (1 - hush)
-    tide.veil = 0.6 * span(blast.t, after - 0.3, after)
     tide.level =
       mix(-0.1, 0.17, easeOut(span(t.current, RISE_AT, RISE_AT + 0.8))) +
       (rarity === 'RARE' ? -0.045 : 0.03) * c -
@@ -118,10 +114,9 @@ function Scene({
     const squeeze = rarity === 'EPIC' ? smooth(span(c, 0.84, 1)) * 0.36 : 0
     const radius = full * swell * (1 - squeeze) * (1 - 0.17 * smooth(hush))
     const lift = smooth(span(c, 0.4, 0.92))
-    const top = 0.5 + revealRise(run.count, width) / height
     tide.bubble.set(
       Math.sin(tide.time * 2.3) * 0.012 * lift * (1 - tide.tense * 0.8),
-      mix(tide.level + radius * 0.4, top, lift),
+      mix(tide.level + radius * 0.4, 0.5, lift),
       radius,
     )
   }
@@ -152,7 +147,8 @@ function Scene({
         continue
       }
       const slot = i - (count - 1) / 2
-      g.visible = shown > 0.01
+      // La révélation distribue et secoue les siennes : pas de double dessous
+      g.visible = shown > 0.01 && (listed || handed.current < COVERED)
       g.position
         .copy(center)
         .addScaledVector(right, slot * lane * 1.08 * spread)
@@ -200,6 +196,9 @@ function Scene({
     t.current = !resolved && next > chargeEnd ? Math.min(next, chargeEnd) : next
     blast.t = t.current - boom
     blast.time += dt
+    if (fired.current.done) {
+      handed.current += delta
+    }
     moveTide(dt, size.width, size.height)
 
     const kick = (at: number | null, power: number) =>

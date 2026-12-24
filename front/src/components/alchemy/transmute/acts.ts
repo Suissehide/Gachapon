@@ -106,7 +106,7 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   UNCOMMON: {
     charge: 1.5,
     hush: 0.11,
-    after: 1.05,
+    after: 0.8,
     shake: 0.6,
     flash: 0.8,
     rays: 0.12,
@@ -133,7 +133,7 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   RARE: {
     charge: 1.8,
     hush: 0.11,
-    after: 1.15,
+    after: 0.85,
     shake: 0.85,
     flash: 1,
     rays: 0.25,
@@ -190,7 +190,7 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   EPIC: {
     charge: 2.1,
     hush: 0.14,
-    after: 1.35,
+    after: 1.05,
     shake: 1.25,
     flash: 1.25,
     rays: 0.45,
@@ -260,7 +260,7 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   LEGENDARY: {
     charge: 2.6,
     hush: 0.17,
-    after: 1.55,
+    after: 1.2,
     shake: 1.7,
     flash: 1.6,
     rays: 0.85,

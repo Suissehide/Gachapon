@@ -6,7 +6,6 @@ import {
   SRGBColorSpace,
 } from 'three'
 
-import cardBackImg from '../../../assets/data/card-back/star.png'
 import placeholderImg from '../../../assets/data/not-found.png'
 import type { CardRarity } from '../../../constants/card.constant.ts'
 import { cardImage } from '../../shared/tcg-card/cardImage.ts'
@@ -18,7 +17,7 @@ const H = 480
 /** Carte de hauteur 1 : épaisse d'un rien, coins ronds, UV sur toute la face. */
 export function cardGeometry() {
   const w = W / H
-  const r = 0.055
+  const r = 0.047
   const s = new Shape()
   const x = -w / 2
   const y = -0.5
@@ -109,8 +108,8 @@ export function faceTexture(imageUrl: string | null, rarity: CardRarity) {
 
 /** Dos de carte, le même que celui de la révélation qui suit. À plusieurs, un
  *  bord sombre et un liseré les détachent les uns des autres. */
-export const backTexture = (outlined: boolean) =>
-  paint([cardBackImg], (c) => {
+export const backTexture = (image: string, outlined: boolean) =>
+  paint([image], (c) => {
     if (!outlined) {
       return
     }

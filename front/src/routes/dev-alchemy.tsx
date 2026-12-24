@@ -1,7 +1,7 @@
 // Dev seulement : essaie le chaudron et les quatre transmutations sans compte
 // ni doublons. Redirigé vers l'accueil en production.
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +10,7 @@ import { Cauldron } from '../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../components/alchemy/DuplicatesPanel.tsx'
 import { TransmuteFx } from '../components/alchemy/TransmuteFx.tsx'
 import { TRANSMUTE_TO } from '../components/alchemy/transmute/acts.ts'
+import { capsuleAudio } from '../components/machine/capsule/capsuleAudio.ts'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
 import { PageShell } from '../components/shared/PageShell.tsx'
 import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
@@ -92,6 +93,11 @@ function DevAlchemy() {
   const [revealed, setRevealed] = useState(false)
   const picked = Object.values(amounts).reduce((s, n) => s + n, 0)
   const chosen = tier.candidates.filter((c) => amounts[c.userCardId])
+  // Même liste d'un rendu à l'autre, sinon la révélation repart du début
+  const results = useMemo(
+    () => Array.from({ length: count }, (_, i) => entryOf(tier, i)),
+    [tier, count],
+  )
   const reset = (next: AlchemyTier, n: number) => {
     setTier(next)
     setCount(n)
@@ -135,6 +141,8 @@ function DevAlchemy() {
           onTransmute={() => {
             alchemyAudio.setMuted(false)
             alchemyAudio.unlock()
+            capsuleAudio.setMuted(false)
+            capsuleAudio.unlock()
             setPlaying(true)
           }}
           fx={
@@ -154,10 +162,7 @@ function DevAlchemy() {
       </div>
       {revealed &&
         createPortal(
-          <RevealGrid
-            results={Array.from({ length: count }, (_, i) => entryOf(tier, i))}
-            onClose={() => setRevealed(false)}
-          />,
+          <RevealGrid results={results} onClose={() => setRevealed(false)} />,
           document.body,
         )}
     </PageShell>

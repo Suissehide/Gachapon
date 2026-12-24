@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useMemo } from 'react'
 import { type Group, MeshBasicMaterial, type Texture } from 'three'
 
 import type { CardRarity } from '../../../constants/card.constant.ts'
+import { useSelectedCardBackImage } from '../../../queries/useCardBacks.ts'
 import { getRarityTone } from '../../shared/tcg-card/config.ts'
 import { backTexture, cardGeometry, faceTexture } from './cardFaces.ts'
 
@@ -49,8 +50,9 @@ export function IngredientCard({
 /** Dos des cartes obtenues : matière sans éclairage, aux couleurs exactes de
  *  l'image que la révélation affichera à la même place. */
 function useBackMaterials(rarity: CardRarity, outlined: boolean) {
+  const image = useSelectedCardBackImage()
   const mats = useMemo(() => {
-    const map: Texture = backTexture(outlined)
+    const map: Texture = backTexture(image, outlined)
     // `transparent` : pour passer après le halo, qui ignore la profondeur
     return [
       new MeshBasicMaterial({ map, transparent: true }),
@@ -59,7 +61,7 @@ function useBackMaterials(rarity: CardRarity, outlined: boolean) {
         transparent: true,
       }),
     ]
-  }, [rarity, outlined])
+  }, [image, rarity, outlined])
   useEffect(
     () => () => {
       mats[0].map?.dispose()

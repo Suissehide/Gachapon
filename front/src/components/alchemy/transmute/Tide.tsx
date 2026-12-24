@@ -31,8 +31,6 @@ export type TideState = {
   pop: number
   /** Aspiration vers la bulle. */
   suck: number
-  /** Teinte jetée sur la page juste avant la révélation. */
-  veil: number
   /** Secousse. */
   shake: Vector2
 }
@@ -44,7 +42,6 @@ export const createTide = (): TideState => ({
   tense: 0,
   pop: -1,
   suck: 0,
-  veil: 0,
   shake: new Vector2(),
 })
 
@@ -59,7 +56,7 @@ const COMMON = /* glsl */ `
   uniform vec3 uHex, uLight, uDark, uBub;
   uniform vec2 uShake;
   uniform vec2 uSize; // screen ratio, height of one pixel
-  uniform float uTime, uLevel, uTense, uPop, uSuck, uVeil;
+  uniform float uTime, uLevel, uTense, uPop, uSuck;
   varying vec2 vUv;
   ${NOISE_GLSL}
   // Premultiplied "over"
@@ -74,7 +71,6 @@ const BACK_FRAGMENT = /* glsl */ `
   void main() {
     vec2 p = vec2((vUv.x - 0.5) * uSize.x, vUv.y) - uShake;
     vec4 o = vec4(0.0);
-    over(o, uDark * 0.35, uVeil);
     float on = clamp(uLevel * 6.0, 0.0, 1.0);
     over(o, uHex, on * 0.42 * exp(-max(0.0, p.y - uLevel) * 5.0));
     vec2 q = p - uBub.xy;
@@ -291,7 +287,6 @@ export function Tide({
       uTense: { value: 0 },
       uPop: { value: -1 },
       uSuck: { value: 0 },
-      uVeil: { value: 0 },
       uColumn: { value: 0 },
       uGold: { value: rarity === 'LEGENDARY' ? 1 : 0 },
     }
@@ -331,7 +326,6 @@ export function Tide({
     u.uTense.value = tide.tense
     u.uPop.value = tide.pop
     u.uSuck.value = tide.suck
-    u.uVeil.value = tide.veil
     u.uColumn.value = rarity === 'RARE' ? Math.min(1, tide.tense * 2.5) : 0
     for (const [i, m] of fx.seals.entries()) {
       m.uniforms.uPower.value = tide.pop < 0 ? tide.tense * 1.7 : 0
