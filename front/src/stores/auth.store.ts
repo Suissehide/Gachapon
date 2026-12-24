@@ -28,6 +28,8 @@ export type AuthUser = {
   cardBack: string | null
   skillPoints: number
   prestigeRank: number
+  /** Machine de tirage choisie ; `null` : celle de base. */
+  machine: string | null
   pendingRewardsCount: number
   skillTreeResetNoticePending: boolean
   prestigeGiftNoticePending: boolean

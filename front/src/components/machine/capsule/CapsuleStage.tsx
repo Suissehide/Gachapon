@@ -1,18 +1,19 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { EffectComposer } from '@react-three/postprocessing'
 import gsap from 'gsap'
 import { Leva, useControls } from 'leva'
 import {
   BloomEffect,
   ChromaticAberrationEffect,
-  ShockWaveEffect,
+  ToneMappingEffect,
+  ToneMappingMode,
   VignetteEffect,
 } from 'postprocessing'
-import { useEffect, useMemo, useRef } from 'react'
-import * as THREE from 'three'
+import { useEffect, useMemo } from 'react'
 
 import { useCanvasContextRecovery } from '../../../hooks/useCanvasContextRecovery.ts'
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion.ts'
+import { StudioLights } from '../StudioLights'
 import { CapsuleScene } from './CapsuleScene'
 import {
   type CapsuleAnim,
@@ -46,8 +47,8 @@ function PostFX({
     () =>
       new BloomEffect({
         mipmapBlur: true,
-        luminanceThreshold: 0.32,
-        luminanceSmoothing: 0.25,
+        luminanceThreshold: 0.85,
+        luminanceSmoothing: 0.3,
         intensity: 0.35,
       }),
     [],
@@ -57,61 +58,45 @@ function PostFX({
     () => new VignetteEffect({ eskil: false, offset: 0.25, darkness: 0.78 }),
     [],
   )
-  // Onde de choc de l'impact astral : distorsion radiale de l'image entière,
-  // déclenchée une fois quand `impact` démarre.
-  const camera = useThree((s) => s.camera)
-  const shockwave = useMemo(
-    () =>
-      new ShockWaveEffect(camera, new THREE.Vector3(0, 0, 0.6), {
-        speed: 1.4,
-        maxRadius: 1.2,
-        waveSize: 0.16,
-        amplitude: 0.07,
-      }),
-    [camera],
+  // Le composer rend en linéaire brut : sans cette passe finale, les couleurs
+  // vives de la charge saturent en aplats jaunes ou blancs.
+  const toneMapping = useMemo(
+    () => new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
+    [],
   )
-  const shockFired = useRef(false)
-
   useEffect(
     () => () => {
       bloom.dispose()
       ca.dispose()
       vignette.dispose()
-      shockwave.dispose()
+      toneMapping.dispose()
     },
-    [bloom, ca, vignette, shockwave],
+    [bloom, ca, vignette, toneMapping],
   )
 
   useFrame(() => {
     const cfg = tierConfig(teaseTier)
-    const meteor = anim.fall > 0 ? (1 - anim.fall) ** 3 : 0
     bloom.intensity =
       (0.35 +
-        anim.charge * cfg.bloom +
-        anim.sting * 0.9 +
-        anim.split * 2.2 +
-        meteor * 0.6 +
-        anim.hitstop * 1.4) *
+        anim.charge * cfg.bloom * 0.35 * (1 - anim.rise) +
+        anim.sting * 0.4 +
+        anim.leak * 0.4 +
+        Math.sin(Math.min(1, anim.split) * Math.PI) * 0.6 +
+        anim.skyFlash * 0.7) *
       tuning.bloom
     const v = reduced
       ? 0
       : (cfg.rays > 0.5 ? anim.charge ** 2 * 0.0012 : 0) +
-        anim.split * 0.0025 +
-        meteor * 0.0025 +
-        anim.hitstop * 0.006 +
-        (anim.impact > 0 ? (1 - anim.impact) ** 2 * 0.005 : 0)
+        Math.sin(Math.min(1, anim.split) * Math.PI) * 0.0022 +
+        anim.skyFlash ** 2 * 0.003
     ca.offset.set(v, v * 0.6)
-    if (anim.impact > 0 && !shockFired.current && !reduced) {
-      shockFired.current = true
-      shockwave.explode()
-    }
   })
 
   return (
-    <EffectComposer multisampling={0}>
+    <EffectComposer multisampling={4}>
       <primitive object={bloom} />
-      <primitive object={shockwave} />
       <primitive object={ca} />
+      <primitive object={toneMapping} />
       <primitive object={vignette} />
     </EffectComposer>
   )
@@ -121,20 +106,23 @@ type Props = {
   teaseTier: TeaseTier | null
   onBurst: () => void
   capsuleKind?: CapsuleKind
+  /** Cartes du tirage, visibles dans la capsule et à sa sortie. 0 : la grille
+   *  a pris le relais. */
+  cardCount?: number
   /** Ralenti de toute la chorégraphie gsap (1 = vitesse normale), pour régler
    *  la séquence à l'œil : labo capsule et sélecteur de dev du tirage. */
   timeScale?: number
-  /** La capsule reste en charge tant que le palier n'est pas connu (tirage
-   *  en masse : la réponse arrive après la charge). */
-  holdUntilTier?: boolean
+  /** Prépare la scène sans rien jouer, puis prévient (CapsulePrewarm). */
+  onWarm?: () => void
 }
 
 export function CapsuleStage({
   teaseTier,
   onBurst,
   capsuleKind = 'classic',
+  cardCount = 1,
   timeScale = 1,
-  holdUntilTier = false,
+  onWarm,
 }: Props) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
   const reduced = usePrefersReducedMotion()
@@ -171,8 +159,9 @@ export function CapsuleStage({
         }}
         style={{ background: 'transparent' }}
       >
-        <ambientLight intensity={0.3} />
-        <directionalLight position={[4, 8, 5]} intensity={0.65} />
+        <StudioLights intensity={0.7} />
+        <ambientLight intensity={0.25} />
+        <directionalLight position={[3, 6, 5]} intensity={1.5} />
         <pointLight position={[0, 2.5, -3]} intensity={0.5} color="#8ea2ff" />
         <CapsuleScene
           anim={anim}
@@ -181,7 +170,8 @@ export function CapsuleStage({
           reduced={reduced}
           tuning={tuning}
           capsuleKind={capsuleKind}
-          holdUntilTier={holdUntilTier}
+          cardCount={cardCount}
+          onWarm={onWarm}
         />
         <PostFX
           anim={anim}

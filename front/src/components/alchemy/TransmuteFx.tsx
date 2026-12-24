@@ -450,7 +450,7 @@ function Swirl({
     ) {
       burstAt.current = FIXED_PROGRESS === null ? t : SWIRL
       capsuleAudio.stopCharge()
-      capsuleAudio.burst(BURST_TIER[rarity])
+      capsuleAudio.play('burst', BURST_TIER[rarity])
     }
     const burstT = burstAt.current === null ? 0 : t - burstAt.current
     const burst = Math.min(burstT / BURST, 1)

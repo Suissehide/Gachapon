@@ -8,6 +8,7 @@ import i18n from '../i18n/index.ts'
 import { isApiError } from '../libs/httpErrorHandler.ts'
 import { useAchievementUnlockStore } from '../stores/achievementUnlock.store.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
+import { MACHINES_KEY } from './useMachines.ts'
 
 export type { PurchaseResult, ShopItem } from '../api/shop.api.ts'
 
@@ -39,6 +40,8 @@ export const useBuyItem = () => {
       // Un CAPSULE crédite du stock de capsules — rafraîchit le compteur.
       qc.invalidateQueries({ queryKey: ['capsules'] })
       qc.invalidateQueries({ queryKey: ['shop'] })
+      // Un MACHINE débloque une machine de tirage.
+      qc.invalidateQueries({ queryKey: MACHINES_KEY })
       // Un COSMETIC peut débloquer un dos de carte.
       qc.invalidateQueries({ queryKey: ['card-backs'] })
       // A purchase fires MACHINE_PURCHASED + GOLD/DUST_SPENT events that feed the
@@ -67,19 +70,4 @@ export const useBuyItem = () => {
       })
     },
   })
-}
-
-export const useOwnedMachines = () => {
-  const query = useQuery({
-    queryKey: ['shop', 'machines'],
-    queryFn: () => ShopApi.getOwnedMachines(),
-  })
-
-  useDataFetching({
-    isPending: query.isPending,
-    isError: query.isError,
-    error: query.error,
-  })
-
-  return query
 }

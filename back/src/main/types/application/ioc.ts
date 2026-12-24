@@ -37,6 +37,7 @@ import type { ICollectionDomain } from '../domain/collection/collection.domain.i
 import type { IDailyShopDomain } from '../domain/daily-shop/daily-shop.domain.interface'
 import type { GachaDomainInterface } from '../domain/gacha/gacha.domain.interface'
 import type { ILeaderboardDomain } from '../domain/leaderboard/leaderboard.domain.interface'
+import type { IMachinesDomain } from '../domain/machines/machines.domain.interface'
 import type { IOrdersDomain } from '../domain/orders/orders.domain.interface'
 import type { IPrestigeDomain } from '../domain/prestige/prestige.domain.interface'
 import type { ProfileDomainInterface } from '../domain/profile/profile.domain.interface'
@@ -67,6 +68,7 @@ import type { IAdminTranslationsRepository } from '../infra/orm/repositories/adm
 import type { ICardBackRepository } from '../infra/orm/repositories/card-back.repository.interface'
 import type { IJoinRequestRepository } from '../infra/orm/repositories/join-request.repository.interface'
 import type { ILeaderboardRepository } from '../infra/orm/repositories/leaderboard.repository.interface'
+import type { IMachineRepository } from '../infra/orm/repositories/machine.repository.interface'
 import type { IQuestRepository } from '../infra/orm/repositories/quest.repository.interface'
 import type { IRaidRepository } from '../infra/orm/repositories/raid.repository.interface'
 import type { RewardRepositoryInterface } from '../infra/orm/repositories/reward.repository.interface'
@@ -114,6 +116,8 @@ export interface IocContainer {
   readonly userCardRepository: UserCardRepository
   readonly gachaPullRepository: GachaPullRepository
   readonly skillTreeRepository: SkillTreeRepository
+  readonly machineRepository: IMachineRepository
+  readonly machinesDomain: IMachinesDomain
   readonly scoringConfigRepository: IScoringConfigRepository
   readonly gachaDomain: GachaDomainInterface
   readonly cardDustConversionDomain: CardDustConversionDomain

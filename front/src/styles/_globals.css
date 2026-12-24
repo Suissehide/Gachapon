@@ -573,76 +573,6 @@ h6 {
   }
 }
 
-@keyframes flipReveal {
-  0% {
-    opacity: 0;
-    transform: perspective(1000px) rotateY(90deg) scale(0.92);
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(1000px) rotateY(0deg) scale(1);
-  }
-}
-
-/* Stacked-reveal card dismissal — quick shrink-and-lift before the next card */
-@keyframes stackCardOut {
-  to {
-    opacity: 0;
-    transform: scale(0.85) translateY(-24px);
-  }
-}
-
-/* Entrée de la carte révélée — elle arrive de face, côté spectateur :
- * surdimensionnée puis dézoom rapide jusqu'à sa place, léger enfoncement au
- * contact (~80 % de la durée). Le screenShake et les ondes partent à ce
- * moment-là — garder leurs délais synchronisés. */
-@keyframes stackCardSlam {
-  0% {
-    opacity: 0;
-    transform: scale(1.9);
-  }
-  50% {
-    opacity: 1;
-  }
-  80% {
-    transform: scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* Onde de choc au sol à l'atterrissage de la carte dépilée — ellipse teintée
- * par la rareté via --rar-glow. Amplitude et opacité pilotées par StackReveal
- * selon le rang de rareté (--wave-scale / --wave-opacity). */
-@keyframes stackImpactWave {
-  0% {
-    opacity: var(--wave-opacity, 0.5);
-    transform: translate(-50%, 0) scaleX(0.5);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, 0) scaleX(var(--wave-scale, 1.8));
-  }
-}
-
-/* Flash radial derrière la carte à l'impact — réservé aux hauts rangs
- * (LÉGENDAIRE / HOLO) par StackReveal. */
-@keyframes stackImpactFlash {
-  0% {
-    opacity: 0.85;
-    transform: scale(0.7);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.4);
-  }
-}
-
 @keyframes cardAura {
   0%,
   100% {
@@ -688,16 +618,6 @@ h6 {
   }
 }
 
-/* Variant impact word — sweeps its gradient (gold shimmer / prismatic flow). */
-@keyframes impactSweep {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 200% 50%;
-  }
-}
-
 /* Golden shimmer for the brilliant aura — molten-gold brightness pulse. */
 @keyframes cardAuraRise {
   0% {
@@ -713,21 +633,15 @@ h6 {
   }
 }
 
-/* Pic à 25 % = pile au swap capsule → reveal (225 ms sur 900 ms) : le blanc
-   couvre entièrement le changement de scène, puis fond doucement par-dessus
-   la carte de dos. */
-@keyframes ballFlash {
-  0% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 0.4;
-  }
+/* Lueur douce à la sortie des cartes de la capsule : elle les accompagne sans
+   jamais couvrir l'écran. */
+@keyframes capsuleGlow {
+  0%,
   100% {
     opacity: 0;
+  }
+  30% {
+    opacity: 0.5;
   }
 }
 
@@ -1127,64 +1041,6 @@ h6 {
 }
 
 /* ── Card reveal canvas effects ──────────────────────────────────────── */
-
-@keyframes impactPop {
-  0% {
-    transform: translateX(-50%) rotate(-8deg) scale(0.3);
-    opacity: 0;
-  }
-  65% {
-    transform: translateX(-50%) rotate(-8deg) scale(1.18);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(-50%) rotate(-8deg) scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes impactFade {
-  from {
-    transform: translateX(-50%) rotate(-8deg) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-50%) rotate(-8deg) scale(0.85);
-    opacity: 0;
-  }
-}
-
-@keyframes cardImpact {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  25% {
-    transform: scale(1.07) rotate(-2deg);
-  }
-  55% {
-    transform: scale(1.05) rotate(1.5deg);
-  }
-  80% {
-    transform: scale(1.02) rotate(-0.5deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-.card-impact {
-  animation: cardImpact var(--impact-dur, 350ms)
-    cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
-@keyframes scanlineSweep {
-  from {
-    transform: translateY(-4px);
-  }
-  to {
-    transform: translateY(100vh);
-  }
-}
 
 /* ── Rarity card entrances ────────────────────────────────────────────────── */
 

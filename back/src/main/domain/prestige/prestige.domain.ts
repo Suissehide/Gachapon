@@ -4,6 +4,7 @@ import type { Prisma } from '../../../generated/client'
 import { errorMessage } from '../../infra/i18n/error-messages'
 import type { IocContainer } from '../../types/application/ioc'
 import type { ICardBacksDomain } from '../../types/domain/card-backs/card-backs.domain.interface'
+import type { IMachinesDomain } from '../../types/domain/machines/machines.domain.interface'
 import type {
   IPrestigeDomain,
   PrestigeStatus,
@@ -44,20 +45,27 @@ export class PrestigeDomain implements IPrestigeDomain {
   readonly #configService: ConfigServiceInterface
   readonly #questsDomain: IQuestsDomain
   readonly #cardBacksDomain: ICardBacksDomain
+  readonly #machinesDomain: IMachinesDomain
 
   constructor({
     postgresOrm,
     configService,
     questsDomain,
     cardBacksDomain,
+    machinesDomain,
   }: Pick<
     IocContainer,
-    'postgresOrm' | 'configService' | 'questsDomain' | 'cardBacksDomain'
+    | 'postgresOrm'
+    | 'configService'
+    | 'questsDomain'
+    | 'cardBacksDomain'
+    | 'machinesDomain'
   >) {
     this.#postgresOrm = postgresOrm
     this.#configService = configService
     this.#questsDomain = questsDomain
     this.#cardBacksDomain = cardBacksDomain
+    this.#machinesDomain = machinesDomain
   }
 
   async status(userId: string): Promise<PrestigeStatus> {
@@ -97,9 +105,10 @@ export class PrestigeDomain implements IPrestigeDomain {
               snapshot: await this.#snapshot(tx, userId),
             },
           })
-          // Les dos se méritent sur la progression qu'on va effacer : ceux
-          // que le joueur n'est pas encore venu chercher sont attribués ici.
+          // Les dos et les machines se méritent sur la progression qu'on va
+          // effacer : ceux que le joueur n'a pas encore reçus sont attribués ici.
           await this.#cardBacksDomain.syncInTx(tx, userId)
+          await this.#machinesDomain.syncInTx(tx, userId)
           await this.#wipe(tx, userId)
           // Valeurs d'un compte neuf : les défauts de colonne, que les
           // migrations tiennent alignés sur le schéma Prisma.

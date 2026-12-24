@@ -1,60 +1,94 @@
-import type { LucideIcon } from 'lucide-react'
-import { CircleOff, Cog, GripVertical } from 'lucide-react'
-import type { ForwardRefExoticComponent, RefAttributes } from 'react'
+import {
+  type ForwardRefExoticComponent,
+  type LazyExoticComponent,
+  lazy,
+  type RefAttributes,
+} from 'react'
 
 import i18n from '../../i18n/index.ts'
-import { ClawMachine } from './type/ClawMachine'
-import { GashaponMachine } from './type/GashaponMachine'
+import type { MachineHandle, MachineProps } from './type/shared/machineRun'
 
-export type MachineHandle = {
-  startAnimation: () => Promise<void>
-}
+// Identifiants stables : un déblocage (article de boutique, succès…) désigne
+// la machine par le sien.
+export const MACHINE_IDS = [
+  'none',
+  'gashapon',
+  'station',
+  'diner',
+  'cat',
+  'christmas',
+  'claw',
+  'greenhouse',
+  'arcade',
+  'clockwork',
+] as const
+export type MachineId = (typeof MACHINE_IDS)[number]
+
+/**
+ * Machine à montrer pour le choix enregistré du joueur : celle de base si rien
+ * n'est choisi, ou si le code n'est pas connu de cette version du front.
+ */
+export const ownMachineId = (code: string | null | undefined): MachineId =>
+  MACHINE_IDS.find((id) => id === code && id !== 'none') ?? 'gashapon'
+
+type MachineComponent = LazyExoticComponent<
+  ForwardRefExoticComponent<MachineProps & RefAttributes<MachineHandle>>
+>
 
 export type MachineDefinition = {
-  id: string
+  id: MachineId
   name: string
-  component: ForwardRefExoticComponent<RefAttributes<MachineHandle>> | null
-  price: number
-  icon: LucideIcon
   description: string
+  /** `null` : tirage direct, sans animation. */
+  component: MachineComponent | null
 }
 
-// 'none' is always available (free), no animation
+// Chaque machine est chargée à part : la page de tirage ne télécharge que
+// celle qu'elle montre.
+const COMPONENTS: Record<MachineId, MachineComponent | null> = {
+  none: null,
+  gashapon: lazy(async () => ({
+    default: (await import('./type/GashaponMachine')).GashaponMachine,
+  })),
+  station: lazy(async () => ({
+    default: (await import('./type/StationMachine')).StationMachine,
+  })),
+  diner: lazy(async () => ({
+    default: (await import('./type/DinerMachine')).DinerMachine,
+  })),
+  cat: lazy(async () => ({
+    default: (await import('./type/CatMachine')).CatMachine,
+  })),
+  christmas: lazy(async () => ({
+    default: (await import('./type/ChristmasMachine')).ChristmasMachine,
+  })),
+  claw: lazy(async () => ({
+    default: (await import('./type/ClawMachine')).ClawMachine,
+  })),
+  greenhouse: lazy(async () => ({
+    default: (await import('./type/GreenhouseMachine')).GreenhouseMachine,
+  })),
+  arcade: lazy(async () => ({
+    default: (await import('./type/ArcadeMachine')).ArcadeMachine,
+  })),
+  clockwork: lazy(async () => ({
+    default: (await import('./type/ClockworkMachine')).ClockworkMachine,
+  })),
+}
+
 // Libellés résolus une fois au chargement du module : sûr ici parce que
 // `useLocale().switchTo` fait toujours un rechargement dur de la page (voir
 // `i18n/useLocale.ts`), donc ce module est réévalué à chaque changement de
 // langue. Même motif que `constants/card.constant.ts` et `libs/rarity.ts`.
-export const MACHINE_REGISTRY: MachineDefinition[] = [
-  {
-    id: 'none',
-    name: i18n.t('machine:registry.none.name'),
-    component: null,
-    price: 0,
-    icon: CircleOff,
-    description: i18n.t('machine:registry.none.description'),
-  },
-  {
-    id: 'gashapon',
-    name: i18n.t('machine:registry.gashapon.name'),
-    component: GashaponMachine as ForwardRefExoticComponent<
-      RefAttributes<MachineHandle>
-    >,
-    price: 500,
-    icon: Cog,
-    description: i18n.t('machine:registry.gashapon.description'),
-  },
-  {
-    id: 'claw',
-    name: i18n.t('machine:registry.claw.name'),
-    component: ClawMachine as ForwardRefExoticComponent<
-      RefAttributes<MachineHandle>
-    >,
-    price: 1500,
-    icon: GripVertical,
-    description: i18n.t('machine:registry.claw.description'),
-  },
-]
-
-export function getMachineById(id: string): MachineDefinition | undefined {
-  return MACHINE_REGISTRY.find((m) => m.id === id)
-}
+export const MACHINE_REGISTRY: Record<MachineId, MachineDefinition> =
+  Object.fromEntries(
+    MACHINE_IDS.map((id) => [
+      id,
+      {
+        id,
+        name: i18n.t(`machine:registry.${id}.name`),
+        description: i18n.t(`machine:registry.${id}.description`),
+        component: COMPONENTS[id],
+      },
+    ]),
+  ) as Record<MachineId, MachineDefinition>

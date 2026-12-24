@@ -328,6 +328,7 @@ const NAMESPACES = [
   'changelog',
   'level',
   'machine',
+  'machines',
   'settings',
   'orders',
   'alchemy',

@@ -8,18 +8,38 @@
       "name": "Gashapon",
       "description": "The classic capsule machine"
     },
+    "station": {
+      "name": "Station",
+      "description": "Japanese column with a square window"
+    },
+    "diner": {
+      "name": "Diner",
+      "description": "Mint, chrome and 50s neon"
+    },
+    "cat": {
+      "name": "Cat",
+      "description": "A greedy cat with a belly full of capsules"
+    },
+    "christmas": {
+      "name": "Christmas",
+      "description": "A snow globe sitting on a gift"
+    },
     "claw": {
       "name": "Claw Machine",
-      "description": "The claw grabber"
+      "description": "It aims, dives and brings back your capsule"
+    },
+    "greenhouse": {
+      "name": "Greenhouse",
+      "description": "Your capsule is picked from a tree"
+    },
+    "arcade": {
+      "name": "Arcade cabinet",
+      "description": "The capsule bounces from peg to peg"
+    },
+    "clockwork": {
+      "name": "Clockwork",
+      "description": "Gears, conveyor belt and steam"
     }
-  },
-  "impact": {
-    "uncommon": "NICE!",
-    "rare": "SUPERB!",
-    "epic": "HUGE!",
-    "legendary": "INCREDIBLE!",
-    "brilliant": "SPARKLING!",
-    "holographic": "CHROMATIC!"
   },
   "badges": {
     "newMasculine": "New",
@@ -30,10 +50,6 @@
     "freePull": "Free"
   },
   "grid": {
-    "revealAll": "Reveal all",
-    "cardsRemaining_one": "{{count}} card left",
-    "cardsRemaining_other": "{{count}} cards left",
-    "skip": "Skip",
     "tokensRemaining": "Tokens left",
     "pullAgainX1": "New pull x1",
     "pullAgainX10": "Pull x10",
@@ -41,8 +57,6 @@
     "capsulesRemaining": "Tokens left"
   },
   "a11y": {
-    "revealNextCard": "Reveal the next card",
-    "nextCard": "Next card",
     "revealCard": "Reveal the card",
     "inspectCard": "Inspect {{name}}",
     "cardBackAlt": "card back"

@@ -15,6 +15,7 @@ import { economyRouter } from './economy'
 import { equipmentRouter } from './equipment'
 import { gachaRouter } from './gacha'
 import { leaderboardRouter } from './leaderboard'
+import { machinesRouter } from './machines'
 import { ordersRouter } from './orders'
 import { prestigeRouter } from './prestige'
 import { questsRouter } from './quests'
@@ -61,6 +62,7 @@ const TAG_BY_PATH_PREFIX: [prefix: string, tag: string][] = [
   ['/shop', 'Shop'],
   ['/daily-shop', 'Shop'],
   ['/orders', 'Shop'],
+  ['/machines', 'Gacha'],
   ['/combat', 'Combat'],
   ['/equipment', 'Combat'],
   ['/campaign', 'Campaign'],
@@ -129,6 +131,7 @@ export const routes: FastifyPluginAsyncZod = async (fastify) => {
   await fastify.register(authRouter, { prefix: '/auth' })
   await fastify.register(apiKeysRouter, { prefix: '/api-keys' })
   await fastify.register(gachaRouter)
+  await fastify.register(machinesRouter)
   await fastify.register(cardsRouter)
   await fastify.register(collectionRouter)
   await fastify.register(combatRouter)

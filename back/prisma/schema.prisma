@@ -267,6 +267,9 @@ model User {
   lastTokenAt                     DateTime?
   xp                              Int        @default(0)
   prestigeRank                    Int        @default(0)
+  /// Machine affichée sur la page de tirage (code de content/machines) ;
+  /// `null` : la machine de base.
+  machine                         String?
   level                           Int        @default(1)
   pityCurrent                     Int        @default(0)
   streakDays                      Int        @default(0)
@@ -335,6 +338,7 @@ model User {
   betEntries        BetEntry[]
   weeklies          TeamMemberWeekly[]
   customerOrders    CustomerOrder[]
+  machines          UserMachine[]
   returnChest       ReturnChest?
   wanderingMonsters WanderingMonster[]
   prestigeArchives  PrestigeArchive[]
@@ -1003,6 +1007,20 @@ model WeeklyChallengeClear {
   createdAt DateTime @default(now())
 
   @@id([userId, weekKey])
+}
+
+/// Machines de tirage possédées. Le catalogue vit dans le code
+/// (content/machines.definitions.ts) ; la machine de base n'a pas de ligne.
+/// Conservées au prestige.
+model UserMachine {
+  userId     String
+  code       String
+  unlockedAt DateTime  @default(now())
+  /// Posé quand le joueur ouvre le choix de machine : `null` = nouveauté.
+  seenAt     DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
 }
 
 model UserCampaignProgress {

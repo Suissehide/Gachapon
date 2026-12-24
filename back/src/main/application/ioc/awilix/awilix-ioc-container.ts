@@ -23,6 +23,7 @@ import { EquipmentDomain } from '../../../domain/equipment/equipment.domain'
 import { GachaDomain } from '../../../domain/gacha/gacha.domain'
 import { ContentTranslationsBootstrap } from '../../../domain/i18n/content-translations.bootstrap'
 import { LeaderboardDomain } from '../../../domain/leaderboard/leaderboard.domain'
+import { MachinesDomain } from '../../../domain/machines/machines.domain'
 import { OrdersDomain } from '../../../domain/orders/orders.domain'
 import { PrestigeDomain } from '../../../domain/prestige/prestige.domain'
 import { ProfileDomain } from '../../../domain/profile/profile.domain'
@@ -62,6 +63,7 @@ import { GachaPullRepository } from '../../../infra/orm/repositories/gacha-pull.
 import { InvitationRepository } from '../../../infra/orm/repositories/invitation.repository'
 import { JoinRequestRepository } from '../../../infra/orm/repositories/join-request.repository'
 import { LeaderboardRepository } from '../../../infra/orm/repositories/leaderboard.repository'
+import { MachineRepository } from '../../../infra/orm/repositories/machine.repository'
 import { OAuthAccountRepository } from '../../../infra/orm/repositories/oauth-account.repository'
 import { QuestRepository } from '../../../infra/orm/repositories/quest.repository'
 import { RaidRepository } from '../../../infra/orm/repositories/raid.repository'
@@ -137,6 +139,8 @@ class AwilixIocContainer {
     this.#reg('userCardRepository', asClass(UserCardRepository).singleton())
     this.#reg('gachaPullRepository', asClass(GachaPullRepository).singleton())
     this.#reg('skillTreeRepository', asClass(SkillTreeRepository).singleton())
+    this.#reg('machineRepository', asClass(MachineRepository).singleton())
+    this.#reg('machinesDomain', asClass(MachinesDomain).singleton())
     this.#reg(
       'scoringConfigRepository',
       asClass(ScoringConfigRepository).singleton(),

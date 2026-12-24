@@ -18,22 +18,23 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CapsuleStage } from '../../components/machine/capsule/CapsuleStage'
+import { CapsuleLayer } from '../../components/machine/capsule/CapsuleLayer'
+import { CapsulePrewarm } from '../../components/machine/capsule/CapsulePrewarm'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio'
 import {
   CAPSULE_KINDS,
   type CapsuleKind,
   capsuleTypeOf,
   computeTeaseTier,
-  hasSkyArrival,
   ownPityTypeOf,
   type TeaseTier,
-  tierConfig,
 } from '../../components/machine/capsule/capsuleConfig'
 import type { MachineStageHandle } from '../../components/machine/MachineStage'
 import { MachineStage } from '../../components/machine/MachineStage'
+import { ownMachineId } from '../../components/machine/machineRegistry'
 import { PullRecap } from '../../components/machine/reveal/PullRecap'
 import { RevealGrid } from '../../components/machine/reveal/RevealGrid'
+import { MachinePicker } from '../../components/machines/MachinePicker.tsx'
 import { AchievementsCard } from '../../components/play/AchievementsCard.tsx'
 import { activeBoostsOf, BoostCard } from '../../components/play/BoostCard.tsx'
 import { LevelCard } from '../../components/play/LevelCard.tsx'
@@ -129,6 +130,8 @@ const AMBIENT_PARTICLES = [
   },
 ]
 
+// Durée du fondu au noir de l'overlay de tirage (`duration-500`)
+const MACHINE_FADE_MS = 500
 const SKIP_KEY = 'play.skipAnimations'
 // Stock (en tirages) à partir duquel le tirage en masse est proposé : en
 // dessous, le ×10 reste le seul geste.
@@ -256,10 +259,10 @@ function PlayFloatingControls({
 function PullCycleOverlay({
   phase,
   capsuleKind,
+  cardCount,
   teaseTier,
   timeScale,
   result,
-  bulkActive,
   soundOn,
   onToggleSound,
   onCapsuleBurst,
@@ -272,10 +275,10 @@ function PullCycleOverlay({
 }: {
   phase: Phase
   capsuleKind: CapsuleKind
+  cardCount: number
   teaseTier: TeaseTier | null
   timeScale: number
   result: PullResult | null
-  bulkActive: boolean
   soundOn: boolean
   onToggleSound: () => void
   onCapsuleBurst: () => void
@@ -287,13 +290,6 @@ function PullCycleOverlay({
   hud: ReactNode
 }) {
   const { t } = useTranslation('gacha')
-  // Flash au burst de la capsule — teinté à la couleur du palier teasé.
-  // Il reste monté pendant reveal-grid : c'est le MÊME élément DOM, donc
-  // l'animation CSS ne redémarre pas et le fondu se termine par-dessus la
-  // carte de dos — sans ça le flash est démonté en pleine opacité au
-  // changement de phase et la transition se coupe net.
-  const showFlash = phase === 'ball-flash' || phase === 'reveal-grid'
-  const flashColor = tierConfig(teaseTier).flash
   return (
     <div className="fixed inset-0 z-[100] overflow-hidden bg-black animate-in fade-in-0 duration-500">
       {/* Permanent soft aurora glow behind the reveal so the backdrop
@@ -323,33 +319,15 @@ function PullCycleOverlay({
         </div>
       )}
 
-      {/* Capsule scene — chorégraphie gsap + bloom, rarity-aware */}
-      {/* Pour une capsule céleste, la scène reste montée pendant le flash :
-       *  la pluie d'étoiles du burst s'y déploie au lieu d'être coupée net. */}
-      {(phase === 'capsule' ||
-        (hasSkyArrival(capsuleKind) && phase === 'ball-flash')) && (
-        <div className="absolute inset-0">
-          <CapsuleStage
-            teaseTier={teaseTier}
-            onBurst={onCapsuleBurst}
-            capsuleKind={capsuleKind}
-            timeScale={timeScale}
-            holdUntilTier={bulkActive}
-          />
-        </div>
-      )}
-
-      {/* Flash between burst and reveal — teinté rareté, fondu qui se
-       *  prolonge par-dessus l'arrivée de la carte */}
-      {showFlash && (
-        <div
-          className="pointer-events-none absolute inset-0 z-40 animate-[ballFlash_900ms_ease-out_forwards]"
-          style={{
-            mixBlendMode: 'screen',
-            background: `radial-gradient(circle at 50% 50%, #ffffff 0%, #ffffff 28%, ${flashColor} 62%, ${flashColor} 100%)`,
-          }}
-        />
-      )}
+      <CapsuleLayer
+        active={phase === 'capsule' || phase === 'ball-flash'}
+        toRecap={phase === 'recap'}
+        teaseTier={teaseTier}
+        onBurst={onCapsuleBurst}
+        capsuleKind={capsuleKind}
+        cardCount={cardCount}
+        timeScale={timeScale}
+      />
 
       {hud}
 
@@ -409,14 +387,22 @@ function Play() {
   const pendingResult = useRef<PullResult | null>(null)
   // Tirage en masse en cours : finit sur le récap au lieu de la grille.
   const bulkRef = useRef(false)
-  const [bulkActive, setBulkActive] = useState(false)
   // Level-up detected at pull time but celebrated only once every card is
   // flipped (see receivePullResult / handleAllRevealed).
   const pendingLevelUp = useRef<{
     level: number
     reward: LevelUpReward
   } | null>(null)
+  // Cartes demandées, montrées dans la capsule avant même la réponse
+  const [cardCount, setCardCount] = useState(1)
   const machineRef = useRef<MachineStageHandle>(null)
+  // La machine reste montée pendant tout le tirage, figée sous l'écran noir :
+  // libérer son contexte WebGL en pleine arrivée de la capsule la ferait
+  // saccader. `machineLingers` la laisse tourner le temps du fondu ;
+  // `machineRun` la remonte à neuf au retour, ou si le tirage a échoué.
+  const [machineLingers, setMachineLingers] = useState(false)
+  const [machineRun, setMachineRun] = useState(0)
+  const machineUsed = useRef(false)
   const [skipAnimations, setSkipAnimations] = useState<boolean>(() => {
     if (typeof window === 'undefined') {
       return false
@@ -494,6 +480,7 @@ function Play() {
 
   // Étoile filante astrale, coupée en reduced motion
   const username = useAuthStore((s) => s.user?.username ?? '')
+  const machineId = useAuthStore((s) => ownMachineId(s.user?.machine))
   const { toast } = useToast()
   const qc = useQueryClient()
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
@@ -554,9 +541,16 @@ function Play() {
     pullPendingRef.current = pullPending
   }, [affordable, capsuleKind, pullPending])
 
+  useEffect(() => {
+    if (phase === 'idle' && machineUsed.current) {
+      machineUsed.current = false
+      setMachineRun((n) => n + 1)
+    }
+  }, [phase])
+
   // Stable handlers — useCallback because they're passed to children with effect deps.
-  // La capsule vient d'exploser (burst gsap dans CapsuleScene). Fire the flash
-  // while we wait for the network, then swap to the reveal grid mid-flash.
+  // Les cartes sortent de la capsule : dès que la réponse est là, la grille
+  // prend le relais en fondu par-dessus elles (CapsuleLayer).
   const handleCapsuleBurst = useCallback(() => {
     setPhase('ball-flash')
     phaseRef.current = 'ball-flash'
@@ -569,7 +563,7 @@ function Play() {
       }
       if (pendingResult.current) {
         setResult(pendingResult.current)
-        // Small delay so the flash peaks before cards land
+        // Laisse les cartes 3D finir leur course avant le relais
         setTimeout(() => {
           const next = bulkRef.current ? 'recap' : 'reveal-grid'
           setPhase(next)
@@ -599,7 +593,6 @@ function Play() {
     pendingResult.current = null
     pendingLevelUp.current = null
     bulkRef.current = false
-    setBulkActive(false)
     setPhase('idle')
     phaseRef.current = 'idle'
   }, [])
@@ -716,6 +709,7 @@ function Play() {
           phaseRef.current = 'idle'
         },
       }
+      setCardCount(count)
       const kind = capsuleKindRef.current
       if (kind !== 'classic') {
         pullCapsuleMutation({ type: capsuleTypeOf(kind), count }, options)
@@ -762,12 +756,12 @@ function Play() {
 
       await machineRef.current?.startAnimation()
       if (pullAbortedRef.current) {
+        setMachineRun((n) => n + 1)
         return
       }
-      await new Promise((res) => setTimeout(res, 600))
-      if (pullAbortedRef.current) {
-        return
-      }
+      machineUsed.current = true
+      setMachineLingers(true)
+      setTimeout(() => setMachineLingers(false), MACHINE_FADE_MS)
       runCapsuleSequence()
     },
     [firePull, runCapsuleSequence, takeSnapshot],
@@ -818,23 +812,22 @@ function Play() {
     takeSnapshot(capsuleKindRef.current)
     capsuleAudio.unlock()
     setTeaseTier(null)
-    setBulkActive(true)
+    setCardCount(total)
     // La capsule démarre tout de suite et reste en charge jusqu'à la fin
-    // des lots (holdUntilTier).
+    // des lots.
     runCapsuleSequence()
     const kind = capsuleKindRef.current
     pullBulkMutation(
       {
         type: kind === 'classic' ? undefined : capsuleTypeOf(kind),
         total,
-        onProgress: (progress) => capsuleAudio.tick(progress),
+        onProgress: (progress) => capsuleAudio.play('tick', progress),
       },
       {
         onSuccess: receivePullResult,
         onError: () => {
           pullAbortedRef.current = true
           bulkRef.current = false
-          setBulkActive(false)
           setPhase('idle')
           phaseRef.current = 'idle'
         },
@@ -843,7 +836,6 @@ function Play() {
   }, [pullBulkMutation, receivePullResult, runCapsuleSequence, takeSnapshot])
 
   const showCapsule = phase === 'capsule'
-  const showMachine = phase === 'idle' || phase === 'machine-anim'
   // Fullscreen overlay stays mounted for the whole pull cycle so the topbar
   // and HUD never flash back in between capsule / flash / reveal / replay.
   const inPullCycleFullscreen =
@@ -910,6 +902,7 @@ function Play() {
         {/* Machine + actions */}
         <div className="order-1 flex flex-col items-center lg:order-2 lg:self-center">
           <div className="relative flex min-h-[280px] w-full flex-col items-center justify-end lg:min-h-[400px]">
+            <MachinePicker busy={phase !== 'idle' || pullPending} />
             <PlayFloatingControls
               soundOn={soundOn === 'true'}
               onToggleSound={toggleSound}
@@ -930,16 +923,21 @@ function Play() {
             {/* Emplacement machine 3D — balle / flash / reveal vivent dans l'overlay plein écran.
                 Zoom CSS plutôt que dolly caméra : le canvas carré couperait la machine, ici elle déborde du cadre. */}
             <div className="relative aspect-square w-full max-w-[320px] lg:max-w-[440px]">
-              {showMachine && (
-                <div
-                  className={cn(
-                    'absolute inset-0 origin-[45%_65%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
-                    phase === 'machine-anim' && 'motion-safe:scale-[1.3]',
-                  )}
-                >
-                  <MachineStage ref={machineRef} capsuleKind={capsuleKind} />
-                </div>
-              )}
+              <div
+                className={cn(
+                  'absolute inset-0 origin-[50%_70%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
+                  (phase === 'machine-anim' || machineLingers) &&
+                    'motion-safe:scale-[1.3]',
+                )}
+              >
+                <MachineStage
+                  key={machineRun}
+                  ref={machineRef}
+                  machine={machineId}
+                  capsuleKind={capsuleKind}
+                  paused={inPullCycleFullscreen && !machineLingers}
+                />
+              </div>
             </div>
             {/* Ombre au sol */}
             <div
@@ -1001,10 +999,10 @@ function Play() {
         <PullCycleOverlay
           phase={phase}
           capsuleKind={capsuleKind}
+          cardCount={cardCount}
           teaseTier={teaseTier}
           timeScale={import.meta.env.DEV ? Number(devTimeScale) : 1}
           result={result}
-          bulkActive={bulkActive}
           soundOn={soundOn === 'true'}
           onToggleSound={toggleSound}
           onCapsuleBurst={handleCapsuleBurst}
@@ -1024,6 +1022,10 @@ function Play() {
             )
           }
         />
+      )}
+
+      {phase === 'idle' && (
+        <CapsulePrewarm key={capsuleKind} kind={capsuleKind} />
       )}
 
       <RatesModal open={ratesOpen} onClose={() => setRatesOpen(false)} />

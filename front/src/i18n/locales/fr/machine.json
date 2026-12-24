@@ -8,18 +8,38 @@
       "name": "Gashapon",
       "description": "La machine à capsules classique"
     },
+    "station": {
+      "name": "Station",
+      "description": "Colonne japonaise à vitrine carrée"
+    },
+    "diner": {
+      "name": "Diner",
+      "description": "Menthe, chrome et néons des années 50"
+    },
+    "cat": {
+      "name": "Chat",
+      "description": "Un chat gourmand, le ventre plein de capsules"
+    },
+    "christmas": {
+      "name": "Noël",
+      "description": "Une boule à neige posée sur un cadeau"
+    },
     "claw": {
-      "name": "Claw Machine",
-      "description": "La pince à grappins"
+      "name": "Pince",
+      "description": "Elle vise, plonge et remonte ta capsule"
+    },
+    "greenhouse": {
+      "name": "Serre",
+      "description": "Ta capsule se cueille sur un arbre"
+    },
+    "arcade": {
+      "name": "Borne d'arcade",
+      "description": "La capsule rebondit de clou en clou"
+    },
+    "clockwork": {
+      "name": "Horlogerie",
+      "description": "Rouages, tapis roulant et vapeur"
     }
-  },
-  "impact": {
-    "uncommon": "JOLI!",
-    "rare": "SUPERBE!",
-    "epic": "ÉNORME!",
-    "legendary": "INCROYABLE!",
-    "brilliant": "SCINTILLANT!",
-    "holographic": "CHROMATIQUE!"
   },
   "badges": {
     "newMasculine": "Nouveau",
@@ -30,10 +50,6 @@
     "freePull": "Gratuit"
   },
   "grid": {
-    "revealAll": "Tout révéler",
-    "cardsRemaining_one": "{{count}} carte restante",
-    "cardsRemaining_other": "{{count}} cartes restantes",
-    "skip": "Passer",
     "tokensRemaining": "Jetons restants",
     "pullAgainX1": "Nouveau tirage x1",
     "pullAgainX10": "Tirage x10",
@@ -41,8 +57,6 @@
     "capsulesRemaining": "Jetons restants"
   },
   "a11y": {
-    "revealNextCard": "Révéler la carte suivante",
-    "nextCard": "Carte suivante",
     "revealCard": "Révéler la carte",
     "inspectCard": "Inspecter {{name}}",
     "cardBackAlt": "dos de carte"
