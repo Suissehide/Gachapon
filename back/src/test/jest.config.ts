@@ -39,7 +39,7 @@ const config: Config = {
     {
       displayName: 'e2e',
       testMatch: ['<rootDir>/e2e/**/*.test.ts'],
-      // Crée la base et l'index Redis du run, puis y applique les migrations.
+      // Crée la base modèle et réserve l'index Redis du run.
       // Réservé aux e2e et déclaré ici, non à la racine : sinon
       // `--selectProjects unit` le déclencherait aussi, et les tests unitaires
       // exigeraient une base alors qu'ils sont purs.
@@ -52,9 +52,11 @@ const config: Config = {
       // Budget de temps des suites e2e, hooks compris. Voir setupAfterEnv.ts :
       // `testTimeout` seul ne couvre pas les hooks.
       setupFilesAfterEnv: ['<rootDir>/setupAfterEnv.ts'],
-      // Rend ce que globalSetup a réservé : la base du run et son index Redis.
+      // Rend ce que globalSetup a réservé : les bases du run et son index Redis.
       globalTeardown: '<rootDir>/globalTeardown.ts',
       ...sharedConfig,
+      // Une base neuve par fichier, copiée du modèle. Voir setupDatabase.ts.
+      setupFiles: ['<rootDir>/setup.ts', '<rootDir>/setupDatabase.ts'],
     },
     {
       displayName: 'unit',

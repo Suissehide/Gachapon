@@ -35,7 +35,7 @@ Scripts go through [Wireit](https://github.com/google/wireit), which caches base
 
 Run a single Jest test file: `npx jest -c src/test/jest.config.ts path/to/file.test.ts`. Add `-t "name fragment"` to filter by test name.
 
-**E2E tests require a running Postgres** with a `gachapon_test` database reachable via the `DATABASE_URL` in `back/.env.test`. `globalSetup.ts` runs `prisma migrate deploy` and `TRUNCATE` on every run — there's no Docker spin-up inside the test runner. Spin up Postgres beforehand with `cd deploy && docker compose --profile db up -d` (needs `docker network create proxy` once — the compose file declares `proxy` as external), then `deploy/create-test-db.sh` creates the test DB.
+**E2E tests require a running Postgres** with a `gachapon_test` database reachable via the `DATABASE_URL` in `back/.env.test`. `globalSetup.ts` runs `prisma migrate deploy` once per run on a template database, and `setupDatabase.ts` copies it before **each test file** (and flushes Redis), so files never see each other's rows — there's no Docker spin-up inside the test runner. Spin up Postgres beforehand with `cd deploy && docker compose --profile db up -d` (needs `docker network create proxy` once — the compose file declares `proxy` as external), then `deploy/create-test-db.sh` creates the test DB.
 
 ### Frontend (`cd front`)
 

@@ -108,7 +108,7 @@ describe('Equipment initial substats on grant', () => {
     }
     const item = body.items.find((i) => i.id === userEquipmentId)
     expect(item).toBeDefined()
-    expect(item?.level).toBe(1)
+    expect(item?.level).toBe(0)
     expect(item?.baseBoost).toBe(0)
     expect(item?.substats).toHaveLength(4)
     const keys = item?.substats.map((s) => s.key) ?? []

@@ -10,6 +10,7 @@ import {
   maintenanceUrl,
   runDatabaseName,
   staleRunDatabases,
+  templateDatabaseName,
   withDatabase,
 } from './helpers/e2e-database'
 import { claimRedisIndex } from './helpers/e2e-redis'
@@ -27,8 +28,12 @@ import { parallelRunError } from './helpers/e2e-workers'
  * qu'on les lancait seules).
  *
  * Isoler plutot que serialiser : un verrou aurait fait attendre les runs les
- * uns derriere les autres, ici ils sont reellement paralleles. Une base neuve
- * coute ~1,4 s de migrations.
+ * uns derriere les autres, ici ils sont reellement paralleles.
+ *
+ * Et chaque FICHIER du run part d'une base neuve : les migrations tournent une
+ * fois ici, sur une base modele, que setupDatabase.ts recopie avant chaque
+ * fichier. Avec une base commune au run, les cartes ou quetes laissees par un
+ * fichier faisaient tomber les suivants, au gre de l'ordre choisi par Jest.
  *
  * Ce que `globalSetup` pose dans `process.env` vaut pour TOUT le run : lui
  * seul charge `.env.test`, les suites lisent `process.env`.
@@ -51,7 +56,8 @@ export default async function globalSetup(globalConfig: {
   }
   const baseName = new URL(baseUrl).pathname.replace(/^\//, '')
   const runName = runDatabaseName(baseName, process.pid)
-  const runUrl = withDatabase(baseUrl, runName)
+  const templateName = templateDatabaseName(runName)
+  const templateUrl = withDatabase(baseUrl, templateName)
 
   // Connexion de maintenance : CREATE/DROP DATABASE ne s'execute pas depuis la
   // base concernee.
@@ -72,35 +78,35 @@ export default async function globalSetup(globalConfig: {
       await admin.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${dead}"`)
     }
 
-    await admin.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${runName}"`)
-    await admin.$executeRawUnsafe(`CREATE DATABASE "${runName}"`)
+    await admin.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${templateName}"`)
+    await admin.$executeRawUnsafe(`CREATE DATABASE "${templateName}"`)
   } finally {
     await admin.$disconnect()
   }
 
-  process.env.DATABASE_URL = runUrl
+  process.env.DATABASE_URL = withDatabase(baseUrl, runName)
 
-  // Migrations sur la base du run. `env` est passe explicitement : le
-  // sous-processus doit voir le DATABASE_URL qu'on vient de poser.
+  // Migrations sur la base modele. `env` est passe explicitement : le
+  // sous-processus doit viser le modele, pas la base des tests.
   // `shell: true` — sur Windows npx est un .cmd, qu'execFileSync ne sait pas
   // résoudre seul (spawnSync npx ENOENT).
   execFileSync('npx', ['prisma', 'migrate', 'deploy'], {
     stdio: 'inherit',
     cwd: resolve(__dirname, '../..'),
     shell: true,
-    env: { ...process.env, DATABASE_URL: runUrl },
+    env: { ...process.env, DATABASE_URL: templateUrl },
   })
 
   // Les migrations posent tout le catalogue d'équipement ; les suites créent
   // leurs propres pièces (cf. helpers/equipment-fixture-slots.ts) et entreraient
   // en collision avec lui sur la clé naturelle. On part d'un catalogue vide.
-  const runDb = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: runUrl }),
+  const templateDb = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: templateUrl }),
   })
   try {
-    await runDb.$executeRawUnsafe('DELETE FROM "Equipment"')
+    await templateDb.$executeRawUnsafe('DELETE FROM "Equipment"')
   } finally {
-    await runDb.$disconnect()
+    await templateDb.$disconnect()
   }
 
   // L'index Redis, reserve dans l'index 0. Isoler Postgres ne suffit pas :
@@ -133,12 +139,4 @@ export default async function globalSetup(globalConfig: {
   runRedisUrl.pathname = `/${index}`
   process.env.REDIS_URL = runRedisUrl.toString()
   process.env.E2E_REDIS_INDEX = String(index)
-
-  // L'index reserve peut trainer d'un run tue : on le vide, il est a nous.
-  const redis = new Redis(process.env.REDIS_URL)
-  try {
-    await redis.flushdb()
-  } finally {
-    redis.disconnect()
-  }
 }

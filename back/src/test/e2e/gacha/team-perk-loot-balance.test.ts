@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import { perkEffect } from '../../../main/domain/team-progression/team-progression-rules'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 
 /**
  * E2E : le bonus d'équipe `loot` doit aussi accélérer le compteur de jetons
@@ -141,6 +142,7 @@ describe('Bonus équipe `loot` — chemins gacha (balance, next-at, pull)', () =
     })
     await prisma.card.create({
       data: {
+        code: testCardCode(),
         nameFr: `TpLootPullCard${suffix}`,
         nameEn: `TpLootPullCard${suffix}`,
         rarity: 'COMMON',

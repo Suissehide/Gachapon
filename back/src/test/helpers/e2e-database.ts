@@ -18,6 +18,14 @@ export function runDatabaseName(baseName: string, pid: number): string {
   return `${baseName}_run_${pid}`
 }
 
+/**
+ * Le modele du run : la base migree, jamais ouverte par un test. Chaque fichier
+ * de test repart d'une copie (voir setupDatabase.ts).
+ */
+export function templateDatabaseName(runName: string): string {
+  return `${runName}_modele`
+}
+
 /** La meme URL, pointee sur une autre base. */
 export function withDatabase(connectionString: string, dbName: string): string {
   const url = new URL(connectionString)
@@ -50,7 +58,7 @@ export function staleRunDatabases(
     if (!name.startsWith(prefix)) {
       return false
     }
-    const pid = Number(name.slice(prefix.length))
+    const pid = Number(name.slice(prefix.length).replace(/_modele$/, ''))
     return Number.isInteger(pid) && pid > 0 && !isAlive(pid)
   })
 }
