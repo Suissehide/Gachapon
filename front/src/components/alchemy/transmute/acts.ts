@@ -38,7 +38,7 @@ export type Ring = {
   width: number
   delay: number
   duration: number
-  /** Inclinaison du plan (rad). */
+  /** Inclinaison du plan (rad) ; petit, sinon il barre l'écran d'un fil. */
   tilt?: [number, number]
 }
 
@@ -47,17 +47,14 @@ export type Splash = {
   /** Jets inégaux d'où part la part `grouping` des gouttes, le reste au hasard. */
   jets: number
   grouping: number
-  /** Filaments qui se rompent en gouttes, gouttes, brume. */
-  strands: number
   drops: number
   mist: number
-  /** Grosses gouttes qui frôlent l'œil, gorgées qui traversent l'écran. */
+  /** Gouttes qui foncent vers l'œil. */
   near: number
-  gulps: number
   /** Gouttes arrachées à la surface du breuvage par le souffle. */
   heave: number
   size: number
-  /** Hauteurs d'écran par s². */
+  /** Hauteurs d'écran par s², pour une goutte lourde. */
   gravity: number
   /** Instants des gerbes (s après l'éclatement) ; elles se partagent les gouttes. */
   waves: number[]
@@ -98,7 +95,7 @@ const motes = (count: number, speed: number): Family => ({
 
 /**
  * Quatre transmutations, de plus en plus lourdes. Toutes soufflent une bulle au
- * bas de l'écran, chacune à sa façon — simple, sur une colonne d'eau, aspirant
+ * bas de l'écran, chacune à sa façon — simple, cernée de satellites, aspirant
  * tout, couverte de runes — puis une explosion part de la carte.
  */
 export const ACTS: Record<TransmuteRarity, Act> = {
@@ -116,20 +113,18 @@ export const ACTS: Record<TransmuteRarity, Act> = {
     rings: [{ radius: 3.2, width: 0.14, delay: 0, duration: 0.52 }],
     splash: {
       jets: 11,
-      grouping: 0.5,
-      strands: 30,
-      drops: 162,
-      mist: 176,
-      near: 4,
-      gulps: 9,
-      heave: 60,
+      grouping: 0.35,
+      drops: 330,
+      mist: 360,
+      near: 9,
+      heave: 70,
       size: 1.1,
-      gravity: 3.6,
+      gravity: 3.4,
       waves: [0],
     },
     families: [motes(110, 7)],
   },
-  // La colonne d'eau et ses bulles satellites, un éclat en étoile.
+  // Des bulles satellites, un éclat en étoile.
   RARE: {
     charge: 1.8,
     hush: 0.11,
@@ -143,31 +138,29 @@ export const ACTS: Record<TransmuteRarity, Act> = {
     rings: [
       { radius: 4.1, width: 0.13, delay: 0, duration: 0.6 },
       {
-        radius: 3.5,
+        radius: 1.45,
         width: 0.08,
         delay: 0.05,
-        duration: 0.75,
+        duration: 0.42,
         tilt: [1.15, 0.5],
       },
       {
-        radius: 3.5,
+        radius: 1.45,
         width: 0.08,
         delay: 0.11,
-        duration: 0.79,
+        duration: 0.42,
         tilt: [1.15, -0.5],
       },
     ],
     splash: {
-      jets: 7,
-      grouping: 0.82,
-      strands: 39,
-      drops: 176,
-      mist: 230,
-      near: 4,
-      gulps: 9,
-      heave: 70,
-      size: 0.95,
-      gravity: 3.4,
+      jets: 8,
+      grouping: 0.5,
+      drops: 360,
+      mist: 420,
+      near: 10,
+      heave: 80,
+      size: 1,
+      gravity: 3.2,
       waves: [0],
     },
     families: [
@@ -199,20 +192,18 @@ export const ACTS: Record<TransmuteRarity, Act> = {
     runes: 1,
     rings: [
       { radius: 4.7, width: 0.16, delay: 0, duration: 0.6 },
-      { radius: 3.7, width: 0.06, delay: 0.04, duration: 0.83, tilt: [1.3, 0] },
+      { radius: 1.7, width: 0.06, delay: 0.04, duration: 0.42, tilt: [1.3, 0] },
       { radius: 6.0, width: 0.11, delay: 0.2, duration: 0.71 },
     ],
     splash: {
       jets: 9,
-      grouping: 0.55,
-      strands: 49,
-      drops: 230,
-      mist: 270,
-      near: 5,
-      gulps: 14,
-      heave: 100,
-      size: 0.95,
-      gravity: 3,
+      grouping: 0.35,
+      drops: 450,
+      mist: 500,
+      near: 12,
+      heave: 110,
+      size: 1,
+      gravity: 2.9,
       waves: [0, 0.2],
     },
     families: [
@@ -270,32 +261,30 @@ export const ACTS: Record<TransmuteRarity, Act> = {
     rings: [
       { radius: 5.5, width: 0.19, delay: 0, duration: 0.64 },
       {
-        radius: 4.1,
+        radius: 1.8,
         width: 0.08,
         delay: 0.04,
-        duration: 0.9,
+        duration: 0.42,
         tilt: [1.2, 0.6],
       },
       {
-        radius: 4.1,
+        radius: 1.8,
         width: 0.08,
         delay: 0.09,
-        duration: 0.94,
+        duration: 0.42,
         tilt: [1.2, -0.6],
       },
       { radius: 7.2, width: 0.13, delay: 0.24, duration: 0.75 },
     ],
     splash: {
       jets: 10,
-      grouping: 0.6,
-      strands: 46,
-      drops: 202,
-      mist: 202,
-      near: 5,
-      gulps: 18,
+      grouping: 0.4,
+      drops: 420,
+      mist: 460,
+      near: 12,
       heave: 130,
       size: 1.2,
-      gravity: 4.2,
+      gravity: 3.8,
       waves: [0, 0.24],
     },
     families: [

@@ -100,25 +100,6 @@ const FRAGMENT = /* glsl */ `
       cover = smoothstep(1.0 + soft * 0.5, 1.0 - soft * 0.5 - blur * 0.4, l);
       o = water(toScreen(q) * (1.0 - blur * 0.25));
       o.a *= 1.0 - blur * 0.45;
-    } else if (vForm.y < 1.5) {
-      // Strand: a thread that pinches into beads. x: pinch, y: beads
-      float along = vLook.y;
-      float len = abs(along);
-      float beads = floor(vLook.w * 10.0 + 0.5);
-      float k = vP.y / len;
-      float x = vP.x - (seed * 7.0 - floor(seed * 7.0) - 0.5) * 0.05 * len * (1.0 - k * k);
-      float w = r * mix(0.5, 1.15, k * 0.5 + 0.5);
-      float turn = (k * 0.5 + 0.5) * beads;
-      // Round beads, uneven, joined by a thinning neck
-      float f = fract(turn) * 2.0 - 1.0;
-      float bead = max(0.12, sqrt(max(0.0, 1.0 - f * f))) * (0.8 + 0.8 * hash21(vec2(floor(turn), seed)));
-      w *= mix(1.0, bead, smoothstep(0.45, 1.0, vLook.x));
-      w *= sqrt(max(0.0, 1.0 - pow(abs(k), 6.0)));
-      if (w < px * 0.4) discard;
-      float e = x / w;
-      cover = smoothstep(1.0 + px / w, 1.0 - px / w, abs(e)) / vLook.w;
-      float tilt = f * smoothstep(0.45, 1.0, vLook.x) * 0.6;
-      o = water(toScreen(vec2(e, tilt * sqrt(max(0.0, 1.0 - min(e * e, 1.0))))));
     } else {
       // Ripple on the brew, and the crown it throws up. x: progress
       float k = vLook.x;
@@ -156,24 +137,6 @@ type Buffers = {
 
 /** Écrit une goutte à la place `i` des tampons. */
 function write(to: Buffers, i: number, b: Bit) {
-  const fade = Math.min(1, (b.life - b.age) / 0.25)
-  if (b.kind === KIND.strand) {
-    const dx = b.x - b.tx
-    const dy = b.y - b.ty
-    const long = Math.max(1e-4, Math.hypot(dx, dy))
-    const half = long / 2 + b.r * 1.2
-    const k = b.age / b.life
-    to.box.setXYZW(
-      i,
-      (b.x + b.tx) / 2,
-      (b.y + b.ty) / 2,
-      b.r * 2.6 + half * 0.2,
-      half,
-    )
-    to.form.setXYZW(i, dx / long, dy / long, b.r, b.kind)
-    to.look.setXYZW(i, 0.12 + 0.92 * k ** 1.6, half, b.seed, b.beads / 10)
-    return
-  }
   if (b.kind === KIND.ripple) {
     to.box.setXYZW(i, b.x, b.y, b.r * 1.15, b.r * 0.6)
     to.form.setXYZW(i, 0, 1, b.r, b.kind)
@@ -184,16 +147,20 @@ function write(to: Buffers, i: number, b: Bit) {
   // La tension la ramène au rond ; lente, elle tremble comme une gelée
   const jelly =
     Math.sin(b.age * (16 + 0.16 / b.r) + b.seed * 6) * 0.16 * Math.exp(-v * 1.4)
+  // Étirée dans le sens de sa course
   const stretch = Math.max(
     0.8,
-    1 + Math.min(b.near ? 0.15 : 0.55, v * 0.4) + jelly,
+    1 + Math.min(b.near ? 0.5 : 1.9, v * 0.65) + jelly,
   )
   const blur = b.near ? 0.5 : 0
-  const born = Math.min(1, b.age / 0.05)
-  to.box.setXYZW(i, b.x, b.y, b.r * 1.7, b.r * stretch * 1.5)
+  const born = Math.min(1, b.age / 0.03)
+  // Elle s'amenuise jusqu'à disparaître, sans coupure
+  const left = Math.min(1, (1 - b.age / b.life) / 0.55)
+  const r = b.r * (0.25 + 0.75 * left)
+  to.box.setXYZW(i, b.x, b.y, r * 1.7, r * stretch * 1.5)
   const still = v < 1e-3
-  to.form.setXYZW(i, still ? 0 : b.vx / v, still ? 1 : b.vy / v, b.r, b.kind)
-  to.look.setXYZW(i, stretch, blur, b.seed, born * fade)
+  to.form.setXYZW(i, still ? 0 : b.vx / v, still ? 1 : b.vy / v, r, b.kind)
+  to.look.setXYZW(i, stretch, blur, b.seed, born * Math.min(1, left * 1.6))
 }
 
 /** Gouttes de l'éclatement. `card` : ce qui doit rester lisible. */

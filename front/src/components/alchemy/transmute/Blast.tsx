@@ -376,7 +376,8 @@ export function Blast({
       fx.rings[i].uniforms.uK.value = k
       const mesh = rings.current[i]
       if (mesh) {
-        mesh.visible = k < 1
+        // Écran étroit : une orbite inclinée n'y serait que deux traits croisés
+        mesh.visible = k < 1 && !(small && r.tilt)
         // Presque tout le chemin dans le premier quart du temps
         mesh.scale.setScalar(0.5 + r.radius * 2.2 * (1 - (1 - k) ** 5))
       }

@@ -90,21 +90,21 @@ const BACK_FRAGMENT = /* glsl */ `
 // Devant : le breuvage, les petites bulles, la grande et sa gerbe.
 const FRONT_FRAGMENT = /* glsl */ `
   ${COMMON}
-  uniform float uColumn, uGold;
+  uniform float uOrbit, uGold;
   float ease3(float k) { k = 1.0 - clamp(k, 0.0, 1.0); return 1.0 - k * k * k; }
   float surface(float x) {
     float h = uLevel + 0.011 * sin(x * 5.0 + uTime * 1.5) + 0.007 * sin(x * 11.0 - uTime * 2.3)
       + (vnoise(vec2(x * 5.0, uTime * 0.9)) - 0.5) * (0.018 + 0.03 * uTense);
     if (uPop < 0.0 && uBub.z > 0.001) {
       float away = abs(x - uBub.x);
-      // The brew climbs the skin, then stretches into a neck when it lets go
+      // The brew climbs the skin, stretches when it lets go, then falls back
       float dip = uBub.y - uLevel;
       float chord = sqrt(max(0.0, uBub.z * uBub.z - dip * dip));
-      float touch = smoothstep(uBub.z * 1.12, uBub.z * 0.7, abs(dip));
+      float touch = smoothstep(uBub.z * 1.0, uBub.z * 0.7, abs(dip));
       h += 0.045 * touch * exp(-(sqrt((away - chord) * (away - chord) + 0.0004) - 0.02) * 20.0);
       float gap = max(0.0, dip - uBub.z * 0.9);
       float w = 0.035 + uBub.z * 0.35 * exp(-gap * 9.0);
-      h += gap * smoothstep(0.24, 0.05, gap) * exp(-away * away / (w * w)) * (1.0 - uColumn);
+      h += gap * smoothstep(0.24, 0.05, gap) * exp(-away * away / (w * w)) * (1.0 - uTense);
     } else if (uPop >= 0.0) {
       float away = sqrt((x - uBub.x) * (x - uBub.x) + 0.004);
       h -= 0.13 * exp(-away * away * 7.0) * uPop * 24.5 * exp(-uPop * 9.0);
@@ -175,25 +175,12 @@ const FRONT_FRAGMENT = /* glsl */ `
     if (uPop < 0.0 && uBub.z > 0.002) {
       vec2 q = p - uBub.xy;
       float a = atan(q.y, q.x);
-      // Column of water carrying the bubble
-      if (uColumn > 0.0) {
-        float top = uBub.y - uBub.z * 0.86;
-        float k = clamp((p.y - uLevel) / max(0.02, top - uLevel), 0.0, 1.0);
-        float sway = sin(p.y * 13.0 - uTime * 5.0) * 0.012 * k;
-        float w = (0.2 + 0.2 * pow(1.0 - k, 3.0) + 0.24 * pow(k, 5.0)) * uBub.z * uColumn
-          * (1.0 + 0.1 * sin(p.y * 34.0 - uTime * 13.0));
-        float x = (p.x - uBub.x - sway) / max(w, 0.001);
-        if (abs(x) < 1.1 && p.y > uLevel - 0.05 && p.y < top + 0.03) {
-          float twist = pow(0.5 + 0.5 * sin(asin(clamp(x, -1.0, 1.0)) * 3.0 + p.y * 38.0 - uTime * 15.0), 3.0);
-          vec3 c = mix(uHex, uLight, twist * 0.8);
-          c = mix(c, uDark, smoothstep(0.72, 1.0, abs(x)) * 0.5);
-          c = mix(c, vec3(1.0), smoothstep(0.12, 0.05, abs(x + 0.45)) * 0.6);
-          over(o, c, smoothstep(1.0, 1.0 - px * 2.0 / max(w, 0.001), abs(x)) * smoothstep(top + 0.03, top, p.y) * 0.92);
-        }
+      // Satellites circling the bubble
+      if (uOrbit > 0.0) {
         for (int i = 0; i < 6; i++) {
           float s = float(i) * 1.0472 + uTime * 1.6;
           vec2 c = uBub.xy + vec2(cos(s) * 1.3, sin(s) * 0.34 - 0.1 + 0.12 * sin(uTime * 3.0 + s)) * uBub.z;
-          film(o, p, c, uBub.z * (0.1 + 0.035 * sin(float(i) * 2.4)) * uColumn, 0.0, 1.0);
+          film(o, p, c, uBub.z * (0.1 + 0.035 * sin(float(i) * 2.4)) * uOrbit, 0.0, 1.0);
         }
       }
       float shiver = 0.012 + 0.016 * uTense;
@@ -287,7 +274,7 @@ export function Tide({
       uTense: { value: 0 },
       uPop: { value: -1 },
       uSuck: { value: 0 },
-      uColumn: { value: 0 },
+      uOrbit: { value: 0 },
       uGold: { value: rarity === 'LEGENDARY' ? 1 : 0 },
     }
     const plane = (fragmentShader: string) =>
@@ -326,7 +313,7 @@ export function Tide({
     u.uTense.value = tide.tense
     u.uPop.value = tide.pop
     u.uSuck.value = tide.suck
-    u.uColumn.value = rarity === 'RARE' ? Math.min(1, tide.tense * 2.5) : 0
+    u.uOrbit.value = rarity === 'RARE' ? Math.min(1, tide.tense * 2.5) : 0
     for (const [i, m] of fx.seals.entries()) {
       m.uniforms.uPower.value = tide.pop < 0 ? tide.tense * 1.7 : 0
       const mesh = rings.current[i]

@@ -99,16 +99,16 @@ function Scene({
     tide.suck = blast.t > 0 ? 0 : pull * (1 - hush)
     tide.level =
       mix(-0.1, 0.17, easeOut(span(t.current, RISE_AT, RISE_AT + 0.8))) +
-      (rarity === 'RARE' ? -0.045 : 0.03) * c -
+      0.03 * c -
       0.05 * pull -
       0.33 * drain
     if (blast.t > 0) {
       return
     }
     // Elle gonfle à la surface, par à-coups, se décolle, puis monte au centre
-    // Plus petite sur sa colonne d'eau, qui doit se voir
+    // Plus petite quand des satellites lui tournent autour
     const full =
-      Math.min(0.34, (0.44 * width) / height) * (rarity === 'RARE' ? 0.74 : 1)
+      Math.min(0.34, (0.44 * width) / height) * (rarity === 'RARE' ? 0.85 : 1)
     const puff = span(c, 0, 0.72)
     const swell = smooth(puff) + Math.sin(puff * 22) * 0.025 * (1 - puff)
     const squeeze = rarity === 'EPIC' ? smooth(span(c, 0.84, 1)) * 0.36 : 0

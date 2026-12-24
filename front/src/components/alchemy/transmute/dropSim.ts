@@ -4,7 +4,7 @@ import type { TideState } from './Tide.tsx'
 // Gouttes de l'éclatement, simulées une par une dans le repère du breuvage :
 // unité la hauteur de l'écran, origine en bas au milieu.
 
-export const KIND = { drop: 0, strand: 1, ripple: 2 } as const
+export const KIND = { drop: 0, ripple: 1 } as const
 
 export type Bit = {
   kind: (typeof KIND)[keyof typeof KIND]
@@ -12,19 +12,16 @@ export type Bit = {
   y: number
   vx: number
   vy: number
-  /** Queue d'un filament ; sa tête est en `x`, `y`. */
-  tx: number
-  ty: number
-  tvx: number
-  tvy: number
   r: number
   seed: number
   age: number
   life: number
+  /** Part de la gravité qu'elle subit : la brume flotte, l'éclaboussure tombe. */
+  weight: number
+  /** Vers l'œil : elle grossit de cette part par seconde. */
+  rush: number
   /** Passe tout près de l'œil : floue, et jamais dans le breuvage. */
   near: boolean
-  /** Perles que donnera un filament. */
-  beads: number
   /** Profondeur où elle touche la surface, vue un peu d'en haut. */
   depth: number
 }
@@ -32,10 +29,10 @@ export type Bit = {
 /** Rectangle à laisser lisible : la carte, ou la rangée d'un lot. */
 export type Shield = { y: number; halfW: number; halfH: number }
 
-const LIMIT = 1400
+const LIMIT = 1600
 export const MAX_BITS = LIMIT
 
-const { random, PI, sin, cos, exp, abs, min, max, hypot } = Math
+const { random, PI, sin, cos, exp, abs, min, hypot } = Math
 const between = (a: number, b: number) => a + random() * (b - a)
 /** Écart en cloche, de -1 à 1 environ. */
 const bell = () => (random() + random() + random()) / 1.5 - 1
@@ -46,16 +43,13 @@ const make = (o: Partial<Bit>): Bit => ({
   y: 0,
   vx: 0,
   vy: 0,
-  tx: 0,
-  ty: 0,
-  tvx: 0,
-  tvy: 0,
   r: 0.01,
   seed: random(),
   age: 0,
   life: 9,
+  weight: 1,
+  rush: 0,
   near: false,
-  beads: 1,
   depth: random() * 0.09,
   ...o,
 })
@@ -78,7 +72,7 @@ function burst(
   const launch = (speed: number, loose: number) => {
     const jet = jets[Math.floor(random() * jets.length)]
     const grouped = random() < splash.grouping
-    const a = grouped ? jet.a + bell() * 0.32 : random() * PI * 2
+    const a = grouped ? jet.a + bell() * 0.45 : random() * PI * 2
     const v = speed * (grouped ? jet.power : between(0.6, 1))
     const aim = a + bell() * loose
     const ring = bubble.z * between(0.88, 1.06)
@@ -86,64 +80,43 @@ function burst(
       x: bubble.x + cos(a) * ring,
       y: bubble.y + sin(a) * ring,
       vx: cos(aim) * v,
-      vy: sin(aim) * v + 0.28,
+      vy: sin(aim) * v + 0.12,
     }
   }
   const n = (count: number) => Math.round(count * share)
   for (let i = 0; i < n(splash.mist); i++) {
     sim.bits.push(
       make({
-        ...launch(between(1.2, 7), 0.5),
-        r: between(0.0014, 0.0036),
-        life: between(0.5, 1.3),
-      }),
-    )
-  }
-  for (let i = 0; i < n(splash.strands); i++) {
-    const p = launch(between(1.8, 4.6), 0.3)
-    // La queue traîne loin derrière la tête : un fil long et fin
-    const lag = between(0.02, 0.3)
-    const side = bell() * 0.12
-    const r = between(0.0045, 0.0095) * splash.size
-    const life = between(0.12, 0.26)
-    const long = hypot(p.vx, p.vy) * (1 - lag) * life * 0.65
-    sim.bits.push(
-      make({
-        kind: KIND.strand,
-        ...p,
-        tx: p.x,
-        ty: p.y,
-        tvx: p.vx * lag - p.vy * side,
-        tvy: p.vy * lag + p.vx * side,
-        r,
-        life,
-        // Un fil se rompt en perles espacées de quelques diamètres
-        beads: max(1, min(6, Math.round(long / (r * 7)))),
+        ...launch(between(0.6, 7.5), 0.7),
+        r: between(0.0011, 0.0028),
+        life: between(0.3, 1.1),
+        weight: between(0, 0.12),
       }),
     )
   }
   for (let i = 0; i < n(splash.drops); i++) {
+    // Beaucoup de très fines, quelques moyennes
+    const k = random() ** 3.4
+    // Une petite part retombe en cloche ; le reste s'évapore dans son élan
+    const heavy = random() < 0.1
     sim.bits.push(
       make({
-        ...launch(between(0.5, 5), 0.5),
-        r: (0.0045 + 0.029 * random() ** 2.4) * splash.size,
-      }),
-    )
-  }
-  // Gorgées de liquide : lourdes, molles, elles traversent l'écran
-  for (let i = 0; i < n(splash.gulps); i++) {
-    sim.bits.push(
-      make({
-        ...launch(between(1.2, 3.6), 0.3),
-        r: between(0.028, 0.05) * splash.size,
+        ...launch(0.5 + 5.2 * random() ** 1.3, 0.55),
+        r: (0.0024 + 0.0105 * k) * splash.size,
+        life: heavy ? 3 : between(0.4, 1.25),
+        weight: heavy ? between(0.45, 0.8) : between(0.08, 0.26),
+        rush: random() < 0.35 ? between(0.4, 1.8) : 0,
       }),
     )
   }
   for (let i = 0; i < n(splash.near); i++) {
     sim.bits.push(
       make({
-        ...launch(between(1.6, 3.4), 0.4),
-        r: between(0.026, 0.042) * splash.size,
+        ...launch(between(1.4, 3.6), 0.6),
+        r: between(0.007, 0.013) * splash.size,
+        life: between(0.4, 0.8),
+        weight: 0.1,
+        rush: between(1.6, 3),
         near: true,
       }),
     )
@@ -183,45 +156,18 @@ function heave(
     const away = tide.bubble.z * 0.55 + abs(bell()) * wide * 0.5
     const x = tide.bubble.x + (random() < 0.5 ? -away : away)
     const y = surfaceAt(tide, x)
-    const vx = (x - tide.bubble.x) * between(0.6, 1.8)
-    const vy = between(0.9, 2.9) * between(0.6, 1)
-    const strand = random() < 0.25
+    // En éventail, chacune sous son angle
+    const lean = Math.sign(x - tide.bubble.x) * between(0.1, 1.1)
+    const v = between(0.8, 3.4)
     sim.bits.push(
       make({
         x,
         y,
-        vx,
-        vy,
-        r: strand
-          ? between(0.006, 0.011) * splash.size
-          : (0.005 + 0.024 * random() ** 2) * splash.size,
-        ...(strand && {
-          kind: KIND.strand,
-          tx: x,
-          ty: y,
-          tvx: vx * 0.2,
-          tvy: vy * 0.15,
-          life: between(0.14, 0.28),
-          beads: 5,
-        }),
-      }),
-    )
-  }
-}
-
-/** Un filament se rompt en chapelet ; chaque perle garde son élan. */
-function snap(sim: DropSim, b: Bit) {
-  const { beads } = b
-  for (let i = 0; i < beads; i++) {
-    const k = (i + 0.5) / beads
-    sim.bits.push(
-      make({
-        x: b.tx + (b.x - b.tx) * k,
-        y: b.ty + (b.y - b.ty) * k,
-        vx: b.tvx + (b.vx - b.tvx) * k + bell() * 0.05,
-        vy: b.tvy + (b.vy - b.tvy) * k + bell() * 0.05,
-        r: b.r * (0.62 + 0.6 * k) * between(1.2, 1.7),
-        depth: b.depth,
+        vx: sin(lean) * v,
+        vy: cos(lean) * v,
+        r: (0.0022 + 0.009 * random() ** 2.6) * splash.size,
+        life: between(0.5, 1.5),
+        weight: between(0.25, 0.7),
       }),
     )
   }
@@ -230,7 +176,7 @@ function snap(sim: DropSim, b: Bit) {
 /** Une goutte rentre dans le breuvage : un rond, et des gouttelettes. */
 function land(sim: DropSim, b: Bit, y: number) {
   // Une goutte née sous la surface ne fait pas de rond
-  if (b.r < 0.009 || b.age < 0.05) {
+  if (b.r < 0.0045 || b.age < 0.05) {
     return
   }
   sim.bits.push(
@@ -243,38 +189,33 @@ function land(sim: DropSim, b: Bit, y: number) {
       life: 0.45 + b.r * 12,
     }),
   )
-  const rebound = b.r > 0.012 ? 2 + Math.floor(random() * 3) : 0
+  const rebound = b.r > 0.007 ? 2 + Math.floor(random() * 3) : 0
   for (let i = 0; i < rebound; i++) {
     sim.bits.push(
       make({
         x: b.x + bell() * b.r,
         y: y + 0.004,
         vx: b.vx * 0.15 + bell() * 0.32,
-        vy: between(0.35, 0.8) * min(1, 0.5 + b.r * 30),
-        r: b.r * between(0.16, 0.36),
+        vy: between(0.35, 0.8) * min(1, 0.5 + b.r * 45),
+        r: b.r * between(0.2, 0.4),
+        life: between(0.3, 0.6),
         depth: b.depth,
       }),
     )
   }
 }
 
-/** Freinage de l'air, plus fort sur les petites, puis gravité. */
+/** Freinage de l'air, remous, puis gravité. */
 function fall(b: Bit, dt: number, gravity: number) {
-  const slow = exp(-dt * (b.near ? 1.5 : min(11, 2.2 + 0.018 / b.r)))
-  b.vx *= slow
-  b.vy = b.vy * slow - gravity * dt
+  const slow = exp(-dt * min(3.6, 0.8 + 0.0032 / b.r))
+  // Les remous courbent la course des plus fines
+  const swirl = min(2.2, 0.006 / b.r) * dt
+  const turn = b.seed * 40 + b.age * 5
+  b.vx = b.vx * slow + sin(b.y * 11 + turn) * swirl
+  b.vy = b.vy * slow + cos(b.x * 11 + turn) * swirl - gravity * b.weight * dt
   b.x += b.vx * dt
   b.y += b.vy * dt
-  if (b.kind === KIND.strand) {
-    b.tvx *= slow
-    b.tvy = b.tvy * slow - gravity * dt
-    b.tx += b.tvx * dt
-    b.ty += b.tvy * dt
-  }
-  if (b.near) {
-    // Elle vient vers l'œil
-    b.r *= 1 + 0.5 * dt
-  }
+  b.r *= 1 + b.rush * dt
 }
 
 function move(b: Bit, dt: number, tide: TideState, gravity: number) {
@@ -316,13 +257,12 @@ export function stepDrops(
   for (const b of moving) {
     b.age += dt
     move(b, dt, tide, splash.gravity)
-    if (b.kind === KIND.strand && b.age >= b.life) {
-      snap(sim, b)
-    } else if (touches(b, tide)) {
+    if (touches(b, tide)) {
       land(sim, b, surfaceAt(tide, b.x) - 0.012 - b.depth)
     } else if (
       b.age < b.life &&
       b.y > -0.15 &&
+      b.y < 1.3 &&
       abs(b.x) < wide / 2 + 0.3 &&
       sim.bits.length < LIMIT
     ) {
