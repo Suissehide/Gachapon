@@ -41,10 +41,13 @@ const stampMaterial = () =>
 export function StillShadows({
   light,
   scenery,
+  movers: live,
 }: {
   light: RefObject<DirectionalLight | null>
   /** Change quand le décor change : ses ombres sont alors à refaire. */
   scenery: unknown
+  /** Faux : seul le décor porte une ombre, et sa carte ne change plus. */
+  movers: boolean
 }) {
   const size = useThree((s) => s.size)
   const stamp = useRef<Mesh>(null)
@@ -88,6 +91,7 @@ export function StillShadows({
       return
     }
     stale.current = false
+    sun.shadow.autoUpdate = true
     print.castShadow = false
     const movers: Object3D[] = []
     const stills: Object3D[] = []
@@ -101,6 +105,10 @@ export function StillShadows({
       }
     })
     gl.render(scene, camera)
+    if (!live) {
+      sun.shadow.autoUpdate = false
+      return
+    }
     // On garde cette carte ; three en crée une neuve pour les images suivantes.
     kept.current?.dispose()
     kept.current = sun.shadow.map

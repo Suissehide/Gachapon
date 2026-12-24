@@ -4,7 +4,7 @@
 // nets. Fond transparent : la scène se pose sur la page.
 import { Line } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type PointLight, Vector3 } from 'three'
 
 import type { GridBoard } from '../../../api/combat.api.ts'
@@ -27,7 +27,6 @@ import { TAUNT_COLOR } from './combat/UnitHud.tsx'
 import { UnitPiece } from './combat/UnitPiece.tsx'
 import { CAM_LOOK, CAM_POS, fitOf, frameOf } from './framing.ts'
 import { Pace } from './Pace.tsx'
-import { SHARPNESS } from './quality.ts'
 import {
   boardCells,
   type Cell,
@@ -54,6 +53,7 @@ import {
 } from './scenery/BoardTiles.tsx'
 import { hash } from './scenery/noise.ts'
 import { Scenery } from './scenery/Scenery.tsx'
+import { useGraphics } from './useGraphics.ts'
 
 // ── Repère du plateau ────────────────────────────────────────────────────────
 
@@ -430,12 +430,9 @@ export function GridBattleScene({
     setFloats((prev) => [...prev.slice(-30), ...labels])
   }, [frame, fighters, tickMs, obstacles, sparks])
 
-  const [step, setStep] = useState(0)
-  const sharpness = SHARPNESS[step]
-  const onSlow = useCallback(
-    () => setStep((prev) => Math.min(prev + 1, SHARPNESS.length - 1)),
-    [],
-  )
+  const { tier: current, dpr, onSlow } = useGraphics()
+  // Rebâtir le décor fige l'image : en plein combat, on attend le suivant.
+  const [tier] = useState(current)
 
   // Le sort de l'unité choisie passe avant le camp, le camp avant le thème.
   const tileColor = (id: string) => {
@@ -500,7 +497,7 @@ export function GridBattleScene({
         orthographic
         flat
         shadows
-        dpr={[Math.min(1, sharpness), sharpness]}
+        dpr={dpr}
         gl={{ alpha: true, antialias: true }}
         camera={{ position: EYE.toArray(), near: 0.1, far: 120 + CAM_BACK }}
         onCreated={onReady}
@@ -518,6 +515,7 @@ export function GridBattleScene({
           land={layout.ground}
           holes={layout.holes}
           reach={layout.reach}
+          tier={tier}
         />
         {obstacles.map((at, i) => (
           <Obstacle

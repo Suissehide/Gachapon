@@ -21,7 +21,9 @@ const HALF = 52
 /** Quadrillage du terrain, resserré au centre où le regard se pose. */
 const STEPS = 250
 /** Le même, pour un petit écran. */
-export const LITE_STEPS = 200
+export const SIMPLE_STEPS = 200
+/** Et pour le mode léger. */
+export const LIGHT_STEPS = 130
 
 const APOTHEM = Math.sqrt(3) / 2
 

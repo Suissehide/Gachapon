@@ -26,7 +26,7 @@ import {
   torus,
   WHITEWASH,
 } from '../../battle/grid/scenery/props/harbor.ts'
-import { arch, ring } from '../../battle/grid/scenery/props/shared.ts'
+import { arch, petals, ring } from '../../battle/grid/scenery/props/shared.ts'
 import { RADIUS } from '../climbLayout.ts'
 import {
   type Architecture,
@@ -77,6 +77,40 @@ const wall = (from: number, to: number, p: Paint) =>
   )
 
 const casement = (tint: Paint) => [
+  // L'appui, la clef, les gonds, un cœur ajouré dans chaque volet.
+  box(1.12, 0.09, 0.3, { ...SLATE, at: [0, -0.13, 0.08] }),
+  ...[-0.42, 0.42].map((x) =>
+    drum(0.06, 0.03, 0.18, 8, { ...SLATE, at: [x, -0.24, 0.08] }),
+  ),
+  drum(0.13, 0.09, 0.26, 4, {
+    ...SLATE,
+    flat: true,
+    turn: [0, Math.PI / 4, 0],
+    at: [0, 1.42, 0.06],
+  }),
+  ...[-1, 1].flatMap((s) => [
+    ...[0.24, 0.96].map((y) =>
+      box(0.22, 0.045, 0.03, {
+        ...BRASS,
+        at: [s * 0.58, y, 0.1],
+        turn: [0, s * 0.26, 0],
+      }),
+    ),
+    blob(0.03, 1, 0, { ...BRASS, at: [s * 0.79, 0.6, 0.04] }, 1),
+    // Les rideaux, retenus de chaque côté.
+    ...[0, 1].map((i) =>
+      limb(
+        [
+          [s * (0.24 - i * 0.09), 1 + i * 0.1, 0.12],
+          [s * (0.25 - i * 0.05), 0.72, 0.13],
+          [s * 0.3, 0.42, 0.12],
+        ],
+        0.05,
+        0.035,
+        { color: '#e8b8a8', top: '#fff4ea' },
+      ),
+    ),
+  ]),
   arch(0.92, 1.45, 0.16, WHITEWASH),
   arch(0.68, 1.22, 0.2, LAMPLIGHT).translate(0, 0.08, 0.01),
   box(0.045, 1.2, 0.05, { ...SLATE, at: [0, 0.66, 0.12] }),
@@ -101,6 +135,17 @@ const casement = (tint: Paint) => [
   // La jardinière.
   box(0.95, 0.17, 0.26, { ...DRIFTWOOD, at: [0, -0.02, 0.14] }),
   ...[-0.34, -0.17, 0, 0.17, 0.34].flatMap((x, i) => [
+    ...petals(
+      [x + 0.05, 0.19 + (i % 2) * 0.05, 0.23],
+      0.075,
+      SPECTRUM[(i + 2) % 6],
+      '#ffe07a',
+    ),
+    // Une tige qui retombe par-dessus la jardinière.
+    blade([x, 0.06, 0.27], [x + 0.04, -0.16 - (i % 2) * 0.08, 0.31], 0.07, {
+      color: '#3f8a5a',
+      top: '#9fdc8a',
+    }),
     blob(
       0.1,
       i,
@@ -125,9 +170,21 @@ const porthole = () => [
     turn: [Math.PI / 2, 0, 0],
     at: [0, 0.75, 0.03],
   }),
-  ...ring(10, 0.57).map(([x, y]) =>
-    blob(0.035, 1, 0, { ...SLATE, at: [x, 0.75 + y, 0.11] }, 1),
+  torus(0.66, 0.045, { ...BRASS, at: [0, 0.75, 0.06] }),
+  torus(0.5, 0.028, { ...WHITEWASH, at: [0, 0.75, 0.12] }),
+  ...ring(12, 0.575).map(([x, y]) =>
+    blob(0.036, 1, 0, { ...SLATE, at: [x, 0.75 + y, 0.115] }, 1),
   ),
+  // La charnière à gauche, le loquet à droite.
+  ...[-0.12, 0.12].map((y) =>
+    box(0.2, 0.08, 0.08, { ...SLATE, at: [-0.68, 0.75 + y, 0.09] }),
+  ),
+  drum(0.035, 0.035, 0.4, 10, { ...BRASS, at: [-0.76, 0.75, 0.1] }),
+  box(0.2, 0.07, 0.06, {
+    ...BRASS,
+    at: [0.66, 0.75, 0.12],
+    turn: [0, 0, 0.5],
+  }),
   ...SPECTRUM.map((tint, i) =>
     drum(0.48 - i * 0.075, 0.48 - i * 0.075, 0.06, 12, {
       color: tint,
@@ -179,6 +236,23 @@ export const harborTower: Architecture = {
           at: [0, y, 0],
         }),
       ),
+      // La corniche repose sur des corbeaux ; une corde court dessous.
+      ...ring(30, RADIUS + 0.06, 0.05).flatMap(([x, z, a]) =>
+        z < -1
+          ? []
+          : [
+              box(0.16, 0.15, 0.13, {
+                ...WHITEWASH,
+                at: [x, SPAN * 0.52 - 0.13, z],
+                turn: [0, -a, 0],
+              }),
+            ],
+      ),
+      torus(RADIUS + 0.05, 0.03, {
+        ...ROPE,
+        at: [0, 0.14, 0],
+        turn: [Math.PI / 2, 0, 0],
+      }),
       ...mount(casement(COAT[(k + 3) % 6]), LEFT_BAY.angle, LEFT_BAY.y),
       ...(k > 0 ? mount(porthole(), RIGHT_BAY.angle, RIGHT_BAY.y) : []),
       ...bunting(1.25, k),
@@ -278,6 +352,11 @@ export const harborTower: Architecture = {
       ...DRIFTWOOD,
       color: i % 3 ? DRIFTWOOD.color : '#8f7460',
     }),
+    ...[-0.3, 0.3].flatMap((z) =>
+      [-0.1, 0.1].map((x) =>
+        blob(0.018, 1, 0, { ...SLATE, at: [x, 0.052, z] }, 1),
+      ),
+    ),
   ],
   rail: { post: WHITEWASH, hand: ROPE },
   ledge: () => [
@@ -299,6 +378,65 @@ export const harborTower: Architecture = {
         WHITEWASH,
       ),
     ),
+    // Une traverse chevillée, une corde nouée aux deux bouts.
+    plank(1.9, 0.09, 0.12, 8, { ...DRIFTWOOD, at: [0, -0.3, 0.6] }),
+    ...[-0.8, -0.4, 0, 0.4, 0.8].map((x) =>
+      blob(
+        0.03,
+        1,
+        0,
+        { ...SLATE, at: [x, -0.14, 0.76 - Math.abs(x) * 0.3] },
+        1,
+      ),
+    ),
+    limb(
+      [
+        [-0.95, -0.24, 0.62],
+        [-0.5, -0.42, 0.98],
+        [0, -0.3, 1.06],
+        [0.5, -0.45, 0.98],
+        [0.95, -0.24, 0.62],
+      ],
+      0.026,
+      0.026,
+      ROPE,
+    ),
+    ...[-0.95, 0, 0.95].map((x) =>
+      blob(
+        0.055,
+        3,
+        0.1,
+        { ...ROPE, at: [x, x ? -0.24 : -0.3, x ? 0.62 : 1.06] },
+        2,
+      ),
+    ),
+    // Une étoile de mer et des coquillages.
+    ...ring(5, 0.13, 0.3).map(([x, y]) =>
+      limb(
+        [
+          [0.5, -0.27, 0.93],
+          [0.5 + x * 0.6, -0.27 + y * 0.6, 0.94],
+          [0.5 + x, -0.27 + y, 0.92],
+        ],
+        0.036,
+        0.014,
+        { color: '#e0662f', top: '#ffb070' },
+      ),
+    ),
+    ...[0, 1, 2].map((i) =>
+      blob(
+        0.05 - i * 0.008,
+        i,
+        0.05,
+        {
+          color: '#d8b8a8',
+          top: '#fff6ee',
+          at: [0.1 + i * 0.1, -0.23, 0.97 - i * 0.02],
+          size: [1, 0.8, 0.7],
+        },
+        2,
+      ),
+    ),
     torus(0.2, 0.06, { ...CORAL, at: [-0.62, -0.46, 0.86] }),
     ...ring(4, 0.2, 0.4).map(([x, y, a]) =>
       box(0.07, 0.14, 0.14, {
@@ -318,9 +456,18 @@ export const harborTower: Architecture = {
       at: [0, 0.84, 0],
     }),
     cone(0.14, 0.13, 14, { ...CORAL, at: [0, 1, 0] }),
+    // La cage du fanal, sa boule, l'embase et une bague de cuivre.
+    ...ring(5, 0.096).map(([x, z]) =>
+      drum(0.009, 0.009, 0.21, 5, { ...BRASS, at: [x, 0.84, z] }),
+    ),
+    drum(0.13, 0.13, 0.025, 14, { ...BRASS, at: [0, 0.94, 0] }),
+    blob(0.03, 1, 0, { ...BRASS, at: [0, 1.09, 0] }, 2),
+    drum(0.07, 0.12, 0.08, 14, { ...SLATE, at: [0, -0.04, 0] }),
+    drum(0.055, 0.055, 0.04, 12, { ...CORAL, at: [0, 0.4, 0] }),
+    ...coil([0, 0.02, 0], 0.13).slice(0, 2),
   ],
   life: (top) => [
-    beams('tower-beam', top + 2.4, 19),
+    { ...beams('tower-beam', top + 2.4, 19), fixture: true },
     motes(top, { color: '#ffffff', top: '#dff6ff', glow: 0.6 }, 0.035),
     ...[0.15, 0.42, 0.68, 0.93].map((k, i) =>
       circling(

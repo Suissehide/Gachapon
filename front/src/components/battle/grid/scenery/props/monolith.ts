@@ -29,8 +29,16 @@ import {
   TAU,
 } from './shared.ts'
 
-export const TITAN = { color: '#77695f', top: '#d9c8b0' }
-export const EARTH = { color: '#9a5232', top: '#e0a066' }
+export const TITAN = {
+  color: '#77695f',
+  top: '#d9c8b0',
+  skin: 'stone' as const,
+}
+export const EARTH = {
+  color: '#9a5232',
+  top: '#e0a066',
+  skin: 'stone' as const,
+}
 export const RUNE = { color: '#17c4b0', top: '#b6fff0', glow: 0.8 }
 const DRY = { color: '#b98a34', top: '#f2d878' }
 const LICHEN = { color: '#8a8a3a', top: '#dfd06a' }

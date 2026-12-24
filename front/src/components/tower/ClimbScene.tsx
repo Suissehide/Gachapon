@@ -4,12 +4,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   memo,
   type RefObject,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react'
 import type { BufferGeometry } from 'three'
 
@@ -18,13 +16,14 @@ import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.t
 import { type BoardTheme, themeOf } from '../battle/grid/boardThemes.ts'
 import { CAM_LOOK, CAM_POS } from '../battle/grid/framing.ts'
 import { Pace } from '../battle/grid/Pace.tsx'
-import { isLite, SHARPNESS } from '../battle/grid/quality.ts'
+import type { Tier } from '../battle/grid/quality.ts'
 import { Tile, useTileMaterials } from '../battle/grid/scenery/BoardTiles.tsx'
 import { Actors } from '../battle/grid/scenery/Life.tsx'
 import { groundedMaterial } from '../battle/grid/scenery/materials.ts'
 import { fuse, modelAt } from '../battle/grid/scenery/modeling.ts'
 import { Scenery } from '../battle/grid/scenery/Scenery.tsx'
 import { STILL } from '../battle/grid/scenery/StillShadows.tsx'
+import { useGraphics } from '../battle/grid/useGraphics.ts'
 import { cloudBank, flight, SPAN } from './architecture/kit.ts'
 import { architectureOf } from './architectures.ts'
 import {
@@ -68,25 +67,24 @@ function ClimbScene({
   onReady: () => void
 }) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
-  const [step, setStep] = useState(0)
-  const onSlow = useCallback(
-    () => setStep((s) => Math.min(s + 1, SHARPNESS.length - 1)),
-    [],
-  )
+  const { tier, dpr, onSlow } = useGraphics()
+  // En mode léger, la tour n'est redessinée que quand on défile.
+  const still = tier === 'light'
   const theme = themeOf(themeId)
   return (
     <Canvas
-      key={canvasKey}
+      key={`${canvasKey}-${tier}`}
       ref={canvasRef}
       orthographic
       flat
       shadows
       resize={{ offsetSize: true }}
-      dpr={[Math.min(1, SHARPNESS[step]), SHARPNESS[step]]}
+      dpr={dpr}
+      frameloop={still ? 'demand' : 'always'}
       camera={{ position: [...CAM_POS], near: 0.1, far: FAR }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      <Pace onSlow={onSlow} />
+      {!still && <Pace onSlow={onSlow} />}
       <ClimbCamera layout={layout} scroller={scroller} onMove={onMove} />
       <Scenery
         board={{ id: `tower-${theme.id}`, obstacles: [] }}
@@ -95,9 +93,10 @@ function ClimbScene({
         holes={NO_HOLES}
         reach={YARD_REACH}
         vista={VISTA}
+        tier={tier}
       />
       <group rotation-y={FACING}>
-        <Tower theme={theme} floors={floors} />
+        <Tower theme={theme} floors={floors} tier={tier} />
       </group>
       <Drawn onReady={onReady} />
     </Canvas>
@@ -118,12 +117,21 @@ function ClimbCamera({
 }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
+  const invalidate = useThree((s) => s.invalidate)
   // `size` : r3f recadre la caméra quand le canevas change de taille.
   // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
   useLayoutEffect(() => {
     camera.zoom = layout.zoom
     camera.updateProjectionMatrix()
-  }, [camera, layout, size])
+    invalidate()
+  }, [camera, layout, size, invalidate])
+  // Sans effet quand la scène tourne déjà en continu.
+  useEffect(() => {
+    const el = scroller.current
+    const redraw = () => invalidate()
+    el?.addEventListener('scroll', redraw, { passive: true })
+    return () => el?.removeEventListener('scroll', redraw)
+  }, [scroller, invalidate])
   useFrame(() => {
     onMove()
     camera.position.set(...CAM_POS)
@@ -155,16 +163,18 @@ const SPIRES = [
 function Tower({
   theme,
   floors,
+  tier,
 }: {
   theme: BoardTheme
   floors: readonly TowerFloorStatus[]
+  tier: Tier
 }) {
   const count = floors.length
   const made = useMemo(() => {
     const design = architectureOf(theme.id)
     const tiers = Math.ceil(count / 2)
     const top = tiers * SPAN
-    const fine = !isLite()
+    const fine = tier === 'full'
     const build = (parts: () => BufferGeometry[]) =>
       modelAt(fine, () => fuse(parts()))
     const body: Piece[] = [
@@ -194,7 +204,7 @@ function Tower({
       lit: build(() => design.lamp(true)),
       dark: build(() => design.lamp(false)),
       actors: modelAt(false, () => [
-        ...design.life(top),
+        ...design.life(top).filter((a) => tier !== 'light' || a.fixture),
         ...cloudBank(top, design.cloud),
       ]),
       stone: groundedMaterial('#ffffff', {
@@ -203,7 +213,7 @@ function Tower({
         painted: true,
       }),
     }
-  }, [theme, count])
+  }, [theme, count, tier])
   useEffect(
     () => () => {
       for (const { geometry } of made.body) {
@@ -267,7 +277,11 @@ function Tower({
           </group>
         )
       })}
-      <FirstSteps design={theme.id} material={made.stone} />
+      <FirstSteps
+        design={theme.id}
+        fine={tier === 'full'}
+        material={made.stone}
+      />
       <Actors actors={made.actors} />
     </>
   )
@@ -278,15 +292,17 @@ const ORIGIN: [number, number] = [0, 0]
 /** Les marches qui mènent du parvis au premier palier. */
 function FirstSteps({
   design,
+  fine,
   material,
 }: {
   design: string
+  fine: boolean
   material: ReturnType<typeof groundedMaterial>
 }) {
   const geometry = useMemo(() => {
     const { tread } = architectureOf(design)
     const n = 7
-    return modelAt(!isLite(), () =>
+    return modelAt(fine, () =>
       fuse(
         Array.from({ length: n }, (_, i) => {
           const t = (i + 0.5) / n
@@ -301,7 +317,7 @@ function FirstSteps({
         }).flat(),
       ),
     )
-  }, [design])
+  }, [design, fine])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <Still geometry={geometry} material={material} />
 }
@@ -335,9 +351,11 @@ function Drawn({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     done.current = onReady
   }, [onReady])
-  useFrame(() => {
+  useFrame(({ invalidate }) => {
     if (++frames.current === 3) {
       done.current()
+    } else if (frames.current < 3) {
+      invalidate()
     }
   })
   return null

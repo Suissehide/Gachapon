@@ -80,13 +80,30 @@ export const flight = (
     const dip = i % 2 ? -0.05 : 0
     return [Math.sin(a) * outer, y + 0.52 + dip, Math.cos(a) * outer] as const
   })
+  /** Un point sous les marches, à cette distance de l'axe de la tour. */
+  const under = (t: number, r: number) => {
+    const { a, y } = at(t)
+    return [Math.sin(a) * r, y - 0.09, Math.cos(a) * r] as const
+  }
   return fuse([
     ...treads,
+    // Les deux limons qui portent les marches.
+    ...[STAIR - 0.3, STAIR + 0.3].map((r) =>
+      limb(
+        [0, 0.25, 0.5, 0.75, 1].map((t) => under(t, r)),
+        0.045,
+        0.045,
+        rail.post,
+      ),
+    ),
     ...hand
       .filter((_, i) => i % 2 === 0)
-      .map(([x, y, z]) =>
-        drum(0.03, 0.036, 0.56, 8, { ...rail.post, at: [x, y - 0.24, z] }),
-      ),
+      .flatMap(([x, y, z]) => [
+        drum(0.028, 0.036, 0.56, 8, { ...rail.post, at: [x, y - 0.24, z] }),
+        drum(0.052, 0.06, 0.05, 10, { ...rail.hand, at: [x, y - 0.44, z] }),
+        drum(0.042, 0.042, 0.035, 10, { ...rail.hand, at: [x, y - 0.03, z] }),
+        blob(0.048, 1, 0, { ...rail.hand, at: [x, y + 0.07, z] }, 2),
+      ]),
     limb(hand, 0.024, 0.024, rail.hand),
   ])
 }

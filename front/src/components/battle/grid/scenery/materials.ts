@@ -12,6 +12,7 @@ import {
 } from 'three'
 
 import { noiseTexture } from './noise.ts'
+import { SKIN_GLOSS, SKINS } from './skins.ts'
 
 /** L'horloge du décor, partagée par le vent, l'eau et la lave. */
 export const sceneTime = { value: 0 }
@@ -177,7 +178,7 @@ export function groundedMaterial(
         uniform float uTime;
         varying vec3 vGround;
         varying vec3 vFacing;
-        ${painted ? 'attribute float glow; varying float vGlow;' : ''}
+        ${painted ? 'attribute float glow; varying float vGlow; attribute vec3 skin; varying vec3 vSkin;' : ''}
         ${veiled ? 'attribute float veil; varying float vVeil;' : ''}`,
       )
       .replace(
@@ -203,7 +204,7 @@ export function groundedMaterial(
         }
         vGround = placed.xyz;
         vFacing = normalize(mat3(place) * normal);
-        ${painted ? 'vGlow = glow;' : ''}
+        ${painted ? 'vGlow = glow; vSkin = skin;' : ''}
         ${veiled ? TRAILING : ''}`,
       )
     shader.fragmentShader = shader.fragmentShader
@@ -216,7 +217,7 @@ export function groundedMaterial(
         varying vec3 vGround;
         varying vec3 vFacing;
         ${rock ? 'uniform vec3 uLand[2]; uniform vec3 uCliff[2]; uniform vec3 uShore;' : ''}
-        ${painted ? 'varying float vGlow;' : ''}
+        ${painted ? 'varying float vGlow; varying vec3 vSkin;' : ''}
         ${veiled ? 'varying float vVeil;' : ''}`,
       )
       .replace(
@@ -227,6 +228,7 @@ export function groundedMaterial(
         ${rock ? rockSoil(rock) : ''}
         ${molten ? MOLTEN_ROCK : ''}
         ${etched ? ETCHED : ''}
+        ${painted && !rock && !molten ? SKINS : ''}
         vec3 side = abs(vFacing);
         side /= side.x + side.y + side.z;
         vec4 tex = texture2D(uNoise, vGround.zy * ${scale.toFixed(3)}) * side.x
@@ -238,6 +240,11 @@ export function groundedMaterial(
         diffuseColor.rgb *= 1.0 - uClouds * smoothstep(0.5, 0.62, cloud);
         ${caustics ? causticsOf(caustics) : ''}
         ${veiled ? 'diffuseColor.a = vVeil * 0.9;' : ''}`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        ${painted ? SKIN_GLOSS : ''}`,
       )
       .replace(
         '#include <emissivemap_fragment>',

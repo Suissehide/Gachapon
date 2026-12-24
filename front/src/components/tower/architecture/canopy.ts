@@ -3,7 +3,9 @@
 import { barkAt, bole, plank } from '../../battle/grid/scenery/carving.ts'
 import { type Actor, circling } from '../../battle/grid/scenery/life.ts'
 import {
+  blade,
   blob,
+  box,
   cone,
   drum,
   foliage,
@@ -70,6 +72,48 @@ const trunk = (k: number, flare: number) =>
 
 /** Une porte ronde et son auvent de chaume. */
 const roundDoor = (lit: Paint) => [
+  // Le cadre de bois noueux, le seuil, la sonnette et la lanterne.
+  ...ring(isFine() ? 13 : 7, 0.55).map(([x, y], i) =>
+    blob(
+      0.1 + (i % 3) * 0.018,
+      i,
+      0.12,
+      { ...GIANT, at: [x, 0.62 + y, 0.12], size: [1, 1, 0.7] },
+      3,
+    ),
+  ),
+  plank(0.95, 0.09, 0.34, 4, { ...PLANK, at: [0, 0, 0.2] }),
+  ...[-0.36, 0.36].map((x) =>
+    limb(
+      [
+        [x, -0.04, 0.3],
+        [x, -0.16, 0.18],
+        [x, -0.28, 0],
+      ],
+      0.045,
+      0.035,
+      GIANT,
+    ),
+  ),
+  ...lantern([0.62, 1.08, 0.36], 0.12),
+  ...mushroom([-0.36, 0.04, 0.3], 0.075, FUNGUS),
+  ...mushroom([-0.24, 0.04, 0.33], 0.05, FUNGUS),
+  // Le chaume : une frange de brins au bord de l'auvent.
+  ...ring(isFine() ? 52 : 14, 1, 0.1).flatMap(([x, z], i) =>
+    z < -0.35
+      ? []
+      : [
+          blade(
+            [x * 0.78, 1.17, 0.12 + z * 0.62],
+            [x * 0.88, 0.99 - (i % 3) * 0.035, 0.12 + z * 0.71],
+            0.13,
+            { ...THATCH, skin: undefined, tone: 0.86 + (i % 4) * 0.09 },
+          ),
+        ],
+  ),
+  ...bigLeaf(0.42, 0.15, LEAF, 0.5).map((g) =>
+    g.rotateX(0.5).rotateY(0.6).translate(0.1, 1.42, 0.2),
+  ),
   drum(0.56, 0.56, 0.16, 32, {
     ...PLANK,
     turn: [Math.PI / 2, 0, 0],
@@ -129,17 +173,148 @@ const bough = (side: 1 | -1, k: number, y: number) => {
 }
 
 const shelves = (a: number, y: number, seed: number) =>
-  [0, 1, 2].map((i) =>
-    blob(
-      0.42 - i * 0.07,
-      seed + i,
-      0,
-      { ...FUNGUS, at: [0, 0, 0], size: [1.15, 0.26, 1] },
-      4,
-    )
-      .translate(0, y + i * 0.34, RADIUS + 0.02)
-      .rotateY(a + (i % 2) * 0.16),
+  [0, 1, 2].flatMap((i) =>
+    [
+      blob(
+        0.42 - i * 0.07,
+        seed + i,
+        0,
+        { ...FUNGUS, at: [0, 0, 0], size: [1.15, 0.26, 1] },
+        4,
+      ),
+      // Le dessous pâle et les points clairs du chapeau.
+      blob(
+        0.37 - i * 0.07,
+        seed + i,
+        0,
+        {
+          color: '#e8c9a0',
+          top: '#fff0d8',
+          at: [0, -0.05, 0.03],
+          size: [1.12, 0.2, 1],
+        },
+        3,
+      ),
+      ...[-0.2, 0.02, 0.22].map((x, j) =>
+        blob(
+          0.045 - (j % 2) * 0.014,
+          1,
+          0,
+          {
+            color: '#fff3dc',
+            at: [x, 0.085, 0.24 - Math.abs(x) * 0.4],
+            size: [1, 0.5, 1],
+          },
+          1,
+        ),
+      ),
+    ].map((g) =>
+      g.translate(0, y + i * 0.34, RADIUS + 0.02).rotateY(a + (i % 2) * 0.16),
+    ),
   )
+
+/** Le seau de sève, pendu sous la coulée à son bec de bois. */
+const sapPail = () => [
+  limb(
+    [
+      [0, 0.42, -0.05],
+      [0, 0.4, 0.12],
+      [0, 0.34, 0.24],
+    ],
+    0.05,
+    0.035,
+    PLANK,
+  ),
+  drum(0.17, 0.13, 0.26, 18, { ...PLANK, at: [0, 0.02, 0.24] }),
+  ...[-0.05, 0.09].map((y) =>
+    drum(0.172, 0.16, 0.035, 18, { ...THATCH, at: [0, y, 0.24] }),
+  ),
+  blob(0.15, 1, 0, { ...AMBER, at: [0, 0.14, 0.24], size: [1, 0.3, 1] }, 3),
+  limb(
+    [
+      [-0.17, 0.12, 0.24],
+      [-0.09, 0.32, 0.24],
+      [0.09, 0.32, 0.24],
+      [0.17, 0.12, 0.24],
+    ],
+    0.014,
+    0.014,
+    GIANT,
+  ),
+  limb(
+    [
+      [0.1, 0.13, 0.38],
+      [0.11, 0.02, 0.41],
+      [0.1, -0.09, 0.39],
+    ],
+    0.03,
+    0.02,
+    AMBER,
+  ),
+]
+
+/** Un trou dans l'écorce, et le hibou qui en sort la tête. */
+const owlHole = () => [
+  ...ring(11, 0.3).map(([x, y], i) =>
+    blob(
+      0.09,
+      i,
+      0.15,
+      { ...GIANT, at: [x, y * 1.2, 0.05], size: [1, 1, 0.6] },
+      3,
+    ),
+  ),
+  drum(0.29, 0.29, 0.06, 24, {
+    color: '#23150e',
+    turn: [Math.PI / 2, 0, 0],
+    at: [0, 0, 0.03],
+    size: [1, 1.2, 1],
+  }),
+  blob(
+    0.2,
+    2,
+    0.03,
+    {
+      color: '#7a5638',
+      top: '#d9b184',
+      at: [0, -0.09, 0.08],
+      size: [1, 1.05, 0.8],
+    },
+    4,
+  ),
+  ...[-1, 1].flatMap((s) => [
+    blob(
+      0.085,
+      1,
+      0,
+      { color: '#f0dcb4', at: [s * 0.08, -0.04, 0.2], size: [1, 1, 0.4] },
+      3,
+    ),
+    blob(
+      0.058,
+      1,
+      0,
+      {
+        color: '#ffb82e',
+        glow: 0.5,
+        at: [s * 0.08, -0.04, 0.225],
+        size: [1, 1, 0.4],
+      },
+      2,
+    ),
+    blob(0.028, 1, 0, { color: '#1a1210', at: [s * 0.08, -0.04, 0.25] }, 2),
+    cone(0.05, 0.13, 8, {
+      color: '#7a5638',
+      at: [s * 0.13, 0.12, 0.09],
+      turn: [0, 0, -s * 0.3],
+    }),
+  ]),
+  cone(0.03, 0.08, 8, {
+    color: '#e88a2a',
+    at: [0, -0.1, 0.25],
+    turn: [2.8, 0, 0],
+  }),
+]
 
 const petalFall = (top: number): Actor => ({
   id: 'petal',
@@ -183,7 +358,9 @@ export const canopyTower: Architecture = {
             () => RADIUS + 0.03,
             0.075,
           ),
+          ...mount(sapPail(), RIGHT_BAY.angle - 0.1, RIGHT_BAY.y - 0.12),
           ...shelves(RIGHT_BAY.angle + 0.42, RIGHT_BAY.y + 0.35, k),
+          ...(k % 3 === 1 ? mount(owlHole(), 0.05, 1.42, RADIUS + 0.02) : []),
         ]
       : []),
     ...bough(k % 2 ? 1 : -1, k, 2.4),
@@ -273,6 +450,14 @@ export const canopyTower: Architecture = {
       ...PLANK,
       color: i % 3 ? PLANK.color : '#6f4a2c',
     }),
+    // Les liens de liane qui tiennent la planche.
+    ...[-0.3, 0.3].map((z) =>
+      box(0.43, 0.15, 0.035, {
+        color: '#6f7a34',
+        top: '#b9c46a',
+        at: [0, 0, z],
+      }),
+    ),
     ...(i % 4 === 1 ? moss([0.05, 0.05, 0.3], 0.1, i) : []),
   ],
   rail: { post: GIANT, hand: THATCH },
@@ -296,6 +481,34 @@ export const canopyTower: Architecture = {
         size: [1, 0.35, 1],
       },
       4,
+    ),
+    // Les points du chapeau, et ses petits qui poussent au bord.
+    ...ring(isFine() ? 11 : 6, 1.08, 0.2).flatMap(([x, z], i) =>
+      z < -0.4
+        ? []
+        : [
+            blob(
+              0.07 - (i % 3) * 0.016,
+              1,
+              0,
+              { color: '#fff3dc', at: [x, -0.22, z - 0.08], size: [1, 0.5, 1] },
+              2,
+            ),
+          ],
+    ),
+    ...mushroom([-0.35, -0.2, 1.02], 0.09, FUNGUS),
+    ...mushroom([-0.2, -0.22, 1.08], 0.06, FUNGUS),
+    ...[-0.5, 0.15, 0.6].map((x, i) =>
+      limb(
+        [
+          [x, -0.5, 0.45],
+          [x + 0.05, -0.75, 0.5],
+          [x - 0.02, -1 - (i % 2) * 0.2, 0.46],
+        ],
+        0.024,
+        0.008,
+        { color: '#6f7a34', top: '#b9c46a' },
+      ),
     ),
     ...moss([-0.75, -0.12, 0.62], 0.2, 4),
     ...moss([0.82, -0.14, 0.45], 0.16, 7),
@@ -331,6 +544,30 @@ export const canopyTower: Architecture = {
     ...bigLeaf(0.24, 0.09, LEAF, 0.4)
       .slice(0, 1)
       .map((g) => g.rotateX(0.9).translate(0.18, 0.9, 0.02)),
+    // Le calice qui enserre la lueur, une vrille autour de la tige.
+    ...ring(5, 1).map(([x, z]) =>
+      blade(
+        [0.18 + x * 0.03, 0.91, 0.02 + z * 0.03],
+        [0.18 + x * 0.14, 0.76, 0.02 + z * 0.14],
+        0.09,
+        LEAF,
+      ),
+    ),
+    limb(
+      Array.from(
+        { length: 7 },
+        (_, i) =>
+          [
+            Math.sin(i * 1.5) * 0.055,
+            i * 0.12,
+            Math.cos(i * 1.5) * 0.055,
+          ] as const,
+      ),
+      0.012,
+      0.008,
+      { color: '#6f9a3a', top: '#b9d765' },
+    ),
+    ...moss([0, -0.06, 0], 0.11, 3),
   ],
   life: (top) => [
     petalFall(top),

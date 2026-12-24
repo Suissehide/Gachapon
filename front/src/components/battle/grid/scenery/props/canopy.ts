@@ -40,12 +40,16 @@ import {
   ring,
 } from './shared.ts'
 
-export const GIANT = { color: '#5a3a26', top: '#b98654' }
+export const GIANT = { color: '#5a3a26', top: '#b98654', skin: 'wood' as const }
 export const LEAF = { color: '#4f9a34', top: '#c9ec62' }
 export const AMBER = { color: '#e8820e', top: '#ffd764', glow: 0.5 }
 export const BLOSSOM = { color: '#e0568c', top: '#ffc2d8' }
-export const PLANK = { color: '#8a5f38', top: '#dcab6c' }
-export const THATCH = { color: '#b98a34', top: '#f3d67c' }
+export const PLANK = { color: '#8a5f38', top: '#dcab6c', skin: 'wood' as const }
+export const THATCH = {
+  color: '#b98a34',
+  top: '#f3d67c',
+  skin: 'wood' as const,
+}
 
 /** Une feuille géante, galbée, avec sa nervure et ses bords festonnés. */
 export const bigLeaf = (

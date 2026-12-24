@@ -4,11 +4,12 @@ import { useMemo } from 'react'
 import { createPace } from './quality.ts'
 
 /** Prévient quand la cadence ne tient plus : la scène baisse sa finesse. */
-export function Pace({ onSlow }: { onSlow: () => void }) {
+export function Pace({ onSlow }: { onSlow: (frame: number) => void }) {
   const pace = useMemo(createPace, [])
   useFrame((_, dt) => {
-    if (pace(dt)) {
-      onSlow()
+    const slow = pace(dt)
+    if (slow) {
+      onSlow(slow)
     }
   })
   return null

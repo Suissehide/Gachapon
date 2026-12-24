@@ -24,6 +24,7 @@ import {
 } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 import { fbm, hash } from './noise.ts'
+import { type Skin, skinOf } from './skins.ts'
 
 type Vec3 = readonly [number, number, number]
 
@@ -43,6 +44,8 @@ export type Paint = {
   flat?: boolean
   /** Des strates : une teinte par couche, qui ondulent un peu. */
   bands?: { colors: string[]; pitch: number }
+  /** Le dessin de la matière, tracé au pixel (voir `skins.ts`). */
+  skin?: Skin
 }
 
 /**
@@ -73,6 +76,10 @@ export function paint(source: BufferGeometry, p: Paint): BufferGeometry {
       ? new Vector3(size, size, size)
       : new Vector3(...size)
   let geo = source
+  if (p.skin) {
+    geo = geo.index ? geo.toNonIndexed() : geo
+    geo.setAttribute('skin', skinOf(geo, p.skin, p.at))
+  }
   geo.applyMatrix4(
     new Matrix4().compose(
       new Vector3(...(p.at ?? [0, 0, 0])),
@@ -129,6 +136,15 @@ export function paint(source: BufferGeometry, p: Paint): BufferGeometry {
 }
 
 export function fuse(parts: BufferGeometry[]): BufferGeometry {
+  // Une seule pièce dessinée suffit : les autres déclarent qu'elles ne le sont pas.
+  if (parts.some((g) => g.attributes.skin)) {
+    for (const part of parts) {
+      if (!part.attributes.skin) {
+        const none = new Float32Array(part.attributes.position.count * 3)
+        part.setAttribute('skin', new Float32BufferAttribute(none, 3))
+      }
+    }
+  }
   const merged = mergeGeometries(parts)
   for (const part of parts) {
     part.dispose()

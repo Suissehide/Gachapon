@@ -111,7 +111,7 @@ export const smithHearth = () => {
   return facing(
     model(2.15, [
       hewn(1.4, 0.16, 1.2, 6, { ...COAL, at: [0, 0.2, 0] }),
-      ...brickRound(r, 1.36, 0.24, 14, 0.15),
+      brickRound((y) => r(y) + 0.02, 1.36, 0.24),
       ...strap(0.64, 0.98),
       ...firebox(0.52, 0.56).map((g) => g.translate(0, 0.34, 0.58)),
       drum(0.27, 0.33, 0.12, 20, { ...IRON, at: [0, 1.64, 0] }),

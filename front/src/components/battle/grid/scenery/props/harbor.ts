@@ -38,11 +38,27 @@ import {
   TAU,
 } from './shared.ts'
 
-export const SLATE = { color: '#46596b', top: '#9db4bd' }
-export const WHITEWASH = { color: '#c9d6da', top: '#ffffff' }
+export const SLATE = {
+  color: '#46596b',
+  top: '#9db4bd',
+  skin: 'stone' as const,
+}
+export const WHITEWASH = {
+  color: '#c9d6da',
+  top: '#ffffff',
+  skin: 'stone' as const,
+}
 export const CORAL = { color: '#c2402f', top: '#ff7d5a' }
-export const DRIFTWOOD = { color: '#7a6250', top: '#d0b592' }
-export const BRASS = { color: '#a87426', top: '#ffd97a' }
+export const DRIFTWOOD = {
+  color: '#7a6250',
+  top: '#d0b592',
+  skin: 'wood' as const,
+}
+export const BRASS = {
+  color: '#a87426',
+  top: '#ffd97a',
+  skin: 'metal' as const,
+}
 export const ROPE = { color: '#a98a56', top: '#ecd6a0' }
 /** Le spectre, du rouge au violet. */
 export const SPECTRUM = [

@@ -1,5 +1,6 @@
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
+import type { Tier } from '../quality.ts'
 import { seeded } from './noise.ts'
 import { BRIDGE_SPAN, type PropModel, type PropSet } from './props/shared.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
@@ -75,8 +76,8 @@ export function plant(
   land: Spot[],
   /** Rayon du terrain. */
   reach: number,
-  /** Pour un petit écran : tout en version simple, l'herbe moins drue. */
-  lite = false,
+  /** Hors `full`, tout est en version simple et l'herbe moins drue. */
+  tier: Tier = 'full',
 ): Planting[] {
   const random = seeded(`${theme.id}-${board.id}`)
   const plantings = new Map<PropModel, Placement[]>()
@@ -109,7 +110,7 @@ export function plant(
   const field = Math.max(FIELD * reach, 21)
   // Un grand plateau montre plus de sol : il en faut plus pour le garnir.
   const wide = field / (FIELD * USUAL_REACH)
-  const share = wide ** 2 * 1.6
+  const share = wide ** 2 * (tier === 'light' ? 0.8 : 1.6)
   // Plus dense près du plateau, clairsemé au large.
   const around = (): Spot => {
     const r = random() ** 0.62 * field
@@ -195,7 +196,9 @@ export function plant(
     settle(pick(props.low), x, z, 0.3, 0.55 + random() * 0.35)
   }
 
-  const blades = Math.round(theme.cover * 900 * share * (lite ? 0.6 : 1))
+  const blades = Math.round(
+    theme.cover * 900 * share * (tier === 'full' ? 1 : 0.6),
+  )
   for (let i = 0; i < blades; i++) {
     const r = Math.sqrt(random()) * field
     const a = random() * Math.PI * 2
@@ -210,7 +213,7 @@ export function plant(
       ])
     }
   }
-  const detailed = lite ? -1 : reach + DETAIL_REACH
+  const detailed = tier === 'full' ? reach + DETAIL_REACH : -1
   return [...plantings].flatMap(([model, at]) =>
     [false, true]
       .map((far) => ({

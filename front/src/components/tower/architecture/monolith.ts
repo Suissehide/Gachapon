@@ -1,18 +1,24 @@
 // La Tour de Monolithe : des visages de pierre empilés jusqu'au ciel. Les
 // runes s'y rallument, et un colosse veille au sommet.
+import { TorusGeometry } from 'three'
+
 import { crag, hewn } from '../../battle/grid/scenery/carving.ts'
 import { type Actor, circling } from '../../battle/grid/scenery/life.ts'
 import {
+  blade,
   blob,
+  box,
   drum,
   foliage,
   fuse,
   isFine,
   limb,
   type Paint,
+  paint,
 } from '../../battle/grid/scenery/modeling.ts'
 import { hash } from '../../battle/grid/scenery/noise.ts'
 import {
+  candle,
   moss,
   tuft,
   vine,
@@ -40,7 +46,7 @@ const DRY = { color: '#b98a34', top: '#f2d878' }
 const LICHEN = { color: '#8a8a3a', top: '#dfd06a' }
 const EMBER_LEAF = { color: '#c9451f', top: '#ffa63c' }
 const GOLD_LEAF = { color: '#d98a1e', top: '#ffe06a' }
-const BRONZE = { color: '#8f5a26', top: '#f0bd64' }
+const BRONZE = { color: '#8f5a26', top: '#f0bd64', skin: 'metal' as const }
 
 const COURSES = 4
 const COURSE = SPAN / COURSES
@@ -87,7 +93,77 @@ const ledgeMaple = (p: Paint, seed: number) => [
   ),
 ]
 
+/** Une offrande au pied d'une stèle : des bougies, un bol, des galets. */
+const offering = () => [
+  hewn(1.05, 0.12, 0.42, 4, { ...EARTH, at: [0, -0.06, 0.2] }),
+  ...candle(-0.36, 0, 0.26, 0.17),
+  ...candle(-0.22, 0, 0.31, 0.1),
+  ...candle(0.38, 0, 0.25, 0.13),
+  drum(0.12, 0.07, 0.09, 16, { ...BRONZE, at: [0.12, 0.05, 0.3] }),
+  blob(0.09, 1, 0, { ...RUNE, at: [0.12, 0.1, 0.3], size: [1, 0.4, 1] }, 2),
+]
+
+/** Une parure de bronze sur un visage de pierre : bandeau, anneaux, barbe. */
+const regalia = (k: number, seed: number) => [
+  box(1.02 * k, 0.1 * k, 0.09, { ...BRONZE, at: [0, 1.21 * k, 0.45 * k] }),
+  ...[-0.42, -0.21, 0.21, 0.42].map((x) =>
+    blob(0.035 * k, 1, 0, { ...RUNE, at: [x * k, 1.21 * k, 0.5 * k] }, 1),
+  ),
+  drum(0.12 * k, 0.12 * k, 0.07, 6, {
+    ...BRONZE,
+    flat: true,
+    turn: [Math.PI / 2, 0, 0],
+    at: [0, 1.21 * k, 0.49 * k],
+  }),
+  ...[-1, 1].map((s) =>
+    paint(new TorusGeometry(0.1 * k, 0.026 * k, 8, 18), {
+      ...BRONZE,
+      at: [s * 0.58 * k, 0.43 * k, 0.06 * k],
+      turn: [0, s * 0.5, 0],
+    }),
+  ),
+  // Une barbe de lichen sous le menton.
+  ...Array.from({ length: isFine() ? 17 : 6 }, (_, i) => {
+    const x = (i / (isFine() ? 16 : 5) - 0.5) * 0.7 * k
+    return blade(
+      [x, 0.2 * k, 0.49 * k],
+      [
+        x * 0.7,
+        (-0.08 - hash(i, seed) * 0.12 - (0.35 - Math.abs(x / k)) * 0.45) * k,
+        0.5 * k,
+      ],
+      0.1 * k,
+      { ...LICHEN, tone: 0.8 + hash(i, seed, 2) * 0.4 },
+    )
+  }),
+]
+
 const tablet = (k: number) => [
+  ...offering(),
+  // Un cadre taillé, quatre clous de bronze, une lézarde moussue.
+  ...[-0.47, 0.47].map((x) =>
+    hewn(0.12, 1.42, 0.16, k + 9, { ...EARTH, at: [x, 0.76, 0.17] }),
+  ),
+  hewn(1.2, 0.16, 0.42, k + 5, { ...EARTH, at: [0, 1.53, 0.08] }),
+  ...[-0.47, 0.47].flatMap((x) =>
+    [0.16, 1.36].map((y) =>
+      drum(0.055, 0.055, 0.05, 6, {
+        ...BRONZE,
+        flat: true,
+        turn: [Math.PI / 2, 0, 0],
+        at: [x, y, 0.27],
+      }),
+    ),
+  ),
+  paint(new TorusGeometry(0.45, 0.032, 8, 6), {
+    ...BRONZE,
+    at: [0, 0.8, 0.24],
+    turn: [0, 0, Math.PI / 6],
+  }),
+  ...ring(6, 0.35, Math.PI / 6).map(([x, y]) =>
+    blob(0.028, 1, 0, { ...RUNE, at: [x, 0.8 + y, 0.26] }, 1),
+  ),
+  ...moss([0.36, 1.62, 0.1], 0.17, k + 2, LICHEN),
   hewn(1.05, 1.5, 0.3, k + 3, { ...TITAN, at: [0, 0.75, 0.05] }),
   drum(0.42, 0.42, 0.08, 6, {
     ...BRONZE,
@@ -156,14 +232,18 @@ export const monolithTower: Architecture = {
     ...mount(
       k % 2
         ? tablet(k)
-        : titanHead(1.12, k + 4).map((g) => g.translate(0, 0, 0.06)),
+        : [...titanHead(1.12, k + 4), ...regalia(1.12, k)].map((g) =>
+            g.translate(0, 0, 0.06),
+          ),
       LEFT_BAY.angle,
       LEFT_BAY.y,
     ),
     ...(k > 0
       ? mount(
           k % 2
-            ? titanHead(1.02, k + 11).map((g) => g.translate(0, 0.1, 0.06))
+            ? [...titanHead(1.02, k + 11), ...regalia(1.02, k + 5)].map((g) =>
+                g.translate(0, 0.1, 0.06),
+              )
             : tablet(k + 2),
           RIGHT_BAY.angle,
           RIGHT_BAY.y,
@@ -247,12 +327,42 @@ export const monolithTower: Architecture = {
     ),
     ...moss([0.3, 4.75, 0], 0.55, 6, LICHEN),
   ],
-  tread: (i) => [hewn(0.42, 0.16, 0.8, i + 2, i % 3 ? TITAN : EARTH)],
+  tread: (i) => [
+    hewn(0.42, 0.16, 0.8, i + 2, i % 3 ? TITAN : EARTH),
+    ...(i % 5 === 2 ? glyph(i, 0.07, [0, 0, 0.4]) : []),
+    ...(i % 4 === 1 ? moss([0.1, 0.07, 0.28], 0.08, i, LICHEN) : []),
+  ],
   rail: { post: BRONZE, hand: BRONZE },
   ledge: () => [
     hewn(1.95, 0.24, 1.75, 4, { ...TITAN, at: [0, -0.24, -0.05] }),
     hewn(1.4, 0.36, 1.2, 7, { ...EARTH, at: [0, -0.52, -0.35] }),
     hewn(0.95, 0.4, 0.8, 9, { ...TITAN, at: [0, -0.88, -0.65] }),
+    // Des coins ferrés de bronze, du lichen, des lianes qui pendent.
+    ...[-1, 1].flatMap((s) => [
+      box(0.24, 0.27, 0.1, { ...BRONZE, at: [s * 0.88, -0.24, 0.79] }),
+      box(0.1, 0.27, 0.28, { ...BRONZE, at: [s * 0.95, -0.24, 0.68] }),
+      blob(0.035, 1, 0, { ...RUNE, at: [s * 0.88, -0.24, 0.85] }, 1),
+    ]),
+    box(1.5, 0.045, 0.05, { ...BRONZE, at: [0, -0.35, 0.82] }),
+    ...moss([-0.6, -0.12, 0.72], 0.13, 5, LICHEN),
+    ...vine(
+      [
+        [0.62, -0.3, 0.8],
+        [0.66, -0.55, 0.84],
+        [0.6, -0.85, 0.8],
+      ],
+      0.11,
+      { color: '#a8481f', top: '#ffac48' },
+    ),
+    ...vine(
+      [
+        [-0.72, -0.3, 0.78],
+        [-0.7, -0.5, 0.82],
+        [-0.74, -0.68, 0.78],
+      ],
+      0.1,
+      { color: '#a8481f', top: '#ffac48' },
+    ),
     ...glyph(3, 0.11, [-0.45, -0.24, 0.84]),
     ...glyph(1, 0.11, [0, -0.24, 0.84]),
     ...glyph(2, 0.11, [0.45, -0.24, 0.84]),
@@ -260,6 +370,24 @@ export const monolithTower: Architecture = {
   lamp: (lit) => [
     hewn(0.22, 0.62, 0.2, 5, { ...TITAN, at: [0, 0.18, 0] }),
     drum(0.19, 0.1, 0.12, 12, { ...BRONZE, at: [0, 0.54, 0] }),
+    // Le socle, deux bagues, et les quatre griffes de la vasque.
+    hewn(0.32, 0.12, 0.3, 8, { ...EARTH, at: [0, -0.06, 0] }),
+    ...[0.08, 0.4].map((y) =>
+      box(0.24, 0.045, 0.22, { ...BRONZE, at: [0, y, 0] }),
+    ),
+    ...ring(4, 1, 0.5).map(([x, z]) =>
+      limb(
+        [
+          [x * 0.17, 0.58, z * 0.17],
+          [x * 0.21, 0.72, z * 0.21],
+          [x * 0.13, 0.88, z * 0.13],
+        ],
+        0.02,
+        0.011,
+        BRONZE,
+      ),
+    ),
+    ...(lit ? glyph(2, 0.06, [0, 0.24, 0.11]) : []),
     blob(
       0.13,
       2,

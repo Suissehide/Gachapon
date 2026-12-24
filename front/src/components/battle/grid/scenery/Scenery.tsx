@@ -17,7 +17,7 @@ import {
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
 import { framing } from '../framing.ts'
-import { isLite } from '../quality.ts'
+import type { Tier } from '../quality.ts'
 import { Actors, Life, Mist } from './Life.tsx'
 import { landmarkSpot, type Planting, plant } from './layout.ts'
 import {
@@ -33,8 +33,9 @@ import { STILL, StillShadows } from './StillShadows.tsx'
 import {
   buildTerrain,
   groundOf,
+  LIGHT_STEPS,
   LIQUID_TOP,
-  LITE_STEPS,
+  SIMPLE_STEPS,
   type Spot,
 } from './terrain.ts'
 
@@ -47,6 +48,9 @@ const SUN: Vec3 = [-9, 15, 1]
 /** Part du retard que l'horloge du décor rattrape à chaque image. */
 const CATCH_UP = 0.2
 
+/** Mailles du terrain ; toutes si omis. */
+const STEPS = { full: undefined, simple: SIMPLE_STEPS, light: LIGHT_STEPS }
+
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -57,6 +61,7 @@ export function Scenery({
   holes,
   reach,
   vista,
+  tier,
 }: {
   board: GridBoard
   theme: BoardTheme
@@ -71,8 +76,8 @@ export function Scenery({
    * du soleil, qui doit rester au-dessus de tout. À garder stable.
    */
   vista?: { fog: readonly [number, number]; sun: number }
+  tier: Tier
 }) {
-  const lite = useMemo(isLite, [])
   const scene = useMemo(() => {
     const ground = groundOf(
       theme,
@@ -84,13 +89,7 @@ export function Scenery({
     )
     return {
       world: { board: board.id, theme, land, reach, ground },
-      ...buildTerrain(
-        theme,
-        ground,
-        land,
-        reach,
-        lite ? LITE_STEPS : undefined,
-      ),
+      ...buildTerrain(theme, ground, land, reach, STEPS[tier]),
       plantings: plant(
         board,
         theme,
@@ -98,7 +97,7 @@ export function Scenery({
         ground,
         land,
         reach,
-        lite,
+        tier,
       ),
       soilMaterial: groundedMaterial('#ffffff', {
         grain: theme.rock === undefined ? 0.2 : 0.06,
@@ -132,7 +131,7 @@ export function Scenery({
         afloat: true,
       }),
     }
-  }, [board, theme, land, holes, reach, lite])
+  }, [board, theme, land, holes, reach, tier])
   useEffect(
     () => () => {
       scene.soil.dispose()
@@ -156,8 +155,10 @@ export function Scenery({
   // La durée mesurée d'une image tremble d'une milliseconde ou deux, assez pour
   // qu'un mouvement lent saccade : l'horloge rattrape son retard en douceur.
   const late = useRef(0)
+  // Une scène redessinée à la demande est une image fixe.
+  const frozen = useThree((s) => s.frameloop) === 'demand'
   useFrame((_, dt) => {
-    if (!calm) {
+    if (!(calm || frozen)) {
       late.current += Math.min(dt, 0.1)
       const step = late.current * CATCH_UP
       sceneTime.value += step
@@ -183,7 +184,7 @@ export function Scenery({
         color={sun.color}
         intensity={sun.power}
         castShadow
-        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={tier === 'full' ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-28}
         shadow-camera-right={28}
         shadow-camera-top={28}
@@ -191,7 +192,11 @@ export function Scenery({
         shadow-normalBias={0.04}
         shadow-radius={5}
       />
-      <StillShadows light={sunlight} scenery={scene} />
+      <StillShadows
+        light={sunlight}
+        scenery={scene}
+        movers={tier !== 'light'}
+      />
       <mesh geometry={scene.soil} material={scene.soilMaterial} receiveShadow />
       <mesh geometry={scene.liquid} material={scene.liquidMaterial} />
       {scene.plantings.map((planting) => (
@@ -222,9 +227,9 @@ export function Scenery({
           </group>
         ) : null,
       )}
-      <Life world={scene.world} />
+      {tier !== 'light' && <Life world={scene.world} />}
       {theme.mist && <Mist mist={theme.mist} reach={reach} />}
-      <Particles theme={theme} reach={reach} />
+      {!frozen && <Particles theme={theme} reach={reach} />}
     </>
   )
 }

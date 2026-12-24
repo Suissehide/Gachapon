@@ -1,21 +1,14 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 
 import type { CampaignStage } from '../../api/campaign.api.ts'
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
 import { themeOf } from '../battle/grid/boardThemes.ts'
 import { CAM_LOOK } from '../battle/grid/framing.ts'
 import { Pace } from '../battle/grid/Pace.tsx'
-import { SHARPNESS } from '../battle/grid/quality.ts'
 import { Tile, useTileMaterials } from '../battle/grid/scenery/BoardTiles.tsx'
 import { Scenery } from '../battle/grid/scenery/Scenery.tsx'
+import { useGraphics } from '../battle/grid/useGraphics.ts'
 import { TRAIL_BACK, TRAIL_EYE, type TrailLayout } from './trailLayout.ts'
 
 /** Teinte d'une case selon l'état du niveau ; verrouillée, celle du décor. */
@@ -43,26 +36,26 @@ function TrailScene({
   onReady: () => void
 }) {
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
-  const [step, setStep] = useState(0)
-  const onSlow = useCallback(
-    () => setStep((s) => Math.min(s + 1, SHARPNESS.length - 1)),
-    [],
-  )
+  const { tier, dpr, onSlow } = useGraphics()
+  // En mode léger, le sentier est une image fixe : rien n'est redessiné.
+  const still = tier === 'light'
   const theme = themeOf(themeId)
   return (
     <Canvas
-      key={canvasKey}
+      key={`${canvasKey}-${tier}`}
       ref={canvasRef}
       orthographic
       flat
       shadows
       // L’arrivée agrandit la page un instant : on mesure sans cet effet.
       resize={{ offsetSize: true }}
-      dpr={[Math.min(1, SHARPNESS[step]), SHARPNESS[step]]}
+      // Une seule image à dessiner : elle peut rester nette.
+      dpr={still ? [1, 1.5] : dpr}
+      frameloop={still ? 'demand' : 'always'}
       camera={{ position: [...TRAIL_EYE], near: 0.1, far: 120 + TRAIL_BACK }}
       style={{ position: 'absolute', inset: 0, background: theme.haze }}
     >
-      <Pace onSlow={onSlow} />
+      {!still && <Pace onSlow={onSlow} />}
       <TrailCamera layout={layout} />
       <Scenery
         key={`${chapter}-${layout.reach}`}
@@ -71,6 +64,7 @@ function TrailScene({
         land={layout.land}
         holes={NO_HOLES}
         reach={layout.reach}
+        tier={tier}
       />
       <Steps
         theme={theme}
@@ -91,6 +85,7 @@ const NO_HOLES: [number, number][] = []
 function TrailCamera({ layout: { zoom, lift } }: { layout: TrailLayout }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
+  const invalidate = useThree((s) => s.invalidate)
   // `size` : r3f recadre la caméra quand le canevas change de taille.
   // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
   useLayoutEffect(() => {
@@ -100,7 +95,8 @@ function TrailCamera({ layout: { zoom, lift } }: { layout: TrailLayout }) {
     camera.translateY(lift / zoom)
     camera.translateZ(TRAIL_BACK)
     camera.updateProjectionMatrix()
-  }, [camera, zoom, lift, size])
+    invalidate()
+  }, [camera, zoom, lift, size, invalidate])
   return null
 }
 
@@ -141,9 +137,11 @@ function Drawn({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     done.current = onReady
   }, [onReady])
-  useFrame(() => {
+  useFrame(({ invalidate }) => {
     if (++frames.current === 3) {
       done.current()
+    } else if (frames.current < 3) {
+      invalidate()
     }
   })
   return null

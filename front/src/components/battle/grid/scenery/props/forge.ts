@@ -1,6 +1,11 @@
 // Braise : la grande forge. De la brique, du fer noir et de l'or en fusion ;
 // un marteau-pilon y bat sans fin au pied du haut fourneau.
-import { type BufferGeometry, TorusGeometry } from 'three'
+import {
+  type BufferGeometry,
+  LatheGeometry,
+  TorusGeometry,
+  Vector2,
+} from 'three'
 
 import { crag, hewn, plank } from '../carving.ts'
 import {
@@ -29,11 +34,19 @@ import {
 } from './shared.ts'
 
 export const BRICK = { color: '#8f3f2c', top: '#d9845a' }
-export const IRON = { color: '#2f323d', top: '#8a93a6' }
-export const BRASS = { color: '#a8632a', top: '#f6c565' }
-export const COAL = { color: '#1f1e26', top: '#55525f' }
+export const IRON = { color: '#2f323d', top: '#8a93a6', skin: 'metal' as const }
+export const BRASS = {
+  color: '#a8632a',
+  top: '#f6c565',
+  skin: 'metal' as const,
+}
+export const COAL = { color: '#1f1e26', top: '#55525f', skin: 'stone' as const }
 export const MOLTEN = { color: '#ff7a14', top: '#ffcf4a', glow: 0.6 }
-export const TIMBER = { color: '#5a3b28', top: '#a97548' }
+export const TIMBER = {
+  color: '#5a3b28',
+  top: '#a97548',
+  skin: 'wood' as const,
+}
 
 export const hoop = (r: number, w: number, at: At, p: Paint, turn?: At) =>
   paint(new TorusGeometry(r, w, 8, isFine() ? 36 : 14), { ...p, at, turn })
@@ -49,38 +62,22 @@ export const strap = (r: number, y: number, p: Paint = IRON) => [
 /** Cosinus au-delà duquel un pan de mur est caché derrière la tour. */
 export const BACK = -0.45
 
-/** Un mur rond en briques, une assise sur deux décalée. */
+/** Un mur rond, d'une teinte égale : la brique y est dessinée. */
 export const brickRound = (
   r: (y: number) => number,
   h: number,
-  from: number,
-  count: number,
-  course = 0.17,
-  /** Vrai : seulement le côté tourné vers +z, le dos ne se verra jamais. */
-  front = false,
-): BufferGeometry[] => {
-  const rows = Math.round(h / course)
-  return Array.from({ length: rows }, (_, row) => {
-    const y = from + (row + 0.5) * course
-    const wide = r(y)
-    return Array.from({ length: count }, (_, i): BufferGeometry[] => {
-      const a = ((i + (row % 2) / 2) / count) * TAU
-      if (front && Math.cos(a) < BACK) {
-        return []
-      }
-      return [
-        box((TAU * wide) / count - 0.025, course - 0.025, 0.2, {
-          ...BRICK,
-          // Certaines ont trop cuit, d'autres sont neuves.
-          color: hash(i, row, 3) > 0.75 ? '#6d3029' : BRICK.color,
-          top: hash(i, row, 4) > 0.7 ? '#eda06c' : BRICK.top,
-        })
-          .translate(0, 0, wide - 0.08)
-          .rotateY(a)
-          .translate(0, y, 0),
-      ]
-    }).flat()
-  }).flat()
+  from = 0,
+): BufferGeometry => {
+  const steps = isFine() ? 14 : 5
+  const profile = Array.from({ length: steps + 1 }, (_, i) => {
+    const y = (i / steps) * h
+    return new Vector2(r(y), y)
+  })
+  return paint(new LatheGeometry(profile, isFine() ? 48 : 18), {
+    color: '#cc7f5e',
+    skin: 'brick',
+    at: [0, from, 0],
+  })
 }
 
 /** Une roue dentée, à plat : couronne, dents, rayons, moyeu. */
@@ -144,7 +141,7 @@ export const chain = ([x, y, z]: At, long: number, k = 1): BufferGeometry[] => {
 
 const chimney = (h: number): PropModel =>
   model(h + 0.5, [
-    ...brickRound((y) => 0.42 - (y / h) * 0.12, h, 0, 9, 0.2),
+    brickRound((y) => 0.44 - (y / h) * 0.12, h),
     ...strap(0.44, 0.75),
     ...strap(0.36, h * 0.72),
     drum(0.4, 0.34, 0.14, 20, { ...BRICK, at: [0, h + 0.02, 0] }),
@@ -428,7 +425,7 @@ const blastFurnace = (): PropModel => {
     5,
     [
       drum(1.85, 1.95, 0.28, 32, { ...COAL, at: [0, 0.02, 0] }),
-      ...brickRound(belly, FURNACE, 0.14, 22, 0.19),
+      brickRound((y) => belly(y) + 0.03, FURNACE, 0.14),
       ...[0.42, 1.55, 2.5, 3.3].flatMap((y) => strap(belly(y) + 0.06, y)),
       ...firebox(0.86, 1.08).map((g) => g.translate(0, 0.2, belly(0.5) + 0.02)),
       ...[-1, 1].flatMap((s) =>

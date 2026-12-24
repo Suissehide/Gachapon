@@ -60,6 +60,8 @@ export type Actor = {
   beam?: boolean
   /** Un fantôme : translucide, il paraît et s'efface sans changer de taille. */
   veiled?: boolean
+  /** Une pièce du décor (roue, phare) : elle reste, même en mode léger. */
+  fixture?: boolean
 }
 
 export type World = {

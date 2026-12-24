@@ -44,7 +44,139 @@ import {
 const SPOUT = -1.22
 const PIPE = 1.24
 
+const VOUSSOIR = { color: '#6b3a30', top: '#c98a6a', skin: 'stone' as const }
+const STEEL = { color: '#4a5060', top: '#98a2b4', skin: 'metal' as const }
+
+/** Une plaque de fer boulonnée à ses quatre coins. */
+const plate = (w: number, h: number, at: readonly [number, number, number]) => [
+  box(w, h, 0.07, { ...IRON, at }),
+  ...[-1, 1].flatMap((sx) =>
+    [-1, 1].map((sy) =>
+      blob(
+        0.032,
+        1,
+        0,
+        {
+          ...BRASS,
+          at: [
+            at[0] + sx * (w / 2 - 0.06),
+            at[1] + sy * (h / 2 - 0.06),
+            at[2] + 0.04,
+          ],
+        },
+        1,
+      ),
+    ),
+  ),
+]
+
+/** La fenêtre de la fournaise : un arc appareillé, une grille, des braises. */
+const furnaceWindow = (w: number, h: number) => [
+  ...firebox(w, h),
+  // Les claveaux suivent l'ogive, la clef dépasse.
+  ...[-1, 1].flatMap((s) =>
+    [0.1, 0.3, 0.5, 0.69, 0.86].map((t, i) => {
+      const x = s * w * 0.62 * Math.sqrt(1 - Math.max(0, t - 0.42) ** 2 * 2.6)
+      return box(w * 0.2, h * 0.2, 0.2, {
+        ...VOUSSOIR,
+        color: i % 2 ? VOUSSOIR.color : '#7d4a3c',
+        at: [x, h * t * 1.16, 0.04],
+        turn: [0, 0, s * Math.max(0, t - 0.42) * 1.5],
+      })
+    }),
+  ),
+  drum(w * 0.15, w * 0.1, h * 0.27, 4, {
+    ...VOUSSOIR,
+    flat: true,
+    turn: [0, Math.PI / 4, 0],
+    at: [0, h * 1.16, 0.08],
+    size: [1, 1, 0.9],
+  }),
+  // Les volutes de la grille, les braises sur l'appui.
+  ...[-1, 1].map((s) =>
+    hoop(w * 0.085, 0.014, [s * w * 0.135, h * 0.62, 0.14], IRON),
+  ),
+  ...[-0.3, -0.12, 0.08, 0.27].map((x, i) =>
+    blob(
+      0.055 + (i % 2) * 0.02,
+      i,
+      0.16,
+      {
+        ...(i % 2 ? COAL : MOLTEN),
+        at: [x * w * 1.2, 0.1, 0.17],
+      },
+      2,
+    ),
+  ),
+  ...[-0.55, 0.55].map((x) =>
+    drum(0.05, 0.09, 0.2, 10, { ...IRON, at: [x * w, -0.13, 0.12] }),
+  ),
+]
+
+/** Un manomètre : son cadran, ses graduations, l'aiguille dans le rouge. */
+const gauge = (at: readonly [number, number, number], r: number) =>
+  [
+    drum(r, r, 0.08, 24, {
+      color: '#fff4dc',
+      turn: [Math.PI / 2, 0, 0],
+    }),
+    hoop(r, r * 0.17, [0, 0, 0.03], BRASS),
+    ...[-2, -1, 0, 1, 2].map((i) =>
+      box(r * 0.07, r * 0.2, 0.012, {
+        color: i > 0 ? '#c8362a' : '#3a3038',
+        at: [
+          Math.sin(i * 0.75) * r * 0.66,
+          Math.cos(i * 0.75) * r * 0.66,
+          0.045,
+        ],
+        turn: [0, 0, -i * 0.75],
+      }),
+    ),
+    box(r * 0.09, r * 0.62, 0.014, {
+      color: '#c8362a',
+      at: [r * 0.16, r * 0.2, 0.052],
+      turn: [0, 0, -0.65],
+    }),
+    blob(r * 0.13, 1, 0, { ...IRON, at: [0, 0, 0.05] }, 1),
+  ].map((g) => g.translate(...at))
+
 const crucible = () => [
+  // La console et son tirant, la poulie, les rivets du creuset.
+  ...plate(0.34, 0.5, [0, 1.62, 0.02]),
+  limb(
+    [
+      [0, 1.42, 0.03],
+      [0, 1.5, 0.3],
+      [0, 1.72, 0.52],
+    ],
+    0.035,
+    0.03,
+    IRON,
+  ),
+  hoop(0.1, 0.03, [0, 1.72, 0.42], BRASS, [0, Math.PI / 2, 0]),
+  drum(0.29, 0.27, 0.07, 22, { ...STEEL, at: [0, 0.5, 0.42] }),
+  ...ring(10, 0.295).map(([x, z]) =>
+    blob(0.024, 1, 0, { ...BRASS, at: [x, 0.5, 0.42 + z] }, 1),
+  ),
+  ...[-1, 1].map((s) =>
+    drum(0.05, 0.05, 0.08, 12, {
+      ...BRASS,
+      at: [s * 0.34, 0.76, 0.42],
+      turn: [0, 0, Math.PI / 2],
+    }),
+  ),
+  // Le trop-plein qui goutte.
+  limb(
+    [
+      [0.12, 0.76, 0.76],
+      [0.13, 0.6, 0.79],
+      [0.12, 0.42, 0.76],
+    ],
+    0.045,
+    0.02,
+    MOLTEN,
+  ),
+  blob(0.04, 1, 0, { ...MOLTEN, at: [0.12, 0.34, 0.76], size: [1, 1.4, 1] }, 2),
   ...chain([0, 1.75, 0.42], 0.95, 1.5),
   box(0.16, 0.16, 0.75, { ...TIMBER, at: [0, 1.78, 0.2] }),
   hoop(0.32, 0.03, [0, 0.78, 0.42], IRON),
@@ -80,6 +212,7 @@ const blaze = (top: number): Actor[] =>
     ] as const
   ).map(([tint, tip, k, count], layer) => ({
     id: `flame-${layer}`,
+    fixture: true,
     count,
     parts: [{ geometry: flame(layer + 2, tint, tip) }],
     pose: (i, t, out) => {
@@ -98,13 +231,17 @@ const blaze = (top: number): Actor[] =>
 
 export const forgeTower: Architecture = {
   storey: (k) => [
-    drum(RADIUS - 0.16, RADIUS - 0.16, SPAN, 40, {
-      color: '#4a2622',
-      at: [0, SPAN / 2, 0],
-    }),
-    ...brickRound(() => RADIUS + 0.02, SPAN, 0, 40, 0.25, true),
+    brickRound(() => RADIUS + 0.02, SPAN),
     ...strap(RADIUS + 0.06, 0.04),
-    ...mount(firebox(0.78, 1.16), LEFT_BAY.angle, LEFT_BAY.y),
+    // Une ceinture de fer doublée, tenue par des plaques.
+    drum(RADIUS + 0.045, RADIUS + 0.045, 0.05, 48, {
+      ...BRASS,
+      at: [0, 0.14, 0],
+    }),
+    ...[-0.78, 0, 0.78].flatMap((a) =>
+      mount(plate(0.34, 0.3, [0, 0, 0.07]), a, 0.06),
+    ),
+    ...mount(furnaceWindow(0.78, 1.16), LEFT_BAY.angle, LEFT_BAY.y),
     // Une fenêtre sur deux cède sa place aux rouages, animés à part.
     ...(k % 2
       ? mount(
@@ -115,6 +252,14 @@ export const forgeTower: Architecture = {
               at: [0, 0.78, 0.02],
             }),
             hoop(0.68, 0.06, [0, 0.78, 0.06], IRON),
+            hoop(0.75, 0.025, [0, 0.78, 0.04], BRASS),
+            ...ring(12, 0.7).map(([x, y]) =>
+              blob(0.036, 1, 0, { ...BRASS, at: [x, 0.78 + y, 0.12] }, 1),
+            ),
+            // Un pignon d'acier, pris dans les dents du grand.
+            ...gear(0.21, 0.1, STEEL).map((g) =>
+              g.rotateX(Math.PI / 2).translate(0.6, 0.2, 0.14),
+            ),
           ],
           RIGHT_BAY.angle,
           RIGHT_BAY.y,
@@ -133,9 +278,12 @@ export const forgeTower: Architecture = {
           top: '#ff8a1e',
           at: [0, SPAN / 2, 0.1],
         }),
-        ...[0.55, 2.3].map((y) =>
+        ...[0.55, 2.3].flatMap((y) => [
           box(0.56, 0.13, 0.32, { ...BRASS, at: [0, y, 0.09] }),
-        ),
+          ...[-0.19, 0, 0.19].map((x) =>
+            blob(0.028, 1, 0, { ...IRON, at: [x, y, 0.26] }, 1),
+          ),
+        ]),
       ],
       SPOUT,
       0,
@@ -146,6 +294,13 @@ export const forgeTower: Architecture = {
         ...[0.2, 1.9].map((y) =>
           drum(0.23, 0.23, 0.12, 18, { ...IRON, at: [0, y, 0.16] }),
         ),
+        // Les écrous des brides, un manomètre un tronçon sur deux.
+        ...[0.2, 1.9].flatMap((y) =>
+          ring(7, 0.2).map(([x, z]) =>
+            blob(0.028, 1, 0, { ...BRASS, at: [x, y + 0.07, 0.16 + z] }, 1),
+          ),
+        ),
+        ...(k % 2 ? [] : gauge([0, 1.15, 0.38], 0.2)),
         ...(k % 2
           ? [
               hoop(0.2, 0.032, [0, 2.6, 0.42], {
@@ -166,7 +321,7 @@ export const forgeTower: Architecture = {
   ],
   porch: () => [
     drum(RADIUS + 0.75, RADIUS + 0.95, 0.3, 40, { ...COAL, at: [0, 0, 0] }),
-    ...mount(firebox(1.05, 1.5), 0.42, 0.12),
+    ...mount(furnaceWindow(1.05, 1.5), 0.42, 0.12),
     // Le bassin au pied de la coulée.
     ...mount(
       [
@@ -190,18 +345,7 @@ export const forgeTower: Architecture = {
     ),
   ],
   crown: () => [
-    ...brickRound(
-      (y) => RADIUS + 0.02 + Math.max(0, y) * 0.55,
-      0.75,
-      0,
-      40,
-      0.25,
-      true,
-    ),
-    drum(RADIUS + 0.45, RADIUS + 0.1, 0.72, 44, {
-      color: '#5d2a26',
-      at: [0, 0.34, 0],
-    }),
+    brickRound((y) => RADIUS + 0.02 + y * 0.57, 0.75),
     drum(RADIUS + 0.62, RADIUS + 0.5, 0.26, 48, { ...IRON, at: [0, 0.86, 0] }),
     ...ring(16, RADIUS + 0.42).map(([x, z, a]) =>
       box(0.34, 0.5, 0.52, { ...IRON, at: [x, 1.18, z], turn: [0, -a, 0] }),
@@ -238,6 +382,13 @@ export const forgeTower: Architecture = {
       at: [0, 0, 0],
     }),
     box(0.4, 0.05, 0.05, { ...BRASS, at: [0, 0.035, 0.38] }),
+    // Une marche en caillebotis : trois fentes, deux rivets.
+    ...[-0.16, 0.02, 0.2].map((z) =>
+      box(0.27, 0.012, 0.055, { color: '#17181f', at: [0, 0.046, z] }),
+    ),
+    ...[-0.15, 0.15].map((x) =>
+      blob(0.022, 1, 0, { ...BRASS, at: [x, 0.05, 0.31] }, 1),
+    ),
   ],
   rail: { post: IRON, hand: BRASS },
   ledge: () => [
@@ -259,14 +410,61 @@ export const forgeTower: Architecture = {
         IRON,
       ),
     ),
+    drum(1.17, 1.15, 0.05, 6, {
+      ...BRASS,
+      flat: true,
+      turn: [0, Math.PI / 6, 0],
+      at: [0, -0.24, 0],
+    }),
     ...ring(6, 1.02).map(([x, z]) =>
       blob(0.045, 1, 0, { ...BRASS, at: [x, -0.13, z] }, 1),
     ),
+    ...ring(18, 0.97).map(([x, z]) =>
+      blob(0.024, 1, 0, { ...STEEL, at: [x, -0.3, z] }, 1),
+    ),
+    // Les goussets des consoles, le crochet et la pince au bout de la chaîne.
+    ...[-0.55, 0.55].flatMap((x) => [
+      box(0.05, 0.34, 0.34, {
+        ...IRON,
+        at: [x * 0.95, -0.42, 0.12],
+        turn: [Math.PI / 4, 0, 0],
+      }),
+      blob(0.05, 1, 0, { ...BRASS, at: [x, -0.32, 0.55] }, 1),
+    ]),
     ...chain([0.5, -0.28, 0.75], 0.55, 1.1),
+    hoop(0.07, 0.02, [0.5, -0.9, 0.75], BRASS),
+    ...[-1, 1].map((s) =>
+      limb(
+        [
+          [0.5 + s * 0.02, -0.95, 0.75],
+          [0.5 + s * 0.09, -1.1, 0.75],
+          [0.5 + s * 0.015, -1.28, 0.75],
+        ],
+        0.024,
+        0.016,
+        STEEL,
+      ),
+    ),
   ],
   lamp: (lit) => [
     drum(0.035, 0.045, 0.75, 10, { ...IRON, at: [0, 0.3, 0] }),
     drum(0.17, 0.09, 0.14, 14, { ...IRON, at: [0, 0.72, 0] }),
+    // Le pied, la bague, et les griffes qui tiennent le feu.
+    drum(0.07, 0.13, 0.07, 14, { ...IRON, at: [0, -0.04, 0] }),
+    drum(0.06, 0.06, 0.05, 12, { ...BRASS, at: [0, 0.42, 0] }),
+    hoop(0.175, 0.018, [0, 0.79, 0], BRASS, [Math.PI / 2, 0, 0]),
+    ...ring(5, 1).map(([x, z]) =>
+      limb(
+        [
+          [x * 0.16, 0.76, z * 0.16],
+          [x * 0.2, 0.9, z * 0.2],
+          [x * 0.13, 1.03, z * 0.13],
+        ],
+        0.017,
+        0.01,
+        IRON,
+      ),
+    ),
     ...(lit
       ? [
           blob(
@@ -291,6 +489,7 @@ export const forgeTower: Architecture = {
     ...blaze(top),
     {
       id: 'cog',
+      fixture: true,
       count: Math.floor(top / SPAN / 2),
       parts: [
         {
@@ -376,11 +575,7 @@ export const forgeTower: Architecture = {
     const r = 0.75 + hash(seed, 1) * 0.35
     const wide = (y: number) => r * (1.25 - (y / h) * 0.4)
     return [
-      drum(wide(h) - 0.1, wide(0) - 0.1, h, 18, {
-        color: '#4a2622',
-        at: [0, h / 2, 0],
-      }),
-      ...brickRound(wide, h, 0, 13, 0.42),
+      brickRound(wide, h),
       ...Array.from({ length: Math.floor(h / 3.2) }, (_, i) =>
         drum(wide(i * 3.2 + 2) + 0.12, wide(i * 3.2 + 2) + 0.12, 0.2, 22, {
           ...IRON,
