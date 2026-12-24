@@ -245,7 +245,12 @@ export interface CampaignStageView {
 export interface CampaignView {
   highestChapter: number
   highestIndex: number
-  chapters: { chapter: number; stages: CampaignStageView[] }[]
+  /** `theme` : le décor du chapitre, voir `encounter-boards.ts`. */
+  chapters: {
+    chapter: number
+    theme: BoardTheme
+    stages: CampaignStageView[]
+  }[]
 }
 
 interface EquipmentCatalogEntry {
@@ -774,7 +779,11 @@ export class CampaignDomain {
           })),
         }
       })
-      chapters.push({ chapter, stages: stageViews })
+      chapters.push({
+        chapter,
+        theme: campaignTheme(chapter),
+        stages: stageViews,
+      })
     }
     chapters.sort((a, b) => a.chapter - b.chapter)
 

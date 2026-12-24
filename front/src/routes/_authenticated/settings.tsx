@@ -11,6 +11,7 @@ import { PageShell } from '../../components/shared/PageShell'
 import { ConfirmPopup } from '../../components/team/ConfirmPopup.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { Input } from '../../components/ui/input.tsx'
+import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import type { ApiKeyCreated } from '../../queries/useProfile'
 import {
   useApiKeys,
@@ -18,6 +19,10 @@ import {
   useDeleteApiKey,
 } from '../../queries/useProfile'
 import { useAuthStore, useIsGuest } from '../../stores/auth.store'
+import {
+  useGraphicsStore,
+  useGraphicsTier,
+} from '../../stores/graphics.store.ts'
 
 export const Route = createFileRoute('/_authenticated/settings')({
   validateSearch: z.object({ link_error: z.string().optional() }),
@@ -69,8 +74,44 @@ function Settings() {
         )}
       </section>
 
+      <GraphicsSection />
+
       {!isGuest && <ApiKeysSection />}
     </PageShell>
+  )
+}
+
+function GraphicsSection() {
+  const { t } = useTranslation('settings')
+  const choice = useGraphicsStore((s) => s.choice)
+  const setChoice = useGraphicsStore((s) => s.setChoice)
+  const tier = useGraphicsTier()
+  return (
+    <section className="rounded-xl border border-border bg-card p-6">
+      <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-text-light">
+        {t('graphics.heading')}
+      </h2>
+      <p className="mb-5 text-xs text-text-light">
+        {t('graphics.description')}
+      </p>
+      <SegmentedControl
+        className="w-full sm:w-80"
+        stretch
+        options={[
+          { value: 'auto', label: t('graphics.choice.auto') },
+          { value: 'high', label: t('graphics.choice.high') },
+          { value: 'light', label: t('graphics.choice.light') },
+        ]}
+        value={choice}
+        onChange={setChoice}
+      />
+      <p className="mt-3 text-sm text-text" aria-live="polite">
+        {t(`graphics.hint.${choice}`)}
+        {choice === 'auto' && tier === 'light' && (
+          <> {t('graphics.autoLight')}</>
+        )}
+      </p>
+    </section>
   )
 }
 

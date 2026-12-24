@@ -37,6 +37,7 @@ import {
   ResultPanel,
   RewardTile,
 } from '../../components/battle/resultKit.tsx'
+import { chapterMeta } from '../../components/campaign/chapters.ts'
 import { WandererResult } from '../../components/campaign/WandererResult.tsx'
 import { WeeklyChallengeResult } from '../../components/campaign/WeeklyChallenge.tsx'
 import { EquipmentDropReward } from '../../components/equipment/EquipmentDropCard.tsx'
@@ -46,7 +47,7 @@ import { Button } from '../../components/ui/button.tsx'
 import { Popup, PopupContent } from '../../components/ui/popup.tsx'
 import { CAMPAIGN_TEAM_KEY } from '../../constants/combatTeam.constant.ts'
 import { useLevelUpCelebration } from '../../hooks/useLevelUpCelebration.ts'
-import i18n, { currentLocale } from '../../i18n/index.ts'
+import { currentLocale } from '../../i18n/index.ts'
 import { isApiError } from '../../libs/httpErrorHandler.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import {
@@ -65,21 +66,6 @@ import {
 } from '../../queries/useEconomyConfig.ts'
 import { useAuthStore } from '../../stores/auth.store.ts'
 import { xpForLevel } from '../../utils/level.ts'
-
-// Chapter titles — read from the shared `combat:campaign.chapterTitles.<n>`
-// keys, also consumed by campaign.tsx's chapterMeta(). A single i18n source
-// keeps both screens' chapter lists in sync (they had drifted apart before:
-// this file's old local copy stopped at chapter 7 while the campaign already
-// had 9).
-function chapterTitle(n: number): string {
-  const key = `combat:campaign.chapterTitles.${n}`
-  // `i18n.t(key) === key` est un garde-fou inatteignable : une clé manquante
-  // revient SANS le préfixe de namespace, jamais telle qu'écrite ici.
-  // `i18n.exists()` comprend le préfixe et teste la vraie présence.
-  return i18n.exists(key)
-    ? i18n.t(key)
-    : i18n.t('combat:campaign.chapterFallback', { n })
-}
 
 // `wanderer: true` marque une entrée depuis la fenêtre du monstre errant :
 // combat gratuit contre le monstre du jour, rendu par `WandererBattlePage`.
@@ -145,7 +131,11 @@ function StageBattlePage() {
     for (const ch of campaign.data?.chapters ?? []) {
       const s = ch.stages.find((st) => st.id === stageId)
       if (s) {
-        return { label: s.label, chapterTitle: chapterTitle(ch.chapter) }
+        return {
+          label: s.label,
+          chapter: ch.chapter,
+          chapterTitle: chapterMeta(ch.chapter).title,
+        }
       }
     }
     return null
@@ -207,7 +197,7 @@ function StageBattlePage() {
   }
 
   const handleBackToCampaign = () => {
-    navigate({ to: '/campaign' })
+    navigate({ to: '/campaign', search: { chapter: stageInfo?.chapter } })
   }
 
   // "Étage suivant" — return to the campaign and auto-open the pre-battle modal
@@ -223,6 +213,7 @@ function StageBattlePage() {
       <div className="flex items-center justify-between">
         <Link
           to="/campaign"
+          search={{ chapter: stageInfo?.chapter }}
           className="inline-flex items-center gap-1.5 font-display text-base font-bold text-text-light/60 transition-colors hover:text-text"
         >
           <ArrowLeft className="h-4 w-4" />

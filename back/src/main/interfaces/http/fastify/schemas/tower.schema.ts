@@ -33,6 +33,8 @@ export const towerSummarySchema = z.object({
   // exposé ici pour que le front n'ait jamais à recopier cette table (voir
   // l'avertissement dans tower-slots.ts).
   slot: z.string(),
+  // Décor de la tour, le même que celui de ses combats.
+  theme: z.string(),
   highestFloor: z.number().int(),
   totalFloors: z.number().int(),
 })
@@ -80,6 +82,7 @@ export const towerFloorViewSchema = z.object({
 export const towerViewResponseSchema = z.object({
   element: towerElementSchema,
   name: z.string(),
+  theme: z.string(),
   highestFloor: z.number().int(),
   floors: z.array(towerFloorViewSchema),
 })

@@ -100,14 +100,9 @@
     "chapterFallback": "Chapter {{n}}",
     "loading": "Loading the campaign…",
     "loadError": "Error loading the campaign.",
-    "subtitle": "Progress through the chapters to unlock drops and power",
     "understandElements": "Understand the elements",
     "prepTitle": "Battle preparation",
-    "prevChapters": "Previous chapters",
-    "nextChapters": "Next chapters",
     "locked": "Locked",
-    "lockedShort": "Locked",
-    "current": "Current",
     "bossLabel": "Boss",
     "fight": "Fight",
     "prepEyebrow": "Preparation",
@@ -123,7 +118,17 @@
     "energyDropChance": "+{{amount}} Energy · {{pct}}%",
     "oneDropHint": "One of these per victory",
     "guaranteedEquipment": "Guaranteed equipment",
-    "guaranteedCard": "Guaranteed card"
+    "guaranteedCard": "Guaranteed card",
+    "map": {
+      "openChapter": "Chapter {{n}}, {{title}} ({{progress}})",
+      "back": "Map",
+      "levels": "{{done}}/{{total}} levels",
+      "previous": "Previous chapter",
+      "next": "Next chapter",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "recenter": "Back to my chapter"
+    }
   },
   "towerList": {
     "breadcrumb": "Towers",
@@ -131,8 +136,6 @@
     "subtitle": "Climb the floors to raise the rarity odds of the pieces you get.",
     "loading": "Loading…",
     "loadError": "Couldn't load the towers.",
-    "unlocksSlot": "Unlocks \"{{slot}}\" pieces",
-    "floorProgress": "Floor {{current}} / {{total}}",
     "teamLoadError": "Couldn't load the team",
     "noTeam": "No team"
   },
@@ -146,10 +149,14 @@
     "loadError": "Couldn't load this tower.",
     "backToTowers": "Back to the towers",
     "resultTitle": "Battle result",
-    "floorLabel": {
-      "fight": "Fight",
-      "farm": "Farm",
-      "redo": "Redo"
+    "climb": {
+      "floors": "Floor {{current}}/{{total}}",
+      "floor": "Floor {{floor}}",
+      "goTo": "Go to floor {{floor}}",
+      "mine": "My floor: {{floor}}",
+      "towers": "Switch tower",
+      "rail": "Floors",
+      "slot": "“{{slot}}” gear"
     }
   },
   "battle": {

@@ -52,6 +52,8 @@ export type CampaignStage = {
 
 export type CampaignChapter = {
   chapter: number
+  /** Décor des combats : voir `boardThemes.ts`. */
+  theme: string
   stages: CampaignStage[]
 }
 

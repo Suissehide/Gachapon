@@ -215,6 +215,13 @@ export type GridBattleBase = {
   teamB: GridUnit[]
 }
 export const CombatApi = {
+  getBoards: async (): Promise<{ boards: GridBoard[] }> => {
+    const res = await fetchWithAuth(`${apiUrl}/combat/boards`)
+    if (!res.ok) {
+      throw new Error(`GET /combat/boards: ${res.status}`)
+    }
+    return res.json()
+  },
   getPoints: async (): Promise<CombatPointsView> => {
     const res = await fetchWithAuth(`${apiUrl}/combat/points`)
     if (!res.ok) {
