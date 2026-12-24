@@ -28,7 +28,8 @@ const NOTHING: CardBackFacts = {
 const earned = (facts: Partial<CardBackFacts>, owned: string[] = []) =>
   earnedCardBacks(CARD_BACKS, new Set(owned), { ...NOTHING, ...facts })
 
-const REPO = join(__dirname, '../../../..')
+// Les tests tournent depuis back/ en ESM, où __dirname n'est pas celui du test.
+const REPO = join(process.cwd(), '..')
 
 describe('catalogue des dos', () => {
   it('a des codes uniques et une image par dos', () => {
