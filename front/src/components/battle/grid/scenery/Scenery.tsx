@@ -1,6 +1,6 @@
 // Le décor d'un plateau : relief, nappe, végétation et particules. Tout est
 // bâti une fois par plateau, fondu en quelques appels de dessin.
-import { useFrame, useThree } from '@react-three/fiber'
+import { type RootState, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   BufferGeometry,
@@ -12,14 +12,15 @@ import {
   NormalBlending,
   Object3D,
   ShaderMaterial,
+  Vector3,
 } from 'three'
 
 import type { GridBoard } from '../../../../api/combat.api.ts'
 import type { BoardTheme } from '../boardThemes.ts'
-import { framing } from '../framing.ts'
+import { boardView, CAM_LOOK, crestOf, framing, type View } from '../framing.ts'
 import type { Tier } from '../quality.ts'
 import { Actors, Life, Mist } from './Life.tsx'
-import { landmarkSpot, type Planting, plant } from './layout.ts'
+import { landmarkSpot, type Placement, type Planting, plant } from './layout.ts'
 import {
   groundedMaterial,
   LIGHT_BLENDING,
@@ -61,6 +62,7 @@ export function Scenery({
   holes,
   reach,
   vista,
+  view = boardView,
   tier,
 }: {
   board: GridBoard
@@ -76,6 +78,11 @@ export function Scenery({
    * du soleil, qui doit rester au-dessus de tout. À garder stable.
    */
   vista?: { fog: readonly [number, number]; sun: number }
+  /**
+   * Ce que la caméra peut montrer sur un canevas de cette taille : le reste
+   * n'est pas dessiné. Le plateau si omis. À garder stable.
+   */
+  view?: (width: number, height: number, reach: number) => View
   tier: Tier
 }) {
   const scene = useMemo(() => {
@@ -204,6 +211,8 @@ export function Scenery({
           key={`${planting.model.geometry.uuid}-${planting.far}`}
           planting={planting}
           reach={reach}
+          view={view}
+          climbs={!!vista}
           material={
             propsOf(theme.id).afloat?.includes(planting.model)
               ? scene.floating
@@ -235,30 +244,58 @@ export function Scenery({
 }
 
 const dummy = new Object3D()
+/** L'herbe et les cailloux sont trop petits pour que leur ombre se voie. */
+const TINY = 0.35
+/** Garde sous l'écran, pour le relief et le balancement. */
+const SPARE = 1.5
+
+const LOOK_AT = new Vector3(...CAM_LOOK)
+type SceneCamera = RootState['camera']
+const toCamera = new Vector3()
+const upward = new Vector3()
+/** Le bas de l'écran d'une caméra qui monte, dans l'unité de `crestOf`. */
+function lowestSeen(camera: SceneCamera, height: number): number {
+  upward.set(0, 1, 0).applyQuaternion(camera.quaternion)
+  toCamera.copy(camera.position).sub(LOOK_AT)
+  return toCamera.dot(upward) - height / 2 / camera.zoom - SPARE
+}
 
 /** Toutes les copies d'un modèle, en un seul appel de dessin. */
 function Grove({
   planting: { model, far, at },
   reach,
+  view,
+  climbs,
   material,
 }: {
   planting: Planting
   reach: number
+  view: (width: number, height: number, reach: number) => View
+  /** La caméra monte : le sol quitte peu à peu le bas de l'écran. */
+  climbs: boolean
   material: Material
 }) {
   const mesh = useRef<InstancedMesh>(null)
-  const size = useThree((state) => state.size)
+  // Pas `size` lui-même : r3f en refait un, de mêmes valeurs, à chaque rendu.
+  const width = useThree((state) => state.size.width)
+  const height = useThree((state) => state.size.height)
+  const crests = useRef<number[]>([])
   useLayoutEffect(() => {
     const m = mesh.current
     if (!m) {
       return
     }
     // La caméra ne tourne pas : seul ce qui entre dans le cadre est dessiné.
-    const shown = framing(size.width, size.height, reach)
-    const seen = at.filter(([x, , z, , scale]) =>
-      shown(x, z, model.height * scale),
-    )
+    const shown = framing(view(width, height, reach))
+    const crest = ([x, , z, , scale]: Placement) =>
+      crestOf(x, z, model.height * scale)
+    // Du plus haut au plus bas à l'écran : en montant, on coupe la fin.
+    const seen = at
+      .filter(([x, , z, , scale]) => shown(x, z, model.height * scale))
+      .sort((a, b) => crest(b) - crest(a))
+    crests.current = seen.map(crest)
     m.count = seen.length
+    m.userData = model.height < TINY ? {} : { ...STILL, copies: seen.length }
     seen.forEach(([x, y, z, turn, scale], i) => {
       dummy.position.set(x, y, z)
       dummy.rotation.set(0, turn, 0)
@@ -267,16 +304,21 @@ function Grove({
       m.setMatrixAt(i, dummy.matrix)
     })
     m.instanceMatrix.needsUpdate = true
-  }, [at, model, reach, size])
-  // L'herbe et les cailloux sont trop petits pour que leur ombre se voie.
-  const small = model.height < 0.35
+  }, [at, model, reach, width, height, view])
+  useFrame(({ camera }) => {
+    const m = mesh.current
+    if (m && climbs) {
+      const bottom = lowestSeen(camera, height)
+      const first = crests.current.findIndex((up) => up < bottom)
+      m.count = first < 0 ? crests.current.length : first
+    }
+  })
   return (
     <instancedMesh
       ref={mesh}
       // La géométrie est gardée d'un combat à l'autre : r3f ne la libère pas.
       dispose={null}
       args={[(far && model.far) || model.geometry, material, at.length]}
-      userData={small ? undefined : STILL}
       receiveShadow
       frustumCulled={false}
       raycast={() => null}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TOAST_SEVERITY } from '../../../constants/ui.constant.ts'
@@ -38,6 +38,9 @@ export function useGraphics() {
     [at, steps, struggle, toast, t],
   )
   const sharpness = steps[at]
-  const dpr: [number, number] = [Math.min(1, sharpness), sharpness]
+  const dpr = useMemo<[number, number]>(
+    () => [Math.min(1, sharpness), sharpness],
+    [sharpness],
+  )
   return { tier, dpr, onSlow }
 }

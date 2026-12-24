@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   memo,
   type RefObject,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -14,7 +15,7 @@ import type { BufferGeometry } from 'three'
 import type { TowerFloorStatus } from '../../api/tower.api.ts'
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
 import { type BoardTheme, themeOf } from '../battle/grid/boardThemes.ts'
-import { CAM_LOOK, CAM_POS } from '../battle/grid/framing.ts'
+import { CAM_LOOK, CAM_POS, viewOf } from '../battle/grid/framing.ts'
 import { Pace } from '../battle/grid/Pace.tsx'
 import type { Tier } from '../battle/grid/quality.ts'
 import { Tile, useTileMaterials } from '../battle/grid/scenery/BoardTiles.tsx'
@@ -77,6 +78,17 @@ function ClimbScene({
   // En mode léger, la tour n'est redessinée que quand on défile.
   const still = tier === 'light'
   const theme = themeOf(themeId)
+  // Du parvis, tout en bas du parcours, jusqu'au toit.
+  const view = useCallback(
+    (width: number, height: number) => {
+      const foot = cameraLift(layout, layout.height - height, height)
+      return {
+        ...viewOf(width, height, layout.zoom, foot * layout.zoom),
+        top: Number.POSITIVE_INFINITY,
+      }
+    },
+    [layout],
+  )
   return (
     <Canvas
       key={`${canvasKey}-${tier}`}
@@ -99,6 +111,7 @@ function ClimbScene({
         holes={NO_HOLES}
         reach={YARD_REACH}
         vista={VISTA}
+        view={view}
         tier={tier}
       />
       <group rotation-y={FACING}>

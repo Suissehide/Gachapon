@@ -4,7 +4,15 @@
 // nets. Fond transparent : la scène se pose sur la page.
 import { Line } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { type PointLight, Vector3 } from 'three'
 
 import type { GridBoard } from '../../../api/combat.api.ts'
@@ -21,7 +29,7 @@ import {
   type TagFx,
 } from './combat/choreography.ts'
 import { nowSec, pulse } from './combat/clock.ts'
-import { type Effect, EffectView } from './combat/EffectView.tsx'
+import { type Effect, EffectStock, EffectView } from './combat/EffectView.tsx'
 import { createSparks, SparkField } from './combat/particles.tsx'
 import { TAUNT_COLOR } from './combat/UnitHud.tsx'
 import { UnitPiece } from './combat/UnitPiece.tsx'
@@ -88,25 +96,32 @@ function TauntLinks({ fighters }: { fighters: Fighter[] }) {
     if (!by) {
       return []
     }
-    const [ax, az] = cellWorld(f)
-    const [bx, bz] = cellWorld(by)
-    return (
-      <Line
-        key={f.id}
-        points={[
-          [ax, TILE_TOP + 0.06, az],
-          [bx, TILE_TOP + 0.06, bz],
-        ]}
-        color={TAUNT_COLOR}
-        lineWidth={4}
-        dashed
-        dashSize={0.35}
-        gapSize={0.2}
-        transparent
-        opacity={0.9}
-      />
-    )
+    return <TauntLink key={f.id} from={cellWorld(f)} to={cellWorld(by)} />
   })
+}
+
+function TauntLink({
+  from: [ax, az],
+  to: [bx, bz],
+}: {
+  from: readonly [number, number]
+  to: readonly [number, number]
+}) {
+  return (
+    <Line
+      points={[
+        [ax, TILE_TOP + 0.06, az],
+        [bx, TILE_TOP + 0.06, bz],
+      ]}
+      color={TAUNT_COLOR}
+      lineWidth={4}
+      dashed
+      dashSize={0.35}
+      gapSize={0.2}
+      transparent
+      opacity={0.9}
+    />
+  )
 }
 
 /** Une seule lumière pour tous les sorts : elle se pose sur qui incante. */
@@ -287,6 +302,40 @@ function usePinchZoom() {
   return state
 }
 
+type SlotStore = {
+  get: () => ReactNode
+  set: (children: ReactNode) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+function createSlot(first: ReactNode): SlotStore {
+  let children = first
+  const listeners = new Set<() => void>()
+  return {
+    get: () => children,
+    set: (next) => {
+      children = next
+      for (const listener of listeners) {
+        listener()
+      }
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
+
+/** Un contenu de canevas qui se met à jour sans rendre `Canvas` lui-même. */
+function useSlot(children: ReactNode): SlotStore {
+  const [slot] = useState(() => createSlot(children))
+  useLayoutEffect(() => slot.set(children))
+  return slot
+}
+
+const Slot = ({ slot }: { slot: SlotStore }) =>
+  useSyncExternalStore(slot.subscribe, slot.get)
+
 // ── Scène ────────────────────────────────────────────────────────────────────
 
 type Props = {
@@ -448,6 +497,97 @@ export function GridBattleScene({
     return layout.zoneB.has(id) ? ZONE_COLOR.B : theme.tile
   }
 
+  const slot = useSlot(
+    <>
+      <Pace onSlow={onSlow} />
+      <IsoCamera shake={shake} casting={casting !== null} fit={layout.fit} />
+      <CastLight casting={casting} />
+
+      <Scenery
+        board={board}
+        theme={theme}
+        land={layout.ground}
+        holes={layout.holes}
+        reach={layout.reach}
+        tier={tier}
+      />
+      {obstacles.map((at, i) => (
+        <Obstacle
+          key={cellId(at)}
+          spot={cellWorld(at)}
+          index={i}
+          turn={hash(at.c, at.r) * Math.PI * 2}
+          theme={theme}
+          materialOf={materialOf}
+        />
+      ))}
+      {cells.map((at) => {
+        const id = cellId(at)
+        return (
+          <Tile
+            key={id}
+            spot={cellWorld(at)}
+            color={tileColor(id)}
+            tone={Math.floor(hash(at.c, at.r, 5) * 4)}
+            materialOf={materialOf}
+            onClick={
+              placing && layout.zoneA.has(id)
+                ? () => onCellClick(at)
+                : undefined
+            }
+          />
+        )
+      })}
+
+      {fighters.map((f) => (
+        <UnitPiece
+          key={f.id}
+          fighter={f}
+          anim={getAnim(anims.current, f.id)}
+          casting={casting?.id === f.id}
+          selected={selected === f.id}
+          placing={placing}
+          tickMs={placing ? 400 : tickMs}
+          floats={floats.filter((fl) => fl.target === f.id)}
+          tags={tags.filter((tag) => tag.target === f.id)}
+          onClick={placing ? () => onCellClick(cell(f.c, f.r)) : undefined}
+        />
+      ))}
+      <TauntLinks fighters={fighters} />
+      {effects.map((fx) => (
+        <EffectView key={fx.id} fx={fx} sparks={sparks} />
+      ))}
+      <SparkField sparks={sparks} />
+      {/* Jamais vu : gardé prêt, comme les effets. */}
+      <group visible={false}>
+        <TauntLink from={[0, 0]} to={[1, 0]} />
+      </group>
+      <EffectStock sparks={sparks} />
+    </>,
+  )
+  const ready = useRef(onReady)
+  // Gardé tel quel d'un rendu à l'autre : quand `Canvas` se rend de nouveau,
+  // r3f redimensionne le canevas, donc le vide et le réalloue.
+  const canvas = useMemo(
+    () => (
+      <Canvas
+        orthographic
+        flat
+        shadows
+        dpr={dpr}
+        gl={{ alpha: true, antialias: true }}
+        camera={{ position: EYE.toArray(), near: 0.1, far: 120 + CAM_BACK }}
+        onCreated={() => ready.current?.()}
+        // Hors flux : un canevas dans le flux garde sa hauteur en pixels et
+        // empêche son conteneur de rétrécir avec la fenêtre.
+        style={{ background: 'transparent', position: 'absolute', inset: 0 }}
+      >
+        <Slot slot={slot} />
+      </Canvas>
+    ),
+    [slot, dpr],
+  )
+
   return (
     <>
       <style>{`@keyframes gridPop {
@@ -493,78 +633,7 @@ export function GridBattleScene({
         .grid-stamp, .grid-stamp.resisted { animation-name: gridFade }
         .grid-chip { animation: none }
       }`}</style>
-      <Canvas
-        orthographic
-        flat
-        shadows
-        dpr={dpr}
-        gl={{ alpha: true, antialias: true }}
-        camera={{ position: EYE.toArray(), near: 0.1, far: 120 + CAM_BACK }}
-        onCreated={onReady}
-        // Hors flux : un canevas dans le flux garde sa hauteur en pixels et
-        // empêche son conteneur de rétrécir avec la fenêtre.
-        style={{ background: 'transparent', position: 'absolute', inset: 0 }}
-      >
-        <Pace onSlow={onSlow} />
-        <IsoCamera shake={shake} casting={casting !== null} fit={layout.fit} />
-        <CastLight casting={casting} />
-
-        <Scenery
-          board={board}
-          theme={theme}
-          land={layout.ground}
-          holes={layout.holes}
-          reach={layout.reach}
-          tier={tier}
-        />
-        {obstacles.map((at, i) => (
-          <Obstacle
-            key={cellId(at)}
-            spot={cellWorld(at)}
-            index={i}
-            turn={hash(at.c, at.r) * Math.PI * 2}
-            theme={theme}
-            materialOf={materialOf}
-          />
-        ))}
-        {cells.map((at) => {
-          const id = cellId(at)
-          return (
-            <Tile
-              key={id}
-              spot={cellWorld(at)}
-              color={tileColor(id)}
-              tone={Math.floor(hash(at.c, at.r, 5) * 4)}
-              materialOf={materialOf}
-              onClick={
-                placing && layout.zoneA.has(id)
-                  ? () => onCellClick(at)
-                  : undefined
-              }
-            />
-          )
-        })}
-
-        {fighters.map((f) => (
-          <UnitPiece
-            key={f.id}
-            fighter={f}
-            anim={getAnim(anims.current, f.id)}
-            casting={casting?.id === f.id}
-            selected={selected === f.id}
-            placing={placing}
-            tickMs={placing ? 400 : tickMs}
-            floats={floats.filter((fl) => fl.target === f.id)}
-            tags={tags.filter((tag) => tag.target === f.id)}
-            onClick={placing ? () => onCellClick(cell(f.c, f.r)) : undefined}
-          />
-        ))}
-        <TauntLinks fighters={fighters} />
-        {effects.map((fx) => (
-          <EffectView key={fx.id} fx={fx} sparks={sparks} />
-        ))}
-        <SparkField sparks={sparks} />
-      </Canvas>
+      {canvas}
     </>
   )
 }

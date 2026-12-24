@@ -1,7 +1,7 @@
 // Ce qu'un coup ou un sort dessine sur le plateau, hors des cartes et des
 // éclats : tirs, traînées de lame, ondes, colonnes, cercles d'incantation.
 import { Trail } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Color,
@@ -409,6 +409,33 @@ const VIEWS: Record<EffectKind, (props: ViewProps) => React.ReactNode> = {
 export function EffectView({ fx, sparks }: ViewProps) {
   const View = VIEWS[fx.kind]
   return <View fx={fx} sparks={sparks} />
+}
+
+const IDLE = Object.keys(VIEWS).map(
+  (kind, id): Effect => ({
+    id,
+    kind: kind as EffectKind,
+    from: [0, 0],
+    to: [0, 0],
+    color: '#ffffff',
+    at: Number.POSITIVE_INFINITY,
+    dur: 1,
+    size: 0.2,
+  }),
+)
+
+/**
+ * Un effet de chaque sorte, qui ne part jamais. La carte graphique garde ainsi
+ * leurs programmes tout le combat : sans lui, elle les refait à chaque coup.
+ */
+export function EffectStock({ sparks }: { sparks: Sparks }) {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    gl.compile(scene, camera)
+  }, [gl, scene, camera])
+  return IDLE.map((fx) => <EffectView key={fx.id} fx={fx} sparks={sparks} />)
 }
 
 export const lookOf = (element: CardElement | null): LookId => element ?? 'NONE'

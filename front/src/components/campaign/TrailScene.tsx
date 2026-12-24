@@ -1,10 +1,10 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 
 import type { CampaignStage } from '../../api/campaign.api.ts'
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
 import { themeOf } from '../battle/grid/boardThemes.ts'
-import { CAM_LOOK } from '../battle/grid/framing.ts'
+import { CAM_LOOK, viewOf } from '../battle/grid/framing.ts'
 import { Pace } from '../battle/grid/Pace.tsx'
 import { Tile, useTileMaterials } from '../battle/grid/scenery/BoardTiles.tsx'
 import { Scenery } from '../battle/grid/scenery/Scenery.tsx'
@@ -40,6 +40,11 @@ function TrailScene({
   // En mode léger, le sentier est une image fixe : rien n'est redessiné.
   const still = tier === 'light'
   const theme = themeOf(themeId)
+  const { zoom, lift } = layout
+  const view = useCallback(
+    (width: number, height: number) => viewOf(width, height, zoom, lift),
+    [zoom, lift],
+  )
   return (
     <Canvas
       key={`${canvasKey}-${tier}`}
@@ -64,6 +69,7 @@ function TrailScene({
         land={layout.land}
         holes={NO_HOLES}
         reach={layout.reach}
+        view={view}
         tier={tier}
       />
       <Steps

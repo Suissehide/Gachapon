@@ -1,7 +1,7 @@
 // Les éclats de combat : braises, gouttes, feuilles, pierres, étoiles. Une
 // seule réserve pour toute la scène ; chaque forme se dessine en un appel.
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import {
   type BufferGeometry,
   Color,
@@ -312,6 +312,10 @@ function SparkLayer({ shape, pool }: { shape: SparkShape; pool: Spark[] }) {
     }),
     [],
   )
+  // Teinté d'avance : la première gerbe n'a pas de matière à préparer.
+  useLayoutEffect(() => {
+    mesh.current?.setColorAt(0, work.c)
+  }, [work])
   useFrame(({ camera }) => {
     const target = mesh.current
     if (!target) {

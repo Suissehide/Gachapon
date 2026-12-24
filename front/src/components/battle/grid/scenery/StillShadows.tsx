@@ -8,6 +8,7 @@ import {
   type DirectionalLight,
   DoubleSide,
   Float32BufferAttribute,
+  type InstancedMesh,
   type Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -49,7 +50,9 @@ export function StillShadows({
   /** Faux : seul le décor porte une ombre, et sa carte ne change plus. */
   movers: boolean
 }) {
-  const size = useThree((s) => s.size)
+  // Pas `size` lui-même : r3f en refait un, de mêmes valeurs, à chaque rendu.
+  const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
   const stamp = useRef<Mesh>(null)
   const kept = useRef<WebGLRenderTarget | null>(null)
   const stale = useRef(true)
@@ -73,7 +76,7 @@ export function StillShadows({
   // biome-ignore lint/correctness/useExhaustiveDependencies: voir ci-dessus
   useEffect(() => {
     stale.current = true
-  }, [scenery, size])
+  }, [scenery, width, height])
   useEffect(
     () => () => {
       kept.current?.dispose()
@@ -98,6 +101,10 @@ export function StillShadows({
     scene.traverse((o) => {
       if (o.userData.still) {
         stills.push(o)
+        // Une copie sortie de l'écran garde son ombre sur ce qui reste vu.
+        if (o.userData.copies) {
+          ;(o as InstancedMesh).count = o.userData.copies
+        }
         o.castShadow = true
       } else if (o.castShadow && o !== sun) {
         movers.push(o)

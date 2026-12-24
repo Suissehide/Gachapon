@@ -35,15 +35,42 @@ export const TILT = RISE
 /** Ce qu'on garde hors champ : les ombres portées, et la secousse. */
 const MARGIN = 3
 
-/** Dit si un objet posé en (x, z), de cette hauteur, entre dans le cadre. */
-export function framing(width: number, height: number, reach: number) {
+/** Ce que montre une caméra, en unités autour du point visé. */
+export type View = { side: number; bottom: number; top: number }
+
+/** La vue d'une caméra remontée de `lift` pixels, à `zoom` pixels par unité. */
+export const viewOf = (
+  width: number,
+  height: number,
+  zoom: number,
+  lift: number,
+): View => ({
+  side: width / 2 / zoom,
+  bottom: (lift - height / 2) / zoom,
+  top: (lift + height / 2) / zoom,
+})
+
+/** La vue du plateau : le terrain y tient en entier. */
+export function boardView(width: number, height: number, reach: number): View {
   const { base, lift } = frameOf(width, height, fitOf(reach))
-  const side = width / 2 / base + MARGIN
-  const top = (height / 2 - lift) / base + MARGIN
-  const bottom = (-height / 2 - lift) / base - MARGIN
+  return viewOf(width, height, base, -lift)
+}
+
+/** Où un objet posé en (x, z) a son sommet à l'écran, en unités. */
+export const crestOf = (x: number, z: number, tall: number) =>
+  (x - z) * Math.SQRT1_2 * RISE + (tall - CAM_LOOK[1]) * RUN
+
+/** Dit si un objet posé en (x, z), de cette hauteur, entre dans cette vue. */
+export function framing(view: View) {
+  const side = view.side + MARGIN
+  const top = view.top + MARGIN
+  const bottom = view.bottom - MARGIN
   return (x: number, z: number, tall: number) => {
     const across = (x + z) * Math.SQRT1_2
-    const up = (x - z) * Math.SQRT1_2 * RISE - CAM_LOOK[1] * RUN
-    return Math.abs(across) < side && up < top && up + tall * RUN > bottom
+    return (
+      Math.abs(across) < side &&
+      crestOf(x, z, 0) < top &&
+      crestOf(x, z, tall) > bottom
+    )
   }
 }
