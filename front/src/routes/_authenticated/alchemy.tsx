@@ -1,11 +1,21 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Volume2, VolumeX } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { alchemyAudio } from '../../components/alchemy/alchemyAudio.ts'
 import { Cauldron } from '../../components/alchemy/Cauldron.tsx'
 import { DuplicatesPanel } from '../../components/alchemy/DuplicatesPanel.tsx'
+import type { TransmuteRun } from '../../components/alchemy/TransmuteFx.tsx'
+import { TRANSMUTE_TO } from '../../components/alchemy/transmute/acts.ts'
 import { capsuleAudio } from '../../components/machine/capsule/capsuleAudio.ts'
 import { PullRecap } from '../../components/machine/reveal/PullRecap.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
@@ -23,7 +33,6 @@ import {
   type AlchemyTier,
   suggestPicks,
 } from '../../constants/alchemy.constant.ts'
-import type { CardRarity } from '../../constants/card.constant.ts'
 import type { PullBatchEntry } from '../../constants/gacha.constant.ts'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.ts'
 import { useStoredState } from '../../hooks/useStoredState.ts'
@@ -56,6 +65,8 @@ function AlchemyPage() {
     ['true', 'false'],
   )
   useEffect(() => {
+    alchemyAudio.setMuted(soundOn !== 'true')
+    // La révélation a sa propre sortie sonore
     capsuleAudio.setMuted(soundOn !== 'true')
   }, [soundOn])
   const soundLabel =
@@ -72,7 +83,7 @@ function AlchemyPage() {
   const transmute = useTransmute()
   const reveal = useRewardRevealStore((s) => s.reveal)
   const reduced = usePrefersReducedMotion()
-  const [fx, setFx] = useState<CardRarity | null>(null)
+  const [fx, setFx] = useState<TransmuteRun | null>(null)
   // Le reveal attend l'animation ET la réponse : le premier arrivé attend l'autre.
   const entry = useRef<PullBatchEntry[] | null>(null)
   const fxDone = useRef(true)
@@ -89,14 +100,18 @@ function AlchemyPage() {
   const startTransmute = (
     tier: AlchemyTier,
     picks: AlchemyPick[],
-    count = 1,
+    count: number,
   ) => {
     entry.current = null
     fxDone.current = reduced
     // Geste utilisateur → déverrouille le contexte WebAudio
+    alchemyAudio.unlock()
     capsuleAudio.unlock()
     if (!reduced) {
-      setFx(tier.toRarity)
+      setFx({
+        rarity: TRANSMUTE_TO[tier.fromRarity],
+        count,
+      })
     }
     transmute.mutate(
       { fromRarity: tier.fromRarity, picks, count },
@@ -186,31 +201,27 @@ function AlchemyPage() {
           <Workbench
             tier={activeTier}
             pending={transmute.isPending || fx !== null}
+            reduced={reduced}
             onTransmute={(picks, count) =>
               startTransmute(activeTier, picks, count)
             }
-            // Change de cran ou de stock (transmutation réussie, carte sortie
-            // des candidats) → reset : `amounts` ne doit jamais garder des
-            // quantités qui dépassent le nouveau disponible.
-            key={`${activeTier.fromRarity}:${activeTier.candidates
-              .map((c) => `${c.userCardId}:${c.available}`)
-              .join(',')}`}
+            fx={
+              fx && (
+                <Suspense fallback={null}>
+                  <TransmuteFx
+                    run={fx}
+                    resolved={transmute.isSuccess}
+                    onDone={() => {
+                      fxDone.current = true
+                      tryReveal()
+                    }}
+                    onGone={() => setFx(null)}
+                  />
+                </Suspense>
+              )
+            }
           />
         </>
-      )}
-
-      {fx && (
-        <Suspense fallback={null}>
-          <TransmuteFx
-            rarity={fx}
-            resolved={transmute.isSuccess}
-            onDone={() => {
-              setFx(null)
-              fxDone.current = true
-              tryReveal()
-            }}
-          />
-        </Suspense>
       )}
 
       {/* Portail : le conteneur de page piégerait le plein écran sous la
@@ -244,15 +255,33 @@ const fill = (tier: AlchemyTier, count: number): Record<string, number> =>
 function Workbench({
   tier,
   pending,
+  reduced,
   onTransmute,
+  fx,
 }: {
   tier: AlchemyTier
   pending: boolean
+  reduced: boolean
   onTransmute: (picks: AlchemyPick[], count: number) => void
+  fx: ReactNode
 }) {
   const maxCount = Math.min(tier.maxTransmutations, ALCHEMY_MAX_COUNT)
   const [count, setCount] = useState(1)
   const [amounts, setAmounts] = useState(() => fill(tier, 1))
+
+  // Change de cran ou de stock (transmutation réussie, carte sortie des
+  // candidats) → reset : `amounts` ne doit jamais garder des quantités qui
+  // dépassent le nouveau disponible. Pas de `key` : remonter le composant
+  // détruirait la scène 3D du chaudron à chaque transmutation.
+  const stock = `${tier.fromRarity}:${tier.candidates
+    .map((c) => `${c.userCardId}:${c.available}`)
+    .join(',')}`
+  const [seenStock, setSeenStock] = useState(stock)
+  if (seenStock !== stock) {
+    setSeenStock(stock)
+    setCount(1)
+    setAmounts(fill(tier, 1))
+  }
 
   // Seules les piles encore candidates comptent : une carte sortie du cran
   // (duel, plus de doublon) ne doit ni gonfler le total ni partir au serveur.
@@ -296,13 +325,16 @@ function Workbench({
         <Cauldron
           tier={tier}
           chosen={chosen}
+          amounts={amounts}
           picked={picked}
           count={count}
           maxCount={maxCount}
           pending={pending}
+          reduced={reduced}
           onCountChange={changeCount}
           onClear={() => setAmounts({})}
           onTransmute={() => onTransmute(picks, count)}
+          fx={fx}
         />
       </div>
     </div>
