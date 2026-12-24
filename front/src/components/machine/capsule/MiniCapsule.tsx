@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 
 import { AstralCapsuleVisual } from './AstralCapsuleVisual'
+import { cardGeometry, useCardBackTexture } from './CapsuleCards'
 import { type CapsuleKind, MINI_CAPSULE_RADIUS } from './capsuleConfig'
 import {
   baseGeometry,
@@ -18,6 +19,7 @@ const slice = { segments: 28 }
 const BASE = baseGeometry(slice)
 const LID = lidGeometry(slice)
 const RIM = rimGeometry(slice)
+const CARD = cardGeometry()
 
 // Capsule des machines (globe du gashapon, bac de la pince) : la même que
 // celle qui s'ouvre ensuite, en réduction. `color` ne sert qu'à la classique,
@@ -47,6 +49,7 @@ function PlasticCapsule({
   color: string
   glow: boolean
 }) {
+  const { texture } = useCardBackTexture()
   const shell = useMemo(() => createShellMaterial(kind, color), [kind, color])
   const lid = useMemo(() => createLidMaterial(kind), [kind])
   useEffect(
@@ -77,13 +80,19 @@ function PlasticCapsule({
       </mesh>
       <mesh geometry={LID} material={lid} renderOrder={1} />
       {/* Carte miniature à l'intérieur */}
-      <mesh position={[0, 0.18, 0]} rotation={[0.1, 0.5, 0.18]}>
-        <boxGeometry args={[0.72, 0.98, 0.04]} />
+      <mesh
+        geometry={CARD}
+        position={[0, 0.18, 0]}
+        rotation={[0.1, 0.5, 0.18]}
+        scale={1.05}
+      >
         <meshStandardMaterial
-          color="#fff7e6"
-          emissive="#ffe2ad"
-          emissiveIntensity={glow ? 0.9 : 0.18}
+          map={texture}
+          emissive="#ffffff"
+          emissiveMap={texture}
+          emissiveIntensity={glow ? 0.5 : 0.18}
           roughness={0.6}
+          side={THREE.DoubleSide}
         />
       </mesh>
     </group>

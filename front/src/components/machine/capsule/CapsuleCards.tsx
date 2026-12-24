@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
-import cardBackImg from '../../../assets/data/card-back/star.png'
+import { useSelectedCardBackImage } from '../../../queries/useCardBacks.ts'
 import type { CapsuleAnim } from './capsuleConfig'
 
 // Cartes enfermées dans la capsule : elles flottent derrière le couvercle,
@@ -16,7 +16,8 @@ const PILE_CARD_PX = 384
 const MAX_CARDS = 10
 const RUSH_Z = 2.6
 
-function cardGeometry() {
+/** Carte de hauteur 1 aux coins arrondis, l'image couvrant toute la face. */
+export function cardGeometry() {
   const w = CARD_W / 2
   const h = 0.5
   const r = 0.045
@@ -62,18 +63,29 @@ const haloFrag = /* glsl */ `
 
 const { lerp } = THREE.MathUtils
 
-// Dos de carte partagé par toutes les ouvertures : posé dès la création du
-// matériau, il n'impose pas de recompiler le shader en cours d'animation.
-let cardBack: THREE.Texture | undefined
-export const cardBackReady = new Promise<void>((resolve) => {
-  cardBack = new THREE.TextureLoader().load(
-    cardBackImg,
-    () => resolve(),
-    undefined,
-    () => resolve(),
-  )
-  cardBack.colorSpace = THREE.SRGBColorSpace
-})
+type CardBackTexture = { texture: THREE.Texture; ready: Promise<void> }
+const cardBacks = new Map<string, CardBackTexture>()
+
+function loadCardBack(url: string): CardBackTexture {
+  const known = cardBacks.get(url)
+  if (known) {
+    return known
+  }
+  let done: () => void = () => undefined
+  const ready = new Promise<void>((resolve) => {
+    done = resolve
+  })
+  const texture = new THREE.TextureLoader().load(url, done, undefined, done)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const back = { texture, ready }
+  cardBacks.set(url, back)
+  return back
+}
+
+/** Dos choisi par le joueur, partagé par toutes les ouvertures : posé dès la
+ *  création du matériau, il n'impose pas de recompiler le shader en cours
+ *  d'animation. */
+export const useCardBackTexture = () => loadCardBack(useSelectedCardBackImage())
 
 function poseCard(
   card: THREE.Group,
@@ -139,14 +151,14 @@ export function CapsuleCards({
   const cards = useRef<(THREE.Group | null)[]>([])
   const haloRef = useRef<THREE.Group>(null)
   const geometry = useMemo(cardGeometry, [])
+  const { texture } = useCardBackTexture()
   const uniforms = useMemo(
     () => ({ uColor: { value: color }, uPower: { value: 0 } }),
     [color],
   )
   const material = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({ map: cardBack, side: THREE.DoubleSide }),
-    [],
+    () => new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),
+    [texture],
   )
   const base = useMemo(() => new THREE.Color(), [])
 

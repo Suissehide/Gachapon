@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 import { AmbientDust } from './AmbientDust'
-import { CapsuleCards, cardBackReady } from './CapsuleCards'
+import { CapsuleCards, useCardBackTexture } from './CapsuleCards'
 import { CapsuleLight } from './CapsuleLight'
 import { CapsuleShell } from './CapsuleShell'
 import { ChargeSparks } from './ChargeSparks'
@@ -163,7 +163,7 @@ export function CapsuleScene({
   const notifiedRef = useRef(false)
   const stingFiredRef = useRef(false)
 
-  const ready = useSceneWarmup(cardBackReady)
+  const ready = useSceneWarmup(useCardBackTexture().ready)
   useEffect(() => {
     if (!ready) {
       return

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { warmReveal } from '../reveal/revealChoreography'
+import { useCardBackTexture } from './CapsuleCards'
 import { CapsuleStage } from './CapsuleStage'
 import type { CapsuleKind } from './capsuleConfig'
 
@@ -15,6 +16,8 @@ const warmed = new Set<CapsuleKind>()
  *  petit canvas invisible jeté aussitôt : le premier tirage ne reste pas sur
  *  un écran noir. À monter seulement hors tirage, avec `key={kind}`. */
 export function CapsulePrewarm({ kind }: { kind: CapsuleKind }) {
+  // Le dos choisi peut changer sans que la scène soit à recompiler
+  useCardBackTexture()
   const [active, setActive] = useState(false)
   useEffect(() => {
     if (warmed.has(kind)) {
