@@ -32,6 +32,7 @@ import type { AuthDomainInterface } from '../domain/auth/auth.domain.interface'
 import type { GuestDomainInterface } from '../domain/auth/guest.domain.interface'
 import type { OAuthDomainInterface } from '../domain/auth/oauth.domain.interface'
 import type { IWanderingMonsterDomain } from '../domain/campaign/wandering-monster.domain.interface'
+import type { ICardBacksDomain } from '../domain/card-backs/card-backs.domain.interface'
 import type { ICollectionDomain } from '../domain/collection/collection.domain.interface'
 import type { IDailyShopDomain } from '../domain/daily-shop/daily-shop.domain.interface'
 import type { GachaDomainInterface } from '../domain/gacha/gacha.domain.interface'
@@ -63,6 +64,7 @@ import type { IAchievementRepository } from '../infra/orm/repositories/achieveme
 import type { IActivityEventRepository } from '../infra/orm/repositories/activity-event.repository.interface'
 import type { IAdminStatsRepository } from '../infra/orm/repositories/admin-stats.repository.interface'
 import type { IAdminTranslationsRepository } from '../infra/orm/repositories/admin-translations.repository.interface'
+import type { ICardBackRepository } from '../infra/orm/repositories/card-back.repository.interface'
 import type { IJoinRequestRepository } from '../infra/orm/repositories/join-request.repository.interface'
 import type { ILeaderboardRepository } from '../infra/orm/repositories/leaderboard.repository.interface'
 import type { IQuestRepository } from '../infra/orm/repositories/quest.repository.interface'
@@ -165,6 +167,8 @@ export interface IocContainer {
   readonly returnBonusDomain: IReturnBonusDomain
   readonly prestigeDomain: IPrestigeDomain
   readonly alchemyDomain: IAlchemyDomain
+  readonly cardBackRepository: ICardBackRepository
+  readonly cardBacksDomain: ICardBacksDomain
   readonly skillTreeDomain: ISkillTreeDomain
   readonly skillInvestDomain: ISkillInvestDomain
   readonly skillInvestBatchDomain: ISkillInvestBatchDomain

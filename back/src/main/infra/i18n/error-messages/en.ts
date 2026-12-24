@@ -91,6 +91,10 @@ export const EN_MESSAGES: Record<ErrorMessageKey, string> = {
   'economy.notEnoughGold': 'Not enough gold',
   'economy.notEnoughDust': 'Not enough dust',
   'shop.machineAlreadyOwned': 'Machine already owned',
+  'shop.cardBackAlreadyOwned': 'Card back already owned',
+  'shop.cardBackUnknown': 'Unknown card back: {{code}}',
+  'cardBack.notFound': 'Card back not found',
+  'cardBack.locked': "You haven't unlocked this card back yet",
   'shop.energyDailyCapReached': 'Daily energy purchase limit reached',
   'shop.itemDailyCapReached': 'Daily purchase limit reached for this item',
   'shop.boostMissingEffect':

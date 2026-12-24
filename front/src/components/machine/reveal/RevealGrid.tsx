@@ -9,9 +9,9 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import cardBackImg from '../../../assets/data/card-back/star.png'
 import type { CardRarity } from '../../../constants/card.constant'
 import i18n from '../../../i18n/index.ts'
+import { useSelectedCardBackImage } from '../../../queries/useCardBacks'
 import type { PullBatchEntry } from '../../../queries/useGacha'
 import { useGuestNudgeStore } from '../../guest/GuestSaveBanner.tsx'
 import { CardDisplay } from '../../shared/tcg-card/CardDisplay'
@@ -538,6 +538,7 @@ function StackReveal({
   onSkip,
 }: StackRevealProps) {
   const { t } = useTranslation('machine')
+  const cardBackImage = useSelectedCardBackImage()
   const entry = results[index]
   const tone = getRarityTone(entry.card.rarity as CardRarity)
   const impact = impactParams(entry)
@@ -578,7 +579,7 @@ function StackReveal({
               .map(({ key, idx }) => (
                 <img
                   key={key}
-                  src={cardBackImg}
+                  src={cardBackImage}
                   alt=""
                   draggable={false}
                   className={
@@ -982,6 +983,7 @@ function RevealCard({
   registerRef,
 }: CardProps) {
   const { t } = useTranslation('machine')
+  const cardBackImage = useSelectedCardBackImage()
   const rarity = entry.card.rarity as CardRarity
   const tone = getRarityTone(rarity)
   const [showLabel, setShowLabel] = useState(false)
@@ -1054,7 +1056,7 @@ function RevealCard({
       >
         {!flipped && (
           <img
-            src={cardBackImg}
+            src={cardBackImage}
             alt={t('machine:a11y.cardBackAlt')}
             className="h-full w-full rounded-2xl object-cover"
             draggable={false}

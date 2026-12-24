@@ -273,6 +273,9 @@ model User {
   lastLoginAt                     DateTime?
   createdAt                       DateTime   @default(now())
   featuredCardIds                 String[]   @default([])
+  /// Dos de carte affiché pendant les tirages (code de content/card-backs) ;
+  /// `null` : le dos classique.
+  cardBack                        String?
   suspended                       Boolean    @default(false)
   emailVerifiedAt                 DateTime?
   emailVerificationToken          String?    @unique
@@ -335,6 +338,7 @@ model User {
   returnChest       ReturnChest?
   wanderingMonsters WanderingMonster[]
   prestigeArchives  PrestigeArchive[]
+  cardBacks         UserCardBack[]
   weeklyChallenges  WeeklyChallengeClear[]
 
   @@index([role, lastLoginAt])
@@ -525,6 +529,20 @@ model CardSet {
   createdAt     DateTime @default(now())
 
   cards Card[]
+}
+
+/// Dos de carte possédés. Le catalogue vit dans le code
+/// (content/card-backs.definitions.ts) ; le dos classique n'a pas de ligne.
+/// Conservés au prestige.
+model UserCardBack {
+  userId     String
+  code       String
+  unlockedAt DateTime  @default(now())
+  /// Posé quand le joueur ouvre la page des dos : `null` = nouveauté.
+  seenAt     DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
 }
 
 /// Cartes souhaitées d'un joueur. Remplace `User.wishlistCardId`, qui n'en

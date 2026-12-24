@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { TeamsApi } from '../../api/teams.api.ts'
 import { apiUrl } from '../../constants/config.constant.ts'
+import { useCardBackUnlocks } from '../../hooks/useCardBackUnlocks.ts'
 import { useDailyShopIsNew } from '../../hooks/useDailyShopIsNew.ts'
 import { currentLocale } from '../../i18n/index.ts'
 import { wsClient } from '../../lib/ws.ts'
@@ -92,6 +93,7 @@ export function Navbar() {
   const shopIsNew = useNavShopIsNew(Boolean(user))
   const hasWanderer = useWanderer().data.wanderer !== null
   const myTeams = useNavTeams()
+  const newCardBacks = useCardBackUnlocks(Boolean(user))
 
   // Source unique de la navigation : barre desktop (déroulants) et menu
   // mobile (sections) lisent tous deux ce tableau.
@@ -102,6 +104,12 @@ export function Navbar() {
       label: t('layout:appNav.groups.collection'),
       items: [
         { to: '/collection', label: t('layout:appNav.cards') },
+        {
+          to: '/card-backs',
+          label: t('layout:appNav.cardBacks'),
+          badge: newCardBacks,
+          badgeTone: 'gain',
+        },
         { to: '/equipment', label: t('layout:appNav.equipment') },
         {
           to: '/skills',

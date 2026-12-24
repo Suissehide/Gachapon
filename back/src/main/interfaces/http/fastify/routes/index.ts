@@ -6,6 +6,7 @@ import { alchemyRouter } from './alchemy'
 import { apiKeysRouter } from './api-keys'
 import { authRouter } from './auth'
 import { campaignRouter } from './campaign'
+import { cardBacksRouter } from './card-backs'
 import { cardsRouter } from './cards'
 import { collectionRouter } from './collection'
 import { combatRouter } from './combat'
@@ -44,6 +45,7 @@ const TAG_BY_PATH_PREFIX: [prefix: string, tag: string][] = [
   ['/users/:id/collection', 'Collection'],
   ['/collection', 'Collection'],
   ['/cards', 'Collection'],
+  ['/card-backs', 'Collection'],
   ['/sets', 'Collection'],
   ['/alchemy', 'Collection'],
   ['/wishlist', 'Wishlist'],
@@ -138,6 +140,7 @@ export const routes: FastifyPluginAsyncZod = async (fastify) => {
   await fastify.register(ordersRouter)
   await fastify.register(returnBonusRouter)
   await fastify.register(prestigeRouter)
+  await fastify.register(cardBacksRouter)
   await fastify.register(alchemyRouter)
   await fastify.register(economyRouter)
   await fastify.register(equipmentRouter)

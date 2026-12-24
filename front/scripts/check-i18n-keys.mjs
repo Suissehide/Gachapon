@@ -331,6 +331,7 @@ const NAMESPACES = [
   'settings',
   'orders',
   'alchemy',
+  'cardBacks',
   'returnBonus',
   'prestige',
   'wanderer',

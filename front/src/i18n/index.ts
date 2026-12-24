@@ -7,6 +7,7 @@ import adminEn from './locales/en/admin.json'
 import alchemyEn from './locales/en/alchemy.json'
 import archetypesEn from './locales/en/archetypes.json'
 import authEn from './locales/en/auth.json'
+import cardBacksEn from './locales/en/cardBacks.json'
 import changelogEn from './locales/en/changelog.json'
 import collectionEn from './locales/en/collection.json'
 import combatEn from './locales/en/combat.json'
@@ -46,6 +47,7 @@ import adminFr from './locales/fr/admin.json'
 import alchemyFr from './locales/fr/alchemy.json'
 import archetypesFr from './locales/fr/archetypes.json'
 import authFr from './locales/fr/auth.json'
+import cardBacksFr from './locales/fr/cardBacks.json'
 import changelogFr from './locales/fr/changelog.json'
 import collectionFr from './locales/fr/collection.json'
 import combatFr from './locales/fr/combat.json'
@@ -392,6 +394,7 @@ void i18next.use(initReactI18next).init({
       settings: settingsFr,
       orders: ordersFr,
       alchemy: alchemyFr,
+      cardBacks: cardBacksFr,
       wanderer: wandererFr,
       weeklyChallenge: weeklyChallengeFr,
     },
@@ -433,6 +436,7 @@ void i18next.use(initReactI18next).init({
       settings: settingsEn,
       orders: ordersEn,
       alchemy: alchemyEn,
+      cardBacks: cardBacksEn,
       wanderer: wandererEn,
       weeklyChallenge: weeklyChallengeEn,
     },
@@ -477,6 +481,7 @@ void i18next.use(initReactI18next).init({
     'settings',
     'orders',
     'alchemy',
+    'cardBacks',
     'wanderer',
     'weeklyChallenge',
   ],

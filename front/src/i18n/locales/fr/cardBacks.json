@@ -1,0 +1,17 @@
+{
+  "title": "Dos de cartes",
+  "subtitle": "Choisis le dos affiché pendant tes tirages.",
+  "collection": "Collection",
+  "classic": "Classique",
+  "owned": "Tes dos ({{count}}/{{total}})",
+  "forSale": "En boutique",
+  "locked": "À débloquer",
+  "goToShop": "Voir en boutique",
+  "new": "Nouveau",
+  "choose": "Choisir le dos {{name}}",
+  "unlockedTitle": "Nouveau dos de carte",
+  "apiTitles": {
+    "load": "Erreur lors de la récupération des dos",
+    "select": "Erreur lors du changement de dos"
+  }
+}

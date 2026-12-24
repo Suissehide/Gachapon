@@ -46,6 +46,8 @@
     "MACHINE": "Machines"
   },
   "sections": {
+    "cardBacksLink": "Voir tous les dos",
+    "cardBacksTitle": "Dos de cartes",
     "wishlistTitle": "Vœux",
     "dailyShopTitle": "Marché",
     "nextRefreshIn": "Nouveau tirage dans",
@@ -66,6 +68,7 @@
   },
   "staticCard": {
     "owned": "Possédée",
+    "ownedBack": "Possédé",
     "comingSoon": "Bientôt",
     "activeBoost_one": "Actif — {{count}} tirage restant",
     "activeBoost_other": "Actif — {{count}} tirages restants",
