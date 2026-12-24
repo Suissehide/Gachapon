@@ -85,12 +85,6 @@ const FRAGMENT = /* glsl */ `
     return vec4(c, clamp(max(a, glint), 0.0, 1.0));
   }
   vec2 toScreen(vec2 n) { return n.y * vAxis + n.x * vec2(vAxis.y, -vAxis.x); }
-  // Normal of a shape known only by its signed distance
-  vec2 bulge(float d, float thick) {
-    vec2 g = vec2(dFdx(d), dFdy(d));
-    return g / max(length(g), 1e-6) * (1.0 - clamp(-d / thick, 0.0, 1.0));
-  }
-
   void main() {
     float r = vForm.x, px = uSize.y, seed = vLook.z;
     vec4 o = vec4(0.0);
@@ -125,7 +119,7 @@ const FRAGMENT = /* glsl */ `
       cover = smoothstep(1.0 + px / w, 1.0 - px / w, abs(e)) / vLook.w;
       float tilt = f * smoothstep(0.45, 1.0, vLook.x) * 0.6;
       o = water(toScreen(vec2(e, tilt * sqrt(max(0.0, 1.0 - min(e * e, 1.0))))));
-    } else if (vForm.y < 2.5) {
+    } else {
       // Ripple on the brew, and the crown it throws up. x: progress
       float k = vLook.x;
       vec2 q = vec2(vP.x, vP.y / 0.3) / r;
@@ -143,32 +137,6 @@ const FRAGMENT = /* glsl */ `
       cover = 1.0;
       float bright = clamp(ring + lip * 0.85, 0.0, 1.0);
       o = vec4(mix(uDark, mix(uLight, vec3(1.0), 0.5), bright / max(bright + shade * 0.5, 0.001)), clamp(bright * 0.8 + shade * 0.3, 0.0, 1.0) * pow(1.0 - k, 1.2));
-    } else {
-      // Splat on the glass. x: trail length, y: time since impact
-      float trail = vLook.x, hit = vLook.y;
-      vec2 p = vP + vec2(0.0, trail * 0.5);
-      float a = atan(p.y, p.x);
-      float grow = 1.0 - exp(-hit * 26.0);
-      float rag = vnoise(vec2(cos(a), sin(a)) * 2.4 + seed * 90.0) - 0.5;
-      // Flat and ragged at the hit, gathers into a hanging drop
-      float calm = smoothstep(0.1, 0.55, hit);
-      float R = r * grow * mix(1.2 + 0.7 * rag, 0.82 + 0.16 * rag, calm);
-      float d = length(p * vec2(1.0, mix(1.0, p.y > 0.0 ? 0.72 : 1.0, calm))) - R;
-      float up = clamp(p.y / max(trail, 0.001), 0.0, 1.0);
-      float w = r * (0.5 - 0.36 * up) * (0.75 + 0.5 * vnoise(vec2(p.y * 40.0, seed * 50.0)));
-      float t = p.y < 0.0 || trail < 0.004 ? 1.0 : max(abs(p.x) - w, p.y - trail);
-      float s = r * 0.5;
-      float m = clamp(0.5 + 0.5 * (t - d) / s, 0.0, 1.0);
-      d = mix(t, d, m) - s * m * (1.0 - m);
-      for (int i = 0; i < 6; i++) {
-        float f = float(i);
-        float b = f * 1.05 + seed * 20.0 + hash21(vec2(f, seed)) * 0.8;
-        float far = r * grow * (1.5 + 0.9 * hash21(vec2(seed, f)));
-        d = min(d, length(p - vec2(cos(b), sin(b)) * far - vec2(0.0, trail)) - r * (0.08 + 0.13 * hash21(vec2(f + 3.0, seed))));
-      }
-      cover = smoothstep(px, -px, d);
-      o = water(bulge(d, r * 0.55));
-      o.a *= 0.9;
     }
     // Once the card has settled, everything passes behind it
     vec2 e = abs(vec2(vScreen.x, vScreen.y - uCard.x)) - uCard.yz + 0.025;
@@ -210,13 +178,6 @@ function write(to: Buffers, i: number, b: Bit) {
     to.box.setXYZW(i, b.x, b.y, b.r * 1.15, b.r * 0.6)
     to.form.setXYZW(i, 0, 1, b.r, b.kind)
     to.look.setXYZW(i, b.age / b.life, 0, b.seed, 0.7)
-    return
-  }
-  if (b.kind === KIND.splat) {
-    const trail = b.ty
-    to.box.setXYZW(i, b.x, b.y + trail / 2, b.r * 2.8, trail / 2 + b.r * 2.8)
-    to.form.setXYZW(i, 0, 1, b.r, b.kind)
-    to.look.setXYZW(i, trail, b.age, b.seed, b.age > 0 ? fade : 0)
     return
   }
   const v = speedOf(b)
@@ -303,7 +264,6 @@ export function Drops({
     stepDrops(sim.current, dt, tide, ACTS[rarity].splash, {
       wide,
       share: small ? 0.55 : 1,
-      card,
     })
     const u = fx.material.uniforms
     u.uSize.value.set(wide, 1 / size.height)
@@ -315,11 +275,10 @@ export function Drops({
     )
     // Les plus proches de l'œil par-dessus
     const { bits } = sim.current
-    const near = (b: Bit) => b.near || b.kind === KIND.splat
     let i = 0
     for (const front of [false, true]) {
       for (const b of bits) {
-        if (near(b) === front) {
+        if (b.near === front) {
           write(fx.to, i++, b)
         }
       }

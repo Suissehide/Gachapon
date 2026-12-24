@@ -105,7 +105,7 @@ class AlchemyAudio {
       const master = ctx.createGain()
       master.gain.value = VOLUME
       const limiter = ctx.createDynamicsCompressor()
-      limiter.threshold.value = -9
+      limiter.threshold.value = -4
       limiter.knee.value = 6
       limiter.ratio.value = 14
       limiter.attack.value = 0.002
@@ -353,34 +353,47 @@ class AlchemyAudio {
   }
 
   private crack(rig: Rig, weight: number, when: number) {
-    // Pellicule qui claque, coup grave, puis la gerbe
+    // Pellicule qui claque net
     this.hiss(rig, {
       type: 'bandpass',
-      from: 2300,
-      to: 420,
-      time: 0.09,
-      gain: 0.7 * weight,
+      from: 3000,
+      to: 380,
+      time: 0.07,
+      gain: 1.25 * weight,
       when,
     })
+    // Coup de poitrine, puis un grave qui descend très bas
+    this.tone(rig, { from: 210, to: 55, time: 0.16, gain: 0.8 * weight, when })
     this.tone(rig, {
-      from: 135,
-      to: 42,
-      time: 0.3 + 0.25 * weight,
-      gain: 0.75 * weight,
-      when,
+      from: 92,
+      to: 30,
+      time: 0.55 + 0.45 * weight,
+      gain: 1.05 * weight,
+      when: when + 0.01,
+    })
+    // La gerbe, large, puis la vague qui retombe
+    this.hiss(rig, {
+      type: 'lowpass',
+      from: 4200,
+      to: 240,
+      time: 0.5 + 0.4 * weight,
+      attack: 0.012,
+      gain: 0.6 * weight,
+      when: when + 0.015,
+      echo: 0.5,
     })
     this.hiss(rig, {
       type: 'lowpass',
-      from: 3400,
-      to: 220,
-      time: 0.4 + 0.35 * weight,
-      attack: 0.02,
-      gain: 0.36 * weight,
-      when: when + 0.02,
-      echo: 0.4,
+      from: 900,
+      to: 160,
+      time: 0.7 + 0.4 * weight,
+      attack: 0.18,
+      gain: 0.4 * weight,
+      when: when + 0.16,
+      echo: 0.5,
     })
-    for (let i = 0; i < 5; i++) {
-      this.drop(rig, rand(180, 420), 0.14 * weight, when + rand(0.02, 0.12))
+    for (let i = 0; i < 9; i++) {
+      this.drop(rig, rand(150, 420), 0.14 * weight, when + rand(0.02, 0.12))
     }
   }
 }

@@ -111,7 +111,8 @@ const FRONT_FRAGMENT = /* glsl */ `
       h += gap * smoothstep(0.24, 0.05, gap) * exp(-away * away / (w * w)) * (1.0 - uColumn);
     } else if (uPop >= 0.0) {
       float away = sqrt((x - uBub.x) * (x - uBub.x) + 0.004);
-      h += 0.09 * exp(-uPop * 2.4) * sin(away * 19.0 - uPop * 17.0) * exp(-abs(away - uPop * 1.3) * 3.0);
+      h -= 0.13 * exp(-away * away * 7.0) * uPop * 24.5 * exp(-uPop * 9.0);
+      h += 0.15 * exp(-uPop * 2.6) * sin(away * 19.0 - uPop * 17.0) * exp(-abs(away - uPop * 1.3) * 3.0);
     }
     return h;
   }
@@ -212,20 +213,20 @@ const FRONT_FRAGMENT = /* glsl */ `
       vec2 u = q / r;
       float hole = min(distance(u, vec2(-0.55, 0.6)), min(distance(u, vec2(0.7, 0.1)), distance(u, vec2(-0.1, -0.8)) + 0.2));
       hole += (fbm(u * 5.0) - 0.5) * 0.35;
-      float open = uPop * 8.5;
+      float open = uPop * 15.0;
       film(o, p, uBub.xy, r, 1.0, smoothstep(open, open + 0.05, hole));
       over(o, mix(uLight, vec3(1.0), 0.5), smoothstep(0.09, 0.02, abs(hole - open)) * smoothstep(1.02, 0.96, l / r) * step(l, r));
       // A sheet of brew thrown across the whole screen, ragged fingers first
       float n = fbm(dir * 2.6 + 3.0 + uTense);
       float fine = vnoise(dir * 13.0 + 7.0);
-      float front = uBub.z * 0.7 + ease3(uPop / 0.6) * 1.35 * (0.35 + 0.85 * n + 0.3 * fine * fine);
-      float back = uBub.z * 0.3 + pow(uPop / 0.5, 1.25) * 1.25 * (0.6 + 0.6 * vnoise(dir * 5.0 + 1.0));
+      float front = uBub.z * 0.7 + ease3(uPop / 0.34) * 1.75 * (0.35 + 0.85 * n + 0.3 * fine * fine);
+      float back = uBub.z * 0.3 + pow(uPop / 0.34, 1.4) * 1.25 * (0.6 + 0.6 * vnoise(dir * 5.0 + 1.0));
       float sheet = smoothstep(front, front - px * 3.0, l) * smoothstep(back, back + px * 3.0, l);
       float rim = max(smoothstep(0.03, 0.0, front - l), smoothstep(0.022, 0.0, l - back));
       vec3 c = brewColor(q * 0.8 + 2.0, 0.0);
       c = mix(c, uLight, rim * 0.75);
       c += vec3(1.0) * smoothstep(0.68, 0.74, fbm(q * 7.0 - dir * uPop * 4.0)) * 0.5;
-      over(o, c, sheet * smoothstep(0.9, 0.65, uPop) * 0.96);
+      over(o, c, sheet * smoothstep(0.62, 0.36, uPop) * 0.96);
     }
 
     // The brew itself, over everything that has not left it yet

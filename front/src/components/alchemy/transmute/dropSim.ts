@@ -4,7 +4,7 @@ import type { TideState } from './Tide.tsx'
 // Gouttes de l'éclatement, simulées une par une dans le repère du breuvage :
 // unité la hauteur de l'écran, origine en bas au milieu.
 
-export const KIND = { drop: 0, strand: 1, ripple: 2, splat: 3 } as const
+export const KIND = { drop: 0, strand: 1, ripple: 2 } as const
 
 export type Bit = {
   kind: (typeof KIND)[keyof typeof KIND]
@@ -32,7 +32,7 @@ export type Bit = {
 /** Rectangle à laisser lisible : la carte, ou la rangée d'un lot. */
 export type Shield = { y: number; halfW: number; halfH: number }
 
-const LIMIT = 900
+const LIMIT = 1400
 export const MAX_BITS = LIMIT
 
 const { random, PI, sin, cos, exp, abs, min, max, hypot } = Math
@@ -93,20 +93,20 @@ function burst(
   for (let i = 0; i < n(splash.mist); i++) {
     sim.bits.push(
       make({
-        ...launch(between(0.5, 3.4), 0.5),
+        ...launch(between(1.2, 7), 0.5),
         r: between(0.0014, 0.0036),
         life: between(0.5, 1.3),
       }),
     )
   }
   for (let i = 0; i < n(splash.strands); i++) {
-    const p = launch(between(0.9, 2.3), 0.3)
+    const p = launch(between(1.8, 4.6), 0.3)
     // La queue traîne loin derrière la tête : un fil long et fin
     const lag = between(0.02, 0.3)
     const side = bell() * 0.12
     const r = between(0.0045, 0.0095) * splash.size
-    const life = between(0.16, 0.34)
-    const long = hypot(p.vx, p.vy) * (1 - lag) * life * 0.8
+    const life = between(0.12, 0.26)
+    const long = hypot(p.vx, p.vy) * (1 - lag) * life * 0.65
     sim.bits.push(
       make({
         kind: KIND.strand,
@@ -125,44 +125,26 @@ function burst(
   for (let i = 0; i < n(splash.drops); i++) {
     sim.bits.push(
       make({
-        ...launch(between(0.25, 1.9), 0.55),
+        ...launch(between(0.5, 5), 0.5),
         r: (0.0045 + 0.029 * random() ** 2.4) * splash.size,
+      }),
+    )
+  }
+  // Gorgées de liquide : lourdes, molles, elles traversent l'écran
+  for (let i = 0; i < n(splash.gulps); i++) {
+    sim.bits.push(
+      make({
+        ...launch(between(1.2, 3.6), 0.3),
+        r: between(0.028, 0.05) * splash.size,
       }),
     )
   }
   for (let i = 0; i < n(splash.near); i++) {
     sim.bits.push(
       make({
-        ...launch(between(0.9, 1.7), 0.4),
+        ...launch(between(1.6, 3.4), 0.4),
         r: between(0.026, 0.042) * splash.size,
         near: true,
-      }),
-    )
-  }
-}
-
-/** Quelques gouttes s'écrasent sur l'écran, à côté de la carte. */
-function hitGlass(sim: DropSim, count: number, wide: number, card: Shield) {
-  for (let i = 0; i < count; i++) {
-    const r = between(0.017, 0.034)
-    // Hors de la colonne de la carte, sinon au-dessous : elles coulent
-    const edge = card.halfW + r * 2.6
-    const room = wide / 2 - edge
-    const beside = room > r
-    const side = i % 2 ? 1 : -1
-    sim.bits.push(
-      make({
-        kind: KIND.splat,
-        x: beside
-          ? side * (edge + random() * room)
-          : between(-wide / 2, wide / 2),
-        y: beside
-          ? between(0.45, 0.93)
-          : between(0.26, max(0.27, card.y - card.halfH - 0.05)),
-        // Pas toutes au même instant
-        age: -between(0.08, 0.3),
-        r,
-        life: between(1.3, 2.2),
       }),
     )
   }
@@ -171,17 +153,60 @@ function hitGlass(sim: DropSim, count: number, wide: number, card: Shield) {
 /** Hauteur de la surface en `x`, comme la dessine le breuvage. */
 function surfaceAt(tide: TideState, x: number) {
   const away = Math.sqrt((x - tide.bubble.x) ** 2 + 0.004)
+  // Le souffle creuse la surface, qui se referme en vague
+  const crater =
+    0.13 * exp(-away * away * 7) * tide.pop * 24.5 * exp(-tide.pop * 9)
   const wave =
-    0.09 *
-    exp(-tide.pop * 2.4) *
+    0.15 *
+    exp(-tide.pop * 2.6) *
     sin(away * 19 - tide.pop * 17) *
     exp(-abs(away - tide.pop * 1.3) * 3)
   return (
     tide.level +
     0.011 * sin(x * 5 + tide.time * 1.5) +
     0.007 * sin(x * 11 - tide.time * 2.3) +
-    wave
+    wave -
+    crater
   )
+}
+
+/** Le breuvage frappé par le souffle se soulève en hautes gerbes. */
+function heave(
+  sim: DropSim,
+  splash: Splash,
+  tide: TideState,
+  wide: number,
+  share: number,
+) {
+  for (let i = 0; i < splash.heave * share; i++) {
+    // De part et d'autre : la carte se pose au milieu
+    const away = tide.bubble.z * 0.55 + abs(bell()) * wide * 0.5
+    const x = tide.bubble.x + (random() < 0.5 ? -away : away)
+    const y = surfaceAt(tide, x)
+    const vx = (x - tide.bubble.x) * between(0.6, 1.8)
+    const vy = between(0.9, 2.9) * between(0.6, 1)
+    const strand = random() < 0.25
+    sim.bits.push(
+      make({
+        x,
+        y,
+        vx,
+        vy,
+        r: strand
+          ? between(0.006, 0.011) * splash.size
+          : (0.005 + 0.024 * random() ** 2) * splash.size,
+        ...(strand && {
+          kind: KIND.strand,
+          tx: x,
+          ty: y,
+          tvx: vx * 0.2,
+          tvy: vy * 0.15,
+          life: between(0.14, 0.28),
+          beads: 5,
+        }),
+      }),
+    )
+  }
 }
 
 /** Un filament se rompt en chapelet ; chaque perle garde son élan. */
@@ -204,7 +229,8 @@ function snap(sim: DropSim, b: Bit) {
 
 /** Une goutte rentre dans le breuvage : un rond, et des gouttelettes. */
 function land(sim: DropSim, b: Bit, y: number) {
-  if (b.r < 0.009) {
+  // Une goutte née sous la surface ne fait pas de rond
+  if (b.r < 0.009 || b.age < 0.05) {
     return
   }
   sim.bits.push(
@@ -234,7 +260,7 @@ function land(sim: DropSim, b: Bit, y: number) {
 
 /** Freinage de l'air, plus fort sur les petites, puis gravité. */
 function fall(b: Bit, dt: number, gravity: number) {
-  const slow = exp(-dt * (b.near ? 0.5 : min(6, 0.8 + 0.011 / b.r)))
+  const slow = exp(-dt * (b.near ? 1.5 : min(11, 2.2 + 0.018 / b.r)))
   b.vx *= slow
   b.vy = b.vy * slow - gravity * dt
   b.x += b.vx * dt
@@ -251,28 +277,12 @@ function fall(b: Bit, dt: number, gravity: number) {
   }
 }
 
-function slide(b: Bit, dt: number, wide: number) {
-  // Colle un instant, puis coule de plus en plus vite
-  b.vy = max(-0.3, b.vy - (b.age > 0.22 ? 0.22 + b.seed * 0.35 : 0) * dt)
-  b.y += b.vy * dt
-  b.ty -= b.vy * dt
-  b.x += sin(b.age * 9 + b.seed * 40) * b.vy * 0.05 * dt * wide
-}
-
-function move(
-  b: Bit,
-  dt: number,
-  tide: TideState,
-  gravity: number,
-  wide: number,
-) {
+function move(b: Bit, dt: number, tide: TideState, gravity: number) {
   if (b.kind === KIND.ripple) {
     // Le rond flotte : il suit la surface
     b.y = surfaceAt(tide, b.x) - 0.012 - b.depth
-  } else if (b.kind !== KIND.splat) {
+  } else {
     fall(b, dt, gravity)
-  } else if (b.age > 0) {
-    slide(b, dt, wide)
   }
 }
 
@@ -288,16 +298,16 @@ export function stepDrops(
   dt: number,
   tide: TideState,
   splash: Splash,
-  view: { wide: number; share: number; card: Shield },
+  view: { wide: number; share: number },
 ) {
-  const { wide, share, card } = view
+  const { wide, share } = view
   while (
     sim.waves < splash.waves.length &&
     tide.pop > splash.waves[sim.waves]
   ) {
     burst(sim, splash, tide.bubble, share / splash.waves.length)
     if (sim.waves === 0) {
-      hitGlass(sim, Math.round(splash.glass * share), wide, card)
+      heave(sim, splash, tide, wide, share)
     }
     sim.waves++
   }
@@ -305,7 +315,7 @@ export function stepDrops(
   sim.bits = []
   for (const b of moving) {
     b.age += dt
-    move(b, dt, tide, splash.gravity, wide)
+    move(b, dt, tide, splash.gravity)
     if (b.kind === KIND.strand && b.age >= b.life) {
       snap(sim, b)
     } else if (touches(b, tide)) {

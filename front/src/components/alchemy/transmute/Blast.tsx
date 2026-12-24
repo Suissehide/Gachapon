@@ -208,7 +208,7 @@ const HALO_FRAGMENT = /* glsl */ `
     float edge = smoothstep(1.0, 0.55, r);
     float a = atan(p.y, p.x);
     vec3 col = mix(uLight, vec3(1.0), 0.65) * exp(-r * r * 60.0) * uFlash * 0.8;
-    col += uHex * exp(-r * r * 11.0) * uFlash * 0.5;
+    col += uHex * exp(-r * r * 5.0) * uFlash * 0.95;
     col += uHex * exp(-r * r * 15.0) * uHalo;
     float turn = a / 6.2831853;
     float ray = pow(vnoise(vec2(abs(fract(turn + uTime * 0.012) - 0.5) * 34.0, 2.0)), 3.0)
@@ -378,7 +378,7 @@ export function Blast({
       if (mesh) {
         mesh.visible = k < 1
         // Presque tout le chemin dans le premier quart du temps
-        mesh.scale.setScalar(0.5 + r.radius * 2.2 * (1 - (1 - k) ** 4))
+        mesh.scale.setScalar(0.5 + r.radius * 2.2 * (1 - (1 - k) ** 5))
       }
     }
     const hit = (at: number) => (t > at ? Math.exp(-(t - at) * 11) : 0)

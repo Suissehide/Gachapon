@@ -116,8 +116,7 @@ function Scene({
     const puff = span(c, 0, 0.72)
     const swell = smooth(puff) + Math.sin(puff * 22) * 0.025 * (1 - puff)
     const squeeze = rarity === 'EPIC' ? smooth(span(c, 0.84, 1)) * 0.36 : 0
-    const radius =
-      full * swell * (1 - squeeze) * (1 + (squeeze ? -0.12 : 0.05) * hush)
+    const radius = full * swell * (1 - squeeze) * (1 - 0.17 * smooth(hush))
     const lift = smooth(span(c, 0.4, 0.92))
     const top = 0.5 + revealRise(run.count, width) / height
     tide.bubble.set(
@@ -133,8 +132,11 @@ function Scene({
     const inside = Math.min(full, tide.bubble.z * height * 1.22 * px)
     const shown = smooth(span(t.current, CHARGE_AT + act.charge * 0.3, boom))
     const flight = easeOut(span(blast.t, 0, 0.22))
+    // Le souffle la repousse, elle revient trop près, puis se pose
+    const back = Math.sin(Math.PI * span(blast.t, 0, 0.11))
+    const swing = Math.max(0, blast.t - 0.11)
     const over =
-      blast.t > 0 ? Math.exp(-blast.t * 7) * Math.sin(blast.t * 24) : 0
+      Math.exp(-swing * 8) * Math.sin(swing * 21) * 0.24 - back * 0.32
     const spread =
       flight * (piled ? 1 - smooth(span(blast.t, after - GATHER, after)) : 1)
     // Côte à côte, elles rapetissent plutôt que de se recouvrir
@@ -159,7 +161,7 @@ function Scene({
       g.rotateY(Math.sin(tide.time * 1.6) * 0.5 * (1 - flight))
       g.rotateZ((slot * 0.09 + Math.sin(tide.time * 2.1) * 0.06) * (1 - flight))
       g.scale.setScalar(
-        mix(inside * (0.25 + 0.75 * shown), tall, flight) * (1 + over * 0.12),
+        mix(inside * (0.25 + 0.75 * shown), tall, flight) * (1 + over),
       )
     }
   }
@@ -190,7 +192,9 @@ function Scene({
 
   useFrame(({ camera, size }, delta) => {
     // Un à-coup (shaders compilés, onglet en veille) ne fait rien sauter
-    const dt = Math.min(delta, 0.1) * tempo.speed
+    // L'image se fige presque à l'instant où la bulle cède
+    const freeze = blast.t > 0 && blast.t < 0.02 ? 0.3 : 1
+    const dt = Math.min(delta, 0.1) * tempo.speed * freeze
     const next = t.current + dt
     // La bulle tient, tendue, tant que le serveur n'a pas répondu
     t.current = !resolved && next > chargeEnd ? Math.min(next, chargeEnd) : next
@@ -199,9 +203,9 @@ function Scene({
     moveTide(dt, size.width, size.height)
 
     const kick = (at: number | null, power: number) =>
-      at !== null && blast.t > at ? power * Math.exp(-(blast.t - at) * 5.5) : 0
+      at !== null && blast.t > at ? power * Math.exp(-(blast.t - at) * 7) : 0
     const quake = kick(0, 1) + kick(act.echo, 0.7) + tide.tense ** 3 * 0.06
-    const amp = quake * act.shake * Math.min(26, size.height * 0.028)
+    const amp = quake * act.shake * Math.min(40, size.height * 0.042)
     const now = blast.time
     const dx = (Math.sin(now * 83) + Math.sin(now * 47 + 1)) * 0.5 * amp
     const dy = (Math.cos(now * 71) + Math.sin(now * 59 + 2)) * 0.5 * amp
