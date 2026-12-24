@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Cog } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Machine } from '../../constants/machines.constant.ts'
@@ -35,9 +35,10 @@ export function MachinePicker({ busy }: { busy: boolean }) {
   const { t } = useTranslation('machines')
   const qc = useQueryClient()
   const { data } = useMachines()
-  const { mutate: select, isPending } = useSelectMachine()
+  const { mutate: select } = useSelectMachine()
   const { mutate: markSeen } = useMarkMachinesSeen()
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   // Nouvelles à l'ouverture : l'étiquette reste le temps de la visite.
   const [newCodes, setNewCodes] = useState<string[]>([])
 
@@ -60,14 +61,16 @@ export function MachinePicker({ busy }: { busy: boolean }) {
     }
   }
   const pick = (code: string | null) => {
-    if (!isPending && code !== data?.selected) {
+    if (code !== data?.selected) {
       select(code)
     }
+    handleOpenChange(false)
   }
 
   return (
     <>
       <Button
+        ref={trigger}
         type="button"
         variant="outline"
         size="sm"
@@ -82,7 +85,10 @@ export function MachinePicker({ busy }: { busy: boolean }) {
         )}
       </Button>
       <Popup open={open} onOpenChange={handleOpenChange}>
-        <PopupContent size="xl">
+        <PopupContent
+          size="xl"
+          onCloseAutoFocus={() => trigger.current?.focus()}
+        >
           <PopupHeader>
             <PopupTitle
               icon={<Cog className="h-4 w-4" />}

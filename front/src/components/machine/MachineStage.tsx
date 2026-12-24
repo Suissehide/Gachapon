@@ -1,6 +1,13 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { forwardRef, Suspense, useImperativeHandle, useRef } from 'react'
+import {
+  forwardRef,
+  type Ref,
+  Suspense,
+  useDeferredValue,
+  useImperativeHandle,
+  useRef,
+} from 'react'
 import * as THREE from 'three'
 
 import { useCanvasContextRecovery } from '../../hooks/useCanvasContextRecovery.ts'
@@ -14,14 +21,40 @@ export type MachineStageHandle = {
   startAnimation: () => Promise<void>
 }
 
+/** À monter dans le canvas : la machine affichée reste en place jusqu'à ce que
+ *  la nouvelle soit chargée, sans passer par une scène vide. */
+function CurrentMachine({
+  machine,
+  capsuleKind,
+  machineRef,
+}: {
+  machine: MachineId
+  capsuleKind: CapsuleKind
+  machineRef: Ref<MachineHandle>
+}) {
+  const shown = useDeferredValue(machine)
+  const Machine = MACHINE_REGISTRY[shown].component
+  const BaseMachine = MACHINE_REGISTRY.gashapon.component
+  return (
+    <MachineFallback
+      key={shown}
+      fallback={
+        BaseMachine && (
+          <BaseMachine ref={machineRef} capsuleKind={capsuleKind} />
+        )
+      }
+    >
+      {Machine && <Machine ref={machineRef} capsuleKind={capsuleKind} />}
+    </MachineFallback>
+  )
+}
+
 // Le zoom pendant le tirage est un transform CSS sur le conteneur (play.tsx),
 // pas un dolly caméra : un dolly couperait la machine aux bords du canvas.
 export const MachineStage = forwardRef<
   MachineStageHandle,
   { machine?: MachineId; capsuleKind?: CapsuleKind; paused?: boolean }
 >(({ machine = 'gashapon', capsuleKind = 'classic', paused = false }, ref) => {
-  const Machine = MACHINE_REGISTRY[machine].component
-  const BaseMachine = MACHINE_REGISTRY.gashapon.component
   const machineRef = useRef<MachineHandle>(null)
   const { canvasKey, canvasRef } = useCanvasContextRecovery()
 
@@ -57,16 +90,11 @@ export const MachineStage = forwardRef<
         shadow-radius={5}
       />
       <Suspense fallback={null}>
-        <MachineFallback
-          key={machine}
-          fallback={
-            BaseMachine && (
-              <BaseMachine ref={machineRef} capsuleKind={capsuleKind} />
-            )
-          }
-        >
-          {Machine && <Machine ref={machineRef} capsuleKind={capsuleKind} />}
-        </MachineFallback>
+        <CurrentMachine
+          machine={machine}
+          capsuleKind={capsuleKind}
+          machineRef={machineRef}
+        />
       </Suspense>
       <OrbitControls
         makeDefault
