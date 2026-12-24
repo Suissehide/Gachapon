@@ -23,6 +23,7 @@ export type NavItem = {
   to:
     | '/play'
     | '/collection'
+    | '/card-backs'
     | '/equipment'
     | '/skills'
     | '/alchemy'

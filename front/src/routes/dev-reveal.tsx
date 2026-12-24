@@ -1,13 +1,42 @@
 // TEMPORARY dev-only preview for reveal animations. Not for production — delete
 // when the reveal tuning is done. Public route so no auth/backend is needed.
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CapsuleStage } from '../components/machine/capsule/CapsuleStage.tsx'
-import { computeTeaseTier } from '../components/machine/capsule/capsuleConfig.ts'
+import { CapsuleLayer } from '../components/machine/capsule/CapsuleLayer.tsx'
+import { CapsulePrewarm } from '../components/machine/capsule/CapsulePrewarm.tsx'
+import { capsuleAudio } from '../components/machine/capsule/capsuleAudio.ts'
+import {
+  CAPSULE_KINDS,
+  type CapsuleKind,
+  computeTeaseTier,
+} from '../components/machine/capsule/capsuleConfig.ts'
+import {
+  SOUND_FAMILIES,
+  type SoundName,
+} from '../components/machine/capsule/sounds.ts'
+import {
+  MachineStage,
+  type MachineStageHandle,
+} from '../components/machine/MachineStage.tsx'
+import {
+  MACHINE_IDS,
+  MACHINE_REGISTRY,
+  type MachineId,
+} from '../components/machine/machineRegistry.ts'
+import { PullRecap } from '../components/machine/reveal/PullRecap.tsx'
 import { RevealGrid } from '../components/machine/reveal/RevealGrid.tsx'
-import type { PullBatchEntry, PullBatchResult } from '../queries/useGacha.ts'
+import { Button } from '../components/ui/button.tsx'
+import { Label } from '../components/ui/label.tsx'
+import { SegmentedControl } from '../components/ui/segmentedControl.tsx'
+import { Switch } from '../components/ui/switch.tsx'
+import { useStoredState } from '../hooks/useStoredState.ts'
+import {
+  BULK_PULL_CHUNK,
+  type PullBatchEntry,
+  type PullBatchResult,
+} from '../queries/useGacha.ts'
 
 export const Route = createFileRoute('/dev-reveal')({
   component: DevReveal,
@@ -51,16 +80,153 @@ function mix10(): PullBatchEntry[] {
   ]
 }
 
+const BULK_COUNT = 100
+// Attente d'un lot, le temps qu'un vrai serveur mettrait à répondre
+const BATCH_MS = 450
+
+// Un tirage rapide plausible : surtout des doublons, quelques nouveautés et
+// vernis, une seule légendaire
+function bulk(): PullBatchEntry[] {
+  const legendary = Math.floor(Math.random() * BULK_COUNT)
+  return Array.from({ length: BULK_COUNT }, (_, i) => {
+    const roll = Math.random()
+    const rarity =
+      i === legendary
+        ? 'LEGENDARY'
+        : (['EPIC', 'RARE', 'UNCOMMON', 'COMMON'][
+            [0.03, 0.13, 0.4, 1].findIndex((limit) => roll < limit)
+          ] ?? 'COMMON')
+    const variant = Math.random() < 0.04 ? 'BRILLIANT' : 'NORMAL'
+    const entry = makeEntry(rarity, variant)
+    const copy = Math.floor(Math.random() * 14)
+    return {
+      ...entry,
+      card: {
+        ...entry.card,
+        id: `${rarity}-${copy}`,
+        name: `${rarity} ${copy + 1}`,
+      },
+      wasDuplicate: Math.random() > 0.12,
+      newFinish: variant === 'BRILLIANT',
+    }
+  })
+}
+
+// Le ronflement de charge n'est pas un coup unique : on le fait monter
+function playHum() {
+  capsuleAudio.startCharge()
+  const start = performance.now()
+  const step = () => {
+    const level = (performance.now() - start) / 1400
+    if (level >= 1) {
+      capsuleAudio.stopCharge()
+      return
+    }
+    capsuleAudio.setChargeLevel(level ** 2)
+    requestAnimationFrame(step)
+  }
+  step()
+}
+
+/** Tous les sons du tirage, un bouton chacun. */
+function SoundBoard() {
+  const { t } = useTranslation(['common', 'gacha'])
+  const [soundOn, setSoundOn] = useStoredState<'true' | 'false'>(
+    'play.soundOn',
+    'false',
+    ['true', 'false'],
+  )
+  useEffect(() => {
+    capsuleAudio.setMuted(soundOn !== 'true')
+  }, [soundOn])
+  // Un clic sur un son allume le son : on vient ici pour écouter
+  const listen = (play: () => void) => {
+    setSoundOn('true')
+    capsuleAudio.setMuted(false)
+    capsuleAudio.unlock()
+    capsuleAudio.hush()
+    play()
+  }
+  const button = (name: string, play: () => void) => (
+    <Button
+      key={name}
+      size="sm"
+      variant="secondary"
+      onClick={() => listen(play)}
+    >
+      {t(`common:devReveal.sounds.${name}`)}
+    </Button>
+  )
+  return (
+    <div className="clear-both flex flex-col gap-4 pt-8">
+      <Label className="flex w-fit items-center gap-2 text-white">
+        <Switch
+          checked={soundOn === 'true'}
+          onCheckedChange={(on) => {
+            capsuleAudio.unlock()
+            setSoundOn(on ? 'true' : 'false')
+          }}
+        />
+        {t('gacha:page.soundOn')}
+      </Label>
+      {Object.entries(SOUND_FAMILIES).map(([family, sounds]) => (
+        <div key={family} className="flex flex-wrap items-center gap-2">
+          <span className="w-24 font-bold">
+            {t(`common:devReveal.families.${family}`)}
+          </span>
+          {Object.keys(sounds).map((name) =>
+            button(name, () => capsuleAudio.play(name as SoundName)),
+          )}
+          {family === 'capsules' && button('hum', playHum)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function DevReveal() {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'gacha'])
+  const [kind, setKind] = useState<CapsuleKind>('classic')
+  const [machine, setMachine] = useState<MachineId>('gashapon')
+  // La machine se remonte à neuf une fois la capsule partie
+  const [machineRun, setMachineRun] = useState(0)
+  const machineRef = useRef<MachineStageHandle>(null)
   const [preview, setPreview] = useState<{
     results: PullBatchEntry[]
     seq: number
     opened: boolean
+    /** Tirage rapide : cartes déjà versées ; la capsule attend les autres */
+    drawn: number
   } | null>(null)
 
-  const show = (results: PullBatchEntry[]) =>
-    setPreview((p) => ({ results, seq: (p?.seq ?? 0) + 1, opened: false }))
+  const show = (results: PullBatchEntry[], drawn = results.length) =>
+    setPreview((p) => ({
+      results,
+      drawn,
+      seq: (p?.seq ?? 0) + 1,
+      opened: false,
+    }))
+
+  const waiting = !!preview && preview.drawn < preview.results.length
+  const drawn = preview?.drawn
+  useEffect(() => {
+    if (!waiting || drawn === undefined) {
+      return
+    }
+    const timer = setTimeout(() => {
+      capsuleAudio.play('tick', (drawn + BULK_PULL_CHUNK) / BULK_COUNT)
+      setPreview((p) => p && { ...p, drawn: p.drawn + BULK_PULL_CHUNK })
+    }, BATCH_MS)
+    return () => clearTimeout(timer)
+  }, [waiting, drawn])
+  const isBulk = preview?.results.length === BULK_COUNT
+
+  const pull = async () => {
+    await machineRef.current?.startAnimation()
+    const rarity = RARITIES[Math.floor(Math.random() * RARITIES.length)]
+    show([makeEntry(rarity, 'NORMAL')])
+    setMachineRun((n) => n + 1)
+  }
 
   return (
     <div
@@ -75,6 +241,35 @@ function DevReveal() {
       <h1 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>
         {t('common:devReveal.title')}
       </h1>
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <SegmentedControl<MachineId>
+          options={MACHINE_IDS.map((id) => ({
+            value: id,
+            label: MACHINE_REGISTRY[id].name,
+          }))}
+          value={machine}
+          onChange={setMachine}
+          wrap
+        />
+        <SegmentedControl<CapsuleKind>
+          options={CAPSULE_KINDS.map((k) => ({
+            value: k,
+            label: t(`gacha:page.capsuleNames.${k}`),
+          }))}
+          value={kind}
+          onChange={setKind}
+          wrap
+        />
+        <Button onClick={pull}>{t('gacha:page.title')}</Button>
+      </div>
+      <div className="mb-4 aspect-square w-full md:float-right max-w-[440px] rounded-2xl bg-[#fbf8f3]">
+        <MachineStage
+          key={machineRun}
+          ref={machineRef}
+          machine={machine}
+          capsuleKind={kind}
+        />
+      </div>
       <div style={{ display: 'grid', gap: 10 }}>
         {RARITIES.map((r) => (
           <div
@@ -118,21 +313,49 @@ function DevReveal() {
         >
           MIX x10
         </button>
+        <Button className="w-fit" onClick={() => show(bulk(), 0)}>
+          {t('gacha:page.bulkPull', { count: BULK_COUNT })}
+        </Button>
       </div>
 
-      {preview && !preview.opened && (
+      <SoundBoard />
+
+      {!preview && <CapsulePrewarm key={kind} kind={kind} />}
+      {preview && (
         <div style={{ position: 'fixed', inset: 0, background: '#000' }}>
-          <CapsuleStage
+          <CapsuleLayer
             key={preview.seq}
-            teaseTier={computeTeaseTier({
-              pulls: preview.results,
-            } as PullBatchResult)}
-            onBurst={() => setPreview((p) => p && { ...p, opened: true })}
+            active={!preview.opened}
+            toRecap={isBulk}
+            capsuleKind={kind}
+            cardCount={preview.results.length}
+            teaseTier={
+              waiting
+                ? null
+                : computeTeaseTier({
+                    pulls: preview.results,
+                  } as PullBatchResult)
+            }
+            onBurst={() =>
+              setTimeout(
+                () => setPreview((p) => p && { ...p, opened: true }),
+                220,
+              )
+            }
           />
         </div>
       )}
 
-      {preview?.opened && (
+      {preview?.opened && isBulk && (
+        <div className="fixed inset-0">
+          <PullRecap
+            key={preview.seq}
+            pulls={preview.results}
+            onClose={() => setPreview(null)}
+          />
+        </div>
+      )}
+      {preview?.opened && !isBulk && (
         <RevealGrid
           key={preview.seq}
           results={preview.results}

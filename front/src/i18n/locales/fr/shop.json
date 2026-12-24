@@ -17,7 +17,6 @@
     "operations": {
       "loadItems": "Erreur lors de la récupération des articles",
       "purchase": "Erreur lors de l'achat",
-      "loadMachines": "Erreur lors de la récupération des machines",
       "loadDailyShop": "Erreur lors de la récupération du marché"
     }
   },
@@ -46,6 +45,8 @@
     "MACHINE": "Machines"
   },
   "sections": {
+    "cardBacksLink": "Voir tous les dos",
+    "cardBacksTitle": "Dos de cartes",
     "wishlistTitle": "Vœux",
     "dailyShopTitle": "Marché",
     "nextRefreshIn": "Nouveau tirage dans",
@@ -66,6 +67,7 @@
   },
   "staticCard": {
     "owned": "Possédée",
+    "ownedBack": "Possédé",
     "comingSoon": "Bientôt",
     "activeBoost_one": "Actif — {{count}} tirage restant",
     "activeBoost_other": "Actif — {{count}} tirages restants",

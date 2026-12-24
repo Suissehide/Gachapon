@@ -1,835 +1,463 @@
+import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import {
-  BallCollider,
-  CuboidCollider,
-  Physics,
-  type RapierRigidBody,
-  RigidBody,
-} from '@react-three/rapier'
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import type gsap from 'gsap'
+import { forwardRef, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
-import { AstralCapsuleVisual } from '../capsule/AstralCapsuleVisual'
+import { capsuleAudio } from '../capsule/capsuleAudio'
 import {
-  type CapsuleKind,
-  capsuleTint,
   MINI_CAPSULE_RADIUS,
   machineLightColor,
 } from '../capsule/capsuleConfig'
+import {
+  addChuteExit,
+  DISPENSED_REST,
+  type DispensedPose,
+  type MachineHandle,
+  type MachineProps,
+  RIG_REST,
+  useMachineRun,
+} from './shared/machineRun'
+import {
+  Bulbs,
+  Chute,
+  Enamel,
+  Glass,
+  latheOf,
+  MachineRig,
+  Metal,
+  StockCapsule,
+  tubeOf,
+  type Vec3,
+} from './shared/parts'
 
-export type ClawMachineHandle = {
-  startAnimation: () => Promise<void>
-}
+// Pince : elle vise, plonge dans le tas, remonte sa prise en se balançant et
+// la lâche dans le puits, au coin de la vitrine.
 
-const BALL_COLORS = [
-  '#e63946',
-  '#1d88c4',
-  '#2a9d8f',
-  '#f4a261',
-  '#7b2d8b',
-  '#74b816',
-  '#e91e8c',
-  '#00b4d8',
+const BODY = '#2f9fd0'
+const BODY_DEEP = '#1c5f93'
+const ACCENT = '#ffc93c'
+const PANEL = '#eaf6ff'
+
+const W = 1.06
+const D = 0.8
+const FLOOR = -0.06
+const ROOF = 0.98
+const R = MINI_CAPSULE_RADIUS
+
+// Tas : deux couches décalées, à l'écart du puits (coin avant gauche)
+const PILE: { index: number; at: Vec3 }[] = [
+  [-0.4, 0, -0.25],
+  [-0.17, 0, -0.26],
+  [0.06, 0, -0.24],
+  [0.29, 0, -0.26],
+  [-0.3, 0, -0.03],
+  [-0.06, 0, -0.02],
+  [0.17, 0, 0],
+  [0.4, 0, -0.04],
+  [0.03, 0, 0.21],
+  [0.27, 0, 0.23],
+  [-0.28, 0.17, -0.15],
+  [-0.04, 0.17, -0.13],
+  [0.32, 0.17, -0.14],
+  [0.4, 0.17, 0.13],
+].map(([x, y, z], i) => ({
+  index: i + 1,
+  at: [x, FLOOR + 0.02 + R + y, z] as Vec3,
+}))
+// La choisie, posée au sommet du tas
+const PICK: Vec3 = [0.16, FLOOR + 0.02 + R + 0.18, 0.12]
+const WELL: Vec3 = [-0.33, 0.2, 0.24]
+const WELL_R = 0.15
+
+const REST = { x: -0.33, y: 0.62, z: 0.24 }
+// Distance du moyeu de la pince au centre de la capsule tenue
+const GRIP = 0.17
+
+const HUB = latheOf([
+  [0, 0.1],
+  [0.03, 0.1],
+  [0.035, 0.06],
+  [0.07, 0.05],
+  [0.078, 0.02],
+  [0.07, -0.02],
+  [0.03, -0.045],
+  [0, -0.05],
+])
+const PRONG = tubeOf(
+  [
+    [0.05, 0, 0],
+    [0.125, -0.05, 0],
+    [0.14, -0.15, 0],
+    [0.085, -0.25, 0],
+    [0.045, -0.265, 0],
+  ],
+  0.013,
+  28,
+)
+const TUBE = new THREE.CylinderGeometry(WELL_R, WELL_R, 0.3, 40, 1, true)
+
+const POSTS: [number, number][] = [
+  [-W / 2, -D / 2],
+  [W / 2, -D / 2],
+  [-W / 2, D / 2],
+  [W / 2, D / 2],
 ]
+const ROOF_BULBS: Vec3[] = Array.from({ length: 13 }, (_, i) => [
+  -0.48 + i * 0.08,
+  ROOF + 0.09,
+  D / 2 + 0.05,
+])
 
-const CAPSULE_RADIUS = MINI_CAPSULE_RADIUS
-
-// Dimensions de la zone de jeu
-const BOX_W = 1.2
-const BOX_H = 1.3 // plus haute
-const BOX_D = 0.8
-const BOX_Y = 0.35
-
-// Movement bounds for the claw (inside the box)
-const CLAW_MIN_X = -BOX_W / 2 + 0.15
-const CLAW_MAX_X = BOX_W / 2 - 0.15
-const CLAW_MIN_Z = -BOX_D / 2 + 0.15
-const CLAW_MAX_Z = BOX_D / 2 - 0.15
-const CLAW_TOP_Y = BOX_Y + BOX_H / 2 - 0.2
-const CLAW_BOTTOM_Y = BOX_Y - BOX_H / 2 + 0.25
-const CLAW_SPEED = 0.8
-
-// Mini gacha capsule visual — same as GashaponMachine
-function MiniCapsuleVisual({
-  color,
-  kind,
-}: {
-  color: string
-  kind: CapsuleKind
-}) {
-  if (kind === 'astral') {
-    return <AstralCapsuleVisual />
-  }
-  const tint = capsuleTint(kind) ?? color
-  const r = CAPSULE_RADIUS
-  return (
-    <group>
-      <mesh renderOrder={1}>
-        <sphereGeometry args={[r, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial
-          color="#7ec8e3"
-          roughness={0.2}
-          metalness={0}
-          opacity={0.38}
-          clearcoat={0.5}
-          clearcoatRoughness={0.25}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <sphereGeometry
-          args={[r, 16, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]}
-        />
-        <meshStandardMaterial
-          color={tint}
-          roughness={0.85}
-          metalness={0}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <cylinderGeometry
-          args={[r * 1.015, r * 1.015, r * 0.14, 16, 1, true]}
-        />
-        <meshStandardMaterial
-          color={tint}
-          roughness={0.7}
-          metalness={0}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  )
+type ClawAnim = typeof RIG_REST & {
+  x: number
+  y: number
+  z: number
+  // Doigts (0 = serrés sur une capsule, 1 = ouverts)
+  open: number
+  swing: number
+  // Manette
+  stickX: number
+  stickZ: number
 }
 
-// Physics capsule
-function PhysicsCapsule({
-  color,
-  kind,
-  startPos,
-  rigidBodyRef,
-}: {
-  color: string
-  kind: CapsuleKind
-  startPos: [number, number, number]
-  rigidBodyRef: (el: RapierRigidBody | null) => void
-}) {
-  const rotation: [number, number, number] = useMemo(
-    () => [
-      Math.random() * Math.PI * 2,
-      Math.random() * Math.PI * 2,
-      Math.random() * Math.PI * 2,
-    ],
-    [],
+function choreograph(
+  tl: gsap.core.Timeline,
+  anim: ClawAnim,
+  pose: DispensedPose,
+) {
+  tl.call(() => capsuleAudio.play('coin'))
+  tl.to(anim, { party: 1, duration: 0.3 })
+  // Elle vise : d'abord en largeur, puis en profondeur
+  tl.to(anim, { stickX: 1, duration: 0.12 }, 0.05)
+  tl.call(() => capsuleAudio.play('crane', 0.5), undefined, 0.1)
+  tl.to(anim, { x: PICK[0], duration: 0.6, ease: 'power2.inOut' }, 0.1)
+  tl.to(anim, { swing: -0.16, duration: 0.3, ease: 'sine.out' }, 0.1)
+  tl.to(anim, { swing: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }, 0.5)
+  tl.to(anim, { stickX: 0, stickZ: -1, duration: 0.12 }, 0.6)
+  tl.call(() => capsuleAudio.play('crane', 0.28), undefined, 0.6)
+  tl.to(anim, { z: PICK[2], duration: 0.35, ease: 'power2.inOut' }, 0.6)
+  tl.to(anim, { stickZ: 0, duration: 0.12 }, 0.95)
+
+  // Elle plonge, serre, remonte
+  tl.addLabel('dive', 1)
+  tl.call(() => capsuleAudio.play('cable'), undefined, 'dive')
+  tl.to(anim, { open: 1, duration: 0.18, ease: 'back.out(2)' }, 'dive')
+  tl.to(
+    anim,
+    { y: PICK[1] + GRIP, duration: 0.45, ease: 'power2.in' },
+    'dive+=0.05',
   )
-  return (
-    <RigidBody
-      ref={rigidBodyRef}
-      type="dynamic"
-      position={startPos}
-      rotation={rotation}
-      colliders={false}
-      restitution={0.2}
-      friction={0.8}
-      linearDamping={2}
-      angularDamping={2}
-      lockRotations
-    >
-      <BallCollider args={[CAPSULE_RADIUS]} />
-      <MiniCapsuleVisual color={color} kind={kind} />
-    </RigidBody>
-  )
-}
-
-function BoxFloorCollider() {
-  return (
-    <RigidBody type="fixed" position={[0, BOX_Y - BOX_H / 2, 0]}>
-      <CuboidCollider args={[BOX_W / 2, 0.02, BOX_D / 2]} />
-    </RigidBody>
-  )
-}
-
-function DispensedPhysicsCapsule({
-  visible,
-  kind,
-}: {
-  visible: boolean
-  kind: CapsuleKind
-}) {
-  if (!visible) {
-    return null
-  }
-  return (
-    <RigidBody
-      type="dynamic"
-      position={[BOX_W / 2 - 0.1, BOX_Y - BOX_H / 2 + 0.15, 0]}
-      colliders={false}
-      restitution={0.3}
-      friction={0.5}
-      linearDamping={0.5}
-      angularDamping={0.5}
-    >
-      <BallCollider args={[CAPSULE_RADIUS]} />
-      <MiniCapsuleVisual color="#f4a261" kind={kind} />
-    </RigidBody>
-  )
-}
-
-function DispensingRampCollider() {
-  return (
-    <RigidBody
-      type="fixed"
-      position={[BOX_W / 2 + 0.05, BOX_Y - BOX_H / 2 + 0.05, 0]}
-      rotation={[0, 0, -0.4]}
-    >
-      <CuboidCollider args={[0.15, 0.01, 0.12]} />
-    </RigidBody>
-  )
-}
-
-const JIGGLE_HALF_W = BOX_W / 2 - CAPSULE_RADIUS - 0.02
-const JIGGLE_HALF_D = BOX_D / 2 - CAPSULE_RADIUS - 0.02
-const JIGGLE_MIN_Y = BOX_Y - BOX_H / 2 + CAPSULE_RADIUS
-const JIGGLE_MAX_Y = BOX_Y + BOX_H / 2 - CAPSULE_RADIUS
-const JIGGLE_MAX_SPEED = 1.5
-
-// Speed cap + keep the capsule inside the box
-function containBody(body: RapierRigidBody): void {
-  const vel = body.linvel()
-  const speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
-  if (speed > JIGGLE_MAX_SPEED) {
-    const s = JIGGLE_MAX_SPEED / speed
-    body.setLinvel({ x: vel.x * s, y: vel.y * s, z: vel.z * s }, true)
-  }
-  const pos = body.translation()
-  const clamped =
-    pos.x < -JIGGLE_HALF_W ||
-    pos.x > JIGGLE_HALF_W ||
-    pos.y < JIGGLE_MIN_Y ||
-    pos.y > JIGGLE_MAX_Y ||
-    pos.z < -JIGGLE_HALF_D ||
-    pos.z > JIGGLE_HALF_D
-  if (clamped) {
-    body.setTranslation(
-      {
-        x: THREE.MathUtils.clamp(pos.x, -JIGGLE_HALF_W, JIGGLE_HALF_W),
-        y: THREE.MathUtils.clamp(pos.y, JIGGLE_MIN_Y, JIGGLE_MAX_Y),
-        z: THREE.MathUtils.clamp(pos.z, -JIGGLE_HALF_D, JIGGLE_HALF_D),
-      },
-      true,
-    )
-    body.setLinvel({ x: 0, y: vel.y, z: 0 }, true)
-  }
-}
-
-function jiggleBody(body: RapierRigidBody, strength: number): void {
-  const vel = body.linvel()
-  const speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z)
-  if (speed > 1.0) {
-    return
-  }
-  body.applyImpulse(
+  tl.addLabel('grab', 'dive+=0.5')
+  tl.to(anim, { open: 0, duration: 0.14, ease: 'back.out(1.6)' }, 'grab')
+  tl.fromTo(anim, { flash: 0.7 }, { flash: 0, duration: 0.4 }, 'grab+=0.1')
+  tl.call(() => capsuleAudio.play('grab'), undefined, 'grab+=0.1')
+  tl.set(
+    pose,
     {
-      x: (Math.random() - 0.5) * strength,
-      y: 0,
-      z: (Math.random() - 0.5) * strength,
+      ...DISPENSED_REST,
+      visible: true,
+      x: PICK[0],
+      y: PICK[1],
+      z: PICK[2],
     },
-    true,
+    'grab+=0.14',
   )
-}
-
-function jiggleBodies(bodies: (RapierRigidBody | null)[], delta: number): void {
-  const strength = Math.min(Math.abs(delta) * 0.3, 0.015)
-  for (const body of bodies) {
-    if (body) {
-      jiggleBody(body, strength)
-    }
+  // La capsule suit la pince, balancement compris
+  const held = () => {
+    pose.x = anim.x + Math.sin(anim.swing) * GRIP
+    pose.y = anim.y - Math.cos(anim.swing) * GRIP
+    pose.z = anim.z
   }
+  tl.to(
+    anim,
+    { y: REST.y, duration: 0.45, ease: 'power2.out', onUpdate: held },
+    'grab+=0.18',
+  )
+  tl.addLabel('carry', 'grab+=0.52')
+  tl.call(() => capsuleAudio.play('crane', 0.5), undefined, 'carry')
+  tl.to(
+    anim,
+    {
+      x: WELL[0],
+      z: WELL[2],
+      duration: 0.6,
+      ease: 'power2.inOut',
+      onUpdate: held,
+    },
+    'carry',
+  )
+  tl.to(anim, { stickX: -1, duration: 0.12 }, 'carry')
+  tl.to(anim, { stickX: 0, duration: 0.12 }, 'carry+=0.5')
+  tl.to(anim, { swing: 0.3, duration: 0.32, ease: 'sine.out' }, 'carry')
+  tl.to(
+    anim,
+    { swing: -0.16, duration: 0.3, ease: 'sine.inOut', onUpdate: held },
+    'carry+=0.32',
+  )
+  tl.to(
+    anim,
+    { swing: 0, duration: 0.14, ease: 'sine.inOut', onUpdate: held },
+    'carry+=0.62',
+  )
+
+  // Elle lâche au-dessus du puits
+  tl.addLabel('drop', 'carry+=0.76')
+  tl.to(anim, { open: 1, duration: 0.12, ease: 'back.out(3)' }, 'drop')
+  tl.to(
+    pose,
+    { y: FLOOR - 0.15, roll: 1.5, duration: 0.32, ease: 'power2.in' },
+    'drop+=0.04',
+  )
+  // Cachée dans la caisse le temps de rejoindre la trappe
+  tl.set(pose, { x: 0, y: -0.5, z: 0 }, 'drop+=0.36')
+  tl.to(anim, { squash: 0.55, duration: 0.12, ease: 'power2.in' }, 'drop+=0.34')
+  tl.to(anim, { open: 0.35, duration: 0.3 }, 'drop+=0.4')
+  tl.addLabel('exit', 'drop+=0.46')
+  addChuteExit(tl, anim, pose)
 }
 
-// Camera jiggle + box containment
-function CameraJiggle({
-  bodies,
-}: {
-  bodies: React.RefObject<(RapierRigidBody | null)[]>
-}) {
-  const prevAzimuth = useRef(0)
+function Claw({ anim }: { anim: ClawAnim }) {
+  const bridge = useRef<THREE.Group>(null)
+  const trolley = useRef<THREE.Group>(null)
+  const cable = useRef<THREE.Mesh>(null)
+  const head = useRef<THREE.Group>(null)
+  const prongs = useRef<(THREE.Group | null)[]>([])
 
-  useFrame(({ camera }) => {
-    const azimuth = Math.atan2(camera.position.x, camera.position.z)
-    const delta = azimuth - prevAzimuth.current
-    prevAzimuth.current = azimuth
-
-    for (const body of bodies.current ?? []) {
-      if (body) {
-        containBody(body)
+  useFrame(({ clock }) => {
+    const rail = ROOF - 0.07
+    const drift = anim.party === 0 ? Math.sin(clock.elapsedTime * 1.2) : 0
+    const swing = anim.swing + drift * 0.05
+    bridge.current?.position.set(0, rail, anim.z)
+    trolley.current?.position.set(anim.x, rail, anim.z)
+    head.current?.position.set(anim.x, anim.y, anim.z)
+    if (head.current) {
+      head.current.rotation.z = swing
+    }
+    if (cable.current) {
+      const length = rail - anim.y - 0.08
+      cable.current.scale.y = length
+      cable.current.position.set(anim.x, anim.y + 0.08 + length / 2, anim.z)
+    }
+    for (const prong of prongs.current) {
+      if (prong) {
+        prong.rotation.z = anim.open * 0.5
       }
     }
-
-    if (Math.abs(delta) > 0.005) {
-      jiggleBodies(bodies.current ?? [], delta)
-    }
   })
-  return null
-}
-
-function PhysicsWorld({
-  capsules,
-  showDispensed,
-  kind,
-}: {
-  capsules: { id: string; pos: [number, number, number]; color: string }[]
-  showDispensed: boolean
-  kind: CapsuleKind
-}) {
-  const bodiesRef = useRef<(RapierRigidBody | null)[]>([])
-  return (
-    <Physics gravity={[0, -9.81, 0]}>
-      <BoxFloorCollider />
-      <DispensingRampCollider />
-      {capsules.map((c, i) => (
-        <PhysicsCapsule
-          key={c.id}
-          color={c.color}
-          kind={kind}
-          startPos={c.pos}
-          rigidBodyRef={(el) => {
-            bodiesRef.current[i] = el
-          }}
-        />
-      ))}
-      <DispensedPhysicsCapsule visible={showDispensed} kind={kind} />
-      <CameraJiggle bodies={bodiesRef} />
-    </Physics>
-  )
-}
-
-// Detailed claw arm — motor housing, 4 articulated prongs
-function ClawArm({
-  open,
-  posX,
-  posY,
-  posZ,
-  showBall,
-  kind,
-}: {
-  open: boolean
-  posX: number
-  posY: number
-  posZ: number
-  showBall: boolean
-  kind: CapsuleKind
-}) {
-  const armAngle = open ? 0.55 : 0.05
-  const cableLen = BOX_Y + BOX_H / 2 - posY + 0.05
 
   return (
-    <group position={[posX, posY, posZ]}>
-      {/* Cable */}
-      <mesh position={[0, cableLen / 2, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, cableLen, 4]} />
-        <meshStandardMaterial color="#999" metalness={0.6} roughness={0.3} />
+    <>
+      <group ref={bridge}>
+        <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.014, 0.014, W - 0.04, 12]} />
+          <Metal metalness={0.7} />
+        </mesh>
+      </group>
+      <group ref={trolley}>
+        <RoundedBox args={[0.17, 0.07, 0.14]} radius={0.018} castShadow>
+          <Enamel color={ACCENT} />
+        </RoundedBox>
+      </group>
+      <mesh ref={cable}>
+        <cylinderGeometry args={[0.007, 0.007, 1, 8]} />
+        <Metal color="#5f6b7a" metalness={0.6} />
       </mesh>
-      {/* Motor housing */}
-      <mesh position={[0, 0.08, 0]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.08, 12]} />
-        <meshStandardMaterial color="#555" metalness={0.8} roughness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.015, 12]} />
-        <meshStandardMaterial color="#e94560" metalness={0.7} roughness={0.2} />
-      </mesh>
-      {/* Center hub */}
-      <mesh>
-        <cylinderGeometry args={[0.04, 0.035, 0.06, 10]} />
-        <meshStandardMaterial color="#ddd" metalness={0.8} roughness={0.15} />
-      </mesh>
-      {/* 4 prongs */}
-      {[0, 90, 180, 270].map((deg) => {
-        const rad = (deg * Math.PI) / 180
-        const dirX = Math.sin(rad)
-        const dirZ = Math.cos(rad)
-        return (
-          <group
-            key={deg}
-            rotation={[
-              armAngle * Math.cos(rad + Math.PI / 2),
-              0,
-              armAngle * Math.sin(rad + Math.PI / 2),
-            ]}
-          >
-            <mesh position={[dirX * 0.03, -0.06, dirZ * 0.03]}>
-              <boxGeometry args={[0.02, 0.1, 0.02]} />
-              <meshStandardMaterial
-                color="#ccc"
-                metalness={0.7}
-                roughness={0.25}
-              />
-            </mesh>
-            <mesh position={[dirX * 0.04, -0.11, dirZ * 0.04]}>
-              <sphereGeometry args={[0.013, 8, 8]} />
-              <meshStandardMaterial
-                color="#999"
-                metalness={0.8}
-                roughness={0.2}
-              />
-            </mesh>
-            <mesh
-              position={[dirX * 0.045, -0.17, dirZ * 0.045]}
-              rotation={[
-                -armAngle * 0.3 * Math.cos(rad + Math.PI / 2),
-                0,
-                -armAngle * 0.3 * Math.sin(rad + Math.PI / 2),
-              ]}
+      <group ref={head}>
+        <mesh geometry={HUB} castShadow>
+          <Enamel color={ACCENT} />
+        </mesh>
+        {[0, 1, 2].map((i) => (
+          <group key={i} rotation={[0, (i / 3) * Math.PI * 2 + Math.PI / 6, 0]}>
+            <group
+              ref={(g) => {
+                prongs.current[i] = g
+              }}
             >
-              <boxGeometry args={[0.018, 0.1, 0.018]} />
-              <meshStandardMaterial
-                color="#e94560"
-                metalness={0.6}
-                roughness={0.3}
-              />
-            </mesh>
-            <mesh
-              position={[dirX * 0.05, -0.23, dirZ * 0.05]}
-              rotation={[
-                0.4 * Math.cos(rad + Math.PI / 2),
-                0,
-                0.4 * Math.sin(rad + Math.PI / 2),
-              ]}
-            >
-              <boxGeometry args={[0.022, 0.04, 0.022]} />
-              <meshStandardMaterial
-                color="#c0392b"
-                metalness={0.7}
-                roughness={0.25}
-              />
-            </mesh>
+              <mesh geometry={PRONG} castShadow>
+                <Metal color="#dfe6ee" metalness={0.75} />
+              </mesh>
+            </group>
           </group>
-        )
-      })}
-      {/* Grabbed ball — visible when claw is holding a capsule */}
-      {showBall && (
-        <group position={[0, -0.28, 0]}>
-          <MiniCapsuleVisual color="#f4a261" kind={kind} />
-        </group>
-      )}
-    </group>
-  )
-}
-
-// Joystick — tilts based on input direction
-function Joystick({ tiltX, tiltZ }: { tiltX: number; tiltZ: number }) {
-  return (
-    <group position={[-0.1, -0.015, 0.01]}>
-      <mesh rotation={[Math.PI / 16, 0, 0]}>
-        <cylinderGeometry args={[0.05, 0.05, 0.02, 16]} />
-        <meshStandardMaterial color="#333" metalness={0.5} roughness={0.4} />
-      </mesh>
-      <group rotation={[tiltZ * 0.3, 0, -tiltX * 0.3]}>
-        <mesh position={[0, 0.06, 0]}>
-          <cylinderGeometry args={[0.015, 0.015, 0.12, 8]} />
-          <meshStandardMaterial color="#666" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 0.13, 0]}>
-          <sphereGeometry args={[0.03, 12, 12]} />
-          <meshStandardMaterial
-            color="#e94560"
-            metalness={0.5}
-            roughness={0.3}
-          />
-        </mesh>
+        ))}
       </group>
-    </group>
+    </>
   )
 }
 
-// Big red button — pressed state
-function ActionButton({ pressed }: { pressed: boolean }) {
-  return (
-    <group position={[0.1, -0.015, 0.01]}>
-      <mesh rotation={[Math.PI / 16, 0, 0]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.02, 16]} />
-        <meshStandardMaterial color="#333" metalness={0.5} roughness={0.4} />
-      </mesh>
-      <mesh position={[0, pressed ? -0.005 : 0, 0]}>
-        <sphereGeometry args={[0.045, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial
-          color={pressed ? '#c0392b' : '#e63946'}
-          metalness={0.3}
-          roughness={0.4}
-        />
-      </mesh>
-    </group>
-  )
-}
-
-function inputDirX(keys: Set<string>): number {
-  let dx = 0
-  if (keys.has('arrowleft') || keys.has('a') || keys.has('q')) {
-    dx -= 1
-  }
-  if (keys.has('arrowright') || keys.has('d')) {
-    dx += 1
-  }
-  return dx
-}
-
-function inputDirZ(keys: Set<string>): number {
-  let dz = 0
-  if (keys.has('arrowup') || keys.has('w') || keys.has('z')) {
-    dz -= 1
-  }
-  if (keys.has('arrowdown') || keys.has('s')) {
-    dz += 1
-  }
-  return dz
-}
-
-type ClawPhase =
-  | 'idle'
-  | 'positioning'
-  | 'dropping'
-  | 'grabbing'
-  | 'ascending'
-  | 'dispensing'
-
-export const ClawMachine = forwardRef<
-  ClawMachineHandle,
-  { capsuleKind?: CapsuleKind }
->(({ capsuleKind = 'classic' }, ref) => {
-  const [showDispensed, setShowDispensed] = useState(false)
-  const [showGrabbedBall, setShowGrabbedBall] = useState(false)
-  const [clawOpen, setClawOpen] = useState(true)
-  const [phase, setPhase] = useState<ClawPhase>('idle')
-
-  // Claw position — starts front-right corner
-  const clawPosRef = useRef({
-    x: CLAW_MAX_X - 0.05,
-    y: CLAW_TOP_Y,
-    z: CLAW_MAX_Z - 0.05,
+function Joystick({ anim }: { anim: ClawAnim }) {
+  const stick = useRef<THREE.Group>(null)
+  useFrame(() => {
+    stick.current?.rotation.set(anim.stickZ * 0.35, 0, -anim.stickX * 0.35)
   })
-  const [clawPos, setClawPos] = useState(clawPosRef.current)
-  const clawTargetYRef = useRef(CLAW_TOP_Y)
-  const clawTargetXRef = useRef(CLAW_MAX_X - 0.05)
-  const clawTargetZRef = useRef(CLAW_MAX_Z - 0.05)
-
-  // Input state
-  const keysRef = useRef(new Set<string>())
-  const resolveRef = useRef<(() => void) | null>(null)
-  const triggerDropRef = useRef<(() => void) | null>(null)
-
-  // Drop zone position (front-right corner, where dispensing hole is)
-  const dropZone = { x: CLAW_MAX_X - 0.05, z: CLAW_MAX_Z - 0.05 }
-
-  // Drop sequence
-  triggerDropRef.current = () => {
-    ;(async () => {
-      // 1. Descend
-      setPhase('dropping')
-      clawTargetYRef.current = CLAW_BOTTOM_Y
-      await new Promise((r) => setTimeout(r, 1200))
-
-      // 2. Grab — close prongs + show ball in claw
-      setPhase('grabbing')
-      setClawOpen(false)
-      setShowGrabbedBall(true)
-      await new Promise((r) => setTimeout(r, 500))
-
-      // 3. Ascend with ball
-      setPhase('ascending')
-      clawTargetYRef.current = CLAW_TOP_Y
-      await new Promise((r) => setTimeout(r, 1200))
-
-      // 4. Slide to drop zone (smooth via targets)
-      clawTargetXRef.current = dropZone.x
-      clawTargetZRef.current = dropZone.z
-      await new Promise((r) => setTimeout(r, 1000))
-
-      // 5. Release — open prongs, drop ball
-      setClawOpen(true)
-      setShowGrabbedBall(false)
-      setPhase('dispensing')
-      setShowDispensed(true)
-      await new Promise((r) => setTimeout(r, 1500))
-
-      setShowDispensed(false)
-      setPhase('idle')
-      resolveRef.current?.()
-      resolveRef.current = null
-    })()
-  }
-
-  // Keyboard listeners
-  useEffect(() => {
-    const onDown = (e: KeyboardEvent) => {
-      keysRef.current.add(e.key.toLowerCase())
-      if ((e.key === ' ' || e.key === 'Enter') && phase === 'positioning') {
-        e.preventDefault()
-        triggerDropRef.current?.()
-      }
-    }
-    const onUp = (e: KeyboardEvent) => {
-      keysRef.current.delete(e.key.toLowerCase())
-    }
-    window.addEventListener('keydown', onDown)
-    window.addEventListener('keyup', onUp)
-    return () => {
-      window.removeEventListener('keydown', onDown)
-      window.removeEventListener('keyup', onUp)
-    }
-  }, [phase])
-
-  // Move claw with keyboard + lerp all axes
-  useFrame((_, delta) => {
-    const pos = clawPosRef.current
-    if (phase === 'positioning') {
-      // Player controls X/Z directly
-      const keys = keysRef.current
-      const dx = inputDirX(keys)
-      const dz = inputDirZ(keys)
-
-      pos.x = THREE.MathUtils.clamp(
-        pos.x + dx * CLAW_SPEED * delta,
-        CLAW_MIN_X,
-        CLAW_MAX_X,
-      )
-      pos.z = THREE.MathUtils.clamp(
-        pos.z + dz * CLAW_SPEED * delta,
-        CLAW_MIN_Z,
-        CLAW_MAX_Z,
-      )
-      // Keep targets in sync during positioning
-      clawTargetXRef.current = pos.x
-      clawTargetZRef.current = pos.z
-    } else {
-      // Smooth lerp X/Z toward target (for return-to-drop-zone)
-      pos.x = THREE.MathUtils.lerp(pos.x, clawTargetXRef.current, delta * 3)
-      pos.z = THREE.MathUtils.lerp(pos.z, clawTargetZRef.current, delta * 3)
-    }
-
-    // Smooth Y always
-    pos.y = THREE.MathUtils.lerp(pos.y, clawTargetYRef.current, delta * 3)
-    setClawPos({ ...pos })
-  })
-
-  // Joystick tilt based on current input
-  const keys = keysRef.current
-  let tiltX = 0,
-    tiltZ = 0
-  if (phase === 'positioning') {
-    tiltX = inputDirX(keys)
-    tiltZ = inputDirZ(keys)
-  }
-
-  const capsules = useMemo(() => {
-    const items: {
-      id: string
-      pos: [number, number, number]
-      color: string
-    }[] = []
-    for (let i = 0; i < 20; i++) {
-      const x = (Math.random() - 0.5) * (BOX_W - 0.3)
-      const z = (Math.random() - 0.5) * (BOX_D - 0.3)
-      items.push({
-        id: `capsule-${i}`,
-        pos: [x, BOX_Y + 0.1 + i * 0.06, z],
-        color: BALL_COLORS[i % BALL_COLORS.length],
-      })
-    }
-    return items
-  }, [])
-
-  useImperativeHandle(ref, () => ({
-    startAnimation() {
-      // Enter positioning mode — player controls the claw
-      setClawOpen(true)
-      clawTargetYRef.current = CLAW_TOP_Y
-      clawPosRef.current = {
-        x: CLAW_MAX_X - 0.05,
-        y: CLAW_TOP_Y,
-        z: CLAW_MAX_Z - 0.05,
-      }
-      setPhase('positioning')
-
-      // Wait until the drop sequence completes
-      return new Promise<void>((resolve) => {
-        resolveRef.current = resolve
-      })
-    },
-  }))
-
-  const socleH = 0.5
-  const socleY = BOX_Y - BOX_H / 2 - socleH / 2 - 0.02
-  const ctrlBoxW = BOX_W * 0.4
-  const ctrlBoxH = socleH * 0.8
-  const ctrlBoxD = 0.25
-  const ctrlBoxY = socleY - socleH / 2 + ctrlBoxH / 2 - 0.05
-  const ctrlBoxZ = BOX_D / 2 + ctrlBoxD / 2 + 0.05
-
   return (
-    <group>
-      {/* ── TRANSPARENT BOX ── */}
-      <mesh position={[0, BOX_Y, -BOX_D / 2 - 0.02]}>
-        <boxGeometry args={[BOX_W + 0.04, BOX_H + 0.04, 0.02]} />
-        <meshStandardMaterial color="#1a1a2e" />
-      </mesh>
-      <mesh position={[-BOX_W / 2, BOX_Y, 0]}>
-        <boxGeometry args={[0.02, BOX_H + 0.04, BOX_D]} />
-        <meshPhysicalMaterial
-          color="#88ccff"
-          transparent
-          opacity={0.12}
-          roughness={0}
-          clearcoat={1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh position={[BOX_W / 2, BOX_Y, 0]}>
-        <boxGeometry args={[0.02, BOX_H + 0.04, BOX_D]} />
-        <meshPhysicalMaterial
-          color="#88ccff"
-          transparent
-          opacity={0.12}
-          roughness={0}
-          clearcoat={1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh position={[0, BOX_Y, BOX_D / 2]}>
-        <boxGeometry args={[BOX_W + 0.04, BOX_H + 0.04, 0.02]} />
-        <meshPhysicalMaterial
-          color="#88ccff"
-          transparent
-          opacity={0.1}
-          roughness={0}
-          clearcoat={1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      {/* Top wall */}
-      <mesh position={[0, BOX_Y + BOX_H / 2, 0]}>
-        <boxGeometry args={[BOX_W + 0.04, 0.02, BOX_D + 0.04]} />
-        <meshStandardMaterial color="#1a1a2e" />
-      </mesh>
-
-      {/* ── CHAPEAU ── */}
-      <mesh position={[0, BOX_Y + BOX_H / 2 + 0.1, 0]}>
-        <boxGeometry args={[BOX_W + 0.15, 0.2, BOX_D + 0.15]} />
-        <meshStandardMaterial color="#e94560" roughness={0.4} />
-      </mesh>
-      <mesh position={[0, BOX_Y + BOX_H / 2 + 0.1, BOX_D / 2 + 0.09]}>
-        <boxGeometry args={[0.6, 0.12, 0.02]} />
-        <meshStandardMaterial color="#f4a261" roughness={0.5} />
-      </mesh>
-
-      {/* ── SOCLE ── */}
-      <mesh position={[0, socleY, 0]}>
-        <boxGeometry args={[BOX_W + 0.1, socleH, BOX_D + 0.1]} />
-        <meshStandardMaterial color="#3a3a5e" roughness={0.5} />
-      </mesh>
-
-      {/* ── CONTROL BOX ── */}
-      <group position={[0, ctrlBoxY, ctrlBoxZ]}>
-        <mesh>
-          <boxGeometry args={[ctrlBoxW, ctrlBoxH - 0.1, ctrlBoxD]} />
-          <meshStandardMaterial color="#2a2a4e" roughness={0.5} />
+    <group position={[0, -0.16, 0.5]} rotation={[0.3, 0, 0]}>
+      <RoundedBox args={[0.62, 0.05, 0.24]} radius={0.022} castShadow>
+        <Enamel color={PANEL} />
+      </RoundedBox>
+      <group ref={stick} position={[-0.13, 0.025, 0]}>
+        <mesh position={[0, 0.05, 0]} castShadow>
+          <cylinderGeometry args={[0.012, 0.015, 0.1, 12]} />
+          <Metal metalness={0.7} />
         </mesh>
-        {/* Angled top */}
-        <mesh position={[0, ctrlBoxH / 2 - 0.02, -0.02]} rotation={[0.4, 0, 0]}>
-          <boxGeometry args={[ctrlBoxW + 0.01, 0.09, ctrlBoxD + 0.04]} />
-          <meshStandardMaterial color="#3a3a5e" roughness={0.4} />
-        </mesh>
-        {/* Controls on angled top */}
-        <group position={[0, ctrlBoxH / 2 + 0.04, 0.02]} rotation={[0.3, 0, 0]}>
-          <Joystick tiltX={tiltX} tiltZ={tiltZ} />
-          <ActionButton
-            pressed={phase === 'dropping' || phase === 'grabbing'}
-          />
-        </group>
-        {/* Coin slot on front face */}
-        <group position={[0.15, 0.05, ctrlBoxD / 2 + 0.01]}>
-          <mesh>
-            <torusGeometry args={[0.05, 0.005, 12, 24]} />
-            <meshStandardMaterial
-              color="#aaa"
-              metalness={0.7}
-              roughness={0.3}
-            />
-          </mesh>
-          <mesh>
-            <boxGeometry args={[0.015, 0.065, 0.005]} />
-            <meshStandardMaterial color="#0a0a1a" />
-          </mesh>
-        </group>
-      </group>
-
-      {/* ── DISPENSING HOLE ── */}
-      <group position={[BOX_W / 2 + 0.06, socleY + socleH / 2 - 0.1, 0]}>
-        <mesh>
-          <boxGeometry args={[0.04, 0.22, 0.25]} />
-          <meshStandardMaterial color="#0a0a1a" />
-        </mesh>
-        <mesh position={[-0.025, 0, 0]}>
-          <boxGeometry args={[0.01, 0.25, 0.28]} />
-          <meshStandardMaterial color="#555" metalness={0.5} roughness={0.4} />
+        <mesh position={[0, 0.115, 0]} castShadow>
+          <sphereGeometry args={[0.04, 24, 18]} />
+          <Enamel color={ACCENT} />
         </mesh>
       </group>
+      <mesh position={[0.15, 0.035, 0]} castShadow>
+        <cylinderGeometry args={[0.05, 0.055, 0.035, 28]} />
+        <Enamel color="#ff7a59" />
+      </mesh>
+    </group>
+  )
+}
 
-      {/* ── CLAW ARM (interactive) ── */}
-      <ClawArm
-        open={clawOpen}
-        posX={clawPos.x}
-        posY={clawPos.y}
-        posZ={clawPos.z}
-        showBall={showGrabbedBall}
+export const ClawMachine = forwardRef<MachineHandle, MachineProps>(
+  ({ capsuleKind = 'classic' }, ref) => {
+    const anim = useMemo<ClawAnim>(
+      () => ({
+        ...RIG_REST,
+        ...REST,
+        open: 0.35,
+        swing: 0,
+        stickX: 0,
+        stickZ: 0,
+      }),
+      [],
+    )
+    const pose = useMemo(() => ({ ...DISPENSED_REST }), [])
+    const lightColor = machineLightColor(capsuleKind, '#bfeaff')
+
+    useMachineRun(ref, anim, pose, (tl) => choreograph(tl, anim, pose))
+
+    return (
+      <MachineRig
+        anim={anim}
+        pose={pose}
         kind={capsuleKind}
-      />
-
-      {/* ── Positioning indicator ── */}
-      {phase === 'positioning' && (
-        <mesh
-          position={[clawPos.x, BOX_Y - BOX_H / 2 + 0.01, clawPos.z]}
-          rotation={[-Math.PI / 2, 0, 0]}
+        lamp={{ position: [0, 0.75, 0.15], color: lightColor }}
+      >
+        {/* Caisse */}
+        <RoundedBox
+          args={[W + 0.06, 0.62, D + 0.06]}
+          radius={0.07}
+          smoothness={5}
+          position={[0, -0.4, 0]}
+          castShadow
+          receiveShadow
         >
-          <ringGeometry args={[0.08, 0.1, 24]} />
-          <meshStandardMaterial
-            color="#e94560"
-            transparent
-            opacity={0.5}
-            side={THREE.DoubleSide}
-          />
+          <Enamel color={BODY} />
+        </RoundedBox>
+        <RoundedBox
+          args={[W + 0.14, 0.12, D + 0.14]}
+          radius={0.045}
+          smoothness={4}
+          position={[0, -0.78, 0]}
+          castShadow
+        >
+          <Enamel color={BODY_DEEP} />
+        </RoundedBox>
+        <RoundedBox
+          args={[W + 0.08, 0.05, D + 0.08]}
+          radius={0.02}
+          position={[0, FLOOR - 0.03, 0]}
+          castShadow
+          receiveShadow
+        >
+          <Enamel color={PANEL} />
+        </RoundedBox>
+
+        {/* Vitrine */}
+        <mesh position={[0, (FLOOR + ROOF) / 2, -D / 2]} receiveShadow>
+          <boxGeometry args={[W, ROOF - FLOOR, 0.02]} />
+          <meshStandardMaterial color="#9fdcf5" roughness={0.6} />
         </mesh>
-      )}
+        {POSTS.map(([x, z]) => (
+          <mesh
+            key={`${x}${z}`}
+            position={[x, (FLOOR + ROOF) / 2, z]}
+            castShadow
+          >
+            <cylinderGeometry args={[0.022, 0.022, ROOF - FLOOR, 16]} />
+            <Metal metalness={0.5} />
+          </mesh>
+        ))}
+        <mesh position={[0, (FLOOR + ROOF) / 2, D / 2]} renderOrder={3}>
+          <planeGeometry args={[W, ROOF - FLOOR]} />
+          <Glass opacity={0.07} />
+        </mesh>
+        {[-W / 2, W / 2].map((x) => (
+          <mesh
+            key={x}
+            position={[x, (FLOOR + ROOF) / 2, 0]}
+            rotation={[0, Math.PI / 2, 0]}
+            renderOrder={3}
+          >
+            <planeGeometry args={[D, ROOF - FLOOR]} />
+            <Glass opacity={0.07} />
+          </mesh>
+        ))}
 
-      {/* ── PHYSICS ── */}
-      <PhysicsWorld
-        capsules={capsules}
-        showDispensed={showDispensed}
-        kind={capsuleKind}
-      />
+        {/* Toit */}
+        <RoundedBox
+          args={[W + 0.1, 0.18, D + 0.1]}
+          radius={0.07}
+          smoothness={5}
+          position={[0, ROOF + 0.09, 0]}
+          castShadow
+        >
+          <Enamel color={BODY} />
+        </RoundedBox>
+        <RoundedBox
+          args={[W * 0.62, 0.09, D * 0.6]}
+          radius={0.035}
+          position={[0, ROOF + 0.21, 0]}
+          castShadow
+        >
+          <Enamel color={ACCENT} />
+        </RoundedBox>
+        <Bulbs points={ROOF_BULBS} anim={anim} color={lightColor} />
 
-      {/* ── LIGHTS ── */}
-      <pointLight
-        position={[0, BOX_Y + 0.3, 0]}
-        color={machineLightColor(capsuleKind, '#4ecdc4')}
-        intensity={0.8}
-        distance={2}
-      />
-      <pointLight
-        position={[0, BOX_Y - 0.3, BOX_D / 2 - 0.1]}
-        color="#e94560"
-        intensity={0.4}
-        distance={1.5}
-      />
-    </group>
-  )
-})
+        {/* Tas, capsule choisie et puits */}
+        {PILE.map(({ index, at }) => (
+          <StockCapsule
+            key={index}
+            index={index}
+            kind={capsuleKind}
+            position={at}
+          />
+        ))}
+        <StockCapsule
+          index={0}
+          kind={capsuleKind}
+          position={PICK}
+          picked={pose}
+        />
+        <group position={[WELL[0], FLOOR + 0.13, WELL[2]]}>
+          <mesh geometry={TUBE} renderOrder={2}>
+            <Glass opacity={0.2} />
+          </mesh>
+          <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[WELL_R, 0.012, 10, 48]} />
+            <Enamel color={ACCENT} />
+          </mesh>
+          <mesh position={[0, -0.133, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[WELL_R, 40]} />
+            <meshBasicMaterial color="#0f2a40" />
+          </mesh>
+        </group>
+
+        <Claw anim={anim} />
+        <Joystick anim={anim} />
+        <Chute
+          anim={anim}
+          frame={<Metal />}
+          tray={<Enamel color={BODY_DEEP} />}
+        />
+      </MachineRig>
+    )
+  },
+)
 
 ClawMachine.displayName = 'ClawMachine'

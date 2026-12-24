@@ -7,6 +7,7 @@ import adminEn from './locales/en/admin.json'
 import alchemyEn from './locales/en/alchemy.json'
 import archetypesEn from './locales/en/archetypes.json'
 import authEn from './locales/en/auth.json'
+import cardBacksEn from './locales/en/cardBacks.json'
 import changelogEn from './locales/en/changelog.json'
 import collectionEn from './locales/en/collection.json'
 import combatEn from './locales/en/combat.json'
@@ -22,6 +23,7 @@ import layoutEn from './locales/en/layout.json'
 import leaderboardEn from './locales/en/leaderboard.json'
 import levelEn from './locales/en/level.json'
 import machineEn from './locales/en/machine.json'
+import machinesEn from './locales/en/machines.json'
 import notificationsEn from './locales/en/notifications.json'
 import ordersEn from './locales/en/orders.json'
 import prestigeEn from './locales/en/prestige.json'
@@ -46,6 +48,7 @@ import adminFr from './locales/fr/admin.json'
 import alchemyFr from './locales/fr/alchemy.json'
 import archetypesFr from './locales/fr/archetypes.json'
 import authFr from './locales/fr/auth.json'
+import cardBacksFr from './locales/fr/cardBacks.json'
 import changelogFr from './locales/fr/changelog.json'
 import collectionFr from './locales/fr/collection.json'
 import combatFr from './locales/fr/combat.json'
@@ -61,6 +64,7 @@ import layoutFr from './locales/fr/layout.json'
 import leaderboardFr from './locales/fr/leaderboard.json'
 import levelFr from './locales/fr/level.json'
 import machineFr from './locales/fr/machine.json'
+import machinesFr from './locales/fr/machines.json'
 import notificationsFr from './locales/fr/notifications.json'
 import ordersFr from './locales/fr/orders.json'
 import prestigeFr from './locales/fr/prestige.json'
@@ -389,9 +393,11 @@ void i18next.use(initReactI18next).init({
       changelog: changelogFr,
       level: levelFr,
       machine: machineFr,
+      machines: machinesFr,
       settings: settingsFr,
       orders: ordersFr,
       alchemy: alchemyFr,
+      cardBacks: cardBacksFr,
       wanderer: wandererFr,
       weeklyChallenge: weeklyChallengeFr,
     },
@@ -430,9 +436,11 @@ void i18next.use(initReactI18next).init({
       changelog: changelogEn,
       level: levelEn,
       machine: machineEn,
+      machines: machinesEn,
       settings: settingsEn,
       orders: ordersEn,
       alchemy: alchemyEn,
+      cardBacks: cardBacksEn,
       wanderer: wandererEn,
       weeklyChallenge: weeklyChallengeEn,
     },
@@ -474,9 +482,11 @@ void i18next.use(initReactI18next).init({
     'changelog',
     'level',
     'machine',
+    'machines',
     'settings',
     'orders',
     'alchemy',
+    'cardBacks',
     'wanderer',
     'weeklyChallenge',
   ],

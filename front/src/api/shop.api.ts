@@ -45,12 +45,4 @@ export const ShopApi = {
     }
     return res.json()
   },
-
-  getOwnedMachines: async (): Promise<{ machineIds: string[] }> => {
-    const res = await fetchWithAuth(`${apiUrl}/shop/machines`)
-    if (!res.ok) {
-      handleHttpError(res, {}, i18n.t('shop:apiTitles.operations.loadMachines'))
-    }
-    return res.json()
-  },
 }

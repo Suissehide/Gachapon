@@ -494,12 +494,7 @@ export class AchievementsDomain implements AchievementsDomainInterface {
     tx: PrimaTransactionClient,
     userId: string,
   ): Promise<number> {
-    return await tx.purchase.count({
-      where: {
-        userId,
-        shopItem: { type: 'MACHINE' },
-      },
-    })
+    return await tx.userMachine.count({ where: { userId } })
   }
 
   async #computeCompletions(

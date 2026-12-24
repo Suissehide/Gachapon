@@ -111,12 +111,12 @@ void main() {
 
   // Éclairage factice : capsule « auto-lumineuse », juste un modelé doux,
   // le reflet brillant de la maquette (haut-gauche) et un liseré doré.
-  vec3 n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+  vec3 n = vNormal / max(length(vNormal), 0.0001) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 v = normalize(-vViewPos);
   vec3 l = normalize(vec3(-0.5, 0.7, 0.6));
   float diffuse = 0.72 + 0.28 * max(dot(n, l), 0.0);
   float spec = pow(max(dot(reflect(-l, n), v), 0.0), 48.0) * 0.7;
-  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.35;
+  float rim = pow(max(1.0 - max(dot(n, v), 0.0), 0.0), 3.0) * 0.35;
 
   col = col * diffuse + spec + rim * uGold + uGlow;
   // Intérieur de la coque (visible à l'ouverture) : assombri

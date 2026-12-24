@@ -39,6 +39,7 @@ import { Route as AuthenticatedEquipmentRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDummyRouteImport } from './routes/_authenticated/dummy'
 import { Route as AuthenticatedCombatRouteImport } from './routes/_authenticated/combat'
 import { Route as AuthenticatedCollectionRouteImport } from './routes/_authenticated/collection'
+import { Route as AuthenticatedCardBacksRouteImport } from './routes/_authenticated/card-backs'
 import { Route as AuthenticatedCampaignRouteImport } from './routes/_authenticated/campaign'
 import { Route as AuthenticatedAlchemyRouteImport } from './routes/_authenticated/alchemy'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
@@ -216,6 +217,11 @@ const AuthenticatedCollectionRoute = AuthenticatedCollectionRouteImport.update({
   path: '/collection',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedCardBacksRoute = AuthenticatedCardBacksRouteImport.update({
+  id: '/card-backs',
+  path: '/card-backs',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedCampaignRoute = AuthenticatedCampaignRouteImport.update({
   id: '/campaign',
   path: '/campaign',
@@ -377,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/alchemy': typeof AuthenticatedAlchemyRoute
   '/campaign': typeof AuthenticatedCampaignRoute
+  '/card-backs': typeof AuthenticatedCardBacksRoute
   '/collection': typeof AuthenticatedCollectionRoute
   '/combat': typeof AuthenticatedCombatRoute
   '/dummy': typeof AuthenticatedDummyRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/alchemy': typeof AuthenticatedAlchemyRoute
   '/campaign': typeof AuthenticatedCampaignRoute
+  '/card-backs': typeof AuthenticatedCardBacksRoute
   '/collection': typeof AuthenticatedCollectionRoute
   '/combat': typeof AuthenticatedCombatRoute
   '/dummy': typeof AuthenticatedDummyRoute
@@ -493,6 +501,7 @@ export interface FileRoutesById {
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/alchemy': typeof AuthenticatedAlchemyRoute
   '/_authenticated/campaign': typeof AuthenticatedCampaignRoute
+  '/_authenticated/card-backs': typeof AuthenticatedCardBacksRoute
   '/_authenticated/collection': typeof AuthenticatedCollectionRoute
   '/_authenticated/combat': typeof AuthenticatedCombatRoute
   '/_authenticated/dummy': typeof AuthenticatedDummyRoute
@@ -552,6 +561,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/alchemy'
     | '/campaign'
+    | '/card-backs'
     | '/collection'
     | '/combat'
     | '/dummy'
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/alchemy'
     | '/campaign'
+    | '/card-backs'
     | '/collection'
     | '/combat'
     | '/dummy'
@@ -667,6 +678,7 @@ export interface FileRouteTypes {
     | '/_authenticated/achievements'
     | '/_authenticated/alchemy'
     | '/_authenticated/campaign'
+    | '/_authenticated/card-backs'
     | '/_authenticated/collection'
     | '/_authenticated/combat'
     | '/_authenticated/dummy'
@@ -939,6 +951,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCollectionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/card-backs': {
+      id: '/_authenticated/card-backs'
+      path: '/card-backs'
+      fullPath: '/card-backs'
+      preLoaderRoute: typeof AuthenticatedCardBacksRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/campaign': {
       id: '/_authenticated/campaign'
       path: '/campaign'
@@ -1183,6 +1202,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAlchemyRoute: typeof AuthenticatedAlchemyRoute
   AuthenticatedCampaignRoute: typeof AuthenticatedCampaignRoute
+  AuthenticatedCardBacksRoute: typeof AuthenticatedCardBacksRoute
   AuthenticatedCollectionRoute: typeof AuthenticatedCollectionRoute
   AuthenticatedCombatRoute: typeof AuthenticatedCombatRoute
   AuthenticatedDummyRoute: typeof AuthenticatedDummyRoute
@@ -1210,6 +1230,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
   AuthenticatedAlchemyRoute: AuthenticatedAlchemyRoute,
   AuthenticatedCampaignRoute: AuthenticatedCampaignRoute,
+  AuthenticatedCardBacksRoute: AuthenticatedCardBacksRoute,
   AuthenticatedCollectionRoute: AuthenticatedCollectionRoute,
   AuthenticatedCombatRoute: AuthenticatedCombatRoute,
   AuthenticatedDummyRoute: AuthenticatedDummyRoute,
