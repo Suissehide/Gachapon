@@ -1,5 +1,7 @@
 // La Tour de Sève : un seul arbre, plus haut que les nuages, habité du pied à
 // la cime. L'ambre y coule d'un étage à l'autre.
+import type { BufferGeometry } from 'three'
+
 import { barkAt, bole, plank } from '../../battle/grid/scenery/carving.ts'
 import { type Actor, circling } from '../../battle/grid/scenery/life.ts'
 import {
@@ -36,11 +38,20 @@ import {
 import { petals, ring, TAU } from '../../battle/grid/scenery/props/shared.ts'
 import { RADIUS } from '../climbLayout.ts'
 import {
+  glowcaps,
+  honeycomb,
+  nest,
+  perch,
+  spirit,
+  swing,
+} from './canopyParts.ts'
+import {
   type Architecture,
   LEFT_BAY,
   motes,
   mount,
   RIGHT_BAY,
+  rightOf,
   SPAN,
 } from './kit.ts'
 
@@ -67,7 +78,7 @@ const trunk = (k: number, flare: number) =>
       shade: (t, a) => 0.62 + BARK((k + t) * 1.15, a) * 0.5,
     },
     // Une teinte égale : un dégradé par tronçon ferait des anneaux.
-    { color: '#8f6440' },
+    { color: '#a5764c', glow: 0.1 },
   )
 
 /** Une porte ronde et son auvent de chaume. */
@@ -145,8 +156,26 @@ const roundDoor = (lit: Paint) => [
   ...petals([0.6, 0.35, 0.2], 0.11, '#fff0a4', '#e8820e'),
 ]
 
+const SEASONS: readonly (readonly [Paint, Paint])[] = [
+  [
+    { ...LEAF, glow: 0.12 },
+    { color: '#3f8a35', top: LEAF.top, glow: 0.12 },
+  ],
+  [
+    { color: '#8fae2c', top: '#f2f08a', glow: 0.2 },
+    { color: '#5f9a30', top: '#d8ee74', glow: 0.2 },
+  ],
+  [
+    { color: '#e0709c', top: '#ffd4e4', glow: 0.2 },
+    { color: '#c8548a', top: '#ffb8d2', glow: 0.2 },
+  ],
+]
+
 /** Une branche latérale, son houppier, une lanterne. */
-const bough = (side: 1 | -1, k: number, y: number) => {
+const bough = (side: 1 | -1, k: number, y: number, tier = k) => {
+  // Le vert du pied vire au printemps, puis aux fleurs, à mesure qu'on monte.
+  const [leaf, deep] =
+    SEASONS[Math.min(SEASONS.length - 1, Math.floor(tier / 3))]
   const r = 0.72 + hash(k, side + 2) * 0.3
   const at = (x: number, up: number, z: number) =>
     [side * x, y + up, z] as const
@@ -158,13 +187,12 @@ const bough = (side: 1 | -1, k: number, y: number) => {
       GIANT,
     ),
     foliage(r, k * 3 + side + 2, 0.11, {
-      ...LEAF,
-      color: k % 2 ? LEAF.color : '#3f8a35',
+      ...(k % 2 ? leaf : deep),
       at: at(4.2, 0.72, -0.15),
       size: [1.2, 0.72, 1.1],
     }),
     foliage(r * 0.66, k * 3 + side + 7, 0.11, {
-      ...LEAF,
+      ...leaf,
       at: at(3.45, 0.58, 0.2),
       size: [1.15, 0.7, 1.1],
     }),
@@ -338,33 +366,105 @@ const petalFall = (top: number): Actor => ({
   },
 })
 
+/** La coulée de sève : son seau, ses champignons en étagère. */
+const sapWorks = (k: number) => [
+  ...sapRun(
+    RIGHT_BAY.angle - 0.1,
+    RIGHT_BAY.y + 1.75,
+    RIGHT_BAY.y + 0.35,
+    () => RADIUS + 0.03,
+    0.11,
+  ),
+  ...sapRun(
+    RIGHT_BAY.angle + 0.18,
+    RIGHT_BAY.y + 1.5,
+    RIGHT_BAY.y + 0.75,
+    () => RADIUS + 0.03,
+    0.075,
+  ),
+  ...mount(sapPail(), RIGHT_BAY.angle - 0.1, RIGHT_BAY.y - 0.12),
+  ...shelves(RIGHT_BAY.angle + 0.42, RIGHT_BAY.y + 0.35, k),
+]
+
+const SHUTTER: readonly Paint[] = [
+  { color: '#2f8f94', top: '#8fdcd4' },
+  { color: '#c8503a', top: '#ff9a78' },
+  { color: '#8a62c8', top: '#cdb4ff' },
+]
+const LEFT_PIECES = [
+  () => roundDoor(GLOW),
+  () => honeycomb(),
+  (k: number) => perch(SHUTTER[k % 3]),
+  () => nest(),
+] as const
+const atRight = (parts: BufferGeometry[]) =>
+  mount(parts, RIGHT_BAY.angle, RIGHT_BAY.y)
+const RIGHT_PIECES = [
+  sapWorks,
+  (k: number) => atRight(spirit(k)),
+  (k: number) => atRight(swing(k)),
+  (k: number) => atRight(glowcaps(k)),
+] as const
+
+/** Ce qui ceint le tronc : des racines tressées, des fanions, du lierre. */
+const belt = (k: number): BufferGeometry[] => {
+  const around = (y: number, phase: number, n = 13) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = -1.5 + (i / (n - 1)) * 3
+      const r = RADIUS + 0.07
+      return [
+        Math.sin(a) * r,
+        y + Math.sin(a * 3 + phase) * 0.16,
+        Math.cos(a) * r,
+      ] as const
+    })
+  switch (k % 3) {
+    case 1:
+      return [
+        limb(around(1.98, 0), 0.1, 0.07, GIANT),
+        limb(around(2, Math.PI), 0.075, 0.09, GIANT),
+        ...around(1.98, 0, 9).flatMap(([x, y, z], i) =>
+          petals(
+            [x * 1.04, y + 0.06, z * 1.04],
+            0.13,
+            i % 2 ? '#ffd0e2' : '#fff0a4',
+            '#ffb03a',
+          ),
+        ),
+      ]
+    case 2:
+      return [
+        limb(around(2.02, 1), 0.024, 0.024, THATCH),
+        ...around(2.02, 1, 17).map(([x, y, z], i) =>
+          blade([x, y, z], [x * 1.05, y - 0.34, z * 1.05], 0.24, {
+            ...SHUTTER[i % 3],
+            tone: 1.05,
+          }),
+        ),
+      ]
+    default:
+      return around(1.96, 2, isFine() ? 26 : 10).map(([x, y, z], i) =>
+        blade(
+          [x, y, z],
+          [x * 1.07 + 0.06, y - 0.16 - (i % 3) * 0.08, z * 1.07],
+          0.2,
+          { ...LEAF, tone: 0.85 + (i % 4) * 0.1 },
+        ),
+      )
+  }
+}
+
 export const canopyTower: Architecture = {
   storey: (k) => [
     trunk(k, 0),
-    ...mount(roundDoor(GLOW), LEFT_BAY.angle, LEFT_BAY.y),
-    ...(k > 0
-      ? [
-          ...sapRun(
-            RIGHT_BAY.angle - 0.1,
-            RIGHT_BAY.y + 1.75,
-            RIGHT_BAY.y + 0.35,
-            () => RADIUS + 0.03,
-            0.11,
-          ),
-          ...sapRun(
-            RIGHT_BAY.angle + 0.18,
-            RIGHT_BAY.y + 1.5,
-            RIGHT_BAY.y + 0.75,
-            () => RADIUS + 0.03,
-            0.075,
-          ),
-          ...mount(sapPail(), RIGHT_BAY.angle - 0.1, RIGHT_BAY.y - 0.12),
-          ...shelves(RIGHT_BAY.angle + 0.42, RIGHT_BAY.y + 0.35, k),
-          ...(k % 3 === 1 ? mount(owlHole(), 0.05, 1.42, RADIUS + 0.02) : []),
-        ]
+    ...mount(LEFT_PIECES[k % 4](k), LEFT_BAY.angle, LEFT_BAY.y),
+    ...(k > 0 ? RIGHT_PIECES[rightOf(k)](k) : []),
+    ...(k > 0 && rightOf(k) % 3 === 0
+      ? mount(owlHole(), 0.05, 1.42, RADIUS + 0.02)
       : []),
     ...bough(k % 2 ? 1 : -1, k, 2.4),
-    ...bough(k % 2 ? -1 : 1, k + 20, 0.9),
+    ...bough(k % 2 ? -1 : 1, k + 20, 0.9, k),
+    ...belt(k),
     ...vine(
       Array.from({ length: 5 }, (_, i) => {
         const y = (i / 4) * SPAN
@@ -421,8 +521,8 @@ export const canopyTower: Architecture = {
       ] as const
     ).map(([x, y, z, r], i) =>
       foliage(r, i + 4, 0.1, {
-        ...LEAF,
-        color: i % 2 ? LEAF.color : '#3f8a35',
+        // La cime fleurit par endroits, comme les branches du dessous.
+        ...SEASONS[i % 3 === 1 ? 2 : 0][i % 2],
         at: [x, y, z],
         size: [1.08, 0.76, 1.08],
       }),

@@ -18,6 +18,7 @@ import type { BoardTheme } from '../boardThemes.ts'
 import { type Actor, lifeOf, type Pose, type World } from './life.ts'
 import { groundedMaterial, sceneTime } from './materials.ts'
 import { hash, noiseTexture } from './noise.ts'
+import { flameMaterial, puffMaterial } from './vapour.ts'
 
 const dummy = new Object3D()
 // Le cap d'abord, puis le tangage et le roulis dans le repère du corps.
@@ -57,8 +58,21 @@ function lightMaterial(): MeshBasicMaterial {
   return material
 }
 
+const lookOf = (actor: Actor) => {
+  if (actor.flame) {
+    return 'flame'
+  }
+  if (actor.puff) {
+    return 'puff'
+  }
+  if (actor.beam) {
+    return 'light'
+  }
+  return actor.veiled ? 'ghostly' : 'painted'
+}
+
 export function Actors({ actors }: { actors: Actor[] }) {
-  const { painted, ghostly, light } = useMemo(
+  const made = useMemo(
     () => ({
       // Sans grain : il glisserait sur un modèle qui avance.
       painted: groundedMaterial('#ffffff', { grain: 0, painted: true }),
@@ -68,24 +82,22 @@ export function Actors({ actors }: { actors: Actor[] }) {
         veiled: true,
       }),
       light: lightMaterial(),
+      puff: puffMaterial(),
+      flame: flameMaterial(),
     }),
     [],
   )
   useEffect(
     () => () => {
-      painted.dispose()
-      ghostly.dispose()
-      light.dispose()
+      for (const material of Object.values(made)) {
+        material.dispose()
+      }
     },
-    [painted, ghostly, light],
+    [made],
   )
   return actors.map((actor) =>
     actor.count > 0 ? (
-      <Troupe
-        key={actor.id}
-        actor={actor}
-        material={actor.beam ? light : actor.veiled ? ghostly : painted}
-      />
+      <Troupe key={actor.id} actor={actor} material={made[lookOf(actor)]} />
     ) : null,
   )
 }
@@ -93,9 +105,9 @@ export function Actors({ actors }: { actors: Actor[] }) {
 /** Toutes les copies d'un acteur, un appel de dessin par pièce. */
 function Troupe({ actor, material }: { actor: Actor; material: Material }) {
   const meshes = useRef<(InstancedMesh | null)[]>([])
-  // Une copie des pièces pour un fantôme : chacune porte son propre voile.
+  // Une copie des pièces pour un fantôme ou une fumée : chacune porte son propre voile.
   const { parts, veils } = useMemo(() => {
-    if (!actor.veiled) {
+    if (!(actor.veiled || actor.puff)) {
       return { parts: actor.parts, veils: null }
     }
     const veil = new InstancedBufferAttribute(new Float32Array(actor.count), 1)
@@ -144,6 +156,7 @@ function Troupe({ actor, material }: { actor: Actor; material: Material }) {
       }
     }
   })
+  const sheer = actor.beam || actor.veiled || actor.flame
   return parts.map(({ geometry }, part) => (
     <instancedMesh
       key={geometry.uuid}
@@ -153,9 +166,9 @@ function Troupe({ actor, material }: { actor: Actor; material: Material }) {
       // La géométrie est gardée d'un combat à l'autre : r3f ne la libère pas.
       dispose={null}
       args={[geometry, material, actor.count]}
-      castShadow={!(actor.beam || actor.veiled)}
+      castShadow={!(sheer || actor.puff)}
       // Après la nappe d'eau, transparente elle aussi, qui la recouvrirait.
-      renderOrder={actor.beam || actor.veiled ? 2 : 0}
+      renderOrder={sheer ? 2 : 0}
       frustumCulled={false}
       raycast={() => null}
     />

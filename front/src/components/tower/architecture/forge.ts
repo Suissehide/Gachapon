@@ -7,7 +7,6 @@ import { circling } from '../../battle/grid/scenery/life.ts'
 import {
   blob,
   box,
-  cone,
   drum,
   fuse,
   limb,
@@ -15,11 +14,11 @@ import {
 import { hash } from '../../battle/grid/scenery/noise.ts'
 import { lantern } from '../../battle/grid/scenery/props/blockers/parts.ts'
 import {
-  anvil,
   BRASS,
   brickRound,
   COAL,
   chain,
+  coalBarrow,
   firebox,
   gear,
   hoop,
@@ -30,22 +29,32 @@ import {
 } from '../../battle/grid/scenery/props/forge.ts'
 import { plume } from '../../battle/grid/scenery/props/plume.ts'
 import { ring, TAU } from '../../battle/grid/scenery/props/shared.ts'
+import { fire, type Tongue } from '../../battle/grid/scenery/vapour.ts'
 import { RADIUS } from '../climbLayout.ts'
+import {
+  armour,
+  coalChute,
+  controlBoard,
+  gauge,
+  STEEL,
+  steamOrgan,
+  twinWindow,
+  VOUSSOIR,
+  ventilator,
+} from './forgeParts.ts'
 import {
   type Architecture,
   LEFT_BAY,
   motes,
   mount,
   RIGHT_BAY,
+  rightOf,
   SPAN,
 } from './kit.ts'
 
 /** Où la coulée descend, et où monte la vapeur. */
 const SPOUT = -1.22
 const PIPE = 1.24
-
-const VOUSSOIR = { color: '#6b3a30', top: '#c98a6a', skin: 'stone' as const }
-const STEEL = { color: '#4a5060', top: '#98a2b4', skin: 'metal' as const }
 
 /** Une plaque de fer boulonnée à ses quatre coins. */
 const plate = (w: number, h: number, at: readonly [number, number, number]) => [
@@ -113,33 +122,6 @@ const furnaceWindow = (w: number, h: number) => [
   ),
 ]
 
-/** Un manomètre : son cadran, ses graduations, l'aiguille dans le rouge. */
-const gauge = (at: readonly [number, number, number], r: number) =>
-  [
-    drum(r, r, 0.08, 24, {
-      color: '#fff4dc',
-      turn: [Math.PI / 2, 0, 0],
-    }),
-    hoop(r, r * 0.17, [0, 0, 0.03], BRASS),
-    ...[-2, -1, 0, 1, 2].map((i) =>
-      box(r * 0.07, r * 0.2, 0.012, {
-        color: i > 0 ? '#c8362a' : '#3a3038',
-        at: [
-          Math.sin(i * 0.75) * r * 0.66,
-          Math.cos(i * 0.75) * r * 0.66,
-          0.045,
-        ],
-        turn: [0, 0, -i * 0.75],
-      }),
-    ),
-    box(r * 0.09, r * 0.62, 0.014, {
-      color: '#c8362a',
-      at: [r * 0.16, r * 0.2, 0.052],
-      turn: [0, 0, -0.65],
-    }),
-    blob(r * 0.13, 1, 0, { ...IRON, at: [0, 0, 0.05] }, 1),
-  ].map((g) => g.translate(...at))
-
 const crucible = () => [
   // La console et son tirant, la poulie, les rivets du creuset.
   ...plate(0.34, 0.5, [0, 1.62, 0.02]),
@@ -185,49 +167,58 @@ const crucible = () => [
   blob(0.32, 1, 0, { ...MOLTEN, at: [0, 0.74, 0.42], size: [1, 0.3, 1] }, 3),
 ]
 
-const flame = (seed: number, tint: string, top: string) =>
-  fuse([
-    blob(
-      0.5,
-      seed,
-      0.1,
-      {
-        color: tint,
-        top,
-        glow: 0.9,
-        at: [0, 0.42, 0],
-        size: [0.85, 1.1, 0.85],
-      },
-      5,
-    ),
-    cone(0.34, 0.9, 20, { color: tint, top, glow: 0.9, at: [0, 1.15, 0] }),
+/** Le grand feu du sommet, et quelques flammes qui lèchent la couronne. */
+const blaze = (top: number): Actor =>
+  fire('blaze', [
+    ...Array.from({ length: 11 }, (_, i): Tongue => {
+      const a = (i / 11) * TAU
+      const near = 0.55 + hash(i, 4) * 0.45
+      return [
+        Math.sin(a) * 1.75 * near,
+        top + 0.98,
+        Math.cos(a) * 1.4 * near,
+        2 + (1 - near) * 2.6 + hash(i, 5) * 0.8,
+      ]
+    }),
+    [0, top + 0.98, 0, 4.4],
+    [-0.75, top + 0.98, 0.35, 3.3],
+    [0.8, top + 0.98, 0.3, 3.5],
+    [0.1, top + 0.98, 1.35, 2.1],
+    [-1.35, top + 0.98, 1.05, 1.5],
+    [1.4, top + 0.98, 1, 1.6],
   ])
 
-const blaze = (top: number): Actor[] =>
-  (
-    [
-      ['#e8501a', '#ff9a2e', 1.25, 9],
-      ['#ff9426', '#ffd65a', 0.95, 7],
-      ['#ffcf4a', '#fff3b8', 0.62, 5],
-    ] as const
-  ).map(([tint, tip, k, count], layer) => ({
-    id: `flame-${layer}`,
-    fixture: true,
-    count,
-    parts: [{ geometry: flame(layer + 2, tint, tip) }],
-    pose: (i, t, out) => {
-      const a = (i / count) * TAU + layer
-      const r = 1.35 - layer * 0.42
-      const lick = Math.sin(t * (5 + (i % 3)) + i * 2.3) * 0.5 + 0.5
-      out.x = Math.sin(a) * r * (i ? 1 : 0)
-      // Les langues de devant avancent : le feu fait le tour du brasero.
-      out.z = Math.cos(a) * r * (i ? 1 : 0) + layer * 0.25
-      out.y = top + 0.75 + lick * 0.14
-      out.roll = Math.sin(t * 3.1 + i * 1.7) * 0.14 - Math.sin(a) * 0.16
-      out.yaw = t * 0.8 + i
-      out.size = k * (0.82 + lick * 0.4) * (i ? 1 : 1.25)
-    },
-  }))
+/** Le logement des rouages ; la grande roue y tourne, animée à part. */
+const cogwell = () => [
+  drum(0.66, 0.66, 0.1, 28, {
+    ...COAL,
+    turn: [Math.PI / 2, 0, 0],
+    at: [0, 0.78, 0.02],
+  }),
+  hoop(0.68, 0.06, [0, 0.78, 0.06], IRON),
+  hoop(0.75, 0.025, [0, 0.78, 0.04], BRASS),
+  ...ring(12, 0.7).map(([x, y]) =>
+    blob(0.036, 1, 0, { ...BRASS, at: [x, 0.78 + y, 0.12] }, 1),
+  ),
+  // Un pignon d'acier, pris dans les dents du grand.
+  ...gear(0.21, 0.1, STEEL).map((g) =>
+    g.rotateX(Math.PI / 2).translate(0.6, 0.2, 0.14),
+  ),
+]
+
+const LEFT_PIECES = [
+  () => furnaceWindow(0.78, 1.16),
+  ventilator,
+  steamOrgan,
+  twinWindow,
+] as const
+const COG = 1
+const RIGHT_PIECES = [crucible, cogwell, controlBoard, coalChute] as const
+/** Les tronçons où tourne une grande roue, pour une tour de cette hauteur. */
+const cogwells = (top: number) =>
+  Array.from({ length: Math.floor(top / SPAN) }, (_, k) => k).filter(
+    (k) => k > 0 && rightOf(k) === COG,
+  )
 
 export const forgeTower: Architecture = {
   storey: (k) => [
@@ -241,32 +232,11 @@ export const forgeTower: Architecture = {
     ...[-0.78, 0, 0.78].flatMap((a) =>
       mount(plate(0.34, 0.3, [0, 0, 0.07]), a, 0.06),
     ),
-    ...mount(furnaceWindow(0.78, 1.16), LEFT_BAY.angle, LEFT_BAY.y),
-    // Une fenêtre sur deux cède sa place aux rouages, animés à part.
-    ...(k % 2
-      ? mount(
-          [
-            drum(0.66, 0.66, 0.1, 28, {
-              ...COAL,
-              turn: [Math.PI / 2, 0, 0],
-              at: [0, 0.78, 0.02],
-            }),
-            hoop(0.68, 0.06, [0, 0.78, 0.06], IRON),
-            hoop(0.75, 0.025, [0, 0.78, 0.04], BRASS),
-            ...ring(12, 0.7).map(([x, y]) =>
-              blob(0.036, 1, 0, { ...BRASS, at: [x, 0.78 + y, 0.12] }, 1),
-            ),
-            // Un pignon d'acier, pris dans les dents du grand.
-            ...gear(0.21, 0.1, STEEL).map((g) =>
-              g.rotateX(Math.PI / 2).translate(0.6, 0.2, 0.14),
-            ),
-          ],
-          RIGHT_BAY.angle,
-          RIGHT_BAY.y,
-        )
-      : k > 0
-        ? mount(crucible(), RIGHT_BAY.angle, RIGHT_BAY.y)
-        : []),
+    ...armour(k),
+    ...mount(LEFT_PIECES[k % 4](), LEFT_BAY.angle, LEFT_BAY.y),
+    ...(k > 0
+      ? mount(RIGHT_PIECES[rightOf(k)](), RIGHT_BAY.angle, RIGHT_BAY.y)
+      : []),
     // La goulotte où coule le métal, ses colliers.
     ...mount(
       [
@@ -338,7 +308,9 @@ export const forgeTower: Architecture = {
       0,
     ),
     ...mount(
-      anvil(1.2).map((g) => g.translate(0, 0.15, 0)),
+      coalBarrow().map((g) =>
+        g.scale(1.25, 1.25, 1.25).rotateY(0.5).translate(0, 0.15, 0.1),
+      ),
       0.95,
       0,
       RADIUS + 0.55,
@@ -486,11 +458,11 @@ export const forgeTower: Architecture = {
         ]),
   ],
   life: (top) => [
-    ...blaze(top),
+    blaze(top),
     {
       id: 'cog',
       fixture: true,
-      count: Math.floor(top / SPAN / 2),
+      count: cogwells(top).length,
       parts: [
         {
           geometry: fuse(
@@ -503,7 +475,7 @@ export const forgeTower: Architecture = {
         const r = RADIUS + 0.2
         out.x = Math.sin(angle) * r
         out.z = Math.cos(angle) * r
-        out.y = (i * 2 + 1) * SPAN + y + 0.78
+        out.y = cogwells(top)[i] * SPAN + y + 0.78
         out.yaw = angle
         out.roll = t * (i % 2 ? 0.7 : -0.7)
       },
@@ -538,9 +510,10 @@ export const forgeTower: Architecture = {
         out.size = 0.8 + hash(i, 2) * 0.5
       },
     },
-    plume('tower-smoke', 12, [0, top + 2.6, -0.4], {
+    plume('tower-smoke', 12, [0, top + 3.6, -0.6], {
       seed: 5,
-      paint: { color: '#6b4448', top: '#e8b48c', glow: 0.12 },
+      // Éclairée d'en dessous par le brasier.
+      paint: { color: '#f08a4c', top: '#a8606a', glow: 0.1 },
       rise: 3.6,
       drift: [6, -1.5],
       size: 1.5,
@@ -597,5 +570,5 @@ export const forgeTower: Architecture = {
       box(1, 0.09, 0.09, { ...IRON, at: [r + 0.1, h * 0.62, 0.3] }),
     ]
   },
-  cloud: { color: '#a04a34', top: '#5d3a48', glow: 0.12 },
+  cloud: { color: '#d0613c', top: '#7d4a62', glow: 0.14 },
 }

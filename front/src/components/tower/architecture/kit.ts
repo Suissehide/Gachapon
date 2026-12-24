@@ -12,6 +12,7 @@ import {
 } from '../../battle/grid/scenery/modeling.ts'
 import { hash } from '../../battle/grid/scenery/noise.ts'
 import { TAU } from '../../battle/grid/scenery/props/shared.ts'
+import { cumulus } from '../../battle/grid/scenery/vapour.ts'
 import { FIRST, RADIUS, STEP, SWING } from '../climbLayout.ts'
 
 /** Hauteur d'un tronçon : deux étages, un palier de chaque côté. */
@@ -55,6 +56,12 @@ export const mount = (
  */
 export const LEFT_BAY = { angle: -0.36, y: FIRST + 0.95 } as const
 export const RIGHT_BAY = { angle: 0.36, y: FIRST - 0.8 } as const
+
+/**
+ * La pièce accrochée à droite du tronçon `k`, parmi quatre. Celle de gauche
+ * suit `k` : le décalage évite que le même couple revienne.
+ */
+export const rightOf = (k: number) => (k + Math.floor(k / 4)) % 4
 
 const TREADS = 11
 const STAIR = RADIUS + 0.52
@@ -108,35 +115,15 @@ export const flight = (
   ])
 }
 
-/** Un nuage dessiné : un ventre plat, des bosses rondes. */
-const cloudShape = (seed: number, p: Paint) =>
-  fuse(
-    Array.from({ length: 7 }, (_, i) => {
-      const x = (i - 3) * 0.42
-      const r =
-        0.34 + Math.cos((i - 3) * 0.42) * 0.3 * (0.7 + hash(i, seed) * 0.5)
-      return blob(
-        r,
-        seed + i,
-        0.03,
-        {
-          ...p,
-          at: [x, r * 0.55, (hash(i, seed, 2) - 0.5) * 0.5],
-          size: [1.15, 0.78, 0.9],
-        },
-        4,
-      )
-    }),
-  )
-
 /** Des nuages qui passent derrière la tour, à toutes les hauteurs. */
 export const cloudBank = (top: number, p: Paint): Actor[] =>
-  [0, 1].map((kind) => ({
+  [0, 1, 2].map((kind) => ({
     id: `cloud-${kind}`,
-    count: 9,
-    parts: [{ geometry: cloudShape(kind * 9 + 3, p) }],
+    count: 6,
+    puff: true,
+    parts: [{ geometry: cumulus(kind * 4 + 3, p) }],
     pose: (i, t, out) => {
-      const s = i * 2 + kind
+      const s = i * 3 + kind
       const wide = 34
       const u = fract(hash(s, 1) + (t * (0.12 + hash(s, 2) * 0.1)) / wide)
       out.x = (u - 0.5) * wide

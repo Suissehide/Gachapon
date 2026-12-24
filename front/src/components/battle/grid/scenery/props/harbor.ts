@@ -1,13 +1,6 @@
 // Prisme : le port du phare. Une côte d'ardoise battue par la mer, des
 // bateaux de pêche, et la grande lentille qui défait la lumière en couleurs.
-import {
-  type BufferGeometry,
-  Color,
-  ConeGeometry,
-  ExtrudeGeometry,
-  Shape,
-  TorusGeometry,
-} from 'three'
+import { type BufferGeometry, Color, ConeGeometry, TorusGeometry } from 'three'
 
 import { bole, crag, plank } from '../carving.ts'
 import type { Actor } from '../life.ts'
@@ -26,6 +19,7 @@ import {
 } from '../modeling.ts'
 import { hash } from '../noise.ts'
 import type { At } from './blockers/parts.ts'
+import { cutter, felucca, rowboat, trawler } from './boats.ts'
 import {
   arch,
   blades,
@@ -83,75 +77,8 @@ export const coil = ([x, y, z]: At, r: number): BufferGeometry[] =>
     }),
   )
 
-/** Une voile gonflée : un triangle d'étoffe, bombé par le vent. */
-const sail = (w: number, h: number, p: Paint) => {
-  const cut = new Shape()
-    .moveTo(0, 0)
-    .quadraticCurveTo(w * 0.5, -0.08, w, 0.05)
-    .quadraticCurveTo(w * 0.62, h * 0.45, 0, h)
-  const geo = new ExtrudeGeometry(cut, {
-    depth: 0.025,
-    bevelEnabled: false,
-    curveSegments: isFine() ? 10 : 4,
-  })
-  const pos = geo.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const [x, y] = [pos.getX(i) / w, pos.getY(i) / h]
-    pos.setZ(i, pos.getZ(i) + Math.sin(Math.min(1, x + y * 0.4) * 3) * 0.12)
-  }
-  geo.computeVertexNormals()
-  return paint(geo, p)
-}
-
-/** Une coque : un galbe effilé aux deux bouts, un plat-bord, des bancs. */
-export const hull = (long: number, p: Paint, trim: Paint): BufferGeometry[] => {
-  const n = isFine() ? 11 : 5
-  const at = Array.from({ length: n }, (_, i) => (i / (n - 1)) * 2 - 1)
-  const beam = (u: number) => (1 - Math.abs(u) ** 2.4) * 0.27 + 0.02
-  const sheer = (u: number) => 0.2 + u * u * 0.13
-  return [
-    blob(1, 1, 0, { ...p, at: [0, 0.17, 0], size: [long / 2, 0.24, 0.27] }, 4),
-    drum(1, 1, 0.02, 24, {
-      color: '#5a4030',
-      at: [0, 0.235, 0],
-      size: [long * 0.43, 1, 0.21],
-    }),
-    ...[-1, 1].map((s) =>
-      limb(
-        at.map((u) => [(u * long) / 2, sheer(u) + 0.05, s * beam(u)] as const),
-        0.035,
-        0.035,
-        trim,
-      ),
-    ),
-    ...[-0.22, 0.24].map((u) =>
-      box(0.13, 0.035, 0.44, { ...DRIFTWOOD, at: [u * long, 0.27, 0] }),
-    ),
-  ]
-}
-
-const boat = (tint: Paint, canvas: Paint): PropModel =>
-  model(1.7, [
-    ...hull(1.35, tint, WHITEWASH),
-    drum(0.022, 0.034, 1.4, 10, { ...DRIFTWOOD, at: [0.08, 0.9, 0] }),
-    limb(
-      [
-        [0.08, 0.5, 0],
-        [-0.3, 0.47, 0],
-        [-0.62, 0.45, 0],
-      ],
-      0.02,
-      0.014,
-      DRIFTWOOD,
-    ),
-    sail(0.62, 0.98, canvas).rotateY(Math.PI).translate(0.05, 0.52, 0),
-    sail(0.42, 0.76, WHITEWASH).translate(0.13, 0.5, 0),
-    paint(new ConeGeometry(0.05, 0.2, 3), {
-      ...tint,
-      at: [0.18, 1.58, 0],
-      turn: [0, 0, -Math.PI / 2],
-    }),
-  ])
+const RED = { color: '#d8452f', top: '#ff8a64' }
+const SAFFRON = { color: '#e87a34', top: '#ffb464' }
 
 /** Une bouée de pêche, son fanion. */
 const buoy = (p: Paint): PropModel =>
@@ -367,8 +294,8 @@ const lighthouse = (): PropModel =>
   model(
     5.6,
     [
-      ...ring(8, 1.45, 0.3).map(([x, z], i) =>
-        crag(0.5 + hash(i, 4) * 0.22, i + 3, {
+      ...ring(11, 1.42, 0.3).map(([x, z], i) =>
+        crag(0.24 + hash(i, 4) * 0.16, i + 3, {
           ...SLATE,
           detail: 7,
           at: [x, -0.02, z],
@@ -387,7 +314,7 @@ const lighthouse = (): PropModel =>
           radius: (t) => shaft(0.3 + t * (TOWER - 0.3)),
           shade: (t) => 0.9 + (Math.floor(t * 34) % 2) * 0.05,
         },
-        WHITEWASH,
+        { color: '#f1f1ea', top: '#ffffff', glow: 0.2 },
       ),
       // Les bandes de couleur, à peine plus larges que le fût.
       ...[0.9, 1.95, 3].map((y) =>
@@ -460,21 +387,7 @@ export const harbor = (): PropSet => ({
       ...crate([0.08, 0.34, 0.02], 0.75, 0.8, CORAL),
     ]),
     lobsterPot(),
-    model(0.45, [
-      ...hull(1.05, { color: '#2f7f9a', top: '#8fd6de' }, WHITEWASH),
-      ...[-1, 1].map((s) =>
-        limb(
-          [
-            [-0.4, 0.33, s * 0.05],
-            [0, 0.36, s * 0.16],
-            [0.45, 0.33, s * 0.32],
-          ],
-          0.018,
-          0.03,
-          DRIFTWOOD,
-        ),
-      ),
-    ]),
+    model(0.45, rowboat({ color: '#2f8fae', top: '#8fdce6' })),
     model(0.6, [
       rock(0.42, 7, { ...SLATE, at: [0, 0.12, 0], size: [1.1, 0.8, 1] }),
       rock(0.24, 3, { ...SLATE, at: [0.45, 0.03, 0.14] }),
@@ -504,12 +417,11 @@ export const harbor = (): PropSet => ({
     ]),
   ],
   afloat: [
-    boat(CORAL, { color: '#f2c14a', top: '#fff0a8' }),
-    boat({ color: '#2c6f9a', top: '#6fc3e0' }, CORAL),
-    boat(
-      { color: '#4f8a5a', top: '#a8dc94' },
-      { color: '#7a68d8', top: '#c4b8ff' },
-    ),
+    model(2, cutter(RED, { color: '#f0b040', top: '#ffdc7a' })),
+    model(1.7, trawler({ color: '#2f86b8', top: '#7fd0f0' })),
+    model(2, felucca({ color: '#3f9a78', top: '#a4e4b8' }, SAFFRON)),
+    model(2, cutter({ color: '#3a5f9a', top: '#86b4ea' }, RED)),
+    model(0.45, rowboat({ color: '#e0a02c', top: '#ffe07a' })),
     buoy(CORAL),
     buoy({ color: '#e0a02c', top: '#ffe07a' }),
     buoy(CORAL),

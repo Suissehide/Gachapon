@@ -392,13 +392,47 @@ const quenchBarrel = (): PropModel =>
     ]),
   ])
 
-const anvilBlock = (): PropModel =>
-  model(0.85, [
-    drum(0.3, 0.34, 0.3, 16, { ...TIMBER, at: [0, 0.12, 0] }),
-    drum(0.315, 0.315, 0.05, 16, { ...IRON, at: [0, 0.2, 0] }),
-    ...anvil(0.95).map((g) => g.translate(0, 0.27, 0)),
-    box(0.44, 0.04, 0.07, { ...MOLTEN, at: [0.02, 0.82, 0.02] }),
-  ])
+/** Une brouette de charbon, ses brancards vers l'arrière. */
+export const coalBarrow = (): BufferGeometry[] => [
+  drum(0.42, 0.26, 0.3, 4, {
+    ...TIMBER,
+    flat: true,
+    at: [0, 0.4, 0],
+    turn: [0, Math.PI / 4, 0],
+    size: [1.15, 1, 0.8],
+  }),
+  ...[0.3, 0.52].map((y, i) =>
+    box(0.52 + i * 0.16, 0.045, 0.38 + i * 0.11, { ...IRON, at: [0, y, 0] }),
+  ),
+  ...ring(9, 0.19).map(([x, z], i) =>
+    rock(0.12 + (i % 3) * 0.025, i + 2, {
+      ...(i % 4 === 1 ? MOLTEN : COAL),
+      at: [x * 1.25, 0.56 + (i % 2) * 0.05, z * 0.75],
+    }),
+  ),
+  rock(0.17, 5, { ...COAL, at: [0, 0.66, 0] }),
+  ...[-1, 1].flatMap((s) => [
+    limb(
+      [
+        [0.52, 0.17, s * 0.07],
+        [0, 0.24, s * 0.2],
+        [-0.78, 0.42, s * 0.24],
+      ],
+      0.032,
+      0.028,
+      TIMBER,
+    ),
+    drum(0.024, 0.024, 0.3, 8, { ...IRON, at: [-0.28, 0.12, s * 0.21] }),
+  ]),
+  hoop(0.16, 0.034, [0.52, 0.16, 0], IRON),
+  ...[0, 1, 2].map((i) =>
+    box(0.3, 0.03, 0.03, {
+      ...TIMBER,
+      at: [0.52, 0.16, 0],
+      turn: [0, 0, (i * Math.PI) / 3],
+    }),
+  ),
+]
 
 /** Une niche de feu dans un mur rond : l'ogive, son cadre, ses barreaux. */
 export const firebox = (w: number, h: number): BufferGeometry[] => [
@@ -554,7 +588,7 @@ export const forge = (): PropSet => ({
     ingots(),
     coalHeap(),
     quenchBarrel(),
-    anvilBlock(),
+    model(0.8, coalBarrow()),
     model(0.6, [
       crag(0.36, 4, {
         ...COAL,

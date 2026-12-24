@@ -60,6 +60,10 @@ export type Actor = {
   beam?: boolean
   /** Un fantôme : translucide, il paraît et s'efface sans changer de taille. */
   veiled?: boolean
+  /** Nuage ou fumée : des aplats, et le voile le troue au lieu de le pâlir. */
+  puff?: boolean
+  /** Une langue de feu, dessinée face à la caméra. */
+  flame?: boolean
   /** Une pièce du décor (roue, phare) : elle reste, même en mode léger. */
   fixture?: boolean
 }

@@ -146,18 +146,21 @@ function ClimbCamera({
 
 type Piece = { geometry: BufferGeometry; at: [number, number, number] }
 
-/** Où se dressent les hauteurs du lointain : [travers, fond, hauteur]. */
+/**
+ * Où se dressent les hauteurs du lointain : [travers, fond, hauteur]. À gauche,
+ * la place est laissée à la pièce maîtresse du biome, vers [-5.5, 4.7].
+ */
 const SPIRES = [
-  [-6.6, 4.6, 7],
+  [-9.3, 3.4, 8.5],
   [6.4, 5.4, 10.5],
-  [-9.6, 6.6, 13.5],
+  [-12, 6.6, 13.5],
   [9.8, 4, 6.5],
   [10.8, 8.2, 18],
-  [-6.2, 9, 20.5],
+  [-8.7, 9.6, 20.5],
   [6.3, 9.6, 26],
-  [-11.4, 9.4, 28],
+  [-12.4, 9.8, 28],
   [3.9, 10.6, 14.5],
-  [-4.2, 11, 32.5],
+  [-2.9, 11, 32.5],
 ] as const
 
 function Tower({

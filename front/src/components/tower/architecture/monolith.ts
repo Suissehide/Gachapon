@@ -1,6 +1,6 @@
 // La Tour de Monolithe : des visages de pierre empilés jusqu'au ciel. Les
 // runes s'y rallument, et un colosse veille au sommet.
-import { TorusGeometry } from 'three'
+import { type BufferGeometry, TorusGeometry } from 'three'
 
 import { crag, hewn } from '../../battle/grid/scenery/carving.ts'
 import { type Actor, circling } from '../../battle/grid/scenery/life.ts'
@@ -39,22 +39,35 @@ import {
   motes,
   mount,
   RIGHT_BAY,
+  rightOf,
   SPAN,
 } from './kit.ts'
+import { BRONZE, giantHand, gong, shrine, sunDisc } from './monolithParts.ts'
 
 const DRY = { color: '#b98a34', top: '#f2d878' }
 const LICHEN = { color: '#8a8a3a', top: '#dfd06a' }
 const EMBER_LEAF = { color: '#c9451f', top: '#ffa63c' }
 const GOLD_LEAF = { color: '#d98a1e', top: '#ffe06a' }
-const BRONZE = { color: '#8f5a26', top: '#f0bd64', skin: 'metal' as const }
 
 const COURSES = 4
 const COURSE = SPAN / COURSES
 
+const SAND = { color: '#a88452', top: '#f0d8a4', skin: 'stone' as const }
+const DUSK = { color: '#6a5c72', top: '#cbb8cc', skin: 'stone' as const }
+/** Les strates : la pierre d'un tronçon, celle de son filon, et où il passe. */
+const STRATA: readonly (readonly [Paint, Paint, number])[] = [
+  [TITAN, EARTH, 1],
+  [SAND, TITAN, 3],
+  [EARTH, SAND, 0],
+  [DUSK, EARTH, 2],
+]
+const DARKER = ['#66594f', '#94713f', '#84452a', '#594d62']
+
 /** Une assise de gros blocs, chacun un peu de travers. */
 const course = (k: number, row: number) => {
   const n = 11
-  const tint: Paint = row === 1 ? EARTH : TITAN
+  const [stone, accent, at] = STRATA[k % STRATA.length]
+  const tint: Paint = row === at ? accent : stone
   return ring(n, 1).flatMap(([, , a], i) => {
     if (Math.cos(a) < BACK) {
       return []
@@ -63,7 +76,8 @@ const course = (k: number, row: number) => {
     const out = (hash(seed, 1) - 0.5) * 0.14
     return hewn((TAU * RADIUS) / n - 0.05, COURSE - 0.05, 0.9, seed, {
       ...tint,
-      color: hash(seed, 2) > 0.7 ? '#66594f' : tint.color,
+      glow: 0.12,
+      color: hash(seed, 2) > 0.7 ? DARKER[k % STRATA.length] : tint.color,
     })
       .rotateY((hash(seed, 3) - 0.5) * 0.05)
       .translate(0, 0, RADIUS - 0.4 + out)
@@ -222,6 +236,63 @@ const orbit = (top: number): Actor[] => {
   ]
 }
 
+const mask = (k: number, size: number, seed: number) =>
+  [...titanHead(size, seed), ...regalia(size, k)].map((g) =>
+    g.translate(0, 0.02, 0.06),
+  )
+const LEFT_PIECES = [
+  (k: number) => mask(k, 1.12, k + 4),
+  () => gong(),
+  (k: number) => shrine(k),
+  (k: number) => tablet(k),
+] as const
+const RIGHT_PIECES = [
+  (k: number) => tablet(k + 2),
+  (k: number) => giantHand(k),
+  (k: number) => sunDisc(k),
+  (k: number) => mask(k + 5, 1.02, k + 11),
+] as const
+
+/** Ce qui court autour d'un tronçon : des runes, du bronze, des dents. */
+const frieze = (k: number): BufferGeometry[] => {
+  const y = COURSE * 2
+  const around = (n: number, build: (i: number) => BufferGeometry[]) =>
+    ring(n, 1, 0.1).flatMap(([, , a], i) =>
+      Math.cos(a) < -0.2 ? [] : mount(build(i), a, y, RADIUS + 0.06),
+    )
+  switch (k % 3) {
+    case 1:
+      return [
+        drum(RADIUS + 0.12, RADIUS + 0.12, 0.34, 48, {
+          ...EARTH,
+          at: [0, y, 0],
+        }),
+        ...[-0.2, 0.2].map((d) =>
+          drum(RADIUS + 0.16, RADIUS + 0.16, 0.06, 48, {
+            ...BRONZE,
+            at: [0, y + d, 0],
+          }),
+        ),
+        ...around(22, (i) => glyph(k + i, 0.095, [0, 0, 0.08])),
+      ]
+    case 2:
+      return around(18, (i) => [
+        hewn(0.44, 0.3, 0.42, k + i, {
+          ...(i % 2 ? TITAN : EARTH),
+          at: [0, 0, 0.06],
+        }),
+        drum(0.075, 0.075, 0.05, 6, {
+          ...BRONZE,
+          flat: true,
+          turn: [Math.PI / 2, 0, 0],
+          at: [0, 0, 0.28],
+        }),
+      ])
+    default:
+      return []
+  }
+}
+
 export const monolithTower: Architecture = {
   storey: (k) => [
     drum(RADIUS - 0.2, RADIUS - 0.2, SPAN, 24, {
@@ -229,25 +300,10 @@ export const monolithTower: Architecture = {
       at: [0, SPAN / 2, 0],
     }),
     ...Array.from({ length: COURSES }, (_, row) => course(k, row)).flat(),
-    ...mount(
-      k % 2
-        ? tablet(k)
-        : [...titanHead(1.12, k + 4), ...regalia(1.12, k)].map((g) =>
-            g.translate(0, 0, 0.06),
-          ),
-      LEFT_BAY.angle,
-      LEFT_BAY.y,
-    ),
+    ...frieze(k),
+    ...mount(LEFT_PIECES[k % 4](k), LEFT_BAY.angle, LEFT_BAY.y),
     ...(k > 0
-      ? mount(
-          k % 2
-            ? [...titanHead(1.02, k + 11), ...regalia(1.02, k + 5)].map((g) =>
-                g.translate(0, 0.1, 0.06),
-              )
-            : tablet(k + 2),
-          RIGHT_BAY.angle,
-          RIGHT_BAY.y,
-        )
+      ? mount(RIGHT_PIECES[rightOf(k)](k), RIGHT_BAY.angle, RIGHT_BAY.y)
       : []),
     ...mount(
       ledgeMaple(k % 2 ? GOLD_LEAF : EMBER_LEAF, k + 2),
