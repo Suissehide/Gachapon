@@ -558,3 +558,198 @@ export const isles = (world: World): Actor[] => {
     },
   ]
 }
+
+// ── Forge : des salamandres qui se chauffent, puis filent ────────────────────
+
+const salamander = () => {
+  const skin = { color: '#2a2228', top: '#5d4a4c' }
+  const hot = { color: '#ff7a1e', top: '#ffd66a', glow: 0.75 }
+  return [
+    limb(
+      [
+        [0.03, 0.07, 0.17],
+        [-0.02, 0.08, 0],
+        [0.03, 0.07, -0.17],
+      ],
+      0.062,
+      0.055,
+      skin,
+    ),
+    limb(
+      [
+        [0.03, 0.07, -0.16],
+        [0.09, 0.06, -0.32],
+        [-0.02, 0.06, -0.45],
+        [0.03, 0.1, -0.56],
+      ],
+      0.05,
+      0.012,
+      skin,
+    ),
+    blob(
+      0.075,
+      1,
+      0,
+      { ...skin, at: [0.03, 0.09, 0.24], size: [1, 0.72, 1.25] },
+      3,
+    ),
+    ...[-1, 1].flatMap((s) => [
+      blob(0.017, 1, 0, { ...hot, at: [0.03 + s * 0.045, 0.125, 0.27] }, 2),
+      ...[0.12, -0.12].map((z) =>
+        limb(
+          [
+            [s * 0.03, 0.07, z],
+            [s * 0.12, 0.075, z + 0.03],
+            [s * 0.15, 0.01, z + 0.06],
+          ],
+          0.022,
+          0.015,
+          skin,
+        ),
+      ),
+    ]),
+    // Les taches de braise, le long du dos.
+    ...[0.15, 0.07, -0.01, -0.09, -0.17, -0.27].map((z, i) =>
+      blob(
+        0.026 - i * 0.002,
+        1,
+        0,
+        { ...hot, at: [i % 2 ? 0.025 : -0.005, 0.127 - i * 0.004, z] },
+        2,
+      ),
+    ),
+    blob(
+      0.045,
+      2,
+      0.1,
+      { ...hot, glow: 1, at: [0.03, 0.15, -0.57], size: [0.8, 1.5, 0.8] },
+      2,
+    ),
+  ]
+}
+
+export const salamanders = (world: World): Actor[] => {
+  const spots = spotsOf(world, 5, false, { near: 0.5, far: 4, height: 0.2 })
+  return [
+    {
+      id: 'salamander',
+      count: spots.length,
+      parts: [{ geometry: once('salamander', salamander) }],
+      pose: (i, t, out) => {
+        const [x, z] = spots[i]
+        // Elle file d'un trait, s'arrête, puis repart dans l'autre sens.
+        const lap = t / (5 + (i % 3)) + i * 0.4
+        const dash = smooth(0.62, 0.8, fract(lap))
+        const back = Math.floor(lap) % 2
+        const yaw = i * 1.9 + back * Math.PI
+        const along = (dash - 0.5) * (back ? -0.9 : 0.9)
+        out.x = x + Math.sin(i * 1.9) * along
+        out.z = z + Math.cos(i * 1.9) * along
+        out.y = world.ground(out.x, out.z)
+        const turned = smooth(0, 0.12, fract(lap))
+        out.yaw =
+          yaw -
+          (1 - turned) * Math.PI +
+          Math.sin(t * 22) * 0.16 * Math.sin(dash * Math.PI)
+        out.size = 1.25
+      },
+    },
+  ]
+}
+
+// ── Canopée : des abeilles ───────────────────────────────────────────────────
+
+const bee = () => [
+  blob(
+    0.062,
+    1,
+    0,
+    { color: '#eda51f', top: '#ffe06a', size: [0.95, 0.92, 1.35] },
+    4,
+  ),
+  ...[-0.035, 0.012, 0.055].map((z) =>
+    drum(0.058, 0.058, 0.018, 16, {
+      color: '#33241c',
+      at: [0, 0, z - 0.012],
+      turn: [Math.PI / 2, 0, 0],
+      size: [1.02, 1, 1],
+    }),
+  ),
+  blob(
+    0.042,
+    1,
+    0,
+    { color: '#33241c', top: '#5b4332', at: [0, 0.008, 0.095] },
+    3,
+  ),
+  cone(0.012, 0.04, 6, {
+    color: '#33241c',
+    at: [0, 0, -0.095],
+    turn: [-Math.PI / 2, 0, 0],
+  }),
+  ...[-1, 1].flatMap((s) => [
+    blob(0.013, 1, 0, { color: '#ffffff', at: [s * 0.024, 0.02, 0.126] }, 1),
+    limb(
+      [
+        [s * 0.012, 0.04, 0.11],
+        [s * 0.024, 0.075, 0.14],
+        [s * 0.034, 0.08, 0.165],
+      ],
+      0.004,
+      0.003,
+      { color: '#33241c' },
+    ),
+  ]),
+]
+
+const beeWing = (side: 1 | -1) => () => [
+  blob(
+    0.05,
+    1,
+    0,
+    {
+      color: '#dff3ff',
+      top: '#ffffff',
+      glow: 0.2,
+      at: [side * 0.065, 0.055, -0.005],
+      size: [1.35, 0.1, 0.72],
+      turn: [0, side * 0.35, 0],
+    },
+    2,
+  ),
+]
+
+export const bees = (world: World): Actor[] => {
+  const spots = spotsOf(world, 9, false, { near: 0.7, far: 4 })
+  return [
+    {
+      id: 'bee',
+      count: spots.length,
+      parts: [
+        { geometry: once('bee', bee) },
+        ...([1, -1] as const).map((side) => ({
+          geometry: once(`bee-wing${side}`, beeWing(side)),
+          wing: side,
+        })),
+      ],
+      pose: (i, t, out) => {
+        const [x, z] = spots[i]
+        const s = i * 3.7
+        // Un huit paresseux d'une fleur à l'autre.
+        const at = (w: number) => [
+          Math.sin(w * 0.8 + s) * 0.75,
+          Math.sin(w * 1.6 + s * 2) * 0.45,
+        ]
+        const [dx, dz] = at(t)
+        const [nx, nz] = at(t + 0.12)
+        out.x = x + dx
+        out.z = z + dz
+        out.y = 0.55 + Math.sin(t * 1.3 + s) * 0.2 + Math.sin(t * 7 + s) * 0.03
+        out.yaw = Math.atan2(nx - dx, nz - dz)
+        out.pitch = 0.15
+        out.flap = 0.35 + Math.sin(t * 46 + s) * 0.6
+        out.size = 1.15
+      },
+    },
+  ]
+}

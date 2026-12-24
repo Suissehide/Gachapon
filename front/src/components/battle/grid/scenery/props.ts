@@ -5,10 +5,14 @@ import type { ThemeId } from '../boardThemes.ts'
 import { modelAt } from './modeling.ts'
 import { abyss } from './props/abyss.ts'
 import { BLOCKERS } from './props/blockers.ts'
+import { canopy } from './props/canopy.ts'
 import { crystal } from './props/crystal.ts'
 import { forest } from './props/forest.ts'
+import { forge } from './props/forge.ts'
+import { harbor } from './props/harbor.ts'
 import { lava } from './props/lava.ts'
 import { meadow } from './props/meadow.ts'
+import { monolith } from './props/monolith.ts'
 import { sanctuary } from './props/sanctuary.ts'
 import { sand } from './props/sand.ts'
 import { shadow } from './props/shadow.ts'
@@ -35,6 +39,10 @@ const BUILDERS: Record<ThemeId, () => PropSet> = {
   storm,
   sanctuary,
   throne,
+  forge,
+  harbor,
+  canopy,
+  monolith,
 }
 
 const blockers = new Map<ThemeId, PropModel[]>()

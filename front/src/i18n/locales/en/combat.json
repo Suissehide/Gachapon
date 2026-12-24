@@ -136,8 +136,6 @@
     "subtitle": "Climb the floors to raise the rarity odds of the pieces you get.",
     "loading": "Loading…",
     "loadError": "Couldn't load the towers.",
-    "unlocksSlot": "Unlocks \"{{slot}}\" pieces",
-    "floorProgress": "Floor {{current}} / {{total}}",
     "teamLoadError": "Couldn't load the team",
     "noTeam": "No team"
   },
@@ -151,10 +149,14 @@
     "loadError": "Couldn't load this tower.",
     "backToTowers": "Back to the towers",
     "resultTitle": "Battle result",
-    "floorLabel": {
-      "fight": "Fight",
-      "farm": "Farm",
-      "redo": "Redo"
+    "climb": {
+      "floors": "Floor {{current}}/{{total}}",
+      "floor": "Floor {{floor}}",
+      "goTo": "Go to floor {{floor}}",
+      "mine": "My floor: {{floor}}",
+      "towers": "Switch tower",
+      "rail": "Floors",
+      "slot": "“{{slot}}” gear"
     }
   },
   "battle": {

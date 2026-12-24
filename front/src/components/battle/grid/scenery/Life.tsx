@@ -2,7 +2,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import {
-  AdditiveBlending,
   Color,
   DoubleSide,
   InstancedBufferAttribute,
@@ -36,6 +35,28 @@ const pose: Pose = {
   veil: 1,
 }
 
+/**
+ * Un rayon de lumière. Le noir de ses sommets est ce qui n'éclaire pas : il
+ * devient de la transparence, et la teinte se voit même sur un ciel clair.
+ */
+function lightMaterial(): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+  })
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      float lit = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b);
+      diffuseColor = vec4(diffuseColor.rgb / max(lit, 1e-4), min(1.0, lit * 1.5));`,
+    )
+  }
+  return material
+}
+
 export function Actors({ actors }: { actors: Actor[] }) {
   const { painted, ghostly, light } = useMemo(
     () => ({
@@ -46,13 +67,7 @@ export function Actors({ actors }: { actors: Actor[] }) {
         painted: true,
         veiled: true,
       }),
-      light: new MeshBasicMaterial({
-        vertexColors: true,
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        side: DoubleSide,
-      }),
+      light: lightMaterial(),
     }),
     [],
   )

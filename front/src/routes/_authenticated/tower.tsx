@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, Flame, Swords } from 'lucide-react'
+import { ArrowRight, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -14,7 +14,7 @@ import {
 import { InfoButton } from '../../components/shared/InfoButton.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
-import { Card, CardTitle } from '../../components/ui/card.tsx'
+import { CardTitle } from '../../components/ui/card.tsx'
 import { ELEMENT_COLOR, ELEMENT_ICON } from '../../constants/card.constant.ts'
 import { towerTeamKey } from '../../constants/combatTeam.constant.ts'
 import { useAllCombatTeams } from '../../queries/useCombatTeam.ts'
@@ -24,6 +24,12 @@ export const Route = createFileRoute('/_authenticated/tower')({
   component: TowerListPage,
 })
 
+/** Le sommet de chaque tour, par décor : rendus de `ClimbScene`. */
+const TOWER_VIEWS = import.meta.glob<string>(
+  '../../assets/images/towers/*.webp',
+  { eager: true, query: '?url', import: 'default' },
+)
+
 function TowerListPage() {
   const { t } = useTranslation('combat')
   const towers = useTowers()
@@ -31,7 +37,7 @@ function TowerListPage() {
   const [elementsOpen, setElementsOpen] = useState(false)
 
   return (
-    <PageShell>
+    <PageShell width="wide">
       <PageHeader
         breadcrumbs={[
           { label: 'Gachapon', to: '/play' },
@@ -59,7 +65,7 @@ function TowerListPage() {
           {t('combat:towerList.loadError')}
         </p>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(towers.data?.towers ?? []).map((tower) => (
             <TowerCard
               key={tower.element}
@@ -90,7 +96,7 @@ function TowerCard({
   teamError?: boolean
 }) {
   const { t } = useTranslation('combat')
-  const ElementIcon = ELEMENT_ICON[tower.element] ?? Flame
+  const ElementIcon = ELEMENT_ICON[tower.element]
   const SlotIcon = SLOT_ICONS[tower.slot]
   const percent = Math.min((tower.highestFloor / tower.totalFloors) * 100, 100)
 
@@ -100,35 +106,40 @@ function TowerCard({
       // URL en minuscules : /tower/nature se lit mieux que /tower/NATURE.
       // La page remet en majuscules pour l'API, dont l'enum l'exige.
       params={{ element: tower.element.toLowerCase() }}
-      className="block"
+      className="group flex h-full overflow-hidden rounded-3xl bg-card shadow-lg transition-[translate,box-shadow] outline-none hover:-translate-y-1 hover:shadow-xl focus-visible:ring-3 focus-visible:ring-info motion-reduce:transition-none sm:flex-col"
     >
-      <Card className="cursor-pointer p-5 transition-transform hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(27,23,38,0.22)]">
-        <div className="flex items-center gap-3">
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
-            style={{ backgroundColor: ELEMENT_COLOR[tower.element] }}
-          >
-            <ElementIcon className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <CardTitle className="text-lg">{tower.name}</CardTitle>
-            <p className="flex items-center gap-1 text-xs text-text-light">
-              <SlotIcon className="h-3.5 w-3.5" />
-              {t('combat:towerList.unlocksSlot', {
-                slot: SLOT_LABELS[tower.slot],
-              })}
-            </p>
-          </div>
-        </div>
+      <div className="relative w-32 shrink-0 overflow-hidden sm:h-56 sm:w-full lg:h-[clamp(240px,calc(100dvh-560px),460px)]">
+        <img
+          src={TOWER_VIEWS[`../../assets/images/towers/${tower.theme}.webp`]}
+          alt=""
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+        />
+        <span
+          className="absolute top-3 left-3 grid h-10 w-10 place-items-center rounded-xl text-white shadow-lg"
+          style={{ backgroundColor: ELEMENT_COLOR[tower.element] }}
+        >
+          <ElementIcon className="h-5 w-5" />
+        </span>
+      </div>
 
-        <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col p-4">
+        <CardTitle className="text-lg">{tower.name}</CardTitle>
+        <p className="mt-0.5 flex items-center gap-1 text-xs text-text-light">
+          <SlotIcon className="h-3.5 w-3.5 shrink-0" />
+          {t('combat:towerFloors.climb.slot', {
+            slot: SLOT_LABELS[tower.slot],
+          })}
+        </p>
+
+        <div className="mt-3 flex items-center justify-between gap-2">
           <span className="font-mono text-sm text-text-light">
-            {t('combat:towerList.floorProgress', {
+            {t('combat:towerFloors.climb.floors', {
               current: tower.highestFloor,
               total: tower.totalFloors,
             })}
           </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-text-light" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-text-light transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
@@ -139,24 +150,25 @@ function TowerCard({
 
         {/* L'équipe qui monte CETTE tour — d'un coup d'œil, on voit laquelle est
             contre-pickée et laquelle suit encore la campagne. */}
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        <div className="mt-3 border-t border-border pt-3">
           {teamLoading ? (
-            <div className="flex flex-wrap gap-1.5">
-              {[0, 1, 2].map((i) => (
+            <div className="grid grid-cols-5 gap-1">
+              {[0, 1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="aspect-[2/3] w-[72px] animate-pulse rounded-md bg-border"
+                  className="aspect-[2/3] animate-pulse rounded-md bg-border"
                 />
               ))}
             </div>
           ) : teamView && teamView.team.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-5 gap-1">
               {teamView.team.map((unit) => (
                 <MiniCard
                   key={unit.userCardId}
                   unit={unit}
-                  width="w-[72px]"
+                  width="w-full"
                   showName={false}
+                  bare
                 />
               ))}
             </div>
@@ -170,7 +182,7 @@ function TowerCard({
             </span>
           )}
         </div>
-      </Card>
+      </div>
     </Link>
   )
 }

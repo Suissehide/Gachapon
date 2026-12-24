@@ -21,12 +21,14 @@ import { hash, seeded } from './noise.ts'
 import { distanceTo, type Ground, LIQUID_TOP, type Spot } from './terrain.ts'
 import { type CoursePoint, traceOf } from './waters.ts'
 import {
+  bees,
   deer,
   dragonflies,
   frogs,
   isles,
   jellyfish,
   koi,
+  salamanders,
   shoals,
 } from './wildlife.ts'
 
@@ -1212,6 +1214,41 @@ const LIFE: Record<ThemeId, (world: World) => Actor[]> = {
     ),
   ],
   throne: isles,
+  forge: (w) => [...bubbles(w), ...salamanders(w)],
+  harbor: (w) => [
+    ...dolphins(w),
+    flock(
+      w,
+      {
+        body: { color: '#e6ebee', top: '#ffffff' },
+        wing: { color: '#aebcc6', top: '#e8eef2' },
+        beak: '#f0a030',
+        tip: '#2b3038',
+        belly: '#ffffff',
+        span: 0.58,
+      },
+      'seagull',
+    ),
+  ],
+  canopy: (w) => [
+    ...bees(w),
+    ...butterflies(w, [
+      ['#e0568c', '#ffc9de'],
+      ['#e8a52c', '#fff0a4'],
+    ]),
+    ...leaves(w, [
+      ['#6fae3a', '#e0f58a'],
+      ['#e8a52c', '#ffe58a'],
+    ]),
+  ],
+  monolith: (w) => [
+    ...leaves(w, [
+      ['#d2541e', '#ffb04a'],
+      ['#d98a1e', '#ffe06a'],
+      ['#a82f2a', '#f0805a'],
+    ]),
+    ...butterflies(w, [['#17a898', '#b9fff0']]),
+  ],
 }
 
 export const lifeOf = (world: World): Actor[] => LIFE[world.theme.id](world)

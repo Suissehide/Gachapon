@@ -84,6 +84,10 @@ export type BoardTheme =
   | 'storm'
   | 'sanctuary'
   | 'throne'
+  | 'forge'
+  | 'harbor'
+  | 'canopy'
+  | 'monolith'
 
 /** Le décor de chaque chapitre, du premier au dernier. */
 const CHAPTER_THEMES: readonly BoardTheme[] = [
@@ -110,10 +114,10 @@ const CHAPTER_THEMES: readonly BoardTheme[] = [
 ]
 
 const TOWER_THEMES: Record<TowerElement, BoardTheme> = {
-  FIRE: 'lava',
-  WATER: 'water',
-  NATURE: 'meadow',
-  EARTH: 'stone',
+  FIRE: 'forge',
+  WATER: 'harbor',
+  NATURE: 'canopy',
+  EARTH: 'monolith',
 }
 
 export const campaignTheme = (chapter: number): BoardTheme =>

@@ -50,6 +50,8 @@ export type PropSet = {
   shore?: PropModel[]
   /** Sur l'eau : nénuphars. */
   afloat?: PropModel[]
+  /** En pleine mer : combien d'essais pour ce qui flotte au large. */
+  afloatTries?: number
   /** Un pont en travers de la rivière, long de `BRIDGE_SPAN`. */
   bridge?: PropModel
   /** La pièce maîtresse, posée dans un angle libre. */

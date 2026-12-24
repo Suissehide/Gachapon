@@ -1,12 +1,4 @@
-import {
-  ArrowLeft,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Crown,
-  Lock,
-  Swords,
-} from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   lazy,
   Suspense,
@@ -26,7 +18,7 @@ import type {
 } from '../../api/campaign.api.ts'
 import { useElementSize } from '../../hooks/useElementSize.ts'
 import { cn } from '../../libs/utils.ts'
-import { MiniBoard } from '../battle/MiniBoard.tsx'
+import { MapPin, type PinState } from '../battle/MapPin.tsx'
 import { Button } from '../ui/button.tsx'
 import { BiomeImage } from './BiomeImage.tsx'
 import {
@@ -240,50 +232,6 @@ function ChapterArrow({
   )
 }
 
-type PinState = CampaignStage['status'] | 'wanderer'
-
-const PIN: Record<PinState, { card: string; arrow: string; board: string }> = {
-  cleared: { card: 'bg-card text-text', arrow: 'bg-card', board: '' },
-  current: {
-    card: 'bg-primary text-white',
-    arrow: 'bg-primary',
-    board: 'bg-card',
-  },
-  wanderer: {
-    card: 'bg-currency-energy text-white',
-    arrow: 'bg-currency-energy',
-    board: 'bg-card',
-  },
-  locked: {
-    card: 'bg-card/80 text-text-light',
-    arrow: 'bg-card/80',
-    board: 'opacity-60 grayscale',
-  },
-}
-const PIN_ICON = {
-  cleared: Check,
-  current: Swords,
-  wanderer: Swords,
-  locked: Lock,
-} as const
-
-function PinLabel({ stage, state }: { stage: CampaignStage; state: PinState }) {
-  const boss = stage.isBoss && state !== 'wanderer'
-  const Icon = boss ? Crown : PIN_ICON[state]
-  return (
-    <span className="flex items-center justify-center gap-1 font-display text-[13px] leading-none font-extrabold sm:text-sm">
-      {stage.label}
-      <Icon
-        className={cn(
-          'h-3.5 w-3.5',
-          state === 'cleared' && (boss ? 'text-warning' : 'text-success'),
-        )}
-        strokeWidth={2.75}
-      />
-    </span>
-  )
-}
-
 function usePinName(stage: CampaignStage, state: PinState, boardId: string) {
   const { t, i18n } = useTranslation(['combat', 'wanderer'])
   const boardKey = `combat:grid.board.${boardId}.name`
@@ -299,7 +247,7 @@ function usePinName(stage: CampaignStage, state: PinState, boardId: string) {
     .join(', ')
 }
 
-/** L'étiquette d'un niveau, plantée sur sa case : sa grille et son numéro. */
+/** L'étiquette d'un niveau : sa grille et son numéro. */
 function LevelPin({
   stage,
   spot,
@@ -313,67 +261,16 @@ function LevelPin({
 }) {
   const state: PinState = wanderer ? 'wanderer' : stage.status
   const boardId = wanderer?.boardId ?? stage.boardId
-  const name = usePinName(stage, state, boardId)
-  const locked = state === 'locked'
-  const look = PIN[state]
   return (
-    <li
-      className="absolute -translate-x-1/2 -translate-y-full"
-      // Un niveau plus bas à l'écran est devant.
-      style={{ left: spot.x, top: spot.y, zIndex: Math.round(spot.y) }}
-    >
-      <button
-        type="button"
-        onClick={onOpen}
-        disabled={locked}
-        aria-label={name}
-        aria-current={state === 'current' ? 'step' : undefined}
-        className={cn(
-          'group flex flex-col items-center transition-transform outline-none motion-reduce:transition-none',
-          locked
-            ? 'cursor-not-allowed'
-            : 'cursor-pointer hover:-translate-y-1.5 focus-visible:-translate-y-1.5',
-        )}
-      >
-        <span
-          className={cn(
-            'relative flex flex-col gap-1 rounded-2xl px-2 pt-1.5 pb-2 shadow-[0_5px_9px_rgba(27,23,38,0.32)] group-focus-visible:ring-3 group-focus-visible:ring-info',
-            look.card,
-          )}
-        >
-          {(state === 'current' || state === 'wanderer') && (
-            <span
-              className={cn(
-                'absolute inset-0 -z-10 animate-ping rounded-2xl opacity-50 [animation-duration:2.2s] motion-reduce:animate-none',
-                look.arrow,
-              )}
-            />
-          )}
-          <span
-            className={cn(
-              'grid h-9 w-15 place-items-center overflow-hidden rounded-[10px] sm:h-12 sm:w-20',
-              look.board,
-            )}
-          >
-            {wanderer?.imageUrl ? (
-              <img
-                src={wanderer.imageUrl}
-                alt=""
-                className="h-full w-full object-cover object-top"
-              />
-            ) : (
-              <MiniBoard boardId={boardId} className="h-full w-full" />
-            )}
-          </span>
-          <PinLabel stage={stage} state={state} />
-        </span>
-        <span
-          className={cn(
-            '-mt-px h-2 w-3.5 [clip-path:polygon(0_0,100%_0,50%_100%)]',
-            look.arrow,
-          )}
-        />
-      </button>
-    </li>
+    <MapPin
+      state={state}
+      spot={spot}
+      label={stage.label}
+      isBoss={stage.isBoss}
+      boardId={boardId}
+      imageUrl={wanderer?.imageUrl}
+      name={usePinName(stage, state, boardId)}
+      onOpen={onOpen}
+    />
   )
 }

@@ -38,6 +38,16 @@ import {
   ruinedWall,
 } from './blockers/ruins.ts'
 import {
+  bellBuoy,
+  crystalLens,
+  honeyHive,
+  hornedAnvil,
+  mossSnail,
+  runeArch,
+  smithHearth,
+  titanHand,
+} from './blockers/towers.ts'
+import {
   brokenObelisk,
   cargo,
   emberRock,
@@ -62,4 +72,8 @@ export const BLOCKERS: Record<ThemeId, () => PropModel[]> = {
   storm: () => [thunderstone(), stormCoil()],
   sanctuary: () => [bellShrine(), sacredPine()],
   throne: () => [armillary(), wingedStele()],
+  forge: () => [hornedAnvil(), smithHearth()],
+  harbor: () => [bellBuoy(), crystalLens()],
+  canopy: () => [honeyHive(), mossSnail()],
+  monolith: () => [titanHand(), runeArch()],
 }

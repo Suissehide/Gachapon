@@ -71,8 +71,8 @@ describe('plateau d’un combat', () => {
     expect(campaignTheme(10)).toBe('sand')
     expect(campaignTheme(19)).toBe('shadow')
     expect(new Set(Array.from({ length: 20 }, (_, i) => campaignTheme(i + 1))).size).toBe(14)
-    expect(towerTheme('FIRE')).toBe('lava')
-    expect(towerTheme('WATER')).toBe('water')
+    expect(towerTheme('FIRE')).toBe('forge')
+    expect(towerTheme('WATER')).toBe('harbor')
   })
 
   it('la vue d’un plateau donne de quoi le dessiner et y placer', () => {

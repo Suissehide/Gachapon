@@ -179,6 +179,9 @@ export function plant(
   if (theme.waters) {
     soak(props.shore, [0.02, 0.2], 1500, 0.3)
     soak(props.afloat, [-1.1, -0.45], 260, 0.42)
+  } else {
+    // En pleine mer, le fond est plus bas : des barques, au large.
+    soak(props.afloat, [-1.7, -0.7], (props.afloatTries ?? 0) * share, 1.2)
   }
 
   sow(props.tall, Math.round(theme.woods * share), 0.62)

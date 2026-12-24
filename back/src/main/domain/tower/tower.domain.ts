@@ -45,6 +45,7 @@ import {
 import { buildPlayerGridUnits } from '../combat/grid/player-units'
 import { effectiveSweepCost } from '../combat-points/combat-points.tx'
 import {
+  type BoardTheme,
   type BoardView,
   boardView,
   towerBoard,
@@ -191,6 +192,8 @@ export interface TowerFloorView {
 export interface TowerView {
   element: TowerElement
   name: string
+  /** Le décor de ses combats, voir `encounter-boards.ts`. */
+  theme: BoardTheme
   highestFloor: number
   floors: TowerFloorView[]
 }
@@ -198,6 +201,8 @@ export interface TowerView {
 export interface TowerSummary {
   element: TowerElement
   name: string
+  /** Le décor de ses combats, voir `encounter-boards.ts`. */
+  theme: BoardTheme
   highestFloor: number
   totalFloors: number
 }
@@ -259,6 +264,7 @@ export class TowerDomain {
     return TOWER_ELEMENTS.map((element) => ({
       element,
       name: towerName(element),
+      theme: towerTheme(element),
       highestFloor: byElement.get(element) ?? 0,
       totalFloors: TOWER_FLOOR_COUNT,
     }))
@@ -339,6 +345,7 @@ export class TowerDomain {
     return {
       element,
       name: towerName(element),
+      theme: towerTheme(element),
       highestFloor,
       floors: floorViews,
     }

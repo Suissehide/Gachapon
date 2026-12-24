@@ -1,9 +1,14 @@
 import {
+  AddEquation,
   Color,
+  CustomBlending,
   MeshStandardMaterial,
+  OneFactor,
   ShaderMaterial,
+  SrcAlphaFactor,
   UniformsLib,
   UniformsUtils,
+  ZeroFactor,
 } from 'three'
 
 import { noiseTexture } from './noise.ts'
@@ -249,6 +254,20 @@ export function groundedMaterial(
     `grounded-${grain}-${scale}-${sway}-${painted}-${afloat}-${molten}-${etched}-${caustics}-${veiled}-${rock ? `${rock.level}-${rock.glow}` : ''}`
   return material
 }
+
+/**
+ * Une lumière qui s'ajoute au décor sans toucher à l'opacité du canevas : là
+ * où la page se voit au travers, elle l'éclaire aussi. `AdditiveBlending` la
+ * noircirait.
+ */
+export const LIGHT_BLENDING = {
+  blending: CustomBlending,
+  blendEquation: AddEquation,
+  blendSrc: SrcAlphaFactor,
+  blendDst: OneFactor,
+  blendSrcAlpha: ZeroFactor,
+  blendDstAlpha: OneFactor,
+} as const
 
 export type LiquidKind = 'water' | 'lava' | 'ice' | 'void' | 'mist'
 

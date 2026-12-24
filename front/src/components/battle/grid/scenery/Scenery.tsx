@@ -3,7 +3,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
-  AdditiveBlending,
   BufferGeometry,
   Color,
   type DirectionalLight,
@@ -23,6 +22,7 @@ import { Actors, Life, Mist } from './Life.tsx'
 import { landmarkSpot, type Planting, plant } from './layout.ts'
 import {
   groundedMaterial,
+  LIGHT_BLENDING,
   liquidMaterial,
   sceneClouds,
   sceneTime,
@@ -41,6 +41,9 @@ import {
 /** Profondeur du plateau vu de la caméra, là où la brume peut commencer. */
 const HAZE_START = 74
 
+type Vec3 = [number, number, number]
+const SUN: Vec3 = [-9, 15, 1]
+
 /** Part du retard que l'horloge du décor rattrape à chaque image. */
 const CATCH_UP = 0.2
 
@@ -53,6 +56,7 @@ export function Scenery({
   land,
   holes,
   reach,
+  vista,
 }: {
   board: GridBoard
   theme: BoardTheme
@@ -62,6 +66,11 @@ export function Scenery({
   holes: Spot[]
   /** Rayon du terrain. */
   reach: number
+  /**
+   * Pour une scène plus haute que large : où la brume avale le sol, et le recul
+   * du soleil, qui doit rester au-dessus de tout. À garder stable.
+   */
+  vista?: { fog: readonly [number, number]; sun: number }
 }) {
   const lite = useMemo(isLite, [])
   const scene = useMemo(() => {
@@ -161,12 +170,16 @@ export function Scenery({
     <>
       <fog
         attach="fog"
-        args={[theme.haze, HAZE_START + reach, HAZE_START + reach + 30]}
+        args={[
+          theme.haze,
+          ...(vista?.fog ??
+            ([HAZE_START + reach, HAZE_START + reach + 30] as const)),
+        ]}
       />
       <hemisphereLight args={[sky.above, sky.below, sky.power]} />
       <directionalLight
         ref={sunlight}
-        position={[-9, 15, 1]}
+        position={SUN.map((v) => v * (vista?.sun ?? 1)) as Vec3}
         color={sun.color}
         intensity={sun.power}
         castShadow
@@ -276,7 +289,7 @@ function Particles({ theme, reach }: { theme: BoardTheme; reach: number }) {
     const material = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: motes.glow ? AdditiveBlending : NormalBlending,
+      ...(motes.glow ? LIGHT_BLENDING : { blending: NormalBlending }),
       uniforms: {
         uColor: { value: new Color(motes.color) },
         uScale: { value: 1 },
