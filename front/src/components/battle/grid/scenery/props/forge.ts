@@ -80,6 +80,71 @@ export const brickRound = (
   })
 }
 
+type Flue = {
+  /** Rayon du conduit, et du rebord qui le coiffe. */
+  r: number
+  lip: number
+  /** Dessus du rebord, et son épaisseur. */
+  y: number
+  tall: number
+  /** Du rebord au lit de braises. */
+  depth: number
+  p?: Paint
+}
+
+/** Une bouche de cheminée : un rebord, un conduit creux, des braises au fond. */
+export const flue = ({ r, lip, y, tall, depth, p = IRON }: Flue) => {
+  const sides = isFine() ? 44 : 20
+  /** Une bande tournée ; du bas vers le haut, elle regarde dehors. */
+  const band = (from: Vector2, to: Vector2, tint: Paint) =>
+    paint(
+      new LatheGeometry([from, from.clone().lerp(to, 0.5), to], sides),
+      tint,
+    )
+  const bed = r * 0.9
+  const coals = Math.round((isFine() ? 13 : 8) + r * (isFine() ? 13 : 5))
+  const size = 0.1 * r + 0.045
+  return [
+    band(new Vector2(lip * 0.93, y - tall), new Vector2(lip, y - 0.03), p),
+    band(new Vector2(lip, y - 0.03), new Vector2(lip - 0.04, y), p),
+    band(new Vector2(lip - 0.04, y), new Vector2(r, y), {
+      ...p,
+      color: p.top ?? p.color,
+    }),
+    // Le conduit : noir de suie en haut, rougi par le feu en bas.
+    band(new Vector2(r, y), new Vector2(r * 0.97, y - depth * 0.45), {
+      color: '#4a2019',
+      top: '#241a1d',
+    }),
+    band(
+      new Vector2(r * 0.97, y - depth * 0.45),
+      new Vector2(bed, y - depth - 0.05),
+      { color: '#e0521c', top: '#4a2019', glow: 0.25 },
+    ),
+    drum(bed, bed, 0.04, sides, {
+      color: '#c23a12',
+      glow: 0.45,
+      at: [0, y - depth, 0],
+    }),
+    // Les charbons, serrés ; un sur trois est encore ardent.
+    ...Array.from({ length: coals }, (_, i) => {
+      const a = i * 2.39996
+      const far = Math.sqrt((i + 0.5) / coals) * (bed - size * 0.6)
+      return blob(
+        size * (0.8 + hash(i, 3) * 0.55),
+        i,
+        0.16,
+        {
+          ...(i % 3 === 1 ? MOLTEN : { color: '#1f1a20', top: '#4d4048' }),
+          at: [Math.sin(a) * far, y - depth + size * 0.35, Math.cos(a) * far],
+          size: [1.15, 0.75, 1],
+        },
+        2,
+      )
+    }),
+  ]
+}
+
 /** Une roue dentée, à plat : couronne, dents, rayons, moyeu. */
 export const gear = (r: number, thick: number, p: Paint): BufferGeometry[] => {
   const teeth = Math.round(r * 14 + 4)
@@ -144,15 +209,7 @@ const chimney = (h: number): PropModel =>
     brickRound((y) => 0.44 - (y / h) * 0.12, h),
     ...strap(0.44, 0.75),
     ...strap(0.36, h * 0.72),
-    drum(0.4, 0.34, 0.14, 20, { ...BRICK, at: [0, h + 0.02, 0] }),
-    drum(0.45, 0.42, 0.1, 20, { ...IRON, at: [0, h + 0.13, 0] }),
-    blob(
-      0.27,
-      2,
-      0.1,
-      { ...MOLTEN, at: [0, h + 0.12, 0], size: [1, 0.5, 1] },
-      3,
-    ),
+    ...flue({ r: 0.3, lip: 0.45, y: h + 0.18, tall: 0.24, depth: 0.32 }),
     ...ring(5, 0.55, 0.6).map(([x, z], i) =>
       rock(0.12 + (i % 2) * 0.05, i, { ...COAL, at: [x, 0, z] }),
     ),
@@ -460,29 +517,27 @@ const blastFurnace = (): PropModel => {
     [
       drum(1.85, 1.95, 0.28, 32, { ...COAL, at: [0, 0.02, 0] }),
       brickRound((y) => belly(y) + 0.03, FURNACE, 0.14),
-      ...[0.42, 1.55, 2.5, 3.3].flatMap((y) => strap(belly(y) + 0.06, y)),
+      ...[0.42, 1.55, 2.5].flatMap((y) => strap(belly(y) + 0.06, y)),
       ...firebox(0.86, 1.08).map((g) => g.translate(0, 0.2, belly(0.5) + 0.02)),
       ...[-1, 1].flatMap((s) =>
         firebox(0.36, 0.5).map((g) =>
           g.translate(0, 1.72, belly(1.9) + 0.02).rotateY(s * 0.72),
         ),
       ),
-      // Le gueulard, sa couronne de fer, le métal qui affleure.
-      drum(0.98, 1.06, 0.2, 28, { ...BRICK, at: [0, FURNACE + 0.18, 0] }),
-      drum(1.12, 1.02, 0.2, 28, { ...IRON, at: [0, FURNACE + 0.36, 0] }),
+      // Le gueulard, creux, et sa couronne de fer.
+      ...flue({
+        r: 0.86,
+        lip: 1.12,
+        y: FURNACE + 0.46,
+        tall: 0.42,
+        depth: 0.8,
+      }),
       ...ring(10, 1.05).map(([x, z, a]) =>
         box(0.2, 0.28, 0.24, {
           ...IRON,
           at: [x, FURNACE + 0.56, z],
           turn: [0, -a, 0],
         }),
-      ),
-      blob(
-        0.94,
-        2,
-        0.03,
-        { ...MOLTEN, at: [0, FURNACE + 0.42, 0], size: [1, 0.22, 1] },
-        5,
       ),
       // La coulée : une rigole pavée part du creuset vers l'avant.
       ...[0, 1, 2, 3].flatMap((i) => [

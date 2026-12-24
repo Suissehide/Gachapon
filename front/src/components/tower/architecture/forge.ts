@@ -20,6 +20,7 @@ import {
   chain,
   coalBarrow,
   firebox,
+  flue,
   gear,
   hoop,
   IRON,
@@ -167,26 +168,38 @@ const crucible = () => [
   blob(0.32, 1, 0, { ...MOLTEN, at: [0, 0.74, 0.42], size: [1, 0.3, 1] }, 3),
 ]
 
-/** Le grand feu du sommet, et quelques flammes qui lèchent la couronne. */
-const blaze = (top: number): Actor =>
-  fire('blaze', [
-    ...Array.from({ length: 11 }, (_, i): Tongue => {
-      const a = (i / 11) * TAU
-      const near = 0.55 + hash(i, 4) * 0.45
-      return [
-        Math.sin(a) * 1.75 * near,
-        top + 0.98,
-        Math.cos(a) * 1.4 * near,
-        2 + (1 - near) * 2.6 + hash(i, 5) * 0.8,
-      ]
-    }),
-    [0, top + 0.98, 0, 4.4],
-    [-0.75, top + 0.98, 0.35, 3.3],
-    [0.8, top + 0.98, 0.3, 3.5],
-    [0.1, top + 0.98, 1.35, 2.1],
-    [-1.35, top + 0.98, 1.05, 1.5],
-    [1.4, top + 0.98, 1, 1.6],
-  ])
+/** Profondeur du foyer, sous le rebord du sommet. */
+const PIT = 1.1
+
+/** Le grand feu du sommet, resserré au milieu du foyer, et quelques flammes qui lèchent la couronne. */
+const blaze = (top: number): Actor => {
+  const bed = top + 1.02 - PIT
+  return fire(
+    'blaze',
+    (
+      [
+        ...Array.from({ length: 11 }, (_, i): Tongue => {
+          const a = (i / 11) * TAU
+          const near = 0.55 + hash(i, 4) * 0.45
+          return [
+            Math.sin(a) * 1.75 * near,
+            bed,
+            Math.cos(a) * 1.4 * near,
+            2 + (1 - near) * 2.6 + hash(i, 5) * 0.8,
+          ]
+        }),
+        [0, bed, 0, 4.4],
+        [-0.75, bed, 0.35, 3.3],
+        [0.8, bed, 0.3, 3.5],
+        [0.1, bed, 1.35, 2.1],
+        [-1.35, bed, 1.05, 1.5],
+        [1.4, bed, 1, 1.6],
+      ] as Tongue[]
+    ).map(
+      ([x, y, z, tall]): Tongue => [x * 0.74, y, z * 0.74 - 0.15, tall + 0.35],
+    ),
+  )
+}
 
 /** Le logement des rouages ; la grande roue y tourne, animée à part. */
 const cogwell = () => [
@@ -317,18 +330,20 @@ export const forgeTower: Architecture = {
     ),
   ],
   crown: () => [
-    brickRound((y) => RADIUS + 0.02 + y * 0.57, 0.75),
-    drum(RADIUS + 0.62, RADIUS + 0.5, 0.26, 48, { ...IRON, at: [0, 0.86, 0] }),
+    brickRound((y) => RADIUS + 0.02 + y * 0.47, 0.75),
+    ...flue({
+      r: RADIUS + 0.12,
+      lip: RADIUS + 0.62,
+      y: 0.99,
+      tall: 0.26,
+      depth: PIT,
+    }),
     ...ring(16, RADIUS + 0.42).map(([x, z, a]) =>
       box(0.34, 0.5, 0.52, { ...IRON, at: [x, 1.18, z], turn: [0, -a, 0] }),
     ),
     ...ring(8, RADIUS + 0.62, 0.2).map(([x, z]) =>
       blob(0.07, 1, 0, { ...BRASS, at: [x, 0.86, z] }, 2),
     ),
-    drum(RADIUS + 0.2, RADIUS + 0.2, 0.05, 40, {
-      ...MOLTEN,
-      at: [0, 1, 0],
-    }),
     // Quatre cornes de fer portent un anneau au-dessus du feu.
     ...ring(4, 1, Math.PI / 4).map(([x, z]) =>
       limb(
@@ -555,17 +570,13 @@ export const forgeTower: Architecture = {
           at: [0, i * 3.2 + 2, 0],
         }),
       ),
-      drum(wide(h) + 0.28, wide(h) + 0.1, 0.34, 22, {
-        ...IRON,
-        at: [0, h + 0.1, 0],
+      ...flue({
+        r: wide(h) * 0.86,
+        lip: wide(h) + 0.28,
+        y: h + 0.27,
+        tall: 0.34,
+        depth: wide(h) * 0.72,
       }),
-      blob(
-        wide(h) * 0.9,
-        2,
-        0.05,
-        { ...MOLTEN, at: [0, h + 0.24, 0], size: [1, 0.3, 1] },
-        4,
-      ),
       ...lantern([r + 0.5, h * 0.62, 0.3], 0.3),
       box(1, 0.09, 0.09, { ...IRON, at: [r + 0.1, h * 0.62, 0.3] }),
     ]

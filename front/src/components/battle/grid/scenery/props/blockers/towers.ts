@@ -1,5 +1,5 @@
 // Obstacles des quatre tours : forge, port, canopée et vallée des colosses.
-import { type BufferGeometry, TorusGeometry } from 'three'
+import { type BufferGeometry, CylinderGeometry, TorusGeometry } from 'three'
 
 import { barkAt, bole, crag, hewn, plank } from '../../carving.ts'
 import { blade, blob, box, cone, drum, limb, paint } from '../../modeling.ts'
@@ -13,6 +13,7 @@ import {
   chain,
   BRASS as FORGE_BRASS,
   firebox,
+  flue,
   gear,
   IRON,
   MOLTEN,
@@ -115,9 +116,12 @@ export const smithHearth = () => {
       ...strap(0.64, 0.98),
       ...firebox(0.52, 0.56).map((g) => g.translate(0, 0.34, 0.58)),
       drum(0.27, 0.33, 0.12, 20, { ...IRON, at: [0, 1.64, 0] }),
-      drum(0.2, 0.2, 0.46, 18, { ...FORGE_BRASS, at: [0, 1.88, 0] }),
-      drum(0.29, 0.24, 0.1, 18, { ...IRON, at: [0, 2.12, 0] }),
-      blob(0.18, 1, 0, { ...MOLTEN, at: [0, 2.13, 0], size: [1, 0.4, 1] }, 3),
+      // Le tuyau, ouvert en haut.
+      paint(new CylinderGeometry(0.2, 0.2, 0.46, 24, 1, true), {
+        ...FORGE_BRASS,
+        at: [0, 1.88, 0],
+      }),
+      ...flue({ r: 0.19, lip: 0.29, y: 2.17, tall: 0.12, depth: 0.2 }),
       // Le soufflet : des plis de cuir entre deux planches.
       ...[
         ...[0, 1, 2, 3].map((i) =>
