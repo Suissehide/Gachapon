@@ -446,36 +446,44 @@ const lanternHouse = (): BufferGeometry[] => {
   ]
 }
 
-/** Hauteur du moyeu au-dessus de la terrasse d'un phare lointain. */
-const HUB = 1.3
 /** Un phare sur deux porte des ailes de moulin ; l'autre, une hélice à plat. */
 const upright = (seed: number) => seed % 2 === 0
+/**
+ * Hauteur du moyeu au-dessus de la terrasse : les ailes passent au-dessus de
+ * la rambarde, qui monte à 0,45.
+ */
+const hubOf = (standing: boolean) => (standing ? 2.15 : 1.35)
+/** Taille des pales : elles tournent sans toucher la tour voisine. */
+const BLADES = { sails: 0.86, propeller: 0.78 }
 
 /** Le mât qui porte les pales, coiffé d'un petit dôme. */
-const mast = (seed: number): BufferGeometry[] => [
-  drum(0.24, 0.4, HUB - 0.1, 24, {
-    ...PLASTERS[seed % 3],
-    at: [0, (HUB - 0.1) / 2, 0],
-  }),
-  drum(0.44, 0.44, 0.1, 24, { ...SLATE, at: [0, 0.05, 0] }),
-  drum(0.31, 0.31, 0.12, 24, { ...COAT[seed % 6], at: [0, 0.72, 0] }),
-  ...(upright(seed)
-    ? [
-        blob(
-          0.33,
-          1,
-          0,
-          { ...CORAL, at: [0, HUB, 0], size: [1, 0.95, 1.1] },
-          4,
-        ),
-        drum(0.07, 0.07, 0.5, 14, {
-          ...BRASS,
-          at: [0, HUB, 0.38],
-          turn: [Math.PI / 2, 0, 0],
-        }),
-      ]
-    : [drum(0.09, 0.2, 0.24, 18, { ...BRASS, at: [0, HUB - 0.08, 0] })]),
-]
+const mast = (seed: number): BufferGeometry[] => {
+  const hub = hubOf(upright(seed))
+  return [
+    drum(0.24, 0.4, hub - 0.1, 24, {
+      ...PLASTERS[seed % 3],
+      at: [0, (hub - 0.1) / 2, 0],
+    }),
+    drum(0.44, 0.44, 0.1, 24, { ...SLATE, at: [0, 0.05, 0] }),
+    drum(0.31, 0.31, 0.12, 24, { ...COAT[seed % 6], at: [0, 0.72, 0] }),
+    ...(upright(seed)
+      ? [
+          blob(
+            0.33,
+            1,
+            0,
+            { ...CORAL, at: [0, hub, 0], size: [1, 0.95, 1.1] },
+            4,
+          ),
+          drum(0.07, 0.07, 0.5, 14, {
+            ...BRASS,
+            at: [0, hub, 0.38],
+            turn: [Math.PI / 2, 0, 0],
+          }),
+        ]
+      : [drum(0.09, 0.2, 0.24, 18, { ...BRASS, at: [0, hub - 0.08, 0] })]),
+  ]
+}
 
 /** Quatre ailes entoilées, face à la caméra. */
 const sails = (): BufferGeometry[] => [
@@ -530,15 +538,18 @@ const rotors = (): Actor[] =>
     const spots = SPIRES.map((spot, i) => ({ spot, seed: i + 1 })).filter(
       ({ seed }) => upright(seed) === standing,
     )
+    const k = standing ? BLADES.sails : BLADES.propeller
     return {
       id: standing ? 'spire-sails' : 'spire-propeller',
       fixture: true,
       count: spots.length,
-      parts: [{ geometry: fuse(standing ? sails() : propeller()) }],
+      parts: [
+        { geometry: fuse(standing ? sails() : propeller()).scale(k, k, k) },
+      ],
       pose: (i, t, out) => {
         const [x, d, h] = spots[i].spot
         out.x = x
-        out.y = SPIRE_FOOT + h + 0.1 + HUB + (standing ? 0 : 0.12)
+        out.y = SPIRE_FOOT + h + 0.1 + hubOf(standing) + (standing ? 0 : 0.12)
         out.z = -d + (standing ? 0.62 : 0)
         if (standing) {
           out.roll = 0.4 + i - t * (0.5 + (i % 3) * 0.12)
