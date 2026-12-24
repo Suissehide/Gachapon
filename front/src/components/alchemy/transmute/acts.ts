@@ -13,7 +13,7 @@ export const TRANSMUTE_TO: Record<AlchemyFromRarity, TransmuteRarity> = {
 /** Géométrie d'une gerbe : d'où partent les grains, et vers où. */
 export type Spray = 'sphere' | 'crown' | 'star' | 'spiral'
 /** Forme d'un grain. */
-export type Grain = 'glow' | 'drop' | 'flake' | 'rune'
+export type Grain = 'glow' | 'flake' | 'rune'
 
 export type Family = {
   spray: Spray
@@ -42,6 +42,25 @@ export type Ring = {
   tilt?: [number, number]
 }
 
+/** Liquide projeté par l'éclatement ; les nombres valent pour un grand écran. */
+export type Splash = {
+  /** Jets inégaux d'où part la part `grouping` des gouttes, le reste au hasard. */
+  jets: number
+  grouping: number
+  /** Filaments qui se rompent en gouttes, gouttes, brume. */
+  strands: number
+  drops: number
+  mist: number
+  /** Grosses gouttes qui frôlent l'œil, et celles qui s'écrasent sur l'écran. */
+  near: number
+  glass: number
+  size: number
+  /** Hauteurs d'écran par s². */
+  gravity: number
+  /** Instants des gerbes (s après l'éclatement) ; elles se partagent les gouttes. */
+  waves: number[]
+}
+
 export type Act = {
   /** Durée du gonflement de la bulle, puis silence avant l'explosion. */
   charge: number
@@ -55,25 +74,12 @@ export type Act = {
   suction: number
   /** Seconde détonation (s après la première), ou null. */
   echo: number | null
+  splash: Splash
   families: Family[]
   rings: Ring[]
   /** Couronnes de runes projetées depuis la carte. */
   runes: number
 }
-
-/** Gouttes projetées qui retombent dans le breuvage. */
-const drops = (count: number, speed: number): Family => ({
-  spray: 'crown',
-  grain: 'drop',
-  count,
-  speed: [2, speed],
-  drag: 1.4,
-  gravity: 8.5,
-  size: [0.018, 0.085],
-  life: [0.7, 1.6],
-  stretch: 0.05,
-  delay: 0,
-})
 
 const motes = (count: number, speed: number): Family => ({
   spray: 'sphere',
@@ -98,7 +104,7 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   UNCOMMON: {
     charge: 1.5,
     hush: 0.05,
-    after: 0.85,
+    after: 1.15,
     shake: 0.35,
     flash: 0.8,
     rays: 0.12,
@@ -106,13 +112,25 @@ export const ACTS: Record<TransmuteRarity, Act> = {
     echo: null,
     runes: 0,
     rings: [{ radius: 2.7, width: 0.09, delay: 0, duration: 0.7 }],
-    families: [drops(260, 9.5), motes(110, 7)],
+    splash: {
+      jets: 11,
+      grouping: 0.5,
+      strands: 22,
+      drops: 120,
+      mist: 130,
+      near: 4,
+      glass: 5,
+      size: 1.1,
+      gravity: 3.6,
+      waves: [0],
+    },
+    families: [motes(110, 7)],
   },
   // La colonne d'eau et ses bulles satellites, un éclat en étoile.
   RARE: {
     charge: 1.8,
     hush: 0.06,
-    after: 0.95,
+    after: 1.25,
     shake: 0.55,
     flash: 1,
     rays: 0.25,
@@ -130,6 +148,18 @@ export const ACTS: Record<TransmuteRarity, Act> = {
         tilt: [1.15, -0.5],
       },
     ],
+    splash: {
+      jets: 7,
+      grouping: 0.82,
+      strands: 29,
+      drops: 130,
+      mist: 170,
+      near: 4,
+      glass: 5,
+      size: 0.95,
+      gravity: 3.4,
+      waves: [0],
+    },
     families: [
       {
         spray: 'star',
@@ -143,19 +173,6 @@ export const ACTS: Record<TransmuteRarity, Act> = {
         stretch: 0.075,
         delay: 0,
       },
-      {
-        spray: 'spiral',
-        grain: 'drop',
-        count: 160,
-        speed: [2, 8],
-        drag: 1.9,
-        gravity: 4,
-        size: [0.016, 0.065],
-        life: [0.8, 1.6],
-        stretch: 0.05,
-        delay: 0.02,
-        spin: 1.5,
-      },
       motes(130, 8),
     ],
   },
@@ -163,7 +180,7 @@ export const ACTS: Record<TransmuteRarity, Act> = {
   EPIC: {
     charge: 2.1,
     hush: 0.12,
-    after: 1.2,
+    after: 1.4,
     shake: 0.9,
     flash: 1.25,
     rays: 0.45,
@@ -175,6 +192,18 @@ export const ACTS: Record<TransmuteRarity, Act> = {
       { radius: 3.1, width: 0.04, delay: 0.04, duration: 1.1, tilt: [1.3, 0] },
       { radius: 5, width: 0.07, delay: 0.2, duration: 0.95 },
     ],
+    splash: {
+      jets: 9,
+      grouping: 0.55,
+      strands: 36,
+      drops: 170,
+      mist: 200,
+      near: 5,
+      glass: 6,
+      size: 0.95,
+      gravity: 3,
+      waves: [0, 0.2],
+    },
     families: [
       {
         spray: 'sphere',
@@ -213,7 +242,6 @@ export const ACTS: Record<TransmuteRarity, Act> = {
         stretch: 0,
         delay: 0.03,
       },
-      drops(170, 11),
       motes(150, 9),
     ],
   },
@@ -246,6 +274,18 @@ export const ACTS: Record<TransmuteRarity, Act> = {
       },
       { radius: 6, width: 0.08, delay: 0.24, duration: 1 },
     ],
+    splash: {
+      jets: 10,
+      grouping: 0.6,
+      strands: 34,
+      drops: 150,
+      mist: 150,
+      near: 5,
+      glass: 6,
+      size: 1.2,
+      gravity: 4.2,
+      waves: [0, 0.24],
+    },
     families: [
       {
         spray: 'sphere',
@@ -295,7 +335,6 @@ export const ACTS: Record<TransmuteRarity, Act> = {
         stretch: 0,
         delay: 0.03,
       },
-      drops(170, 12),
       motes(200, 10),
     ],
   },

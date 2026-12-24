@@ -22,7 +22,7 @@ import { ACTS, type Family, type Grain, type TransmuteRarity } from './acts.ts'
 // face ; l'unité vaut un peu moins qu'une hauteur de carte. Chaque effet est
 // une fonction pure du temps écoulé depuis la détonation.
 
-const GRAIN_ID: Record<Grain, number> = { glow: 0, drop: 1, flake: 2, rune: 3 }
+const GRAIN_ID: Record<Grain, number> = { glow: 0, flake: 1, rune: 2 }
 /** Demi-dimensions de la carte à l'écran, dans le repère du groupe. */
 const HALF_W = 0.5
 const HALF_H = 0.75
@@ -60,11 +60,11 @@ const GRAIN_VERTEX = /* glsl */ `
     float size = iData.y * smoothstep(0.0, 0.03, uT) * (1.0 - 0.55 * vAge);
     vec2 along = speed > 0.02 && uStretch > 0.0 ? run / speed : vec2(0.0, 1.0);
     vec2 corner = position.xy;
-    #if GRAIN >= 2
+    #if GRAIN >= 1
       // Flakes and runes spin
-      float turn = vSeed * 6.283 + uT * (vSeed - 0.5) * (GRAIN == 2 ? 9.0 : 3.0);
+      float turn = vSeed * 6.283 + uT * (vSeed - 0.5) * (GRAIN == 1 ? 9.0 : 3.0);
       corner = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * corner;
-      #if GRAIN == 2
+      #if GRAIN == 1
         float face = cos(uT * (4.0 + 7.0 * vSeed) + vSeed * 40.0);
         corner.x *= 0.15 + 0.85 * abs(face);
         vGlint = pow(abs(face), 6.0);
@@ -97,15 +97,6 @@ const GRAIN_FRAGMENT = /* glsl */ `
       g *= smoothstep(1.0, 0.7, d);
       gl_FragColor = vec4(col * g * fade * uPower * 1.15, 1.0);
     #elif GRAIN == 1
-      // Drop: round head, thin tail, dark rim and highlight
-      p.x /= mix(0.35, 1.0, smoothstep(-1.0, 0.5, p.y));
-      float d = length(p);
-      if (d > 0.95) discard;
-      vec3 c = mix(uDark, uHex, smoothstep(0.95, 0.55, d));
-      c = mix(c, uLight, smoothstep(0.75, 0.0, length(p - vec2(-0.12, 0.2))));
-      c += vec3(1.0) * smoothstep(0.34, 0.1, length(p - vec2(-0.28, 0.38))) * 0.9;
-      gl_FragColor = vec4(c * 1.15, smoothstep(0.95, 0.8, d) * smoothstep(1.0, 0.75, vAge));
-    #elif GRAIN == 2
       // Gold leaf
       if (abs(p.x) + abs(p.y) * 0.72 > 0.8) discard;
       vec3 c = mix(uHex * 0.75, uLight, 0.2 + 0.4 * vUv.y) + vec3(1.0, 0.9, 0.6) * vGlint * 0.6;
@@ -116,7 +107,7 @@ const GRAIN_FRAGMENT = /* glsl */ `
       float a = texture2D(uAtlas, (cell + vUv) / vec2(4.0, 3.0)).a;
       gl_FragColor = vec4(mix(col, uLight, 0.4) * a * fade * uPower * 1.3, 1.0);
     #endif
-    #if GRAIN == 0 || GRAIN == 3
+    #if GRAIN != 1
     ${GLOW_OUT}
     #else
       #include <colorspace_fragment>

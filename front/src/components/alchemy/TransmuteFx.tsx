@@ -24,6 +24,8 @@ import {
   tempo,
 } from './transmute/acts.ts'
 import { Blast } from './transmute/Blast.tsx'
+import { Drops } from './transmute/Drops.tsx'
+import type { Shield } from './transmute/dropSim.ts'
 import { createTide, Tide } from './transmute/Tide.tsx'
 
 /** Dos de cartes qui ressortent, au plus. */
@@ -78,6 +80,7 @@ function Scene({
   const after = act.after + (piled ? GATHER + 0.15 : 0)
 
   const [tide] = useState(createTide)
+  const [card] = useState<Shield>(() => ({ y: 0.5, halfW: 0, halfH: 0 }))
   const [blast] = useState(() => ({ t: -1, time: 0 }))
   const t = useRef(0)
   const cards = useRef<(Group | null)[]>([])
@@ -92,7 +95,7 @@ function Scene({
     const c = span(t.current, CHARGE_AT, chargeEnd)
     const hush = span(t.current, chargeEnd, boom)
     const pull = act.suction * smooth(span(c, 0.35, 1))
-    const drain = smooth(span(blast.t, 0.45, after))
+    const drain = smooth(span(blast.t, after - 0.45, after + 0.2))
     tide.time += dt
     tide.pop = blast.t
     tide.tense = smooth(span(c, 0.45, 1))
@@ -137,6 +140,10 @@ function Scene({
     // Côte à côte, elles rapetissent plutôt que de se recouvrir
     const lane = Math.min(CARD_TALL / 1.5, (width * 0.92) / count / 1.08) * px
     const tall = mix(full, lane * 1.5, spread)
+    card.y = tide.bubble.y
+    card.halfW =
+      ((count - 1) * lane * 1.08 * spread + tall / 1.5) / 2 / px / height
+    card.halfH = tall / 2 / px / height
     for (let i = 0; i < count; i++) {
       const g = cards.current[i]
       if (!g) {
@@ -234,6 +241,7 @@ function Scene({
       <Tide tide={tide} rarity={rarity} bubbleRef={bubbleRef} />
       <BackCards count={count} rarity={rarity} refs={cards} />
       <Blast rarity={rarity} clock={blast} groupRef={blastRef} small={small} />
+      <Drops tide={tide} rarity={rarity} card={card} small={small} />
     </>
   )
 }
