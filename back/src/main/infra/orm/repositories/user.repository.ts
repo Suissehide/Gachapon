@@ -127,8 +127,13 @@ export class UserRepository implements UserRepositoryInterface {
       lastLoginAt: Date
       streakShieldUsedAt?: Date
     },
-  ): Promise<void> {
-    await tx.user.update({ where: { id }, data })
+    previousLoginAt: Date | null,
+  ): Promise<boolean> {
+    const { count } = await tx.user.updateMany({
+      where: { id, lastLoginAt: previousLoginAt },
+      data,
+    })
+    return count > 0
   }
 
   async updateAfterClaimInTx(

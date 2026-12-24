@@ -40,6 +40,7 @@ import {
   milestonesCrossed,
   skillPointsGained,
 } from '../shared/level-rewards'
+import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
 import { pickCapsuleCard } from './capsule-pick'
 import { capsulePoolOf } from './card-pools'
@@ -224,15 +225,6 @@ export function effectivePityThreshold(
   pityReduction = 0,
 ): number {
   return Math.max(10, pityThreshold - pityReduction)
-}
-
-function isPrismaSerializationError(err: unknown): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    'code' in err &&
-    (err as { code: string }).code === 'P2034'
-  )
 }
 
 type PullCfg = {
@@ -785,10 +777,12 @@ export class GachaDomain implements GachaDomainInterface {
     cfg: PullCfg,
   ): Promise<PullResult> {
     const { user, state } = await this.#loadUserAndInitialState(tx, userId, cfg)
-    const isFreePull = Math.random() < (cfg.upgrades.freePullChance ?? 0) / 100
-    if (!isFreePull && state.currentTokens < cfg.pullTokenCost) {
+    // Le prix se vérifie AVANT de tenter la chance : un refus n'enregistre
+    // rien, donc un joueur sans jeton la relancerait jusqu'au tirage gratuit.
+    if (state.currentTokens < cfg.pullTokenCost) {
       throw Boom.paymentRequired(errorMessage('gacha.notEnoughTokens'))
     }
+    const isFreePull = Math.random() < (cfg.upgrades.freePullChance ?? 0) / 100
 
     // Load boosts in TX at step start (single-pull path)
     const boosts = await this.#loadBoostsInTx(tx, userId)
@@ -877,16 +871,15 @@ export class GachaDomain implements GachaDomainInterface {
     // Load boosts ONCE at batch start; track in memory across steps
     const boosts = await this.#loadBoostsInTx(tx, userId)
 
-    // Pre-roll free-pull outcomes for all pulls BEFORE the token guard so that
-    // users with freePullChance > 0 get identical parity to the single-pull path.
+    // Prix plein exigé avant de tenter les tirages gratuits, comme au tirage
+    // simple (voir #executePullTx) ; les gratuits ne sont pas débités.
+    if (state.currentTokens < count * cfg.pullTokenCost) {
+      throw Boom.paymentRequired(errorMessage('gacha.notEnoughTokens'))
+    }
     const preRolledFree = Array.from(
       { length: count },
       () => Math.random() < (cfg.upgrades.freePullChance ?? 0) / 100,
     )
-    const paidCount = preRolledFree.filter((f) => !f).length
-    if (state.currentTokens < paidCount * cfg.pullTokenCost) {
-      throw Boom.paymentRequired(errorMessage('gacha.notEnoughTokens'))
-    }
     const levelAt = (xp: number) =>
       levelAfterXpGain(
         user.level,
@@ -999,15 +992,17 @@ export class GachaDomain implements GachaDomainInterface {
     // de `consumeInTx` en fin de transaction.
     const capsule = await this.#userCapsuleRepository.findInTx(tx, userId, type)
     const stock = capsule?.quantity ?? 0
+    // Une capsule par tirage est exigée avant de tenter les gratuits (voir
+    // #executePullTx).
+    if (stock < count) {
+      throw Boom.paymentRequired(errorMessage('gacha.notEnoughCapsules'))
+    }
     // Un tirage gratuit (skill freePullChance) ne consomme pas de capsule.
     const preRolledFree = Array.from(
       { length: count },
       () => Math.random() < (cfg.upgrades.freePullChance ?? 0) / 100,
     )
     const paidCount = preRolledFree.filter((f) => !f).length
-    if (stock < paidCount) {
-      throw Boom.paymentRequired(errorMessage('gacha.notEnoughCapsules'))
-    }
     const { user, state } = await this.#loadUserAndInitialState(tx, userId, cfg)
     const normalPool = await this.#cardRepository.findActiveForPullInTx(
       tx,
@@ -1194,31 +1189,19 @@ export class GachaDomain implements GachaDomainInterface {
     }
   }
 
-  /** Transaction sérialisable relancée sur conflit de sérialisation (P2034).
+  /** Transaction sérialisable relancée sur conflit de sérialisation.
    *  La config est relue à chaque tentative. */
   #runSerializable<T>(
     userId: string,
     fn: (tx: PrimaTransactionClient, cfg: PullCfg) => Promise<T>,
   ): Promise<T> {
-    const attempt = async (): Promise<T> => {
+    return retryOnSerialization(async () => {
       const cfg = await this.#loadPullCfg(userId)
       return this.#postgresOrm.executeWithTransactionClient(
         (tx) => fn(tx, cfg),
         { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
       )
-    }
-    const MAX_RETRIES = 3
-    const run = async (retriesLeft: number): Promise<T> => {
-      try {
-        return await attempt()
-      } catch (err: unknown) {
-        if (retriesLeft > 0 && isPrismaSerializationError(err)) {
-          return run(retriesLeft - 1)
-        }
-        throw err
-      }
-    }
-    return run(MAX_RETRIES)
+    })
   }
 
   pull(userId: string): Promise<PullResult> {

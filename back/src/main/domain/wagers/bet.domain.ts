@@ -664,7 +664,7 @@ export class BetDomain implements IBetDomain {
    * n'aurait plus rien pour la déclencher : le pari serait payé deux fois.
    */
   async #settle(betId: string, now: Date): Promise<void> {
-    const floors = await this.#cappedFloors(betId)
+    const floors = await this.#cappedFloors(betId, now)
     if (floors === null) {
       return
     }
@@ -903,19 +903,31 @@ export class BetDomain implements IBetDomain {
 
   async #cappedFloors(
     betId: string,
+    now: Date,
   ): Promise<Record<BetSideKey, number> | null> {
     const bet = await this.#wagerRepository.findBetById(betId)
     if (!bet || bet.status !== 'ACTIVE') {
       return null
     }
     const cfg = await this.#readConfig()
+    // À l'échéance, le « non » se paie sur les tirages réellement faits. Au
+    // prix de la fenêtre entière, une cible complice n'avait qu'à s'arrêter
+    // après un seul tirage pour faire payer la maison presque sans risque.
+    const played =
+      now.getTime() >= bet.deadlineAt.getTime()
+        ? await this.#wagerRepository.countPullsInWindow(
+            bet.targetId,
+            bet.createdAt,
+            bet.pullWindow,
+          )
+        : bet.pullWindow
     const { probability } = await this.#computeOdds(
       bet.targetId,
       bet.minRarity,
       // La fenêtre est celle du PARI, pas celle de la config du jour : un
       // `bet.pullWindow` retouché par l'admin ne doit pas déplacer la cote
       // d'un pari déjà pris.
-      { ...cfg, pullWindow: bet.pullWindow },
+      { ...cfg, pullWindow: Math.max(1, played) },
       {
         pityCurrent: bet.placementPity,
         luckMultiplier: bet.placementLuck,

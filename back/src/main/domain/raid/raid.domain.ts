@@ -51,10 +51,12 @@ import {
 } from '../equipment/set-bonuses'
 import { retryOnSerialization } from '../shared/retry-serialization'
 import { MAX_TEAMS_PER_USER } from '../team/team.domain'
+import { perkEffect } from '../team-progression/team-progression-rules'
 import type { TowerElement } from '../tower/tower-slots'
 import {
   attacksRemaining,
   crossedTiers,
+  maxPaidRaidAttacks,
   nextRaidLevel,
   RAID_BOSS_SIM_HP,
   RAID_BOSS_UNIT_ID,
@@ -220,6 +222,8 @@ export class RaidDomain implements IRaidDomain {
         'raid.attacksPerDay',
         'raid.attackGold',
         'raid.attackDust',
+        'teamPerk.raid.perRank',
+        'teamPerk.raid.maxRank',
         ...SET_BONUS_CONFIG_KEYS,
       ),
       this.#teamProgressionDomain.raidAttacksBonusForTeam(teamId),
@@ -232,6 +236,16 @@ export class RaidDomain implements IRaidDomain {
       lifesteal: cfg['combat.baseLifesteal'],
     }
     const perDay = cfg['raid.attacksPerDay'] + raidBonus
+    const maxPaidPerDay = maxPaidRaidAttacks({
+      attacksPerDay: cfg['raid.attacksPerDay'],
+      maxBonus: perkEffect(
+        'raid',
+        cfg['teamPerk.raid.maxRank'],
+        cfg['teamPerk.raid.perRank'],
+        cfg['teamPerk.raid.maxRank'],
+      ),
+      maxTeams: MAX_TEAMS_PER_USER,
+    })
 
     const outcome = await retryOnSerialization(() =>
       this.#postgresOrm.executeWithTransactionClient(
@@ -311,16 +325,10 @@ export class RaidDomain implements IRaidDomain {
           await tx.raidAttack.create({
             data: { raidId: raid.id, userId, damage, seed, userCardIds },
           })
-          const attackReward = {
+          const attackReward = await this.#payAttackInTx(tx, userId, now, {
             gold: cfg['raid.attackGold'],
             dust: cfg['raid.attackDust'],
-          }
-          await tx.user.update({
-            where: { id: userId },
-            data: {
-              gold: { increment: attackReward.gold },
-              dust: { increment: attackReward.dust },
-            },
+            maxPerDay: maxPaidPerDay,
           })
 
           const newTiers = await this.#grantCrossedTiers(
@@ -377,6 +385,41 @@ export class RaidDomain implements IRaidDomain {
     }
 
     return outcome
+  }
+
+  /**
+   * Gain fixe d'une attaque, nul au-delà de `maxPerDay` dans la journée.
+   *
+   * Compté sur le JOUEUR : dissoudre une équipe emporte son raid et ses
+   * attaques (cascade), donc créer, attaquer et dissoudre en boucle rendait
+   * un quota neuf à chaque tour.
+   */
+  async #payAttackInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+    now: Date,
+    pay: { gold: number; dust: number; maxPerDay: number },
+  ): Promise<{ gold: number; dust: number }> {
+    const today = utcDayStart(now)
+    const { raidPaidDay, raidPaidCount } = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { raidPaidDay: true, raidPaidCount: true },
+    })
+    const paidToday =
+      raidPaidDay?.getTime() === today.getTime() ? raidPaidCount : 0
+    if (paidToday >= pay.maxPerDay) {
+      return { gold: 0, dust: 0 }
+    }
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        gold: { increment: pay.gold },
+        dust: { increment: pay.dust },
+        raidPaidDay: today,
+        raidPaidCount: paidToday + 1,
+      },
+    })
+    return { gold: pay.gold, dust: pay.dust }
   }
 
   /**

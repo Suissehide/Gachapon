@@ -10,6 +10,7 @@ import type {
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
+import { retryOnSerialization } from '../shared/retry-serialization'
 import { settleRegenInTx } from './settle-regen'
 
 export class SkillResetDomain implements ISkillResetDomain {
@@ -38,42 +39,44 @@ export class SkillResetDomain implements ISkillResetDomain {
     }
   }
 
+  /**
+   * Le total rendu et le solde sont lus DANS la transaction : lus avant, deux
+   * remises à zéro envoyées ensemble rendaient chacune tous les points.
+   */
   async reset(userId: string): Promise<ResetResult> {
-    const [config, totalInvested, user] = await Promise.all([
-      this.#skillTreeRepository.getSkillConfig(),
-      this.#skillTreeRepository.getTotalInvestedPoints(userId),
-      this.#userRepository.findById(userId),
-    ])
+    const config = await this.#skillTreeRepository.getSkillConfig()
 
-    if (!user) {
-      throw Boom.notFound(errorMessage('user.notFound'))
-    }
-    if (totalInvested === 0) {
-      throw Boom.badRequest(errorMessage('skills.noPointsInvested'))
-    }
+    return retryOnSerialization(async () => {
+      const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
+      return this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const user = await this.#userRepository.findByIdOrThrowInTx(
+            tx,
+            userId,
+          )
+          const totalInvested =
+            await this.#skillTreeRepository.getTotalInvestedPoints(userId, tx)
+          if (totalInvested === 0) {
+            throw Boom.badRequest(errorMessage('skills.noPointsInvested'))
+          }
+          const dustCost = totalInvested * config.resetCostPerPoint
+          if (user.dust < dustCost) {
+            throw Boom.paymentRequired(errorMessage('economy.notEnoughDust'))
+          }
 
-    const dustCost = totalInvested * config.resetCostPerPoint
-    if (user.dust < dustCost) {
-      throw Boom.paymentRequired(errorMessage('economy.notEnoughDust'))
-    }
-
-    const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
-    const result = await this.#postgresOrm.executeWithTransactionClient(
-      async (tx) => {
-        await settleRegenInTx(tx, userId, settleCtx, this.#combatPointsTx)
-        await this.#skillTreeRepository.deleteUserSkillsInTx(tx, userId)
-        const updated = await tx.user.update({
-          where: { id: userId },
-          data: {
-            skillPoints: { increment: totalInvested },
-            dust: { decrement: dustCost },
-          },
-        })
-        return updated
-      },
-      { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
-    )
-
-    return { skillPoints: result.skillPoints, dustSpent: dustCost }
+          await settleRegenInTx(tx, userId, settleCtx, this.#combatPointsTx)
+          await this.#skillTreeRepository.deleteUserSkillsInTx(tx, userId)
+          const updated = await tx.user.update({
+            where: { id: userId },
+            data: {
+              skillPoints: { increment: totalInvested },
+              dust: { decrement: dustCost },
+            },
+          })
+          return { skillPoints: updated.skillPoints, dustSpent: dustCost }
+        },
+        { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
+      )
+    })
   }
 }

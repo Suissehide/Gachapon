@@ -7,9 +7,13 @@ import type {
   InvestResult,
   ISkillInvestDomain,
 } from '../../types/domain/skills/skill-tree.domain.interface'
-import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
+import type {
+  ISkillTreeRepository,
+  SkillNodeWithLevelsAndEdges,
+} from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
+import { retryOnSerialization } from '../shared/retry-serialization'
 import { settleRegenInTx } from './settle-regen'
 import { levelCost } from './skill-cost'
 
@@ -42,36 +46,82 @@ export class SkillInvestDomain implements ISkillInvestDomain {
     }
   }
 
+  /**
+   * Niveau actuel, prérequis et coût sont lus DANS la transaction : lus
+   * avant, une remise à zéro passée entre-temps remboursait tout l'arbre et
+   * l'investissement réécrivait quand même le niveau suivant, pour le prix
+   * d'un seul.
+   */
   async invest(userId: string, nodeId: string): Promise<InvestResult> {
-    const user = await this.#userRepository.findById(userId)
-    if (!user) {
-      throw Boom.notFound(errorMessage('user.notFound'))
-    }
     const tree = await this.#skillTreeRepository.getFullTree()
     const node = tree.flatMap((b) => b.nodes).find((n) => n.id === nodeId)
     if (!node) {
       throw Boom.notFound(errorMessage('skills.nodeNotFound'))
     }
 
-    const userSkills = await this.#skillTreeRepository.getUserSkills(userId)
-    const skillMap = Object.fromEntries(
-      userSkills.map((s) => [s.nodeId, s.level]),
-    )
+    return retryOnSerialization(async () => {
+      const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
+      return this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const user = await this.#userRepository.findByIdOrThrowInTx(
+            tx,
+            userId,
+          )
+          const userSkills = await this.#skillTreeRepository.getUserSkills(
+            userId,
+            tx,
+          )
+          const nextLevel = this.#assertCanInvest(node, userSkills)
+          const cost = levelCost(node.levels, nextLevel)
+          if (user.skillPoints < cost) {
+            throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
+          }
 
-    const currentLevel = skillMap[nodeId] ?? 0
+          await settleRegenInTx(tx, userId, settleCtx, this.#combatPointsTx)
+          const skill = await this.#skillTreeRepository.upsertUserSkillInTx(
+            tx,
+            userId,
+            nodeId,
+            nextLevel,
+          )
+          const updated = await tx.user.update({
+            where: { id: userId },
+            data: { skillPoints: { decrement: cost } },
+            select: { skillPoints: true },
+          })
+          await this.#achievementsDomain.track(tx, userId, {
+            kind: 'SKILL_INVESTED',
+            amount: 1,
+          })
+          if (node.effectType.startsWith('UNLOCK_')) {
+            await this.#achievementsDomain.track(tx, userId, {
+              kind: 'FEATURE_UNLOCKED',
+            })
+          }
+          return {
+            nodeId,
+            newLevel: skill.level,
+            skillPoints: updated.skillPoints,
+          }
+        },
+        { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
+      )
+    })
+  }
+
+  /** Niveau visé par l'investissement ; refuse un nœud plein ou verrouillé. */
+  #assertCanInvest(
+    node: SkillNodeWithLevelsAndEdges,
+    userSkills: { nodeId: string; level: number }[],
+  ): number {
+    const levels = new Map(userSkills.map((s) => [s.nodeId, s.level]))
+    const currentLevel = levels.get(node.id) ?? 0
     if (currentLevel >= node.maxLevel) {
       throw Boom.conflict(errorMessage('skills.nodeAlreadyMaxLevel'))
     }
-
-    const cost = levelCost(node.levels, currentLevel + 1)
-    if (user.skillPoints < cost) {
-      throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
-    }
-
     // Verify prerequisites: all parent nodes must have >= minLevel
     for (const edge of node.edgesTo) {
-      const parentLevel = skillMap[edge.fromNodeId] ?? 0
-      if (parentLevel < edge.minLevel) {
+      if ((levels.get(edge.fromNodeId) ?? 0) < edge.minLevel) {
         throw Boom.forbidden(
           errorMessage('skills.prerequisiteNotMet', {
             node: edge.fromNodeId,
@@ -80,48 +130,6 @@ export class SkillInvestDomain implements ISkillInvestDomain {
         )
       }
     }
-
-    const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
-    const result = await this.#postgresOrm.executeWithTransactionClient(
-      async (tx) => {
-        await settleRegenInTx(tx, userId, settleCtx, this.#combatPointsTx)
-        const skill = await this.#skillTreeRepository.upsertUserSkillInTx(
-          tx,
-          userId,
-          nodeId,
-          currentLevel + 1,
-        )
-        // Débit gardé dans la transaction : deux investissements simultanés
-        // ne peuvent pas rendre le solde négatif.
-        const debited = await tx.user.updateMany({
-          where: { id: userId, skillPoints: { gte: cost } },
-          data: { skillPoints: { decrement: cost } },
-        })
-        if (debited.count === 0) {
-          throw Boom.paymentRequired(errorMessage('skills.noPointsAvailable'))
-        }
-        const updated = await tx.user.findUniqueOrThrow({
-          where: { id: userId },
-          select: { skillPoints: true },
-        })
-        await this.#achievementsDomain.track(tx, userId, {
-          kind: 'SKILL_INVESTED',
-          amount: 1,
-        })
-        if (node.effectType.startsWith('UNLOCK_')) {
-          await this.#achievementsDomain.track(tx, userId, {
-            kind: 'FEATURE_UNLOCKED',
-          })
-        }
-        return { skill, skillPoints: updated.skillPoints }
-      },
-      { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
-    )
-
-    return {
-      nodeId,
-      newLevel: result.skill.level,
-      skillPoints: result.skillPoints,
-    }
+    return currentLevel + 1
   }
 }

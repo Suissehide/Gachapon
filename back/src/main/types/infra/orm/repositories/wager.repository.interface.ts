@@ -125,6 +125,8 @@ export interface IWagerRepository {
     since: Date,
     take: number,
   ): Promise<PullWithRarity[]>
+  /** Taille de la même fenêtre, hors transaction : prix d'un pari échu. */
+  countPullsInWindow(userId: string, since: Date, take: number): Promise<number>
   /**
    * Duel PENDING ou ACTIVE où le joueur est partie, ou null. Sert au « un
    * duel à la fois », et seulement EN TRANSACTION. Hors transaction, deux

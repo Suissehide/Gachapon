@@ -50,6 +50,15 @@ export class WagerRepository implements IWagerRepository {
     return findPullsSinceWith(tx, userId, since, take)
   }
 
+  async countPullsInWindow(
+    userId: string,
+    since: Date,
+    take: number,
+  ): Promise<number> {
+    const { where } = countedPullsWindow(userId, since, take)
+    return Math.min(take, await this.#prisma.gachaPull.count({ where }))
+  }
+
   findOpenDuelForUserInTx(
     tx: PrimaTransactionClient,
     userId: string,

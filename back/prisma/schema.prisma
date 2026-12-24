@@ -294,6 +294,10 @@ model User {
   gold              Int       @default(0)
   combatPoints      Int       @default(60)
   lastCombatPointAt DateTime?
+  /// Attaques de raid payées ce jour UTC, toutes équipes confondues. Sur le
+  /// joueur : les lignes RaidAttack disparaissent avec une équipe dissoute.
+  raidPaidDay       DateTime?
+  raidPaidCount     Int       @default(0)
 
   oauthAccounts               OAuthAccount[]
   apiKeys                     ApiKey[]

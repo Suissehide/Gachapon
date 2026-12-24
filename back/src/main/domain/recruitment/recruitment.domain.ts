@@ -223,31 +223,55 @@ export class RecruitmentDomain implements IRecruitmentDomain {
       )
     }
 
-    await this.#postgresOrm.executeWithTransactionClient(async (tx) => {
-      // La garde `status: 'PENDING'` du `updateMany` fait le départage
-      // quand deux officiers cliquent en même temps : le perdant touche
-      // zéro ligne.
-      const updated = await this.#joinRequestRepo.decideIfPending(
-        tx,
-        req.id,
-        'ACCEPTED',
-        actorId,
-        now,
-      )
-      if (updated === 0) {
-        throw Boom.conflict(
-          errorMessage('recruitment.joinRequestAlreadyProcessed'),
-        )
-      }
-      await tx.teamMember.create({
-        data: { teamId: req.teamId, userId: req.userId, role: 'MEMBER' },
-      })
-      // Même succès que par invitation (`team.domain.ts:393`) : sans ça la
-      // quête « rejoindre une équipe » ne se valide jamais par candidature.
-      await this.#achievementsDomain.track(tx, req.userId, {
-        kind: 'TEAM_JOINED',
-      })
-    })
+    await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          // Les deux plafonds, recomptés sous Serializable : hors transaction,
+          // plusieurs entrées simultanées passaient toutes dessous.
+          const [teams, members] = await Promise.all([
+            tx.teamMember.count({ where: { userId: req.userId } }),
+            tx.teamMember.count({ where: { teamId: req.teamId } }),
+          ])
+          if (teams >= MAX_TEAMS_PER_USER) {
+            throw Boom.conflict(
+              errorMessage('recruitment.userReachedTeamLimit', {
+                username: req.user.username,
+                max: MAX_TEAMS_PER_USER,
+              }),
+            )
+          }
+          if (members >= config['team.maxMembers']) {
+            throw Boom.conflict(
+              errorMessage('team.full', { max: config['team.maxMembers'] }),
+            )
+          }
+          // La garde `status: 'PENDING'` du `updateMany` fait le départage
+          // quand deux officiers cliquent en même temps : le perdant touche
+          // zéro ligne.
+          const updated = await this.#joinRequestRepo.decideIfPending(
+            tx,
+            req.id,
+            'ACCEPTED',
+            actorId,
+            now,
+          )
+          if (updated === 0) {
+            throw Boom.conflict(
+              errorMessage('recruitment.joinRequestAlreadyProcessed'),
+            )
+          }
+          await tx.teamMember.create({
+            data: { teamId: req.teamId, userId: req.userId, role: 'MEMBER' },
+          })
+          // Même succès que par invitation (`team.domain.ts:393`) : sans ça la
+          // quête « rejoindre une équipe » ne se valide jamais par candidature.
+          await this.#achievementsDomain.track(tx, req.userId, {
+            kind: 'TEAM_JOINED',
+          })
+        },
+        { isolationLevel: 'Serializable' },
+      ),
+    )
 
     return { teamId: req.teamId, userId: req.userId, teamName: req.team.name }
   }

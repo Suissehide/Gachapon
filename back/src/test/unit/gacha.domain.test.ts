@@ -439,26 +439,27 @@ describe('GachaDomain.pullBatch', () => {
     )
   })
 
-  it('tirage gratuit à 0 tokens: freePullChance 100 permet le pull, wasFreePull true, tokens restent 0', async () => {
-    // Reproduces the single/batch free-pull parity bug: with freePullChance=100, a user
-    // with 0 tokens must succeed on pullBatch(1) just as they would on a single pull.
-    const { domain, mocks } = buildDomain({
-      tokens: 0,
-      pity: 0,
-      xp: 0,
-      pullTokenCost: 1,
-      freePullChance: 100,
+  it('tirage gratuit : le jeton est exigé, puis rendu', async () => {
+    const free = { pity: 0, xp: 0, pullTokenCost: 1, freePullChance: 100 }
+
+    // Sans jeton, la chance ne se tente pas : un refus n'enregistre rien, on
+    // la relancerait jusqu'au tirage gratuit.
+    const empty = buildDomain({ ...free, tokens: 0 })
+    await expect(empty.domain.pull('user-1')).rejects.toMatchObject({
+      output: { statusCode: 402 },
+    })
+    await expect(empty.domain.pullBatch('user-1', 1)).rejects.toMatchObject({
+      output: { statusCode: 402 },
     })
 
+    const { domain, mocks } = buildDomain({ ...free, tokens: 1 })
     const result = await domain.pullBatch('user-1', 1)
-
-    expect(result.pulls).toHaveLength(1)
     expect(result.pulls[0]?.wasFreePull).toBe(true)
-    expect(result.tokensRemaining).toBe(0)
+    expect(result.tokensRemaining).toBe(1)
     expect(mocks.updateAfterPullInTx).toHaveBeenCalledWith(
       expect.anything(),
       'user-1',
-      expect.objectContaining({ tokens: 0 }),
+      expect.objectContaining({ tokens: 1 }),
     )
   })
 

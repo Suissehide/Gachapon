@@ -77,7 +77,9 @@ export interface UserRepositoryInterface {
       lastLoginAt: Date
       streakShieldUsedAt?: Date
     },
-  ): Promise<void>
+    /** Connexion lue avant l'écriture : une autre requête a pu passer. */
+    previousLoginAt: Date | null,
+  ): Promise<boolean>
   updateAfterClaimInTx(
     tx: PrimaTransactionClient,
     id: string,
