@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import { Check, Copy, Eye, EyeOff, Key, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import { GuestAccountCard } from '../../components/guest/GuestAccountCard.tsx'
 import { PageHeader } from '../../components/shared/PageHeader'
@@ -25,7 +25,7 @@ import {
 } from '../../stores/graphics.store.ts'
 
 export const Route = createFileRoute('/_authenticated/settings')({
-  validateSearch: z.object({ link_error: z.string().optional() }),
+  validateSearch: z.object({ link_error: z.optional(z.string()) }),
   component: Settings,
 })
 

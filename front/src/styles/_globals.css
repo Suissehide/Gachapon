@@ -1,8 +1,3 @@
-@import "@radix-ui/themes/styles.css";
-@import "@radix-ui/themes/tokens.css";
-@import "@radix-ui/themes/components.css";
-@import "@radix-ui/themes/utilities.css";
-
 @import "tailwindcss";
 @import "./_colors.css";
 @import "./_variables.css";

@@ -1,14 +1,14 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import { LandingNavbar } from '../components/custom/LandingNavbar.tsx'
 import { Button } from '../components/ui/button.tsx'
 import { useResetPassword } from '../queries/useAuth.ts'
 
 export const Route = createFileRoute('/reset-password')({
-  validateSearch: z.object({ token: z.string().optional() }),
+  validateSearch: z.object({ token: z.optional(z.string()) }),
   component: ResetPasswordPage,
 })
 

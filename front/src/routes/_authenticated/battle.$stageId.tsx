@@ -19,7 +19,7 @@ import {
 import { Dialog } from 'radix-ui'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod/v4'
+import * as z from 'zod/v4-mini'
 
 import type { BattleResult, WandererView } from '../../api/campaign.api.ts'
 import { BattlePrep } from '../../components/battle/grid/BattlePrep.tsx'
@@ -71,8 +71,8 @@ import { xpForLevel } from '../../utils/level.ts'
 // combat gratuit contre le monstre du jour, rendu par `WandererBattlePage`.
 // `weekly: true`, depuis le défi de la semaine (`WeeklyChallengeBattlePage`).
 const battleSearchSchema = z.object({
-  wanderer: z.boolean().optional(),
-  weekly: z.boolean().optional(),
+  wanderer: z.optional(z.boolean()),
+  weekly: z.optional(z.boolean()),
 })
 
 export const Route = createFileRoute('/_authenticated/battle/$stageId')({

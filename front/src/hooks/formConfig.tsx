@@ -1,18 +1,15 @@
 import { createFormHook } from '@tanstack/react-form'
-import { Github } from '@uiw/react-color'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { Eye, EyeOff, ImageIcon, X } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../components/ui/button.tsx'
-import { DatePicker } from '../components/ui/datePicker.tsx'
 import { FieldInfo } from '../components/ui/fieldInfo.tsx'
 import { Checkbox, Input, Select, TextArea } from '../components/ui/input.tsx'
 import { Label } from '../components/ui/label.tsx'
-import { TimePicker } from '../components/ui/timePicker.tsx'
 import i18n from '../i18n/index.ts'
 import { cn } from '../libs/utils.ts'
 import {
@@ -21,6 +18,23 @@ import {
   useFieldContext,
   useFormContext,
 } from './formContext.tsx'
+
+// Chargés à l'ouverture d'un formulaire qui s'en sert : ce fichier part sur
+// toutes les pages avec la fenêtre de connexion, qui n'a ni date ni couleur.
+const DatePicker = lazy(async () => ({
+  default: (await import('../components/ui/datePicker.tsx')).DatePicker,
+}))
+const TimePicker = lazy(async () => ({
+  default: (await import('../components/ui/timePicker.tsx')).TimePicker,
+}))
+const ColorSwatches = lazy(async () => ({
+  default: (await import('@uiw/react-color')).Github,
+}))
+
+/** Garde la hauteur d'un champ pendant que son sélecteur se charge. */
+const PickerFallback = () => (
+  <div className="h-[36px] rounded-md border border-border bg-background" />
+)
 
 export interface FieldComponentProps {
   label?: string
@@ -179,7 +193,9 @@ function DatePickerField({ label, className }: FieldComponentProps) {
   return (
     <div className={cn('flex flex-col gap-1', className)}>
       {label && <Label htmlFor={field.name}>{label}</Label>}
-      <DatePicker value={value} onChange={handleChange} />
+      <Suspense fallback={<PickerFallback />}>
+        <DatePicker value={value} onChange={handleChange} />
+      </Suspense>
       <FieldInfo field={field} />
     </div>
   )
@@ -192,10 +208,12 @@ function TimePickerField({ label, className }: FieldComponentProps) {
   return (
     <div className={cn('flex flex-col gap-1', className)}>
       {label && <Label htmlFor={field.name}>{label}</Label>}
-      <TimePicker
-        value={value}
-        onChange={(time: Dayjs | null) => field.handleChange(time ?? dayjs())}
-      />
+      <Suspense fallback={<PickerFallback />}>
+        <TimePicker
+          value={value}
+          onChange={(time: Dayjs | null) => field.handleChange(time ?? dayjs())}
+        />
+      </Suspense>
       <FieldInfo field={field} />
     </div>
   )
@@ -302,15 +320,17 @@ function ColorPickerField({ label, className }: FieldComponentProps) {
 
         {open && (
           <div className="absolute z-50 mt-2">
-            <Github
-              className="bg-primary"
-              color={value}
-              style={{ width: '212px' }}
-              onChange={(color: { hex: string }) => {
-                field.handleChange(color.hex)
-                setOpen(false)
-              }}
-            />
+            <Suspense fallback={null}>
+              <ColorSwatches
+                className="bg-primary"
+                color={value}
+                style={{ width: '212px' }}
+                onChange={(color: { hex: string }) => {
+                  field.handleChange(color.hex)
+                  setOpen(false)
+                }}
+              />
+            </Suspense>
           </div>
         )}
       </div>

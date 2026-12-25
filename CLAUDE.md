@@ -125,10 +125,13 @@ Data layer:
 
 SEO postbuild — `scripts/prerender-seo.mjs` rewrites per-route `<title>`/`<meta>` into static `dist/<locale>/<route>/index.html` files after `vite build`, once per locale. The React app is **not** rendered headlessly; only metadata is pre-baked. Routes that need SEO must be declared in `scripts/seo-routes.mjs`; `npm run check:seo` checks the output.
 
+**Page weight** — keep heavy libraries out of the entry chunk: MUI pickers, Scalar, leva and the 3D are lazy; forms and routes import `zod/v4-mini`, not `zod`; skill icons go through `SkillIcon` (a new tree icon is added to its static map, otherwise the whole of lucide is fetched). Card backs shown as tiles use `cardBackThumb()`: a new back also needs `card-back/thumb/<code>.webp` (360 px, `card-backs.test.ts` checks it). Long grids mount in steps with `useProgressiveCount`. API responses are compressed by `compress.plugin.ts`, assets by nginx (`gzip_static`, `/assets/` cached one year).
+
 ### i18n (FR/EN)
 
 The site is bilingual with **react-i18next**: every URL is prefixed by its locale (`/fr/...`, `/en/...`), set as the router `basepath` in `main.tsx` from the first path segment. There is no page at `/`: nginx (`front/deploy/conf/nginx.conf`) 302s it to `/fr` or `/en` from the locale cookie, and the front writes that cookie (`persistLocaleCookie`) — both sides must agree. English is the default. `useLocale()` (`src/i18n/useLocale.ts`) switches language with a hard navigation and saves the preference on the account (it drives transactional email language).
 - Strings live in `src/i18n/locales/{fr,en}/<namespace>.json` (one namespace per feature, registered in `src/i18n/index.ts`). **Every key goes in both files in the same change** — `check:i18n:parity` fails otherwise.
+- Only the URL's language is downloaded: a new namespace goes in both `src/i18n/resources.fr.ts` and `resources.en.ts`.
 - Code-defined game content (cards, monsters, spells, skills, sets, towers…) carries its own `…Fr`/`…En` texts in `back/src/main/domain/content/*.definitions.ts`; the API localizes from the request locale. Reuse that vocabulary instead of inventing a translation.
 
 ## Frontend UI toolkit — reuse `front/src/components/ui/`

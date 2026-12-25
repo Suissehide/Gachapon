@@ -2,7 +2,7 @@ import { Check, Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cardBackImage } from '../../constants/cardBacks.constant.ts'
+import { cardBackThumb } from '../../constants/cardBacks.constant.ts'
 import { cn } from '../../libs/utils.ts'
 import { Badge } from '../ui/badge.tsx'
 import { Button } from '../ui/button.tsx'
@@ -31,7 +31,7 @@ function CardBackArt({ code, locked, selected, isNew }: Props) {
       )}
     >
       <img
-        src={cardBackImage(code)}
+        src={cardBackThumb(code)}
         alt=""
         loading="lazy"
         draggable={false}

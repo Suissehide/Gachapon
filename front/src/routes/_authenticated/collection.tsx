@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { RefreshCw } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import type { CardVariant } from '../../api/collection.api.ts'
 import { CardViewModal } from '../../components/collection/CardViewModal.tsx'
@@ -71,7 +71,7 @@ import {
 export const Route = createFileRoute('/_authenticated/collection')({
   // `card` = clé de l'entrée dont la fiche est ouverte : l'atelier
   // d'équipement y renvoie, et le retour navigateur y ramène.
-  validateSearch: z.object({ card: z.string().optional() }),
+  validateSearch: z.object({ card: z.optional(z.string()) }),
   component: Collection,
 })
 

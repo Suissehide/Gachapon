@@ -47,6 +47,7 @@ import {
   PopupTitle,
 } from '../../components/ui/popup.tsx'
 import { SelectMulti } from '../../components/ui/selectMulti.tsx'
+import { useProgressiveCount } from '../../hooks/useProgressiveCount.ts'
 import { useStoredState } from '../../hooks/useStoredState.ts'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR, RARITY_LABEL_FR } from '../../libs/rarity.ts'
@@ -137,6 +138,9 @@ const MAIN_STAT_FILTER_OPTIONS = MAIN_STAT_ORDER.map((key) => ({
 // (plus récentes d'abord).
 // Seuils du raccourci de sélection « niveau inférieur à N ».
 const LEVEL_PICK_THRESHOLDS = [3, 6, 9, 12] as const
+
+/** Tuiles ajoutées à chaque tranche : de quoi remplir un grand écran. */
+const TILES_PER_STEP = 120
 
 type SortMode = 'default' | 'rarity' | 'level' | 'slot' | 'set' | 'name'
 
@@ -335,16 +339,21 @@ function EquipmentPage() {
       sort,
     )
   }, [items, slotFilter, rarityFilter, setFilter, mainStatFilter, sort, search])
-  const filtered = useFrozenOrder(
-    sorted,
-    [
-      sort,
-      slotFilter.join(),
-      rarityFilter.join(),
-      setFilter.join(),
-      mainStatFilter.join(),
-      search,
-    ].join('|'),
+  const listSignature = [
+    sort,
+    slotFilter.join(),
+    rarityFilter.join(),
+    setFilter.join(),
+    mainStatFilter.join(),
+    search,
+  ].join('|')
+  const filtered = useFrozenOrder(sorted, listSignature)
+  // Un inventaire compte des centaines de pièces : les tuiles hors de l'écran
+  // n'existent qu'à l'approche du défilement.
+  const { count: shownCount, sentinelRef } = useProgressiveCount(
+    filtered.length,
+    TILES_PER_STEP,
+    listSignature,
   )
 
   // Une pièce portée ne se vend pas : le serveur la refuse, donc elle n'entre
@@ -543,26 +552,29 @@ function EquipmentPage() {
           {t('equipment:page.emptyHint')}
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-2.5">
-          {filtered.map((item) => (
-            <EquipmentTile
-              key={item.id}
-              item={item}
-              equipLevelScale={economy.equip.levelScale}
-              selected={selected.has(item.id)}
-              selectionActive={selected.size > 0}
-              onSelectedChange={(v) => toggleSelected(item.id, v)}
-              sheet={
-                <EquipmentCard
-                  item={item}
-                  onEquipClick={() => setPickerFor(item)}
-                  onUnequipClick={() => handleUnequip(item.id)}
-                  isPending={equipItem.isPending || unequipItem.isPending}
-                />
-              }
-            />
-          ))}
-        </div>
+        <>
+          <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-2.5">
+            {filtered.slice(0, shownCount).map((item) => (
+              <EquipmentTile
+                key={item.id}
+                item={item}
+                equipLevelScale={economy.equip.levelScale}
+                selected={selected.has(item.id)}
+                selectionActive={selected.size > 0}
+                onSelectedChange={(v) => toggleSelected(item.id, v)}
+                sheet={
+                  <EquipmentCard
+                    item={item}
+                    onEquipClick={() => setPickerFor(item)}
+                    onUnequipClick={() => handleUnequip(item.id)}
+                    isPending={equipItem.isPending || unequipItem.isPending}
+                  />
+                }
+              />
+            ))}
+          </div>
+          <div ref={sentinelRef} aria-hidden="true" />
+        </>
       )}
 
       {sellable.length > 0 && (

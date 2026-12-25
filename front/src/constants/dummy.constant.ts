@@ -1,4 +1,4 @@
-import { z } from 'zod/v4'
+import * as z from 'zod/v4-mini'
 
 import type { DummySpec } from '../api/combat.api.ts'
 import { ELEMENT_ORDER } from './card.constant.ts'
@@ -12,23 +12,24 @@ export const DEFAULT_DUMMY: DummySpec = {
 }
 
 /** Réglages des mannequins, bornes alignées sur le back. */
+const dummyStatSchema = z.int().check(z.minimum(0), z.maximum(100_000))
+
 export const dummyListSchema = z
   .array(
     z.object({
-      element: z.enum(ELEMENT_ORDER).nullable(),
-      def: z.number().int().min(0).max(100_000),
-      atk: z.number().int().min(0).max(100_000),
+      element: z.nullable(z.enum(ELEMENT_ORDER)),
+      def: dummyStatSchema,
+      atk: dummyStatSchema,
     }),
   )
-  .min(1)
-  .max(MAX_DUMMIES)
+  .check(z.minLength(1), z.maxLength(MAX_DUMMIES))
 
 /**
  * Combat : les réglages viennent toujours de l'URL, la page de réglages les
  * y met avant d'y naviguer.
  */
 export const dummySearchSchema = z.object({
-  dummies: dummyListSchema.catch([DEFAULT_DUMMY]),
+  dummies: z.catch(dummyListSchema, [DEFAULT_DUMMY]),
 })
 
 /**
@@ -36,5 +37,5 @@ export const dummySearchSchema = z.object({
  * réglages gardés dans le navigateur.
  */
 export const dummySetupSearchSchema = z.object({
-  dummies: dummyListSchema.optional().catch(undefined),
+  dummies: z.catch(z.optional(dummyListSchema), undefined),
 })

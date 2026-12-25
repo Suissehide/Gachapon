@@ -18,6 +18,36 @@ const stripHtmlComments = (): Plugin => ({
   },
 })
 
+// Les textes sont chargés par `await import()` (src/i18n/index.ts), donc
+// connus seulement une fois le bundle principal exécuté. Ce petit script lance
+// leur téléchargement dès le HTML, pour la langue de l'URL. En JS et non en
+// <link> : le fallback SPA est le même fichier pour /fr et /en.
+const localePreload = (): Plugin => ({
+  name: 'locale-preload',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, { bundle }) => {
+      const fileOf = (locale: string) => {
+        const chunk = Object.values(bundle ?? {}).find(
+          (c) => c.type === 'chunk' && c.name === `resources.${locale}`,
+        )
+        if (!chunk) {
+          throw new Error(`Textes « ${locale} » introuvables dans le bundle`)
+        }
+        return JSON.stringify(`/${chunk.fileName}`)
+      }
+      return [
+        {
+          tag: 'script',
+          injectTo: 'head-prepend',
+          children: `(function(){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=/^\\/fr(\\/|$)/.test(location.pathname)?${fileOf('fr')}:${fileOf('en')};document.head.appendChild(l)})()`,
+        },
+      ]
+    },
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
   base: '/',
@@ -34,5 +64,6 @@ export default defineConfig({
     svgr(),
     glsl(),
     stripHtmlComments(),
+    localePreload(),
   ],
 })

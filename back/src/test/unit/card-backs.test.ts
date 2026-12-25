@@ -32,13 +32,15 @@ const earned = (facts: Partial<CardBackFacts>, owned: string[] = []) =>
 const REPO = join(process.cwd(), '..')
 
 describe('catalogue des dos', () => {
-  it('a des codes uniques et une image par dos', () => {
+  it('a des codes uniques, une image et une vignette par dos', () => {
     const codes = CARD_BACKS.map((back) => back.code)
     expect(new Set(codes).size).toBe(codes.length)
-    const missing = codes.filter(
-      (code) =>
-        !existsSync(join(REPO, `front/src/assets/data/card-back/${code}.webp`)),
-    )
+    const missing = codes
+      .flatMap((code) => [`${code}.webp`, `thumb/${code}.webp`])
+      .filter(
+        (file) =>
+          !existsSync(join(REPO, 'front/src/assets/data/card-back', file)),
+      )
     expect(missing).toEqual([])
   })
 

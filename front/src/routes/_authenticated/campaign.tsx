@@ -3,7 +3,7 @@ import { Coins, Layers, Shield, Sparkles, Star, Swords } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod/v4'
+import * as z from 'zod/v4-mini'
 
 import type { CampaignStage, SweepResult } from '../../api/campaign.api.ts'
 import type { TeamUnit } from '../../api/combat.api.ts'
@@ -45,12 +45,12 @@ import { useCombatPoints } from '../../queries/useCombatPoints.ts'
 import { useCombatTeam } from '../../queries/useCombatTeam.ts'
 
 const campaignSearchSchema = z.object({
-  editor: z.boolean().optional(),
+  editor: z.optional(z.boolean()),
   // ?prep=true auto-opens the pre-battle modal for the next playable stage
   // (used by the battle page's "Étage suivant" button after a victory).
-  prep: z.boolean().optional(),
+  prep: z.optional(z.boolean()),
   // Le chapitre dont on regarde le sentier ; sans lui, la carte du monde.
-  chapter: z.number().int().min(1).optional(),
+  chapter: z.optional(z.int().check(z.minimum(1))),
 })
 
 export const Route = createFileRoute('/_authenticated/campaign')({

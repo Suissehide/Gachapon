@@ -7,7 +7,7 @@ import {
 import { Clock, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import { Button } from '../components/ui/button.tsx'
 import { useResendVerification } from '../queries/useAuth.ts'
@@ -15,8 +15,8 @@ import { useAuthStore } from '../stores/auth.store.js'
 
 export const Route = createFileRoute('/pending')({
   validateSearch: z.object({
-    reason: z.enum(['email', 'admin']).optional(),
-    email: z.string().optional(),
+    reason: z.optional(z.enum(['email', 'admin'])),
+    email: z.optional(z.string()),
   }),
   beforeLoad: ({ search }) => {
     // email reason is accessible without auth (user is not yet logged in)

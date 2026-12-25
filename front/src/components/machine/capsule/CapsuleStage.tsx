@@ -1,7 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { EffectComposer } from '@react-three/postprocessing'
 import gsap from 'gsap'
-import { Leva, useControls } from 'leva'
 import {
   BloomEffect,
   ChromaticAberrationEffect,
@@ -9,7 +8,7 @@ import {
   ToneMappingMode,
   VignetteEffect,
 } from 'postprocessing'
-import { useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import { useCanvasContextRecovery } from '../../../hooks/useCanvasContextRecovery.ts'
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion.ts'
@@ -23,6 +22,20 @@ import {
   type TeaseTier,
   tierConfig,
 } from './capsuleConfig'
+
+// Panneau de réglage du « feel » (leva), en dev seulement : il ne part pas
+// dans la page de tirage des joueurs.
+const TuningPanel = import.meta.env.DEV
+  ? lazy(() => import('./CapsuleTuningPanel'))
+  : null
+
+const DEFAULT_TUNING: CapsuleTuning = {
+  bloom: 1,
+  chargeSpeed: 1,
+  auraBoost: 1,
+  vibrateBoost: 1,
+  dolly: 1,
+}
 
 // Post-processing piloté par l'état d'animation : le bloom monte avec la
 // charge (levier visuel n°1), l'aberration chromatique n'apparaît que sur les
@@ -135,18 +148,15 @@ export function CapsuleStage({
     }
   }, [timeScale])
 
-  // Multiplicateurs de « feel », tunables en dev via le panneau leva
-  const tuning = useControls('Capsule FX', {
-    bloom: { value: 1, min: 0, max: 3, step: 0.05 },
-    chargeSpeed: { value: 1, min: 0.3, max: 3, step: 0.05 },
-    auraBoost: { value: 1, min: 0, max: 2.5, step: 0.05 },
-    vibrateBoost: { value: 1, min: 0, max: 2.5, step: 0.05 },
-    dolly: { value: 1, min: 0, max: 2, step: 0.05 },
-  })
+  const [tuning, setTuning] = useState(DEFAULT_TUNING)
 
   return (
     <>
-      <Leva hidden={!import.meta.env.DEV} collapsed />
+      {TuningPanel && (
+        <Suspense fallback={null}>
+          <TuningPanel onChange={setTuning} />
+        </Suspense>
+      )}
       <Canvas
         key={canvasKey}
         ref={canvasRef}

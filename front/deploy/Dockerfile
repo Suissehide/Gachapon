@@ -35,6 +35,8 @@ COPY scripts ./scripts
 COPY src ./src
 COPY index.html ./
 RUN npm run build
+# Versions compressees servies telles quelles par `gzip_static` (nginx.conf).
+RUN find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.xml' \) -size +1k -exec gzip -9 -k {} +
 RUN npm prune --omit=dev --ignore-scripts
 
 # Application image with dist

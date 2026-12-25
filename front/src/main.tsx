@@ -1,5 +1,3 @@
-import { LocalizationProvider } from '@mui/x-date-pickers'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import dayjs from 'dayjs'
@@ -156,6 +154,14 @@ if (isSupportedLocale(pathLocaleSegment)) {
   // depuis la locale résolue plutôt qu'en dur dans index.html.
   document.documentElement.lang = locale
 
+  // Le code de la page demandée part tout de suite, en parallèle de
+  // `/auth/me` : sans ça, le routeur attend la session avant de le demander.
+  for (const match of router.matchRoutes(router.latestLocation)) {
+    void router.loadRouteChunk(
+      router.routesById[match.routeId as keyof typeof router.routesById],
+    )
+  }
+
   const rootElement = document.getElementById('root')
   if (rootElement && !rootElement.innerHTML) {
     // Contenu prérendu par scripts/prerender-seo.mjs, posé à côté de #root
@@ -168,15 +174,7 @@ if (isSupportedLocale(pathLocaleSegment)) {
         <I18nextProvider i18n={i18n}>
           <HelmetProvider>
             <QueryClientProvider client={queryClient}>
-              {/* Même locale que `dayjs.locale(locale)` plus haut : figée à
-                  'fr', les sélecteurs MUI X affichaient mois et jours en
-                  français sur le site anglais. */}
-              <LocalizationProvider
-                dateAdapter={AdapterDayjs}
-                adapterLocale={locale}
-              >
-                <RouterProvider router={router} />
-              </LocalizationProvider>
+              <RouterProvider router={router} />
               <ReactQueryDevtools initialIsOpen={false} position={'right'} />
             </QueryClientProvider>
           </HelmetProvider>

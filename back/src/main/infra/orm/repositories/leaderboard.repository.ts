@@ -118,6 +118,10 @@ export class LeaderboardRepository implements ILeaderboardRepository {
    * joueurs à égalité pourraient s'échanger d'une requête à l'autre et
    * apparaître sur deux pages (ou sur aucune). `countCollectorsAhead`
    * applique le même départage, pour que le rang hors page tombe juste.
+   *
+   * Une ligne `UserCard` par carte possédée (unique sur `userId, cardId`) :
+   * `COUNT(*)` compte donc déjà les cartes distinctes. `COUNT(DISTINCT …)`
+   * donnait le même nombre en triant toute la table, dix fois plus lentement.
    */
   getCollectorRankingWithLevel(
     limit: number,
@@ -133,7 +137,7 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     return this.#prisma.$queryRaw<CollectorRankingRowWithLevel[]>`
       SELECT
         uc."userId",
-        COUNT(DISTINCT uc."cardId") AS "distinctCards",
+        COUNT(*) AS "distinctCards",
         COUNT(*) + COALESCE(SUM(cardinality(uc."finishes")), 0) AS "totalVariants",
         u."level",
         u."prestigeRank"
@@ -143,7 +147,7 @@ export class LeaderboardRepository implements ILeaderboardRepository {
       GROUP BY uc."userId", u."level", u."prestigeRank"
       ORDER BY
         CASE WHEN ${byPrestige} THEN u."prestigeRank" ELSE 0 END DESC,
-        COUNT(DISTINCT uc."cardId") DESC,
+        "distinctCards" DESC,
         "totalVariants" DESC,
         uc."userId" ASC
       LIMIT ${limit}
@@ -157,7 +161,7 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     const rows = await this.#prisma.$queryRaw<CollectorRankingRowWithLevel[]>`
       SELECT
         uc."userId",
-        COUNT(DISTINCT uc."cardId") AS "distinctCards",
+        COUNT(*) AS "distinctCards",
         COUNT(*) + COALESCE(SUM(cardinality(uc."finishes")), 0) AS "totalVariants",
         u."level",
         u."prestigeRank"
@@ -169,13 +173,6 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     return rows[0] ?? null
   }
 
-  async countCollectors(): Promise<number> {
-    const rows = await this.#prisma.$queryRaw<{ count: bigint }[]>`
-      SELECT COUNT(DISTINCT "userId")::bigint AS count FROM "UserCard"
-    `
-    return Number(rows[0]?.count ?? 0)
-  }
-
   async countCollectorsByPrestige(): Promise<
     { prestigeRank: number; count: number }[]
   > {
@@ -183,8 +180,8 @@ export class LeaderboardRepository implements ILeaderboardRepository {
       { prestigeRank: number; count: bigint }[]
     >`
       SELECT u."prestigeRank", COUNT(*)::bigint AS count
-      FROM (SELECT DISTINCT "userId" FROM "UserCard") c
-      JOIN "User" u ON u."id" = c."userId"
+      FROM "User" u
+      WHERE EXISTS (SELECT 1 FROM "UserCard" uc WHERE uc."userId" = u."id")
       GROUP BY u."prestigeRank"
       ORDER BY u."prestigeRank" DESC
     `
@@ -217,7 +214,7 @@ export class LeaderboardRepository implements ILeaderboardRepository {
       SELECT COUNT(*)::bigint AS count FROM (
         SELECT uc."userId",
                CASE WHEN ${byPrestige} THEN u."prestigeRank" ELSE 0 END AS "p",
-               COUNT(DISTINCT uc."cardId") AS "d",
+               COUNT(*) AS "d",
                COUNT(*) + COALESCE(SUM(cardinality(uc."finishes")), 0) AS "v"
         FROM "UserCard" uc
         JOIN "User" u ON u."id" = uc."userId"
