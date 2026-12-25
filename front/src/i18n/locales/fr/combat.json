@@ -289,7 +289,7 @@
       "COUNTER": "Riposte",
       "REFLECT": "Renvoi",
       "SHIELD": "Bouclier",
-      "DOT": "Brûlure",
+      "DOT": "Dégâts continus",
       "BOMB": "Bombe"
     },
     "board": {

@@ -217,7 +217,7 @@ export const CARDS = [
   },
   {
     id: 'HUM-022',
-    nameFr: 'Eleonore',
+    nameFr: 'Éléonore',
     nameEn: 'Eleonore',
     rarity: 'UNCOMMON',
     dropWeight: 38,

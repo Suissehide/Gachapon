@@ -1,3 +1,4 @@
+import { DEFAULT_GRID_RULES } from '../../combat/grid/grid-rules'
 import type {
   Condition,
   Effect,
@@ -34,17 +35,28 @@ const PARTS: [string, Text][] = [
 
 /** Soin ou bouclier : `maxHpPct` se lit sur celui qui le reçoit. */
 const OWN_MAX_HP = t('de ses PV max', 'of their max HP')
+const EACH_MAX_HP = t('des PV max de chacun', 'of their max HP')
 
 /** « 120 % de l'ATQ + 5 % des PV max du lanceur ». */
-function parts(effect: Effect, l: SpellLocale): string {
+function parts(effect: Effect, l: SpellLocale, team = false): string {
   const given: Partial<Record<string, unknown>> = effect
   const care = effect.type === 'HEAL' || effect.type === 'SHIELD'
   return PARTS.filter(([key]) => typeof given[key] === 'number')
     .map(([key, label]) => {
-      const text = care && key === 'maxHpPct' ? OWN_MAX_HP : label
+      const own = team ? EACH_MAX_HP : OWN_MAX_HP
+      const text = care && key === 'maxHpPct' ? own : label
       return `${pct(given[key] as number, l)} ${text[l]}`
     })
     .join(' + ')
+}
+
+/** « 120 % de l'ATQ de dégâts », ou « des dégâts égaux à 5 % des PV max du lanceur ». */
+function damage(effect: Effect, l: SpellLocale): string {
+  const text = parts(effect, l)
+  if ('casterHpPct' in effect && effect.casterHpPct) {
+    return l === 'fr' ? `des dégâts égaux à ${text}` : `damage equal to ${text}`
+  }
+  return l === 'fr' ? `${text} de dégâts` : `${text} damage`
 }
 
 // --- Formes ----------------------------------------------------------------
@@ -133,7 +145,11 @@ const STATUSES: Record<StatusId, StatusText> = {
       `Lowers healing received by ${p} for ${d}`,
     ),
   STUN: (_p, d) => t(`Étourdit pendant ${d}`, `Stuns for ${d}`),
-  FREEZE: (_p, d) => t(`Gèle pendant ${d}`, `Freezes for ${d}`),
+  FREEZE: (_p, d) =>
+    t(
+      `Gèle pendant ${d} ou jusqu’au prochain coup direct`,
+      `Freezes for ${d} or until the next direct hit`,
+    ),
   SILENCE: (_p, d) => t(`Réduit au silence pendant ${d}`, `Silences for ${d}`),
   TAUNT: (_p, d) => t(`Provoque pendant ${d}`, `Taunts for ${d}`),
   IMMUNITY: (_p, d) =>
@@ -187,36 +203,40 @@ const CARRIED: Record<LoggedStatusId, Text> = {
   BOMB: t('une bombe', 'a bomb'),
 }
 
+const MAX_HP_CAP = DEFAULT_GRID_RULES.maxHpDamageCapAtkPct
+
 // --- Effets ----------------------------------------------------------------
 
 const EFFECTS: {
   [T in Effect['type']]: (
     effect: Extract<Effect, { type: T }>,
     l: SpellLocale,
+    team: boolean,
   ) => Text
 } = {
   DAMAGE: (e, l) => {
     const hits = e.hits ?? 1
     return t(
-      `Inflige ${parts(e, l)} de dégâts${hits > 1 ? `, ${hits} fois` : ''}`,
-      `Deals ${parts(e, l)} damage${hits > 1 ? `, ${hits} times` : ''}`,
+      `Inflige ${damage(e, l)}${hits > 1 ? `, ${hits} fois` : ''}`,
+      `Deals ${damage(e, l)}${hits > 1 ? `, ${hits} times` : ''}`,
     )
   },
   DAMAGE_MAX_HP: (e, l) =>
     t(
-      `Inflige ${pct(e.pct, l)} des PV max de la cible`,
-      `Deals ${pct(e.pct, l)} of the target’s max HP`,
+      `Inflige ${pct(e.pct, l)} des PV max de la cible, sans dépasser ${pct(MAX_HP_CAP, l)} de l’ATQ du lanceur`,
+      `Deals ${pct(e.pct, l)} of the target’s max HP, up to ${pct(MAX_HP_CAP, l)} of the caster’s ATK`,
     ),
   DOT: (e, l) =>
     t(
-      `Inflige ${parts(e, l)} de dégâts par seconde pendant ${secs(e.durationMs, l)}`,
-      `Deals ${parts(e, l)} damage per second for ${secs(e.durationMs, l)}`,
+      `Inflige ${damage(e, l)} par seconde pendant ${secs(e.durationMs, l)}`,
+      `Deals ${damage(e, l)} per second for ${secs(e.durationMs, l)}`,
     ),
-  HEAL: (e, l) => t(`Soigne de ${parts(e, l)}`, `Heals for ${parts(e, l)}`),
-  SHIELD: (e, l) =>
+  HEAL: (e, l, team) =>
+    t(`Soigne de ${parts(e, l, team)}`, `Heals for ${parts(e, l, team)}`),
+  SHIELD: (e, l, team) =>
     t(
-      `Pose un bouclier de ${parts(e, l)} pendant ${secs(e.durationMs, l)}`,
-      `Grants a shield of ${parts(e, l)} for ${secs(e.durationMs, l)}`,
+      `Pose un bouclier de ${parts(e, l, team)} pendant ${secs(e.durationMs, l)}`,
+      `Grants a shield of ${parts(e, l, team)} for ${secs(e.durationMs, l)}`,
     ),
   STATUS: (e, l) =>
     STATUSES[e.status](pct(e.pct ?? 0, l), secs(e.durationMs, l)),
@@ -235,8 +255,8 @@ const EFFECTS: {
     t(`Retire ${pct(e.pct, l)} d’énergie`, `Drains ${pct(e.pct, l)} energy`),
   EXECUTE: (e, l) =>
     t(
-      `Achève la cible sous ${pct(e.belowPct, l)} de PV`,
-      `Executes the target below ${pct(e.belowPct, l)} HP`,
+      `Achève la cible sous ${pct(e.belowPct, l)} de PV, sauf un boss`,
+      `Executes the target below ${pct(e.belowPct, l)} HP, unless it is a boss`,
     ),
   STEAL_BUFFS: () =>
     t(
@@ -312,11 +332,17 @@ const OTHER_ALLIES = t(' (autres alliés)', ' (other allies)')
 const lowerFirst = (text: string): string =>
   text.charAt(0).toLowerCase() + text.slice(1)
 
-function line(effect: Effect, l: SpellLocale): string {
-  const describe = EFFECTS[effect.type] as (e: Effect, l: SpellLocale) => Text
-  const others = effect.type === 'ENERGY_GIVE' && effect.to === 'ALL_ALLIES'
+function line(effect: Effect, shape: Shape, l: SpellLocale): string {
+  const describe = EFFECTS[effect.type] as (
+    e: Effect,
+    l: SpellLocale,
+    team: boolean,
+  ) => Text
+  // Sans destinataire, l'effet touche ceux que vise la forme du sort.
+  const team = (effect.to ?? shape.type) === 'ALL_ALLIES'
+  const others = effect.type === 'ENERGY_GIVE' && team
   const recipient = others ? OTHER_ALLIES : effect.to && RECIPIENTS[effect.to]
-  const body = `${describe(effect, l)[l]}${recipient ? recipient[l] : ''}.`
+  const body = `${describe(effect, l, team)[l]}${recipient ? recipient[l] : ''}.`
   if (!effect.when) {
     return body
   }
@@ -333,7 +359,7 @@ export function describeSpell(spell: Spell, locale: SpellLocale): string[] {
   const shape = SHAPES[spell.shape.type](spell.shape, locale)
   return [
     ...(shape ? [shape] : []),
-    ...spell.effects.map((effect) => line(effect, locale)),
+    ...spell.effects.map((effect) => line(effect, spell.shape, locale)),
   ]
 }
 

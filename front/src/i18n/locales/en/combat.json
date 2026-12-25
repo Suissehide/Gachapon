@@ -289,7 +289,7 @@
       "COUNTER": "Counter",
       "REFLECT": "Reflect",
       "SHIELD": "Shield",
-      "DOT": "Burn",
+      "DOT": "Damage over time",
       "BOMB": "Bomb"
     },
     "board": {

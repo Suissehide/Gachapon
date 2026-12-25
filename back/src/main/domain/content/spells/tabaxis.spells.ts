@@ -67,8 +67,8 @@ export const TABAXIS_SPELLS: Record<string, CardSpell> = {
   },
   // Tavi — COMMON TANK FIRE
   'TAB-005': {
-    nameFr: 'Lame de suie',
-    nameEn: 'Soot Blade',
+    nameFr: 'Déferlante de cendre',
+    nameEn: 'Ash Surge',
     spell: {
       id: 'tab-005',
       cost: 100,

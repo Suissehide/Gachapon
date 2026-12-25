@@ -318,7 +318,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Auchindra — UNCOMMON FIGHTER EARTH
+  // Auchindra le Guerrier — UNCOMMON FIGHTER EARTH
   'DRE-021': {
     nameFr: 'Souffle de roche',
     nameEn: 'Rock Breath',
@@ -343,7 +343,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Nelth — UNCOMMON BALANCED EARTH
+  // Nelth la Lancière — UNCOMMON BALANCED EARTH
   'DRE-022': {
     nameFr: 'Tourbillon de granit',
     nameEn: 'Granite Whirl',
@@ -364,7 +364,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Vorel — UNCOMMON TANK WATER
+  // Vorel le Chevalier — UNCOMMON TANK WATER
   'DRE-023': {
     nameFr: 'Salve des marées',
     nameEn: 'Tide Volley',
@@ -396,7 +396,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Yrel la Paladin — RARE TANK NATURE
+  // Yrel la Paladine — RARE TANK NATURE
   'DRE-025': {
     nameFr: 'Salve de racines',
     nameEn: 'Root Volley',
@@ -441,7 +441,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Talgath — RARE MAGE WATER
+  // Talgath la Sorcière — RARE MAGE WATER
   'DRE-027': {
     nameFr: 'Griffe d’écume',
     nameEn: 'Foam Claw',
@@ -455,7 +455,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Yrel — RARE TANK EARTH
+  // Yrel le Veilleur — RARE TANK EARTH
   'DRE-028': {
     nameFr: 'Tempête de fer',
     nameEn: 'Iron Storm',
@@ -526,7 +526,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Iridi — EPIC TANK WATER
+  // Iridi la Paladine — EPIC TANK WATER
   'DRE-032': {
     nameFr: 'Don d’Iridi',
     nameEn: 'Iridi’s Gift',

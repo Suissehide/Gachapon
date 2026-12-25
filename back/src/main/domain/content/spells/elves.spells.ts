@@ -239,7 +239,7 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Ariel — COMMON BALANCED LIGHT
+  // Ariel la Danselame — COMMON BALANCED LIGHT
   'ELF-015': {
     nameFr: 'Tempête de ferveur',
     nameEn: 'Fervor Storm',

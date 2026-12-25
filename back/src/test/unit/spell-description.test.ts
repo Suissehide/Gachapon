@@ -43,12 +43,12 @@ describe('describeSpell', () => {
     expect(describeSpell(s, 'fr')).toEqual([
       'Touche les ennemis dans un cône de 3 cases.',
       'Inflige 150 % de l’ATQ de dégâts.',
-      'Si la cible a moins de 50 % de PV au lancement : gèle pendant 1,5 s.',
+      'Si la cible a moins de 50 % de PV au lancement : gèle pendant 1,5 s ou jusqu’au prochain coup direct.',
     ])
     expect(describeSpell(s, 'en')).toEqual([
       'Hits enemies in a cone of 3 cells.',
       'Deals 150% of ATK damage.',
-      'If the target is below 50% HP on cast: freezes for 1.5s.',
+      'If the target is below 50% HP on cast: freezes for 1.5s or until the next direct hit.',
     ])
   })
 
@@ -69,6 +69,36 @@ describe('describeSpell', () => {
       'Deals 100% of ATK + 50% of DEF damage, 2 times.',
       'Heals for 10% of their max HP (most wounded ally).',
       'Gives 20% energy (other allies).',
+    ])
+  })
+
+  it('nomme les autres alliés quand le sort entier vise l’équipe', () => {
+    const s = sheet({ type: 'ALL_ALLIES' }, [
+      { type: 'SHIELD', maxHpPct: 16, durationMs: 5000 },
+      { type: 'ENERGY_GIVE', pct: 20 },
+    ])
+    expect(describeSpell(s, 'fr').slice(1)).toEqual([
+      'Pose un bouclier de 16 % des PV max de chacun pendant 5 s.',
+      'Donne 20 % d’énergie (autres alliés).',
+    ])
+    expect(describeSpell(s, 'en')[2]).toBe('Gives 20% energy (other allies).')
+  })
+
+  it('dit les limites que le combat applique', () => {
+    const s = sheet({ type: 'TARGET' }, [
+      { type: 'DAMAGE', casterHpPct: 5, hits: 2 },
+      { type: 'DAMAGE_MAX_HP', pct: 8 },
+      { type: 'EXECUTE', belowPct: 15 },
+    ])
+    expect(describeSpell(s, 'fr').slice(1)).toEqual([
+      'Inflige des dégâts égaux à 5 % des PV max du lanceur, 2 fois.',
+      'Inflige 8 % des PV max de la cible, sans dépasser 300 % de l’ATQ du lanceur.',
+      'Achève la cible sous 15 % de PV, sauf un boss.',
+    ])
+    expect(describeSpell(s, 'en').slice(1)).toEqual([
+      'Deals damage equal to 5% of the caster’s max HP, 2 times.',
+      'Deals 8% of the target’s max HP, up to 300% of the caster’s ATK.',
+      'Executes the target below 15% HP, unless it is a boss.',
     ])
   })
 

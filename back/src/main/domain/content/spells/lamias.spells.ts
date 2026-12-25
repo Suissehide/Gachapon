@@ -21,7 +21,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Naja la Guerrière — COMMON FIGHTER FIRE
+  // Naja le Guerrier — COMMON FIGHTER FIRE
   'LAM-002': {
     nameFr: 'Coup d’étincelles',
     nameEn: 'Spark Blow',
@@ -242,7 +242,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Ophira — COMMON SUPPORT EARTH
+  // Ophira la Porte-Encens — COMMON SUPPORT EARTH
   'LAM-015': {
     nameFr: 'Assaut de granit',
     nameEn: 'Granite Assault',
@@ -346,7 +346,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Sssira — UNCOMMON ASSASSIN WATER
+  // Sssira l'Encapuchonnée — UNCOMMON ASSASSIN WATER
   'LAM-021': {
     nameFr: 'Plongeon de grêle',
     nameEn: 'Hail Dive',
@@ -362,7 +362,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Naja — UNCOMMON MAGE NATURE
+  // Naja l'Oracle — UNCOMMON MAGE NATURE
   'LAM-022': {
     nameFr: 'Vague d’épines',
     nameEn: 'Thorn Wave',
@@ -377,7 +377,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Velith — UNCOMMON TANK EARTH
+  // Velith le Gardien — UNCOMMON TANK EARTH
   'LAM-023': {
     nameFr: 'Lame de poussière',
     nameEn: 'Dust Blade',
@@ -433,7 +433,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Sythara l'Assassine — RARE ASSASSIN FIRE
+  // Sythara l'Assassin — RARE ASSASSIN FIRE
   'LAM-026': {
     nameFr: 'Bond de fournaise',
     nameEn: 'Furnace Leap',
@@ -475,7 +475,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Echidna — RARE FIGHTER NATURE
+  // Echidna la Joueuse de Lyre — RARE FIGHTER NATURE
   'LAM-028': {
     nameFr: 'Vague de sève',
     nameEn: 'Sap Wave',
@@ -495,7 +495,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Sythara — RARE ASSASSIN WATER
+  // Sythara la Duelliste — RARE ASSASSIN WATER
   'LAM-029': {
     nameFr: 'Morsure des marées',
     nameEn: 'Tide Bite',
@@ -542,7 +542,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Vipra la Gardienne — EPIC TANK EARTH
+  // Vipra le Gardien — EPIC TANK EARTH
   'LAM-032': {
     nameFr: 'Anneaux de Vipra',
     nameEn: 'Vipra’s Coils',
@@ -562,7 +562,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Lamis — EPIC FIGHTER FIRE
+  // Lamis la Guerrière — EPIC FIGHTER FIRE
   'LAM-033': {
     nameFr: 'Étreinte de Lamis',
     nameEn: 'Lamis’s Embrace',

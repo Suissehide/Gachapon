@@ -302,7 +302,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Pyrax — UNCOMMON MAGE LIGHT
+  // Pyrax la Prêtresse — UNCOMMON MAGE LIGHT
   'DRA-018': {
     nameFr: 'Tempête d’aube',
     nameEn: 'Dawn Storm',
@@ -316,7 +316,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Frosti — UNCOMMON BALANCED FIRE
+  // Frosti le Duelliste — UNCOMMON BALANCED FIRE
   'DRA-019': {
     nameFr: 'Tourbillon d’étincelles',
     nameEn: 'Spark Whirl',
@@ -331,7 +331,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Verdax — UNCOMMON BALANCED FIRE
+  // Verdax la Noble — UNCOMMON BALANCED FIRE
   'DRA-020': {
     nameFr: 'Onde de lave',
     nameEn: 'Lava Pulse',
@@ -379,7 +379,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Skarn — RARE BALANCED NATURE
+  // Skarn le Chasseur — RARE BALANCED NATURE
   'DRA-023': {
     nameFr: 'Déferlante de venin',
     nameEn: 'Venom Surge',
@@ -393,7 +393,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Noxis — RARE MAGE NATURE
+  // Noxis la Sorcière — RARE MAGE NATURE
   'DRA-024': {
     nameFr: 'Tempête de mousse',
     nameEn: 'Moss Storm',
@@ -458,7 +458,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Bronz — EPIC FIGHTER EARTH
+  // Bronz Écaille-Rouge — EPIC FIGHTER EARTH
   'DRA-028': {
     nameFr: 'Écailles de bronze',
     nameEn: 'Bronze Scales',

@@ -304,7 +304,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Auriel — UNCOMMON SUPPORT WATER
+  // Auriel le Bienveillant — UNCOMMON SUPPORT WATER
   'ANG-019': {
     nameFr: 'Prière des marées',
     nameEn: 'Tide Prayer',
@@ -315,7 +315,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       effects: [{ type: 'HEAL', defPct: 215 }],
     },
   },
-  // Cassiel — UNCOMMON TANK WATER
+  // Cassiel la Chevaleresse — UNCOMMON TANK WATER
   'ANG-020': {
     nameFr: 'Tempête d’écume',
     nameEn: 'Foam Storm',
@@ -330,7 +330,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Seraphis — UNCOMMON BALANCED NATURE
+  // Seraphis le Radieux — UNCOMMON BALANCED NATURE
   'ANG-021': {
     nameFr: 'Lame de ronces',
     nameEn: 'Bramble Blade',
@@ -383,7 +383,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Uriel — RARE RANGER NATURE
+  // Uriel l'Archère — RARE RANGER NATURE
   'ANG-024': {
     nameFr: 'Griffe de venin',
     nameEn: 'Venom Claw',
@@ -402,7 +402,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Lumiel — RARE BALANCED DARK
+  // Lumiel Aile-Noire — RARE BALANCED DARK
   'ANG-025': {
     nameFr: 'Estoc d’ombre',
     nameEn: 'Shadow Thrust',
@@ -451,7 +451,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Raziel — EPIC MAGE FIRE
+  // Raziel la Sereine — EPIC MAGE FIRE
   'ANG-028': {
     nameFr: 'Verbe ardent',
     nameEn: 'Burning Word',
@@ -480,7 +480,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Séraphine Reine des Anges — LEGENDARY FIGHTER FIRE
+  // Séraphine, Reine des Anges — LEGENDARY FIGHTER FIRE
   'ANG-030': {
     nameFr: 'Couronne de flammes',
     nameEn: 'Crown of Flames',
