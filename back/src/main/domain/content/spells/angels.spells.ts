@@ -63,17 +63,19 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Cassiel — COMMON MAGE FIRE
+  // Cassiel — COMMON FIGHTER FIRE
   'ANG-005': {
-    nameFr: 'Onde du brasier',
-    nameEn: 'Blaze Pulse',
+    nameFr: 'Lame du brasier',
+    nameEn: 'Blaze Blade',
     spell: {
       id: 'ang-005',
-      cost: 110,
-      shape: { type: 'TARGET_ADJACENT' },
+      cost: 100,
+      startEnergy: 50,
+      shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 100 },
-        { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 140 },
+        { type: 'DOT', atkPct: 30, durationMs: 4000 },
+        { type: 'SHIELD', casterHpPct: 8, durationMs: 4000, to: 'SELF' },
       ],
     },
   },
@@ -160,10 +162,10 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Nathaniel — COMMON BALANCED WATER
+  // Nathaniel — COMMON BALANCED FIRE
   'ANG-011': {
-    nameFr: 'Vague de brume',
-    nameEn: 'Mist Wave',
+    nameFr: 'Nuée de lave',
+    nameEn: 'Lava Swarm',
     spell: {
       id: 'ang-011',
       cost: 100,
@@ -231,17 +233,17 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Jophiel — COMMON MAGE WATER
+  // Jophiel — COMMON BALANCED WATER
   'ANG-015': {
-    nameFr: 'Nuée d’écume',
-    nameEn: 'Foam Swarm',
+    nameFr: 'Tourbillon d’averse',
+    nameEn: 'Downpour Whirl',
     spell: {
       id: 'ang-015',
-      cost: 80,
-      shape: { type: 'CONE', length: 3 },
+      cost: 100,
+      shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
-        { type: 'HEAL', atkPct: 55, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 90 },
+        { type: 'HEAL', atkPct: 60, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -426,7 +428,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 208, durationMs: 4000 },
+        { type: 'SHIELD', defPct: 210, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000 },
         { type: 'CLEANSE' },
       ],

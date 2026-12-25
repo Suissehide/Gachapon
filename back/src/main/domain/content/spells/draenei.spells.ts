@@ -30,7 +30,7 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 32,
+          pct: 30,
           durationMs: 3000,
           to: 'ALL_ALLIES',
         },

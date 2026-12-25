@@ -418,10 +418,10 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Forgemaître Brokk — RARE FIGHTER WATER
+  // Forgemaître Brokk — RARE FIGHTER FIRE
   'NAI-023': {
-    nameFr: 'Souffle de grêle',
-    nameEn: 'Hail Breath',
+    nameFr: 'Tourbillon de fournaise',
+    nameEn: 'Furnace Whirl',
     spell: {
       id: 'nai-023',
       cost: 100,
@@ -500,22 +500,22 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 128, durationMs: 5000 },
-        { type: 'HEAL', defPct: 128 },
+        { type: 'SHIELD', defPct: 130, durationMs: 5000 },
+        { type: 'HEAL', defPct: 130 },
       ],
     },
   },
-  // Brokk Frappe-Enclume — RARE FIGHTER WATER
+  // Brokk Frappe-Enclume — RARE FIGHTER FIRE
   'NAI-028': {
-    nameFr: 'Souffle des abysses',
-    nameEn: 'Abyss Breath',
+    nameFr: 'Onde du brasier',
+    nameEn: 'Blaze Pulse',
     spell: {
       id: 'nai-028',
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'DAMAGE', atkPct: 100 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },
   },

@@ -166,7 +166,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', casterHpPct: 11, durationMs: 4000 },
-        { type: 'HEAL', defPct: 109 },
+        { type: 'HEAL', defPct: 110 },
       ],
     },
   },
@@ -475,23 +475,17 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Echidna la Joueuse de Lyre — RARE FIGHTER NATURE
+  // Echidna la Joueuse de Lyre — RARE SUPPORT NATURE
   'LAM-028': {
-    nameFr: 'Vague de sève',
-    nameEn: 'Sap Wave',
+    nameFr: 'Chant de pollen',
+    nameEn: 'Pollen Song',
     spell: {
       id: 'lam-028',
-      cost: 110,
-      shape: { type: 'RING', radius: 1 },
+      cost: 100,
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'DAMAGE', casterHpPct: 18 },
-        {
-          type: 'STATUS',
-          status: 'SPD_UP',
-          pct: 15,
-          durationMs: 4000,
-          to: 'LOWEST_ALLY',
-        },
+        { type: 'HEAL', maxHpPct: 14 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
       ],
     },
   },

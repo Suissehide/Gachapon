@@ -161,7 +161,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'LINE', length: 3 },
       effects: [
         { type: 'DAMAGE', defPct: 165 },
-        { type: 'SHIELD', atkPct: 139, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'SHIELD', atkPct: 140, durationMs: 4000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -234,18 +234,18 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Oren — COMMON MAGE FIRE
+  // Oren — COMMON RANGER FIRE
   'PUA-015': {
-    nameFr: 'Onde de suie',
-    nameEn: 'Soot Pulse',
+    nameFr: 'Salve du brasier',
+    nameEn: 'Blaze Volley',
     spell: {
       id: 'pua-015',
       cost: 100,
-      startEnergy: 50,
-      shape: { type: 'CONE', length: 3 },
+      shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
+        { type: 'DAMAGE', atkPct: 75, hits: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
+        { type: 'PUSH', cells: 1 },
       ],
     },
   },

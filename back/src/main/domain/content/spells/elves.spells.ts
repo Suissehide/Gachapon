@@ -74,17 +74,24 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Thalion — COMMON RANGER FIRE
+  // Thalion — COMMON BALANCED FIRE
   'ELF-006': {
-    nameFr: 'Percée de cendre',
-    nameEn: 'Ash Breach',
+    nameFr: 'Lame de braise',
+    nameEn: 'Ember Blade',
     spell: {
       id: 'elf-006',
       cost: 100,
-      shape: { type: 'FARTHEST_ENEMY' },
+      shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 110, hits: 2 },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 100, hits: 2 },
+        { type: 'DOT', atkPct: 25, durationMs: 3000 },
+        {
+          type: 'STATUS',
+          status: 'SPD_UP',
+          pct: 20,
+          durationMs: 3000,
+          to: 'SELF',
+        },
       ],
     },
   },
@@ -293,17 +300,18 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Galad — UNCOMMON RANGER WATER
+  // Galad — UNCOMMON BALANCED WATER
   'ELF-017': {
-    nameFr: 'Assaut d’averse',
-    nameEn: 'Downpour Assault',
+    nameFr: 'Lame des marées',
+    nameEn: 'Tide Blade',
     spell: {
       id: 'elf-017',
       cost: 100,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 120 },
-        { type: 'HEAL', atkPct: 120, to: 'LOWEST_ALLY' },
+        { type: 'DAMAGE', atkPct: 150 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
+        { type: 'HEAL', atkPct: 80, to: 'LOWEST_ALLY' },
       ],
     },
   },

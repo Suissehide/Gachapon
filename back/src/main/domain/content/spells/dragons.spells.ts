@@ -1,10 +1,10 @@
 import type { CardSpell } from './card-spell'
 
 export const DRAGONS_SPELLS: Record<string, CardSpell> = {
-  // Vipereau — COMMON FIGHTER FIRE
+  // Vipereau — COMMON FIGHTER NATURE
   'DRA-001': {
-    nameFr: 'Nuée de lave',
-    nameEn: 'Lava Swarm',
+    nameFr: 'Tempête de ronces',
+    nameEn: 'Bramble Storm',
     spell: {
       id: 'dra-001',
       cost: 100,
@@ -30,10 +30,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Pyrax — COMMON FIGHTER WATER
+  // Pyrax — COMMON FIGHTER FIRE
   'DRA-003': {
-    nameFr: 'Assaut du torrent',
-    nameEn: 'Torrent Assault',
+    nameFr: 'Griffe de lave',
+    nameEn: 'Lava Claw',
     spell: {
       id: 'dra-003',
       cost: 80,
@@ -50,10 +50,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Frosti — COMMON MAGE NATURE
+  // Frosti — COMMON MAGE WATER
   'DRA-004': {
-    nameFr: 'Tourbillon de racines',
-    nameEn: 'Root Whirl',
+    nameFr: 'Souffle de givre',
+    nameEn: 'Frost Breath',
     spell: {
       id: 'dra-004',
       cost: 90,
@@ -78,10 +78,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Verdax — COMMON FIGHTER FIRE
+  // Verdax — COMMON FIGHTER NATURE
   'DRA-005': {
-    nameFr: 'Assaut de lave',
-    nameEn: 'Lava Assault',
+    nameFr: 'Griffe de racines',
+    nameEn: 'Root Claw',
     spell: {
       id: 'dra-005',
       cost: 100,
@@ -216,10 +216,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Ignis — COMMON FIGHTER WATER
+  // Ignis — COMMON FIGHTER FIRE
   'DRA-013': {
-    nameFr: 'Coup de grêle',
-    nameEn: 'Hail Blow',
+    nameFr: 'Morsure de lave',
+    nameEn: 'Lava Bite',
     spell: {
       id: 'dra-013',
       cost: 100,
@@ -231,10 +231,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Cindra — COMMON MAGE FIRE
+  // Cindra — COMMON MAGE WATER
   'DRA-014': {
-    nameFr: 'Tempête du brasier',
-    nameEn: 'Blaze Storm',
+    nameFr: 'Tempête de givre',
+    nameEn: 'Frost Storm',
     spell: {
       id: 'dra-014',
       cost: 110,
@@ -365,10 +365,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Maredrak — RARE FIGHTER FIRE
+  // Maredrak — RARE FIGHTER WATER
   'DRA-022': {
-    nameFr: 'Tourbillon de fournaise',
-    nameEn: 'Furnace Whirl',
+    nameFr: 'Tourbillon des marées',
+    nameEn: 'Tide Whirl',
     spell: {
       id: 'dra-022',
       cost: 100,
@@ -393,10 +393,10 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Noxis la Sorcière — RARE MAGE NATURE
+  // Noxis la Sorcière — RARE MAGE FIRE
   'DRA-024': {
-    nameFr: 'Tempête de mousse',
-    nameEn: 'Moss Storm',
+    nameFr: 'Tempête du brasier',
+    nameEn: 'Blaze Storm',
     spell: {
       id: 'dra-024',
       cost: 100,
@@ -413,7 +413,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Givrebise — EPIC TANK FIRE
+  // Givrebise — EPIC TANK WATER
   'DRA-025': {
     nameFr: 'Souffle de Givrebise',
     nameEn: 'Givrebise’s Breath',
@@ -498,7 +498,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', casterHpPct: 16, durationMs: 5000 },
-        { type: 'ENERGY_GIVE', pct: 21 },
+        { type: 'ENERGY_GIVE', pct: 20 },
       ],
     },
   },
