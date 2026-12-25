@@ -1227,7 +1227,9 @@ export class Player {
       ['COMET', comet, '10 jetons Constellation'],
     ]
     for (let guard = 0; guard < 100; guard++) {
+      // Un bassin complet ne donnerait plus que des doublons.
       const capsules = offers
+        .filter(([, pool]) => RARITIES.some((r) => this.#missing(pool, r) > 0))
         .map(([type, pool, name]) => {
           const price = applyShopDiscount(
             shopCost(this.tuning, name),
@@ -1241,9 +1243,9 @@ export class Player {
           }
         })
         .sort((a, b) => b.ratio - a.ratio)
-      const capsule = capsules[0] as (typeof capsules)[number]
+      const capsule = capsules[0]
       const wish = this.#bestWish()
-      if (wish && wish.ratio > capsule.ratio) {
+      if (wish && wish.ratio > (capsule?.ratio ?? 0)) {
         if (this.dust - this.#dustReserve < wish.price) {
           return
         }
@@ -1251,10 +1253,7 @@ export class Player {
         this.#grant(wish.target)
         continue
       }
-      if (
-        this.dust - this.#dustReserve < capsule.price ||
-        capsule.ratio < 0.05
-      ) {
+      if (!capsule || this.dust - this.#dustReserve < capsule.price) {
         return
       }
       this.#move('dust', 'capsules', -capsule.price)
