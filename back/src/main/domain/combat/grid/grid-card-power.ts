@@ -5,7 +5,7 @@ import {
   type EquippedCardStatsInput,
 } from '../equipped-card-stats'
 import { gridBaseStats } from './grid-card-stats'
-import { gridUnitPower } from './grid-power'
+import { gridUnitPower, type Powered } from './grid-power'
 
 /** Stats de base de grille d'une carte du roster ; `null` hors roster. */
 export function gridCardBase(code: string | null) {
@@ -57,11 +57,10 @@ export function gridCardStats(input: GridCardStatsInput): CombatStats | null {
 }
 
 /** Puissance affichée d'une carte ; une carte qui ne combat pas vaut zéro. */
-export function gridCardPower(
-  stats: Pick<CombatStats, 'hp' | 'atk' | 'def' | 'spd'> | null,
-): number {
+export function gridCardPower(stats: Powered | null): number {
   return stats
     ? gridUnitPower({
+        ...stats,
         hp: Math.round(stats.hp),
         atk: Math.round(stats.atk),
         def: Math.round(stats.def),

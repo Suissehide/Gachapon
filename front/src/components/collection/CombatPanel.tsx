@@ -249,7 +249,7 @@ export function CombatPanel({
     ),
   )
   const spd = Math.round(finalSpeed(card.baseSpd, classicBonuses.spd))
-  const power = computePower({ hp, atk, def, spd })
+  const power = computePower({ hp, atk, def, spd, ...stuffStats })
 
   // Part propre à la CARTE (niveau, vernis, palier), équipement exclu. Au
   // survol de la grille, chaque tuile se scinde en « base + apport » : le

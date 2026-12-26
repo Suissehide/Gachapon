@@ -292,7 +292,7 @@
         "i2": "Tu <strong>améliores</strong> une pièce avec de l'or : elle sort au niveau 0 et monte jusqu'au 12. Aux niveaux 3, 6, 9 et 12, elle gagne une stat secondaire ou en renforce une.",
         "i3": "Les pièces dont tu n'as pas besoin se <strong>vendent</strong> contre de l'or.",
         "i4": "Le bouton <strong>Échanger</strong> transfère tout l'équipement d'une carte vers une autre, en un clic.",
-        "i5": "Dans l'<strong>atelier</strong> d'une carte, choisis un build : chaque pièce affiche ce qu'elle lui apporte en combat. <strong>Tout retirer</strong> vide la carte, et <strong>Équipement conseillé</strong> pose d'un coup les meilleures pièces libres pour ce build, sets compris."
+        "i5": "Dans l'<strong>atelier</strong> d'une carte, choisis un build : chaque pièce affiche les points qu'elle lui apporte (de la puissance, pour le build Conseillé). <strong>Tout retirer</strong> vide la carte, et <strong>Équipement conseillé</strong> pose d'un coup les meilleures pièces libres pour ce build, sets compris."
       },
       "setsIntro": "Chaque pièce appartient à un <strong>set</strong>. Porter assez de pièces du même set <strong>sur la même carte</strong> active son bonus :",
       "sets": {

@@ -10,12 +10,9 @@ import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
 } from '../../queries/useEconomyConfig.ts'
-import {
-  useCardEquipmentBonuses,
-  useEquipmentList,
-} from '../../queries/useEquipment.ts'
-import type { StatBonuses, StatCurve } from '../../utils/cardStats.ts'
-import { computePower, displayStats } from '../../utils/cardStats.ts'
+import { useCardGear, useEquipmentList } from '../../queries/useEquipment.ts'
+import type { CardGear, StatCurve } from '../../utils/cardStats.ts'
+import { cardPower } from '../../utils/cardStats.ts'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
 import { SLOT_ICONS, SLOT_LABELS, SLOT_ORDER } from './EquipmentSlotsPanel.tsx'
@@ -94,21 +91,15 @@ function cardFacePower(
     level: number
     finishes: CardVariant[]
     palier: number
-    bonuses: StatBonuses
+    gear: CardGear
     curve: StatCurve
   } | null,
 ): number | null {
   if (input === null) {
     return null
   }
-  const { card, level, finishes, palier, bonuses, curve } = input
-  const stats = displayStats(card, level, finishes, palier, bonuses, curve)
-  return computePower({
-    hp: stats.pv,
-    atk: stats.atq,
-    def: stats.def,
-    spd: stats.vit,
-  })
+  const { card, level, finishes, palier, gear, curve } = input
+  return cardPower(card, level, finishes, palier, gear, curve)
 }
 
 /**
@@ -245,11 +236,11 @@ export const CollectionCard = memo(function CollectionCard({
   const { t } = useTranslation('collection')
   // Bonus d'équipement de cette carte (vides si non possédée ou si l'équipement
   // n'est pas le nôtre — ex. collection d'un autre joueur).
-  const bonuses = useCardEquipmentBonuses(userCardId ?? '')
+  const gear = useCardGear(userCardId ?? '')
   const { data: economy = DEFAULT_ECONOMY } = useEconomyConfig()
   const power = cardFacePower(
     isOwned && level && palier
-      ? { card, level, finishes, palier, bonuses, curve: economy.card }
+      ? { card, level, finishes, palier, gear, curve: economy.card }
       : null,
   )
 

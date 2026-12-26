@@ -5,7 +5,11 @@ import type {
 import i18n, { currentLocale } from '../../../i18n/index.ts'
 import { formatNumber } from '../../../libs/utils.ts'
 import { activeSetsForCard } from '../../../utils/cardStats.ts'
-import { type LabStat, PCT_STATS } from '../../../utils/equipWorkshop.ts'
+import {
+  type BuildId,
+  type LabStat,
+  PCT_STATS,
+} from '../../../utils/equipWorkshop.ts'
 
 export const STAT_LABEL: Record<LabStat, string> = {
   hp: i18n.t('common:stats.hp'),
@@ -24,6 +28,15 @@ export const PANEL =
   'rounded-[22px] border-[rgba(27,23,38,0.06)] shadow-[0_2px_0_rgba(27,23,38,0.03),0_16px_36px_-20px_rgba(27,23,38,0.12)]'
 export const KICKER =
   'font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]'
+
+/** Nom du score affiché : la puissance pour « Conseillé », sinon celui du build. */
+export function scoreLabel(build: BuildId): string {
+  return build === 'advised'
+    ? i18n.t('collection:workshop.power')
+    : i18n.t('collection:workshop.buildScore', {
+        build: i18n.t(`collection:workshop.build.name.${build}`),
+      })
+}
 
 export function fmt(k: LabStat, v: number): string {
   const n = formatNumber(Math.round(v), currentLocale())

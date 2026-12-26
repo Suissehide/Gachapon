@@ -7,11 +7,12 @@ import type { CardRarity, CardVariant } from '../constants/card.constant'
 import i18n, { type Locale } from '../i18n/index.ts'
 import { formatNumber } from '../libs/utils.ts'
 
-// Référence de vitesse pour la puissance : une unité à SPD_REF a un multiplicateur
-// de vitesse neutre (×1). Au-dessus, elle agit plus souvent (ATB) → puissance
-// plus élevée ; en dessous, plus faible. Doit rester alignée avec le backend
-// (campaign-power.ts).
+// Constantes de la puissance, les mêmes que côté serveur (`grid-power.ts`) : la
+// fixture `card-power.json` échoue si l'un des deux change seul.
 const SPD_REF = 100
+const DEFENSE_K = 1000
+const TARGET_DEF = 1500
+const POWER_SCALE = 2.1
 
 /**
  * Croissance des stats par niveau et par palier. Vient de `economy.card`
@@ -73,21 +74,43 @@ export function finalSpeed(baseSpd: number, bonus: StatBonus): number {
   return (baseSpd + bonus.flat) * (1 + bonus.pct / 100)
 }
 
-/**
- * Puissance agrégée d'une carte, à partir de ses stats finales. Sous ATB la
- * vitesse multiplie le rendement (une unité 2× plus rapide agit ~2× plus
- * souvent), donc elle pondère l'ensemble au lieu d'être un simple terme additif.
- * Formule partagée (grille collection, popup, team editor, campagne, mobs).
- */
-export function computePower(stats: {
-  hp: number
-  atk: number
-  def: number
-  spd: number
-}): number {
-  return Math.round(
-    (stats.hp / 2 + stats.atk * 1.5 + stats.def) * (stats.spd / SPD_REF),
+/** Stats dont dépend la puissance : les huit que le combat lit. */
+export type PowerStats = Record<StatKey, number> & StuffStatBonuses
+
+/** Dégâts par seconde contre une cible type : critique, pénétration, vol de vie. */
+export function statDps(stats: Omit<PowerStats, 'hp' | 'def'>): number {
+  const crit =
+    1 + (Math.min(100, stats.critRate) / 100) * (stats.critDmg / 100 - 1)
+  const pierce =
+    (DEFENSE_K + TARGET_DEF) /
+    (DEFENSE_K + TARGET_DEF * (1 - stats.armorPen / 100))
+  // Le vol de vie prolonge la carte d'une part des dégâts qu'elle inflige.
+  return (
+    stats.atk *
+    (stats.spd / SPD_REF) *
+    crit *
+    pierce *
+    (1 + stats.lifesteal / 300)
   )
+}
+
+/** PV effectifs : ce qu'il faut infliger, avant réduction, pour la mettre K.O. */
+export function statBulk(stats: Pick<PowerStats, 'hp' | 'def'>): number {
+  return stats.hp * (1 + stats.def / DEFENSE_K)
+}
+
+/**
+ * Puissance d'une carte à partir de ses stats finales : dégâts et PV effectifs,
+ * à parts égales. Miroir de `gridUnitPower` côté serveur, et formule de tout le
+ * site (collection, atelier, équipes, combats conseillés, classement).
+ */
+export function computePower(stats: PowerStats): number {
+  return Math.round(rawPower(stats))
+}
+
+/** La même, avant arrondi : pour les calculs qui la prolongent. */
+export function rawPower(stats: PowerStats): number {
+  return POWER_SCALE * Math.sqrt(statDps(stats) * statBulk(stats))
 }
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spd'
@@ -528,54 +551,74 @@ export function finalStatWithBonuses(
   return (raw + bonus.flat) * (1 + bonus.pct / 100)
 }
 
+/** Tout ce que son équipement, sets compris, apporte à une carte. */
+export type CardGear = { bonuses: StatBonuses; stuff: StuffStatBonuses }
+
+/** Critique, pénétration et vol de vie d'une carte sans équipement. */
+export function stuffBaseline(
+  combat: Pick<
+    EconomyConfig['combat'],
+    'baseCritRate' | 'baseCritDmg' | 'baseArmorPen' | 'baseLifesteal'
+  >,
+): StuffStatBonuses {
+  return {
+    critRate: combat.baseCritRate,
+    critDmg: combat.baseCritDmg,
+    armorPen: combat.baseArmorPen,
+    lifesteal: combat.baseLifesteal,
+  }
+}
+
+/** Équipement vide : carte nue, ou collection d'un autre joueur. */
+export function bareGear(baseline: StuffStatBonuses): CardGear {
+  return { bonuses: emptyStatBonuses(), stuff: baseline }
+}
+
+export function cardGear(
+  items: Parameters<typeof cardStuffStats>[0],
+  userCardId: string,
+  equipLevelScale: number,
+  setDefs: EquipmentSetDefinition[],
+  baseline: StuffStatBonuses,
+): CardGear {
+  return {
+    bonuses: aggregateEquipmentBonuses(
+      items,
+      userCardId,
+      equipLevelScale,
+      setDefs,
+    ),
+    stuff: cardStuffStats(
+      items,
+      userCardId,
+      equipLevelScale,
+      setDefs,
+      baseline,
+    ),
+  }
+}
+
 /**
  * Puissance d'une carte possédée, équipement inclus. Source unique partagée par
  * la grille de collection, le tri, le popup de détail et l'éditeur d'équipe pour
- * que la même carte affiche toujours la même valeur. Chaque stat est arrondie
- * avant l'agrégation (même ordre que le panneau de détail). Passer
- * `emptyStatBonuses()` donne la puissance de base (sans équipement), utile quand
- * l'équipement n'est pas disponible (collection d'un autre joueur).
+ * que la même carte affiche toujours la même valeur. PV, ATQ, DEF et VIT sont
+ * arrondis avant l'agrégation, comme dans le panneau de détail.
  */
 export function cardPower(
   card: { baseHp: number; baseAtk: number; baseDef: number; baseSpd: number },
   level: number,
   finishes: readonly CardVariant[],
   palier: number,
-  bonuses: StatBonuses,
+  gear: CardGear,
   curve: StatCurve,
 ): number {
+  const s = displayStats(card, level, finishes, palier, gear.bonuses, curve)
   return computePower({
-    hp: Math.round(
-      finalStatWithBonuses(
-        card.baseHp,
-        level,
-        finishes,
-        palier,
-        bonuses.hp,
-        curve,
-      ),
-    ),
-    atk: Math.round(
-      finalStatWithBonuses(
-        card.baseAtk,
-        level,
-        finishes,
-        palier,
-        bonuses.atk,
-        curve,
-      ),
-    ),
-    def: Math.round(
-      finalStatWithBonuses(
-        card.baseDef,
-        level,
-        finishes,
-        palier,
-        bonuses.def,
-        curve,
-      ),
-    ),
-    spd: Math.round(finalSpeed(card.baseSpd, bonuses.spd)),
+    hp: s.pv,
+    atk: s.atq,
+    def: s.def,
+    spd: s.vit,
+    ...gear.stuff,
   })
 }
 

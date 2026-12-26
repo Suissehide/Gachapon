@@ -266,7 +266,13 @@ describe('Leaderboard routes', () => {
       expect(entry?.user.id).toBe(campaignUserId)
       // CEN-027 : rare, Combattant, niveau 1, sans équipement.
       expect(entry?.combatPower).toBe(
-        gridUnitPower(gridBaseStats('RARE', 'FIGHTER')),
+        gridUnitPower({
+          ...gridBaseStats('RARE', 'FIGHTER'),
+          critRate: 5,
+          critDmg: 150,
+          armorPen: 0,
+          lifesteal: 0,
+        }),
       )
     })
 

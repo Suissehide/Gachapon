@@ -245,7 +245,7 @@
         "custom": "Custom"
       },
       "hint": {
-        "advised": "The best balance in battle for the {{role}} archetype. The stats that pay off most:",
+        "advised": "Damage and survival in equal parts: the most power. The stats that pay off most:",
         "damage": "Hit as hard as possible. The stats that pay off most:",
         "crit": "Frequent, heavy critical hits. The stats that pay off most:",
         "survival": "Last as long as possible. The stats that pay off most:",
@@ -253,8 +253,8 @@
         "custom": "Pick up to {{max}} stats, most important first:"
       }
     },
-    "gainHint": "Battle gain for your build",
-    "buildGain": "Gain for your build",
+    "gainHint": "Points gained for your build",
+    "buildScore": "{{build}} score",
     "colDelta": "Change",
     "targetRowHint": "Click a stat to target it in a custom build.",
     "showMore_one": "Show {{count}} more piece",

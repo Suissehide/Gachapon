@@ -33,7 +33,7 @@ const LOOT_SCALE = [
 ] as const
 
 // Poussière de farm par étage : ~1,25× celle du niveau de campagne de même
-// puissance ennemie (gridTeamPower) — l'étage 7 vaut la campagne 18-3, le 10
+// puissance ennemie (ancienne formule) — l'étage 7 vaut la campagne 18-3, le 10
 // la 19-9 —, puis +2 par étage jusqu'à 165 au 20. Plafond de fait : le
 // meilleur farm doit rester sous le prix au point des packs d'énergie
 // (energy-pack-pricing.test.ts), qui lit aussi les tours.

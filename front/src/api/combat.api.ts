@@ -2,6 +2,7 @@ import type { CardArchetype, CardElement } from '../constants/card.constant.ts'
 import { apiUrl } from '../constants/config.constant.ts'
 import i18n from '../i18n/index.ts'
 import { handleHttpError } from '../libs/httpErrorHandler.ts'
+import type { PowerStats } from '../utils/cardStats.ts'
 import { fetchWithAuth } from './fetchWithAuth.ts'
 
 export type TeamUnit = {
@@ -17,7 +18,7 @@ export type TeamUnit = {
   level: number
   palier: number
   archetype: CardArchetype
-  stats: { hp: number; atk: number; def: number; spd: number }
+  stats: PowerStats
 }
 
 export type CombatTeamView = { team: TeamUnit[]; inherited: boolean }

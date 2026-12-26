@@ -35,12 +35,16 @@ import {
   useUpgradeItem,
 } from '../../queries/useEquipment.ts'
 import { useAuthStore } from '../../stores/auth.store.ts'
-import { scaledBaseBonus, statColorVar } from '../../utils/cardStats.ts'
+import {
+  scaledBaseBonus,
+  statColorVar,
+  stuffBaseline,
+} from '../../utils/cardStats.ts'
 import {
   adviseLoadout,
   type BuildId,
   type BuildWeights,
-  buildGain,
+  buildScore,
   buildWeights,
   type LabContext,
   type LabStat,
@@ -187,7 +191,7 @@ type Row = {
   next: LabTotals
   activates: boolean
   fx: SetEffect | null
-  /** Gain pour le build, en % : le tri et le badge lisent ce même chiffre. */
+  /** Points gagnés pour le build : le tri et le badge lisent ce même chiffre. */
   gain: number
 }
 
@@ -507,7 +511,7 @@ export function EquipmentWorkshop({
   // Les stats principales dépendent de l'emplacement : on repart à zéro à
   // chaque changement, quelle qu'en soit l'origine (tuile ou URL).
   useResetOnChange(slot, () => setFilter((f) => ({ ...f, mainStats: [] })))
-  // Chaque carte s'ouvre sur le build conseillé pour son archétype.
+  // Chaque carte s'ouvre sur le build conseillé.
   useResetOnChange(userCard.id, () => {
     setBuild('advised')
     setTargets([])
@@ -544,15 +548,9 @@ export function EquipmentWorkshop({
     levelScale: economy.equip.levelScale,
     curve: economy.card,
     setDefs,
-    baseline: {
-      critRate: economy.combat.baseCritRate,
-      critDmg: economy.combat.baseCritDmg,
-      armorPen: economy.combat.baseArmorPen,
-      lifesteal: economy.combat.baseLifesteal,
-    },
-    defenseK: economy.combat.defenseK,
+    baseline: stuffBaseline(economy.combat),
   }
-  const weights = buildWeights(build, card.archetype, targets)
+  const weights = buildWeights(build, targets)
   const mainValueOf = (it: EquipmentInstance) =>
     scaledBaseBonus(
       it.bonuses[it.mainStat] ?? 0,
@@ -563,7 +561,10 @@ export function EquipmentWorkshop({
 
   const cur = labTotals(items, ctx)
   const base = labBase(ctx)
-  const useful = usefulStats(cur, weights, ctx)
+  const useful = usefulStats(cur, weights)
+  // Même nombre partout : le badge d'une pièce est l'écart qu'elle fait à ce score.
+  const scoreOf = (totals: LabTotals) => buildScore(totals, base, weights)
+  const curScore = scoreOf(cur)
   const curActive = activeSetKeys(items, ucId, setDefs)
 
   const bySlot = new Map(
@@ -585,7 +586,7 @@ export function EquipmentWorkshop({
       next,
       activates: fx?.up === true,
       fx,
-      gain: buildGain(next, cur, weights, ctx),
+      gain: scoreOf(next) - curScore,
     }
   })
 
@@ -830,7 +831,6 @@ export function EquipmentWorkshop({
 
         <BuildBar
           build={build}
-          archetype={card.archetype}
           useful={useful}
           targets={targets}
           busy={busy}
@@ -930,6 +930,8 @@ export function EquipmentWorkshop({
           <WorkshopStats
             cur={cur}
             prev={prev}
+            build={build}
+            scoreOf={scoreOf}
             preview={previewRow?.it ?? null}
             curItems={items}
             base={base}
@@ -957,7 +959,9 @@ export function EquipmentWorkshop({
           worn={bySlot}
           cur={cur}
           next={planTotals}
-          gain={buildGain(planTotals, cur, weights, ctx)}
+          build={build}
+          curScore={curScore}
+          nextScore={scoreOf(planTotals)}
           setsGained={planActive
             .filter((k) => !curActive.includes(k))
             .map((k) => setDef.get(k))

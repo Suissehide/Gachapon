@@ -40,6 +40,12 @@ const PCT = [
 const SET = Array.from({ length: 4 }, (_, i) =>
   piece(i % 2 ? { atkFlat: 20 } : { spdFlat: 4 }, 'ASSAUT', 12),
 )
+// Critique, pénétration (deux sources, qui se cumulent en décroissant), vol de vie.
+const STUFF_GEAR = [
+  piece({ critRatePct: 12 }, 'AFFUT', 6, [{ key: 'critDmgPct', value: 14 }]),
+  piece({ armorPenPct: 10 }, 'AFFUT', 0, [{ key: 'lifestealPct', value: 3 }]),
+  piece({ atkPct: 8 }, 'ASSAUT', 3, [{ key: 'armorPenPct', value: 6 }]),
+]
 const CODES = ['ANG-001', 'CEN-020', 'CEN-027', 'TAB-030', 'DRY-030', 'DRE-033']
 const LEVELS: [number, number][] = [
   [1, 1],
@@ -51,10 +57,12 @@ const GEAR: [string, EquippedPiece[]][] = [
   ['plat', FLAT],
   ['pct', PCT],
   ['set', SET],
+  ['stuff', STUFF_GEAR],
 ]
 const FINISHES: CardVariant[][] = [[], ['BRILLIANT', 'HOLOGRAPHIC']]
 
 const STATS = ['hp', 'atk', 'def', 'spd'] as const
+const STUFF = ['critRate', 'critDmg', 'armorPen', 'lifesteal'] as const
 const cases = CODES.flatMap((code, c) =>
   LEVELS.flatMap(([level, palier], l) =>
     GEAR.filter((_g, g) => (c + l + g) % 2 === 0).map(([gear, pieces]) => {
@@ -95,6 +103,7 @@ const cases = CODES.flatMap((code, c) =>
           ]),
         ),
         stats: Object.fromEntries(STATS.map((s) => [s, Math.round(stats[s])])),
+        stuff: Object.fromEntries(STUFF.map((s) => [s, stats[s]])),
         power: gridCardPower(stats),
       }
     }),

@@ -46,6 +46,10 @@ export const teamUnitSchema = z.object({
     atk: z.number().int(),
     def: z.number().int(),
     spd: z.number().int(),
+    critRate: z.number(),
+    critDmg: z.number(),
+    armorPen: z.number(),
+    lifesteal: z.number(),
   }),
 })
 

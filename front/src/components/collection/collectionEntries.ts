@@ -1,11 +1,12 @@
 import type { Card, CardVariant } from '../../api/collection.api.ts'
+import type { EconomyConfig } from '../../api/economy.api.ts'
 import { currentLocale } from '../../i18n/index.ts'
 import type { UserCard } from '../../queries/useCollection.ts'
 import {
+  bareGear,
+  type CardGear,
   cardPower,
-  emptyStatBonuses,
-  type StatBonuses,
-  type StatCurve,
+  stuffBaseline,
 } from '../../utils/cardStats.ts'
 import { RARITY_ORDER } from './CollectionCard.tsx'
 import type { SortMode } from './CollectionFilters.tsx'
@@ -98,22 +99,25 @@ export function matchesFinishFilter(
   return e.finishes.includes(filter)
 }
 
-// Puissance d'une entrée, équipement inclus. `bonusByCardId` mappe l'id de
+// Puissance d'une entrée, équipement inclus. `gearByCardId` mappe l'id de
 // carte possédée vers ses bonus d'équipement ; absent (ex. collection d'un
 // autre joueur, dont on ne connaît pas l'équipement), on retombe sur la
 // puissance de base. Les non-possédées renvoient -1 pour tomber en fin de
 // groupe sur le tri décroissant.
+type PowerEconomy = Pick<EconomyConfig, 'card' | 'combat'>
+
 function entryPower(
   e: DisplayEntry,
-  curve: StatCurve,
-  bonusByCardId?: Map<string, StatBonuses>,
+  economy: PowerEconomy,
+  gearByCardId?: Map<string, CardGear>,
 ): number {
   const uc = e.userCard
   if (!uc) {
     return -1
   }
-  const bonuses = bonusByCardId?.get(uc.id) ?? emptyStatBonuses()
-  return cardPower(e.card, uc.level, uc.finishes, uc.palier, bonuses, curve)
+  const gear =
+    gearByCardId?.get(uc.id) ?? bareGear(stuffBaseline(economy.combat))
+  return cardPower(e.card, uc.level, uc.finishes, uc.palier, gear, economy.card)
 }
 
 /** Sans groupe, l'ordre par défaut suit la rareté (plus rare d'abord). */
@@ -127,8 +131,8 @@ export function flatSortMode(sort: SortMode): SortMode {
 export function sortEntries(
   entries: DisplayEntry[],
   sort: SortMode,
-  curve: StatCurve,
-  bonusByCardId?: Map<string, StatBonuses>,
+  economy: PowerEconomy,
+  gearByCardId?: Map<string, CardGear>,
 ): DisplayEntry[] {
   if (sort === 'default') {
     return entries
@@ -137,8 +141,8 @@ export function sortEntries(
   if (sort === 'power') {
     sorted.sort(
       (a, b) =>
-        entryPower(b, curve, bonusByCardId) -
-        entryPower(a, curve, bonusByCardId),
+        entryPower(b, economy, gearByCardId) -
+        entryPower(a, economy, gearByCardId),
     )
   } else if (sort === 'level') {
     sorted.sort((a, b) => (b.userCard?.level ?? 0) - (a.userCard?.level ?? 0))

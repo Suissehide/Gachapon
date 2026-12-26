@@ -10,6 +10,7 @@ import { currentLocale } from '../../../i18n/index.ts'
 import { RARITY_COLOR_VAR } from '../../../libs/rarity.ts'
 import { cn, formatNumber } from '../../../libs/utils.ts'
 import {
+  type BuildId,
   LAB_STATS,
   type LabTotals,
   PCT_STATS,
@@ -25,7 +26,14 @@ import {
 } from '../../ui/popup.tsx'
 import { SLOT_ICONS, SLOT_LABELS } from '../EquipmentSlotsPanel.tsx'
 import { GainBadge } from './PieceRow.tsx'
-import { bonusName, bonusValue, fmt, STAT_LABEL } from './workshopShared.ts'
+import {
+  bonusName,
+  bonusValue,
+  fmt,
+  KICKER,
+  STAT_LABEL,
+  scoreLabel,
+} from './workshopShared.ts'
 
 function PieceChip({
   item,
@@ -77,6 +85,44 @@ function PieceChip({
   )
 }
 
+/** Un score avant et après, et les points gagnés. */
+function ScoreRow({
+  label,
+  from,
+  to,
+  muted,
+}: {
+  label: string
+  from: number
+  to: number
+  muted?: boolean
+}) {
+  const locale = currentLocale()
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border px-3.5',
+        muted
+          ? 'border-[rgba(27,23,38,0.07)] py-1.5 text-[13px]'
+          : 'border-[#fde68a] bg-[linear-gradient(135deg,#fffbeb,white)] py-2.5',
+      )}
+    >
+      <span className={KICKER}>{label}</span>
+      <span
+        className={cn(
+          'inline-flex items-center gap-1.5 font-display font-extrabold tabular-nums',
+          muted ? 'text-text-light' : 'text-[#b45309]',
+        )}
+      >
+        {formatNumber(from, locale)}
+        <ArrowRight className="h-4 w-4" />
+        {formatNumber(to, locale)}
+        <GainBadge gain={to - from} />
+      </span>
+    </div>
+  )
+}
+
 /**
  * « Équipement conseillé » : aperçu des pièces libres proposées, emplacement
  * par emplacement, avec l'effet sur la puissance, les stats et les sets,
@@ -88,7 +134,9 @@ export function AdvicePopup({
   worn,
   cur,
   next,
-  gain,
+  build,
+  curScore,
+  nextScore,
   setsGained,
   mainValueOf,
   busy,
@@ -100,8 +148,10 @@ export function AdvicePopup({
   worn: Map<EquipmentSlot, EquipmentInstance>
   cur: LabTotals
   next: LabTotals
-  /** Gain pour le build choisi, en %. */
-  gain: number
+  build: BuildId
+  /** Score du build avant et après (`buildScore`). */
+  curScore: number
+  nextScore: number
   setsGained: EquipmentSetDefinition[]
   mainValueOf: (it: EquipmentInstance) => number
   busy: boolean
@@ -110,7 +160,6 @@ export function AdvicePopup({
 }) {
   const { t } = useTranslation('collection')
   const locale = currentLocale()
-  const dp = next.power - cur.power
   return (
     <Popup open onOpenChange={(v) => !v && onClose()}>
       <PopupContent size="lg">
@@ -131,33 +180,19 @@ export function AdvicePopup({
             </p>
           ) : (
             <>
-              <div className="flex items-center justify-between rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-3.5 py-2.5">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]">
-                  {t('collection:workshop.buildGain')}
-                </span>
-                <GainBadge gain={gain} />
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-[#fde68a] bg-[linear-gradient(135deg,#fffbeb,white)] px-3.5 py-2.5">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]">
-                  {t('collection:workshop.power')}
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-display font-extrabold text-[#b45309]">
-                  {formatNumber(cur.power, locale)}
-                  <ArrowRight className="h-4 w-4" />
-                  {formatNumber(next.power, locale)}
-                  {dp !== 0 && (
-                    <span
-                      className={cn(
-                        'ml-1.5 text-sm',
-                        dp > 0 ? 'text-[#15803d]' : 'text-[#be123c]',
-                      )}
-                    >
-                      {dp > 0 ? '+' : '−'}
-                      {formatNumber(Math.abs(dp), locale)}
-                    </span>
-                  )}
-                </span>
-              </div>
+              <ScoreRow
+                label={scoreLabel(build)}
+                from={curScore}
+                to={nextScore}
+              />
+              {build !== 'advised' && (
+                <ScoreRow
+                  label={t('collection:workshop.power')}
+                  from={cur.power}
+                  to={next.power}
+                  muted
+                />
+              )}
               <ul className="flex flex-col gap-1.5">
                 {plan.map((it) => {
                   const old = worn.get(it.slot)

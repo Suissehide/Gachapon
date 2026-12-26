@@ -132,7 +132,7 @@ Data layer:
 
 **Alchemy** — `components/alchemy/scene/` is the 3D cauldron, `transmute/acts.ts` one act per obtained rarity, `alchemyAudio.ts` its own synthesised sounds. The dev-only `/dev-alchemy` route plays the four rarities without an account.
 
-**Equipment workshop** — one score, `combatValue` in `utils/equipWorkshop.ts`, follows the engine's formulas and drives the sort, the gain badge and "Recommended gear". Its damage/survival split per archetype (`OFFENSE_SHARE`) was measured by simulation: measure it again after a large combat rebalance.
+**Power and equipment workshop** — one power formula, `gridUnitPower` (back, `combat/grid/grid-power.ts`), mirrored by `computePower` (`utils/cardStats.ts`): damage per second times effective HP, crit, penetration and lifesteal included. It drives the collection, teams, recommended fights, leaderboard and the workshop; regenerate `card-power.json` when it changes. In the workshop, `buildScore` (`utils/equipWorkshop.ts`) equals the power for the recommended build and weighs it differently for the others: the sort, the badge of each piece (in points) and "Recommended gear" all read that one number.
 
 SEO postbuild — `scripts/prerender-seo.mjs` rewrites per-route `<title>`/`<meta>` into static `dist/<locale>/<route>/index.html` files after `vite build`, once per locale. The React app is **not** rendered headlessly; only metadata is pre-baked. Routes that need SEO must be declared in `scripts/seo-routes.mjs`; `npm run check:seo` checks the output.
 

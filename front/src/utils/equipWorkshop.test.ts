@@ -9,10 +9,13 @@ import { DEFAULT_ECONOMY } from '../queries/useEconomyConfig.ts'
 import {
   adviseLoadout,
   type BuildWeights,
-  buildGain,
+  buildScore,
   buildWeights,
+  combatValue,
   type LabContext,
   type LabTotals,
+  labBase,
+  labTotals,
   toggleTarget,
   usefulStats,
 } from './equipWorkshop.ts'
@@ -58,10 +61,9 @@ const ctx: LabContext = {
   curve: DEFAULT_ECONOMY.card,
   setDefs: SETS,
   baseline: { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 },
-  defenseK: 1000,
 }
 
-const DAMAGE: BuildWeights = buildWeights('damage', 'BALANCED', [])
+const DAMAGE: BuildWeights = buildWeights('damage', [])
 
 let n = 0
 function piece(
@@ -148,7 +150,7 @@ describe('valeur en combat', () => {
     power: 0,
   }
   const gain = (change: Partial<LabTotals>, weights = DAMAGE, from = totals) =>
-    buildGain({ ...from, ...change }, from, weights, ctx)
+    combatValue({ ...from, ...change }, weights) - combatValue(from, weights)
 
   it('ne fait pas passer un point de dégâts crit pour un point d’ATQ', () => {
     expect(gain({ critDmg: 160 })).toBeLessThan(gain({ atk: 660 }) / 5)
@@ -161,13 +163,39 @@ describe('valeur en combat', () => {
     )
   })
 
-  it('suit l’archétype : l’ATQ pour un Tireur, les PV pour un Tank', () => {
-    const ranger = buildWeights('advised', 'RANGER', [])
-    const tank = buildWeights('advised', 'TANK', [])
-    expect(gain({ atk: 660 }, ranger)).toBeGreaterThan(
-      gain({ hp: 4400 }, ranger),
+  it('suit le build : l’ATQ pour les dégâts, les PV pour la survie', () => {
+    const survival = buildWeights('survival', [])
+    expect(gain({ atk: 660 })).toBeGreaterThan(gain({ hp: 4400 }))
+    expect(gain({ atk: 660 }, survival)).toBeLessThan(
+      gain({ hp: 4400 }, survival),
     )
-    expect(gain({ atk: 660 }, tank)).toBeLessThan(gain({ hp: 4400 }, tank))
+  })
+
+  it('« Conseillé » note en puissance : badge et puissance ne se contredisent jamais', () => {
+    const advised = buildWeights('advised', [])
+    const base = labBase(ctx)
+    const loadouts = [
+      [],
+      [piece('WEAPON', 60, { equippedOnId: UC })],
+      [
+        piece('RING', 5, {
+          equippedOnId: UC,
+          substats: [
+            { key: 'critRatePct', value: 12 },
+            { key: 'armorPenPct', value: 9 },
+          ] as EquipmentInstance['substats'],
+        }),
+      ],
+    ]
+    for (const items of loadouts) {
+      const t = labTotals(items, ctx)
+      expect(buildScore(t, base, advised)).toBe(t.power)
+    }
+  })
+
+  it('part de la puissance de la carte nue, quel que soit le build', () => {
+    const base = labBase(ctx)
+    expect(buildScore(base, base, DAMAGE)).toBe(base.power)
   })
 
   it('ne compte pas le taux crit au-delà de 100 %', () => {
@@ -177,8 +205,8 @@ describe('valeur en combat', () => {
   })
 
   it('met en tête la stat visée à la main', () => {
-    const weights = buildWeights('custom', 'MAGE', ['lifesteal', 'def'])
-    expect(usefulStats(totals, weights, ctx)[0]).toBe('lifesteal')
+    const weights = buildWeights('custom', ['lifesteal', 'def'])
+    expect(usefulStats(totals, weights)[0]).toBe('lifesteal')
   })
 
   it('garde trois stats visées, la dernière cédant sa place', () => {

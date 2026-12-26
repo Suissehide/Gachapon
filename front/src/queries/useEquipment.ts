@@ -10,11 +10,14 @@ import {
   type ActiveSetSummary,
   activeSetsForCard,
   aggregateEquipmentBonuses,
+  type CardGear,
+  cardGear,
   cardPower,
   cardStuffStats,
   type StatBonuses,
   type StuffStatBonuses,
   statColorVar,
+  stuffBaseline,
 } from '../utils/cardStats'
 import { invalidateBattleCache } from './useCampaign.ts'
 import { useUserCollection } from './useCollection.ts'
@@ -126,15 +129,17 @@ export function useCardStuffStats(userCardId: string): StuffStatBonuses {
         userCardId,
         economy.equip.levelScale,
         sets?.sets ?? [],
-        {
-          critRate: economy.combat.baseCritRate,
-          critDmg: economy.combat.baseCritDmg,
-          armorPen: economy.combat.baseArmorPen,
-          lifesteal: economy.combat.baseLifesteal,
-        },
+        stuffBaseline(economy.combat),
       ),
     [data, sets, userCardId, economy],
   )
+}
+
+/** Les deux réunis : ce que lit la puissance d'une carte. */
+export function useCardGear(userCardId: string): CardGear {
+  const bonuses = useCardEquipmentBonuses(userCardId)
+  const stuff = useCardStuffStats(userCardId)
+  return useMemo(() => ({ bonuses, stuff }), [bonuses, stuff])
 }
 
 /**
@@ -216,11 +221,12 @@ export function useCardsByPower() {
           uc.level,
           uc.finishes,
           uc.palier,
-          aggregateEquipmentBonuses(
+          cardGear(
             items,
             uc.id,
             economy.equip.levelScale,
             sets?.sets ?? [],
+            stuffBaseline(economy.combat),
           ),
           economy.card,
         ),
@@ -235,6 +241,7 @@ export function useCardsByPower() {
     sets,
     economy.equip.levelScale,
     economy.card,
+    economy.combat,
   ])
 }
 

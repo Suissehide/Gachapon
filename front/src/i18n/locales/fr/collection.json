@@ -245,7 +245,7 @@
         "custom": "Personnalisé"
       },
       "hint": {
-        "advised": "Le meilleur équilibre en combat pour l'archétype {{role}}. Les stats qui rapportent le plus :",
+        "advised": "Dégâts et survie à parts égales : le plus de puissance. Les stats qui rapportent le plus :",
         "damage": "Frapper le plus fort possible. Les stats qui rapportent le plus :",
         "crit": "Des coups critiques fréquents et violents. Les stats qui rapportent le plus :",
         "survival": "Tenir le plus longtemps possible. Les stats qui rapportent le plus :",
@@ -253,8 +253,8 @@
         "custom": "Choisis jusqu'à {{max}} stats, de la plus importante à la moins importante :"
       }
     },
-    "gainHint": "Gain en combat pour ton build",
-    "buildGain": "Gain pour ton build",
+    "gainHint": "Points gagnés pour ton build",
+    "buildScore": "Score {{build}}",
     "colDelta": "Écart",
     "targetRowHint": "Clique une stat pour la viser dans un build personnalisé.",
     "showMore_one": "Voir {{count}} autre pièce",

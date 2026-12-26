@@ -31,19 +31,15 @@ import {
 } from './workshopShared.ts'
 
 /**
- * Gain d'une pièce pour le build choisi, en % de valeur en combat. C'est le
- * chiffre sur lequel la liste est triée.
+ * Points qu'une pièce ajoute au score du build : le chiffre sur lequel la liste
+ * est triée, et l'écart que montre le panneau de stats au survol.
  */
 export function GainBadge({ gain }: { gain: number }) {
   const { t } = useTranslation('collection')
-  // Une décimale sous 10 % : les petits écarts sont les plus fréquents.
-  const digits = Math.abs(gain) < 10 ? 1 : 0
-  const factor = 10 ** digits
-  const v = Math.round(gain * factor) / factor
   const tone =
-    v > 0
+    gain > 0
       ? 'bg-[#dcfce7] text-[#15803d]'
-      : v < 0
+      : gain < 0
         ? 'bg-[#ffe4e6] text-[#be123c]'
         : 'bg-[rgba(27,23,38,0.05)] text-[rgba(27,23,38,0.5)]'
   return (
@@ -54,10 +50,10 @@ export function GainBadge({ gain }: { gain: number }) {
           tone,
         )}
       >
-        {v === 0 ? (
+        {gain === 0 ? (
           <Equal className="h-3 w-3" />
         ) : (
-          `${v > 0 ? '+' : '−'}${formatNumber(Math.abs(v), currentLocale())} %`
+          `${gain > 0 ? '+' : '−'}${formatNumber(Math.abs(gain), currentLocale())}`
         )}
       </span>
     </Tooltip>

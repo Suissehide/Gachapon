@@ -28,10 +28,11 @@ import {
 } from '../../queries/useEquipment.ts'
 import { useAuthStore } from '../../stores/auth.store.ts'
 import {
-  aggregateEquipmentBonuses,
+  bareGear,
+  type CardGear,
+  cardGear,
   cardPower,
-  emptyStatBonuses,
-  type StatBonuses,
+  stuffBaseline,
 } from '../../utils/cardStats.ts'
 import { Button } from '../ui/button.tsx'
 import { EmptyState } from '../ui/emptyState.tsx'
@@ -164,22 +165,29 @@ export function TeamEditorPopup({
 
   // Puissance d'une carte, équipement inclus — même valeur que la collection et
   // le panneau de détail. Sert au tri du roster, à l'auto-équipe et au total.
-  const equipBonusByCardId = useMemo(() => {
+  const gearByCardId = useMemo(() => {
     const items = equipData?.items ?? []
-    const map = new Map<string, StatBonuses>()
+    const map = new Map<string, CardGear>()
     for (const uc of collection.data?.cards ?? []) {
       map.set(
         uc.id,
-        aggregateEquipmentBonuses(
+        cardGear(
           items,
           uc.id,
           economy.equip.levelScale,
           setsData?.sets ?? [],
+          stuffBaseline(economy.combat),
         ),
       )
     }
     return map
-  }, [equipData?.items, setsData, collection.data, economy.equip.levelScale])
+  }, [
+    equipData?.items,
+    setsData,
+    collection.data,
+    economy.equip,
+    economy.combat,
+  ])
 
   const powerById = useMemo(() => {
     const map = new Map<string, number>()
@@ -191,13 +199,13 @@ export function TeamEditorPopup({
           uc.level,
           uc.finishes,
           uc.palier,
-          equipBonusByCardId.get(uc.id) ?? emptyStatBonuses(),
+          gearByCardId.get(uc.id) ?? bareGear(stuffBaseline(economy.combat)),
           economy.card,
         ),
       )
     }
     return map
-  }, [collection.data, equipBonusByCardId, economy.card])
+  }, [collection.data, gearByCardId, economy.card, economy.combat])
   const powerOf = (uc: UserCard) => powerById.get(uc.id) ?? 0
 
   const roster = collection.data?.cards ?? []

@@ -86,11 +86,7 @@ function UserCollectionPage() {
 
   const sections = useMemo(() => {
     if (group === 'none') {
-      const entries = sortEntries(
-        filteredEntries,
-        flatSortMode(sort),
-        economy.card,
-      )
+      const entries = sortEntries(filteredEntries, flatSortMode(sort), economy)
       return entries.length === 0
         ? []
         : [
@@ -111,7 +107,7 @@ function UserCollectionPage() {
           entries: sortEntries(
             filteredEntries.filter((e) => e.card.rarity === r),
             sort,
-            economy.card,
+            economy,
           ),
           stats: computeSectionStats(
             allCards.filter((c) => c.rarity === r),
@@ -127,7 +123,7 @@ function UserCollectionPage() {
         entries: sortEntries(
           filteredEntries.filter((e) => e.card.element === el),
           sort,
-          economy.card,
+          economy,
         ),
         stats: computeSectionStats(
           allCards.filter((c) => c.element === el),
@@ -150,14 +146,14 @@ function UserCollectionPage() {
       return {
         key: id,
         title: g?.name ?? '',
-        entries: sortEntries(g?.entries ?? [], sort, economy.card),
+        entries: sortEntries(g?.entries ?? [], sort, economy),
         stats: computeSectionStats(
           allCards.filter((c) => c.set.id === id),
           userCards,
         ),
       }
     })
-  }, [group, filteredEntries, allCards, userCards, sort, economy.card, t])
+  }, [group, filteredEntries, allCards, userCards, sort, economy, t])
 
   const ownedCount = userCards.length
   const totalCount = displayEntries.length

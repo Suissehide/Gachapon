@@ -2,21 +2,18 @@ import type {
   EquipmentInstance,
   EquipmentSetDefinition,
 } from '../api/equipment.api'
-import type {
-  Card,
-  CardArchetype,
-  CardVariant,
-} from '../constants/card.constant'
+import type { Card, CardVariant } from '../constants/card.constant'
 import {
   aggregateEquipmentBonuses,
   cardStuffStats,
   computePower,
   displayStatBases,
   displayStats,
-  palierMultiplier,
+  rawPower,
   type StatCurve,
   type StuffStatBonuses,
-  statAtLevel,
+  statBulk,
+  statDps,
 } from './cardStats'
 
 /**
@@ -67,8 +64,6 @@ export type LabContext = {
   curve: StatCurve
   setDefs: EquipmentSetDefinition[]
   baseline: StuffStatBonuses
-  /** Seuil K de la réduction de dégâts `DEF / (K + DEF)`. */
-  defenseK: number
 }
 
 /** Stats finales de la carte pour l'inventaire donné — même chemin que `CombatPanel`. */
@@ -98,7 +93,7 @@ export function labTotals(
     ctx.baseline,
   )
   const classic = { hp: s.pv, atk: s.atq, def: s.def, spd: s.vit }
-  return { ...classic, ...stuff, power: computePower(classic) }
+  return { ...classic, ...stuff, power: computePower({ ...classic, ...stuff }) }
 }
 
 /** Stats de la carte sans aucun équipement (colonne « Base »). */
@@ -111,7 +106,11 @@ export function labBase(ctx: LabContext): LabTotals {
     ctx.curve,
   )
   const classic = { hp: b.pv, atk: b.atq, def: b.def, spd: b.vit }
-  return { ...classic, ...ctx.baseline, power: computePower(classic) }
+  return {
+    ...classic,
+    ...ctx.baseline,
+    power: computePower({ ...classic, ...ctx.baseline }),
+  }
 }
 
 /**
@@ -162,32 +161,18 @@ export type BuildWeights = {
   accent: Partial<Record<LabStat, number>>
 }
 
-/**
- * Part des dégâts dans la valeur de chaque archétype, le reste allant à la
- * survie. Mesuré en simulant des combats 5 contre 5 sur la grille : ce qu'un
- * même tirage d'ATQ % et de PV % ajoute au taux de victoire de la carte.
- */
-const OFFENSE_SHARE: Record<CardArchetype, number> = {
-  TANK: 0.25,
-  FIGHTER: 0.35,
-  ASSASSIN: 0.43,
-  BALANCED: 0.51,
-  RANGER: 0.58,
-  SUPPORT: 0.61,
-  MAGE: 0.74,
-}
-
 /** Accent des stats visées à la main, de la première à la troisième. */
 const CUSTOM_ACCENTS = [1, 0.65, 0.4]
 export const MAX_TARGETS = CUSTOM_ACCENTS.length
 
-export function buildWeights(
-  build: BuildId,
-  archetype: CardArchetype,
-  targets: LabStat[],
-): BuildWeights {
-  const offense = OFFENSE_SHARE[archetype]
-  const advised = { offense, survival: 1 - offense, accent: {} }
+/**
+ * « Conseillé » : dégâts et survie à parts égales, ce que mesure la puissance.
+ * Ses gains sont donc des points de puissance. Une répartition propre à chaque
+ * archétype ne gagnait pas mieux en simulation (0 à 4 victoires sur 100).
+ */
+const ADVISED: BuildWeights = { offense: 0.5, survival: 0.5, accent: {} }
+
+export function buildWeights(build: BuildId, targets: LabStat[]): BuildWeights {
   switch (build) {
     case 'damage':
       return { offense: 0.8, survival: 0.2, accent: {} }
@@ -200,16 +185,16 @@ export function buildWeights(
     case 'survival':
       return { offense: 0.2, survival: 0.8, accent: {} }
     case 'speed':
-      return { ...advised, accent: { spd: 0.6 } }
+      return { ...ADVISED, accent: { spd: 0.6 } }
     case 'custom':
       return {
-        ...advised,
+        ...ADVISED,
         accent: Object.fromEntries(
           targets.map((k, i) => [k, CUSTOM_ACCENTS[i] ?? 0]),
         ),
       }
     default:
-      return advised
+      return ADVISED
   }
 }
 
@@ -225,40 +210,15 @@ const TYPICAL_ROLL: Record<LabStat, number> = {
   lifesteal: 1.5,
 }
 
-/** DEF de niveau 1 d'un adversaire moyen, équipement compris. */
-const TYPICAL_ENEMY_DEF = 55
-
-/** DEF d'un adversaire moyen du niveau et du palier de la carte. */
-function enemyDef(ctx: LabContext): number {
-  return (
-    statAtLevel(TYPICAL_ENEMY_DEF, ctx.level, ctx.curve) *
-    palierMultiplier(ctx.palier, ctx.curve)
-  )
-}
-
 /**
  * Valeur en combat d'une carte pour un build, en échelle logarithmique : un
- * écart de 0,1 vaut environ 10 % de mieux, quelles que soient les stats. Suit
- * les formules du moteur (`grid-damage.ts`) : dégâts par seconde, critique et
- * pénétration compris, et PV effectifs. Un point de taux crit vaut donc plus
- * quand les dégâts crit sont déjà hauts, et inversement.
+ * écart de 0,1 vaut environ 10 % de mieux, quelles que soient les stats. Reprend
+ * les deux moitiés de la puissance, dosées selon le build. Un point de taux crit
+ * vaut donc plus quand les dégâts crit sont déjà hauts, et inversement.
  */
-export function combatValue(
-  totals: LabTotals,
-  weights: BuildWeights,
-  ctx: LabContext,
-): number {
-  const critChance = Math.min(100, totals.critRate) / 100
-  const crit = 1 + critChance * (totals.critDmg / 100 - 1)
-  const pierced = enemyDef(ctx) * (1 - totals.armorPen / 100)
-  const dps =
-    totals.atk *
-    totals.spd *
-    crit *
-    (ctx.defenseK / (ctx.defenseK + pierced)) *
-    // Le vol de vie prolonge la carte à hauteur des dégâts qu'elle inflige.
-    (1 + totals.lifesteal / 300)
-  const bulk = totals.hp * (1 + totals.def / ctx.defenseK)
+export function combatValue(totals: LabTotals, weights: BuildWeights): number {
+  const dps = statDps(totals)
+  const bulk = statBulk(totals)
   const accent = LAB_STATS.reduce((sum, k) => {
     const weight = weights.accent[k] ?? 0
     return sum + weight * statProgress(k, totals[k])
@@ -285,15 +245,18 @@ function statProgress(k: LabStat, value: number): number {
     : Math.log(Math.max(value, 1))
 }
 
-/** Gain d'un changement pour le build, en % (négatif si la carte y perd). */
-export function buildGain(
-  next: LabTotals,
-  cur: LabTotals,
+/**
+ * Score du build, à l'échelle de la puissance : la carte nue vaut sa puissance,
+ * puis l'équipement compte selon ce que le build cherche. Pour « Conseillé »,
+ * c'est exactement la puissance.
+ */
+export function buildScore(
+  totals: LabTotals,
+  base: LabTotals,
   weights: BuildWeights,
-  ctx: LabContext,
 ): number {
-  const d = combatValue(next, weights, ctx) - combatValue(cur, weights, ctx)
-  return (Math.exp(d) - 1) * 100
+  const gained = combatValue(totals, weights) - combatValue(base, weights)
+  return Math.round(rawPower(base) * Math.exp(gained))
 }
 
 /**
@@ -303,8 +266,8 @@ export function buildGain(
 export function usefulStats(
   totals: LabTotals,
   weights: BuildWeights,
-  ctx: LabContext,
 ): LabStat[] {
+  const current = combatValue(totals, weights)
   const gains = LAB_STATS.map((k) => {
     const roll = TYPICAL_ROLL[k]
     const raised = PCT_STATS.has(k)
@@ -312,7 +275,7 @@ export function usefulStats(
       : totals[k] * (1 + roll / 100)
     return {
       k,
-      gain: buildGain({ ...totals, [k]: raised }, totals, weights, ctx),
+      gain: combatValue({ ...totals, [k]: raised }, weights) - current,
     }
   }).sort((a, b) => b.gain - a.gain)
   const floor = (gains[0]?.gain ?? 0) / 2
@@ -344,7 +307,7 @@ export function adviseLoadout(
 ): EquipmentInstance[] {
   const ucId = ctx.userCardId
   const score = (sim: EquipmentInstance[]) =>
-    combatValue(labTotals(sim, ctx), weights, ctx)
+    combatValue(labTotals(sim, ctx), weights)
   // Libres seulement : on ne déshabille jamais une autre carte.
   const usable = (piece: EquipmentInstance) => {
     const orig = items.find((i) => i.id === piece.id)?.equippedOnId

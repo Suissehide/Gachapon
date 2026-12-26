@@ -22,6 +22,7 @@ import {
 } from './combat-team-keys'
 import { formationProblem, resolveFormation } from './grid/formation'
 import { gridCardStats } from './grid/grid-card-power'
+import type { Powered } from './grid/grid-power'
 import type { Cell } from './grid/hex'
 import {
   type CombatTeamRow,
@@ -45,7 +46,7 @@ export interface TeamUnit {
   level: number
   palier: number
   archetype: CardArchetype
-  stats: { hp: number; atk: number; def: number; spd: number }
+  stats: Powered
 }
 
 export class CombatTeamTx {
@@ -330,6 +331,10 @@ export class CombatTeamTx {
         atk: 0,
         def: 0,
         spd: 0,
+        critRate: 0,
+        critDmg: 0,
+        armorPen: 0,
+        lifesteal: 0,
       }
       const archetype = archetypes[i] as CardArchetype
       return {

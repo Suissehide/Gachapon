@@ -18,6 +18,7 @@ import {
   statColorVar,
 } from '../../../utils/cardStats.ts'
 import {
+  type BuildId,
   LAB_STATS,
   type LabStat,
   type LabTotals,
@@ -26,7 +27,7 @@ import { Button } from '../../ui/button.tsx'
 import { Card } from '../../ui/card.tsx'
 import { Tooltip } from '../../ui/tooltip.tsx'
 import { SLOT_ICONS } from '../EquipmentSlotsPanel.tsx'
-import { fmt, KICKER, PANEL, STAT_LABEL } from './workshopShared.ts'
+import { fmt, KICKER, PANEL, STAT_LABEL, scoreLabel } from './workshopShared.ts'
 
 // Clés stables des segments de jauge (un set demande 2, 3 ou 4 pièces).
 const SEGMENT_KEYS = ['pc-1', 'pc-2', 'pc-3', 'pc-4']
@@ -95,13 +96,15 @@ function PreviewPill({ item }: { item: EquipmentInstance }) {
 }
 
 /**
- * Statistiques de la carte : puissance, base / équipement / total par stat,
+ * Statistiques de la carte : score du build (la puissance pour « Conseillé »), base / équipement / total par stat,
  * et les 7 sets. Pendant l'aperçu d'une pièce, la colonne « Équip. » laisse
  * place à l'écart. Un clic sur une stat la vise (build personnalisé).
  */
 export function WorkshopStats({
   cur,
   prev,
+  build,
+  scoreOf,
   preview,
   curItems,
   base,
@@ -115,6 +118,9 @@ export function WorkshopStats({
 }: {
   cur: LabTotals
   prev: LabTotals | null
+  build: BuildId
+  /** Score du build pour des stats données (`buildScore`). */
+  scoreOf: (totals: LabTotals) => number
   preview: EquipmentInstance | null
   curItems: EquipmentInstance[]
   base: LabTotals
@@ -161,12 +167,24 @@ export function WorkshopStats({
         {preview && <PreviewPill item={preview} />}
       </div>
 
-      <div className="flex items-center gap-2.5 rounded-[14px] border border-[#fde4b0] bg-[#fff7e6] px-3.5 py-3">
-        <span className={KICKER}>{t('collection:workshop.power')}</span>
-        <b className="ml-auto font-display text-[28px] font-extrabold leading-none text-[#d97706]">
-          {formatNumber(show.power, locale)}
-        </b>
-        {prev && <Delta v={prev.power - cur.power} />}
+      <div className="flex flex-col gap-1.5 rounded-[14px] border border-[#fde4b0] bg-[#fff7e6] px-3.5 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className={KICKER}>{scoreLabel(build)}</span>
+          <b className="ml-auto font-display text-[28px] font-extrabold leading-none text-[#d97706]">
+            {formatNumber(scoreOf(show), locale)}
+          </b>
+          {prev && <Delta v={scoreOf(prev) - scoreOf(cur)} />}
+        </div>
+        {/* Hors « Conseillé », le score suit le build : la puissance reste lisible. */}
+        {build !== 'advised' && (
+          <div className="flex items-center gap-2 text-[12px] text-[rgba(27,23,38,0.55)]">
+            <span>{t('collection:workshop.power')}</span>
+            <b className="ml-auto font-display font-extrabold tabular-nums">
+              {formatNumber(show.power, locale)}
+            </b>
+            {prev && <Delta v={prev.power - cur.power} />}
+          </div>
+        )}
       </div>
 
       <ul className="flex flex-col gap-0.5">

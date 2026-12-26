@@ -64,8 +64,9 @@ import {
 import { useMyDuel } from '../../queries/useMyDuel.ts'
 import { useAuthStore } from '../../stores/auth.store'
 import {
-  aggregateEquipmentBonuses,
-  type StatBonuses,
+  type CardGear,
+  cardGear,
+  stuffBaseline,
 } from '../../utils/cardStats.ts'
 
 export const Route = createFileRoute('/_authenticated/collection')({
@@ -141,22 +142,23 @@ function Collection() {
 
   // Bonus d'équipement par carte possédée, pour que le tri « Puissance »
   // corresponde à la pastille de la grille et au panneau de détail.
-  const equipBonusByCardId = useMemo(() => {
+  const gearByCardId = useMemo(() => {
     const items = equipData?.items ?? []
-    const map = new Map<string, StatBonuses>()
+    const map = new Map<string, CardGear>()
     for (const uc of userCards) {
       map.set(
         uc.id,
-        aggregateEquipmentBonuses(
+        cardGear(
           items,
           uc.id,
           economy.equip.levelScale,
           setsData?.sets ?? [],
+          stuffBaseline(economy.combat),
         ),
       )
     }
     return map
-  }, [equipData?.items, setsData, userCards, economy.equip.levelScale])
+  }, [equipData?.items, setsData, userCards, economy.equip, economy.combat])
 
   const displayEntries = useMemo(
     () => buildDisplayEntries(allCards, userCards),
@@ -197,8 +199,8 @@ function Collection() {
       const entries = sortEntries(
         filteredEntries,
         flatSortMode(sort),
-        economy.card,
-        equipBonusByCardId,
+        economy,
+        gearByCardId,
       )
       return entries.length === 0
         ? []
@@ -221,8 +223,8 @@ function Collection() {
           entries: sortEntries(
             filteredEntries.filter((e) => e.card.rarity === r),
             sort,
-            economy.card,
-            equipBonusByCardId,
+            economy,
+            gearByCardId,
           ),
           stats: computeSectionStats(
             allCards.filter((c) => c.rarity === r),
@@ -238,8 +240,8 @@ function Collection() {
         entries: sortEntries(
           filteredEntries.filter((e) => e.card.element === el),
           sort,
-          economy.card,
-          equipBonusByCardId,
+          economy,
+          gearByCardId,
         ),
         stats: computeSectionStats(
           allCards.filter((c) => c.element === el),
@@ -263,12 +265,7 @@ function Collection() {
       return {
         key: id,
         title: group?.name ?? '',
-        entries: sortEntries(
-          group?.entries ?? [],
-          sort,
-          economy.card,
-          equipBonusByCardId,
-        ),
+        entries: sortEntries(group?.entries ?? [], sort, economy, gearByCardId),
         stats: computeSectionStats(
           allCards.filter((c) => c.set.id === id),
           userCards,
@@ -281,8 +278,8 @@ function Collection() {
     allCards,
     userCards,
     sort,
-    economy.card,
-    equipBonusByCardId,
+    economy,
+    gearByCardId,
     t,
   ])
 

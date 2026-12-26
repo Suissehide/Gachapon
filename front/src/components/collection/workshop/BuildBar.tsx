@@ -10,8 +10,6 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { archetypeName } from '../../../constants/archetypes.constant.ts'
-import type { CardArchetype } from '../../../constants/card.constant.ts'
 import { cn } from '../../../libs/utils.ts'
 import { statColorVar } from '../../../utils/cardStats.ts'
 import {
@@ -105,7 +103,6 @@ function BuildStats({
  */
 export function BuildBar({
   build,
-  archetype,
   useful,
   targets,
   busy,
@@ -114,7 +111,6 @@ export function BuildBar({
   onAdvice,
 }: {
   build: BuildId
-  archetype: CardArchetype
   useful: LabStat[]
   targets: LabStat[]
   busy: boolean
@@ -155,7 +151,6 @@ export function BuildBar({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="text-[13px] text-text-light">
           {t(`collection:workshop.build.hint.${build}`, {
-            role: archetypeName(archetype),
             max: MAX_TARGETS,
           })}
         </p>

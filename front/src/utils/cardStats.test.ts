@@ -6,6 +6,7 @@ import {
   displayStats,
   type StatBonuses,
   type StatCurve,
+  type StuffStatBonuses,
 } from './cardStats.ts'
 
 // Les traductions exigent un navigateur ; ces calculs n'en lisent aucune.
@@ -33,6 +34,7 @@ describe('stats et puissance d’une carte, à l’identique du serveur', () => 
     expect(fixture.cases.length).toBeGreaterThan(20)
     expect(fixture.cases.some((c) => c.bonuses.atk.pct > 0)).toBe(true)
     expect(fixture.cases.some((c) => c.finishes.length > 0)).toBe(true)
+    expect(fixture.cases.some((c) => c.stuff.armorPen > 0)).toBe(true)
   })
 
   it.each(fixture.cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
@@ -43,6 +45,8 @@ describe('stats et puissance d’une carte, à l’identique du serveur', () => 
       def: shown.def,
       spd: shown.vit,
     }).toEqual(c.stats)
-    expect(cardPower(...args(c))).toBe(c.power)
+    const [card, level, finishes, palier, bonuses] = args(c)
+    const gear = { bonuses, stuff: c.stuff as StuffStatBonuses }
+    expect(cardPower(card, level, finishes, palier, gear, curve)).toBe(c.power)
   })
 })
