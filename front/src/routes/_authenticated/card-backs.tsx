@@ -21,7 +21,10 @@ export const Route = createFileRoute('/_authenticated/card-backs')({
   component: CardBacksPage,
 })
 
-/** Dos nouveaux à l'arrivée : l'étiquette reste affichée le temps de la visite. */
+/**
+ * Dos nouveaux à l'arrivée : l'étiquette reste affichée le temps de la visite,
+ * ou jusqu'au clic sur le dos.
+ */
 function useNewBacks() {
   const { data } = useCardBacks()
   const { mutate: markSeen } = useMarkCardBacksSeen()
@@ -33,7 +36,9 @@ function useNewBacks() {
       markSeen()
     }
   }, [data, markSeen])
-  return codes
+  const dismiss = (code: string) =>
+    setCodes((prev) => new Set([...prev].filter((c) => c !== code)))
+  return { codes, dismiss }
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -49,7 +54,7 @@ function CardBacksPage() {
   const { t } = useTranslation('cardBacks')
   const { data } = useCardBacks()
   const { mutate: select, isPending } = useSelectCardBack()
-  const newCodes = useNewBacks()
+  const { codes: newCodes, dismiss } = useNewBacks()
 
   const backs = data?.backs ?? []
   const owned = backs.filter((back) => back.owned)
@@ -57,6 +62,9 @@ function CardBacksPage() {
   const locked = backs.filter((back) => !back.owned && back.source !== 'SHOP')
 
   const pick = (code: string | null) => {
+    if (code !== null && newCodes.has(code)) {
+      dismiss(code)
+    }
     if (!isPending && code !== data?.selected) {
       select(code)
     }
