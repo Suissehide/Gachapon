@@ -2,14 +2,14 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import { LandingNavbar } from '../components/custom/LandingNavbar.tsx'
 import { useVerifyEmail } from '../queries/useAuth.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
 
 export const Route = createFileRoute('/verify-email')({
-  validateSearch: z.object({ token: z.string().optional() }),
+  validateSearch: z.object({ token: z.optional(z.string()) }),
   component: VerifyEmailPage,
 })
 

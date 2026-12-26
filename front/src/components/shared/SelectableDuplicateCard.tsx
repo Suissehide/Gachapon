@@ -33,7 +33,7 @@ type Props = {
 /** Grille des cartes sélectionnables (Alchimie, livraison de commande). */
 export function SelectableCardGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-3.5 gap-y-[18px]">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-5">
       {children}
     </div>
   )

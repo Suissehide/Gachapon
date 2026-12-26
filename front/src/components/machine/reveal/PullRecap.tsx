@@ -7,6 +7,7 @@ import { cn } from '../../../libs/utils'
 import type { PullBatchEntry } from '../../../queries/useGacha'
 import { CardDisplay } from '../../shared/tcg-card/CardDisplay'
 import { Button } from '../../ui/button'
+import { capsuleAudio } from '../capsule/capsuleAudio'
 import { pullTier, QUICK_MODE_SHOW_TIER } from '../capsule/capsuleConfig'
 import { RevealInspectOverlay } from './RevealInspectOverlay'
 
@@ -72,6 +73,12 @@ export function PullRecap({
   useEffect(() => {
     onShown?.()
   }, [onShown])
+
+  const best = Math.max(0, ...pulls.map(pullTier))
+  useEffect(() => {
+    const timer = setTimeout(() => capsuleAudio.play('recap', best), 100)
+    return () => clearTimeout(timer)
+  }, [best])
 
   const recap = useMemo(() => {
     const highlights = pulls
@@ -142,7 +149,7 @@ export function PullRecap({
   }, [pulls])
 
   return (
-    <div className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden">
+    <div className="fade-in-0 absolute inset-0 z-10 animate-in overflow-y-auto overflow-x-hidden fill-mode-both delay-150 duration-300">
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col items-center justify-center px-5 py-16 text-white">
         {/* Éventail des temps forts, la meilleure carte au centre */}
         {recap.hero ? (

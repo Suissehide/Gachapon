@@ -91,7 +91,8 @@ export function ChargeSparks({ anim, color, getConfig }: Props) {
       return
     }
     const c = anim.charge
-    const visible = c > 0.02 && anim.split < 0.1
+    // Rien avant le premier contact : la capsule n'est pas encore au centre
+    const visible = c > 0.02 && anim.split < 0.1 && anim.landings > 0
     points.visible = visible
     if (!visible) {
       return

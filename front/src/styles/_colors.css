@@ -63,9 +63,16 @@
   /* Promus depuis l'ancien scope .arcade-theme */
   --surface-2: #fafaf7;
   --surface-3: #f4f0eb;
-  /* Fonte du chaudron (alchimie). */
-  --alchemy-iron: #3b3249;
-  --alchemy-iron-light: #5d5270;
+  /* La mer de la carte du monde, sous et autour de son image. */
+  --map-sea: #2f8cbc;
+  /* Miniature d'une grille de combat (`MiniBoard`) : dalles, camps, relief. */
+  --board-tile: #e9e2d6;
+  --board-ally: #f5cf73;
+  --board-enemy: #f0a3b3;
+  --board-edge: #b9ab97;
+  --board-rock: #6f6579;
+  --board-rock-top: #978da3;
+  --board-water: #8ccfe6;
   --amber-soft: #fde68a;
   --amber-deep: #d97706;
 

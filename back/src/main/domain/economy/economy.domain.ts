@@ -52,6 +52,15 @@ export function overflowDust(overflow: number, dustPerToken: number): number {
   return Math.max(0, overflow) * Math.max(0, dustPerToken)
 }
 
+/** Nombre dans [0, 1[ fixé par l'instant donné (mélange final de Murmur3). */
+function tokenRoll(producedAtMs: number): number {
+  const ms = Math.round(producedAtMs)
+  let h = (ms >>> 0) ^ Math.floor(ms / 2 ** 32)
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b)
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+  return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32
+}
+
 /**
  * Calcul lazy des tokens accumulés depuis lastTokenAt.
  * Si lastTokenAt est null : on initialise le clock à maintenant (0 tokens gagnés, regen commence).
@@ -63,7 +72,10 @@ export function calculateTokens(
   regenIntervalMinutes: number,
   maxStock: number,
   multiTokenChance = 0,
-  rng: () => number = Math.random,
+  // Le sort d'un jeton dépend de l'instant où il est produit, pas du moment
+  // où on le lit : un tirage refusé n'enregistre rien, et réessayer relançait
+  // les jetons bonus jusqu'au meilleur résultat.
+  roll: (producedAtMs: number) => number = tokenRoll,
 ): TokenState {
   // Déjà au max (ou au-dessus) → pas de regen, pas de nextTokenAt
   // On reset lastTokenAt à maintenant pour que le clock de regen reparte
@@ -121,7 +133,7 @@ export function calculateTokens(
   let bonus = 0
   if (gained > 0 && multiTokenChance > 0) {
     for (let i = 0; i < gained; i++) {
-      if (rng() < multiTokenChance / 100) {
+      if (roll(ref.getTime() + (i + 1) * msPerToken) < multiTokenChance / 100) {
         bonus++
       }
     }

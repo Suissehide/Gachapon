@@ -7,6 +7,7 @@ import fastifyPlugin from 'fastify-plugin'
 
 import { registerPlugin } from '../util/fastify-plugin.registerer'
 import { awilixPlugin } from './awilix.plugin'
+import { compressPlugin } from './compress.plugin'
 import { cookiePlugin } from './cookie.plugin'
 import { jwtPlugin } from './jwt.plugin'
 import { localePlugin } from './locale.plugin'
@@ -32,6 +33,7 @@ const plugins: FastifyPluginAsync = fastifyPlugin(
         shutdownOptions,
       )
     }
+    await registerPlugin(fastify, 'compress', compressPlugin)
     await registerPlugin(fastify, 'locale', localePlugin)
     await registerPlugin(fastify, 'cookie', cookiePlugin)
     await registerPlugin(fastify, 'jwt', jwtPlugin)

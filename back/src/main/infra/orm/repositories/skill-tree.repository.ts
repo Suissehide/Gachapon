@@ -51,8 +51,8 @@ export class SkillTreeRepository implements ISkillTreeRepository {
     }) as Promise<SkillBranchWithNodes[]>
   }
 
-  getUserSkills(userId: string) {
-    return this.#prisma.userSkill.findMany({ where: { userId } })
+  getUserSkills(userId: string, tx?: PrimaTransactionClient) {
+    return (tx ?? this.#prisma).userSkill.findMany({ where: { userId } })
   }
 
   getSkillConfig() {
@@ -63,8 +63,11 @@ export class SkillTreeRepository implements ISkillTreeRepository {
     })
   }
 
-  async getTotalInvestedPoints(userId: string): Promise<number> {
-    const skills = await this.#prisma.userSkill.findMany({
+  async getTotalInvestedPoints(
+    userId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<number> {
+    const skills = await (tx ?? this.#prisma).userSkill.findMany({
       where: { userId },
       include: { node: { select: { levels: true } } },
     })

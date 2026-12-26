@@ -69,7 +69,7 @@ describe('calculateStreakUpdate', () => {
 describe('StreakDomain.updateStreak', () => {
   const mockUserRepo = {
     findByIdOrThrowInTx: jest.fn<(...args: any[]) => Promise<any>>(),
-    updateStreakInTx: jest.fn<(...args: any[]) => Promise<void>>(),
+    updateStreakInTx: jest.fn<(...args: any[]) => Promise<boolean>>(),
   }
   const mockMilestoneRepo = {
     findExactMilestoneForDay: jest.fn<(...args: any[]) => Promise<any>>(),
@@ -104,7 +104,7 @@ describe('StreakDomain.updateStreak', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    mockUserRepo.updateStreakInTx.mockResolvedValue(undefined)
+    mockUserRepo.updateStreakInTx.mockResolvedValue(true)
     mockUserRewardRepo.upsertInTx.mockResolvedValue(undefined)
     mockUserRewardRepo.deleteLegacyDefaultStreakRewardInTx.mockResolvedValue(undefined)
     mockAchievementsDomain.track.mockResolvedValue([])

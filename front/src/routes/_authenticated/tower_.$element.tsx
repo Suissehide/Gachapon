@@ -1,11 +1,8 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import {
   ArrowRight,
-  Check,
   Coins,
-  Crown,
-  Lock,
   Shield,
   Sparkles,
   Star,
@@ -13,7 +10,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TeamUnit } from '../../api/combat.api.ts'
@@ -29,7 +26,6 @@ import {
   MultiRunActions,
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
-import { BoardTag } from '../../components/battle/BoardTag.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
 import { BattlePrep } from '../../components/battle/grid/BattlePrep.tsx'
 import { GridBattle } from '../../components/battle/grid/GridBattle.tsx'
@@ -52,14 +48,13 @@ import { InfoButton } from '../../components/shared/InfoButton.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
 import { TeamEditorPopup } from '../../components/team/TeamEditorPopup.tsx'
+import { TowerClimb } from '../../components/tower/TowerClimb.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { Popup, PopupContent } from '../../components/ui/popup.tsx'
-import { SegmentedControl } from '../../components/ui/segmentedControl.tsx'
 import type { CardElement } from '../../constants/card.constant.ts'
 import { ELEMENT_LABELS } from '../../constants/card.constant.ts'
 import { towerTeamKey } from '../../constants/combatTeam.constant.ts'
 import { useLevelUpCelebration } from '../../hooks/useLevelUpCelebration.ts'
-import i18n from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR, RARITY_LABEL_FR } from '../../libs/rarity.ts'
 import { useCombatPoints } from '../../queries/useCombatPoints.ts'
 import { useCombatTeam } from '../../queries/useCombatTeam.ts'
@@ -79,7 +74,6 @@ function TowerFloorsPage() {
   // L'URL porte l'élément en minuscules ; l'API attend la valeur d'enum.
   const { element: elementParam } = Route.useParams()
   const element = elementParam.toUpperCase()
-  const navigate = useNavigate()
 
   const towers = useTowers()
   const tower = useTower(element)
@@ -96,7 +90,7 @@ function TowerFloorsPage() {
   // fermeture.
   const [prepBeforeEditor, setPrepBeforeEditor] =
     useState<TowerFloorView | null>(null)
-  // Étage en cours de placement : le plateau remplace la liste des étages.
+  // Étage en cours de placement : le plateau remplace l'ascension.
   const [placing, setPlacing] = useState<number | null>(null)
   const [result, setResult] = useState<TowerBattleResult | null>(null)
   // Le combat se joue d'abord en animation (comme la campagne), et seulement
@@ -171,7 +165,7 @@ function TowerFloorsPage() {
     setSceneDone(false)
   }
 
-  const { segmentOptions, towerName, subtitle } = describeTower(
+  const { towerName, subtitle } = describeTower(
     t,
     element,
     towers.data?.towers ?? [],
@@ -179,78 +173,73 @@ function TowerFloorsPage() {
   )
 
   return (
-    <PageShell>
-      <PageHeader
-        breadcrumbs={[
-          { label: 'Gachapon', to: '/play' },
-          { label: t('combat:towerList.breadcrumb'), to: '/tower' },
-          { label: towerName },
-        ]}
-        title={towerName}
-        subtitle={subtitle}
-        right={
-          <InfoButton
-            icon={Swords}
-            onClick={() => setElementsOpen(true)}
-            title={t('combat:campaign.understandElements')}
-          >
-            {t('combat:elementGuide.title')}
-          </InfoButton>
-        }
-      />
-      <ElementGuidePopup open={elementsOpen} onOpenChange={setElementsOpen} />
-
-      {placing !== null && !inBattle ? (
-        <BattlePrep
-          path={`/tower/${element}/${placing}/prep`}
-          teamKey={teamKey}
-          modeLabel={towerName}
-          energyCost={battleCost}
-          blocked={
-            hasTeam
-              ? currentPC < battleCost
-                ? t('combat:battlePrep.reason.energyInsufficient')
-                : battle.isPending
-                  ? t('combat:battle.inProgress')
-                  : null
-              : t('combat:battlePrep.reason.teamRequired')
-          }
-          onStart={() => handleFight(placing)}
-          onBack={() => setPlacing(null)}
-        />
-      ) : inBattle ? (
-        <GridBattle
-          board={result.board}
-          teamA={result.teamA}
-          teamB={result.teamB}
-          log={result.log}
-          durationMs={result.durationMs}
-          onComplete={() => setSceneDone(true)}
-        />
-      ) : (
-        <>
-          {segmentOptions.length > 0 && (
-            <SegmentedControl
-              value={element}
-              onChange={(value) =>
-                navigate({
-                  to: '/tower/$element',
-                  params: { element: value.toLowerCase() },
-                })
-              }
-              options={segmentOptions}
-              wrap
-            />
-          )}
-
-          <FloorList
-            status={tower.status}
-            floors={tower.data?.floors ?? []}
-            highestFloor={tower.data?.highestFloor ?? 0}
-            onFight={setPrep}
+    <>
+      {onBoard ? (
+        <PageShell>
+          <PageHeader
+            breadcrumbs={[
+              { label: 'Gachapon', to: '/play' },
+              { label: t('combat:towerList.breadcrumb'), to: '/tower' },
+              { label: towerName },
+            ]}
+            title={towerName}
+            subtitle={subtitle}
+            right={
+              <InfoButton
+                icon={Swords}
+                onClick={() => setElementsOpen(true)}
+                title={t('combat:campaign.understandElements')}
+              >
+                {t('combat:elementGuide.title')}
+              </InfoButton>
+            }
           />
-        </>
+          {inBattle ? (
+            <GridBattle
+              board={result.board}
+              teamA={result.teamA}
+              teamB={result.teamB}
+              log={result.log}
+              durationMs={result.durationMs}
+              onComplete={() => setSceneDone(true)}
+            />
+          ) : (
+            placing !== null && (
+              <BattlePrep
+                path={`/tower/${element}/${placing}/prep`}
+                teamKey={teamKey}
+                modeLabel={towerName}
+                energyCost={battleCost}
+                blocked={
+                  hasTeam
+                    ? currentPC < battleCost
+                      ? t('combat:battlePrep.reason.energyInsufficient')
+                      : battle.isPending
+                        ? t('combat:battle.inProgress')
+                        : null
+                    : t('combat:battlePrep.reason.teamRequired')
+                }
+                onStart={() => handleFight(placing)}
+                onBack={() => setPlacing(null)}
+              />
+            )
+          )}
+        </PageShell>
+      ) : (
+        <div className="relative isolate h-[calc(100dvh-var(--topbar-h)-var(--guest-banner-h,0px))] min-h-[480px] overflow-hidden">
+          {tower.data ? (
+            <TowerClimb
+              tower={tower.data}
+              towers={towers.data?.towers ?? []}
+              onOpenFloor={setPrep}
+              onOpenElements={() => setElementsOpen(true)}
+            />
+          ) : (
+            <TowerUnavailable failed={tower.isError} />
+          )}
+        </div>
       )}
+      <ElementGuidePopup open={elementsOpen} onOpenChange={setElementsOpen} />
 
       <TowerPrepPopup
         floor={prep}
@@ -285,6 +274,7 @@ function TowerFloorsPage() {
           team={team.data?.team ?? []}
           onEdit={() => setEditorOpen(true)}
           modeLabel={towerName}
+          floating
         />
       )}
 
@@ -326,7 +316,23 @@ function TowerFloorsPage() {
           onClose={() => setSweepResult(null)}
         />
       )}
-    </PageShell>
+    </>
+  )
+}
+
+function TowerUnavailable({ failed }: { failed: boolean }) {
+  const { t } = useTranslation('combat')
+  return failed ? (
+    <div className="pt-20 text-center text-destructive">
+      <p>{t('combat:towerFloors.loadError')}</p>
+      <Link to="/tower" className="mt-2 inline-block text-sm underline">
+        {t('combat:towerFloors.backToTowers')}
+      </Link>
+    </div>
+  ) : (
+    <p className="pt-20 text-center text-text-light">
+      {t('combat:towerFloors.loading')}
+    </p>
   )
 }
 
@@ -367,13 +373,6 @@ function describeTower(
   towers: TowerSummary[],
   fetchedName: string | undefined,
 ) {
-  // Éléments valides : dérivés de la liste des tours (`useTowers`), jamais
-  // recopiés en dur — la source unique reste TOWER_ELEMENTS côté back.
-  const segmentOptions = towers.map((tw) => ({
-    value: tw.element,
-    label: ELEMENT_LABELS[tw.element],
-  }))
-
   // Slot alimenté par cette tour — vient de `useTowers()` (TowerSummary.slot),
   // jamais recopié : `useTower(element)` ne renvoie pas ce champ.
   const currentTower = towers.find((tw) => tw.element === element)
@@ -388,7 +387,7 @@ function describeTower(
   const subtitle = slotLabel
     ? t('combat:towerFloors.subtitleWithSlot', { slot: slotLabel })
     : t('combat:towerFloors.subtitleNoSlot')
-  return { segmentOptions, towerName, subtitle }
+  return { towerName, subtitle }
 }
 
 /** Butin annoncé d'un étage : premier passage ou lot unique du farm. */
@@ -563,61 +562,6 @@ function TowerPrepPopup({
   )
 }
 
-function FloorList({
-  status,
-  floors,
-  highestFloor,
-  onFight,
-}: {
-  status: 'pending' | 'error' | 'success'
-  floors: TowerFloorView[]
-  highestFloor: number
-  onFight: (floor: TowerFloorView) => void
-}) {
-  const { t } = useTranslation('combat')
-  const listRef = useRef<HTMLDivElement>(null)
-
-  // Amène le dernier étage acquis à l'écran, à l'ouverture comme au retour
-  // d'un combat.
-  useEffect(() => {
-    if (status !== 'success' || highestFloor < 1) {
-      return
-    }
-    listRef.current
-      ?.querySelector(`[data-floor="${highestFloor}"]`)
-      ?.scrollIntoView({ block: 'center' })
-  }, [status, highestFloor])
-
-  if (status === 'pending') {
-    return (
-      <p className="mt-10 text-center text-text-light">
-        {t('combat:towerFloors.loading')}
-      </p>
-    )
-  }
-  if (status === 'error') {
-    return (
-      <div className="mt-10 text-center text-destructive">
-        <p>{t('combat:towerFloors.loadError')}</p>
-        <Link to="/tower" className="mt-2 inline-block text-sm underline">
-          {t('combat:towerFloors.backToTowers')}
-        </Link>
-      </div>
-    )
-  }
-  return (
-    <div ref={listRef} className="flex flex-col gap-2.5">
-      {floors.map((floor) => (
-        <FloorRow
-          key={floor.index}
-          floor={floor}
-          onFight={() => onFight(floor)}
-        />
-      ))}
-    </div>
-  )
-}
-
 function BattleResultPopup({
   result,
   onClose,
@@ -695,91 +639,5 @@ function BattleResultPopup({
         </ResultPanel>
       </PopupContent>
     </Popup>
-  )
-}
-
-// L'étage 10 (isBoss) est le vrai spot de farm : les poids de rareté du §6
-// design spec y concentrent EPIC/LEGENDARY. Les étages < 10, même farmables
-// une fois franchis, ne servent qu'au passage — d'où le traitement visuel à
-// part uniquement pour isBoss, jamais pour un simple étage "cleared".
-
-function floorStateClasses(floor: TowerFloorView): string {
-  if (floor.status === 'locked') {
-    return 'border-dashed border-[rgba(27,23,38,0.12)] bg-[#f4f1ec] opacity-70 cursor-not-allowed'
-  }
-  if (floor.isBoss && floor.status === 'cleared') {
-    return 'border-amber-400 bg-gradient-to-br from-[#fff7ed] to-white shadow-[0_2px_0_rgba(245,158,11,0.12),0_16px_32px_-18px_rgba(245,158,11,0.4)]'
-  }
-  if (floor.status === 'current') {
-    return 'border-amber-300 bg-gradient-to-br from-[#fffaf0] to-white shadow-[0_2px_0_rgba(245,158,11,0.1),0_16px_32px_-18px_rgba(245,158,11,0.35)]'
-  }
-  return 'border-[rgba(27,23,38,0.08)] bg-[#fafaf7] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-14px_rgba(27,23,38,0.2)]'
-}
-
-function FloorStatusIcon({ floor }: { floor: TowerFloorView }) {
-  if (floor.status === 'locked') {
-    return <Lock className="h-4 w-4 shrink-0 text-text-light/40" />
-  }
-  if (floor.isBoss) {
-    return <Crown className="h-4 w-4 shrink-0 text-amber-500" />
-  }
-  if (floor.status === 'current') {
-    return <Star className="h-4 w-4 shrink-0 fill-current text-amber-500" />
-  }
-  return <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-}
-
-function floorButtonLabel(floor: TowerFloorView): string {
-  if (floor.status === 'current') {
-    return i18n.t('combat:towerFloors.floorLabel.fight')
-  }
-  if (floor.isBoss) {
-    return i18n.t('combat:towerFloors.floorLabel.farm')
-  }
-  return i18n.t('combat:towerFloors.floorLabel.redo')
-}
-
-/**
- * Un étage non verrouillé s'ouvre TOUJOURS, comme une carte de niveau en
- * campagne : c'est la fenêtre de préparation qui arbitre et qui dit pourquoi
- * c'est bloqué. La rangée verrouillait sur le prix d'un combat, alors qu'un
- * étage franchi se rejoue au prix d'un balayage — remisé par « Logistique » :
- * à 4 énergies, « Refaire » était mort pendant que le farm ×1 restait payable.
- */
-function FloorRow({
-  floor,
-  onFight,
-}: {
-  floor: TowerFloorView
-  onFight: () => void
-}) {
-  const isLocked = floor.status === 'locked'
-
-  return (
-    <div
-      data-floor={floor.index}
-      className={`flex items-center justify-between gap-3 rounded-2xl border-[1.5px] p-4 transition-all ${floorStateClasses(floor)}`}
-    >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <FloorStatusIcon floor={floor} />
-          <span
-            className={`font-display text-[15px] font-extrabold ${
-              isLocked ? 'text-text-light/50' : 'text-text'
-            }`}
-          >
-            {floor.label}
-          </span>
-          {!isLocked && <BoardTag boardId={floor.boardId} focusable />}
-        </div>
-      </div>
-
-      {!isLocked && (
-        <Button size="sm" onClick={onFight} className="shrink-0 gap-1.5">
-          <Swords className="h-3.5 w-3.5" />
-          {floorButtonLabel(floor)}
-        </Button>
-      )}
-    </div>
   )
 }

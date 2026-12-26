@@ -1,0 +1,13 @@
+{
+  "title": "Machines",
+  "subtitle": "Choisis la machine de tes tirages. Les chances sont les mêmes sur toutes.",
+  "open": "Machines",
+  "base": "Gashapon",
+  "goToShop": "Voir en boutique",
+  "new": "Nouvelle",
+  "choose": "Choisir la machine {{name}}",
+  "apiTitles": {
+    "load": "Erreur lors de la récupération des machines",
+    "select": "Erreur lors du changement de machine"
+  }
+}

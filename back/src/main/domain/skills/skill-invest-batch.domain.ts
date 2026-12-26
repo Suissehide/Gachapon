@@ -14,6 +14,7 @@ import type {
 } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { UserRepositoryInterface } from '../../types/infra/orm/repositories/user.repository.interface'
 import { loadTokenCreditCtx } from '../economy/token-credit'
+import { retryOnSerialization } from '../shared/retry-serialization'
 import { settleRegenInTx } from './settle-regen'
 import { levelRangeCost } from './skill-cost'
 
@@ -61,77 +62,89 @@ export class SkillInvestBatchDomain implements ISkillInvestBatchDomain {
       throw Boom.badRequest(errorMessage('skills.noAllocationsProvided'))
     }
 
-    const user = await this.#userRepository.findById(userId)
-    if (!user) {
-      throw Boom.notFound(errorMessage('user.notFound'))
-    }
-    const [tree, userSkills] = await Promise.all([
-      this.#skillTreeRepository.getFullTree(),
-      this.#skillTreeRepository.getUserSkills(userId),
-    ])
+    const tree = await this.#skillTreeRepository.getFullTree()
     const nodeById = new Map(tree.flatMap((b) => b.nodes).map((n) => [n.id, n]))
 
-    const finalLevel = this.#computeFinalLevels(addByNode, nodeById, userSkills)
-    this.#assertPrerequisites(addByNode, nodeById, finalLevel)
+    return retryOnSerialization(async () => {
+      const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
+      return this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          // Niveaux et solde lus DANS la transaction, comme à l'unité (voir
+          // SkillInvestDomain#invest).
+          const user = await this.#userRepository.findByIdOrThrowInTx(
+            tx,
+            userId,
+          )
+          const userSkills = await this.#skillTreeRepository.getUserSkills(
+            userId,
+            tx,
+          )
+          const finalLevel = this.#computeFinalLevels(
+            addByNode,
+            nodeById,
+            userSkills,
+          )
+          this.#assertPrerequisites(addByNode, nodeById, finalLevel)
+          const totalPoints = this.#totalCost(
+            addByNode,
+            nodeById,
+            userSkills,
+            finalLevel,
+          )
+          if (user.skillPoints < totalPoints) {
+            throw Boom.paymentRequired(
+              errorMessage('skills.notEnoughSkillPoints'),
+            )
+          }
 
+          await settleRegenInTx(tx, userId, settleCtx, this.#combatPointsTx)
+          for (const nodeId of addByNode.keys()) {
+            await this.#skillTreeRepository.upsertUserSkillInTx(
+              tx,
+              userId,
+              nodeId,
+              finalLevel.get(nodeId) ?? 0,
+            )
+          }
+          const updated = await tx.user.update({
+            where: { id: userId },
+            data: { skillPoints: { decrement: totalPoints } },
+            select: { skillPoints: true },
+          })
+          await this.#achievementsDomain.track(tx, userId, {
+            kind: 'SKILL_INVESTED',
+            amount: requestedLevels,
+          })
+          for (const nodeId of addByNode.keys()) {
+            if (nodeById.get(nodeId)?.effectType.startsWith('UNLOCK_')) {
+              await this.#achievementsDomain.track(tx, userId, {
+                kind: 'FEATURE_UNLOCKED',
+              })
+            }
+          }
+          return { skillPoints: updated.skillPoints }
+        },
+        { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
+      )
+    })
+  }
+
+  #totalCost(
+    addByNode: Map<string, number>,
+    nodeById: Map<string, SkillNodeWithLevelsAndEdges>,
+    userSkills: { nodeId: string; level: number }[],
+    finalLevel: Map<string, number>,
+  ): number {
     const startLevel = new Map(userSkills.map((s) => [s.nodeId, s.level]))
-    let totalPoints = 0
+    let total = 0
     for (const nodeId of addByNode.keys()) {
-      const node = nodeById.get(nodeId)
-      totalPoints += levelRangeCost(
-        node?.levels ?? [],
+      total += levelRangeCost(
+        nodeById.get(nodeId)?.levels ?? [],
         startLevel.get(nodeId) ?? 0,
         finalLevel.get(nodeId) ?? 0,
       )
     }
-    if (user.skillPoints < totalPoints) {
-      throw Boom.paymentRequired(errorMessage('skills.notEnoughSkillPoints'))
-    }
-
-    const settleCtx = await loadTokenCreditCtx(this.#regenDeps, userId)
-    const result = await this.#postgresOrm.executeWithTransactionClient(
-      async (tx) => {
-        await settleRegenInTx(tx, userId, settleCtx, this.#combatPointsTx)
-        for (const nodeId of addByNode.keys()) {
-          await this.#skillTreeRepository.upsertUserSkillInTx(
-            tx,
-            userId,
-            nodeId,
-            finalLevel.get(nodeId) ?? 0,
-          )
-        }
-        // Débit gardé dans la transaction : deux investissements simultanés
-        // ne peuvent pas rendre le solde négatif.
-        const debited = await tx.user.updateMany({
-          where: { id: userId, skillPoints: { gte: totalPoints } },
-          data: { skillPoints: { decrement: totalPoints } },
-        })
-        if (debited.count === 0) {
-          throw Boom.paymentRequired(
-            errorMessage('skills.notEnoughSkillPoints'),
-          )
-        }
-        const updated = await tx.user.findUniqueOrThrow({
-          where: { id: userId },
-          select: { skillPoints: true },
-        })
-        await this.#achievementsDomain.track(tx, userId, {
-          kind: 'SKILL_INVESTED',
-          amount: requestedLevels,
-        })
-        for (const nodeId of addByNode.keys()) {
-          if (nodeById.get(nodeId)?.effectType.startsWith('UNLOCK_')) {
-            await this.#achievementsDomain.track(tx, userId, {
-              kind: 'FEATURE_UNLOCKED',
-            })
-          }
-        }
-        return updated
-      },
-      { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
-    )
-
-    return { skillPoints: result.skillPoints }
+    return total
   }
 
   /** Saved levels overlaid with the requested additions; validates existence + max level. */

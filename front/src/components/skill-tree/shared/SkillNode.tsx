@@ -1,6 +1,6 @@
 import { Handle, type NodeProps, Position } from '@xyflow/react'
-import { icons, Lock } from 'lucide-react'
-import { type ComponentType, useRef, useState } from 'react'
+import { Lock } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -11,6 +11,7 @@ import {
   formatMalus,
   levelCost,
 } from '../../../constants/skills.constant.ts'
+import { SkillIcon } from './SkillIcon.tsx'
 
 export type SkillNodeData = {
   node: SkillNodeType
@@ -22,13 +23,6 @@ export type SkillNodeData = {
   /** Points disponibles du joueur — pour dire combien il en manque. */
   skillPoints?: number
   isAdmin?: boolean
-}
-
-function LucideIcon({ name, size = 16 }: { name: string; size?: number }) {
-  const Icon = icons[name as keyof typeof icons] as
-    | ComponentType<{ size?: number }>
-    | undefined
-  return Icon ? <Icon size={size} /> : null
 }
 
 /** Gemme de point de compétence — la même sur l'étiquette et dans la fiche. */
@@ -228,7 +222,7 @@ function NodeTooltip({
           className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px]"
           style={{ background: tint(branchColor, 0.16), color: branchColor }}
         >
-          <LucideIcon name={node.icon} size={16} />
+          <SkillIcon name={node.icon} size={16} />
         </span>
         <div className="min-w-0">
           <p className="font-display text-[13.5px] font-extrabold leading-tight text-gray-900">
@@ -438,7 +432,7 @@ export function SkillNodeComponent({ data }: NodeProps) {
       ))}
 
       <div style={{ color: isLocked ? '#6b7280' : branchColor }}>
-        <LucideIcon name={node.icon} size={18} />
+        <SkillIcon name={node.icon} size={18} />
       </div>
       <span
         className="line-clamp-2 min-h-[2lh] w-full text-[11px] font-semibold leading-tight text-gray-900 break-words"

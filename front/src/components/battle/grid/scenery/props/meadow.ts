@@ -1,0 +1,95 @@
+import { blob, box, drum, foliage } from '../modeling.ts'
+import {
+  blades,
+  boulder,
+  bridge,
+  leafyTree,
+  lilies,
+  model,
+  type PropModel,
+  type PropSet,
+  reeds,
+  ring,
+} from './shared.ts'
+import { windmill } from './windmill.ts'
+
+const flower = (tint: string): PropModel =>
+  model(
+    0.4,
+    [
+      ...blades(4, 0.26, 0.1, 0.025, { color: '#4d7f33', top: '#8fc053' }),
+      ...ring(3, 0.12).flatMap(([x, z], i) => [
+        drum(0.012, 0.015, 0.3 + i * 0.05, 4, {
+          color: '#5b8f3b',
+          at: [x, 0.15, z],
+        }),
+        blob(
+          0.07,
+          i,
+          0.05,
+          { color: tint, at: [x, 0.33 + i * 0.05, z], size: [1.2, 0.6, 1.2] },
+          1,
+        ),
+        blob(0.03, i, 0, { color: '#ffd35a', at: [x, 0.38 + i * 0.05, z] }, 1),
+      ]),
+    ],
+    true,
+  )
+
+const fence = (): PropModel => {
+  const wood = { color: '#7b563a', top: '#b98c60' }
+  return model(0.7, [
+    ...[-0.6, 0, 0.6].map((x) =>
+      box(0.11, 0.7, 0.11, {
+        ...wood,
+        at: [x, 0.26, 0],
+        turn: [0, 0.2, x * 0.1],
+      }),
+    ),
+    box(1.5, 0.1, 0.06, { ...wood, at: [0, 0.42, 0.07], turn: [0, 0, 0.04] }),
+    box(1.5, 0.1, 0.06, { ...wood, at: [0, 0.2, 0.07], turn: [0, 0, -0.03] }),
+  ])
+}
+
+export const meadow = (): PropSet => ({
+  tall: [
+    leafyTree('#3f7a35', '#a5cf52', 1),
+    leafyTree('#4c8a3a', '#bcd95c', 4),
+    leafyTree('#c56b2c', '#ffc65a', 7),
+    leafyTree('#c95f83', '#ffc4d4', 9),
+  ],
+  low: [
+    model(0.6, [
+      foliage(0.36, 2, 0.09, {
+        color: '#3f7a35',
+        top: '#a5cf52',
+        at: [0, 0.18, 0],
+      }),
+      foliage(0.26, 5, 0.09, {
+        color: '#3f7a35',
+        top: '#a5cf52',
+        at: [0.32, 0.1, 0.1],
+      }),
+    ]),
+    boulder(2, '#8b8578', '#c4bdac', '#8fb04f'),
+    flower('#ff8fa8'),
+    flower('#fff4e0'),
+    fence(),
+  ],
+  cover: [
+    model(
+      0.3,
+      blades(6, 0.32, 0.13, 0.03, { color: '#5a8f37', top: '#b9d765' }),
+      true,
+    ),
+    model(
+      0.2,
+      blades(5, 0.2, 0.1, 0.028, { color: '#669a3d', top: '#c9e074' }),
+      true,
+    ),
+  ],
+  shore: [reeds(), reeds('#5a8f37', '#b9d765')],
+  afloat: [lilies('#3f8a45', '#8fcf62', '#ffd0de')],
+  bridge: bridge({ color: '#7b563a', top: '#c79a6a' }, false),
+  landmark: windmill(),
+})

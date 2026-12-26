@@ -33,6 +33,19 @@ export const useGuestNudgeStore = create<{
   },
 }))
 
+/** Donne sa hauteur aux pages qui remplissent l'écran (`--guest-banner-h`). */
+const publishHeight = (el: HTMLDivElement) => {
+  const root = document.documentElement.style
+  const observer = new ResizeObserver(() =>
+    root.setProperty('--guest-banner-h', `${el.offsetHeight}px`),
+  )
+  observer.observe(el)
+  return () => {
+    observer.disconnect()
+    root.removeProperty('--guest-banner-h')
+  }
+}
+
 export function GuestSaveBanner() {
   const { t } = useTranslation('guest')
   const openSaveDialog = useGuestSaveDialogStore((s) => s.setOpen)
@@ -56,7 +69,10 @@ export function GuestSaveBanner() {
   }
 
   return (
-    <div className="flex items-center gap-3 border-b border-primary/30 bg-primary/5 px-4 py-2 text-sm">
+    <div
+      ref={publishHeight}
+      className="flex items-center gap-3 border-b border-primary/30 bg-primary/5 px-4 py-2 text-sm"
+    >
       <p className="flex-1 text-text">{t('banner.message')}</p>
       <Button size="sm" onClick={() => openSaveDialog(true)}>
         {t('banner.cta')}

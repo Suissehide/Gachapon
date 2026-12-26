@@ -267,12 +267,18 @@ model User {
   lastTokenAt                     DateTime?
   xp                              Int        @default(0)
   prestigeRank                    Int        @default(0)
+  /// Machine affichée sur la page de tirage (code de content/machines) ;
+  /// `null` : la machine de base.
+  machine                         String?
   level                           Int        @default(1)
   pityCurrent                     Int        @default(0)
   streakDays                      Int        @default(0)
   lastLoginAt                     DateTime?
   createdAt                       DateTime   @default(now())
   featuredCardIds                 String[]   @default([])
+  /// Dos de carte affiché pendant les tirages (code de content/card-backs) ;
+  /// `null` : le dos classique.
+  cardBack                        String?
   suspended                       Boolean    @default(false)
   emailVerifiedAt                 DateTime?
   emailVerificationToken          String?    @unique
@@ -288,6 +294,10 @@ model User {
   gold              Int       @default(0)
   combatPoints      Int       @default(60)
   lastCombatPointAt DateTime?
+  /// Attaques de raid payées ce jour UTC, toutes équipes confondues. Sur le
+  /// joueur : les lignes RaidAttack disparaissent avec une équipe dissoute.
+  raidPaidDay       DateTime?
+  raidPaidCount     Int       @default(0)
 
   oauthAccounts               OAuthAccount[]
   apiKeys                     ApiKey[]
@@ -332,9 +342,11 @@ model User {
   betEntries        BetEntry[]
   weeklies          TeamMemberWeekly[]
   customerOrders    CustomerOrder[]
+  machines          UserMachine[]
   returnChest       ReturnChest?
   wanderingMonsters WanderingMonster[]
   prestigeArchives  PrestigeArchive[]
+  cardBacks         UserCardBack[]
   weeklyChallenges  WeeklyChallengeClear[]
 
   @@index([role, lastLoginAt])
@@ -525,6 +537,20 @@ model CardSet {
   createdAt     DateTime @default(now())
 
   cards Card[]
+}
+
+/// Dos de carte possédés. Le catalogue vit dans le code
+/// (content/card-backs.definitions.ts) ; le dos classique n'a pas de ligne.
+/// Conservés au prestige.
+model UserCardBack {
+  userId     String
+  code       String
+  unlockedAt DateTime  @default(now())
+  /// Posé quand le joueur ouvre la page des dos : `null` = nouveauté.
+  seenAt     DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
 }
 
 /// Cartes souhaitées d'un joueur. Remplace `User.wishlistCardId`, qui n'en
@@ -985,6 +1011,20 @@ model WeeklyChallengeClear {
   createdAt DateTime @default(now())
 
   @@id([userId, weekKey])
+}
+
+/// Machines de tirage possédées. Le catalogue vit dans le code
+/// (content/machines.definitions.ts) ; la machine de base n'a pas de ligne.
+/// Conservées au prestige.
+model UserMachine {
+  userId     String
+  code       String
+  unlockedAt DateTime  @default(now())
+  /// Posé quand le joueur ouvre le choix de machine : `null` = nouveauté.
+  seenAt     DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
 }
 
 model UserCampaignProgress {

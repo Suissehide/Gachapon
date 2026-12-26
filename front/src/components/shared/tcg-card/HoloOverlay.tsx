@@ -1,8 +1,8 @@
 import type { MouseEvent, RefObject } from 'react'
 import { useRef, useState } from 'react'
 
-import holoTexture from '../../../assets/data/holo.png'
-import sparklesGif from '../../../assets/data/sparkles.gif'
+import holoTexture from '../../../assets/data/holo.webp'
+import sparkles from '../../../assets/data/sparkles.webp'
 
 type Props = {
   active: boolean
@@ -113,7 +113,7 @@ export function HoloOverlay({ active }: Props) {
               : {}),
           }}
         />
-        {[holoTexture, sparklesGif].map((src) => (
+        {[holoTexture, sparkles].map((src) => (
           <div
             key={src}
             className={`absolute top-0 left-0 h-[150%] w-[160%] mix-blend-overlay [background-size:100%] ${

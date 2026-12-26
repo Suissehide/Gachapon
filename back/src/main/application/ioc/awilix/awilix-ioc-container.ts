@@ -11,6 +11,7 @@ import { OAuthDomain } from '../../../domain/auth/oauth.domain'
 import { CampaignDomain } from '../../../domain/campaign/campaign.domain'
 import { WanderingMonsterDomain } from '../../../domain/campaign/wandering-monster.domain'
 import { CardAscensionTx } from '../../../domain/card-ascension/card-ascension.tx'
+import { CardBacksDomain } from '../../../domain/card-backs/card-backs.domain'
 import { CardDustConversionDomain } from '../../../domain/card-dust-conversion/card-dust-conversion.domain'
 import { CardLevelingTx } from '../../../domain/card-leveling/card-leveling.tx'
 import { CollectionDomain } from '../../../domain/collection/collection.domain'
@@ -22,6 +23,7 @@ import { EquipmentDomain } from '../../../domain/equipment/equipment.domain'
 import { GachaDomain } from '../../../domain/gacha/gacha.domain'
 import { ContentTranslationsBootstrap } from '../../../domain/i18n/content-translations.bootstrap'
 import { LeaderboardDomain } from '../../../domain/leaderboard/leaderboard.domain'
+import { MachinesDomain } from '../../../domain/machines/machines.domain'
 import { OrdersDomain } from '../../../domain/orders/orders.domain'
 import { PrestigeDomain } from '../../../domain/prestige/prestige.domain'
 import { ProfileDomain } from '../../../domain/profile/profile.domain'
@@ -56,10 +58,12 @@ import { AdminStatsRepository } from '../../../infra/orm/repositories/admin-stat
 import { AdminTranslationsRepository } from '../../../infra/orm/repositories/admin-translations.repository'
 import { ApiKeyRepository } from '../../../infra/orm/repositories/api-key.repository'
 import { CardRepository } from '../../../infra/orm/repositories/card.repository'
+import { CardBackRepository } from '../../../infra/orm/repositories/card-back.repository'
 import { GachaPullRepository } from '../../../infra/orm/repositories/gacha-pull.repository'
 import { InvitationRepository } from '../../../infra/orm/repositories/invitation.repository'
 import { JoinRequestRepository } from '../../../infra/orm/repositories/join-request.repository'
 import { LeaderboardRepository } from '../../../infra/orm/repositories/leaderboard.repository'
+import { MachineRepository } from '../../../infra/orm/repositories/machine.repository'
 import { OAuthAccountRepository } from '../../../infra/orm/repositories/oauth-account.repository'
 import { QuestRepository } from '../../../infra/orm/repositories/quest.repository'
 import { RaidRepository } from '../../../infra/orm/repositories/raid.repository'
@@ -135,6 +139,8 @@ class AwilixIocContainer {
     this.#reg('userCardRepository', asClass(UserCardRepository).singleton())
     this.#reg('gachaPullRepository', asClass(GachaPullRepository).singleton())
     this.#reg('skillTreeRepository', asClass(SkillTreeRepository).singleton())
+    this.#reg('machineRepository', asClass(MachineRepository).singleton())
+    this.#reg('machinesDomain', asClass(MachinesDomain).singleton())
     this.#reg(
       'scoringConfigRepository',
       asClass(ScoringConfigRepository).singleton(),
@@ -220,6 +226,8 @@ class AwilixIocContainer {
     this.#reg('dailyShopDomain', asClass(DailyShopDomain).singleton())
     this.#reg('ordersDomain', asClass(OrdersDomain).singleton())
     this.#reg('returnBonusDomain', asClass(ReturnBonusDomain).singleton())
+    this.#reg('cardBackRepository', asClass(CardBackRepository).singleton())
+    this.#reg('cardBacksDomain', asClass(CardBacksDomain).singleton())
     this.#reg('prestigeDomain', asClass(PrestigeDomain).singleton())
     this.#reg('alchemyDomain', asClass(AlchemyDomain).singleton())
     this.#reg('skillTreeDomain', asClass(SkillTreeDomain).singleton())

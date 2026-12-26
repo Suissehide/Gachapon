@@ -108,7 +108,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Thrain — COMMON TANK NATURE
+  // Thraina — COMMON TANK NATURE
   'NAI-007': {
     nameFr: 'Serment de mousse',
     nameEn: 'Moss Oath',
@@ -201,7 +201,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Helga — COMMON BALANCED EARTH
+  // Helgi — COMMON BALANCED EARTH
   'NAI-012': {
     nameFr: 'Vague de fer',
     nameEn: 'Iron Wave',
@@ -215,7 +215,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Brunhild — COMMON TANK EARTH
+  // Brunulf — COMMON TANK EARTH
   'NAI-013': {
     nameFr: 'Tempête de roche',
     nameEn: 'Rock Storm',
@@ -229,7 +229,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Sigrun — COMMON BALANCED FIRE
+  // Sigurd — COMMON BALANCED FIRE
   'NAI-014': {
     nameFr: 'Assaut de cendre',
     nameEn: 'Ash Assault',
@@ -251,7 +251,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Disa — COMMON TANK EARTH
+  // Dagfinn — COMMON TANK EARTH
   'NAI-015': {
     nameFr: 'Souffle de fer',
     nameEn: 'Iron Breath',
@@ -270,7 +270,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Hilda — COMMON TANK LIGHT
+  // Hildir — COMMON TANK LIGHT
   'NAI-016': {
     nameFr: 'Tempête de l’aurore',
     nameEn: 'Aurora Storm',
@@ -328,7 +328,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Nain — UNCOMMON TANK FIRE
+  // Haldor le Marteleur — UNCOMMON TANK FIRE
   'NAI-019': {
     nameFr: 'Déferlante du brasier',
     nameEn: 'Blaze Surge',
@@ -349,7 +349,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Borin — UNCOMMON BALANCED EARTH
+  // Borin le Lanceur de Haches — UNCOMMON BALANCED EARTH
   'NAI-020': {
     nameFr: 'Onde du séisme',
     nameEn: 'Quake Pulse',
@@ -363,7 +363,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Durin — UNCOMMON TANK EARTH
+  // Durina Double-Hache — UNCOMMON TANK EARTH
   'NAI-021': {
     nameFr: 'Salve de roche',
     nameEn: 'Rock Volley',
@@ -391,7 +391,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Thrain — UNCOMMON BALANCED FIRE
+  // Thrain le Mineur — UNCOMMON BALANCED FIRE
   'NAI-022': {
     nameFr: 'Vague de fournaise',
     nameEn: 'Furnace Wave',
@@ -418,10 +418,10 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Forgemaître Brokk — RARE FIGHTER WATER
+  // Forgemaître Brokk — RARE FIGHTER FIRE
   'NAI-023': {
-    nameFr: 'Souffle de grêle',
-    nameEn: 'Hail Breath',
+    nameFr: 'Tourbillon de fournaise',
+    nameEn: 'Furnace Whirl',
     spell: {
       id: 'nai-023',
       cost: 100,
@@ -491,7 +491,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Balin — RARE SUPPORT WATER
+  // Balin le Garde — RARE SUPPORT WATER
   'NAI-027': {
     nameFr: 'Égide des marées',
     nameEn: 'Tide Aegis',
@@ -500,22 +500,22 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 128, durationMs: 5000 },
-        { type: 'HEAL', defPct: 128 },
+        { type: 'SHIELD', defPct: 130, durationMs: 5000 },
+        { type: 'HEAL', defPct: 130 },
       ],
     },
   },
-  // Brokk — RARE FIGHTER WATER
+  // Brokk Frappe-Enclume — RARE FIGHTER FIRE
   'NAI-028': {
-    nameFr: 'Souffle des abysses',
-    nameEn: 'Abyss Breath',
+    nameFr: 'Onde du brasier',
+    nameEn: 'Blaze Pulse',
     spell: {
       id: 'nai-028',
       cost: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'DAMAGE', atkPct: 100 },
-        { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },
   },
@@ -535,7 +535,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Dvalin — EPIC TANK WATER
+  // Dvalin Grande-Hache — EPIC TANK WATER
   'NAI-030': {
     nameFr: 'Forge de Dvalin',
     nameEn: 'Dvalin’s Forge',

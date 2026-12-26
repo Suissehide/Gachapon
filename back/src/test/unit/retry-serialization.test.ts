@@ -24,6 +24,16 @@ describe('retry-serialization — reconnaissance du conflit', () => {
     expect(isPrismaSerializationError({ code: 'P2034' })).toBe(true)
   })
 
+  it('reconnait un interblocage Postgres', () => {
+    const err = new Error('deadlock detected')
+    err.name = 'DriverAdapterError'
+    ;(err as unknown as { cause: object }).cause = {
+      kind: 'postgres',
+      originalCode: '40P01',
+    }
+    expect(isPrismaSerializationError(err)).toBe(true)
+  })
+
   it('reconnait le DriverAdapterError de Prisma 7 (aucun code)', () => {
     const err = driverAdapterConflict()
     expect((err as unknown as { code?: string }).code).toBeUndefined()

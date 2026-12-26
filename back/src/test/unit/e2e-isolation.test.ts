@@ -49,13 +49,18 @@ describe('isolation du run e2e — base', () => {
         'gachapon',
         'gachapon_test',
         'gachapon_test_run_100',
+        'gachapon_test_run_100_modele',
         'gachapon_test_run_200',
+        'gachapon_test_run_200_modele',
         'autre_projet_run_300',
       ],
       'gachapon_test',
       (pid) => alive.has(pid),
     )
-    expect(stale).toEqual(['gachapon_test_run_200'])
+    expect(stale).toEqual([
+      'gachapon_test_run_200',
+      'gachapon_test_run_200_modele',
+    ])
   })
 })
 

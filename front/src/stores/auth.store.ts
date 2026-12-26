@@ -24,8 +24,12 @@ export type AuthUser = {
   gold: number
   avatar: string | null
   banner: string | null
+  /** Dos de carte choisi ; `null` : le classique. */
+  cardBack: string | null
   skillPoints: number
   prestigeRank: number
+  /** Machine de tirage choisie ; `null` : celle de base. */
+  machine: string | null
   pendingRewardsCount: number
   skillTreeResetNoticePending: boolean
   prestigeGiftNoticePending: boolean

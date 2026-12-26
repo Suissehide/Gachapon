@@ -25,7 +25,10 @@ export interface ISkillTreeRepository {
     tx?: PrimaTransactionClient,
   ): Promise<UserUpgradeEffects>
   getFullTree(): Promise<SkillBranchWithNodes[]>
-  getUserSkills(userId: string): Promise<UserSkill[]>
+  getUserSkills(
+    userId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<UserSkill[]>
   getSkillConfig(): Promise<SkillConfig>
   upsertUserSkillInTx(
     tx: PrimaTransactionClient,
@@ -37,7 +40,10 @@ export interface ISkillTreeRepository {
     tx: PrimaTransactionClient,
     userId: string,
   ): Promise<void>
-  getTotalInvestedPoints(userId: string): Promise<number>
+  getTotalInvestedPoints(
+    userId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<number>
   // Admin CRUD
   createBranch(data: {
     nameFr: string

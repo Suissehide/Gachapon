@@ -16,16 +16,19 @@ function fmt(n: number): string {
 /**
  * Bandeau d'équipe persistant, ancré en bas de page. Chaque mode a sa propre
  * équipe ; le bandeau dit LAQUELLE, et signale le cas où le mode n'en a pas
- * encore et joue celle de la campagne.
+ * encore et joue celle de la campagne. `floating` : posé sur une scène plein
+ * écran, sans fondu derrière lui ni place réservée.
  */
 export function TeamDock({
   team,
   onEdit,
   modeLabel,
+  floating = false,
 }: {
   team: TeamUnit[]
   onEdit: () => void
   modeLabel: string
+  floating?: boolean
 }) {
   const { t } = useTranslation('combat')
   const total = team.reduce((acc, u) => acc + computePower(u.stats), 0)
@@ -53,17 +56,20 @@ export function TeamDock({
 
   return (
     <>
-      <div
-        aria-hidden
-        className="shrink-0"
-        style={{ height: reservedHeight }}
-      />
+      {!floating && (
+        <div
+          aria-hidden
+          className="shrink-0"
+          style={{ height: reservedHeight }}
+        />
+      )}
       <div
         ref={barRef}
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-3"
         style={{
-          background:
-            'linear-gradient(180deg, rgba(251,248,243,0), #fbf8f3 38%)',
+          background: floating
+            ? undefined
+            : 'linear-gradient(180deg, rgba(251,248,243,0), #fbf8f3 38%)',
         }}
       >
         <div className="pointer-events-auto mx-auto flex max-w-5xl items-center gap-4 rounded-[20px] bg-[#1b1726] px-4 py-3 pl-5 text-white shadow-[0_18px_44px_-16px_rgba(27,23,38,0.5)]">

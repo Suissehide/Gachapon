@@ -6,14 +6,10 @@ import { SET_KEYS, type SetKey } from '../../main/domain/equipment/set-bonuses'
  * `Equipment`.
  *
  * Pourquoi ce fichier existe : `Equipment` porte `@@unique([slot, setKey,
- * rarity, mainStat])`, une contrainte GLOBALE à toute la table — pas isolée par
- * fichier de test. `src/test/globalSetup.ts` ne TRUNCATE la base qu'UNE
- * SEULE FOIS par exécution complète de la suite e2e (pas par fichier), donc
- * toutes les fixtures `Equipment` de tous les fichiers e2e partagent le même
- * catalogue en base pendant un run. Deux fichiers qui créeraient chacun une
- * pièce (WEAPON, FUREUR, COMMON) se marcheraient dessus avec une violation
- * de contrainte unique — un échec qui ressemble à l'instabilité aléatoire
- * connue de cette suite, pas à une régression évidente à diagnostiquer.
+ * rarity, mainStat])`, une contrainte GLOBALE à toute la table. Chaque fichier
+ * e2e part désormais d'une base neuve (`setupDatabase.ts`), donc deux fichiers
+ * ne peuvent plus se marcher dessus ; les réservations gardent les fixtures
+ * distinctes au sein d'un même fichier et lisibles d'un fichier à l'autre.
  *
  * Le slot n'entre dans aucun calcul de stats (vérifié : `equipment.domain.ts`
  * ne s'en sert que pour l'exclusivité d'équipement par slot sur une carte).
@@ -166,8 +162,7 @@ for (const r of ALL_RESERVATIONS) {
     throw new Error(
       `Réservation Equipment en double sur (slot, setKey, mainStat) = ${key} — ` +
         'deux fixtures e2e vont se marcher dessus sous ' +
-        '@@unique([slot, setKey, rarity, mainStat]) car la base de test ' +
-        'n\'est purgée qu\'une fois par exécution complète. Corrigez ' +
+        '@@unique([slot, setKey, rarity, mainStat]). Corrigez ' +
         'back/src/test/helpers/equipment-fixture-slots.ts.',
     )
   }

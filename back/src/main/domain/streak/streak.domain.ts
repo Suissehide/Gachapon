@@ -145,7 +145,24 @@ export class StreakDomain {
       return []
     }
 
-    // Avant la réécriture de lastLoginAt : c'est lui qui mesure l'absence.
+    // La journée se prend une seule fois : si une requête simultanée l'a déjà
+    // validée, on s'arrête là. Sans cette garde, un coffre de retour déjà
+    // réclamé entre-temps était recréé.
+    const claimedDay = await this.#userRepository.updateStreakInTx(
+      tx,
+      userId,
+      {
+        streakDays: newStreakDays,
+        bestStreak: newBestStreak,
+        lastLoginAt: now,
+        ...(shieldUsed ? { streakShieldUsedAt: now } : {}),
+      },
+      user.lastLoginAt,
+    )
+    if (!claimedDay) {
+      return []
+    }
+
     if (user.lastLoginAt !== null) {
       await this.#returnBonusDomain.grantInTx(
         tx,
@@ -153,13 +170,6 @@ export class StreakDomain {
         utcDayGap(user.lastLoginAt, new Date()),
       )
     }
-
-    await this.#userRepository.updateStreakInTx(tx, userId, {
-      streakDays: newStreakDays,
-      bestStreak: newBestStreak,
-      lastLoginAt: now,
-      ...(shieldUsed ? { streakShieldUsedAt: now } : {}),
-    })
 
     await this.#grantWakeTokensInTx(tx, userId)
 

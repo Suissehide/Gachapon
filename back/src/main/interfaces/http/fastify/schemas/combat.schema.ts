@@ -90,6 +90,11 @@ export const combatSpellDemoResponseSchema = z.object({
   durationMs: z.number(),
 })
 
+/** Tous les plateaux, sans décor : de quoi dessiner une grille par son id. */
+export const combatBoardsResponseSchema = z.object({
+  boards: z.array(boardViewSchema.omit({ theme: true })),
+})
+
 export const combatDummyBodySchema = z.object({
   dummies: z
     .array(

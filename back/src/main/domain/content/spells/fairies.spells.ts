@@ -95,7 +95,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Fougère — COMMON SUPPORT NATURE
+  // Fougère Perle-de-Rosée — COMMON SUPPORT NATURE
   'FEE-006': {
     nameFr: 'Rosée de ronces',
     nameEn: 'Bramble Dew',
@@ -279,7 +279,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Aubépine — COMMON SUPPORT FIRE
+  // Aubépine la Porte-Lanterne — COMMON SUPPORT FIRE
   'FEE-016': {
     nameFr: 'Égide de lave',
     nameEn: 'Lava Aegis',

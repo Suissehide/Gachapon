@@ -81,7 +81,7 @@ describe('Equipment upgrade route', () => {
     await app.close()
   })
 
-  it('niveau 1 → 2 : déduit le coût en or, pas de palier', async () => {
+  it('niveau 0 → 1 : déduit le coût en or, pas de palier', async () => {
     const res = await app.inject({
       method: 'POST',
       url: `/equipment/${rareWeaponId}/upgrade`,
@@ -89,7 +89,7 @@ describe('Equipment upgrade route', () => {
     })
     expect(res.statusCode).toBe(200)
     const body = res.json()
-    expect(body.level).toBe(2)
+    expect(body.level).toBe(1)
     // 25 × 1.35^0 × 1.7 (RARE) = 42.5 → 43
     expect(body.goldSpent).toBe(43)
     expect(body.newGold).toBe(100000 - 43)
@@ -98,6 +98,14 @@ describe('Equipment upgrade route', () => {
   })
 
   it('niveau 2 → 3 : palier, ajoute une sous-stat dans sa range', async () => {
+    const before = await app.inject({
+      method: 'POST',
+      url: `/equipment/${rareWeaponId}/upgrade`,
+      headers: { cookie: cookies },
+    })
+    expect(before.json().level).toBe(2)
+    expect(before.json().milestone).toBeNull()
+
     const res = await app.inject({
       method: 'POST',
       url: `/equipment/${rareWeaponId}/upgrade`,

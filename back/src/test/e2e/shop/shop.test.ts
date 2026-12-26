@@ -232,13 +232,13 @@ describe('Shop routes', () => {
     // Create a MACHINE shop item
     const machineItem = await postgresOrm.prisma.shopItem.create({
       data: {
-        nameFr: 'Gashapon',
-        nameEn: 'Gashapon',
-        descriptionFr: 'Machine Gashapon',
-        descriptionEn: 'Machine Gashapon',
+        nameFr: 'Diner',
+        nameEn: 'Diner',
+        descriptionFr: 'Machine Diner',
+        descriptionEn: 'Diner machine',
         type: 'MACHINE',
         cost: 500,
-        value: { machineId: 'gashapon' },
+        value: { machineId: 'diner' },
         isActive: true,
       },
     })
@@ -264,19 +264,6 @@ describe('Shop routes', () => {
       headers: { cookie: cookies },
     })
     expect(res2.statusCode).toBe(409)
-  })
-
-  it('GET /shop/machines — liste les machines possédées', async () => {
-    const res = await app.inject({
-      method: 'GET',
-      url: '/shop/machines',
-      headers: { cookie: cookies },
-    })
-    expect(res.statusCode).toBe(200)
-    const body = res.json()
-    expect(Array.isArray(body.machineIds)).toBe(true)
-    // From the previous test, user bought a gashapon machine
-    expect(body.machineIds).toContain('gashapon')
   })
 
   it('POST /shop/:id/buy — crée un UserBoost (weightMultiplier) pour Boost Rare+', async () => {

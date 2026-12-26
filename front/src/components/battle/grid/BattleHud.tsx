@@ -84,8 +84,9 @@ export function TeamBar({
 }
 
 /**
- * Un sort part : une bande à la couleur de l'élément traverse l'écran depuis
- * le camp du lanceur, avec sa carte et le nom du sort.
+ * Un sort part : un ruban à la couleur de l'élément entre depuis le bord du
+ * lanceur, avec sa carte et le nom du sort. Il tient dans le coin que le plateau
+ * en losange laisse libre, pour ne jamais cacher la cible.
  */
 export function SpellCutIn({ fighter }: { fighter: Fighter | null }) {
   // Le dernier lanceur reste affiché pendant la sortie de la bande.
@@ -107,7 +108,8 @@ export function SpellCutIn({ fighter }: { fighter: Fighter | null }) {
     <div
       aria-live="polite"
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-[16%] z-40 transition-opacity duration-200',
+        'pointer-events-none absolute z-40 w-[78%] transition-opacity duration-200 sm:w-[46%]',
+        enemy ? 'right-0 bottom-[24%] sm:bottom-[20%]' : 'top-[9%] left-0',
         !fighter && 'opacity-0',
       )}
     >
@@ -115,7 +117,7 @@ export function SpellCutIn({ fighter }: { fighter: Fighter | null }) {
         // Une nouvelle clé par sort : l'entrée rejoue même si le lanceur est le même.
         key={run.current}
         className={cn(
-          'relative flex h-20 items-center gap-3 px-4 sm:h-28 sm:gap-6 sm:px-12',
+          'relative flex h-16 items-center gap-3 px-3 sm:h-24 sm:gap-5 sm:px-8',
           enemy && 'flex-row-reverse text-right',
         )}
       >
@@ -129,7 +131,7 @@ export function SpellCutIn({ fighter }: { fighter: Fighter | null }) {
           }}
         />
         <div
-          className="relative w-16 shrink-0 animate-[spellSlideIn_0.32s_cubic-bezier(0.2,0.9,0.2,1)_both] drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)] sm:w-28"
+          className="relative w-16 shrink-0 animate-[spellSlideIn_0.32s_cubic-bezier(0.2,0.9,0.2,1)_both] drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)] sm:w-24"
           style={{
             ['--spell-dx' as string]: enemy ? '80px' : '-80px',
             rotate: enemy ? '4deg' : '-4deg',
@@ -143,7 +145,7 @@ export function SpellCutIn({ fighter }: { fighter: Fighter | null }) {
           className="relative min-w-0 animate-[spellSlideIn_0.36s_0.06s_cubic-bezier(0.2,0.9,0.2,1)_both]"
           style={{ ['--spell-dx' as string]: enemy ? '40px' : '-40px' }}
         >
-          <div className="font-display text-2xl leading-none font-extrabold text-white italic [text-shadow:0_3px_0_rgba(0,0,0,0.35)] sm:text-5xl">
+          <div className="font-display text-2xl leading-none font-extrabold text-white italic [text-shadow:0_3px_0_rgba(0,0,0,0.35)] sm:text-4xl">
             {shown.spellName || shown.name}
           </div>
           {shown.spellName && (

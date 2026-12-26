@@ -38,6 +38,7 @@ import {
   milestonesCrossed,
   skillPointsGained,
 } from '../shared/level-rewards'
+import { retryOnSerialization } from '../shared/retry-serialization'
 import { levelAfterXpGain } from '../shared/xp'
 
 export class RewardsDomain implements RewardsDomainInterface {
@@ -343,9 +344,11 @@ export class RewardsDomain implements RewardsDomainInterface {
       throw Boom.conflict(errorMessage('rewards.alreadyClaimed'))
     }
 
-    const result = await this.#postgresOrm.executeWithTransactionClient(
-      (tx) => this.#claimOneTx(tx, rewardId, userId),
-      { isolationLevel: 'Serializable' },
+    const result = await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        (tx) => this.#claimOneTx(tx, rewardId, userId),
+        { isolationLevel: 'Serializable' },
+      ),
     )
     if (result.level > result.levelBefore) {
       void this.#activityDomain.record('LEVEL_UP', {
@@ -440,139 +443,147 @@ export class RewardsDomain implements RewardsDomainInterface {
       return null
     }
 
-    const result = await this.#postgresOrm.executeWithTransactionClient(
-      async (tx) => {
-        // Authoritative read inside tx. QUEST rewards are excluded from
-        // "claim all" — they are claimed individually from the /quests page.
-        const pending = await tx.userReward.findMany({
-          where: { userId, claimedAt: null, source: { not: 'QUEST' } },
-          include: { reward: true },
-        })
-
-        if (pending.length === 0) {
-          return null
-        }
-
-        const user = await this.#userRepository.findByIdOrThrowInTx(tx, userId)
-        const totalTokens = pending.reduce((sum, r) => sum + r.reward.tokens, 0)
-        const totalDust = pending.reduce((sum, r) => sum + r.reward.dust, 0)
-        const totalXp = pending.reduce((sum, r) => sum + r.reward.xp, 0)
-        const totalGold = pending.reduce((sum, r) => sum + r.reward.gold, 0)
-
-        const [upgrades, cfg, teamEffects] = await Promise.all([
-          this.#skillTreeRepository.getEffectsForUser(userId),
-          this.#configService.getMany(
-            'tokenRegenIntervalMinutes',
-            'tokenMaxStock',
-            'xp.base',
-            'xp.slope',
-            'xp.levelCap',
-            'levelup.refillEnergy',
-          ),
-          this.#teamProgressionDomain.effectsForUser(userId),
-        ])
-        const effectiveInterval = effectiveRegenInterval({
-          intervalMinutes: cfg.tokenRegenIntervalMinutes,
-          reductionMinutes: upgrades.regenReductionMinutes,
-          lootBonusPct: teamEffects.loot,
-        })
-        const effectiveMaxStock = cfg.tokenMaxStock + upgrades.tokenVaultBonus
-        const {
-          tokens: regenTokens,
-          newLastTokenAt,
-          overflow,
-        } = calculateTokens(
-          user.lastTokenAt,
-          user.tokens,
-          effectiveInterval,
-          effectiveMaxStock,
-          upgrades.multiTokenChance,
-        )
-
-        const newTokens = regenTokens + totalTokens
-        const newDust =
-          user.dust +
-          totalDust +
-          overflowDust(overflow, upgrades.tokenOverflowDust)
-        const newXp = user.xp + totalXp
-        const newGold = user.gold + totalGold
-        const initialLevel = user.level
-        const newLevel = levelAfterXpGain(
-          initialLevel,
-          newXp,
-          cfg['xp.base'],
-          cfg['xp.slope'],
-          cfg['xp.levelCap'],
-        )
-
-        const gained = skillPointsGained(initialLevel, newLevel)
-        await this.#userRepository.updateAfterClaimInTx(tx, userId, {
-          tokens: newTokens,
-          dust: newDust,
-          xp: newXp,
-          level: newLevel,
-          gold: newGold,
-          lastTokenAt: newLastTokenAt ?? undefined,
-          skillPoints: gained > 0 ? { increment: gained } : undefined,
-        })
-        await this.#userRewardRepository.markAllClaimedInTx(tx, userId)
-
-        const claimedCards = await this.#grantCardRewards(
-          tx,
-          userId,
-          pending.map((ur) => ur.reward),
-        )
-
-        const allUnlocks: UnlockedAchievement[] = []
-        for (const ur of pending) {
-          const unlocks = await this.#achievementsDomain.track(tx, userId, {
-            kind: 'REWARD_CLAIMED',
-            rewardId: ur.rewardId,
-            source: ur.source,
+    const result = await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          // Authoritative read inside tx. QUEST rewards are excluded from
+          // "claim all" — they are claimed individually from the /quests page.
+          const pending = await tx.userReward.findMany({
+            where: { userId, claimedAt: null, source: { not: 'QUEST' } },
+            include: { reward: true },
           })
-          allUnlocks.push(...unlocks)
-        }
-        let milestonePacksCreated = 0
-        if (newLevel > initialLevel) {
-          const levelUnlocks = await this.#achievementsDomain.track(
+
+          if (pending.length === 0) {
+            return null
+          }
+
+          const user = await this.#userRepository.findByIdOrThrowInTx(
             tx,
             userId,
-            {
-              kind: 'LEVEL_UP',
-              newLevel,
-            },
           )
-          allUnlocks.push(...levelUnlocks)
-          milestonePacksCreated = await this.#grantLevelUpRewards(
+          const totalTokens = pending.reduce(
+            (sum, r) => sum + r.reward.tokens,
+            0,
+          )
+          const totalDust = pending.reduce((sum, r) => sum + r.reward.dust, 0)
+          const totalXp = pending.reduce((sum, r) => sum + r.reward.xp, 0)
+          const totalGold = pending.reduce((sum, r) => sum + r.reward.gold, 0)
+
+          const [upgrades, cfg, teamEffects] = await Promise.all([
+            this.#skillTreeRepository.getEffectsForUser(userId),
+            this.#configService.getMany(
+              'tokenRegenIntervalMinutes',
+              'tokenMaxStock',
+              'xp.base',
+              'xp.slope',
+              'xp.levelCap',
+              'levelup.refillEnergy',
+            ),
+            this.#teamProgressionDomain.effectsForUser(userId),
+          ])
+          const effectiveInterval = effectiveRegenInterval({
+            intervalMinutes: cfg.tokenRegenIntervalMinutes,
+            reductionMinutes: upgrades.regenReductionMinutes,
+            lootBonusPct: teamEffects.loot,
+          })
+          const effectiveMaxStock = cfg.tokenMaxStock + upgrades.tokenVaultBonus
+          const {
+            tokens: regenTokens,
+            newLastTokenAt,
+            overflow,
+          } = calculateTokens(
+            user.lastTokenAt,
+            user.tokens,
+            effectiveInterval,
+            effectiveMaxStock,
+            upgrades.multiTokenChance,
+          )
+
+          const newTokens = regenTokens + totalTokens
+          const newDust =
+            user.dust +
+            totalDust +
+            overflowDust(overflow, upgrades.tokenOverflowDust)
+          const newXp = user.xp + totalXp
+          const newGold = user.gold + totalGold
+          const initialLevel = user.level
+          const newLevel = levelAfterXpGain(
+            initialLevel,
+            newXp,
+            cfg['xp.base'],
+            cfg['xp.slope'],
+            cfg['xp.levelCap'],
+          )
+
+          const gained = skillPointsGained(initialLevel, newLevel)
+          await this.#userRepository.updateAfterClaimInTx(tx, userId, {
+            tokens: newTokens,
+            dust: newDust,
+            xp: newXp,
+            level: newLevel,
+            gold: newGold,
+            lastTokenAt: newLastTokenAt ?? undefined,
+            skillPoints: gained > 0 ? { increment: gained } : undefined,
+          })
+          await this.#userRewardRepository.markAllClaimedInTx(tx, userId)
+
+          const claimedCards = await this.#grantCardRewards(
             tx,
             userId,
-            initialLevel,
-            newLevel,
-            cfg['levelup.refillEnergy'] === 1,
+            pending.map((ur) => ur.reward),
+          )
+
+          const allUnlocks: UnlockedAchievement[] = []
+          for (const ur of pending) {
+            const unlocks = await this.#achievementsDomain.track(tx, userId, {
+              kind: 'REWARD_CLAIMED',
+              rewardId: ur.rewardId,
+              source: ur.source,
+            })
+            allUnlocks.push(...unlocks)
+          }
+          let milestonePacksCreated = 0
+          if (newLevel > initialLevel) {
+            const levelUnlocks = await this.#achievementsDomain.track(
+              tx,
+              userId,
+              {
+                kind: 'LEVEL_UP',
+                newLevel,
+              },
+            )
+            allUnlocks.push(...levelUnlocks)
+            milestonePacksCreated = await this.#grantLevelUpRewards(
+              tx,
+              userId,
+              initialLevel,
+              newLevel,
+              cfg['levelup.refillEnergy'] === 1,
+              upgrades,
+            )
+          }
+          await this.#combatPointsTx.creditInTx(
+            tx,
+            userId,
+            pending.reduce((sum, r) => sum + r.reward.energy, 0),
             upgrades,
           )
-        }
-        await this.#combatPointsTx.creditInTx(
-          tx,
-          userId,
-          pending.reduce((sum, r) => sum + r.reward.energy, 0),
-          upgrades,
-        )
 
-        return {
-          tokens: newTokens,
-          dust: newDust,
-          xp: newXp,
-          level: newLevel,
-          levelBefore: initialLevel,
-          gold: newGold,
-          // milestone rewards just created are pending — surface them to the caller
-          pendingRewardsCount: milestonePacksCreated,
-          unlockedAchievements: allUnlocks,
-          cards: claimedCards,
-        }
-      },
-      { isolationLevel: 'Serializable' },
+          return {
+            tokens: newTokens,
+            dust: newDust,
+            xp: newXp,
+            level: newLevel,
+            levelBefore: initialLevel,
+            gold: newGold,
+            // milestone rewards just created are pending — surface them to the caller
+            pendingRewardsCount: milestonePacksCreated,
+            unlockedAchievements: allUnlocks,
+            cards: claimedCards,
+          }
+        },
+        { isolationLevel: 'Serializable' },
+      ),
     )
     if (result && result.level > result.levelBefore) {
       void this.#activityDomain.record('LEVEL_UP', {

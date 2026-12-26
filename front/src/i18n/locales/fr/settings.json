@@ -4,6 +4,25 @@
   "account": {
     "heading": "Compte"
   },
+  "graphics": {
+    "heading": "Décors 3D",
+    "description": "Pour cet appareil seulement : cartes de campagne, tours et combats.",
+    "choice": {
+      "auto": "Auto",
+      "high": "Belle",
+      "light": "Légère"
+    },
+    "hint": {
+      "auto": "S'adapte à ton appareil et s'allège si l'image saccade.",
+      "high": "Tous les détails et les animations. Demande un appareil solide.",
+      "light": "Moins de décor et d'animations, pour les petits appareils et la batterie."
+    },
+    "autoLight": "Sur cet appareil, le mode léger est actif.",
+    "switched": {
+      "title": "Décors allégés",
+      "message": "L'image saccadait. Tu peux changer la qualité dans les Paramètres."
+    }
+  },
   "apiKeys": {
     "heading": "Clés API",
     "description": "Utilisées pour accéder à l'API publique. La clé n'est affichée qu'une seule fois à la création.",

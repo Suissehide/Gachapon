@@ -206,7 +206,7 @@
       "intro": "At level 100, once stage 20-10 is beaten, <strong>prestige</strong> lets you start over from scratch in exchange for extra skill points. You start it from the skill tree.",
       "list": {
         "i1": "You lose your level, cards, equipment, gold, dust, tokens and energy, your skill tree, your campaign and tower progress, your wishlist, your ongoing orders, your capsules and your boosts.",
-        "i2": "You keep your account, your player team, your achievements, your login streak, your machines and your history.",
+        "i2": "You keep your account, your player team, your achievements, your login streak, your machines, your card backs and your history.",
         "i3": "Each rank gives <strong>15 more skill points</strong> from level 1. Your rank shows as a badge, and the Collectors and Combat leaderboards can be sorted by prestige rank.",
         "i4": "No prestige during an ongoing duel or bet, or while rewards are waiting in the bell."
       },
@@ -219,7 +219,8 @@
         "i2": "The <strong>preparation</strong> screen shows the enemies, the rewards, the energy cost and a verdict: <pill>Advantage</pill> <pill>Balanced</pill> <pill>Risky</pill>.",
         "i3": "Battles play out on their own, in real time: your cards move in and strike within their range, and speed (SPD) shortens the time between their attacks. Each card casts its <strong>spell</strong> when its energy gauge is full; the gauge fills when the card strikes and when it takes hits. A battle lasts 90 seconds at most: if time runs out, it's a <strong>defeat</strong>, and the battle's energy is spent anyway.",
         "i4": "Each card has eight stats: HP, ATK, DEF, SPD, crit rate, crit damage, armor penetration and lifesteal. On top of that come its archetype, which sets its role and range, its spell, its element and its equipment. The spell is described on the card's sheet.",
-        "i5": "You have a separate team for the campaign, each of the four towers and the raid. Any mode you haven't set up uses your campaign team."
+        "i5": "You have a separate team for the campaign, each of the four towers and the raid. Any mode you haven't set up uses your campaign team.",
+        "i6": "A few rules apply to every spell: after a stun or a freeze, a unit is <strong>immune for 3 seconds</strong> to the next one; a target carries at most <strong>3 damage-over-time effects</strong> at once; a card receives energy from an ally only <strong>once between two of its own spells</strong>; and a fallen card is revived only <strong>once per battle</strong>."
       },
       "firstClear": "Your <strong>first clear</strong> of a stage gives guaranteed rewards (gold, dust, XP, sometimes a piece of equipment or a card). Replaying a stage you've already won gives gold, XP and <strong>a single lot</strong> drawn at random: a piece of equipment (60%), dust (30%) or energy (10%).",
       "info": "On a stage you've already won, <strong>Multiple battle</strong> chains several fights at once (×1 or ×5) for the matching energy. Each of those fights gives half the XP of a single fight."

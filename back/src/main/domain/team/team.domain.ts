@@ -26,6 +26,7 @@ import type { ITeamProgressionDomain } from '../../types/domain/team-progression
 import type { IDuelDomain } from '../../types/domain/wagers/wagers.domain.interface'
 import type { ConfigServiceInterface } from '../../types/infra/config/config.service.interface'
 import type { IMailService } from '../../types/infra/mail/mail.service.interface'
+import type { PrimaTransactionClient } from '../../types/infra/orm/client'
 import type { IInvitationRepository } from '../../types/infra/orm/repositories/invitation.repository.interface'
 import type { ITeamRepository } from '../../types/infra/orm/repositories/team.repository.interface'
 import type { ITeamMemberRepository } from '../../types/infra/orm/repositories/team-member.repository.interface'
@@ -177,9 +178,31 @@ export class TeamDomain implements TeamDomainInterface {
     return team
   }
 
-  async #assertHasRoom(teamId: string): Promise<void> {
+  /**
+   * Plafond d'équipes du joueur, compté DANS la transaction Serializable qui
+   * ajoute l'appartenance : compté avant, plusieurs requêtes simultanées
+   * passaient toutes sous le plafond.
+   */
+  async #assertCanJoinInTx(
+    tx: PrimaTransactionClient,
+    userId: string,
+  ): Promise<void> {
+    const count = await tx.teamMember.count({ where: { userId } })
+    if (count >= MAX_TEAMS_PER_USER) {
+      throw Boom.forbidden(
+        errorMessage('team.maxTeamsPerUser', { max: MAX_TEAMS_PER_USER }),
+      )
+    }
+  }
+
+  async #assertHasRoom(
+    teamId: string,
+    tx?: PrimaTransactionClient,
+  ): Promise<void> {
     const [memberCount, maxMembers] = await Promise.all([
-      this.#memberRepo.countByTeam(teamId),
+      tx
+        ? tx.teamMember.count({ where: { teamId } })
+        : this.#memberRepo.countByTeam(teamId),
       this.#maxMembers(),
     ])
     if (memberCount >= maxMembers) {
@@ -187,49 +210,50 @@ export class TeamDomain implements TeamDomainInterface {
     }
   }
 
-  async createTeam(
+  createTeam(
     ownerId: string,
     data: { name: string; description?: string },
   ): Promise<TeamWithMembers> {
-    const count = await this.#teamRepo.countByUserId(ownerId)
-    if (count >= MAX_TEAMS_PER_USER) {
-      throw Boom.forbidden(
-        errorMessage('team.maxTeamsPerUser', { max: MAX_TEAMS_PER_USER }),
-      )
-    }
-
     const slug = slugify(data.name, { lower: true, strict: true })
 
     // Wrap in a transaction so the creator's TEAM_JOINED event is tracked
     // atomically with the team + member row creation.
-    return this.#postgresOrm.executeWithTransactionClient(async (tx) => {
-      const team = await tx.team.create({
-        data: {
-          name: data.name,
-          slug,
-          description: data.description,
-          ownerId,
-          members: { create: { userId: ownerId, role: 'OWNER' } },
-        },
-        include: {
-          members: {
+    return retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          await this.#assertCanJoinInTx(tx, ownerId)
+          const team = await tx.team.create({
+            data: {
+              name: data.name,
+              slug,
+              description: data.description,
+              ownerId,
+              members: { create: { userId: ownerId, role: 'OWNER' } },
+            },
             include: {
-              user: {
-                select: {
-                  id: true,
-                  username: true,
-                  avatar: true,
-                  prestigeRank: true,
+              members: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      username: true,
+                      avatar: true,
+                      prestigeRank: true,
+                    },
+                  },
                 },
               },
             },
-          },
+          })
+          // The creator becomes a member — track the event so the join_team quest progresses.
+          await this.#achievementsDomain.track(tx, ownerId, {
+            kind: 'TEAM_JOINED',
+          })
+          return team as unknown as TeamWithMembers
         },
-      })
-      // The creator becomes a member — track the event so the join_team quest progresses.
-      await this.#achievementsDomain.track(tx, ownerId, { kind: 'TEAM_JOINED' })
-      return team as unknown as TeamWithMembers
-    })
+        { isolationLevel: 'Serializable' },
+      ),
+    )
   }
 
   async #resolveInvitationTarget(
@@ -420,36 +444,36 @@ export class TeamDomain implements TeamDomainInterface {
       throw Boom.conflict(errorMessage('team.alreadyMemberOfTeam'))
     }
 
-    const userCount = await this.#teamRepo.countByUserId(userId)
-    if (userCount >= MAX_TEAMS_PER_USER) {
-      throw Boom.forbidden(
-        errorMessage('team.maxTeamsPerUser', { max: MAX_TEAMS_PER_USER }),
-      )
-    }
-
-    // Le plafond mord ICI, à l'entrée — pas seulement à l'invitation. Une
-    // invitation émise quand il restait une place, acceptée après que
-    // quelqu'un d'autre a pris la dernière, doit être refusée.
-    await this.#assertHasRoom(invitation.teamId)
-
-    await this.#postgresOrm.executeWithTransactionClient(async (tx) => {
-      await tx.teamMember.create({
-        data: { teamId: invitation.teamId, userId, role: 'MEMBER' },
-      })
-      await tx.invitation.update({
-        where: { id: invitation.id },
-        data: { status: 'ACCEPTED' },
-      })
-      // Une candidature peut dormir dans la file du chef pendant que ce
-      // joueur entre par cette autre porte : sans ça, il resterait sans
-      // objet devant l'officier qui décide.
-      await this.#recruitmentDomain.closeForMember(
-        tx,
-        invitation.teamId,
-        userId,
-      )
-      await this.#achievementsDomain.track(tx, userId, { kind: 'TEAM_JOINED' })
-    })
+    await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          await this.#assertCanJoinInTx(tx, userId)
+          // Le plafond mord ICI, à l'entrée — pas seulement à l'invitation. Une
+          // invitation émise quand il restait une place, acceptée après que
+          // quelqu'un d'autre a pris la dernière, doit être refusée.
+          await this.#assertHasRoom(invitation.teamId, tx)
+          await tx.teamMember.create({
+            data: { teamId: invitation.teamId, userId, role: 'MEMBER' },
+          })
+          await tx.invitation.update({
+            where: { id: invitation.id },
+            data: { status: 'ACCEPTED' },
+          })
+          // Une candidature peut dormir dans la file du chef pendant que ce
+          // joueur entre par cette autre porte : sans ça, il resterait sans
+          // objet devant l'officier qui décide.
+          await this.#recruitmentDomain.closeForMember(
+            tx,
+            invitation.teamId,
+            userId,
+          )
+          await this.#achievementsDomain.track(tx, userId, {
+            kind: 'TEAM_JOINED',
+          })
+        },
+        { isolationLevel: 'Serializable' },
+      ),
+    )
   }
 
   async declineInvitation(token: string, userId: string): Promise<void> {

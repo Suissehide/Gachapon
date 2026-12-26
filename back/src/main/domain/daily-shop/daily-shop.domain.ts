@@ -15,6 +15,7 @@ import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/sk
 import { NORMAL_POOL_WHERE } from '../gacha/card-pools'
 import { pickWeightedRandom } from '../gacha/gacha.domain'
 import { applyPercentDiscount } from '../shared/discount'
+import { retryOnSerialization } from '../shared/retry-serialization'
 
 const RARITY_PRICE_KEYS = {
   COMMON: 'dailyShopPriceCommon',
@@ -242,34 +243,45 @@ export class DailyShopDomain implements IDailyShopDomain {
       effects.shopDiscount,
     )
 
-    const result = await this.#postgresOrm.executeWithTransactionClient(
-      async (tx) => {
-        const user = await tx.user.findUniqueOrThrow({ where: { id: userId } })
-        if (user.dust < finalPrice) {
-          throw Boom.paymentRequired(errorMessage('economy.notEnoughDust'))
-        }
+    const result = await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const user = await tx.user.findUniqueOrThrow({
+            where: { id: userId },
+          })
+          if (user.dust < finalPrice) {
+            throw Boom.paymentRequired(errorMessage('economy.notEnoughDust'))
+          }
 
-        await tx.dailyShopItem.update({
-          where: { id: itemId },
-          data: { purchased: true, purchasedAt: new Date() },
-        })
+          // Conditionnel : `item.purchased` a été lu hors transaction, un
+          // second achat envoyé en même temps l'a peut-être déjà pris.
+          const taken = await tx.dailyShopItem.updateMany({
+            where: { id: itemId, purchased: false },
+            data: { purchased: true, purchasedAt: new Date() },
+          })
+          if (taken.count === 0) {
+            throw Boom.badRequest(
+              errorMessage('dailyShop.itemAlreadyPurchased'),
+            )
+          }
 
-        const updated = await tx.user.update({
-          where: { id: userId },
-          data: { dust: { decrement: finalPrice } },
-        })
+          const updated = await tx.user.update({
+            where: { id: userId },
+            data: { dust: { decrement: finalPrice } },
+          })
 
-        await tx.userCard.upsert({
-          where: { userId_cardId: { userId, cardId: item.card.id } },
-          create: { userId, cardId: item.card.id, quantity: 1 },
-          update: {
-            quantity: { increment: 1 },
-          },
-        })
+          await tx.userCard.upsert({
+            where: { userId_cardId: { userId, cardId: item.card.id } },
+            create: { userId, cardId: item.card.id, quantity: 1 },
+            update: {
+              quantity: { increment: 1 },
+            },
+          })
 
-        return { newDustBalance: updated.dust }
-      },
-      { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
+          return { newDustBalance: updated.dust }
+        },
+        { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 },
+      ),
     )
 
     return {

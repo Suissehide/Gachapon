@@ -61,7 +61,7 @@ const CARDS_LEGITIMATE_IDENTICAL = new Set([
   'HUM-018', // Blanche — prénom nu
   'HUM-020', // Baudouin — prénom nu
   'HUM-021', // Aymeric — prénom nu
-  'HUM-022', // Eleonore — prénom nu
+  'HUM-022', // Éléonore — prénom nu
   'HUM-023', // Foulques — prénom nu
   'HUM-025', // Perceval — prénom nu
   'HUM-032', // Josselin — prénom nu
