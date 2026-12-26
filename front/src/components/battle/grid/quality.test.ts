@@ -12,9 +12,19 @@ describe('createPace', () => {
     expect(run(1 / 60, 600)).toBe(0)
   })
   it('asks for a lighter render when frames drag on, one step at a time', () => {
-    expect(run(1 / 25, 65)).toBe(1)
-    expect(run(1 / 25, 119)).toBe(1)
-    expect(run(1 / 25, 120)).toBe(2)
+    // 50 images de mise en route, puis 45 observées, puis 10 passées et 45.
+    expect(run(1 / 25, 90)).toBe(0)
+    expect(run(1 / 25, 100)).toBe(1)
+    expect(run(1 / 25, 160)).toBe(2)
+  })
+  it('keeps the picture sharp through the stutters of a loading team', () => {
+    for (const hz of [60, 120]) {
+      const pace = createPace()
+      const seen = Array.from({ length: hz * 10 }, (_, i) =>
+        pace(i % 40 === 0 ? 0.18 : 1 / hz),
+      )
+      expect(seen.every((slow) => slow === 0)).toBe(true)
+    }
   })
   it('gives the frame length, so that power saving is not taken for a struggle', () => {
     const slowest = (dt: number) => {
