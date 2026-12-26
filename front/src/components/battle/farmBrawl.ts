@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 
-import { farmRushTiming } from './farmRushPace.ts'
+import { farmRushTiming, RUSH_SPEED } from './farmRushPace.ts'
 
 /** Taille de la scène dessinée ; elle rétrécit avec la fenêtre. */
 const STAGE_WIDTH = 560
@@ -39,7 +39,7 @@ export function playBrawl(
   const { step, end, total } = farmRushTiming(wins.length)
 
   const ctx = gsap.context(() => {
-    const tl = gsap.timeline()
+    const tl = gsap.timeline().timeScale(RUSH_SPEED)
     // `call` et non `onComplete` : la scène se tient un temps sur le butin.
     tl.call(onDone, undefined, total)
     gsap.set(all('stage'), {
