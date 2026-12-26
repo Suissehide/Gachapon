@@ -113,7 +113,9 @@ void main() {
 }`,
     `uniform sampler2D uMap; varying vec2 vUv; varying float vLit;
 void main() {
-  gl_FragColor = vec4(mix(texture2D(uMap, vUv).rgb, vec3(1.0), vLit * 0.75), 1.0);`,
+  vec4 ink = texture2D(uMap, vUv);
+  if (ink.a < 0.4) discard;
+  gl_FragColor = vec4(mix(ink.rgb, vec3(1.0), vLit * 0.75), 1.0);`,
   )
   made.uniforms.uMap = { value: map }
   made.transparent = false

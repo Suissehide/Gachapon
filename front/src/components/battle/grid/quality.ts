@@ -41,12 +41,24 @@ export const thisDevice = (): Device => ({
   cores: navigator.hardwareConcurrency,
 })
 
-/** Finesses de rendu, de la plus nette à la plus légère. */
-export const SHARPNESS = [2, 1.5, 1.15, 0.9] as const
-export const LIGHT_SHARPNESS = [1.25, 1, 0.8] as const
+/**
+ * Finesses de rendu, de la plus nette à la plus légère. Sur un ordinateur, moins
+ * de 1,5 se voit : les personnages deviennent flous.
+ */
+export const SHARPNESS: Record<Tier, readonly number[]> = {
+  full: [2, 1.5],
+  simple: [2, 1.5, 1.15, 0.9],
+  light: [1.25, 1, 0.8],
+}
 
-/** Images observées avant de juger, et cadence sous laquelle on allège. */
+/** Le temps que les images arrivent et que les matériaux se compilent. */
+const WARM_UP = 2
+/**
+ * Images observées avant de juger, sur une seconde au moins (un écran à 120 Hz
+ * en montre 45 en un clin d'œil), et cadence sous laquelle on allège.
+ */
 const SAMPLE = 45
+const SPAN = 1
 const TOO_SLOW = 1 / 52
 /**
  * Durée d'image au-delà de laquelle l'appareil est dépassé. Sous 30 images par
@@ -64,15 +76,19 @@ const PAUSE = 0.4
  * jamais : une finesse qui oscille se verrait plus qu'une image moins nette.
  */
 export function createPace() {
-  // Les premières images compilent les matériaux : elles ne comptent pas.
-  let skip = 20
-  let count = 0
+  let warm = 0
+  let skip = 0
   let total = 0
+  let frames: number[] = []
   let last = 0
   return (dt: number): number => {
     const alone = last <= PAUSE
     last = dt
     if (dt > PAUSE && alone) {
+      return 0
+    }
+    if (warm < WARM_UP) {
+      warm += dt
       return 0
     }
     total += dt
@@ -81,14 +97,17 @@ export function createPace() {
       total = skip > 0 ? total : 0
       return 0
     }
-    count++
-    if (count < SAMPLE && total < PATIENCE) {
+    frames.push(dt)
+    if ((frames.length < SAMPLE || total < SPAN) && total < PATIENCE) {
       return 0
     }
-    const mean = total / count
-    const slow = mean > TOO_SLOW
-    count = total = 0
+    // L'image médiane, pas la moyenne : un à-coup isolé (une texture qui
+    // arrive) ne dit rien de la cadence.
+    const median = frames.sort((a, b) => a - b)[frames.length >> 1] ?? 0
+    const slow = median > TOO_SLOW
+    frames = []
+    total = 0
     skip = slow ? 10 : 0
-    return slow ? mean : 0
+    return slow ? median : 0
   }
 }

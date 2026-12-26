@@ -603,7 +603,7 @@ export function GridBattleScene({
         16% { transform: translate(-50%, 0) scale(1.08) rotate(-2deg) }
         24% { transform: translate(-50%, 0) scale(1) rotate(-2deg) }
         74% { transform: translate(-50%, 0) scale(1) rotate(-2deg); opacity: 1 }
-        100% { transform: translate(-50%, -30px) scale(0.25) rotate(0); opacity: 0 }
+        100% { transform: translate(-50%, 34px) scale(0.25) rotate(0); opacity: 0 }
       }
       @keyframes gridResist {
         0% { transform: translate(-50%, -22px) scale(1.9) rotate(-8deg); opacity: 0 }

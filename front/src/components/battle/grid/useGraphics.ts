@@ -7,7 +7,7 @@ import {
   useGraphicsStore,
   useGraphicsTier,
 } from '../../../stores/graphics.store.ts'
-import { LIGHT_SHARPNESS, OVERWHELMED, SHARPNESS } from './quality.ts'
+import { OVERWHELMED, SHARPNESS } from './quality.ts'
 
 /**
  * La finesse d'une scène 3D, qui baisse quand la cadence ne tient plus. À bout
@@ -19,7 +19,7 @@ export function useGraphics() {
   const toast = useToastStore((s) => s.addToast)
   const { t } = useTranslation('settings')
   const [step, setStep] = useState(0)
-  const steps = tier === 'light' ? LIGHT_SHARPNESS : SHARPNESS
+  const steps = SHARPNESS[tier]
   const at = Math.min(step, steps.length - 1)
   const onSlow = useCallback(
     (frame: number) => {
@@ -37,7 +37,7 @@ export function useGraphics() {
     },
     [at, steps, struggle, toast, t],
   )
-  const sharpness = steps[at]
+  const sharpness = steps[at] ?? 1
   const dpr = useMemo<[number, number]>(
     () => [Math.min(1, sharpness), sharpness],
     [sharpness],
