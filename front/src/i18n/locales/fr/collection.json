@@ -258,7 +258,12 @@
     "colDelta": "Écart",
     "targetRowHint": "Clique une stat pour la viser dans un build personnalisé.",
     "showMore_one": "Voir {{count}} autre pièce",
-    "showMore_other": "Voir les {{count}} autres pièces"
+    "showMore_other": "Voir les {{count}} autres pièces",
+    "adviceToggle": "Clique une ligne pour la garder ou l’écarter",
+    "adviceChanges_one": "{{count}} changement sur {{total}}",
+    "adviceChanges_other": "{{count}} changements sur {{total}}",
+    "adviceEffect": "Effet sur la carte",
+    "adviceSetOff": "{{set}} perdu"
   },
   "page": {
     "breadcrumbProfile": "Profil",

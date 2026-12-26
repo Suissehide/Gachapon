@@ -65,7 +65,7 @@ import {
   SLOT_ORDER,
   SwapEquipmentPopup,
 } from './EquipmentSlotsPanel.tsx'
-import { AdvicePopup } from './workshop/AdvicePopup.tsx'
+import { AdvicePopup, type AdvicePreview } from './workshop/AdvicePopup.tsx'
 import { BuildBar } from './workshop/BuildBar.tsx'
 import { PieceDetail, PieceRow } from './workshop/PieceRow.tsx'
 import { SlotTiles } from './workshop/SlotTiles.tsx'
@@ -262,25 +262,43 @@ function railCards(
 }
 
 /** Plan de l'équipement conseillé et son effet sur la carte. */
-function advicePreview(
+function advicePlan(
   items: EquipmentInstance[],
   ctx: LabContext,
   weights: BuildWeights,
-  setDefs: EquipmentSetDefinition[],
 ) {
-  const plan = adviseLoadout(items, ctx, weights, SLOT_ORDER).sort(
+  return adviseLoadout(items, ctx, weights, SLOT_ORDER).sort(
     (a, b) =>
       SLOT_ORDER.indexOf(a.slot as (typeof SLOT_ORDER)[number]) -
       SLOT_ORDER.indexOf(b.slot as (typeof SLOT_ORDER)[number]),
   )
-  const planItems = plan.reduce(
-    (acc, piece) => withPiece(acc, piece, ctx.userCardId),
-    items,
-  )
-  return {
-    plan,
-    planTotals: labTotals(planItems, ctx),
-    planActive: activeSetKeys(planItems, ctx.userCardId, setDefs),
+}
+
+/** Effet d'une sélection de pièces du conseil : stats, score, sets gagnés ou perdus. */
+function advicePreviewer(
+  items: EquipmentInstance[],
+  ctx: LabContext,
+  setDefs: EquipmentSetDefinition[],
+  curActive: string[],
+  scoreOf: (t: LabTotals) => number,
+) {
+  const defOf = (keys: string[]) =>
+    keys
+      .map((k) => setDefs.find((d) => d.key === k))
+      .filter((d): d is EquipmentSetDefinition => d !== undefined)
+  return (pieces: EquipmentInstance[]): AdvicePreview => {
+    const sim = pieces.reduce(
+      (acc, piece) => withPiece(acc, piece, ctx.userCardId),
+      items,
+    )
+    const totals = labTotals(sim, ctx)
+    const active = activeSetKeys(sim, ctx.userCardId, setDefs)
+    return {
+      totals,
+      score: scoreOf(totals),
+      gained: defOf(active.filter((k) => !curActive.includes(k))),
+      lost: defOf(curActive.filter((k) => !active.includes(k))),
+    }
   }
 }
 
@@ -615,9 +633,7 @@ export function EquipmentWorkshop({
   const prev = previewRow?.next ?? null
   const shownItems = previewRow?.simItems ?? items
 
-  const { plan, planTotals, planActive } = adviceOpen
-    ? advicePreview(items, ctx, weights, setDefs)
-    : { plan: [], planTotals: cur, planActive: curActive }
+  const plan = adviceOpen ? advicePlan(items, ctx, weights) : []
 
   const pickBuild = (next: BuildId) => {
     // « Personnalisé » part des stats du build quitté, à ajuster.
@@ -954,23 +970,22 @@ export function EquipmentWorkshop({
       )}
       {adviceOpen && (
         <AdvicePopup
-          cardName={card.name}
+          userCard={userCard}
           plan={plan}
           worn={bySlot}
           cur={cur}
-          next={planTotals}
           build={build}
           curScore={curScore}
-          nextScore={scoreOf(planTotals)}
-          setsGained={planActive
-            .filter((k) => !curActive.includes(k))
-            .map((k) => setDef.get(k))
-            .filter((d): d is EquipmentSetDefinition => d !== undefined)}
+          preview={advicePreviewer(items, ctx, setDefs, curActive, scoreOf)}
+          pieceGain={(p) =>
+            scoreOf(labTotals(withPiece(items, p, ucId), ctx)) - curScore
+          }
           mainValueOf={mainValueOf}
+          setColor={setColor}
           busy={busy}
-          onApply={() =>
+          onApply={(ids) =>
             applyLoadout.mutate(
-              { userCardId: ucId, userEquipmentIds: plan.map((p) => p.id) },
+              { userCardId: ucId, userEquipmentIds: ids },
               {
                 onSuccess: () => {
                   setAdviceOpen(false)

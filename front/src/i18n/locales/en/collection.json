@@ -258,7 +258,12 @@
     "colDelta": "Change",
     "targetRowHint": "Click a stat to target it in a custom build.",
     "showMore_one": "Show {{count}} more piece",
-    "showMore_other": "Show {{count}} more pieces"
+    "showMore_other": "Show {{count}} more pieces",
+    "adviceToggle": "Click a row to keep or skip it",
+    "adviceChanges_one": "{{count}} change of {{total}}",
+    "adviceChanges_other": "{{count}} changes of {{total}}",
+    "adviceEffect": "Effect on the card",
+    "adviceSetOff": "{{set}} lost"
   },
   "page": {
     "breadcrumbProfile": "Profile",
