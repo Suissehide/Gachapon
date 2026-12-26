@@ -78,6 +78,53 @@ function SlotIcon({
   )
 }
 
+/** Une pièce, au même format avant et après : icône, nom, stat principale · niveau. */
+function PieceCell({
+  item,
+  slot,
+  mainValueOf,
+  className,
+}: {
+  item: EquipmentInstance | undefined
+  slot: EquipmentSlot
+  mainValueOf: (it: EquipmentInstance) => number
+  className?: string
+}) {
+  const { t } = useTranslation('collection')
+  return (
+    <span
+      style={
+        item
+          ? ({ '--c': statColorVar(item.mainStat) } as React.CSSProperties)
+          : undefined
+      }
+      className={cn('flex min-w-0 items-center gap-2.5', className)}
+    >
+      <SlotIcon item={item} slot={slot} />
+      <span className="min-w-0">
+        <b
+          className={cn(
+            'block truncate font-display text-[13.5px] font-extrabold',
+            !item && 'text-text-light',
+          )}
+        >
+          {item ? item.name : t('collection:workshop.empty')}
+        </b>
+        {item && (
+          <span className="block truncate text-[11.5px] font-semibold text-text-light">
+            <b className="font-display font-extrabold text-[color-mix(in_oklab,var(--c)_85%,var(--text))]">
+              {bonusValue(item.mainStat, mainValueOf(item))}{' '}
+              {bonusName(item.mainStat)}
+            </b>
+            {' · '}
+            {t('collection:workshop.itemLevel', { level: item.level })}
+          </span>
+        )}
+      </span>
+    </span>
+  )
+}
+
 /** Une ligne : emplacement, pièce actuelle → pièce proposée, gain, case à cocher. */
 function ChangeRow({
   item,
@@ -106,11 +153,10 @@ function ChangeRow({
         style={
           {
             '--r': RARITY_COLOR_VAR[item.rarity],
-            '--c': statColorVar(item.mainStat),
           } as React.CSSProperties
         }
         className={cn(
-          'grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-center justify-normal gap-3 rounded-[14px] border border-[rgba(27,23,38,0.07)] bg-card px-3 py-2.5 text-left font-normal text-text transition-colors hover:border-[#fcd34d]',
+          'grid w-full grid-cols-[20px_minmax(0,1fr)_auto] items-center justify-normal gap-3 sm:grid-cols-[20px_64px_minmax(0,1fr)_16px_minmax(0,1fr)_auto] rounded-[14px] border border-[rgba(27,23,38,0.07)] bg-card px-3 py-2.5 text-left font-normal text-text transition-colors hover:border-[#fcd34d]',
           on &&
             'border-[color-mix(in_oklab,var(--r)_35%,transparent)] bg-[linear-gradient(100deg,white_40%,color-mix(in_oklab,var(--r)_8%,white))]',
           !on && 'bg-[#faf8f4] opacity-60',
@@ -124,35 +170,17 @@ function ChangeRow({
         >
           {on && <Check className="h-3.5 w-3.5" />}
         </span>
-        <span className="flex min-w-0 items-center gap-2.5">
-          <span className="hidden min-w-0 items-center gap-2 sm:flex sm:w-[38%]">
-            <SlotIcon item={old} slot={item.slot} size={28} />
-            <span className="min-w-0">
-              <span className="block font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-text-light">
-                {SLOT_LABELS[item.slot]}
-              </span>
-              <span className="block truncate text-[12px] font-semibold text-[rgba(27,23,38,0.45)]">
-                {old
-                  ? `${old.name} · ${bonusValue(old.mainStat, mainValueOf(old))}`
-                  : t('collection:workshop.empty')}
-              </span>
-            </span>
-          </span>
-          <ArrowRight className="hidden h-4 w-4 shrink-0 text-[rgba(27,23,38,0.3)] sm:block" />
-          <SlotIcon item={item} slot={item.slot} />
-          <span className="min-w-0">
-            <b className="block truncate font-display text-[13.5px] font-extrabold">
-              {item.name}
-            </b>
-            <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-text-light">
-              <b className="font-display font-extrabold text-[color-mix(in_oklab,var(--c)_85%,var(--text))]">
-                {bonusValue(item.mainStat, mainValueOf(item))}{' '}
-                {bonusName(item.mainStat)}
-              </b>
-              · {t('collection:workshop.itemLevel', { level: item.level })}
-            </span>
-          </span>
+        <span className="hidden font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-text-light sm:block">
+          {SLOT_LABELS[item.slot]}
         </span>
+        <PieceCell
+          item={old}
+          slot={item.slot}
+          mainValueOf={mainValueOf}
+          className="hidden opacity-55 sm:flex"
+        />
+        <ArrowRight className="hidden h-4 w-4 text-[rgba(27,23,38,0.3)] sm:block" />
+        <PieceCell item={item} slot={item.slot} mainValueOf={mainValueOf} />
         <GainBadge gain={gain} />
       </Button>
     </li>
@@ -232,7 +260,7 @@ export function AdvicePopup({
 
   return (
     <Popup open onOpenChange={(v) => !v && onClose()}>
-      <PopupContent size="lg">
+      <PopupContent size="xl">
         <PopupHeader>
           <PopupTitle
             icon={<Wand2 className="h-4 w-4" />}
