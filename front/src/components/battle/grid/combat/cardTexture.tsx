@@ -9,6 +9,7 @@ import {
   CardFrame,
   CARD_H as FRAME_H,
   CARD_W as FRAME_W,
+  isOpenFrame,
   SMALL_BOLD,
 } from '../../../shared/tcg-card/CardFrame.tsx'
 import { getRarityTone } from '../../../shared/tcg-card/config.ts'
@@ -62,6 +63,7 @@ function drawCardFace(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | null,
   frame: HTMLImageElement | null,
+  open: boolean,
 ): void {
   ctx.clearRect(0, 0, FACE_W, FACE_H)
   ctx.save()
@@ -76,11 +78,13 @@ function drawCardFace(
     const h = img.height * scale
     ctx.drawImage(img, (FACE_W - w) / 2, (FACE_H - h) * 0.2, w, h)
   }
-  // Mêmes fondus sombres en haut et en bas que sur la carte.
-  for (const [edge, end, alpha] of [
+  // Mêmes fondus sombres en haut et en bas que sur la carte ; un cadre ajouré
+  // n'en a pas.
+  const fades = [
     [0, FACE_H * 0.18, 0.72],
     [FACE_H, FACE_H * 0.82, 0.9],
-  ]) {
+  ]
+  for (const [edge, end, alpha] of open ? [] : fades) {
     const fade = ctx.createLinearGradient(0, edge, 0, end)
     fade.addColorStop(0, `rgba(15,11,26,${alpha})`)
     fade.addColorStop(1, 'rgba(15,11,26,0)')
@@ -117,7 +121,7 @@ export function useCardTexture(
     let art: HTMLImageElement | null = null
     let frame: HTMLImageElement | null = null
     const paint = () => {
-      drawCardFace(ctx, art, frame)
+      drawCardFace(ctx, art, frame, isOpenFrame(rarity))
       texture.needsUpdate = true
     }
     paint()
