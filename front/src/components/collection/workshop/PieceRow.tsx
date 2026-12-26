@@ -6,7 +6,6 @@ import {
   Plus,
   Repeat,
   Sparkles,
-  Swords,
   X,
   Zap,
 } from 'lucide-react'
@@ -20,58 +19,62 @@ import { cn, formatNumber } from '../../../libs/utils.ts'
 import { scaledBaseBonus, statColorVar } from '../../../utils/cardStats.ts'
 import type { LabStat } from '../../../utils/equipWorkshop.ts'
 import { Button } from '../../ui/button.tsx'
+import { Tooltip } from '../../ui/tooltip.tsx'
 import { SLOT_ICONS } from '../EquipmentSlotsPanel.tsx'
 import {
   bonusName,
   bonusStat,
   bonusValue,
-  fmt,
   type SetEffect,
   STAT_LABEL,
   type SubstatHighlight,
 } from './workshopShared.ts'
 
-/** Gain d'une pièce : écart de puissance, sinon de la stat de stuff qui bouge le plus. */
-export type Gain = {
-  power: number
-  stat: { k: LabStat; d: number } | null
-}
-
-function GainBadge({ gain }: { gain: Gain }) {
-  const p = Math.round(gain.power)
-  const v = p !== 0 ? p : (gain.stat?.d ?? 0)
+/**
+ * Gain d'une pièce pour le build choisi, en % de valeur en combat. C'est le
+ * chiffre sur lequel la liste est triée.
+ */
+export function GainBadge({ gain }: { gain: number }) {
+  const { t } = useTranslation('collection')
+  // Une décimale sous 10 % : les petits écarts sont les plus fréquents.
+  const digits = Math.abs(gain) < 10 ? 1 : 0
+  const factor = 10 ** digits
+  const v = Math.round(gain * factor) / factor
   const tone =
     v > 0
       ? 'bg-[#dcfce7] text-[#15803d]'
       : v < 0
         ? 'bg-[#ffe4e6] text-[#be123c]'
         : 'bg-[rgba(27,23,38,0.05)] text-[rgba(27,23,38,0.5)]'
-  let label: React.ReactNode = <Equal className="h-3 w-3" />
-  if (p !== 0) {
-    label = `${p > 0 ? '+' : '−'}${formatNumber(Math.abs(p), currentLocale())}`
-  } else if (gain.stat && Math.round(gain.stat.d) !== 0) {
-    label = `${gain.stat.d > 0 ? '+' : '−'}${fmt(gain.stat.k, Math.abs(gain.stat.d))} ${STAT_LABEL[gain.stat.k]}`
-  }
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 justify-self-end whitespace-nowrap rounded-full px-2 py-1 font-display text-[11.5px] font-extrabold',
-        tone,
-      )}
-    >
-      {label}
-      {p !== 0 && <Swords className="h-3 w-3" />}
-    </span>
+    <Tooltip content={t('collection:workshop.gainHint')}>
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 justify-self-end whitespace-nowrap rounded-full px-2 py-1 font-display text-[12px] font-extrabold tabular-nums',
+          tone,
+        )}
+      >
+        {v === 0 ? (
+          <Equal className="h-3 w-3" />
+        ) : (
+          `${v > 0 ? '+' : '−'}${formatNumber(Math.abs(v), currentLocale())} %`
+        )}
+      </span>
+    </Tooltip>
   )
 }
 
 function SubChips({
   item,
   highlight,
+  useful,
+  wanted,
   maxSubstats,
 }: {
   item: EquipmentInstance
   highlight: SubstatHighlight | null
+  useful: LabStat[]
+  wanted: string[]
   maxSubstats: number
 }) {
   const { t } = useTranslation('collection')
@@ -82,24 +85,39 @@ function SubChips({
     (_, i) => `free-${item.substats.length + i}`,
   )
   return (
-    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
       {item.substats.map((s) => {
         const on = hl?.key === s.key
+        const helps = useful.includes(bonusStat(s.key))
         return (
           <span
             key={s.key}
             style={{ '--c': statColorVar(s.key) } as React.CSSProperties}
             className={cn(
-              'inline-flex items-center gap-1 whitespace-nowrap text-[11.5px]',
+              'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-[12px]',
+              helps
+                ? 'bg-[color-mix(in_oklab,var(--c)_12%,white)]'
+                : 'text-[rgba(27,23,38,0.55)]',
+              wanted.includes(s.key) && 'shadow-[0_0_0_1.5px_var(--c)]',
               on &&
-                'animate-[workshop-pop_1.2s_ease-out] rounded-md bg-[#fef3c7] px-1.5 shadow-[0_0_0_1.5px_var(--primary)]',
+                'animate-[workshop-pop_1.2s_ease-out] bg-[#fef3c7] shadow-[0_0_0_1.5px_var(--primary)]',
             )}
           >
             <i className="h-1.5 w-1.5 rounded-full bg-[var(--c)]" />
-            <span className="font-semibold text-[rgba(27,23,38,0.55)]">
+            <span
+              className={cn(
+                'font-semibold',
+                helps && 'text-[rgba(27,23,38,0.75)]',
+              )}
+            >
               {bonusName(s.key)}
             </span>
-            <b className="font-display font-extrabold">
+            <b
+              className={cn(
+                'font-display',
+                helps ? 'font-extrabold' : 'font-semibold',
+              )}
+            >
               {bonusValue(s.key, s.value)}
             </b>
             {on && (
@@ -265,7 +283,7 @@ function RowAction({
       onMouseLeave={() => onHover(false)}
       onClick={onClick}
       className={cn(
-        'mr-3 shrink-0 rounded-[10px] bg-card hover:border-primary hover:bg-primary hover:text-white',
+        'mr-3 shrink-0 rounded-[10px] bg-card max-sm:h-10 max-sm:w-10 max-sm:p-0 hover:border-primary hover:bg-primary hover:text-white',
         takenFrom &&
           'border-[#fde68a] bg-[#fffbeb] text-[#92400e] hover:border-primary',
         isCur &&
@@ -281,13 +299,17 @@ type RowProps = {
   item: EquipmentInstance
   isCur: boolean
   open: boolean
-  gain: Gain | null
+  gain: number | null
   fx: SetEffect | null
   mainValue: number
   setLabel: string | undefined
   setColor: string | undefined
   wornBy: UserCard | undefined
   highlight: SubstatHighlight | null
+  /** Stats qui servent le build : leurs sous-stats ressortent. */
+  useful: LabStat[]
+  /** Sous-stats cochées dans le filtre. */
+  wanted: string[]
   maxSubstats: number
   busy: boolean
   slotTaken: boolean
@@ -336,10 +358,12 @@ export function PieceRow(p: RowProps) {
           onMouseEnter={() => p.onHover(true)}
           onMouseLeave={() => p.onHover(false)}
           onClick={p.onToggle}
-          className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] justify-normal gap-3 rounded-[14px] py-2.5 pl-3 pr-2 text-left font-normal text-text disabled:opacity-100 sm:grid-cols-[auto_minmax(0,1fr)_auto_74px]"
+          className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center justify-normal gap-x-3 gap-y-1.5 rounded-[14px] py-2.5 pl-3 pr-2 text-left font-normal text-text disabled:opacity-100 sm:grid-cols-[auto_minmax(0,1fr)_auto_74px]"
         >
-          <RowMarker destroy={p.destroy} checked={p.checked} slot={it.slot} />
-          <span className="flex min-w-0 flex-col gap-1">
+          <span className="sm:row-span-2">
+            <RowMarker destroy={p.destroy} checked={p.checked} slot={it.slot} />
+          </span>
+          <span className="min-w-0 self-end max-sm:self-center">
             <PieceTitle
               item={it}
               isCur={p.isCur}
@@ -348,25 +372,30 @@ export function PieceRow(p: RowProps) {
               wornBy={p.wornBy}
               fx={p.fx}
             />
+          </span>
+          {/* Sur mobile, les sous-stats prennent toute la largeur de la ligne. */}
+          <span className="order-last col-span-full min-w-0 self-start sm:order-none sm:col-span-1 sm:col-start-2 sm:row-start-2">
             <SubChips
               item={it}
               highlight={p.highlight}
+              useful={p.useful}
+              wanted={p.wanted}
               maxSubstats={p.maxSubstats}
             />
           </span>
-          <span className="whitespace-nowrap text-right font-display text-lg font-extrabold leading-tight text-[color-mix(in_oklab,var(--c)_85%,var(--text))]">
+          <span className="whitespace-nowrap text-right sm:col-start-3 sm:row-span-2 sm:row-start-1 font-display text-lg font-extrabold leading-tight text-[color-mix(in_oklab,var(--c)_85%,var(--text))]">
             {bonusValue(it.mainStat, p.mainValue)}
             <small className="block text-[10px] font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]">
               {bonusName(it.mainStat)}
             </small>
-            {p.gain && (
+            {p.gain !== null && (
               <span className="mt-1 flex justify-end sm:hidden">
                 <GainBadge gain={p.gain} />
               </span>
             )}
           </span>
-          <span className="hidden sm:contents">
-            {p.gain ? <GainBadge gain={p.gain} /> : <span />}
+          <span className="hidden justify-end sm:col-start-4 sm:row-span-2 sm:row-start-1 sm:flex">
+            {p.gain !== null ? <GainBadge gain={p.gain} /> : <span />}
           </span>
         </Button>
         {!p.destroy && (

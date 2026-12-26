@@ -54,6 +54,10 @@ export function SelectMulti({
   const effectivePlaceholder = placeholder ?? t('selectMulti.all')
   const selected = options.filter((o) => value.includes(o.value))
   const only = selected.length === 1 ? selected[0] : null
+  // Avec un libellé devant, le nombre suffit et tient dans le champ.
+  const severalLabel = prefix
+    ? selected.length
+    : t('selectMulti.selectedCount', { count: selected.length })
 
   const toggle = (v: string) =>
     onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])
@@ -90,11 +94,9 @@ export function SelectMulti({
               )}
             >
               {only?.icon}
-              {selected.length === 0
-                ? effectivePlaceholder
-                : only
-                  ? only.label
-                  : t('selectMulti.selectedCount', { count: selected.length })}
+              {selected.length > 1
+                ? severalLabel
+                : (only?.label ?? effectivePlaceholder)}
             </span>
             <ChevronDown className="ml-2 h-4 w-4 shrink-0 text-text-light" />
           </button>

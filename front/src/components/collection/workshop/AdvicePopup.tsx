@@ -24,6 +24,7 @@ import {
   PopupTitle,
 } from '../../ui/popup.tsx'
 import { SLOT_ICONS, SLOT_LABELS } from '../EquipmentSlotsPanel.tsx'
+import { GainBadge } from './PieceRow.tsx'
 import { bonusName, bonusValue, fmt, STAT_LABEL } from './workshopShared.ts'
 
 function PieceChip({
@@ -87,6 +88,7 @@ export function AdvicePopup({
   worn,
   cur,
   next,
+  gain,
   setsGained,
   mainValueOf,
   busy,
@@ -98,6 +100,8 @@ export function AdvicePopup({
   worn: Map<EquipmentSlot, EquipmentInstance>
   cur: LabTotals
   next: LabTotals
+  /** Gain pour le build choisi, en %. */
+  gain: number
   setsGained: EquipmentSetDefinition[]
   mainValueOf: (it: EquipmentInstance) => number
   busy: boolean
@@ -127,6 +131,12 @@ export function AdvicePopup({
             </p>
           ) : (
             <>
+              <div className="flex items-center justify-between rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-3.5 py-2.5">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]">
+                  {t('collection:workshop.buildGain')}
+                </span>
+                <GainBadge gain={gain} />
+              </div>
               <div className="flex items-center justify-between rounded-xl border border-[#fde68a] bg-[linear-gradient(135deg,#fffbeb,white)] px-3.5 py-2.5">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]">
                   {t('collection:workshop.power')}

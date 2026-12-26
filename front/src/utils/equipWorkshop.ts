@@ -2,21 +2,27 @@ import type {
   EquipmentInstance,
   EquipmentSetDefinition,
 } from '../api/equipment.api'
-import type { Card, CardVariant } from '../constants/card.constant'
+import type {
+  Card,
+  CardArchetype,
+  CardVariant,
+} from '../constants/card.constant'
 import {
   aggregateEquipmentBonuses,
   cardStuffStats,
   computePower,
   displayStatBases,
   displayStats,
+  palierMultiplier,
   type StatCurve,
   type StuffStatBonuses,
+  statAtLevel,
 } from './cardStats'
 
 /**
  * Logique de l'atelier « Équiper » : stats d'une carte pour un équipement
- * SIMULÉ (aperçu avant d'équiper), tri des pièces selon les stats visées et
- * conseil de stats par carte. Pur — tout ce qui vient du serveur (sets,
+ * SIMULÉ (aperçu avant d'équiper), valeur en combat de ces stats selon le
+ * build choisi, et équipement conseillé. Pur — tout ce qui vient du serveur (sets,
  * baseline, échelle de niveau) est passé en argument.
  */
 
@@ -61,6 +67,8 @@ export type LabContext = {
   curve: StatCurve
   setDefs: EquipmentSetDefinition[]
   baseline: StuffStatBonuses
+  /** Seuil K de la réduction de dégâts `DEF / (K + DEF)`. */
+  defenseK: number
 }
 
 /** Stats finales de la carte pour l'inventaire donné — même chemin que `CombatPanel`. */
@@ -127,59 +135,203 @@ export function withPiece(
   })
 }
 
-const PRIO_WEIGHTS = [3, 2, 1]
+export type BuildId =
+  | 'advised'
+  | 'damage'
+  | 'crit'
+  | 'survival'
+  | 'speed'
+  | 'custom'
+
+export const BUILD_IDS: BuildId[] = [
+  'advised',
+  'damage',
+  'crit',
+  'survival',
+  'speed',
+  'custom',
+]
 
 /**
- * Gain d'un changement selon les stats visées, pondérées 3/2/1. PV/ATQ/DEF/VIT
- * comptent en % de gain (une ATQ de 40 et des PV de 600 n'ont pas la même
- * échelle) ; les stats de stuff sont déjà des points de %.
+ * Ce qu'un build cherche : la part des dégâts et celle de la survie dans la
+ * valeur d'une carte, plus un accent facultatif sur certaines stats.
  */
-export function prioScore(
+export type BuildWeights = {
+  offense: number
+  survival: number
+  accent: Partial<Record<LabStat, number>>
+}
+
+/**
+ * Part des dégâts dans la valeur de chaque archétype, le reste allant à la
+ * survie. Mesuré en simulant des combats 5 contre 5 sur la grille : ce qu'un
+ * même tirage d'ATQ % et de PV % ajoute au taux de victoire de la carte.
+ */
+const OFFENSE_SHARE: Record<CardArchetype, number> = {
+  TANK: 0.25,
+  FIGHTER: 0.35,
+  ASSASSIN: 0.43,
+  BALANCED: 0.51,
+  RANGER: 0.58,
+  SUPPORT: 0.61,
+  MAGE: 0.74,
+}
+
+/** Accent des stats visées à la main, de la première à la troisième. */
+const CUSTOM_ACCENTS = [1, 0.65, 0.4]
+export const MAX_TARGETS = CUSTOM_ACCENTS.length
+
+export function buildWeights(
+  build: BuildId,
+  archetype: CardArchetype,
+  targets: LabStat[],
+): BuildWeights {
+  const offense = OFFENSE_SHARE[archetype]
+  const advised = { offense, survival: 1 - offense, accent: {} }
+  switch (build) {
+    case 'damage':
+      return { offense: 0.8, survival: 0.2, accent: {} }
+    case 'crit':
+      return {
+        offense: 0.7,
+        survival: 0.3,
+        accent: { critRate: 0.4, critDmg: 0.4 },
+      }
+    case 'survival':
+      return { offense: 0.2, survival: 0.8, accent: {} }
+    case 'speed':
+      return { ...advised, accent: { spd: 0.6 } }
+    case 'custom':
+      return {
+        ...advised,
+        accent: Object.fromEntries(
+          targets.map((k, i) => [k, CUSTOM_ACCENTS[i] ?? 0]),
+        ),
+      }
+    default:
+      return advised
+  }
+}
+
+/** Tirage moyen d'une sous-stat, en points de % (en % de gain pour PV à VIT). */
+const TYPICAL_ROLL: Record<LabStat, number> = {
+  hp: 5.5,
+  atk: 5.5,
+  def: 5.5,
+  spd: 5.5,
+  critRate: 3.5,
+  critDmg: 7,
+  armorPen: 4,
+  lifesteal: 1.5,
+}
+
+/** DEF de niveau 1 d'un adversaire moyen, équipement compris. */
+const TYPICAL_ENEMY_DEF = 55
+
+/** DEF d'un adversaire moyen du niveau et du palier de la carte. */
+function enemyDef(ctx: LabContext): number {
+  return (
+    statAtLevel(TYPICAL_ENEMY_DEF, ctx.level, ctx.curve) *
+    palierMultiplier(ctx.palier, ctx.curve)
+  )
+}
+
+/**
+ * Valeur en combat d'une carte pour un build, en échelle logarithmique : un
+ * écart de 0,1 vaut environ 10 % de mieux, quelles que soient les stats. Suit
+ * les formules du moteur (`grid-damage.ts`) : dégâts par seconde, critique et
+ * pénétration compris, et PV effectifs. Un point de taux crit vaut donc plus
+ * quand les dégâts crit sont déjà hauts, et inversement.
+ */
+export function combatValue(
+  totals: LabTotals,
+  weights: BuildWeights,
+  ctx: LabContext,
+): number {
+  const critChance = Math.min(100, totals.critRate) / 100
+  const crit = 1 + critChance * (totals.critDmg / 100 - 1)
+  const pierced = enemyDef(ctx) * (1 - totals.armorPen / 100)
+  const dps =
+    totals.atk *
+    totals.spd *
+    crit *
+    (ctx.defenseK / (ctx.defenseK + pierced)) *
+    // Le vol de vie prolonge la carte à hauteur des dégâts qu'elle inflige.
+    (1 + totals.lifesteal / 300)
+  const bulk = totals.hp * (1 + totals.def / ctx.defenseK)
+  const accent = LAB_STATS.reduce((sum, k) => {
+    const weight = weights.accent[k] ?? 0
+    return sum + weight * statProgress(k, totals[k])
+  }, 0)
+  const total =
+    weights.offense +
+    weights.survival +
+    Object.values(weights.accent).reduce((sum, w) => sum + w, 0)
+  return (
+    (weights.offense * Math.log(Math.max(dps, 1)) +
+      weights.survival * Math.log(Math.max(bulk, 1)) +
+      accent) /
+    total
+  )
+}
+
+/**
+ * Niveau d'une stat isolée, sur une échelle commune où un tirage moyen de
+ * n'importe quelle stat ajoute à peu près autant (≈ 0,055).
+ */
+function statProgress(k: LabStat, value: number): number {
+  return PCT_STATS.has(k)
+    ? (value / TYPICAL_ROLL[k]) * (TYPICAL_ROLL.atk / 100)
+    : Math.log(Math.max(value, 1))
+}
+
+/** Gain d'un changement pour le build, en % (négatif si la carte y perd). */
+export function buildGain(
   next: LabTotals,
   cur: LabTotals,
-  prio: LabStat[],
+  weights: BuildWeights,
+  ctx: LabContext,
 ): number {
-  return prio.reduce((sum, k, i) => {
-    const d = next[k] - cur[k]
-    const rel = PCT_STATS.has(k) ? d : (d / Math.max(cur[k], 1)) * 100
-    return sum + PRIO_WEIGHTS[i] * rel
-  }, 0)
+  const d = combatValue(next, weights, ctx) - combatValue(cur, weights, ctx)
+  return (Math.exp(d) - 1) * 100
 }
-
-/** Ajoute une stat visée : jusqu'à 3, la 4e remplace la 3e. */
-export function togglePrio(prio: LabStat[], k: LabStat): LabStat[] {
-  if (prio.includes(k)) {
-    return prio.filter((x) => x !== k)
-  }
-  return prio.length >= 3 ? [...prio.slice(0, 2), k] : [...prio, k]
-}
-
-export type AdviceRole = 'fast' | 'striker' | 'tank' | 'balanced'
 
 /**
- * Conseil de stats à viser, tiré du profil de base de la carte. Seuils posés
- * sur le catalogue : les VIT vont de 72 à 135 (au-delà de 110, la carte joue
- * nettement plus souvent), le ratio ATQ/PV de ~0,11 (gardes) à ~0,36
- * (frappeurs).
+ * Stats qui servent vraiment le build, de la plus utile à la moins utile :
+ * celles dont un tirage moyen rapporte au moins la moitié du meilleur.
  */
-export function adviceFor(card: Card): { role: AdviceRole; prio: LabStat[] } {
-  const ratio = card.baseAtk / Math.max(card.baseHp, 1)
-  if (card.baseSpd >= 110) {
-    return { role: 'fast', prio: ['spd', 'critRate', 'critDmg'] }
+export function usefulStats(
+  totals: LabTotals,
+  weights: BuildWeights,
+  ctx: LabContext,
+): LabStat[] {
+  const gains = LAB_STATS.map((k) => {
+    const roll = TYPICAL_ROLL[k]
+    const raised = PCT_STATS.has(k)
+      ? totals[k] + roll
+      : totals[k] * (1 + roll / 100)
+    return {
+      k,
+      gain: buildGain({ ...totals, [k]: raised }, totals, weights, ctx),
+    }
+  }).sort((a, b) => b.gain - a.gain)
+  const floor = (gains[0]?.gain ?? 0) / 2
+  return gains.filter((g) => g.gain > 0 && g.gain >= floor).map((g) => g.k)
+}
+
+/** Ajoute ou retire une stat visée ; au-delà du maximum, la dernière cède. */
+export function toggleTarget(targets: LabStat[], k: LabStat): LabStat[] {
+  if (targets.includes(k)) {
+    return targets.filter((x) => x !== k)
   }
-  if (ratio >= 0.25) {
-    return { role: 'striker', prio: ['atk', 'critRate', 'critDmg'] }
-  }
-  if (ratio <= 0.15) {
-    return { role: 'tank', prio: ['hp', 'def', 'spd'] }
-  }
-  return { role: 'balanced', prio: ['atk', 'spd', 'critRate'] }
+  return targets.length >= MAX_TARGETS
+    ? [...targets.slice(0, MAX_TARGETS - 1), k]
+    : [...targets, k]
 }
 
 /**
  * « Équipement conseillé » : pour chaque emplacement, la pièce LIBRE (ou déjà
- * portée par la carte) qui fait le plus progresser les stats visées, la
- * puissance départageant. Un glouton seul reste bloqué avant un set (aucune
+ * portée par la carte) qui rapporte le plus au build. Un glouton seul reste bloqué avant un set (aucune
  * pièce de set ne gagne seule) : on le relance donc depuis l'équipement
  * actuel ET depuis chaque set posé d'office, et on garde le meilleur.
  * Renvoie les seules pièces à poser (celles déjà portées sont omises).
@@ -187,15 +339,12 @@ export function adviceFor(card: Card): { role: AdviceRole; prio: LabStat[] } {
 export function adviseLoadout(
   items: EquipmentInstance[],
   ctx: LabContext,
-  prio: LabStat[],
+  weights: BuildWeights,
   slots: readonly string[],
 ): EquipmentInstance[] {
   const ucId = ctx.userCardId
-  const ref = labTotals(items, ctx)
-  const score = (sim: EquipmentInstance[]) => {
-    const t = labTotals(sim, ctx)
-    return prioScore(t, ref, prio) + (t.power - ref.power) / 1000
-  }
+  const score = (sim: EquipmentInstance[]) =>
+    combatValue(labTotals(sim, ctx), weights, ctx)
   // Libres seulement : on ne déshabille jamais une autre carte.
   const usable = (piece: EquipmentInstance) => {
     const orig = items.find((i) => i.id === piece.id)?.equippedOnId
@@ -220,7 +369,7 @@ export function adviseLoadout(
   }
   const greedy = (start: EquipmentInstance[]) => {
     let sim = start
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 3; pass++) {
       for (const slot of slots) {
         sim = bestInSlot(sim, slot)
       }

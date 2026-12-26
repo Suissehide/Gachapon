@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
-import { Repeat, ShieldOff, Trash2, Wand2, Zap } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Repeat, ShieldOff, Trash2, Zap } from 'lucide-react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -37,17 +37,18 @@ import {
 import { useAuthStore } from '../../stores/auth.store.ts'
 import { scaledBaseBonus, statColorVar } from '../../utils/cardStats.ts'
 import {
-  adviceFor,
   adviseLoadout,
-  LAB_STATS,
+  type BuildId,
+  type BuildWeights,
+  buildGain,
+  buildWeights,
   type LabContext,
   type LabStat,
   type LabTotals,
   labBase,
   labTotals,
-  PCT_STATS,
-  prioScore,
-  togglePrio,
+  toggleTarget,
+  usefulStats,
   withPiece,
 } from '../../utils/equipWorkshop.ts'
 import { PageHeader } from '../shared/PageHeader.tsx'
@@ -61,7 +62,8 @@ import {
   SwapEquipmentPopup,
 } from './EquipmentSlotsPanel.tsx'
 import { AdvicePopup } from './workshop/AdvicePopup.tsx'
-import { type Gain, PieceDetail, PieceRow } from './workshop/PieceRow.tsx'
+import { BuildBar } from './workshop/BuildBar.tsx'
+import { PieceDetail, PieceRow } from './workshop/PieceRow.tsx'
 import { SlotTiles } from './workshop/SlotTiles.tsx'
 import {
   ACTIVATES_SET,
@@ -108,6 +110,8 @@ const SUBSTAT_ORDER: SubstatKey[] = [
 
 const RECENT_KEY = 'gachapon.workshopRecent'
 const RECENT_MAX = 4
+/** Sur mobile, pièces montrées avant « Voir les autres » : les stats suivent. */
+const MOBILE_ROWS = 8
 
 /** Dernières cartes ouvertes dans l'atelier (préférence locale, sans garantie). */
 function useRecentCards(currentId: string): string[] {
@@ -177,32 +181,21 @@ function useFrozenOrder<T extends { it: { id: string } }>(
   )
 }
 
-/** Écart de puissance, sinon la stat de stuff qui bouge le plus. */
-function gainOf(next: LabTotals, cur: LabTotals): Gain {
-  let stat: Gain['stat'] = null
-  for (const k of LAB_STATS) {
-    if (!PCT_STATS.has(k)) {
-      continue
-    }
-    const d = next[k] - cur[k]
-    if (Math.abs(d) >= 0.5 && (!stat || Math.abs(d) > Math.abs(stat.d))) {
-      stat = { k, d }
-    }
-  }
-  return { power: next.power - cur.power, stat }
-}
-
 type Row = {
   it: EquipmentInstance
   simItems: EquipmentInstance[]
   next: LabTotals
-  ds: number
   activates: boolean
   fx: SetEffect | null
-  gain: Gain
+  /** Gain pour le build, en % : le tri et le badge lisent ce même chiffre. */
+  gain: number
 }
 
 type Dim = 'sets' | 'mainStats' | 'rarities' | 'substats'
+
+/** Combien des sous-stats cherchées cette pièce porte-t-elle ? */
+const substatMatches = (it: EquipmentInstance, keys: string[]) =>
+  it.substats.filter((s) => keys.includes(s.key)).length
 
 /** Une pièce passe-t-elle les filtres (hors dimension `skip`, pour les comptes) ? */
 function rowPasses(r: Row, f: WorkshopFilter, skip?: Dim): boolean {
@@ -218,13 +211,21 @@ function rowPasses(r: Row, f: WorkshopFilter, skip?: Dim): boolean {
       f.rarities.length === 0 ||
       f.rarities.includes(r.it.rarity)) &&
     (skip === 'substats' ||
-      f.substats.every((k) => r.it.substats.some((s) => s.key === k))) &&
+      f.substats.length === 0 ||
+      substatMatches(r.it, f.substats) > 0) &&
     (f.wornElsewhere || r.it.equippedOnId === null)
   )
 }
 
-function compareRows(a: Row, b: Row, sort: WorkshopFilter['sort']): number {
-  const gain = b.ds - a.ds || b.next.power - a.next.power
+/** Les pièces qui ont le plus de sous-stats cherchées, puis le tri choisi. */
+function compareRows(a: Row, b: Row, f: WorkshopFilter): number {
+  const matches =
+    substatMatches(b.it, f.substats) - substatMatches(a.it, f.substats)
+  return matches || compareBySort(a, b, f.sort)
+}
+
+function compareBySort(a: Row, b: Row, sort: WorkshopFilter['sort']): number {
+  const gain = b.gain - a.gain
   const rarity = rarityRank(b.it) - rarityRank(a.it)
   const level = b.it.level - a.it.level
   if (sort === 'rarity') {
@@ -260,10 +261,10 @@ function railCards(
 function advicePreview(
   items: EquipmentInstance[],
   ctx: LabContext,
-  prio: LabStat[],
+  weights: BuildWeights,
   setDefs: EquipmentSetDefinition[],
 ) {
-  const plan = adviseLoadout(items, ctx, prio, SLOT_ORDER).sort(
+  const plan = adviseLoadout(items, ctx, weights, SLOT_ORDER).sort(
     (a, b) =>
       SLOT_ORDER.indexOf(a.slot as (typeof SLOT_ORDER)[number]) -
       SLOT_ORDER.indexOf(b.slot as (typeof SLOT_ORDER)[number]),
@@ -341,7 +342,6 @@ function WorkshopActions({
   onSwap,
   onStrip,
   onStripBlur,
-  onAdvice,
 }: {
   busy: boolean
   canStrip: boolean
@@ -349,7 +349,6 @@ function WorkshopActions({
   onSwap: () => void
   onStrip: () => void
   onStripBlur: () => void
-  onAdvice: () => void
 }) {
   const { t } = useTranslation('collection')
   return (
@@ -375,10 +374,6 @@ function WorkshopActions({
         {confirmStrip
           ? t('collection:workshop.stripAllConfirm')
           : t('collection:workshop.stripAll')}
-      </Button>
-      <Button variant="amberSoft" size="sm" disabled={busy} onClick={onAdvice}>
-        <Wand2 className="h-4 w-4" />
-        {t('collection:workshop.adviceTitle')}
       </Button>
     </div>
   )
@@ -432,6 +427,45 @@ function EmptyList({
   )
 }
 
+/**
+ * Liste bornée : elle défile dans son cadre pour garder l'en-tête et les
+ * filtres en vue. Sur mobile, elle s'arrête aux premières pièces.
+ */
+function PieceList({
+  rows,
+  children,
+}: {
+  rows: Row[]
+  children: (row: Row) => ReactNode
+}) {
+  const { t } = useTranslation('collection')
+  const [showAll, setShowAll] = useState(false)
+  const hidden = showAll ? 0 : Math.max(0, rows.length - MOBILE_ROWS)
+  return (
+    <>
+      <div className="-mx-1 flex flex-col gap-2 px-1 py-1 md:max-h-[640px] md:overflow-y-auto md:overscroll-contain">
+        {rows.map((r, i) => (
+          <div
+            key={r.it.id}
+            className={cn(hidden > 0 && i >= MOBILE_ROWS && 'max-md:hidden')}
+          >
+            {children(r)}
+          </div>
+        ))}
+      </div>
+      {hidden > 0 && (
+        <Button
+          variant="outline"
+          className="md:hidden"
+          onClick={() => setShowAll(true)}
+        >
+          {t('collection:workshop.showMore', { count: hidden })}
+        </Button>
+      )}
+    </>
+  )
+}
+
 export function EquipmentWorkshop({
   userCard,
   cards,
@@ -467,14 +501,17 @@ export function EquipmentWorkshop({
     salvage,
   ].some((m) => m.isPending)
 
-  const advice = adviceFor(card)
-  const [prio, setPrio] = useState<LabStat[]>(advice.prio)
+  const [build, setBuild] = useState<BuildId>('advised')
+  const [targets, setTargets] = useState<LabStat[]>([])
   const [filter, setFilter] = useState<WorkshopFilter>(DEFAULT_FILTER)
   // Les stats principales dépendent de l'emplacement : on repart à zéro à
   // chaque changement, quelle qu'en soit l'origine (tuile ou URL).
   useResetOnChange(slot, () => setFilter((f) => ({ ...f, mainStats: [] })))
-  // Les stats visées suivent la carte ouverte.
-  useResetOnChange(userCard.id, () => setPrio(advice.prio))
+  // Chaque carte s'ouvre sur le build conseillé pour son archétype.
+  useResetOnChange(userCard.id, () => {
+    setBuild('advised')
+    setTargets([])
+  })
   const [selId, setSelId] = useState<string | null>(null)
   const [hovId, setHovId] = useState<string | null>(null)
   const [destroy, setDestroy] = useState(false)
@@ -513,7 +550,9 @@ export function EquipmentWorkshop({
       armorPen: economy.combat.baseArmorPen,
       lifesteal: economy.combat.baseLifesteal,
     },
+    defenseK: economy.combat.defenseK,
   }
+  const weights = buildWeights(build, card.archetype, targets)
   const mainValueOf = (it: EquipmentInstance) =>
     scaledBaseBonus(
       it.bonuses[it.mainStat] ?? 0,
@@ -524,6 +563,7 @@ export function EquipmentWorkshop({
 
   const cur = labTotals(items, ctx)
   const base = labBase(ctx)
+  const useful = usefulStats(cur, weights, ctx)
   const curActive = activeSetKeys(items, ucId, setDefs)
 
   const bySlot = new Map(
@@ -543,10 +583,9 @@ export function EquipmentWorkshop({
       it,
       simItems,
       next,
-      ds: prioScore(next, cur, prio),
       activates: fx?.up === true,
       fx,
-      gain: gainOf(next, cur),
+      gain: buildGain(next, cur, weights, ctx),
     }
   })
 
@@ -557,14 +596,14 @@ export function EquipmentWorkshop({
 
   const sortedRows = allRows
     .filter((r) => passes(r))
-    .sort((a, b) => compareRows(a, b, filter.sort))
+    .sort((a, b) => compareRows(a, b, filter))
 
   // Tant qu'une pièce est ouverte, l'ordre se fige : « Améliorer » change son
   // gain, et le tri la faisait sauter ailleurs — le bouton fuyait sous le
   // curseur. L'ordre se recalcule à la fermeture, ou si tri ou filtres changent.
   const rows = useFrozenOrder(
     sortedRows,
-    JSON.stringify([slot, filter, prio, ucId]),
+    JSON.stringify([slot, filter, build, targets, ucId]),
     selId !== null,
   )
 
@@ -576,8 +615,20 @@ export function EquipmentWorkshop({
   const shownItems = previewRow?.simItems ?? items
 
   const { plan, planTotals, planActive } = adviceOpen
-    ? advicePreview(items, ctx, prio, setDefs)
+    ? advicePreview(items, ctx, weights, setDefs)
     : { plan: [], planTotals: cur, planActive: curActive }
+
+  const pickBuild = (next: BuildId) => {
+    // « Personnalisé » part des stats du build quitté, à ajuster.
+    if (next === 'custom' && targets.length === 0) {
+      setTargets(useful.slice(0, 2))
+    }
+    setBuild(next)
+  }
+  const pickTarget = (k: LabStat) => {
+    setTargets((prev) => (build === 'custom' ? toggleTarget(prev, k) : [k]))
+    setBuild('custom')
+  }
 
   const changeSlot = (s: EquipmentSlot) => {
     setSelId(null)
@@ -662,6 +713,8 @@ export function EquipmentWorkshop({
         setColor={setColor.get(it.setKey)}
         wornBy={cardById.get(it.equippedOnId ?? '')}
         highlight={highlight}
+        useful={useful}
+        wanted={filter.substats}
         maxSubstats={economy.equip.maxSubstats}
         busy={busy}
         slotTaken={wornHere !== undefined}
@@ -771,9 +824,19 @@ export function EquipmentWorkshop({
               onSwap={() => setSwapOpen(true)}
               onStrip={stripAll}
               onStripBlur={() => confirm === 'strip' && setConfirm(null)}
-              onAdvice={() => setAdviceOpen(true)}
             />
           }
+        />
+
+        <BuildBar
+          build={build}
+          archetype={card.archetype}
+          useful={useful}
+          targets={targets}
+          busy={busy}
+          onBuild={pickBuild}
+          onToggleTarget={pickTarget}
+          onAdvice={() => setAdviceOpen(true)}
         />
 
         <Card className={cn(PANEL, 'p-3.5')}>
@@ -847,10 +910,9 @@ export function EquipmentWorkshop({
               noMatch={rows.length === 0}
             />
 
-            {/* Liste bornée : l'en-tête et les filtres restent en vue. */}
-            <div className="-mx-1 flex flex-col gap-2 px-1 py-1 md:max-h-[640px] md:overflow-y-auto md:overscroll-contain">
-              {rows.map((r) => renderRow(r, r.it, false))}
-            </div>
+            <PieceList key={slot} rows={rows}>
+              {(r) => renderRow(r, r.it, false)}
+            </PieceList>
 
             {destroy && (
               <DestroyBar
@@ -871,11 +933,9 @@ export function EquipmentWorkshop({
             preview={previewRow?.it ?? null}
             curItems={items}
             base={base}
-            prio={prio}
-            onTogglePrio={(k) => setPrio((p) => togglePrio(p, k))}
-            adviceRole={advice.role}
-            isDefaultPrio={prio.join() === advice.prio.join()}
-            onResetPrio={() => setPrio(advice.prio)}
+            useful={useful}
+            targets={build === 'custom' ? targets : []}
+            onToggleTarget={pickTarget}
             shownItems={shownItems}
             userCardId={ucId}
             setDefs={setDefs}
@@ -897,6 +957,7 @@ export function EquipmentWorkshop({
           worn={bySlot}
           cur={cur}
           next={planTotals}
+          gain={buildGain(planTotals, cur, weights, ctx)}
           setsGained={planActive
             .filter((k) => !curActive.includes(k))
             .map((k) => setDef.get(k))

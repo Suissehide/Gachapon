@@ -18,7 +18,6 @@ import {
   statColorVar,
 } from '../../../utils/cardStats.ts'
 import {
-  type AdviceRole,
   LAB_STATS,
   type LabStat,
   type LabTotals,
@@ -97,8 +96,8 @@ function PreviewPill({ item }: { item: EquipmentInstance }) {
 
 /**
  * Statistiques de la carte : puissance, base / équipement / total par stat,
- * et les 7 sets. Survoler une pièce affiche l'écart. Un clic sur une stat la
- * vise (3 au plus) : le tri « Meilleur gain » et le conseil s'en servent.
+ * et les 7 sets. Pendant l'aperçu d'une pièce, la colonne « Équip. » laisse
+ * place à l'écart. Un clic sur une stat la vise (build personnalisé).
  */
 export function WorkshopStats({
   cur,
@@ -106,11 +105,9 @@ export function WorkshopStats({
   preview,
   curItems,
   base,
-  prio,
-  onTogglePrio,
-  adviceRole,
-  isDefaultPrio,
-  onResetPrio,
+  useful,
+  targets,
+  onToggleTarget,
   shownItems,
   userCardId,
   setDefs,
@@ -121,11 +118,11 @@ export function WorkshopStats({
   preview: EquipmentInstance | null
   curItems: EquipmentInstance[]
   base: LabTotals
-  prio: LabStat[]
-  onTogglePrio: (k: LabStat) => void
-  adviceRole: AdviceRole
-  isDefaultPrio: boolean
-  onResetPrio: () => void
+  /** Stats qui servent le build, mises en avant. */
+  useful: LabStat[]
+  /** Stats visées à la main, numérotées (vide hors build personnalisé). */
+  targets: LabStat[]
+  onToggleTarget: (k: LabStat) => void
   shownItems: EquipmentInstance[]
   userCardId: string
   setDefs: EquipmentSetDefinition[]
@@ -150,7 +147,7 @@ export function WorkshopStats({
   )
   const activeCount = worn.filter((s) => s.active).length
   const row =
-    'grid grid-cols-[8px_minmax(0,1fr)_38px_46px_54px_38px] items-center gap-1 xl:grid-cols-[8px_minmax(0,1fr)_44px_50px_50px_46px] xl:gap-1.5'
+    'grid grid-cols-[8px_minmax(0,1fr)_40px_46px_50px] items-center gap-1 xl:grid-cols-[8px_minmax(0,1fr)_44px_54px_54px] xl:gap-1.5'
   const head =
     'text-right font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[rgba(27,23,38,0.4)]'
 
@@ -184,12 +181,16 @@ export function WorkshopStats({
             {t('collection:workshop.colStat')}
           </span>
           <span className={head}>{t('collection:workshop.colBase')}</span>
-          <span className={head}>{t('collection:workshop.colEquip')}</span>
+          <span className={head}>
+            {prev
+              ? t('collection:workshop.colDelta')
+              : t('collection:workshop.colEquip')}
+          </span>
           <span className={head}>{t('collection:workshop.colTotal')}</span>
-          <span />
         </li>
         {LAB_STATS.map((k) => {
-          const pi = prio.indexOf(k)
+          const pi = targets.indexOf(k)
+          const helps = pi >= 0 || useful.includes(k)
           const g = show[k] - base[k]
           const changed = prev && Math.round(prev[k] - cur[k]) !== 0
           return (
@@ -198,21 +199,20 @@ export function WorkshopStats({
                 variant="transparent"
                 size="bare"
                 aria-pressed={pi >= 0}
-                title={t('collection:workshop.prioRowHint')}
-                onClick={() => onTogglePrio(k)}
+                onClick={() => onToggleTarget(k)}
                 style={{ '--c': statColorVar(k) } as React.CSSProperties}
                 className={cn(
                   row,
                   'w-full justify-normal rounded-[9px] px-1.5 py-1.5 xl:px-2 text-sm font-normal text-text hover:bg-[rgba(27,23,38,0.04)]',
-                  pi >= 0 && 'bg-[color-mix(in_oklab,var(--c)_7%,white)]',
+                  helps && 'bg-[color-mix(in_oklab,var(--c)_7%,white)]',
                   changed && 'bg-[#fffbeb]',
                 )}
               >
                 <i className="h-2 w-2 rounded-full bg-[var(--c)]" />
                 <span
                   className={cn(
-                    'flex min-w-0 items-center gap-[5px] truncate text-left text-[13px] text-[rgba(27,23,38,0.65)]',
-                    pi >= 0 && 'font-semibold text-text',
+                    'flex min-w-0 items-center gap-[5px] truncate text-left text-[12px] text-[rgba(27,23,38,0.65)]',
+                    helps && 'font-semibold text-text',
                   )}
                 >
                   {STAT_LABEL[k]}
@@ -225,23 +225,26 @@ export function WorkshopStats({
                 <span className="whitespace-nowrap text-right font-mono text-[12.5px] tabular-nums text-[rgba(27,23,38,0.5)]">
                   {fmt(k, base[k])}
                 </span>
-                <span
-                  className={cn(
-                    'whitespace-nowrap text-right font-mono text-[12.5px] tabular-nums text-[rgba(27,23,38,0.3)]',
-                    g > 0 &&
-                      'font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]',
-                  )}
-                >
-                  {g > 0 ? `+${fmt(k, g)}` : '—'}
-                </span>
+                {prev ? (
+                  <span className="text-right">
+                    <Delta v={prev[k] - cur[k]} k={k} />
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      'whitespace-nowrap text-right font-mono text-[12.5px] tabular-nums text-[rgba(27,23,38,0.3)]',
+                      g > 0 &&
+                        'font-bold text-[color-mix(in_oklab,var(--c)_75%,var(--text))]',
+                    )}
+                  >
+                    {g > 0 ? `+${fmt(k, g)}` : '—'}
+                  </span>
+                )}
                 <Tooltip content={k === 'def' ? defHint : undefined}>
                   <b className="whitespace-nowrap text-right font-display text-[14px] font-extrabold tabular-nums xl:text-[15px]">
                     {fmt(k, show[k])}
                   </b>
                 </Tooltip>
-                <span className="text-right">
-                  {prev && <Delta v={prev[k] - cur[k]} k={k} />}
-                </span>
               </Button>
             </li>
           )
@@ -249,18 +252,7 @@ export function WorkshopStats({
       </ul>
 
       <p className="text-[12px] leading-snug text-[rgba(27,23,38,0.55)]">
-        {t(`collection:workshop.advice.${adviceRole}`)}{' '}
-        {isDefaultPrio ? (
-          <span>{t('collection:workshop.prioRowHint')}</span>
-        ) : (
-          <Button
-            variant="link"
-            className="h-auto p-0 text-[12px] font-bold text-[#b45309]"
-            onClick={onResetPrio}
-          >
-            {t('collection:workshop.prioReset')}
-          </Button>
-        )}
+        {t('collection:workshop.targetRowHint')}
       </p>
 
       <div className="flex flex-col gap-1 border-t border-[rgba(27,23,38,0.07)] pt-3">

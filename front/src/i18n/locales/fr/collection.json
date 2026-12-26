@@ -153,13 +153,6 @@
     "title": "Équiper {{name}}",
     "meta": "{{set}} · {{rarity}} · Nv. {{level}} · {{count}}/{{total}} équipés",
     "notFound": "Carte introuvable dans ta collection.",
-    "prioReset": "Revenir au conseil",
-    "advice": {
-      "fast": "La carte attaque souvent : plus de VIT rapproche encore ses attaques, et le critique augmente les dégâts de chacune.",
-      "striker": "La carte frappe fort : l'ATQ et le critique multiplient des dégâts déjà élevés.",
-      "tank": "La carte encaisse : PV et DEF la gardent en vie plus longtemps, la VIT rapproche ses attaques.",
-      "balanced": "Profil équilibré : l'ATQ, la VIT et le taux crit augmentent tous ses dégâts par seconde."
-    },
     "empty": "Vide",
     "destroyMode": "Détruire des objets",
     "cancel": "Annuler",
@@ -205,7 +198,7 @@
     "stripAll": "Tout retirer",
     "stripAllConfirm": "Confirmer le retrait",
     "adviceTitle": "Équipement conseillé",
-    "adviceSubtitle": "Les meilleures pièces libres pour {{name}}, selon tes stats visées et les sets.",
+    "adviceSubtitle": "Les meilleures pièces libres pour {{name}}, selon ton build et les sets.",
     "adviceNone": "{{name}} porte déjà le meilleur équipement disponible.",
     "adviceApply_one": "Appliquer {{count}} changement",
     "adviceApply_other": "Appliquer {{count}} changements",
@@ -237,11 +230,35 @@
     "milestoneAt": "Palier nv. {{level}}",
     "statsTitle": "Statistiques",
     "previewOf": "Aperçu : {{name}}",
-    "prioRowHint": "Clique une stat pour la viser (3 au plus).",
     "setsActive_one": "{{count}} actif",
     "setsActive_other": "{{count}} actifs",
     "toastStripped": "Équipement retiré",
-    "toastAdviceApplied": "Équipement conseillé posé"
+    "toastAdviceApplied": "Équipement conseillé posé",
+    "build": {
+      "title": "Ton build",
+      "name": {
+        "advised": "Conseillé",
+        "damage": "Dégâts",
+        "crit": "Critique",
+        "survival": "Survie",
+        "speed": "Vitesse",
+        "custom": "Personnalisé"
+      },
+      "hint": {
+        "advised": "Le meilleur équilibre en combat pour l'archétype {{role}}. Les stats qui rapportent le plus :",
+        "damage": "Frapper le plus fort possible. Les stats qui rapportent le plus :",
+        "crit": "Des coups critiques fréquents et violents. Les stats qui rapportent le plus :",
+        "survival": "Tenir le plus longtemps possible. Les stats qui rapportent le plus :",
+        "speed": "Attaquer et lancer son sort plus souvent. Les stats qui rapportent le plus :",
+        "custom": "Choisis jusqu'à {{max}} stats, de la plus importante à la moins importante :"
+      }
+    },
+    "gainHint": "Gain en combat pour ton build",
+    "buildGain": "Gain pour ton build",
+    "colDelta": "Écart",
+    "targetRowHint": "Clique une stat pour la viser dans un build personnalisé.",
+    "showMore_one": "Voir {{count}} autre pièce",
+    "showMore_other": "Voir les {{count}} autres pièces"
   },
   "page": {
     "breadcrumbProfile": "Profil",

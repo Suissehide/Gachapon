@@ -153,13 +153,6 @@
     "title": "Equip {{name}}",
     "meta": "{{set}} · {{rarity}} · Lvl. {{level}} · {{count}}/{{total}} equipped",
     "notFound": "Card not found in your collection.",
-    "prioReset": "Back to the advice",
-    "advice": {
-      "fast": "The card attacks often: more SPD shortens the time between its attacks even further, and crit raises the damage of each one.",
-      "striker": "The card hits hard: ATK and crit multiply damage that is already high.",
-      "tank": "The card soaks damage: HP and DEF keep it alive longer, SPD shortens the time between its attacks.",
-      "balanced": "Balanced profile: ATK, SPD and crit rate all raise its damage per second."
-    },
     "empty": "Empty",
     "destroyMode": "Destroy items",
     "cancel": "Cancel",
@@ -205,7 +198,7 @@
     "stripAll": "Remove all",
     "stripAllConfirm": "Confirm removal",
     "adviceTitle": "Recommended gear",
-    "adviceSubtitle": "The best free pieces for {{name}}, based on your target stats and sets.",
+    "adviceSubtitle": "The best free pieces for {{name}}, based on your build and sets.",
     "adviceNone": "{{name}} already wears the best gear available.",
     "adviceApply_one": "Apply {{count}} change",
     "adviceApply_other": "Apply {{count}} changes",
@@ -237,11 +230,35 @@
     "milestoneAt": "Milestone lv. {{level}}",
     "statsTitle": "Stats",
     "previewOf": "Preview: {{name}}",
-    "prioRowHint": "Click a stat to target it (up to 3).",
     "setsActive_one": "{{count}} active",
     "setsActive_other": "{{count}} active",
     "toastStripped": "Equipment removed",
-    "toastAdviceApplied": "Recommended gear equipped"
+    "toastAdviceApplied": "Recommended gear equipped",
+    "build": {
+      "title": "Your build",
+      "name": {
+        "advised": "Recommended",
+        "damage": "Damage",
+        "crit": "Critical",
+        "survival": "Survival",
+        "speed": "Speed",
+        "custom": "Custom"
+      },
+      "hint": {
+        "advised": "The best balance in battle for the {{role}} archetype. The stats that pay off most:",
+        "damage": "Hit as hard as possible. The stats that pay off most:",
+        "crit": "Frequent, heavy critical hits. The stats that pay off most:",
+        "survival": "Last as long as possible. The stats that pay off most:",
+        "speed": "Attack and cast more often. The stats that pay off most:",
+        "custom": "Pick up to {{max}} stats, most important first:"
+      }
+    },
+    "gainHint": "Battle gain for your build",
+    "buildGain": "Gain for your build",
+    "colDelta": "Change",
+    "targetRowHint": "Click a stat to target it in a custom build.",
+    "showMore_one": "Show {{count}} more piece",
+    "showMore_other": "Show {{count}} more pieces"
   },
   "page": {
     "breadcrumbProfile": "Profile",
