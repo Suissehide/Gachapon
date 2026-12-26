@@ -22,7 +22,7 @@ import {
 // Garde du défi de la semaine : chaque modificateur, seul ou par paire,
 // laisse au joueur de référence d'un niveau une vraie chance sans rendre le
 // combat gagné d'avance. Le niveau seul est réglé à 88 % (campagne).
-const RUNS = Number(process.env.WEEKLY_RUNS ?? 60)
+const RUNS = Number(process.env.WEEKLY_RUNS ?? 120)
 // Moyenne sur les niveaux de l'échantillon, et plancher par niveau.
 const BAND = { min: 0.45, max: 0.92, floor: 0.2 }
 const STAGES = [

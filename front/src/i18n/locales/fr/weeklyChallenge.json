@@ -40,7 +40,7 @@
     },
     "VAMPIRIC": {
       "name": "Vampires",
-      "description": "Les ennemis se soignent de 20 % des dégâts infligés."
+      "description": "Les ennemis se soignent de 18 % des dégâts infligés."
     }
   },
   "result": {

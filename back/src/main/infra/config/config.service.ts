@@ -185,8 +185,8 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   // ont le moins besoin, la baisser punirait ceux qui démarrent.
   // Sangsue est tenue sous sa cible : en % des dégâts, le vol de vie grandit
   // avec tout le build offensif (un coup équipé vaut ~70 % des PV max).
-  'set.affutCritRatePct': 25,
-  'set.sangsueLifestealPct': 8,
+  'set.affutCritRatePct': 14,
+  'set.sangsueLifestealPct': 12,
   'set.perceeArmorPenPct': 25,
   'set.assautAtkPct': 16,
   'set.colosseHpPct': 10,

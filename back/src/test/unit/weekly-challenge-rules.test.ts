@@ -65,7 +65,7 @@ describe('applyWeeklyModifiers / weeklyRules', () => {
     const [u] = applyWeeklyModifiers([unit('B0')], ['GIANTS', 'VAMPIRIC'])
     expect(u?.hp).toBe(1600)
     expect(u?.atk).toBe(67)
-    expect(u?.lifesteal).toBe(20)
+    expect(u?.lifesteal).toBe(18)
   })
 
   it('« Élémentaire » double les écarts d’élément', () => {

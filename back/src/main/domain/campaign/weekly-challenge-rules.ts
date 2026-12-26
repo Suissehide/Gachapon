@@ -80,7 +80,7 @@ const ENEMY_TRANSFORMS: Record<
   // injouables les étages où l'équipe de référence subit l'élément.
   ELEMENTAL: (u) => u,
   // Les ennemis se soignent sur leurs coups.
-  VAMPIRIC: (u) => ({ ...u, lifesteal: u.lifesteal + 20 }),
+  VAMPIRIC: (u) => ({ ...u, lifesteal: u.lifesteal + 18 }),
 }
 
 /** Pure : les ennemis du niveau, transformés par les modificateurs. */

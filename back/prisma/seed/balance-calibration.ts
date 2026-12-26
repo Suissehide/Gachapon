@@ -51,9 +51,9 @@ export const BASE_STATS = {
 
 export const SET_DEFS = setBonusesFromConfig({
   'set.fureurCritDmgPct': 55,
-  'set.affutCritRatePct': 25,
+  'set.affutCritRatePct': 14,
   'set.perceeArmorPenPct': 25,
-  'set.sangsueLifestealPct': 8,
+  'set.sangsueLifestealPct': 12,
   'set.assautAtkPct': 16,
   'set.colosseHpPct': 10,
   'set.celeriteSpdPct': 10,
@@ -175,7 +175,7 @@ export interface ReferenceProfile {
    * la campagne, où le joueur remplace ses cartes UNE à la fois plutôt qu'en
    * bloc au changement de chapitre.
    */
-  cardRarities?: readonly (CardRarity)[]
+  cardRarities?: readonly CardRarity[]
   /**
    * Rareté ET niveau carte par carte (3 entrées), prioritaire sur `level`,
    * `cardRarity` et `cardRarities`. Sert au chemin de fin de jeu, où une
@@ -433,7 +433,7 @@ const CAMPAIGN_CARD_STEPS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC'] as const
 export function campaignCardRarities(
   chapter: number,
   index: number,
-): (CardRarity)[] {
+): CardRarity[] {
   return [0, 1, 2].map((card) => {
     const remplacee = chapter <= 3 && index >= 3 * (card + 1)
     const step = Math.min(

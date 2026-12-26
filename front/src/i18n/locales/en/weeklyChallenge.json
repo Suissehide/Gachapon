@@ -40,7 +40,7 @@
     },
     "VAMPIRIC": {
       "name": "Vampires",
-      "description": "Enemies heal for 20% of the damage they deal."
+      "description": "Enemies heal for 18% of the damage they deal."
     }
   },
   "result": {
