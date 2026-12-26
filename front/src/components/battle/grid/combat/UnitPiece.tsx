@@ -1,20 +1,14 @@
-// Une unité sur le plateau : sa carte, ses gestes, sa bulle, sa fin.
+// Une unité sur le plateau : sa figure, ses gestes, sa bulle, sa fin.
 import { Html } from '@react-three/drei'
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  Color,
-  type Group,
-  type Mesh,
-  type MeshBasicMaterial,
-  type Texture,
-} from 'three'
+import { Color, type Group, type Mesh, type MeshBasicMaterial } from 'three'
 
 import type { Fighter } from '../replay.ts'
 import { cellWorld, followPath, type Point } from '../sceneMath.ts'
 import { TILE_TOP } from '../scenery/BoardTiles.tsx'
 import { FACING } from './camera.ts'
-import { useCardTexture } from './cardTexture.tsx'
+import { type UnitFace, useUnitFace } from './cardTexture.tsx'
 import {
   type Anim,
   elementColor,
@@ -24,13 +18,23 @@ import {
   type TagFx,
 } from './choreography.ts'
 import { nowSec, pulse } from './clock.ts'
-import { CARD_H, CARD_W, CardFigure, SideRing } from './figure.tsx'
+import {
+  CARD_H,
+  CARD_W,
+  CardFigure,
+  CutoutFigure,
+  SIDE_COLOR,
+  SideRing,
+} from './figure.tsx'
 import { gesturePose, recoil, timingOf } from './motion.ts'
 import { shatterGeometry, shatterMaterial, wardMaterial } from './shaders.ts'
-import { UnitHud, UnitStats } from './UnitHud.tsx'
+import { UnitFx, UnitHud, UnitStats } from './UnitHud.tsx'
 
-/** Un boss tient sur une case, mais sa carte est géante. */
-const BOSS_SCALE = 1.8
+/** Un boss tient sur une case, mais sa figure est géante ; sa carte, encore plus. */
+const BOSS_SCALE = 1.5
+const BOSS_CARD_SCALE = 1.8
+/** Où se tient la jauge : devant l'unité, côté caméra. */
+const HUD_SPOT = [-0.62, 0, 0.62] as const
 /** Largeur de scène à partir de laquelle l'habillage des unités est à taille pleine. */
 const HUD_FULL_WIDTH = 820
 /** Inclinaison d'une carte au repos : elle se présente à la caméra. */
@@ -51,8 +55,9 @@ const shards = (() => {
   }
 })()
 
-/** La carte brisée : ses éclats volent, puis la case se libère. */
-function Shatter({ anim, texture }: { anim: Anim; texture: Texture }) {
+/** La figure brisée : ses éclats volent, puis la case se libère. */
+function Shatter({ anim, face }: { anim: Anim; face: UnitFace }) {
+  const { texture, width, height } = face
   const mesh = useRef<Mesh>(null)
   const material = useMemo(() => shatterMaterial(texture), [texture])
   useEffect(() => () => material.dispose(), [material])
@@ -68,6 +73,7 @@ function Shatter({ anim, texture }: { anim: Anim; texture: Texture }) {
       ref={mesh}
       geometry={shards()}
       material={material}
+      scale={[width / CARD_W, height / CARD_H, 1]}
       dispose={null}
       frustumCulled={false}
       visible={false}
@@ -104,11 +110,17 @@ export function UnitPiece({
   const figure = useRef<Group>(null)
   const art = useRef<MeshBasicMaterial>(null)
   const bubble = useRef<Mesh>(null)
-  const texture = useCardTexture(fighter.imageUrl, fighter.rarity)
+  const face = useUnitFace(
+    fighter.imageUrl,
+    fighter.rarity,
+    SIDE_COLOR[fighter.side],
+  )
   const ward = useMemo(() => wardMaterial(SHIELD_COLOR), [])
   useEffect(() => () => ward.dispose(), [ward])
   const element = elementColor(fighter)
-  const size = fighter.boss ? BOSS_SCALE : 1
+  const bossScale = face?.cutout ? BOSS_SCALE : BOSS_CARD_SCALE
+  const size = fighter.boss ? bossScale : 1
+  const tall = (face?.height ?? CARD_H) * size
 
   // Posée une seule fois sur sa case : ensuite c'est useFrame qui la déplace,
   // sinon un échange de cartes la téléporterait au lieu de l'animer.
@@ -210,16 +222,16 @@ export function UnitPiece({
     foot.visible = sunk < 1
 
     // Coup reçu : l'illustration blanchit une image, puis vire au rouge.
-    const face = art.current
-    if (face) {
-      face.color.set('#fff')
+    const ink = art.current
+    if (ink) {
+      ink.color.set('#fff')
       const marked = pulse(now, anim.statusAt, 0.6)
       if (hit >= 0 && hit < 0.16) {
-        face.color.setScalar(2.4)
+        ink.color.setScalar(2.4)
       } else if (hit >= 0) {
-        face.color.lerp(HIT_TINT, Math.min(1, anim.hitForce) * (1 - hit))
+        ink.color.lerp(HIT_TINT, Math.min(1, anim.hitForce) * (1 - hit))
       } else if (marked >= 0) {
-        face.color.lerp(
+        ink.color.lerp(
           anim.statusGood ? BUFF_TINT : DEBUFF_TINT,
           (1 - marked) * 0.75,
         )
@@ -232,14 +244,14 @@ export function UnitPiece({
       ward.uniforms.uT.value = now
       ward.uniforms.uHit.value = absorb < 0 ? 0 : 1 - absorb
       bubble.current.visible = on.value > 0.02 && !broken
-      bubble.current.scale.setScalar(size * (0.9 + on.value * 0.1))
+      bubble.current.scale.setScalar((tall / CARD_H) * (0.9 + on.value * 0.1))
     }
   })
 
   const width = useThree((state) => state.size.width)
   const hudScale = Math.min(1, Math.max(0.5, width / HUD_FULL_WIDTH))
 
-  // Survol d'une de nos cartes : ses stats au-dessus de sa jauge.
+  // Survol d'une de nos cartes : ses stats à côté de sa jauge.
   const [hovered, setHovered] = useState(false)
   const stats = fighter.side === 'A' ? fighter.stats : undefined
   const pick = {
@@ -275,17 +287,22 @@ export function UnitPiece({
                   <meshStandardMaterial color={element} flatShading />
                 </mesh>
               ) : (
-                <CardFigure texture={texture} art={art} />
+                face &&
+                (face.cutout ? (
+                  <CutoutFigure {...face} art={art} />
+                ) : (
+                  <CardFigure texture={face.texture} art={art} />
+                ))
               )}
             </group>
-            {!(fighter.alive || fighter.turret) && (
-              <Shatter anim={anim} texture={texture} />
+            {face && !(fighter.alive || fighter.turret) && (
+              <Shatter anim={anim} face={face} />
             )}
           </group>
         </group>
         <mesh
           ref={bubble}
-          position-y={(CARD_H * size) / 2}
+          position-y={tall / 2}
           material={ward}
           renderOrder={4}
           visible={false}
@@ -296,19 +313,25 @@ export function UnitPiece({
       </group>
       <Html
         center
-        position={[0, CARD_H * size + 0.45, 0]}
+        position={HUD_SPOT}
         zIndexRange={[30, 0]}
         style={{ pointerEvents: 'none' }}
       >
         {/* L'habillage suit l'échelle du plateau : sur un petit écran les
             jauges ne doivent pas recouvrir les cartes voisines. */}
         <div style={{ transform: `scale(${hudScale})` }}>
-          <UnitHud
-            fighter={fighter}
-            floats={floats}
-            tags={tags}
-            placing={placing}
-          />
+          <UnitHud fighter={fighter} floats={floats} placing={placing} />
+        </div>
+      </Html>
+      {/* Les annonces naissent sur la tête de l'unité, devant toutes les jauges. */}
+      <Html
+        center
+        position={[0, tall * 0.8, 0]}
+        zIndexRange={[35, 31]}
+        style={{ pointerEvents: 'none' }}
+      >
+        <div style={{ transform: `scale(${hudScale})` }}>
+          <UnitFx floats={floats} tags={tags} />
         </div>
       </Html>
       {/* Une étiquette à part, au-dessus de tout l'habillage : drei ne recalcule
@@ -316,7 +339,7 @@ export function UnitPiece({
       {hovered && stats && fighter.alive && (
         <Html
           center
-          position={[0, CARD_H * size + 0.45, 0]}
+          position={HUD_SPOT}
           zIndexRange={[40, 40]}
           style={{ pointerEvents: 'none' }}
         >

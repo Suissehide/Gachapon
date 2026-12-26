@@ -81,8 +81,8 @@ function FloatLabel({ fx }: { fx: FloatFx }) {
 }
 
 /**
- * Le statut posé s'annonce en tampon sur la carte, sous sa jauge, puis remonte
- * se ranger dans sa pastille : on voit ce qui vient d'arriver, et où le retrouver.
+ * Le statut posé s'annonce en tampon sur l'unité, puis descend se ranger dans
+ * sa pastille, sous la jauge : on voit ce qui vient d'arriver, et où le retrouver.
  */
 function StatusTag({ tag }: { tag: TagFx }) {
   const { t } = useTranslation('combat')
@@ -121,15 +121,28 @@ function StatusTag({ tag }: { tag: TagFx }) {
   )
 }
 
+/** Ce qui s'annonce au-dessus de l'unité : nombres et tampons de statut. */
+export function UnitFx({ floats, tags }: { floats: FloatFx[]; tags: TagFx[] }) {
+  return (
+    <div className="relative h-4 w-[5.5rem]">
+      {floats.map((fx) => (
+        <FloatLabel key={fx.id} fx={fx} />
+      ))}
+      {tags.map((tag) => (
+        <StatusTag key={tag.id} tag={tag} />
+      ))}
+    </div>
+  )
+}
+
+/** La jauge de l'unité et ses pastilles, à ses pieds. */
 export function UnitHud({
   fighter,
   floats,
-  tags,
   placing,
 }: {
   fighter: Fighter
   floats: FloatFx[]
-  tags: TagFx[]
   placing: boolean
 }) {
   const { t } = useTranslation('combat')
@@ -165,12 +178,6 @@ export function UnitHud({
   const wait = floats[floats.length - 1]?.delayMs ?? 0
   return (
     <div className="relative flex w-[5.5rem] items-center gap-1">
-      {floats.map((fx) => (
-        <FloatLabel key={fx.id} fx={fx} />
-      ))}
-      {tags.map((tag) => (
-        <StatusTag key={tag.id} tag={tag} />
-      ))}
       {fighter.alive && chips.some((s) => s.id === 'TAUNT') && (
         // La provocation change la cible : elle se lit de loin, pas en pastille.
         <span

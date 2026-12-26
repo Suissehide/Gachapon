@@ -1,8 +1,10 @@
-// La carte d'une unité, dressée sur sa case, et l'hexagone à la couleur de son
-// camp tracé au sol.
+// La figure d'une unité, dressée sur sa case : son personnage détouré ou sa
+// carte, et l'anneau à la couleur de son camp tracé au sol.
 import { type Ref, useMemo } from 'react'
 import {
   type BufferGeometry,
+  CanvasTexture,
+  DoubleSide,
   type MeshBasicMaterial,
   Shape,
   ShapeGeometry,
@@ -75,7 +77,97 @@ export function CardFigure({
   )
 }
 
-/** L'hexagone au sol, à la couleur du camp. */
+/** Le personnage détouré, debout sur sa case. */
+export function CutoutFigure({
+  texture,
+  width,
+  height,
+  art,
+}: {
+  texture: Texture
+  width: number
+  height: number
+  art: Ref<MeshBasicMaterial>
+}) {
+  return (
+    <mesh position-y={height / 2} castShadow>
+      <planeGeometry args={[width, height]} />
+      {/* Le seuil sert aussi à l'ombre : elle épouse la silhouette. */}
+      <meshBasicMaterial
+        fog={false}
+        ref={art}
+        map={texture}
+        transparent
+        alphaTest={0.4}
+        side={DoubleSide}
+      />
+    </mesh>
+  )
+}
+
+const SELECTED_COLOR = '#f59e0b'
+const RING_SIZE = 512
+/** Demi-côté du plan de l'anneau, en unités monde. */
+const RING_HALF = 0.98
+
+const rings = new Map<string, Texture>()
+
+/**
+ * L'anneau peint : un hexagone lumineux cerné d'un filet blanc, dont la couleur
+ * fond vers le centre, et l'ombre du personnage à ses pieds.
+ */
+function ringTexture(color: string): Texture {
+  const known = rings.get(color)
+  if (known) {
+    return known
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = RING_SIZE
+  const ctx = canvas.getContext('2d')
+  const mid = RING_SIZE / 2
+  if (ctx) {
+    const hexagon = (radius: number) => {
+      ctx.beginPath()
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3
+        ctx.lineTo(mid + Math.cos(a) * radius, mid + Math.sin(a) * radius)
+      }
+      ctx.closePath()
+    }
+    const glow = (from: number, to: number, stops: [string, string]) => {
+      const fade = ctx.createRadialGradient(mid, mid, from, mid, mid, to)
+      fade.addColorStop(0, stops[0])
+      fade.addColorStop(1, stops[1])
+      ctx.fillStyle = fade
+    }
+    ctx.shadowColor = color
+    ctx.shadowBlur = 38
+    ctx.strokeStyle = color
+    ctx.lineWidth = 26
+    hexagon(206)
+    ctx.stroke()
+    ctx.stroke()
+    ctx.shadowBlur = 0
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 5
+    hexagon(222)
+    ctx.stroke()
+    hexagon(194)
+    ctx.globalAlpha = 0.8
+    glow(90, 200, [`${color}00`, color])
+    ctx.fill()
+    ctx.globalAlpha = 1
+    glow(10, 120, ['rgba(15,11,26,0.5)', 'rgba(15,11,26,0)'])
+    ctx.fillRect(0, 0, RING_SIZE, RING_SIZE)
+  }
+  const made = new CanvasTexture(canvas)
+  made.colorSpace = SRGBColorSpace
+  made.anisotropy = 4
+  rings.set(color, made)
+  return made
+}
+
+/** L'anneau au sol, à la couleur du camp. */
 export function SideRing({
   side,
   selected,
@@ -83,13 +175,11 @@ export function SideRing({
   side: 'A' | 'B'
   selected: boolean
 }) {
+  const map = ringTexture(selected ? SELECTED_COLOR : SIDE_COLOR[side])
   return (
-    <mesh rotation-x={-Math.PI / 2} position-y={0.012}>
-      <ringGeometry args={[0.6, 0.8, 6]} />
-      <meshBasicMaterial
-        fog={false}
-        color={selected ? '#f59e0b' : SIDE_COLOR[side]}
-      />
+    <mesh rotation-x={-Math.PI / 2} position-y={0.02}>
+      <planeGeometry args={[RING_HALF * 2, RING_HALF * 2]} />
+      <meshBasicMaterial fog={false} map={map} transparent depthWrite={false} />
     </mesh>
   )
 }
