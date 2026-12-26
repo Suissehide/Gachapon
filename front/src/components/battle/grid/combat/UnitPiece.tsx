@@ -14,7 +14,7 @@ import type { Fighter } from '../replay.ts'
 import { cellWorld, followPath, type Point } from '../sceneMath.ts'
 import { TILE_TOP } from '../scenery/BoardTiles.tsx'
 import { FACING } from './camera.ts'
-import { useCardTexture } from './cardTexture.ts'
+import { useCardTexture } from './cardTexture.tsx'
 import {
   type Anim,
   elementColor,
@@ -104,7 +104,7 @@ export function UnitPiece({
   const figure = useRef<Group>(null)
   const art = useRef<MeshBasicMaterial>(null)
   const bubble = useRef<Mesh>(null)
-  const texture = useCardTexture(fighter.imageUrl)
+  const texture = useCardTexture(fighter.imageUrl, fighter.rarity)
   const ward = useMemo(() => wardMaterial(SHIELD_COLOR), [])
   useEffect(() => () => ward.dispose(), [ward])
   const element = elementColor(fighter)

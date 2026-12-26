@@ -29,8 +29,7 @@ import {
   CARD_INK,
   CARD_W,
   CardFrame,
-  RarityGems,
-  rarityRank,
+  SMALL_BOLD,
 } from './CardFrame.tsx'
 import {
   type CardImageSize,
@@ -622,16 +621,7 @@ function TinyLayout(props: ChromeProps) {
   const { iconOffset } = headerLayout(props, levelSize, iconSize)
   return (
     <>
-      <rect
-        x={7}
-        y={7}
-        width={CARD_W - 14}
-        height={CARD_H - 14}
-        rx={26}
-        fill="none"
-        stroke={tone.light}
-        strokeWidth={7}
-      />
+      <CardFrame rarity={rarity} tone={tone} gapTop={0} bold={SMALL_BOLD} />
       {badges ? (
         <CornerBadges {...props} />
       ) : (
@@ -649,12 +639,6 @@ function TinyLayout(props: ChromeProps) {
           />
         </>
       )}
-      <RarityGems
-        rank={rarityRank(rarity)}
-        y={324}
-        size={14}
-        fill={tone.light}
-      />
     </>
   )
 }
