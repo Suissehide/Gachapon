@@ -30,10 +30,12 @@ export type PickerCard = {
 function MiniCardFace({
   card,
   power,
+  badges,
   extra,
 }: {
   card: PickerCard
   power?: number
+  badges?: boolean
   extra?: React.ReactNode
 }) {
   return (
@@ -50,6 +52,7 @@ function MiniCardFace({
         element={card.element}
         archetype={card.archetype}
         power={power}
+        badges={badges}
       />
       {extra}
     </div>
@@ -94,6 +97,8 @@ export function Slot({
       <MiniCardFace
         card={card}
         power={power}
+        // La croix occupe le coin droit : le niveau passe dans le gauche.
+        badges
         extra={
           <>
             {onSelect && (
