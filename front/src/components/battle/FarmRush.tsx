@@ -317,9 +317,9 @@ function Loot({ loot }: { loot: RushLoot }) {
       >
         <span
           className={cn(
-            'drop-shadow-[0_2px_3px_rgba(27,23,38,0.7)] brightness-125 [&_svg]:h-9 [&_svg]:w-9',
+            'flex h-12 w-12 items-center justify-center rounded-md shadow-md [&_svg]:h-7 [&_svg]:w-7',
             loot.iconClassName,
-            'bg-transparent',
+            'bg-white',
           )}
           // Une pièce porte sa rareté en fond : ici, c'est l'icône qui la prend.
           style={{ color: loot.iconStyle?.background as string | undefined }}
