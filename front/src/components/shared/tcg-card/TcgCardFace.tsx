@@ -330,7 +330,9 @@ export function TcgCardFace({
         compact={compact}
         badges={badges}
       />
-      <FinishRim variant={isOwned ? variant : null} radius={outerRadius} />
+      {isOwned && variant === 'BRILLIANT' && (
+        <BrilliantRim radius={outerRadius} />
+      )}
 
       {/* Sous le fil du haut, pour ne couvrir ni le niveau ni un coin. */}
       {newBadge && (
@@ -783,31 +785,15 @@ function PowerRow({ power, color }: { power: number; color: string }) {
   )
 }
 
-/** Tranche de la carte : or pour la brillante, irisée pour l'holographique. */
-const FINISH_RIM: Record<string, string> = {
-  BRILLIANT:
-    'linear-gradient(135deg, #fff3c4 0%, #f2b13c 22%, #9a5f12 45%, #ffe08a 62%, #c98420 82%, #fff3c4 100%)',
-  HOLOGRAPHIC:
-    'conic-gradient(from 40deg, #7cf5ff, #a78bfa, #ff8ad8, #ffd36e, #8dffb0, #7cf5ff)',
-}
-
-function FinishRim({
-  variant,
-  radius,
-}: {
-  variant: string | null | undefined
-  radius: string
-}) {
-  const background = variant ? FINISH_RIM[variant] : undefined
-  if (!background) {
-    return null
-  }
+/** Tranche dorée de la carte brillante. */
+function BrilliantRim({ radius }: { radius: string }) {
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 z-10 p-[1.25%]"
       style={{
-        background,
+        background:
+          'linear-gradient(135deg, #fff3c4 0%, #f2b13c 22%, #9a5f12 45%, #ffe08a 62%, #c98420 82%, #fff3c4 100%)',
         borderRadius: radius,
         // Deux masques soustraits : il ne reste que la bordure (le padding).
         maskImage: 'linear-gradient(#000 0 0), linear-gradient(#000 0 0)',
