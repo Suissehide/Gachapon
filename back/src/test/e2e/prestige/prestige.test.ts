@@ -240,7 +240,7 @@ describe('Prestige', () => {
     for (const field of START_FIELDS) {
       expect({ field, value: user[field] }).toEqual({ field, value: freshUser[field] })
     }
-    expect(user.tokens).toBe(10)
+    expect(user.tokens).toBe(20)
     // Énergie pleine, au plafond de base : l'arbre vient d'être vidé.
     expect(user.combatPoints).toBe(await (app as any).iocContainer.configService.get('combat.pointsMax'))
     expect(user.skillPoints).toBe(15)

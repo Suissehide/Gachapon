@@ -11,7 +11,7 @@ const REDIS_TTL_SECONDS = 300 // 5 minutes
 
 export const DEFAULTS: Record<ConfigKey, number> = {
   tokenRegenIntervalMinutes: 60,
-  tokenMaxStock: 10,
+  tokenMaxStock: 20,
   pityThreshold: 300,
   dustCommon: 10,
   dustUncommon: 30,

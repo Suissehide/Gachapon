@@ -21,7 +21,7 @@ export const DEFAULT_ECONOMY: EconomyConfig = {
     pityThreshold: 300,
     astralPityThreshold: 300,
     tokenRegenIntervalMinutes: 60,
-    tokenMaxStock: 10,
+    tokenMaxStock: 20,
   },
   recycle: {
     COMMON: 10,

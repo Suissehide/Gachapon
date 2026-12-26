@@ -131,12 +131,12 @@ describe('Bonus de retour', () => {
       await seedChest(u.id)
       await prisma.user.update({
         where: { id: u.id },
-        data: { tokens: 10, lastTokenAt: new Date(Date.now() - 5 * 60 * 60 * 1000) },
+        data: { tokens: 20, lastTokenAt: new Date(Date.now() - 5 * 60 * 60 * 1000) },
       })
 
       const res = await claim(u.cookie)
       expect(res.statusCode).toBe(200)
-      expect(res.json().tokens).toBe(31)
+      expect(res.json().tokens).toBe(41)
     })
 
     it('deux récupérations simultanées → un seul crédit', async () => {
