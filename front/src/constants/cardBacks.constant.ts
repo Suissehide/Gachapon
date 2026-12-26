@@ -1,4 +1,4 @@
-import classicBack from '../assets/data/card-back/star.webp'
+import baseBack from '../assets/data/card-back/trefle.webp'
 
 export const CARD_BACK_ROUTES = {
   list: '/card-backs',
@@ -19,7 +19,7 @@ export type CardBack = {
 }
 
 export type CardBacksState = {
-  /** `null` : dos classique. */
+  /** `null` : dos de base. */
   selected: string | null
   backs: CardBack[]
 }
@@ -32,9 +32,12 @@ const IMAGES = import.meta.glob<string>('../assets/data/card-back/*.webp', {
   query: '?url',
 })
 
-/** Image d'un dos ; le classique pour `null` ou un code inconnu. */
+/** Dos de tout le monde, celui d'un joueur qui n'a rien choisi. */
+const BASE_CARD_BACK = 'trefle'
+
+/** Image d'un dos ; celui de base pour `null` ou un code inconnu. */
 export const cardBackImage = (code: string | null | undefined): string =>
-  (code && IMAGES[`../assets/data/card-back/${code}.webp`]) || classicBack
+  (code && IMAGES[`../assets/data/card-back/${code}.webp`]) || baseBack
 
 // Même dessin en 360 px de large, pour les vignettes : la page des dos les
 // affiche tous à la fois.
@@ -50,5 +53,5 @@ const THUMBS = import.meta.glob<string>(
 /** Vignette d'un dos ; mêmes replis que `cardBackImage`. */
 export const cardBackThumb = (code: string | null | undefined): string =>
   (code && THUMBS[`../assets/data/card-back/thumb/${code}.webp`]) ||
-  THUMBS['../assets/data/card-back/thumb/star.webp'] ||
-  classicBack
+  THUMBS[`../assets/data/card-back/thumb/${BASE_CARD_BACK}.webp`] ||
+  baseBack

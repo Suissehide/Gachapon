@@ -1,3 +1,4 @@
+import { STAGES_PER_CHAPTER } from '../../../domain/content/campaign.definitions'
 import { CARD_ROSTER } from '../../../domain/content/card-roster'
 import type { TowerElement } from '../../../domain/tower/tower-slots'
 import type { IocContainer } from '../../../types/application/ioc'
@@ -30,34 +31,53 @@ export class CardBackRepository implements ICardBackRepository {
     userId: string,
     tx: PrimaTransactionClient = this.#prisma,
   ): Promise<CardBackFacts> {
-    const [user, towers, cards, ownedCards, orders, astral, raid] =
-      await Promise.all([
-        tx.user.findUniqueOrThrow({
-          where: { id: userId },
-          select: { prestigeRank: true, bestStreak: true, streakDays: true },
-        }),
-        tx.userTowerProgress.findMany({
-          where: { userId },
-          select: { element: true, highestFloor: true },
-        }),
-        tx.card.findMany({
-          where: { code: { not: null }, set: { isActive: true } },
-          select: { id: true, code: true },
-        }),
-        tx.userCard.findMany({
-          where: { userId },
-          select: { cardId: true, card: { select: { rarity: true } } },
-        }),
-        tx.customerOrder.count({ where: { userId, status: 'DELIVERED' } }),
-        tx.gachaPull.findFirst({
-          where: { userId, source: 'ASTRAL' },
-          select: { id: true },
-        }),
-        tx.raidAttack.findFirst({
-          where: { userId, raid: { killedAt: { not: null } } },
-          select: { id: true },
-        }),
-      ])
+    const [
+      user,
+      towers,
+      cards,
+      ownedCards,
+      orders,
+      astral,
+      raidWins,
+      campaign,
+      flawlessWeeks,
+      pulls,
+    ] = await Promise.all([
+      tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { prestigeRank: true, bestStreak: true, streakDays: true },
+      }),
+      tx.userTowerProgress.findMany({
+        where: { userId },
+        select: { element: true, highestFloor: true },
+      }),
+      tx.card.findMany({
+        where: { code: { not: null }, set: { isActive: true } },
+        select: { id: true, code: true },
+      }),
+      tx.userCard.findMany({
+        where: { userId },
+        select: {
+          cardId: true,
+          finishes: true,
+          card: { select: { rarity: true } },
+        },
+      }),
+      tx.customerOrder.count({ where: { userId, status: 'DELIVERED' } }),
+      tx.gachaPull.findFirst({
+        where: { userId, source: 'ASTRAL' },
+        select: { id: true },
+      }),
+      tx.teamRaid.count({
+        where: { killedAt: { not: null }, attacks: { some: { userId } } },
+      }),
+      tx.userCampaignProgress.findUnique({
+        where: { userId },
+        select: { highestChapter: true, highestIndex: true },
+      }),
+      tx.weeklyChallengeClear.count({ where: { userId, flawless: true } }),
+      tx.gachaPull.count({ where: { userId } }),
+    ])
 
     const ownedIds = new Set(ownedCards.map((uc) => uc.cardId))
     const families: CardBackFacts['families'] = {}
@@ -73,18 +93,37 @@ export class CardBackRepository implements ICardBackRepository {
       }
     }
 
+    const legendaries = ownedCards.filter(
+      (uc) => uc.card.rarity === 'LEGENDARY',
+    )
+    // `highestChapter` est le chapitre en cours : il ne compte que son dernier
+    // étage battu.
+    const chaptersCleared = campaign
+      ? campaign.highestChapter -
+        (campaign.highestIndex >= STAGES_PER_CHAPTER ? 0 : 1)
+      : 0
+
     return {
       towerFloors: Object.fromEntries(
         towers.map((row) => [row.element as TowerElement, row.highestFloor]),
       ),
-      legendaries: ownedCards.filter((uc) => uc.card.rarity === 'LEGENDARY')
-        .length,
-      raidWon: raid !== null,
+      legendaries: legendaries.length,
+      holoLegendary: legendaries.some((uc) =>
+        uc.finishes.includes('HOLOGRAPHIC'),
+      ),
+      raidWins,
       prestigeRank: user.prestigeRank,
       bestStreak: Math.max(user.bestStreak, user.streakDays),
       ordersDelivered: orders,
       astralPulled: astral !== null,
       families,
+      cards: {
+        owned: cards.filter((card) => ownedIds.has(card.id)).length,
+        total: cards.length,
+      },
+      chaptersCleared,
+      flawlessWeeks,
+      pulls,
     }
   }
 

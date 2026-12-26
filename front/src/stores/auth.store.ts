@@ -24,7 +24,7 @@ export type AuthUser = {
   gold: number
   avatar: string | null
   banner: string | null
-  /** Dos de carte choisi ; `null` : le classique. */
+  /** Dos de carte choisi ; `null` : le dos de base. */
   cardBack: string | null
   skillPoints: number
   prestigeRank: number

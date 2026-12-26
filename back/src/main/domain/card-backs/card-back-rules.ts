@@ -27,8 +27,12 @@ export function cardBackProgress(
       )
     case 'LEGENDARIES':
       return toward(facts.legendaries, unlock.count)
+    case 'HOLO_LEGENDARY':
+      return toward(facts.holoLegendary ? 1 : 0, 1)
     case 'RAID':
-      return toward(facts.raidWon ? 1 : 0, 1)
+      return toward(facts.raidWins, 1)
+    case 'RAID_WINS':
+      return toward(facts.raidWins, unlock.count)
     case 'PRESTIGE':
       return toward(facts.prestigeRank, unlock.rank)
     case 'STREAK':
@@ -44,6 +48,16 @@ export function cardBackProgress(
         ? toward(family.owned, family.total)
         : null
     }
+    case 'ALL_CARDS':
+      return facts.cards.total > 0
+        ? toward(facts.cards.owned, facts.cards.total)
+        : null
+    case 'CHAPTER':
+      return toward(facts.chaptersCleared, unlock.chapter)
+    case 'FLAWLESS_WEEKS':
+      return toward(facts.flawlessWeeks, unlock.count)
+    case 'PULLS':
+      return toward(facts.pulls, unlock.count)
     default:
       return null
   }

@@ -11,7 +11,7 @@ import {
   TextureLoader,
 } from 'three'
 
-import cardBack from '../../../../assets/data/card-back/star.webp'
+import cardBack from '../../../../assets/data/card-back/trefle.webp'
 
 export const CARD_W = 1.15
 export const CARD_H = 1.72
