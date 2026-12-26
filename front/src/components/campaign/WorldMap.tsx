@@ -17,7 +17,6 @@ import cloud2 from '../../assets/images/world/cloud-2.webp'
 import cloud3 from '../../assets/images/world/cloud-3.webp'
 import cloud4 from '../../assets/images/world/cloud-4.webp'
 import owners from '../../assets/images/world/owners.png'
-import paper from '../../assets/images/world/paper.webp'
 import sea from '../../assets/images/world/sea.webp'
 import sketch from '../../assets/images/world/sketch.webp'
 import sketchSmall from '../../assets/images/world/sketch-small.webp'
@@ -33,7 +32,7 @@ import {
   clearedCount,
   isChapterLocked,
 } from './chapters.ts'
-import { mapEdge } from './mapEdge.ts'
+import { MapFrame } from './MapFrame.tsx'
 import { mapLayout, ZOOMS } from './mapLayout.ts'
 import { useLockedMask } from './useLockedMask.ts'
 import {
@@ -173,7 +172,7 @@ export function WorldMap({
             style={{ width: layout.width, height: layout.height }}
           >
             <Sea width={layout.image.width} />
-            <PaperEdge width={layout.width} height={layout.height} />
+            <MapFrame width={layout.width} height={layout.height} />
             <div
               className={cn(
                 'absolute transition-[transform,opacity] ease-in motion-reduce:transition-none',
@@ -265,45 +264,6 @@ function Sea({ width }: { width: number }) {
         } as CSSProperties
       }
     />
-  )
-}
-
-/** Là où la mer n'est pas encore peinte : le papier, et des vagues à la plume. */
-function PaperEdge({ width, height }: { width: number; height: number }) {
-  const { shore, wash, waves } = useMemo(
-    () => mapEdge(width, height),
-    [width, height],
-  )
-  const frame = `M0 0H${width}V${height}H0Z`
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div
-        className="absolute inset-0 bg-map-paper"
-        style={{
-          backgroundImage: `url(${paper})`,
-          clipPath: `path(evenodd, '${frame}${shore}')`,
-        }}
-      />
-      <svg
-        aria-hidden="true"
-        width={width}
-        height={height}
-        className="absolute inset-0"
-      >
-        <path
-          d={wash + shore}
-          fillRule="evenodd"
-          className="fill-map-wash/60"
-        />
-        <path d={shore} className="fill-none stroke-map-ink/25" />
-        <path
-          d={waves}
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          className="fill-none stroke-map-ink/55"
-        />
-      </svg>
-    </div>
   )
 }
 
