@@ -1,6 +1,6 @@
 // Emplacements et grille de cartes des fenêtres de composition d'équipe.
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { Check, Sparkles, Swords, X } from 'lucide-react'
+import { Check, Sparkles, X } from 'lucide-react'
 import { memo, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,8 +8,7 @@ import type {
   CardArchetype,
   CardElement,
 } from '../../constants/card.constant.ts'
-import { currentLocale } from '../../i18n/index.ts'
-import { cn, formatNumber } from '../../libs/utils.ts'
+import { cn } from '../../libs/utils.ts'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button, buttonVariants } from '../ui/button.tsx'
 
@@ -26,11 +25,7 @@ export type PickerCard = {
   archetype?: CardArchetype | null
 }
 
-function fmt(n: number): string {
-  return formatNumber(n, currentLocale())
-}
-
-// Renders a compact TcgCardFace + level badge overlay in an aspect-2/3 tile.
+// Renders a compact TcgCardFace in an aspect-2/3 tile.
 // `size` controls the tile width; TcgCardFace stretches to fill.
 function MiniCardFace({
   card,
@@ -43,9 +38,6 @@ function MiniCardFace({
 }) {
   return (
     <div className="relative aspect-[2/3] w-full">
-      {/* Niveau ET élément confiés à la carte, qui les empile en colonne — le
-          niveau puis l'élément dessous. Le badge de niveau était dessiné ici,
-          au même endroit que la colonne de la carte. */}
       <TcgCardFace
         rarity={card.rarity}
         name={card.name}
@@ -57,13 +49,8 @@ function MiniCardFace({
         level={card.level}
         element={card.element}
         archetype={card.archetype}
+        power={power}
       />
-      {power !== undefined && (
-        <span className="pointer-events-none absolute left-1/2 top-1.5 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-1.5 py-[3px] font-display text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
-          <Swords className="h-2.5 w-2.5 text-primary" />
-          {fmt(power)}
-        </span>
-      )}
       {extra}
     </div>
   )
