@@ -15,6 +15,7 @@ import type { CampaignChapter } from '../../api/campaign.api.ts'
 import cloud1 from '../../assets/images/world/cloud-1.webp'
 import cloud2 from '../../assets/images/world/cloud-2.webp'
 import cloud3 from '../../assets/images/world/cloud-3.webp'
+import cloud4 from '../../assets/images/world/cloud-4.webp'
 import sea from '../../assets/images/world/sea.webp'
 import world from '../../assets/images/world/world.webp'
 import worldSmall from '../../assets/images/world/world-small.webp'
@@ -29,6 +30,7 @@ import {
   isChapterLocked,
 } from './chapters.ts'
 import { mapLayout, ZOOMS } from './mapLayout.ts'
+import { mapRim } from './mapRim.ts'
 import {
   CHAPTER_FEET,
   CHAPTER_LABELS,
@@ -38,7 +40,7 @@ import {
   SEA_TILE,
 } from './worldMap.data.ts'
 
-const CLOUD_IMAGES = [cloud1, cloud2, cloud3]
+const CLOUD_IMAGES = [cloud1, cloud2, cloud3, cloud4]
 /** Largeur d'un nuage, en fraction de la carte. */
 const CLOUD_WIDTH = 0.066
 /** Durée du plongeon vers un chapitre. */
@@ -159,6 +161,7 @@ export function WorldMap({
             style={{ width: layout.width, height: layout.height }}
           >
             <Sea width={layout.image.width} />
+            <Haze />
             <div
               className={cn(
                 'absolute transition-[transform,opacity] ease-in motion-reduce:transition-none',
@@ -192,6 +195,7 @@ export function WorldMap({
                 />
               ))}
             </div>
+            <Rim width={layout.width} height={layout.height} />
           </div>
         )}
       </div>
@@ -248,6 +252,42 @@ function Sea({ width }: { width: number }) {
       }
     />
   )
+}
+
+/** La mer pâlit vers les quatre bords, comme prise dans la brume. */
+function Haze() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 shadow-[inset_0_0_110px_45px_var(--map-haze)]"
+    />
+  )
+}
+
+/** Un banc de nuages tout autour : la carte s'y perd au lieu d'être coupée. */
+function Rim({ width, height }: { width: number; height: number }) {
+  const clouds = useMemo(() => mapRim(width, height), [width, height])
+  return CLOUD_IMAGES.map((src, layer) => (
+    <div
+      key={src}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 animate-[cloudDrift_9s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
+      style={{ animationDelay: `${layer * -3}s` }}
+    >
+      {clouds
+        .filter((c) => c.kind === layer)
+        .map((c) => (
+          <img
+            key={`${c.x}-${c.y}`}
+            src={src}
+            alt=""
+            draggable={false}
+            className="absolute max-w-none -translate-1/2"
+            style={{ left: c.x, top: c.y, width: c.width }}
+          />
+        ))}
+    </div>
+  ))
 }
 
 /** À la souris, tirer la carte la déplace ; au doigt, le navigateur le fait. */
@@ -324,7 +364,7 @@ function LevelDots({ chapters }: { chapters: CampaignChapter[] }) {
     )
 }
 
-/** Trois nappes qui dérivent : assez pour vivre, sans animer chaque nuage. */
+/** Quatre nappes qui dérivent : assez pour vivre, sans animer chaque nuage. */
 function Clouds({ open }: { open: Set<number> }) {
   const shown = CLOUDS.filter(
     (c) => !open.has(c.chapter) && c.hides.every((n) => !open.has(n)),

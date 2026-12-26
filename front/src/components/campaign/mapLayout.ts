@@ -4,7 +4,7 @@
 /** Taille de référence de l'image (scripts/world-map/render.mjs). */
 const IMAGE = { width: 2400, height: 1400 }
 /** Le continent dans l'image, en fractions. */
-const LAND = { left: 0.08, right: 0.93, top: 0.15, bottom: 0.85 }
+const LAND = { left: 0.05, right: 0.96, top: 0.15, bottom: 0.85 }
 /** Bandes laissées au titre et à la barre d'équipe. */
 const PAD = { top: 16, bottom: 100 }
 /** En dessous, les noms des chapitres se chevauchent : la carte défile. */

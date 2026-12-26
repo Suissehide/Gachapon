@@ -4,6 +4,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three'
 
 import { themeOf } from '../../src/components/battle/grid/boardThemes.ts'
+import { rock } from '../../src/components/battle/grid/scenery/modeling.ts'
 import { fbm, seeded } from '../../src/components/battle/grid/scenery/noise.ts'
 import {
   blockersOf,
@@ -118,10 +119,34 @@ const OTHER: Record<number, [number, number, number]> = {
   19: [0, 2.3, -0.75],
 }
 
-export const SEA = -0.72
-const STEPS = 640
-const HALF_U = 66
-const HALF_D = 72
+/** Ce que perd de rayon un chapitre entouré d'eau. */
+const ISLES: Partial<Record<Theme, number>> = { water: 3.4, abyss: 4 }
+/** Largeur des plages ; ailleurs, la falaise tombe presque droit dans l'eau. */
+const BEACH: Partial<Record<Theme, number>> = {
+  meadow: 1.1,
+  forest: 0.9,
+  water: 1.5,
+  abyss: 0.7,
+  swamp: 0.9,
+  sand: 1.7,
+  sanctuary: 0.7,
+}
+/** Le sable de chaque rivage, blond sauf là où le décor en change. */
+const SHORE: Partial<Record<Theme, string>> = {
+  lava: '#5b5560',
+  crystal: '#b7a0dc',
+  snow: '#dfeaf3',
+  stone: '#dccfae',
+  storm: '#8f98a4',
+  shadow: '#9aa29c',
+  throne: '#dcd3e4',
+}
+
+export const SEA = -1.05
+const FLOOR = -2.1
+const STEPS = 900
+const HALF_U = 48
+const HALF_D = 44
 
 export const toXZ = (u: number, d: number) =>
   [(u + d) * Math.SQRT1_2, (u - d) * Math.SQRT1_2] as const
@@ -225,33 +250,148 @@ function poolAt(i: number, u: number, d: number, edge: number): number {
 }
 const poolLevel = (i: number) => PLATEAU[THEMES[i]] - 0.38
 
+/** Le profil du rivage : `s` va de la terre (négatif) au large. */
+function shore(u: number, d: number, s: number, id: Theme): number {
+  const wide =
+    0.18 +
+    (BEACH[id] ?? 0.25) * smooth(0.36, 0.6, fbm(u * 0.22 + 31, d * 0.22, 2))
+  return s < wide
+    ? mix(SEA + 0.26, SEA - 0.04, Math.max(0, s) / wide)
+    : mix(SEA - 0.04, FLOOR, smooth(wide, wide + 1.3, s))
+}
+
 export function ground(u: number, d: number, r = regionOf(u, d)): number {
   const id = THEMES[r.best]
-  const isle = id === 'water' ? 3.4 : id === 'abyss' ? 4 : 0
-  const coast = r.near + (fbm(u * 0.3 + 3, d * 0.3 + 7, 4) - 0.5) * 7
-  const land = smooth(9.8 - isle, 8.2 - isle, coast)
+  let isle = 0
   let level = 0
   let sum = 0
   r.far.forEach((q, i) => {
     const w = Math.exp((r.near - q) * 1.8)
+    isle += w * (ISLES[THEMES[i]] ?? 0)
     level += w * PLATEAU[THEMES[i]]
     sum += w
   })
+  isle /= sum
   level /= sum
+  // De grandes anses, puis les redans de la roche.
+  const s =
+    r.near -
+    (9 - isle) +
+    (fbm(u * 0.25 + 3, d * 0.25 + 7, 3) - 0.5) * 6 +
+    (fbm(u * 1.15 + 9, d * 1.15, 2) - 0.5) * 0.9
+  const land = smooth(0.06, -0.26, s)
   const steep = ['snow', 'lava', 'storm', 'throne'].includes(id) ? 1.5 : 0.6
   const way = toTrail(u, d)
   const hills = level + (fbm(u * 0.28, d * 0.28 + 20, 4) - 0.45) * steep
   const flat = mix(hills, level * 0.9, smooth(1.5, 0.5, way))
   // Le chemin reste à sec d'un chapitre à l'autre, sauf autour des îles.
-  const ford = isle ? 0 : smooth(1.3, 0.7, way) * smooth(13, 11, r.near)
-  const y = mix(-1.7, Math.max(flat, -0.3), Math.max(land, ford))
+  const ford = ISLES[id] ? 0 : smooth(1.3, 0.7, way) * smooth(13, 11, r.near)
+  const y = mix(shore(u, d, s, id), Math.max(flat, -0.3), Math.max(land, ford))
   const pool = poolAt(r.best, u, d, r.edge) * smooth(0.5, 1.3, way) * land
   return mix(y, poolLevel(r.best) - 0.9, pool)
 }
 
-/** Profondeur où l'eau cache tout à fait le fond, puis où elle s'efface. */
-export const DROP = 0.55
-export const SHELF = 0.92
+/** Distance au rivage où l'eau claire s'efface dans la mer du fond de page. */
+export const OFFING = 5.4
+
+/** Distance au rivage de chaque point sous l'eau, 0 à terre. */
+function offshore(position: Float32Array, rocks: Rock[]): Float32Array {
+  const side = STEPS + 1
+  const at = (k: number): [number, number] => [
+    (((k % side) / STEPS) * 2 - 1) * HALF_U,
+    (1 - (Math.floor(k / side) / STEPS) * 2) * HALF_D,
+  ]
+  const deep = (k: number) => SEA - position[k * 3 + 1]
+  const far = new Float32Array(side * side).fill(99)
+  const from = new Float32Array(side * side * 2)
+  const reach = (k: number, u: number, d: number) => {
+    const [a, b] = at(k)
+    const gap = Math.hypot(a - u, b - d)
+    if (gap < far[k]) {
+      far[k] = gap
+      from[k * 2] = u
+      from[k * 2 + 1] = d
+    }
+  }
+  // Le trait de côte, là où un côté de maille passe sous l'eau…
+  for (let k = 0; k < far.length; k++) {
+    for (const n of [k + 1, k + side]) {
+      if (n >= far.length || (n === k + 1 && n % side === 0)) {
+        continue
+      }
+      const [p, q] = [deep(k), deep(n)]
+      if (p > 0 === q > 0) {
+        continue
+      }
+      const [a, b] = [at(k), at(n)]
+      const t = p / (p - q)
+      const [u, d] = [mix(a[0], b[0], t), mix(a[1], b[1], t)]
+      reach(k, u, d)
+      reach(n, u, d)
+    }
+  }
+  // … puis de proche en proche, deux passes dans chaque sens.
+  const spread = (k: number, n: number) => {
+    if (n >= 0 && n < far.length && far[n] < 90) {
+      reach(k, from[n * 2], from[n * 2 + 1])
+    }
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (let k = 0; k < far.length; k++) {
+      for (const n of [k - 1, k - side, k - side - 1, k - side + 1]) {
+        spread(k, n)
+      }
+    }
+    for (let k = far.length - 1; k >= 0; k--) {
+      for (const n of [k + 1, k + side, k + side + 1, k + side - 1]) {
+        spread(k, n)
+      }
+    }
+  }
+  for (let k = 0; k < far.length; k++) {
+    if (deep(k) <= 0) {
+      far[k] = 0
+    } else if (far[k] < OFFING) {
+      const [u, d] = at(k)
+      for (const r of rocks) {
+        far[k] = Math.min(
+          far[k],
+          Math.max(0, Math.hypot(u - r.u, d - r.d) - r.size * 0.8),
+        )
+      }
+    }
+  }
+  return far
+}
+
+type Rock = { u: number; d: number; size: number; chapter: number }
+
+/** Des écueils au pied des falaises, par petits groupes. */
+function reefs(position: Float32Array): Rock[] {
+  const random = seeded('écueils')
+  const open = offshore(position, [])
+  const side = STEPS + 1
+  const rocks: Rock[] = []
+  for (let k = 0; k < 9000 && rocks.length < 190; k++) {
+    const i = Math.floor(random() * side)
+    const j = Math.floor(random() * side)
+    const gap = open[i * side + j]
+    const u = ((j / STEPS) * 2 - 1) * HALF_U
+    const d = (1 - (i / STEPS) * 2) * HALF_D
+    const size = 0.16 + random() ** 2 * 0.5
+    if (
+      gap < size * 0.5 ||
+      gap > 1.7 ||
+      fbm(u * 0.3 + 60, d * 0.3, 2) < 0.5 ||
+      toTrail(u, d) < 1.2
+    ) {
+      continue
+    }
+    const r = regionOf(u, d)
+    rocks.push({ u, d, size, chapter: r.best })
+  }
+  return rocks
+}
 
 export function terrain() {
   const side = STEPS + 1
@@ -280,12 +420,17 @@ export function terrain() {
 
   const paint = THEMES.map((id) => {
     const t = themeOf(id)
-    return { land: t.land.map(tint), cliff: t.cliff.map(tint) }
+    return {
+      land: t.land.map(tint),
+      cliff: t.cliff.map(tint),
+      shore: tint(SHORE[id] ?? '#ecd7a2'),
+    }
   })
   const color = new Color()
   const other = new Color()
   const dirt = tint('#d9bf8c')
-  const sand = tint('#e8d3a0')
+  const sand = new Color()
+  const wet = tint('#6fb0b4')
   const colors = new Float32Array(count * 3)
   for (let k = 0; k < count; k++) {
     const [x, y, z] = position.subarray(k * 3, k * 3 + 3)
@@ -293,6 +438,7 @@ export function terrain() {
     const { far, near, best } = regions[k]
     const patch = smooth(0.3, 0.7, fbm(u * 0.6, d * 0.6, 3))
     color.setRGB(0, 0, 0)
+    sand.setRGB(0, 0, 0)
     let sum = 0
     far.forEach((q, i) => {
       const w = Math.exp((near - q) * 3.2)
@@ -300,13 +446,19 @@ export function terrain() {
         sum += w
         other.lerpColors(paint[i].land[0], paint[i].land[1], patch)
         color.add(other.multiplyScalar(w))
+        sand.add(other.copy(paint[i].shore).multiplyScalar(w))
       }
     })
     color.multiplyScalar(1 / sum)
-    const strata = Math.sin(y * 11 + fbm(u, d, 2) * 5) * 0.5 + 0.5
+    sand.multiplyScalar(1 / sum)
+    // Des strates franches, plus sombres vers le pied.
+    const strata = smooth(-0.25, 0.25, Math.sin(y * 13 + fbm(u, d, 2) * 6))
     other.lerpColors(paint[best].cliff[0], paint[best].cliff[1], strata)
-    color.lerp(other, smooth(0.84, 0.6, soil.attributes.normal.getY(k)))
-    color.lerp(sand, smooth(0.3, 0.02, y - SEA) * 0.85)
+    other.multiplyScalar(mix(0.72, 1.06, smooth(SEA + 0.2, SEA + 1.1, y)))
+    const upright = soil.attributes.normal.getY(k)
+    color.lerp(other, smooth(0.84, 0.66, upright))
+    color.lerp(sand, smooth(0.36, 0.26, y - SEA) * smooth(0.6, 0.8, upright))
+    color.lerp(wet, smooth(0.1, 0, y - SEA) * 0.45)
     if (y > SEA + 0.05) {
       const way = toTrail(u, d) + (fbm(u * 3, d * 3, 2) - 0.5) * 0.25
       color.lerp(dirt, smooth(0.62, 0.4, way) * 0.95)
@@ -355,12 +507,38 @@ export function terrain() {
       )
     }),
   })).filter((p) => p.geometry.index?.count)
+  const rocks = reefs(position)
+  const gap = offshore(position, rocks)
   // Au large, il n'y a que la mer du fond de page : pas de nappe.
-  const sea = liquid(SEA, (k) => SEA - position[k * 3 + 1] < SHELF)
-  return { soil, sea, pools }
+  const sea = liquid(SEA, (k) => gap[k] < OFFING)
+  sea.setAttribute('depth', new Float32BufferAttribute(gap, 1))
+  return { soil, sea, pools, reefs: stacks(rocks) }
 }
 
 const tint = (c: string) => new Color(c)
+
+/** Les écueils, trois formes par décor, taillés dans la roche du chapitre. */
+function stacks(rocks: Rock[]) {
+  const groves = new Map<string, [number, number, number, number, number][]>()
+  rocks.forEach(({ u, d, size, chapter }, i) => {
+    const key = `${THEMES[chapter]}:${i % 3}`
+    const [x, z] = toXZ(u, d)
+    const list = groves.get(key) ?? []
+    list.push([x, SEA + size * 0.12, z, i * 2.4, size])
+    groves.set(key, list)
+  })
+  return [...groves].map(([key, at]) => {
+    const [id, shape] = key.split(':')
+    const [dark, pale] = themeOf(id as Theme).cliff
+    const tall = [1, 1.5, 0.7][Number(shape)]
+    const geometry = rock(1, Number(shape) + 5, {
+      color: dark,
+      top: pale,
+      size: [1, tall, 1],
+    })
+    return { geometry, at }
+  })
+}
 
 // ── Monuments et végétation ─────────────────────────────────────────────────
 
@@ -455,7 +633,7 @@ export function clouds(): Cloud[] {
           )
         return veiled && j !== i ? [j + 1] : []
       })
-      return { chapter: i + 1, u: cu, d: cd, size: 0.85 + random() * 0.4, hides }
+      return { chapter: i + 1, u: cu, d: cd, size: 0.75 + random() ** 2 * 0.75, hides }
     }),
   )
 }

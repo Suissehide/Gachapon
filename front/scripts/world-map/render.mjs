@@ -107,9 +107,9 @@ await Promise.all([
     await save(page, png, 'sea.webp', 1600, 0.82)
   })(),
   (async () => {
-    for (const n of [1, 2, 3]) {
-      const { page, png } = await shoot(`?cloud=${n}`, 480, 270, 1)
-      await save(page, png, `cloud-${n}.webp`, 480, 0.85)
+    for (const n of [1, 2, 3, 4]) {
+      const { page, png } = await shoot(`?cloud=${n}`, 640, 360, 1)
+      await save(page, png, `cloud-${n}.webp`, 640, 0.88)
     }
   })(),
 ])

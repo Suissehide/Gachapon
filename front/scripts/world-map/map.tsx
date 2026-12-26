@@ -20,7 +20,8 @@ import {
   liquidMaterial,
   sceneTime,
 } from '../../src/components/battle/grid/scenery/materials.ts'
-import { seeded } from '../../src/components/battle/grid/scenery/noise.ts'
+import type { Actor } from '../../src/components/battle/grid/scenery/life.ts'
+import { cumulus } from '../../src/components/battle/grid/scenery/vapour.ts'
 import {
   CENTERS,
   clouds,
@@ -28,8 +29,7 @@ import {
   NODES,
   planting,
   SEA,
-  SHELF,
-  DROP,
+  OFFING,
   terrain,
   THEMES,
 } from './worldgen.ts'
@@ -39,7 +39,7 @@ const cloud = query.get('cloud')
 const W = window.innerWidth
 const H = window.innerHeight
 /** Pixels par unité, et hauteur du sol au centre de l'image. */
-const ZOOM = cloud ? W / 7.4 : W / 100
+const ZOOM = cloud ? W / 5.4 : W / 100
 const [RISE, RUN] = (() => {
   const far = Math.hypot(17, 20, 20)
   return [17 / far, Math.hypot(20, 20) / far]
@@ -87,15 +87,41 @@ function Grove({
 
 const SEA_COLORS = { shallow: '#7fdcdc', deep: '#2a86b8', glint: '#f4ffff' }
 
-/** La mer du rivage : sans crêtes, et effacée au large où le carreau continue. */
+/**
+ * La mer du rivage, selon la distance à la terre : un ourlet d'écume, un lagon,
+ * deux rides qui s'en vont, puis rien, là où le carreau de mer continue.
+ */
 function coastWater(): ShaderMaterial {
   const water = liquidMaterial('water', SEA_COLORS)
-  water.fragmentShader = water.fragmentShader
-    .replace(/float crest = [^;]+;/, 'float crest = 0.0;')
-    .replace(
-      /alpha = [^;]+;/,
-      `alpha = smoothstep(${SHELF.toFixed(2)}, ${DROP.toFixed(2)}, vDepth);`,
-    )
+  water.fragmentShader = `
+    uniform sampler2D uNoise;
+    uniform vec3 uShallow;
+    uniform vec3 uDeep;
+    uniform vec3 uGlint;
+    varying float vDepth;
+    varying vec2 vWorld;
+    void main() {
+      float swell = texture2D(uNoise, vWorld * 0.05).r - 0.5;
+      float fray = texture2D(uNoise, vWorld * 0.16).r - 0.5;
+      float off = max(0.0, vDepth + fray * 0.34 * smoothstep(0.0, 0.4, vDepth));
+      float reach = off + swell * 1.6 * smoothstep(0.3, 2.0, off);
+      vec3 lagoon = mix(uShallow, uGlint, 0.28);
+      vec3 color = mix(lagoon, uShallow, smoothstep(0.35, 0.75, reach));
+      color = mix(color, mix(uShallow, uDeep, 0.42), smoothstep(1.0, 1.75, reach));
+      color = mix(color, uDeep, smoothstep(1.9, 4.2, reach));
+      vec2 bend = vec2(swell + 0.5) * 0.35;
+      float a = texture2D(uNoise, vWorld * 0.075 + bend).b;
+      float b = texture2D(uNoise, vWorld * 0.11 - bend).b;
+      color += uGlint * pow(1.0 - min(a, b), 9.0) * 0.16;
+      float broken = texture2D(uNoise, vWorld * 0.11 + 0.3).r;
+      float near = smoothstep(0.075, 0.045, abs(off - 0.62)) * smoothstep(0.4, 0.47, broken);
+      float away = smoothstep(0.06, 0.035, abs(off - 1.18)) * smoothstep(0.52, 0.58, broken);
+      float foam = smoothstep(0.27, 0.21, off + fray * 0.22);
+      color = mix(color, uGlint, max(foam, max(near * 0.75, away * 0.5)));
+      float alpha = smoothstep(${OFFING.toFixed(1)}, 2.6, vDepth);
+      gl_FragColor = vec4(color, alpha);
+      #include <colorspace_fragment>
+    }`
   return water
 }
 
@@ -171,6 +197,15 @@ function World() {
     <>
       <mesh geometry={land.soil} material={mats.soil} castShadow receiveShadow />
       <mesh geometry={land.sea} material={mats.sea} />
+      {land.reefs.map(({ geometry, at }) => (
+        <Grove
+          key={geometry.uuid}
+          geometry={geometry}
+          material={mats.still}
+          at={at}
+          shadow
+        />
+      ))}
       {land.pools.map(({ id, geometry }) => (
         <mesh
           key={geometry.uuid}
@@ -203,30 +238,37 @@ function World() {
   )
 }
 
-/** Un nuage de quelques boules, sur fond transparent. */
-function Puff({ seed }: { seed: string }) {
-  const balls = useMemo(() => {
-    const random = seeded(`nuage${seed}`)
-    return Array.from({ length: 6 }, (_, i) => {
-      const side = (i - 2.5) / 2.5
-      const r = 1.45 - Math.abs(side) * 0.8 + random() * 0.3
-      return { side: side * 2.2, up: r * 0.75 + random() * 0.3, r }
-    })
-  }, [seed])
-  return balls.map(({ side, up, r }) => (
-    <mesh
-      key={side}
-      position={[side * Math.SQRT1_2, up, side * Math.SQRT1_2]}
-      scale={[r * 1.12, r * 0.86, r * 1.12]}
-    >
-      <icosahedronGeometry args={[1, 12]} />
-      <meshLambertMaterial
-        color="#eef2fa"
-        emissive="#b9c8e6"
-        emissiveIntensity={0.2}
-      />
-    </mesh>
-  ))
+/** Les nuages de l'ascension des tours, un par image, tournés vers la vue. */
+const SHAPES = [3, 7, 11, 14]
+function Cloud({ seed }: { seed: number }) {
+  const actors = useMemo(
+    (): Actor[] => [
+      {
+        id: 'cloud',
+        count: 1,
+        puff: true,
+        parts: [
+          {
+            geometry: cumulus(seed, {
+              color: '#d5e6f2',
+              top: '#ffffff',
+              glow: 0.14,
+            }),
+          },
+        ],
+        pose: (_, __, out) => {
+          out.x = out.z = 0
+          out.y = 0.55
+        },
+      },
+    ],
+    [seed],
+  )
+  return (
+    <group rotation-y={-Math.PI / 4}>
+      <Actors actors={actors} />
+    </group>
+  )
 }
 
 sceneTime.value = 3
@@ -276,7 +318,7 @@ if (root) {
         shadow-camera-far={200}
         shadow-normalBias={0.05}
       />
-      {cloud ? <Puff seed={cloud} /> : query.has('sea') ? <SeaTile /> : <World />}
+      {cloud ? <Cloud seed={SHAPES[Number(cloud) - 1]} /> : query.has('sea') ? <SeaTile /> : <World />}
     </Canvas>,
   )
 }
