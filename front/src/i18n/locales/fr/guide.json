@@ -36,6 +36,7 @@
     "recompenses": "Récompenses",
     "classements": "Classements",
     "collection": "Collection",
+    "cosmetiques": "Machines & dos de cartes",
     "equipes": "Équipes",
     "raid": "Raid d'équipe",
     "duels": "Duels & paris",
@@ -83,7 +84,7 @@
     "tokens": {
       "intro": "Chaque tirage coûte un <strong>jeton</strong>. Ils se rechargent en continu, même quand tu n'es pas connecté.",
       "list": {
-        "i1": "Ton stock a un <strong>plafond</strong>. Au-delà, les jetons régénérés sont perdus, sauf avec la compétence <strong>Trop-plein</strong>, qui les convertit en poussière.",
+        "i1": "Ton stock a un <strong>plafond</strong> : 20 jetons au départ, avec un nouveau jeton par heure. Au-delà, les jetons régénérés sont perdus, sauf avec la compétence <strong>Trop-plein</strong>, qui les convertit en poussière.",
         "i2": "La barre du haut affiche ton solde et le temps avant le prochain jeton."
       },
       "info": "Autres sources de jetons : les <strong>packs de jetons</strong> de la boutique (payés en or), les commandes, les quêtes, la chaîne de connexion, les paliers de niveau, le raid, le monstre errant et le coffre de retour. Plusieurs compétences et le bonus d'équipe Flux de jetons accélèrent la régénération ou relèvent le plafond.",
@@ -95,9 +96,10 @@
         "i1": "Tu peux tirer à l'unité ou par dix avec <pill>Tirage x10</pill>.",
         "i2": "Le résultat indique la carte, sa variante et si elle est nouvelle pour toi.",
         "i3": "Ton compteur de <strong>pitié</strong> avance à chaque tirage (voir plus bas).",
-        "i4": "Avec la flèche du bouton Tirer, tu choisis le jeton à utiliser : <strong>classique</strong> (tous les éléments), <strong>élémentaire</strong> (une carte de l'élément choisi), <strong>Constellation</strong> (parmi 15 cartes renouvelées chaque lundi) ou <strong>astral</strong> (une carte Lumière ou Ténèbres)."
+        "i4": "Avec la flèche du bouton Tirer, tu choisis le jeton à utiliser : <strong>classique</strong> (tous les éléments), <strong>élémentaire</strong> (une carte de l'élément choisi), <strong>Constellation</strong> (parmi 15 cartes renouvelées chaque lundi) ou <strong>astral</strong> (une carte Lumière ou Ténèbres).",
+        "i5": "Les cartes se retournent toutes seules, et chaque rareté a sa propre révélation. Un clic à côté accélère, un clic sur une carte la fait passer devant les autres."
       },
-      "skills": "Plusieurs compétences agissent sur le tirage : elles augmentent les chances <rare>RARE</rare> <epic>EPIC</epic> <legendary>LEGENDARY</legendary> et celles des variantes, donnent une chance de <strong>tirage gratuit</strong>, ou déclenchent une <strong>boule dorée</strong> qui force une rareté minimale. <strong>Vœu exaucé</strong> peut remplacer la carte tirée par une carte de ton vœu, de même rareté.",
+      "skills": "Plusieurs compétences agissent sur le tirage : elles augmentent les chances <rare>RARE</rare> <epic>EPIC</epic> <legendary>LEGENDARY</legendary> et celles des variantes, donnent une chance de <strong>tirage gratuit</strong> (il faut quand même avoir le jeton en stock), ou déclenchent une <strong>boule dorée</strong> qui force une rareté minimale. <strong>Vœu exaucé</strong> peut remplacer la carte tirée par une carte de ton vœu, de même rareté.",
       "info": "La boutique vend aussi des <strong>boosts</strong> : pendant 30 tirages, ils triplent les chances d'une rareté (Rare+ pour les RARE, Épique pour les EPIC). Ils s'achètent aussi depuis la page Tirage."
     },
     "rarete": {
@@ -144,11 +146,15 @@
         },
         "i3": {
           "title": "Packs & boosts",
-          "text": "Les <strong>packs d'énergie</strong> se paient en poussière, en nombre limité par jour, et peuvent faire dépasser ton plafond d'énergie. Les <strong>boosts</strong>, en poussière, triplent les chances d'une rareté pendant 30 tirages. Il y a aussi des cosmétiques."
+          "text": "Les <strong>packs d'énergie</strong> se paient en poussière, en nombre limité par jour, et peuvent faire dépasser ton plafond d'énergie. Les <strong>boosts</strong>, en poussière, triplent les chances d'une rareté pendant 30 tirages."
         },
         "i4": {
           "title": "Jetons",
           "text": "Les <strong>jetons classiques</strong> se paient en or. Les jetons <strong>élémentaires</strong>, <strong>Constellation</strong> et <strong>astraux</strong> se paient en poussière, à l'unité ou par lot de 10 avec remise, en stock limité. Pour Constellation, tu vois la sélection de la semaine et celle de la suivante : la capsule tire dans la sélection active au moment où tu l'ouvres."
+        },
+        "i5": {
+          "title": "Machines & dos de cartes",
+          "text": "Purement visuels. Les <strong>machines</strong> de tirage sont dans l'onglet Jetons, les <strong>dos de cartes</strong> dans l'onglet Cartes, payés en or ou en poussière selon l'article."
         }
       }
     },
@@ -213,14 +219,15 @@
       "info": "Pour la refonte du combat, chaque joueur inscrit a reçu un <strong>prestige offert</strong>, sans condition de niveau ni de campagne : il s'utilise quand tu veux depuis ton profil."
     },
     "campagne": {
-      "intro": "La <strong>campagne</strong> compte vingt chapitres (Plaines, Forêt des Murmures, Cendres, Océan, Cristaux, Volcan, Toundra, Abysses, Marais, Désert, Ruines, Cimes, Tempête, Citadelle, Faille, Néant, Éclipse, Sanctuaire, Nécropole, Trône du Chaos) de 10 étapes chacun, de plus en plus difficiles.",
+      "intro": "La <strong>campagne</strong> compte vingt chapitres (Plaines, Forêt des Murmures, Cendres, Océan, Cristaux, Volcan, Toundra, Abysses, Marais, Désert, Ruines, Cimes, Tempête, Citadelle, Faille, Néant, Éclipse, Sanctuaire, Nécropole, Trône du Chaos) de 10 étapes chacun, de plus en plus difficiles. Chaque chapitre a sa région sur la <strong>carte du monde</strong> : clique dessus pour ouvrir son sentier et ses dix étapes.",
       "list": {
         "i1": "Tu combats avec une équipe de <strong>cinq cartes au plus</strong>, que tu places sur les cases de ton camp dans l'éditeur d'équipe. Un boss de chapitre se bat avec <strong>deux totems</strong> qui le renforcent.",
         "i2": "L'écran de <strong>préparation</strong> montre les adversaires, les récompenses, le coût en énergie et un verdict : <pill>Avantage</pill> <pill>Équilibré</pill> <pill>Risqué</pill>.",
         "i3": "Le combat se joue tout seul, en temps réel : tes cartes avancent et frappent à leur portée, et la vitesse (VIT) rapproche leurs attaques. Chaque carte lance son <strong>sort</strong> quand sa jauge d'énergie est pleine ; la jauge monte quand la carte frappe et quand elle encaisse. Un combat dure 90 secondes au plus : si le temps s'écoule, c'est une <strong>défaite</strong>, et l'énergie du combat est quand même dépensée.",
         "i4": "Chaque carte a huit stats : PV, ATQ, DEF, VIT, chance et dégâts critiques, pénétration d'armure et vol de vie. S'y ajoutent son archétype, qui donne son rôle et sa portée, son sort, son élément et son équipement. Le sort se lit sur la fiche de la carte.",
         "i5": "Tu as une équipe séparée pour la campagne, chacune des quatre tours et le raid. Un mode que tu n'as pas configuré reprend ton équipe de campagne.",
-        "i6": "Quelques règles valent pour tous les sorts : après un étourdissement ou un gel, une unité est <strong>immunisée 3 secondes</strong> contre le suivant ; une cible porte au plus <strong>3 effets de dégâts continus</strong> à la fois ; une carte ne reçoit de l'énergie d'un allié qu'<strong>une fois entre deux de ses sorts</strong> ; et une carte tombée n'est relevée qu'<strong>une fois par combat</strong>."
+        "i6": "Quelques règles valent pour tous les sorts : après un étourdissement ou un gel, une unité est <strong>immunisée 3 secondes</strong> contre le suivant ; une cible porte au plus <strong>3 effets de dégâts continus</strong> à la fois ; une carte ne reçoit de l'énergie d'un allié qu'<strong>une fois entre deux de ses sorts</strong> ; et une carte tombée n'est relevée qu'<strong>une fois par combat</strong>.",
+        "i7": "L'image saccade ? Les <strong>décors 3D</strong> se règlent dans les Paramètres, pour chaque appareil : Auto, Belle ou Légère."
       },
       "firstClear": "Le <strong>premier passage</strong> d'une étape donne des récompenses garanties (or, poussière, XP, parfois une pièce d'équipement ou une carte). Rejouer une étape déjà gagnée rapporte de l'or, de l'XP et <strong>un seul lot</strong> tiré au hasard : une pièce d'équipement (60 %), de la poussière (30 %) ou de l'énergie (10 %).",
       "info": "Sur une étape déjà gagnée, <strong>Combat multiple</strong> enchaîne plusieurs combats d'un coup (×1 ou ×5), contre l'énergie correspondante. Chacun de ces combats rapporte moitié moins d'XP qu'un combat lancé seul."
@@ -246,7 +253,7 @@
       "tip": "Le guide des éléments s'ouvre depuis l'en-tête de la campagne et des tours, et la collection se filtre par élément."
     },
     "tours": {
-      "intro": "Il y a quatre <strong>tours</strong>, une par élément : Braise (feu), Prisme (eau), Sève (nature) et Monolithe (terre). Chacune a 20 étages, qui se débloquent dans l'ordre.",
+      "intro": "Il y a quatre <strong>tours</strong>, une par élément : Braise (feu), Prisme (eau), Sève (nature) et Monolithe (terre). Chacune a 20 étages, qui se débloquent dans l'ordre. Tu la gravis de bas en haut, un palier par étage.",
       "list": {
         "i1": "Chaque tour lâche un type d'équipement que la campagne ne donne pas : Gants (Braise), Bottes (Prisme), Amulette (Sève), Ceinture (Monolithe).",
         "i2": "Le premier passage d'un étage donne une pièce. En farm, chaque victoire donne un seul lot : une pièce le plus souvent, sinon de la poussière ou de l'énergie. Plus l'étage est haut, meilleure est la rareté des pièces. En farm, les tours rapportent plus de poussière que les étapes de campagne de même difficulté.",
@@ -356,6 +363,17 @@
         "i4": "Ton profil, avec ta collection, est visible par les autres joueurs."
       }
     },
+    "cosmetiques": {
+      "intro": "Deux choses à collectionner en plus des cartes. Elles changent ce que tu vois pendant tes tirages, <strong>jamais tes chances</strong>, et tu les gardes au prestige.",
+      "list": {
+        "i1": "Les <strong>machines</strong> se choisissent avec le bouton Machines de la page Tirage. Le Gashapon est à tout le monde ; huit autres se débloquent.",
+        "i2": "En boutique : Station, Diner, Pince et Serre toute l'année, et la machine Noël du 1er décembre au 6 janvier.",
+        "i3": "En jouant : le Chat avec 150 cartes différentes, la Borne d'arcade en terminant le chapitre 10, l'Horlogerie au premier prestige.",
+        "i4": "Les <strong>dos de cartes</strong> se choisissent sur la page Dos de cartes, dans le menu Collection. Le Trèfle est le dos de base ; 48 autres se débloquent, 9 en boutique et 39 en jouant.",
+        "i5": "Un dos se gagne par set complet, au sommet de chaque tour, puis avec le prestige, la chaîne de connexion, les commandes, le raid, les légendaires… La page indique la condition de chacun et où tu en es."
+      },
+      "tip": "Les dos les plus rares demandent des mois : prestige 3, 100 jours de chaîne, 10 000 tirages ou toutes les cartes du jeu."
+    },
     "equipes": {
       "intro": "Une <strong>équipe</strong> regroupe des joueurs qui progressent ensemble. Crée-la ou rejoins-en une depuis la page <teamLink>Équipes</teamLink> ; tu peux faire partie de trois équipes au maximum.",
       "list": {
@@ -391,7 +409,7 @@
         },
         "i2": {
           "title": "Paris",
-          "text": "Tu mises de la poussière sur les prochains tirages d'un coéquipier : sortira-t-il au moins une carte d'une rareté donnée ? La cote s'affiche avant de valider, et d'autres coéquipiers peuvent renchérir de ton côté ou contre toi, ce qui la fait bouger. La maison prélève une commission. Si la cible ne tire rien avant l'échéance, les mises sont remboursées."
+          "text": "Tu mises de la poussière sur les prochains tirages d'un coéquipier : sortira-t-il au moins une carte d'une rareté donnée ? La cote s'affiche avant de valider, et d'autres coéquipiers peuvent renchérir de ton côté ou contre toi, ce qui la fait bouger. Si l'échéance tombe avant la fin des tirages prévus, un « non » gagnant est payé sur les tirages réellement faits. La maison prélève une commission. Si la cible ne tire rien avant l'échéance, les mises sont remboursées."
         }
       }
     },

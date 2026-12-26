@@ -29,7 +29,11 @@ src/
   routes/      routes TanStack Router (générées dans routeTree.gen.ts)
   components/
     ui/        primitives réutilisables (Button, Popup, Sheet, …) — toujours partir d'ici
-    machine/   machines 3D (gashapon, claw) + animations de reveal
+    machine/   machines 3D, ouverture des capsules et révélation des cartes
+    battle/    combat : plateau, décors 3D (grid/scenery) et unités (grid/combat)
+    campaign/  carte du monde et sentier de chaque chapitre
+    tower/     ascension des tours
+    alchemy/   chaudron 3D et transmutations
   styles/      tokens (_colors.css), thème Tailwind (_globals.css)
 ```
 

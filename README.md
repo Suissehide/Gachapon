@@ -1,6 +1,6 @@
 # Gachapon
 
-Application web de Gachapon multijoueur. Joue à la machine à pince 3D et construis ta collection.
+Application web de Gachapon multijoueur. Tire des capsules dans des machines en 3D, construis ta collection et fais combattre tes cartes.
 
 ## Stack
 
@@ -92,6 +92,19 @@ Gachapon/
 | `npm run prisma:studio`        | Interface visuelle Prisma            |
 | `npm run db:seed`              | Peupler la base de données           |
 
+Scripts d'équilibrage et d'images, à lancer depuis `back/` (aucune base requise) :
+
+| Script                                   | Rôle                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| `npx tsx scripts/progression-sim.ts`     | Simule la progression de joueurs sur plusieurs mois               |
+| `npx tsx scripts/progression-meta.ts`    | Compare les sets (`sets`) ou les cartes (`cartes`) à puissance égale |
+| `npx tsx scripts/grid-fit-content.ts`    | Recalibre les ennemis après un changement de combat               |
+| `python3 scripts/cards-webp.py`          | Produit les formats web des cartes                                |
+| `python3 scripts/cards-cutout.py`        | Détoure les personnages affichés en combat                        |
+
+L'image du continent de la campagne se refait avec `front/scripts/world-map/render.mjs`
+quand un décor ou l'ordre des chapitres change.
+
 ### Frontend (`cd front`)
 
 | Commande            | Description                        |
@@ -99,6 +112,8 @@ Gachapon/
 | `npm run dev`       | Serveur de développement Vite      |
 | `npm run build`     | Build de production                |
 | `npm run lint`      | Linting Biome                      |
+| `npm test`          | Tests Vitest (logique pure)        |
+| `npm run check:i18n`| Parité et clés fr/en               |
 | `npm run preview`   | Prévisualiser le build de prod     |
 
 ## Commandes Claude Code (`.claude/commands/`)
@@ -107,7 +122,7 @@ Slash commands custom du projet, appelées à la demande dans Claude Code :
 
 | Commande     | Description                                                                                     |
 | ------------ | ----------------------------------------------------------------------------------------------- |
-| `/changelog` | Met à jour la page changelog joueur (`front/src/routes/changelog.tsx`) à partir des commits git depuis la dernière synchro. Accepte une note optionnelle (ex. `/changelog nouvelle version 1.5`). |
+| `/changelog` | Met à jour le changelog joueur (`front/src/components/changelog/ChangelogTimeline.tsx` et les `changelog.json` fr/en) à partir des commits git depuis la dernière synchro. Accepte une note optionnelle (ex. `/changelog nouvelle version 1.5`). |
 
 ## Variables d'environnement
 
@@ -191,11 +206,8 @@ celle du `DATABASE_URL` du conteneur, donc bien la prod.
 **Attention : `prisma db seed` est destructeur.** `back/prisma/seed.ts`
 commence par vider les tables de la base (`user.deleteMany()` en tête, avec
 effet de cascade sur les cartes, l'équipement, la progression, etc. — voir le
-bloc `$transaction` en haut du fichier). Ça n'est acceptable ici **que**
-parce qu'à ce jour la base de production ne contient encore aucun joueur
-réel : relancer cette commande sur un environnement qui a de vrais comptes
-effacerait tout leur historique. Dès qu'un compte joueur réel existe en
-production, cette commande **ne doit plus jamais être relancée telle
-quelle** — toute mise à jour de contenu (nouvelles tours, nouvel équipement,
-nouvelles quêtes…) devra passer par un chemin non destructif (upsert par clé
-plutôt que delete-then-create), pas par `prisma db seed`.
+bloc `$transaction` en haut du fichier). Elle ne sert **que** sur un
+environnement neuf : la production a de vrais joueurs, **ne jamais l'y
+relancer**, tout leur historique serait effacé. Une mise à jour de contenu
+(tours, équipement, boutique, réglages d'économie…) passe par une migration de
+données, appliquée au déploiement.

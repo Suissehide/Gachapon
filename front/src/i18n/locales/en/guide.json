@@ -36,6 +36,7 @@
     "recompenses": "Rewards",
     "classements": "Leaderboards",
     "collection": "Collection",
+    "cosmetiques": "Machines & card backs",
     "equipes": "Teams",
     "raid": "Team raid",
     "duels": "Duels & bets",
@@ -83,7 +84,7 @@
     "tokens": {
       "intro": "Every pull costs a <strong>token</strong>. They refill continuously, even while you're offline.",
       "list": {
-        "i1": "Your stock has a <strong>cap</strong>. Tokens regenerated past it are lost, unless you have the <strong>Overflow</strong> skill, which turns them into dust.",
+        "i1": "Your stock has a <strong>cap</strong>: 20 tokens to begin with, with one new token per hour. Tokens regenerated past it are lost, unless you have the <strong>Overflow</strong> skill, which turns them into dust.",
         "i2": "The top bar shows your balance and the time until the next token."
       },
       "info": "Other ways to get tokens: <strong>token packs</strong> in the shop (paid in gold), orders, quests, the login streak, level milestones, the raid, the wandering monster and the welcome-back chest. Several skills and the Token flow team bonus speed up regeneration or raise the cap.",
@@ -95,9 +96,10 @@
         "i1": "You can pull one at a time, or ten at once with <pill>Pull x10</pill>.",
         "i2": "The result shows the card, its variant, and whether it's new to you.",
         "i3": "Your <strong>pity</strong> counter goes up with every pull (see below).",
-        "i4": "The arrow on the Pull button lets you pick which token to use: <strong>classic</strong> (all elements), <strong>elemental</strong> (a card of the chosen element), <strong>Constellation</strong> (from 15 cards refreshed every Monday) or <strong>astral</strong> (a Light or Dark card)."
+        "i4": "The arrow on the Pull button lets you pick which token to use: <strong>classic</strong> (all elements), <strong>elemental</strong> (a card of the chosen element), <strong>Constellation</strong> (from 15 cards refreshed every Monday) or <strong>astral</strong> (a Light or Dark card).",
+        "i5": "Cards flip by themselves, and each rarity has its own reveal. Click beside them to speed things up, or click a card to move it ahead of the others."
       },
-      "skills": "Several skills affect pulls: they raise the odds of <rare>RARE</rare> <epic>EPIC</epic> <legendary>LEGENDARY</legendary> cards and of variants, give a chance of a <strong>free pull</strong>, or trigger a <strong>golden ball</strong> that forces a minimum rarity. <strong>Wish Granted</strong> can swap the card you pulled for one from your wishlist, of the same rarity.",
+      "skills": "Several skills affect pulls: they raise the odds of <rare>RARE</rare> <epic>EPIC</epic> <legendary>LEGENDARY</legendary> cards and of variants, give a chance of a <strong>free pull</strong> (you still need the token in stock), or trigger a <strong>golden ball</strong> that forces a minimum rarity. <strong>Wish Granted</strong> can swap the card you pulled for one from your wishlist, of the same rarity.",
       "info": "The shop also sells <strong>boosts</strong>: for 30 pulls, they triple the odds of one rarity (Rare+ for RARE, Epic for EPIC). You can also buy them from the Pull page."
     },
     "rarete": {
@@ -144,11 +146,15 @@
         },
         "i3": {
           "title": "Packs & boosts",
-          "text": "<strong>Energy packs</strong> cost dust, are limited per day, and can take your energy past its cap. <strong>Boosts</strong>, paid in dust, triple the odds of one rarity for 30 pulls. There are cosmetics too."
+          "text": "<strong>Energy packs</strong> cost dust, are limited per day, and can take your energy past its cap. <strong>Boosts</strong>, paid in dust, triple the odds of one rarity for 30 pulls."
         },
         "i4": {
           "title": "Tokens",
           "text": "<strong>Classic tokens</strong> cost gold. <strong>Elemental</strong>, <strong>Constellation</strong> and <strong>astral</strong> tokens cost dust, one at a time or in bundles of 10 at a discount, with limited stock. For Constellation, you see this week's selection and next week's: the capsule draws from the selection active when you open it."
+        },
+        "i5": {
+          "title": "Machines & card backs",
+          "text": "Purely visual. Pull <strong>machines</strong> are in the Tokens tab, <strong>card backs</strong> in the Cards tab, paid in gold or dust depending on the item."
         }
       }
     },
@@ -213,14 +219,15 @@
       "info": "For the combat redesign, every registered player got a <strong>free prestige</strong>, with no level or campaign requirement: use it whenever you want from your profile."
     },
     "campagne": {
-      "intro": "The <strong>campaign</strong> has twenty chapters (Plains, Whispering Forest, Ashes, Ocean, Crystals, Volcano, Tundra, Abyss, Marsh, Desert, Ruins, Peaks, Storm, Citadel, Rift, Void, Eclipse, Sanctum, Necropolis, Throne of Chaos), each with 10 stages that get harder as you go.",
+      "intro": "The <strong>campaign</strong> has twenty chapters (Plains, Whispering Forest, Ashes, Ocean, Crystals, Volcano, Tundra, Abyss, Marsh, Desert, Ruins, Peaks, Storm, Citadel, Rift, Void, Eclipse, Sanctum, Necropolis, Throne of Chaos), each with 10 stages that get harder as you go. Each chapter has its region on the <strong>world map</strong>: click it to open its trail and its ten stages.",
       "list": {
         "i1": "You fight with a team of <strong>up to five cards</strong>, which you place on the tiles of your side in the team editor. A chapter boss fights alongside <strong>two totems</strong> that strengthen it.",
         "i2": "The <strong>preparation</strong> screen shows the enemies, the rewards, the energy cost and a verdict: <pill>Advantage</pill> <pill>Balanced</pill> <pill>Risky</pill>.",
         "i3": "Battles play out on their own, in real time: your cards move in and strike within their range, and speed (SPD) shortens the time between their attacks. Each card casts its <strong>spell</strong> when its energy gauge is full; the gauge fills when the card strikes and when it takes hits. A battle lasts 90 seconds at most: if time runs out, it's a <strong>defeat</strong>, and the battle's energy is spent anyway.",
         "i4": "Each card has eight stats: HP, ATK, DEF, SPD, crit rate, crit damage, armor penetration and lifesteal. On top of that come its archetype, which sets its role and range, its spell, its element and its equipment. The spell is described on the card's sheet.",
         "i5": "You have a separate team for the campaign, each of the four towers and the raid. Any mode you haven't set up uses your campaign team.",
-        "i6": "A few rules apply to every spell: after a stun or a freeze, a unit is <strong>immune for 3 seconds</strong> to the next one; a target carries at most <strong>3 damage-over-time effects</strong> at once; a card receives energy from an ally only <strong>once between two of its own spells</strong>; and a fallen card is revived only <strong>once per battle</strong>."
+        "i6": "A few rules apply to every spell: after a stun or a freeze, a unit is <strong>immune for 3 seconds</strong> to the next one; a target carries at most <strong>3 damage-over-time effects</strong> at once; a card receives energy from an ally only <strong>once between two of its own spells</strong>; and a fallen card is revived only <strong>once per battle</strong>.",
+        "i7": "Is the image stuttering? <strong>3D scenery</strong> can be set in Settings, for each device: Auto, High or Light."
       },
       "firstClear": "Your <strong>first clear</strong> of a stage gives guaranteed rewards (gold, dust, XP, sometimes a piece of equipment or a card). Replaying a stage you've already won gives gold, XP and <strong>a single lot</strong> drawn at random: a piece of equipment (60%), dust (30%) or energy (10%).",
       "info": "On a stage you've already won, <strong>Multiple battle</strong> chains several fights at once (×1 or ×5) for the matching energy. Each of those fights gives half the XP of a single fight."
@@ -246,7 +253,7 @@
       "tip": "The element guide opens from the campaign and tower headers, and the collection can be filtered by element."
     },
     "tours": {
-      "intro": "There are four <strong>towers</strong>, one per element: Ember (fire), Prism (water), Sap (nature) and Monolith (earth). Each has 20 floors that unlock in order.",
+      "intro": "There are four <strong>towers</strong>, one per element: Ember (fire), Prism (water), Sap (nature) and Monolith (earth). Each has 20 floors that unlock in order. You climb it from bottom to top, one ledge per floor.",
       "list": {
         "i1": "Each tower drops one type of equipment the campaign doesn't: Gloves (Ember), Boots (Prism), Amulet (Sap), Belt (Monolith).",
         "i2": "Your first clear of a floor gives a piece. When farming, each win gives a single lot: usually a piece, otherwise dust or energy. The higher the floor, the better the rarity of the pieces. When farming, towers pay more dust than campaign stages of the same difficulty.",
@@ -356,6 +363,17 @@
         "i4": "Your profile, collection included, is visible to other players."
       }
     },
+    "cosmetiques": {
+      "intro": "Two things to collect besides cards. They change what you see during your pulls, <strong>never your odds</strong>, and you keep them through prestige.",
+      "list": {
+        "i1": "Pick your <strong>machine</strong> with the Machines button on the Pull page. Everyone has the Gashapon; eight others can be unlocked.",
+        "i2": "In the shop: Station, Diner, Claw and Greenhouse all year round, and the Christmas machine from December 1 to January 6.",
+        "i3": "By playing: the Cat with 150 different cards, the Arcade cabinet by clearing chapter 10, the Clockwork with your first prestige.",
+        "i4": "Pick your <strong>card back</strong> on the Card backs page, in the Collection menu. The Clover is the base back; 48 others can be unlocked, 9 in the shop and 39 by playing.",
+        "i5": "You earn a back for each complete set and at the top of each tower, then through prestige, the login streak, orders, the raid, legendaries… The page shows what each one requires and how far along you are."
+      },
+      "tip": "The rarest backs take months: prestige 3, a 100-day streak, 10,000 pulls or every card in the game."
+    },
     "equipes": {
       "intro": "A <strong>team</strong> is a group of players who progress together. Create one or join one from the <teamLink>Teams</teamLink> page; you can be in up to three teams.",
       "list": {
@@ -391,7 +409,7 @@
         },
         "i2": {
           "title": "Bets",
-          "text": "You stake dust on a teammate's next pulls: will they get at least one card of a given rarity? The odds are shown before you confirm, and other teammates can raise on your side or against you, which moves them. The house takes a cut. If the target doesn't pull before the deadline, stakes are refunded."
+          "text": "You stake dust on a teammate's next pulls: will they get at least one card of a given rarity? The odds are shown before you confirm, and other teammates can raise on your side or against you, which moves them. If the deadline comes before all the planned pulls are made, a winning “no” is paid on the pulls actually made. The house takes a cut. If the target doesn't pull before the deadline, stakes are refunded."
         }
       }
     },
