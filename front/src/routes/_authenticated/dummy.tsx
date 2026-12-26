@@ -7,6 +7,7 @@ import type { DummySpec } from '../../api/combat.api.ts'
 import { TeamDock } from '../../components/battle/TeamDock.tsx'
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PageShell } from '../../components/shared/PageShell.tsx'
+import { monsterFrame } from '../../components/shared/tcg-card/monsterFrame.ts'
 import { TcgCardFace } from '../../components/shared/tcg-card/TcgCardFace.tsx'
 import { TeamEditorPopup } from '../../components/team/TeamEditorPopup.tsx'
 import { Button } from '../../components/ui/button.tsx'
@@ -180,7 +181,7 @@ function DummyPortrait({ element }: { element: CardElement | null }) {
   return (
     <div className="relative aspect-[2/3] w-[62px] shrink-0">
       <TcgCardFace
-        rarity="COMMON"
+        rarity={monsterFrame()}
         name=""
         setName=""
         imageUrl={null}

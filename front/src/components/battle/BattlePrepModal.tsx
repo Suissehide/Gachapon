@@ -9,11 +9,11 @@ import type { CardElement } from '../../constants/card.constant.ts'
 import { currentLocale } from '../../i18n/index.ts'
 import { formatNumber, formatPct } from '../../libs/utils.ts'
 import { computePower } from '../../utils/cardStats.ts'
+import { monsterFrame } from '../shared/tcg-card/monsterFrame.ts'
 import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button, type ButtonProps } from '../ui/button.tsx'
 import { PopupBody, PopupFooter, PopupHeader } from '../ui/popup.tsx'
 import { BoardNote } from './BoardTag.tsx'
-import { monsterRarity } from './grid/replay.ts'
 
 function fmt(n: number): string {
   return formatNumber(n, currentLocale())
@@ -303,7 +303,7 @@ export function EnemyCard({
   return (
     <div className={`relative aspect-[2/3] ${width}`}>
       <TcgCardFace
-        rarity={monsterRarity(boss)}
+        rarity={monsterFrame(boss)}
         name=""
         setName=""
         imageUrl={imageUrl}

@@ -1,6 +1,7 @@
 // Lecteur du journal du moteur sur grille. Le combat est calculé par le
 // serveur ; ici on ne fait que le rejouer, pas à pas, sur l'état que la scène
 // affiche.
+
 import type {
   GridBoard,
   GridCell,
@@ -11,6 +12,7 @@ import type {
   CardArchetype,
   CardElement,
 } from '../../../constants/card.constant.ts'
+import { monsterFrame } from '../../shared/tcg-card/monsterFrame.ts'
 import type { CardStats } from '../../shared/tcg-card/TcgCardFace.tsx'
 
 export type Side = 'A' | 'B'
@@ -161,9 +163,6 @@ export function makeFighter(unit: Unit, side: Side, at: Cell): Fighter {
   }
 }
 
-/** Un monstre n'a pas de rareté : son cadre dit seulement s'il est un boss. */
-export const monsterRarity = (boss?: boolean) => (boss ? 'LEGENDARY' : 'EPIC')
-
 /** Une unité du serveur, telle que la scène l'affiche au début du combat. */
 function toFighter(u: GridUnit, side: Side): Fighter {
   const spellCost = u.spell?.cost ?? 100
@@ -173,7 +172,7 @@ function toFighter(u: GridUnit, side: Side): Fighter {
         id: u.id,
         name: u.name ?? '',
         imageUrl: u.imageUrl ?? null,
-        rarity: u.rarity ?? monsterRarity(u.boss),
+        rarity: u.rarity ?? monsterFrame(u.boss),
         element: u.element as CardElement | null,
         archetype: u.archetype ?? 'BALANCED',
         level: u.level ?? undefined,

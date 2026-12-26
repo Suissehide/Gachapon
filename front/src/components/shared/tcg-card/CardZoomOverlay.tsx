@@ -17,6 +17,7 @@
 // `interactive` et `showAura` ne s'allument QUE dans cette vue : sur une
 // grille, une dizaine de cartes qui suivent le curseur coûterait cher pour
 // rien.
+
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
@@ -28,6 +29,7 @@ import i18n from '../../../i18n/index.ts'
 import { Button } from '../../ui/button.tsx'
 import { CardDisplay } from './CardDisplay.tsx'
 import { getRarityTone } from './config.ts'
+import { isMonsterFrame } from './monsterFrame.ts'
 
 // Nommé `_FR` par cohérence avec `RARITY_LABEL_FR` (libs/rarity.ts), lu dans
 // la langue courante — sûr au chargement du module car `useLocale().switchTo`
@@ -182,12 +184,14 @@ export function CardZoomOverlay({
         {/* Badges dessinés pour un fond SOMBRE : le `Badge` de `ui/` est
             calibré pour les surfaces claires et s'y perdrait. */}
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <span
-            className="rounded-full px-3 py-0.5 text-[11px] font-black uppercase tracking-widest text-white"
-            style={{ backgroundColor: tone.hex }}
-          >
-            {tone.label}
-          </span>
+          {!isMonsterFrame(card.rarity) && (
+            <span
+              className="rounded-full px-3 py-0.5 text-[11px] font-black uppercase tracking-widest text-white"
+              style={{ backgroundColor: tone.hex }}
+            >
+              {tone.label}
+            </span>
+          )}
           {variantLabel && (
             <span className="rounded-full border border-white/25 bg-white/10 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-white/90">
               {variantLabel}
