@@ -1,6 +1,13 @@
 /** Un point du plateau, au sol : [x, z]. */
 export type Point = [number, number]
 
+const SQ3 = Math.sqrt(3)
+/** Le centre d'une case de l'écran, dans le monde. */
+export const cellWorld = ({ c, r }: { c: number; r: number }): Point => [
+  c * 1.5 - 4.5,
+  (r + (c % 2 ? 0.5 : 0) - 3.5) * SQ3,
+]
+
 /** En deçà, une étape du trajet est tenue pour atteinte. */
 const REACHED = 0.3
 /** Demi-largeur d'un rocher, vue par un tir. */

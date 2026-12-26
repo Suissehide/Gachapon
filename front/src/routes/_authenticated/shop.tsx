@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import {
   CardBackGrid,
@@ -53,7 +53,7 @@ const TABS = ['tokens', 'cards', 'energy'] as const
 type ShopTab = (typeof TABS)[number]
 
 export const Route = createFileRoute('/_authenticated/shop')({
-  validateSearch: z.object({ tab: z.enum(TABS).optional() }),
+  validateSearch: z.object({ tab: z.optional(z.enum(TABS)) }),
   component: ShopPage,
 })
 

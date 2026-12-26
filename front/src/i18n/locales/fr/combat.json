@@ -100,14 +100,9 @@
     "chapterFallback": "Chapitre {{n}}",
     "loading": "Chargement de la campagne…",
     "loadError": "Erreur de chargement de la campagne.",
-    "subtitle": "Progresse à travers les chapitres pour débloquer drops et puissance",
     "understandElements": "Comprendre les éléments",
     "prepTitle": "Préparation du combat",
-    "prevChapters": "Chapitres précédents",
-    "nextChapters": "Chapitres suivants",
     "locked": "Verrouillé",
-    "lockedShort": "Verrou.",
-    "current": "Actuel",
     "bossLabel": "Boss",
     "fight": "Combattre",
     "prepEyebrow": "Préparation",
@@ -123,7 +118,17 @@
     "energyDropChance": "+{{amount}} Énergie · {{pct}}%",
     "oneDropHint": "Un de ces lots par victoire",
     "guaranteedEquipment": "Équipement garanti",
-    "guaranteedCard": "Carte garantie"
+    "guaranteedCard": "Carte garantie",
+    "map": {
+      "openChapter": "Chapitre {{n}}, {{title}} ({{progress}})",
+      "back": "Carte",
+      "levels": "{{done}}/{{total}} niveaux",
+      "previous": "Chapitre précédent",
+      "next": "Chapitre suivant",
+      "zoomIn": "Agrandir la carte",
+      "zoomOut": "Réduire la carte",
+      "recenter": "Revenir à mon chapitre"
+    }
   },
   "towerList": {
     "breadcrumb": "Tours",
@@ -131,8 +136,6 @@
     "subtitle": "Gravis les étages pour augmenter le taux de rareté des pièces obtenues.",
     "loading": "Chargement…",
     "loadError": "Impossible de charger les tours.",
-    "unlocksSlot": "Permet d'obtenir des pièces « {{slot}} »",
-    "floorProgress": "Étage {{current}} / {{total}}",
     "teamLoadError": "Impossible de charger l'équipe",
     "noTeam": "Aucune équipe"
   },
@@ -146,10 +149,14 @@
     "loadError": "Impossible de charger cette tour.",
     "backToTowers": "Retour aux tours",
     "resultTitle": "Résultat du combat",
-    "floorLabel": {
-      "fight": "Combattre",
-      "farm": "Farmer",
-      "redo": "Refaire"
+    "climb": {
+      "floors": "Étage {{current}}/{{total}}",
+      "floor": "Étage {{floor}}",
+      "goTo": "Aller à l'étage {{floor}}",
+      "mine": "Mon étage : {{floor}}",
+      "towers": "Changer de tour",
+      "rail": "Étages",
+      "slot": "Pièces « {{slot}} »"
     }
   },
   "battle": {
@@ -282,7 +289,7 @@
       "COUNTER": "Riposte",
       "REFLECT": "Renvoi",
       "SHIELD": "Bouclier",
-      "DOT": "Brûlure",
+      "DOT": "Dégâts continus",
       "BOMB": "Bombe"
     },
     "board": {

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import * as z from 'zod/v4-mini'
 
 import { SLOT_ORDER } from '../../components/collection/EquipmentSlotsPanel.tsx'
 import { EquipmentWorkshop } from '../../components/collection/EquipmentWorkshop.tsx'
@@ -11,7 +11,7 @@ import { useAuthStore } from '../../stores/auth.store'
 export const Route = createFileRoute(
   '/_authenticated/collection_/$userCardId/equipment',
 )({
-  validateSearch: z.object({ slot: z.enum(SLOT_ORDER).optional() }),
+  validateSearch: z.object({ slot: z.optional(z.enum(SLOT_ORDER)) }),
   component: EquipmentPage,
 })
 

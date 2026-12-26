@@ -3,8 +3,8 @@ import type { CardSpell } from './card-spell'
 export const UNDEADS_SPELLS: Record<string, CardSpell> = {
   // Squelette Soldat — COMMON TANK FIRE
   'MOR-001': {
-    nameFr: 'Lame de braise',
-    nameEn: 'Ember Blade',
+    nameFr: 'Onde de fournaise',
+    nameEn: 'Furnace Pulse',
     spell: {
       id: 'mor-001',
       cost: 110,
@@ -321,7 +321,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Mordred — UNCOMMON FIGHTER EARTH
+  // Mordred Hache-Rouillée — UNCOMMON FIGHTER EARTH
   'MOR-019': {
     nameFr: 'Souffle de silex',
     nameEn: 'Flint Breath',
@@ -342,7 +342,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Lazarus — UNCOMMON BALANCED EARTH
+  // Lazarus le Revenant — UNCOMMON BALANCED EARTH
   'MOR-020': {
     nameFr: 'Vague d’ardoise',
     nameEn: 'Slate Wave',
@@ -362,7 +362,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Morwen — UNCOMMON ASSASSIN WATER
+  // Morwen le Cultiste — UNCOMMON ASSASSIN WATER
   'MOR-021': {
     nameFr: 'Morsure de brume',
     nameEn: 'Mist Bite',
@@ -414,8 +414,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
   },
   // Lenore la Nécromancienne — RARE MAGE FIRE
   'MOR-024': {
-    nameFr: 'Coup du foyer',
-    nameEn: 'Hearth Blow',
+    nameFr: 'Souffle de cendre',
+    nameEn: 'Ash Breath',
     spell: {
       id: 'mor-024',
       cost: 100,
@@ -439,7 +439,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Ravenna — RARE RANGER EARTH
+  // Ravenna l'Archer d'Os — RARE RANGER EARTH
   'MOR-025': {
     nameFr: 'Souffle de granit',
     nameEn: 'Granite Breath',
@@ -461,7 +461,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Grimm — RARE TANK WATER
+  // Grimm la Glaciale — RARE TANK WATER
   'MOR-026': {
     nameFr: 'Percée du torrent',
     nameEn: 'Torrent Breach',
@@ -483,8 +483,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
   },
   // Néphra la Liseuse — RARE MAGE FIRE
   'MOR-027': {
-    nameFr: 'Coup de suie',
-    nameEn: 'Soot Blow',
+    nameFr: 'Salve de suie',
+    nameEn: 'Soot Volley',
     spell: {
       id: 'mor-027',
       cost: 120,
@@ -526,7 +526,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Mortis — EPIC BALANCED WATER
+  // Mortis le Sans-Repos — EPIC BALANCED WATER
   'MOR-030': {
     nameFr: 'Froid du tombeau',
     nameEn: 'Chill of the Tomb',
@@ -555,8 +555,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       cost: 200,
       shape: { type: 'DEAD_ALLY' },
       effects: [
-        { type: 'REVIVE', hpPct: 41 },
-        { type: 'SHIELD', atkPct: 111, durationMs: 4000 },
+        { type: 'REVIVE', hpPct: 40 },
+        { type: 'SHIELD', atkPct: 130, durationMs: 4000 },
         { type: 'STATUS', status: 'ATK_UP', pct: 35, durationMs: 5000 },
       ],
     },

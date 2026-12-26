@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
-  ArrowRight,
   Check,
   Clock,
   Dices,
@@ -21,23 +20,20 @@ import type {
 import type { TeamUnit } from '../../api/combat.api.ts'
 import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
 import { useToast } from '../../hooks/useToast.ts'
-import { cn } from '../../libs/utils.ts'
 import {
   formatWandererCountdown,
   useWeeklyChallenge,
 } from '../../queries/useCampaign.ts'
 import { BattlePrepModal, RewardPill } from '../battle/BattlePrepModal.tsx'
-import { BoardTag } from '../battle/BoardTag.tsx'
 import {
   RESULT_BADGE_LOSS,
   RESULT_BADGE_WIN,
   ResultBadge,
   ResultPanel,
 } from '../battle/resultKit.tsx'
-import { Button, buttonVariants } from '../ui/button.tsx'
+import { Button } from '../ui/button.tsx'
 import { Popup, PopupContent } from '../ui/popup.tsx'
 import { ChestBurst, ChestRewardTile } from '../ui/rewardChest.tsx'
-import { Tooltip } from '../ui/tooltip.tsx'
 
 // Teinte de la capsule astrale (--astral) : RewardPill compose son fond en
 // suffixant une opacité à un hex.
@@ -56,28 +52,6 @@ function useTimeLeft(endsAt: string): string {
   })
 }
 
-function ModifierChips({
-  modifiers,
-  className,
-}: {
-  modifiers: WeeklyChallengeView['modifiers']
-  className?: string
-}) {
-  const { t } = useTranslation('weeklyChallenge')
-  return (
-    <div className={cn('flex flex-wrap gap-1.5', className)}>
-      {modifiers.map((m) => (
-        <Tooltip key={m} content={t(`modifiers.${m}.description`)}>
-          <span className="inline-flex items-center gap-1 rounded-full border border-astral/30 bg-astral/10 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-astral">
-            <Dices className="h-3 w-3" />
-            {t(`modifiers.${m}.name`)}
-          </span>
-        </Tooltip>
-      ))}
-    </div>
-  )
-}
-
 function TimeLeftTag({ endsAt }: { endsAt: string }) {
   const { t } = useTranslation('weeklyChallenge')
   const time = useTimeLeft(endsAt)
@@ -90,7 +64,7 @@ function TimeLeftTag({ endsAt }: { endsAt: string }) {
 }
 
 /**
- * Le défi de la semaine sur la page campagne : l'encart, puis la fenêtre
+ * Le défi de la semaine sur la page campagne : son bouton, puis la fenêtre
  * d'avant-combat qu'il ouvre. Rien tant qu'aucun niveau n'est battu.
  */
 export function WeeklyChallengeSection({
@@ -107,7 +81,10 @@ export function WeeklyChallengeSection({
   }
   return (
     <div className={className}>
-      <WeeklyChallengeCard challenge={challenge} onOpen={() => setOpen(true)} />
+      <WeeklyChallengeButton
+        challenge={challenge}
+        onOpen={() => setOpen(true)}
+      />
       <WeeklyChallengeModal
         challenge={challenge}
         open={open}
@@ -118,82 +95,37 @@ export function WeeklyChallengeSection({
   )
 }
 
-function ClearedTag({ flawless }: { flawless: boolean }) {
-  const { t } = useTranslation('weeklyChallenge')
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[12px] font-bold text-emerald-700">
-      {flawless ? (
-        <Shield className="h-3.5 w-3.5" />
-      ) : (
-        <Check className="h-3.5 w-3.5" />
-      )}
-      {t(flawless ? 'card.clearedFlawless' : 'card.cleared')}
-    </span>
-  )
-}
-
-/** Encart de la page campagne, au-dessus des chapitres ; tout est cliquable. */
-function WeeklyChallengeCard({
+/** Le défi sur la carte du monde : un bouton, le détail est dans sa fenêtre. */
+function WeeklyChallengeButton({
   challenge,
   onOpen,
 }: {
   challenge: WeeklyChallengeView
   onOpen: () => void
 }) {
-  const { t } = useTranslation(['weeklyChallenge', 'combat'])
+  const { t } = useTranslation('weeklyChallenge')
   return (
-    <button
-      type="button"
+    <Button
+      variant="violet"
       onClick={onOpen}
-      aria-label={t('weeklyChallenge:card.ariaLabel', {
-        stage: challenge.stageLabel,
-      })}
-      className="group flex w-full cursor-pointer flex-col gap-3 rounded-3xl border-[1.5px] border-astral/40 bg-linear-150 from-astral/10 to-card to-70% p-4 text-left shadow-[0_14px_28px_-18px_color-mix(in_srgb,var(--astral)_60%,transparent)] transition-[transform,box-shadow] hover:-translate-y-0.5 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+      aria-label={[
+        t('card.ariaLabel', { stage: challenge.stageLabel }),
+        challenge.cleared && t('card.cleared'),
+      ]
+        .filter(Boolean)
+        .join(', ')}
+      className="h-11 gap-2 rounded-2xl px-3.5 shadow-lg"
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-astral">
-            {t('weeklyChallenge:eyebrow')}
-          </span>
-          <TimeLeftTag endsAt={challenge.endsAt} />
-          {challenge.cleared && (
-            <ClearedTag flawless={challenge.cleared.flawless} />
-          )}
-        </div>
-        <b className="font-display text-[19px] text-text">
-          {t('weeklyChallenge:card.title', { stage: challenge.stageLabel })}
-        </b>
-        <ModifierChips modifiers={challenge.modifiers} />
-        <div className="flex flex-wrap items-center gap-2">
-          <RewardPill
-            color={ASTRAL_HEX}
-            icon={Sparkles}
-            label={t('weeklyChallenge:reward.capsules', {
-              count: challenge.reward.capsules,
-            })}
-          />
-          <RewardPill
-            color={ASTRAL_HEX}
-            icon={Shield}
-            label={t('weeklyChallenge:reward.flawlessBonus', {
-              count: challenge.reward.flawlessBonus,
-            })}
-          />
-          <BoardTag boardId={challenge.boardId} />
-        </div>
-      </div>
-      <span
-        className={buttonVariants({
-          variant: 'violet',
-          size: 'lg',
-          className: 'w-full gap-2 sm:w-auto',
-        })}
-      >
+      {challenge.cleared ? (
+        <Check className="h-4 w-4" />
+      ) : (
         <Dices className="h-4 w-4" />
-        {t('combat:campaign.fight')}
-        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      )}
+      <span className="hidden sm:inline">{t('eyebrow')}</span>
+      <span className="font-mono text-[11px] font-bold tabular-nums opacity-85">
+        {useTimeLeft(challenge.endsAt)}
       </span>
-    </button>
+    </Button>
   )
 }
 

@@ -20,7 +20,12 @@
  *    le conflit de sérialisation sortait en 500 au lieu d'être rejoué, sur
  *    tous les chemins contendus (tirage, règlement de pari, proposition de
  *    duel).
+ *
+ * Un interblocage (`40P01`, deux lots de dix tirages lancés ensemble) se
+ * rejoue pareil : Postgres a annulé toute la transaction, rien n'est écrit.
  */
+const POSTGRES_DEADLOCK = '40P01'
+
 export function isPrismaSerializationError(err: unknown): boolean {
   if (typeof err !== 'object' || err === null) {
     return false
@@ -28,11 +33,13 @@ export function isPrismaSerializationError(err: unknown): boolean {
   if ((err as { code?: unknown }).code === 'P2034') {
     return true
   }
-  const cause = (err as { cause?: { kind?: unknown } }).cause
+  const cause = (err as { cause?: { kind?: unknown; originalCode?: unknown } })
+    .cause
   if (
     typeof cause === 'object' &&
     cause !== null &&
-    cause.kind === 'TransactionWriteConflict'
+    (cause.kind === 'TransactionWriteConflict' ||
+      cause.originalCode === POSTGRES_DEADLOCK)
   ) {
     return true
   }

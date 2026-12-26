@@ -336,7 +336,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Eleonore — UNCOMMON RANGER DARK
+  // Éléonore — UNCOMMON RANGER DARK
   'HUM-022': {
     nameFr: 'Griffe de nuit',
     nameEn: 'Night Claw',

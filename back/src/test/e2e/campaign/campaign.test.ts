@@ -476,7 +476,7 @@ describe('Campaign routes', () => {
     })
     const stages = (
       list.json() as {
-        chapters: { stages: { chapter: number; boardId: string }[] }[]
+        chapters: { theme: string; stages: { chapter: number; boardId: string }[] }[]
       }
     ).chapters.flatMap((c) => c.stages)
     expect(stages.length).toBeGreaterThan(0)
@@ -484,6 +484,14 @@ describe('Campaign routes', () => {
     const first = stages.filter((s) => s.chapter === 1)
     expect(first.length).toBeGreaterThan(0)
     expect(first.every((s) => s.boardId === 'plain')).toBe(true)
+    expect((list.json() as { chapters: { theme: string }[] }).chapters[0]?.theme).toBe('meadow')
+    // Chaque plateau annoncé se dessine par son identifiant.
+    const boards = (
+      await app.inject({ method: 'GET', url: '/combat/boards', headers: { cookie: cookies } })
+    ).json() as { boards: { id: string; cells: unknown[] }[] }
+    const known = new Set(boards.boards.map((b) => b.id))
+    expect(stages.every((s) => known.has(s.boardId))).toBe(true)
+    expect(boards.boards.every((b) => b.cells.length > 0)).toBe(true)
     expect(body.durationMs).toBeGreaterThan(0)
     expect(body.log.at(-1)?.type).toBe('WIN')
   })

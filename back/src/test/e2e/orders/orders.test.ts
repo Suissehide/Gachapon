@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 import { grantUnlockNode } from '../../helpers/feature-unlock'
 import { randomTestIpv6 } from '../../helpers/guest'
 
@@ -69,13 +70,13 @@ describe('Orders routes', () => {
       data: { nameFr: `OrdersSet${suffix}`, nameEn: `OrdersSet${suffix}`, isActive: true },
     })
     rareWater = await prisma.card.create({
-      data: { setId: set.id, nameFr: `RW${suffix}`, nameEn: `RW${suffix}`, rarity: 'RARE', element: 'WATER' },
+      data: { code: testCardCode(), setId: set.id, nameFr: `RW${suffix}`, nameEn: `RW${suffix}`, rarity: 'RARE', element: 'WATER' },
     })
     // Une commande libre est plafonnée à la rareté max possédée (COMMON pour
     // un joueur neuf) : sans carte COMMON dans le catalogue actif, aucune
     // commande libre n'est jamais générable (voir order-generation.ts).
     await prisma.card.create({
-      data: { setId: set.id, nameFr: `CC${suffix}`, nameEn: `CC${suffix}`, rarity: 'COMMON', element: 'EARTH' },
+      data: { code: testCardCode(), setId: set.id, nameFr: `CC${suffix}`, nameEn: `CC${suffix}`, rarity: 'COMMON', element: 'EARTH' },
     })
   })
 

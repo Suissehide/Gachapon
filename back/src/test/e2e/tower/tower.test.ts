@@ -628,7 +628,7 @@ describe('routes de tour', () => {
     // Le plateau de l'étage, au décor de la tour de Feu.
     const board = (res.json() as { board: { id: string; theme: string } }).board
     expect(board.id).toBe(towerBoard('FIRE', 1).id)
-    expect(board.theme).toBe('lava')
+    expect(board.theme).toBe('forge')
     expect(body.log.at(-1)?.type).toBe('WIN')
     expect(body.durationMs).toBeGreaterThan(0)
   })

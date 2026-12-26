@@ -86,19 +86,18 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       await this.#leaderboardRepository.countActiveCards()
     const totalPossibleVariants = total - variantEligible + variantEligible * 3
 
-    const [topRows, allCount, prestigeTiers] = await Promise.all([
+    const [topRows, prestigeTiers] = await Promise.all([
       this.#leaderboardRepository.getCollectorRankingWithLevel(
         LEADERBOARD_PAGE_SIZE,
         offset,
         byPrestige,
         prestige,
       ),
-      this.#leaderboardRepository.countCollectors(),
       this.#leaderboardRepository.countCollectorsByPrestige(),
     ])
     const window = filtered
       ? tierWindow(prestigeTiers, prestige)
-      : { above: 0, count: allCount }
+      : { above: 0, count: prestigeTiers.reduce((sum, t) => sum + t.count, 0) }
     const totalCount = window.count
     const topUserIds = topRows.map((r) => r.userId)
 

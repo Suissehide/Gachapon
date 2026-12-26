@@ -4,11 +4,15 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../generated/client'
 import Redis from 'ioredis'
 
-import { maintenanceUrl, runDatabaseName } from './helpers/e2e-database'
+import {
+  maintenanceUrl,
+  runDatabaseName,
+  templateDatabaseName,
+} from './helpers/e2e-database'
 import { releaseRedisIndex } from './helpers/e2e-redis'
 
 /**
- * Rend ce que `globalSetup` a reserve : la base du run et son index Redis.
+ * Rend ce que `globalSetup` a reserve : les bases du run et son index Redis.
  *
  * Un run tue n'arrive jamais ici. Ce n'est pas bloquant : le prochain
  * `globalSetup` ramasse les bases des processus morts et reprend leurs index.
@@ -28,7 +32,11 @@ export default async function globalTeardown() {
   try {
     // WITH (FORCE) : une connexion qu'un test n'a pas fermee empecherait le
     // DROP, et `--forceExit` en laisse. Mieux vaut couper que laisser trainer.
-    await admin.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${runName}" WITH (FORCE)`)
+    for (const name of [runName, templateDatabaseName(runName)]) {
+      await admin.$executeRawUnsafe(
+        `DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`,
+      )
+    }
   } catch {
     // Le menage du prochain run rattrapera.
   } finally {

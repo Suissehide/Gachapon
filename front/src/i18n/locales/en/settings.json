@@ -4,6 +4,25 @@
   "account": {
     "heading": "Account"
   },
+  "graphics": {
+    "heading": "3D scenery",
+    "description": "For this device only: campaign maps, towers and battles.",
+    "choice": {
+      "auto": "Auto",
+      "high": "High",
+      "light": "Light"
+    },
+    "hint": {
+      "auto": "Adapts to your device and lightens if the image stutters.",
+      "high": "Every detail and animation. Needs a solid device.",
+      "light": "Less scenery and animation, for small devices and battery life."
+    },
+    "autoLight": "Light mode is active on this device.",
+    "switched": {
+      "title": "Lighter scenery",
+      "message": "The image was stuttering. You can change the quality in Settings."
+    }
+  },
   "apiKeys": {
     "heading": "API keys",
     "description": "Used to access the public API. The key is only shown once, at creation.",

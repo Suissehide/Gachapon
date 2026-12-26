@@ -516,7 +516,7 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Rok'na la Berserkr — EPIC FIGHTER FIRE
+  // Rok'na la Berserkeuse — EPIC FIGHTER FIRE
   'ORC-030': {
     nameFr: 'Rage de Rok’na',
     nameEn: 'Rok’na’s Rage',

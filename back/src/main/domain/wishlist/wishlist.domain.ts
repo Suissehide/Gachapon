@@ -12,6 +12,7 @@ import type { PostgresORMInterface } from '../../types/infra/orm/client'
 import type { ISkillTreeRepository } from '../../types/infra/orm/repositories/skill-tree.repository.interface'
 import type { IUserCardRepository } from '../../types/infra/orm/repositories/user-card.repository.interface'
 import { isAstralElement } from '../gacha/card-pools'
+import { retryOnSerialization } from '../shared/retry-serialization'
 
 const RARITY_PRICE_KEYS = {
   COMMON: 'dailyShopPriceCommon',
@@ -61,15 +62,6 @@ export const BASE_WISHLIST_SLOTS = 2
 
 export function wishlistSlots(bonus: number): number {
   return BASE_WISHLIST_SLOTS + Math.max(0, bonus)
-}
-
-function isPrismaSerializationError(err: unknown): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    'code' in err &&
-    (err as { code: string }).code === 'P2034'
-  )
 }
 
 export class WishlistDomain implements IWishlistDomain {
@@ -136,21 +128,23 @@ export class WishlistDomain implements IWishlistDomain {
     // Le comptage et l'insertion tiennent dans UNE transaction sérialisable :
     // deux ajouts concurrents verraient sinon le même compte et dépasseraient
     // le plafond à deux.
-    await this.#postgresOrm.executeWithTransactionClient(
-      async (tx) => {
-        const already = await tx.userWishlistCard.findUnique({
-          where: { userId_cardId: { userId, cardId } },
-        })
-        if (already) {
-          return
-        }
-        const count = await tx.userWishlistCard.count({ where: { userId } })
-        if (count >= slots) {
-          throw Boom.conflict(errorMessage('wishlist.full', { slots }))
-        }
-        await tx.userWishlistCard.create({ data: { userId, cardId } })
-      },
-      { isolationLevel: 'Serializable' },
+    await retryOnSerialization(() =>
+      this.#postgresOrm.executeWithTransactionClient(
+        async (tx) => {
+          const already = await tx.userWishlistCard.findUnique({
+            where: { userId_cardId: { userId, cardId } },
+          })
+          if (already) {
+            return
+          }
+          const count = await tx.userWishlistCard.count({ where: { userId } })
+          if (count >= slots) {
+            throw Boom.conflict(errorMessage('wishlist.full', { slots }))
+          }
+          await tx.userWishlistCard.create({ data: { userId, cardId } })
+        },
+        { isolationLevel: 'Serializable' },
+      ),
     )
   }
 
@@ -221,19 +215,6 @@ export class WishlistDomain implements IWishlistDomain {
       }
     }
 
-    const run = async (
-      retriesLeft: number,
-    ): Promise<PurchaseWishlistResult> => {
-      try {
-        return await attempt()
-      } catch (err: unknown) {
-        if (retriesLeft > 0 && isPrismaSerializationError(err)) {
-          return run(retriesLeft - 1)
-        }
-        throw err
-      }
-    }
-
-    return run(3)
+    return retryOnSerialization(attempt)
   }
 }

@@ -1,89 +1,6 @@
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-import aboutEn from './locales/en/about.json'
-import achievementsEn from './locales/en/achievements.json'
-import adminEn from './locales/en/admin.json'
-import alchemyEn from './locales/en/alchemy.json'
-import archetypesEn from './locales/en/archetypes.json'
-import authEn from './locales/en/auth.json'
-import cardBacksEn from './locales/en/cardBacks.json'
-import changelogEn from './locales/en/changelog.json'
-import collectionEn from './locales/en/collection.json'
-import combatEn from './locales/en/combat.json'
-import commonEn from './locales/en/common.json'
-import discordEn from './locales/en/discord.json'
-import equipmentEn from './locales/en/equipment.json'
-import errorsEn from './locales/en/errors.json'
-import gachaEn from './locales/en/gacha.json'
-import guestEn from './locales/en/guest.json'
-import guideEn from './locales/en/guide.json'
-import homeEn from './locales/en/home.json'
-import layoutEn from './locales/en/layout.json'
-import leaderboardEn from './locales/en/leaderboard.json'
-import levelEn from './locales/en/level.json'
-import machineEn from './locales/en/machine.json'
-import machinesEn from './locales/en/machines.json'
-import notificationsEn from './locales/en/notifications.json'
-import ordersEn from './locales/en/orders.json'
-import prestigeEn from './locales/en/prestige.json'
-import profileEn from './locales/en/profile.json'
-import questsEn from './locales/en/quests.json'
-import returnBonusEn from './locales/en/returnBonus.json'
-import rewardsEn from './locales/en/rewards.json'
-import settingsEn from './locales/en/settings.json'
-import shopEn from './locales/en/shop.json'
-import skillsEn from './locales/en/skills.json'
-import statsEn from './locales/en/stats.json'
-import streakEn from './locales/en/streak.json'
-import teamEn from './locales/en/team.json'
-import teamPerksEn from './locales/en/teamPerks.json'
-import wagersEn from './locales/en/wagers.json'
-import wandererEn from './locales/en/wanderer.json'
-import weeklyChallengeEn from './locales/en/weeklyChallenge.json'
-import wishlistEn from './locales/en/wishlist.json'
-import aboutFr from './locales/fr/about.json'
-import achievementsFr from './locales/fr/achievements.json'
-import adminFr from './locales/fr/admin.json'
-import alchemyFr from './locales/fr/alchemy.json'
-import archetypesFr from './locales/fr/archetypes.json'
-import authFr from './locales/fr/auth.json'
-import cardBacksFr from './locales/fr/cardBacks.json'
-import changelogFr from './locales/fr/changelog.json'
-import collectionFr from './locales/fr/collection.json'
-import combatFr from './locales/fr/combat.json'
-import commonFr from './locales/fr/common.json'
-import discordFr from './locales/fr/discord.json'
-import equipmentFr from './locales/fr/equipment.json'
-import errorsFr from './locales/fr/errors.json'
-import gachaFr from './locales/fr/gacha.json'
-import guestFr from './locales/fr/guest.json'
-import guideFr from './locales/fr/guide.json'
-import homeFr from './locales/fr/home.json'
-import layoutFr from './locales/fr/layout.json'
-import leaderboardFr from './locales/fr/leaderboard.json'
-import levelFr from './locales/fr/level.json'
-import machineFr from './locales/fr/machine.json'
-import machinesFr from './locales/fr/machines.json'
-import notificationsFr from './locales/fr/notifications.json'
-import ordersFr from './locales/fr/orders.json'
-import prestigeFr from './locales/fr/prestige.json'
-import profileFr from './locales/fr/profile.json'
-import questsFr from './locales/fr/quests.json'
-import returnBonusFr from './locales/fr/returnBonus.json'
-import rewardsFr from './locales/fr/rewards.json'
-import settingsFr from './locales/fr/settings.json'
-import shopFr from './locales/fr/shop.json'
-import skillsFr from './locales/fr/skills.json'
-import statsFr from './locales/fr/stats.json'
-import streakFr from './locales/fr/streak.json'
-import teamFr from './locales/fr/team.json'
-import teamPerksFr from './locales/fr/teamPerks.json'
-import wagersFr from './locales/fr/wagers.json'
-import wandererFr from './locales/fr/wanderer.json'
-import weeklyChallengeFr from './locales/fr/weeklyChallenge.json'
-import wishlistFr from './locales/fr/wishlist.json'
-
 /** Langues supportées, dans l'ordre d'affichage voulu pour un futur sélecteur. */
 export const SUPPORTED_LOCALES = ['fr', 'en'] as const
 export type Locale = (typeof SUPPORTED_LOCALES)[number]
@@ -354,98 +271,21 @@ export function withAcceptLanguage(init?: HeadersInit): Headers {
  * l'orthographe du mot).
  */
 
-// Chargement statique des ressources : pas de lazy-loading, le gain sur le
-// bundle est marginal ici et un flash de clés brutes coûte plus cher.
+// Seule la langue de l'URL est téléchargée : changer de langue recharge la page
+// (`useLocale().switchTo`), l'autre ne servirait à rien. `await` au niveau du
+// module, et non un chargement en tâche de fond : tout module qui importe
+// i18n attend les textes, donc aucun `i18n.t(...)` évalué au chargement ni
+// aucun premier rendu ne peut voir une clé brute. `localePreload`
+// (vite.config.ts) lance ce téléchargement dès le HTML.
+const initialLocale = localeFromPath(window.location.pathname)
+const { resources } =
+  initialLocale === 'fr'
+    ? await import('./resources.fr.ts')
+    : await import('./resources.en.ts')
+
 void i18next.use(initReactI18next).init({
-  resources: {
-    fr: {
-      about: aboutFr,
-      discord: discordFr,
-      common: commonFr,
-      errors: errorsFr,
-      notifications: notificationsFr,
-      layout: layoutFr,
-      archetypes: archetypesFr,
-      achievements: achievementsFr,
-      skills: skillsFr,
-      teamPerks: teamPerksFr,
-      shop: shopFr,
-      admin: adminFr,
-      auth: authFr,
-      combat: combatFr,
-      team: teamFr,
-      wagers: wagersFr,
-      collection: collectionFr,
-      wishlist: wishlistFr,
-      prestige: prestigeFr,
-      profile: profileFr,
-      returnBonus: returnBonusFr,
-      rewards: rewardsFr,
-      stats: statsFr,
-      streak: streakFr,
-      equipment: equipmentFr,
-      gacha: gachaFr,
-      guest: guestFr,
-      quests: questsFr,
-      leaderboard: leaderboardFr,
-      home: homeFr,
-      guide: guideFr,
-      changelog: changelogFr,
-      level: levelFr,
-      machine: machineFr,
-      machines: machinesFr,
-      settings: settingsFr,
-      orders: ordersFr,
-      alchemy: alchemyFr,
-      cardBacks: cardBacksFr,
-      wanderer: wandererFr,
-      weeklyChallenge: weeklyChallengeFr,
-    },
-    en: {
-      about: aboutEn,
-      discord: discordEn,
-      common: commonEn,
-      errors: errorsEn,
-      notifications: notificationsEn,
-      layout: layoutEn,
-      archetypes: archetypesEn,
-      achievements: achievementsEn,
-      skills: skillsEn,
-      teamPerks: teamPerksEn,
-      shop: shopEn,
-      admin: adminEn,
-      auth: authEn,
-      combat: combatEn,
-      team: teamEn,
-      wagers: wagersEn,
-      collection: collectionEn,
-      wishlist: wishlistEn,
-      prestige: prestigeEn,
-      profile: profileEn,
-      returnBonus: returnBonusEn,
-      rewards: rewardsEn,
-      stats: statsEn,
-      streak: streakEn,
-      equipment: equipmentEn,
-      gacha: gachaEn,
-      guest: guestEn,
-      quests: questsEn,
-      leaderboard: leaderboardEn,
-      home: homeEn,
-      guide: guideEn,
-      changelog: changelogEn,
-      level: levelEn,
-      machine: machineEn,
-      machines: machinesEn,
-      settings: settingsEn,
-      orders: ordersEn,
-      alchemy: alchemyEn,
-      cardBacks: cardBacksEn,
-      wanderer: wandererEn,
-      weeklyChallenge: weeklyChallengeEn,
-    },
-  },
-  lng: localeFromPath(window.location.pathname),
+  resources: { [initialLocale]: resources },
+  lng: initialLocale,
   defaultNS: 'common',
   ns: [
     'about',

@@ -1,16 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
-import type { LucideIcon } from 'lucide-react'
-import * as Icons from 'lucide-react'
 import { RotateCcw, Sparkles, TriangleAlert, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-
-const iconMap = Icons as unknown as Record<string, LucideIcon>
 
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
 import { PrestigePanel } from '../../components/skill-tree/player/PrestigePanel.tsx'
 import { SkillTreeCanvas } from '../../components/skill-tree/player/SkillTreeCanvas.tsx'
 import { useSkillDraft } from '../../components/skill-tree/player/useSkillDraft.ts'
+import { SkillIcon } from '../../components/skill-tree/shared/SkillIcon.tsx'
 import { ConfirmPopup } from '../../components/team/ConfirmPopup.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
@@ -149,19 +146,16 @@ function SkillsPage() {
       {/* Légende — same container as the header */}
       <div className="border-t" style={{ borderColor: 'rgba(27,23,38,.08)' }}>
         <div className="mx-auto flex w-full max-w-5xl flex-wrap gap-x-6 gap-y-1 px-4 py-3">
-          {state.branches.map((b) => {
-            const Icon = iconMap[b.icon] ?? Icons.Zap
-            return (
-              <div
-                key={b.id}
-                className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider"
-                style={{ color: 'rgba(27,23,38,.6)' }}
-              >
-                <Icon size={12} />
-                <span style={{ color: b.color }}>{b.name}</span>
-              </div>
-            )
-          })}
+          {state.branches.map((b) => (
+            <div
+              key={b.id}
+              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider"
+              style={{ color: 'rgba(27,23,38,.6)' }}
+            >
+              <SkillIcon name={b.icon} size={12} />
+              <span style={{ color: b.color }}>{b.name}</span>
+            </div>
+          ))}
         </div>
       </div>
 

@@ -491,7 +491,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Baphor, Seigneur Démon — LEGENDARY TANK WATER
+  // Baphor, Seigneur Démon — LEGENDARY TANK FIRE
   'DEM-031': {
     nameFr: 'Tribut du seigneur',
     nameEn: 'Lord’s Tribute',

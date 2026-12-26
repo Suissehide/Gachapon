@@ -281,25 +281,19 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Pob le Cogneur — COMMON RANGER NATURE
+  // Pob le Cogneur — COMMON FIGHTER NATURE
   'GOB-017': {
-    nameFr: 'Vague de pollen',
-    nameEn: 'Pollen Wave',
+    nameFr: 'Frappe de ronces',
+    nameEn: 'Bramble Strike',
     spell: {
       id: 'gob-017',
-      cost: 120,
-      shape: { type: 'LINE', length: 4 },
+      cost: 100,
+      startEnergy: 50,
+      shape: { type: 'TARGET' },
       effects: [
-        { type: 'DAMAGE', atkPct: 50, hits: 2 },
+        { type: 'DAMAGE', atkPct: 140 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
-        {
-          type: 'STATUS',
-          status: 'ATK_UP',
-          pct: 15,
-          durationMs: 5000,
-          to: 'ALL_ALLIES',
-          when: { if: 'TARGET_HP_BELOW', pct: 30 },
-        },
+        { type: 'STATUS', status: 'STUN', durationMs: 1000 },
       ],
     },
   },

@@ -1,10 +1,10 @@
 import type { CardSpell } from './card-spell'
 
 export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
-  // Nerissa la Gardienne des Récifs — COMMON TANK FIRE
+  // Nerissa la Gardienne des Récifs — COMMON TANK WATER
   'SIR-001': {
-    nameFr: 'Griffe de lave',
-    nameEn: 'Lava Claw',
+    nameFr: 'Griffe des abysses',
+    nameEn: 'Abyss Claw',
     spell: {
       id: 'sir-001',
       cost: 100,
@@ -112,10 +112,10 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Sirena — COMMON SUPPORT FIRE
+  // Sirena — COMMON SUPPORT WATER
   'SIR-008': {
-    nameFr: 'Écorce de braise',
-    nameEn: 'Ember Bark',
+    nameFr: 'Voile d’écume',
+    nameEn: 'Foam Veil',
     spell: {
       id: 'sir-008',
       cost: 80,

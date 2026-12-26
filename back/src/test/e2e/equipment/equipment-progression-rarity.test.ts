@@ -111,20 +111,21 @@ describe('Equipment milestone cascade by rarity', () => {
       expect(res.statusCode).toBe(200)
       last = res.json()
     }
-    expect(last.level).toBe(4)
-    // Palier atteint au niveau 3 (2e upgrade) — le 3e upgrade (niveau 4)
-    // n'est pas un palier, donc on vérifie l'état persistant.
+    // Une pièce sort au niveau 0 : la 3e amélioration atteint le palier.
+    expect(last.level).toBe(3)
     expect(last.substats).toHaveLength(1)
     expect(last.baseBoost).toBe(0)
   })
 
   it("commune : la réponse du palier lui-même est de type 'added'", async () => {
-    // Niveaux 4 → 5 → 6 : le passage à 6 est un palier.
-    await app.inject({
-      method: 'POST',
-      url: `/equipment/${commonWeaponId}/upgrade`,
-      headers: { cookie: cookies },
-    })
+    // Niveaux 3 → 4 → 5 → 6 : le passage à 6 est un palier.
+    for (let i = 0; i < 2; i++) {
+      await app.inject({
+        method: 'POST',
+        url: `/equipment/${commonWeaponId}/upgrade`,
+        headers: { cookie: cookies },
+      })
+    }
     const res = await app.inject({
       method: 'POST',
       url: `/equipment/${commonWeaponId}/upgrade`,

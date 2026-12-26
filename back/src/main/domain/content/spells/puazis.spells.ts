@@ -161,7 +161,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'LINE', length: 3 },
       effects: [
         { type: 'DAMAGE', defPct: 165 },
-        { type: 'SHIELD', atkPct: 139, durationMs: 4000, to: 'ALL_ALLIES' },
+        { type: 'SHIELD', atkPct: 140, durationMs: 4000, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -234,25 +234,25 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Oren — COMMON MAGE FIRE
+  // Oren — COMMON RANGER FIRE
   'PUA-015': {
-    nameFr: 'Onde de suie',
-    nameEn: 'Soot Pulse',
+    nameFr: 'Salve du brasier',
+    nameEn: 'Blaze Volley',
     spell: {
       id: 'pua-015',
       cost: 100,
-      startEnergy: 50,
-      shape: { type: 'CONE', length: 3 },
+      shape: { type: 'LINE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
+        { type: 'DAMAGE', atkPct: 75, hits: 2 },
         { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
+        { type: 'PUSH', cells: 1 },
       ],
     },
   },
   // Ketu au Kunai — COMMON BALANCED FIRE
   'PUA-016': {
-    nameFr: 'Frappe d’étincelles',
-    nameEn: 'Spark Strike',
+    nameFr: 'Déferlante d’étincelles',
+    nameEn: 'Spark Surge',
     spell: {
       id: 'pua-016',
       cost: 100,
@@ -321,7 +321,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Zuka — UNCOMMON MAGE NATURE
+  // Zuka la Parle-Esprits — UNCOMMON MAGE NATURE
   'PUA-020': {
     nameFr: 'Nuée de lierre',
     nameEn: 'Ivy Swarm',
@@ -341,7 +341,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Tomo — UNCOMMON BALANCED WATER
+  // Tomo la Danselame — UNCOMMON BALANCED WATER
   'PUA-021': {
     nameFr: 'Griffe de givre',
     nameEn: 'Frost Claw',
@@ -357,7 +357,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Nyssi — UNCOMMON TANK EARTH
+  // Nyssi la Sentinelle — UNCOMMON TANK EARTH
   'PUA-022': {
     nameFr: 'Carapace de granit',
     nameEn: 'Granite Shell',
@@ -419,8 +419,8 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
   },
   // Sylwa la Chamane — RARE MAGE FIRE
   'PUA-026': {
-    nameFr: 'Frappe de cendre',
-    nameEn: 'Ash Strike',
+    nameFr: 'Tourbillon de cendre',
+    nameEn: 'Ash Whirl',
     spell: {
       id: 'pua-026',
       cost: 100,
@@ -437,7 +437,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Kael — RARE MAGE FIRE
+  // Kael l'Ensorceleuse — RARE MAGE FIRE
   'PUA-027': {
     nameFr: 'Onde de cendre',
     nameEn: 'Ash Pulse',
@@ -452,10 +452,10 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Ravi — RARE BALANCED FIRE
+  // Ravi le Bretteur — RARE BALANCED FIRE
   'PUA-028': {
-    nameFr: 'Lame d’étincelles',
-    nameEn: 'Spark Blade',
+    nameFr: 'Souffle d’étincelles',
+    nameEn: 'Spark Breath',
     spell: {
       id: 'pua-028',
       cost: 100,
@@ -524,7 +524,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       ],
     },
   },
-  // Dorn — EPIC MAGE WATER
+  // Dorn la Curieuse — EPIC MAGE WATER
   'PUA-032': {
     nameFr: 'Lance de marée',
     nameEn: 'Tide Lance',

@@ -1,8 +1,3 @@
-@import "@radix-ui/themes/styles.css";
-@import "@radix-ui/themes/tokens.css";
-@import "@radix-ui/themes/components.css";
-@import "@radix-ui/themes/utilities.css";
-
 @import "tailwindcss";
 @import "./_colors.css";
 @import "./_variables.css";
@@ -59,6 +54,14 @@
      page de tirage et la barre de PV du raid peignaient du transparent en
      silence. Un jeton non mappe en --color-* est un utilitaire mort, sans
      erreur ni avertissement. */
+  --color-map-sea: var(--map-sea);
+  --color-board-tile: var(--board-tile);
+  --color-board-ally: var(--board-ally);
+  --color-board-enemy: var(--board-enemy);
+  --color-board-edge: var(--board-edge);
+  --color-board-rock: var(--board-rock);
+  --color-board-rock-top: var(--board-rock-top);
+  --color-board-water: var(--board-water);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-track: var(--track);
@@ -244,15 +247,28 @@ h6 {
   animation: rewardClaim 300ms ease-in forwards;
 }
 
-/* Case du monstre errant : le fond et les couleurs de l'aura dérivent
-   lentement. */
-@keyframes wandererDrift {
-  0%,
-  100% {
-    background-position: 0% 0%;
+/* Carte du monde : les nuages des chapitres verrouillés. */
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-5px);
   }
-  50% {
-    background-position: 100% 100%;
+  to {
+    transform: translateX(6px);
+  }
+}
+
+/* La mer de la carte glisse d'un carreau, puis recommence sans raccord. */
+@keyframes seaDrift {
+  to {
+    transform: translate(var(--sea-w), var(--sea-h));
+  }
+}
+
+/* On arrive au-dessus du sentier d'un chapitre. */
+@keyframes trailArrive {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
   }
 }
 
@@ -1608,21 +1624,6 @@ h6 {
     animation-iteration-count: 1 !important;
     /* biome-ignore lint/complexity/noImportantStyles: a11y override of inline animations */
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Bulles du chaudron (alchimie) : montent et éclatent à la surface. */
-@keyframes brewBubble {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(-34px) scale(1.15);
-    opacity: 0;
   }
 }
 

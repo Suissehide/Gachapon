@@ -132,6 +132,28 @@ describe('calculateTokens', () => {
   })
 
   describe('multiTokenChance', () => {
+    it('relire le même solde ne relance pas le tirage des jetons bonus', () => {
+      // Un tirage refusé (402) n'enregistre rien : si le sort changeait à
+      // chaque lecture, réessayer suffirait à doubler sa recharge.
+      const past = new Date(Date.now() - INTERVAL * 60_000 * 20.5)
+      const reads = Array.from(
+        { length: 50 },
+        () => calculateTokens(past, 0, INTERVAL, 1000, 50).tokens,
+      )
+      expect(new Set(reads).size).toBe(1)
+    })
+
+    it('le tirage des jetons bonus respecte la chance annoncée', () => {
+      let bonus = 0
+      for (let i = 0; i < 400; i++) {
+        const past = new Date(Date.now() - INTERVAL * 60_000 * 20.5 - i * 977)
+        bonus += calculateTokens(past, 0, INTERVAL, 1000, 12).tokens - 20
+      }
+      // 8000 jetons à 12 % : 960 attendus, écart-type 29.
+      expect(bonus).toBeGreaterThan(960 - 150)
+      expect(bonus).toBeLessThan(960 + 150)
+    })
+
     it('chance 100 double chaque jeton régénéré (plafonné au cap)', () => {
       const past = new Date(Date.now() - 2 * INTERVAL * 60 * 1000)
       const r = calculateTokens(past, 0, INTERVAL, MAX, 100, () => 0)

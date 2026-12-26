@@ -20,42 +20,48 @@ export class StatsRepository implements IStatsRepository {
 
     const [
       totalUsers,
-      totalPulls,
+      pullTotalsRaw,
       totalCards,
       activeUsersRaw,
       legendaryPulls,
-      pullsToday,
-      dustAgg,
       setsCount,
       legendaryCardsCount,
     ] = await Promise.all([
       this.#prisma.user.count(),
-      this.#prisma.gachaPull.count(),
+      // Un seul passage sur la table des tirages, la plus grosse du site, au
+      // lieu d'un par chiffre.
+      this.#prisma.$queryRaw<
+        { total: bigint; today: bigint; dust: bigint | null }[]
+      >`
+        SELECT COUNT(*) AS total,
+               COUNT(*) FILTER (WHERE "pulledAt" >= ${startOfToday}) AS today,
+               SUM("dustEarned") AS dust
+        FROM "GachaPull"
+      `,
       this.#prisma.card.count(),
       this.#prisma.$queryRaw<{ count: bigint }[]>`
-        SELECT COUNT(DISTINCT "userId") AS count
-        FROM "GachaPull"
-        WHERE "pulledAt" >= ${sevenDaysAgo}
+        SELECT COUNT(*) AS count FROM (
+          SELECT DISTINCT "userId" FROM "GachaPull"
+          WHERE "pulledAt" >= ${sevenDaysAgo}
+        ) active
       `,
       this.#prisma.gachaPull.count({
         where: { card: { rarity: 'LEGENDARY' } },
       }),
-      this.#prisma.gachaPull.count({
-        where: { pulledAt: { gte: startOfToday } },
-      }),
-      this.#prisma.gachaPull.aggregate({ _sum: { dustEarned: true } }),
       this.#prisma.cardSet.count(),
       this.#prisma.card.count({ where: { rarity: 'LEGENDARY' } }),
     ])
 
+    const pullTotals = pullTotalsRaw[0]
+
     return {
       totalUsers,
-      totalPulls,
+      totalPulls: Number(pullTotals?.total ?? 0),
       totalCards,
       activeUsers: Number(activeUsersRaw[0]?.count ?? 0),
       legendaryPulls,
-      pullsToday,
-      totalDust: dustAgg._sum.dustEarned ?? 0,
+      pullsToday: Number(pullTotals?.today ?? 0),
+      totalDust: Number(pullTotals?.dust ?? 0),
       setsCount,
       legendaryCardsCount,
     }

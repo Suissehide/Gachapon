@@ -186,3 +186,20 @@ export function raidPct(damageDone: number, maxHp: number): number {
   }
   return Math.max(0, Math.min(100, Math.floor((damageDone * 100) / maxHp)))
 }
+
+/**
+ * Attaques payées par joueur et par jour, toutes équipes confondues : ce que
+ * permettent `maxTeams` équipes au bonus d'attaques plein. Un joueur honnête
+ * ne l'atteint jamais avant ses quotas.
+ */
+export function maxPaidRaidAttacks({
+  attacksPerDay,
+  maxBonus,
+  maxTeams,
+}: {
+  attacksPerDay: number
+  maxBonus: number
+  maxTeams: number
+}): number {
+  return maxTeams * (attacksPerDay + maxBonus)
+}
