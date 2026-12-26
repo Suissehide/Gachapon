@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 
 import { EN_MESSAGES } from '../../../main/infra/i18n/error-messages'
 import { buildTestApp } from '../../helpers/build-test-app'
+import { testCardCode } from '../../helpers/card-code'
 import { randomTestIpv6 } from '../../helpers/guest'
 
 type Back = {
@@ -101,7 +102,7 @@ describe('Card backs', () => {
     const { cookie } = await register()
     const { selected, backs } = await getState(cookie)
     expect(selected).toBeNull()
-    expect(backs).toHaveLength(33)
+    expect(backs).toHaveLength(48)
     expect(backs.some((b) => b.owned)).toBe(false)
     expect(backs.find((b) => b.code === 'brasier')).toMatchObject({
       name: 'Blaze',
@@ -141,6 +142,64 @@ describe('Card backs', () => {
       owned: true,
       isNew: false,
     })
+  })
+
+  it('lit en base la progression des dos rares', async () => {
+    const { id, cookie } = await register()
+    await prisma.userCampaignProgress.upsert({
+      where: { userId: id },
+      create: { userId: id, highestChapter: 20, highestIndex: 9 },
+      update: { highestChapter: 20, highestIndex: 9 },
+    })
+    await prisma.weeklyChallengeClear.createMany({
+      data: Array.from({ length: 11 }, (_, i) => ({
+        userId: id,
+        weekKey: `2026-W${i + 10}`,
+        flawless: i > 1,
+        capsules: 1,
+      })),
+    })
+    expect(await back(cookie, 'sommet')).toMatchObject({
+      owned: false,
+      progress: { current: 19, target: 20 },
+    })
+    expect(await back(cookie, 'egide')).toMatchObject({
+      owned: false,
+      progress: { current: 9, target: 10 },
+    })
+
+    const set = await prisma.cardSet.create({
+      data: { nameFr: `Dos ${suffix}`, nameEn: `Backs ${suffix}`, isActive: true },
+    })
+    const card = await prisma.card.create({
+      data: {
+        nameFr: 'x',
+        nameEn: 'x',
+        setId: set.id,
+        rarity: 'LEGENDARY',
+        dropWeight: 1,
+        code: testCardCode(),
+      },
+    })
+    await prisma.userCard.create({
+      data: { userId: id, cardId: card.id, finishes: ['BRILLIANT'] },
+    })
+    expect(await back(cookie, 'prisme')).toMatchObject({ owned: false })
+    await prisma.userCard.updateMany({
+      where: { userId: id },
+      data: { finishes: ['BRILLIANT', 'HOLOGRAPHIC'] },
+    })
+    await prisma.userCampaignProgress.update({
+      where: { userId: id },
+      data: { highestIndex: 10 },
+    })
+    await prisma.weeklyChallengeClear.updateMany({
+      where: { userId: id },
+      data: { flawless: true },
+    })
+    for (const code of ['prisme', 'sommet', 'egide']) {
+      expect(await back(cookie, code)).toMatchObject({ owned: true })
+    }
   })
 
   it('refuse un dos verrouillé ou inconnu, accepte un dos possédé', async () => {

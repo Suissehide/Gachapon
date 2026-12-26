@@ -18,12 +18,17 @@ import type { CardBackFacts } from '../../main/types/domain/card-backs/card-back
 const NOTHING: CardBackFacts = {
   towerFloors: {},
   legendaries: 0,
-  raidWon: false,
+  holoLegendary: false,
+  raidWins: 0,
   prestigeRank: 0,
   bestStreak: 0,
   ordersDelivered: 0,
   astralPulled: false,
   families: {},
+  cards: { owned: 0, total: 602 },
+  chaptersCleared: 0,
+  flawlessWeeks: 0,
+  pulls: 0,
 }
 const earned = (facts: Partial<CardBackFacts>, owned: string[] = []) =>
   earnedCardBacks(CARD_BACKS, new Set(owned), { ...NOTHING, ...facts })
@@ -62,13 +67,17 @@ describe('catalogue des dos', () => {
       'cardBack' in item.value ? [item.value.cardBack as string] : [],
     ).sort()
     expect(sold).toEqual(shop)
-    const sql = readFileSync(
-      join(
-        REPO,
-        'back/prisma/migrations/20261223200100_dos_de_carte_boutique/migration.sql',
-      ),
-      'utf8',
-    )
+    const sql = [
+      '20261223200100_dos_de_carte_boutique',
+      '20261226100000_dos_de_carte_rares',
+    ]
+      .map((name) =>
+        readFileSync(
+          join(REPO, 'back/prisma/migrations', name, 'migration.sql'),
+          'utf8',
+        ),
+      )
+      .join('')
     for (const item of SHOP_ITEMS) {
       if ('cardBack' in item.value) {
         expect(sql).toContain(
@@ -97,11 +106,31 @@ describe('déblocage des dos', () => {
 
   it('suit les paliers de progression', () => {
     expect(earned({ legendaries: 10 })).toEqual(['brillant-royal'])
-    expect(earned({ raidWon: true })).toEqual(['rempart'])
+    expect(earned({ raidWins: 1 })).toEqual(['rempart'])
     expect(earned({ prestigeRank: 2 })).toEqual(['regne'])
     expect(earned({ bestStreak: 30 })).toEqual(['sablier'])
     expect(earned({ ordersDelivered: 25 })).toEqual(['entrelacs'])
     expect(earned({ astralPulled: true })).toEqual(['boussole-astrale'])
+  })
+
+  it('garde les dos rares pour les paliers les plus hauts', () => {
+    expect(earned({ prestigeRank: 3 })).toEqual(['regne', 'phenix'])
+    expect(earned({ bestStreak: 100 })).toEqual(['sablier', 'flamme-eternelle'])
+    expect(earned({ legendaries: 25 })).toEqual([
+      'brillant-royal',
+      'lion-couronne',
+    ])
+    expect(earned({ ordersDelivered: 200 })).toEqual(['entrelacs', 'galion'])
+    expect(earned({ raidWins: 10 })).toEqual(['rempart', 'kraken'])
+    expect(earned({ holoLegendary: true })).toEqual(['prisme'])
+    expect(earned({ chaptersCleared: 19 })).toEqual([])
+    expect(earned({ chaptersCleared: 20 })).toEqual(['sommet'])
+    expect(earned({ flawlessWeeks: 10 })).toEqual(['egide'])
+    expect(earned({ pulls: 9999 })).toEqual([])
+    expect(earned({ pulls: 10000 })).toEqual(['gachapon'])
+    expect(earned({ cards: { owned: 601, total: 602 } })).toEqual([])
+    expect(earned({ cards: { owned: 602, total: 602 } })).toEqual(['pantheon'])
+    expect(earned({ cards: { owned: 0, total: 0 } })).toEqual([])
   })
 
   it('demande une famille entière, et jamais une famille vide', () => {

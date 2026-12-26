@@ -360,4 +360,62 @@ export const SHOP_ITEMS = [
     currency: 'GOLD' as const,
     value: { cardBack: 'grand-rouage' },
   },
+  // Dos rares : des semaines de revenus d'un joueur régulier.
+  {
+    nameFr: 'Dos Papillon',
+    nameEn: 'Butterfly card back',
+    descriptionFr: 'Un monarque aux ailes ocellées, au dos de tes cartes.',
+    descriptionEn: 'A monarch with jewelled wings, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 75000,
+    currency: 'DUST' as const,
+    value: { cardBack: 'papillon' },
+  },
+  {
+    nameFr: 'Dos Koï',
+    nameEn: 'Koi card back',
+    descriptionFr:
+      'Deux carpes qui tournent autour d’un lotus, au dos de tes cartes.',
+    descriptionEn: 'Two koi circling a lotus, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 150000,
+    currency: 'DUST' as const,
+    value: { cardBack: 'koi' },
+  },
+  {
+    nameFr: 'Dos Galaxie',
+    nameEn: 'Galaxy card back',
+    descriptionFr:
+      'Une spirale d’étoiles et ses planètes, au dos de tes cartes.',
+    descriptionEn:
+      'A spiral of stars and its planets, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 300000,
+    currency: 'DUST' as const,
+    value: { cardBack: 'galaxie' },
+  },
+  {
+    nameFr: 'Dos Scarabée',
+    nameEn: 'Scarab card back',
+    descriptionFr:
+      'Un scarabée d’or et de turquoise sous son soleil, au dos de tes cartes.',
+    descriptionEn:
+      'A scarab of gold and turquoise under its sun, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 1500000,
+    currency: 'GOLD' as const,
+    value: { cardBack: 'scarabee' },
+  },
+  {
+    nameFr: 'Dos Coffre royal',
+    nameEn: 'Royal Chest card back',
+    descriptionFr:
+      'Un coffre qui déborde d’or et de gemmes, au dos de tes cartes.',
+    descriptionEn:
+      'A chest brimming with gold and gems, on the back of your cards.',
+    type: 'COSMETIC' as const,
+    cost: 5000000,
+    currency: 'GOLD' as const,
+    value: { cardBack: 'coffre-royal' },
+  },
 ] as const

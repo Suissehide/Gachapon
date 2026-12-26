@@ -77,13 +77,20 @@ const reserve = (
 /**
  * Dos de carte à collectionner, dans l'ordre d'affichage. `code` est stocké
  * en base (`UserCardBack.code`, `User.cardBack`) et nomme l'image du front
- * (`assets/data/card-back/<code>.webp`) : ne jamais le renommer.
+ * (`assets/data/card-back/<code>.webp`) : ne jamais le renommer. Le dos de
+ * base (Trèfle, `cardBack` à `null`) n'y figure pas : tout le monde l'a, et
+ * c'est le front qui en choisit l'image (`BASE_CARD_BACK`).
  */
 export const CARD_BACKS: readonly CardBackDefinition[] = [
   shop('aurore', 'Aurore', 'Daybreak'),
   shop('eclipse', 'Éclipse', 'Eclipse'),
   shop('grand-rouage', 'Grand rouage', 'Great Cog'),
   shop('rosace', 'Rosace', 'Rose Window'),
+  shop('papillon', 'Papillon', 'Butterfly'),
+  shop('koi', 'Koï', 'Koi'),
+  shop('galaxie', 'Galaxie', 'Galaxy'),
+  shop('scarabee', 'Scarabée', 'Scarab'),
+  shop('coffre-royal', 'Coffre royal', 'Royal Chest'),
 
   tower('brasier', 'Brasier', 'Blaze', 'FIRE'),
   tower('maelstrom', 'Maelström', 'Maelstrom', 'WATER'),
@@ -165,11 +172,92 @@ export const CARD_BACKS: readonly CardBackDefinition[] = [
   family('arbre-monde', 'Arbre-monde', 'World Tree', 'dryads'),
   family('masque-cornu', 'Masque cornu', 'Horned Mask', 'puazis'),
 
+  // Les plus rares : des mois de jeu pour chacun.
+  {
+    code: 'phenix',
+    nameFr: 'Phénix',
+    nameEn: 'Phoenix',
+    hintFr: 'Atteindre le prestige 3',
+    hintEn: 'Reach prestige 3',
+    unlock: { kind: 'PRESTIGE', rank: 3 },
+  },
+  {
+    code: 'pantheon',
+    nameFr: 'Panthéon',
+    nameEn: 'Pantheon',
+    hintFr: 'Posséder toutes les cartes du jeu',
+    hintEn: 'Own every card in the game',
+    unlock: { kind: 'ALL_CARDS' },
+  },
+  {
+    code: 'sommet',
+    nameFr: 'Sommet',
+    nameEn: 'Summit',
+    hintFr: 'Terminer le chapitre 20 de la campagne',
+    hintEn: 'Clear campaign chapter 20',
+    unlock: { kind: 'CHAPTER', chapter: 20 },
+  },
+  {
+    code: 'flamme-eternelle',
+    nameFr: 'Flamme éternelle',
+    nameEn: 'Eternal Flame',
+    hintFr: '100 jours de série',
+    hintEn: '100-day streak',
+    unlock: { kind: 'STREAK', days: 100 },
+  },
+  {
+    code: 'lion-couronne',
+    nameFr: 'Lion couronné',
+    nameEn: 'Crowned Lion',
+    hintFr: 'Posséder 25 cartes légendaires',
+    hintEn: 'Own 25 legendary cards',
+    unlock: { kind: 'LEGENDARIES', count: 25 },
+  },
+  {
+    code: 'prisme',
+    nameFr: 'Prisme',
+    nameEn: 'Prism',
+    hintFr: 'Obtenir une légendaire holographique',
+    hintEn: 'Get a holographic legendary',
+    unlock: { kind: 'HOLO_LEGENDARY' },
+  },
+  {
+    code: 'galion',
+    nameFr: 'Galion',
+    nameEn: 'Galleon',
+    hintFr: 'Livrer 200 commandes',
+    hintEn: 'Deliver 200 orders',
+    unlock: { kind: 'ORDERS', count: 200 },
+  },
+  {
+    code: 'egide',
+    nameFr: 'Égide',
+    nameEn: 'Aegis',
+    hintFr: 'Gagner 10 défis de la semaine sans perte',
+    hintEn: 'Win 10 weekly challenges without a loss',
+    unlock: { kind: 'FLAWLESS_WEEKS', count: 10 },
+  },
+  {
+    code: 'kraken',
+    nameFr: 'Kraken',
+    nameEn: 'Kraken',
+    hintFr: 'Vaincre 10 boss de raid avec ton équipe',
+    hintEn: 'Defeat 10 raid bosses with your team',
+    unlock: { kind: 'RAID_WINS', count: 10 },
+  },
+  {
+    code: 'gachapon',
+    nameFr: 'Gachapon',
+    nameEn: 'Gachapon',
+    hintFr: 'Tirer 10 000 cartes',
+    hintEn: 'Pull 10,000 cards',
+    unlock: { kind: 'PULLS', count: 10000 },
+  },
+
   reserve('flocon', 'Flocon', 'Snowflake'),
   reserve('citrouille', 'Citrouille', 'Pumpkin'),
   reserve('quatre-coeurs', 'Quatre cœurs', 'Four Hearts'),
   reserve('feu-d-artifice', "Feu d'artifice", 'Fireworks'),
-  reserve('trefle', 'Trèfle', 'Clover'),
   reserve('paon', 'Paon', 'Peacock'),
   reserve('de-fatal', 'Dé fatal', 'Fatal Die'),
   reserve('toile', 'Toile', 'Web'),

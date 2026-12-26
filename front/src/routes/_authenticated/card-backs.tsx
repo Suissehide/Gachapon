@@ -80,7 +80,8 @@ function CardBacksPage() {
           >
             <CardBackTile
               code={null}
-              name={t('classic')}
+              name={t('base')}
+              hint={t('baseHint')}
               selected={data.selected === null}
               onSelect={() => pick(null)}
             />

@@ -27,7 +27,7 @@ export const cardBacksRouter: FastifyPluginCallbackZod = (fastify) => {
     {
       onRequest: [fastify.verifySessionCookie],
       schema: {
-        summary: 'Choose the card back shown on pulls (null: classic)',
+        summary: 'Choose the card back shown on pulls (null: base back)',
         body: selectCardBackSchema,
         response: { 200: selectedCardBackSchema },
       },
