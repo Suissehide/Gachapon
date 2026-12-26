@@ -19,6 +19,7 @@ function Portrait({ fighter }: { fighter: Unit }) {
       showName={false}
       level={fighter.level}
       element={fighter.element}
+      badges
     />
   )
 }

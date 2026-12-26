@@ -86,7 +86,7 @@ export function WorkshopRail({
           />
           <span
             className={cn(
-              'absolute bottom-1 left-1 rounded-[5px] bg-[rgba(27,23,38,0.72)] px-1 font-display text-[10px] font-extrabold text-white',
+              'absolute bottom-3.5 left-1 rounded-[5px] bg-[rgba(27,23,38,0.72)] px-1 font-display text-[10px] font-extrabold text-white',
               n === SLOT_ORDER.length && 'bg-[#15803d]',
             )}
           >

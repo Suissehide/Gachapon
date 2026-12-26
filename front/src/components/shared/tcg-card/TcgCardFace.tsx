@@ -126,6 +126,9 @@ type Props = {
   showName?: boolean
   /** Masque la seule famille, pour un sujet sans set (un boss de raid). */
   showSetName?: boolean
+  /** Sur une vignette, niveau et élément en pastilles pleines dans le coin
+   *  plutôt qu'en tête du cadre : lisibles sur une scène animée. */
+  badges?: boolean
   /** Show a "NOUVEAU" badge in the top-right corner. Used by the pull reveal to
    *  flag first-time cards without extra external wrappers. */
   newBadge?: boolean
@@ -218,6 +221,7 @@ export function TcgCardFace({
   artPosition,
   showName = true,
   showSetName = true,
+  badges = false,
   newBadge = false,
 }: Props) {
   const tone = getRarityTone(rarity)
@@ -325,6 +329,7 @@ export function TcgCardFace({
         stats={compact ? null : stats}
         power={compact ? power : null}
         compact={compact}
+        badges={badges}
       />
       <FinishRim variant={isOwned ? variant : null} radius={outerRadius} />
 
@@ -357,6 +362,7 @@ type ChromeProps = {
   stats: CardStats | null
   power: number | null
   compact: boolean
+  badges: boolean
 }
 
 /**
@@ -366,7 +372,7 @@ type ChromeProps = {
  * le détail devient illisible : un second dessin, plus gros, prend le relais.
  */
 function CardChrome(props: ChromeProps) {
-  const { compact, name, stats, power } = props
+  const { compact, name, stats, power, badges } = props
   const hasBottomText = name !== null || stats !== null || power !== null
   return (
     <div
@@ -385,11 +391,13 @@ function CardChrome(props: ChromeProps) {
           background: FADE_BOTTOM,
         }}
       />
-      <CardSvg className={compact ? '@max-[95px]:hidden' : ''}>
-        <FullLayout {...props} />
-      </CardSvg>
-      {compact && (
-        <CardSvg className="hidden @max-[95px]:block">
+      {!badges && (
+        <CardSvg className={compact ? '@max-[95px]:hidden' : ''}>
+          <FullLayout {...props} />
+        </CardSvg>
+      )}
+      {(compact || badges) && (
+        <CardSvg className={badges ? '' : 'hidden @max-[95px]:block'}>
           <TinyLayout {...props} />
         </CardSvg>
       )}
@@ -607,8 +615,11 @@ function NameBlock({
 
 /** Vignette : niveau, icônes et losanges en grand, sans texte. */
 function TinyLayout(props: ChromeProps) {
-  const { rarity, tone, level } = props
-  const { iconOffset } = headerLayout(props, 66, 46)
+  const { rarity, tone, level, badges } = props
+  // Trois chiffres : le niveau rétrécit, sinon l'icône touche le cadre.
+  const levelSize = String(level ?? '').length > 2 ? 52 : 66
+  const iconSize = levelSize * 0.7
+  const { iconOffset } = headerLayout(props, levelSize, iconSize)
   return (
     <>
       <rect
@@ -621,18 +632,83 @@ function TinyLayout(props: ChromeProps) {
         stroke={tone.light}
         strokeWidth={7}
       />
-      {level !== null && (
-        <ChromeText y={70} size={66}>
-          {level}
-        </ChromeText>
+      {badges ? (
+        <CornerBadges {...props} />
+      ) : (
+        <>
+          {level !== null && (
+            <ChromeText y={47 + levelSize * 0.35} size={levelSize}>
+              {level}
+            </ChromeText>
+          )}
+          <HeaderIcons
+            props={props}
+            offset={iconOffset}
+            y={47}
+            size={iconSize}
+          />
+        </>
       )}
-      <HeaderIcons props={props} offset={iconOffset} y={47} size={46} />
       <RarityGems
         rank={rarityRank(rarity)}
         y={324}
         size={14}
         fill={tone.light}
       />
+    </>
+  )
+}
+
+const BADGE = 84
+const BADGE_X = 16
+
+/** Pastilles du coin haut gauche : le niveau, puis l'élément dessous. */
+function CornerBadges({ level, element, tone }: ChromeProps) {
+  const ElementIcon = element ? ELEMENT_ICON[element] : null
+  const center = BADGE_X + BADGE / 2
+  const elementY = level === null ? center : center + BADGE + 10
+  return (
+    <>
+      {level !== null && (
+        <>
+          <rect
+            x={BADGE_X}
+            y={BADGE_X}
+            width={BADGE}
+            height={BADGE}
+            rx={20}
+            fill={tone.hex}
+            stroke="#fff"
+            strokeWidth={4}
+          />
+          <ChromeText
+            x={center}
+            y={center + 19}
+            size={String(level).length > 2 ? 46 : 54}
+          >
+            {level}
+          </ChromeText>
+        </>
+      )}
+      {element && ElementIcon && (
+        <>
+          <circle
+            cx={center}
+            cy={elementY}
+            r={BADGE / 2}
+            fill={ELEMENT_COLOR[element]}
+            stroke="#fff"
+            strokeWidth={4}
+          />
+          <ElementIcon
+            x={center - 25}
+            y={elementY - 25}
+            width={50}
+            height={50}
+            color="#fff"
+          />
+        </>
+      )}
     </>
   )
 }
