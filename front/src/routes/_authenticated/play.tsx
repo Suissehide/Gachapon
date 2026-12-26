@@ -900,8 +900,8 @@ function Play() {
         </div>
 
         {/* Machine + actions */}
-        <div className="order-1 flex flex-col items-center lg:order-2 lg:self-center">
-          <div className="relative flex min-h-[280px] w-full flex-col items-center justify-end lg:min-h-[400px]">
+        <div className="order-1 flex flex-col items-center lg:order-2">
+          <div className="relative flex w-full flex-col items-center">
             <MachinePicker busy={phase !== 'idle' || pullPending} />
             <PlayFloatingControls
               soundOn={soundOn === 'true'}
@@ -922,7 +922,8 @@ function Play() {
             />
             {/* Emplacement machine 3D — balle / flash / reveal vivent dans l'overlay plein écran.
                 Zoom CSS plutôt que dolly caméra : le canvas carré couperait la machine, ici elle déborde du cadre. */}
-            <div className="relative aspect-square w-full max-w-[320px] lg:max-w-[440px]">
+            {/* Sur un écran bas, la machine rétrécit pour garder les boutons de tirage visibles sans défiler. */}
+            <div className="relative aspect-square w-full max-w-[320px] lg:max-w-[clamp(280px,calc(100svh-364px),440px)]">
               <div
                 className={cn(
                   'absolute inset-0 origin-[50%_70%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
