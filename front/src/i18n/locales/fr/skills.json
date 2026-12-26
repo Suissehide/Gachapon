@@ -136,18 +136,20 @@
       "pointsReturned": "Points rendus",
       "warning": "Tous tes points investis seront redistribués. Cette action est définitive.",
       "confirm": "Réinitialiser"
-    }
+    },
+    "toSpend_one": "point à dépenser",
+    "toSpend_other": "points à dépenser",
+    "branchPoints": "{{got}} points investis sur {{all}}"
   },
   "nodeTooltip": {
     "levelOf": "Niveau {{level}} sur {{max}}",
     "levelShort": "NIV.{{level}}",
-    "youHave_one": "Tu as {{count}} pt",
-    "youHave_other": "Tu as {{count}} pts",
-    "clickToBuy": "Clic pour acheter",
     "missingPoints_one": "Il t'en manque {{count}}",
     "missingPoints_other": "Il t'en manque {{count}}",
-    "maxLevel": "NIVEAU MAX",
-    "unlockedBy": "Débloqué par {{list}}"
+    "unlockedBy": "Débloqué par {{list}}",
+    "upgrade": "Améliorer",
+    "remove": "Retirer",
+    "prereq": "{{name}} niv. {{level}}"
   },
   "branchEditor": {
     "deletePopupTitle": "Supprimer la branche",
@@ -201,6 +203,7 @@
   "node": {
     "costLabel_one": "Coût : {{count}} point",
     "costLabel_other": "Coût : {{count}} points",
-    "max": "MAX"
+    "max": "MAX",
+    "tileLabel": "{{name}}, niveau {{level}} sur {{max}}"
   }
 }

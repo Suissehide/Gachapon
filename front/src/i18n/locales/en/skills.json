@@ -136,18 +136,20 @@
       "pointsReturned": "Points returned",
       "warning": "All your invested points will be redistributed. This action is final.",
       "confirm": "Reset"
-    }
+    },
+    "toSpend_one": "point to spend",
+    "toSpend_other": "points to spend",
+    "branchPoints": "{{got}} of {{all}} points invested"
   },
   "nodeTooltip": {
     "levelOf": "Level {{level}} of {{max}}",
     "levelShort": "LVL {{level}}",
-    "youHave_one": "You have {{count}} pt",
-    "youHave_other": "You have {{count}} pts",
-    "clickToBuy": "Click to buy",
     "missingPoints_one": "{{count}} point short",
     "missingPoints_other": "{{count}} points short",
-    "maxLevel": "MAX LEVEL",
-    "unlockedBy": "Unlocked by {{list}}"
+    "unlockedBy": "Unlocked by {{list}}",
+    "upgrade": "Upgrade",
+    "remove": "Remove",
+    "prereq": "{{name}} lvl {{level}}"
   },
   "branchEditor": {
     "deletePopupTitle": "Delete the branch",
@@ -201,6 +203,7 @@
   "node": {
     "costLabel_one": "Cost: {{count}} point",
     "costLabel_other": "Cost: {{count}} points",
-    "max": "MAX"
+    "max": "MAX",
+    "tileLabel": "{{name}}, level {{level}} of {{max}}"
   }
 }

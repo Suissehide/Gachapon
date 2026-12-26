@@ -224,12 +224,7 @@ export function AdminSkillTreeCanvas({ branches, onNodeSelect }: Props) {
           position: { x: node.posX, y: node.posY },
           data: {
             node,
-            userLevel: 0,
             branchColor: colorByNodeId.get(node.id) ?? branch.color,
-            canInvest: false,
-            isLocked: false,
-            missingPrereqs: [],
-            isAdmin: true,
           },
           draggable: true,
         })

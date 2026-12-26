@@ -199,49 +199,47 @@ export function PrestigePanel() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-      <Card className="pointer-events-auto relative flex w-full max-w-xl flex-wrap items-center justify-between gap-3 p-4 pr-10 shadow-lg">
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="absolute top-2 right-2"
-          onClick={dismiss}
-          aria-label={t('common:a11y.close')}
-        >
-          <X className="h-4 w-4" />
-        </Button>
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 font-display text-lg font-extrabold text-text">
-            <Crown className="h-4 w-4 text-primary" />
-            {t('panel.title')}
-            <PrestigeBadge rank={data.rank} />
-          </div>
-          <p className="text-sm text-text-light">
-            {t('panel.explain', { perRank: data.pointsPerRank })}
-          </p>
-          {data.rank > 0 && (
-            <p className="text-sm text-text">
-              {t('panel.current', { rank: data.rank, points: data.points })}
-            </p>
-          )}
-          {data.blocker && (
-            <p className="text-sm font-semibold text-text">
-              {t(`blocker.${data.blocker}`)}
-            </p>
-          )}
+    <Card className="relative flex w-full flex-wrap items-center justify-between gap-3 p-4 pr-12">
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        className="absolute top-2 right-2"
+        onClick={dismiss}
+        aria-label={t('common:a11y.close')}
+      >
+        <X className="h-4 w-4" />
+      </Button>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2 font-display text-lg font-extrabold text-text">
+          <Crown className="h-4 w-4 text-primary" />
+          {t('panel.title')}
+          <PrestigeBadge rank={data.rank} />
         </div>
-        {!data.blocker && (
-          <Button variant="destructive" onClick={() => setOpen(true)}>
-            {t('panel.button')}
-          </Button>
+        <p className="text-sm text-text-light">
+          {t('panel.explain', { perRank: data.pointsPerRank })}
+        </p>
+        {data.rank > 0 && (
+          <p className="text-sm text-text">
+            {t('panel.current', { rank: data.rank, points: data.points })}
+          </p>
         )}
-        <PrestigeDialog
-          open={open}
-          onOpenChange={setOpen}
-          rank={data.rank}
-          pointsPerRank={data.pointsPerRank}
-        />
-      </Card>
-    </div>
+        {data.blocker && (
+          <p className="text-sm font-semibold text-text">
+            {t(`blocker.${data.blocker}`)}
+          </p>
+        )}
+      </div>
+      {!data.blocker && (
+        <Button variant="destructive" onClick={() => setOpen(true)}>
+          {t('panel.button')}
+        </Button>
+      )}
+      <PrestigeDialog
+        open={open}
+        onOpenChange={setOpen}
+        rank={data.rank}
+        pointsPerRank={data.pointsPerRank}
+      />
+    </Card>
   )
 }

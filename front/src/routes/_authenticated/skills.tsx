@@ -4,11 +4,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/shared/PageHeader.tsx'
+import { PageShell } from '../../components/shared/PageShell.tsx'
 import { PrestigePanel } from '../../components/skill-tree/player/PrestigePanel.tsx'
-import { SkillTreeCanvas } from '../../components/skill-tree/player/SkillTreeCanvas.tsx'
+import { SkillTree } from '../../components/skill-tree/player/SkillTree.tsx'
 import { useSkillDraft } from '../../components/skill-tree/player/useSkillDraft.ts'
-import { SkillIcon } from '../../components/skill-tree/shared/SkillIcon.tsx'
 import { ConfirmPopup } from '../../components/team/ConfirmPopup.tsx'
+import {
+  ActionBar,
+  ActionBarDangerButton,
+} from '../../components/ui/actionBar.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
 import { useToast } from '../../hooks/useToast.ts'
@@ -63,101 +67,73 @@ function SkillsPage() {
 
   if (isLoading || !state) {
     return (
-      <div className="flex h-64 items-center justify-center text-gray-400">
-        {t('skills:page.loading')}
-      </div>
+      <PageShell width="wide">
+        <p className="py-24 text-center text-text-light">
+          {t('skills:page.loading')}
+        </p>
+      </PageShell>
     )
   }
 
   const view = draft.effectiveState ?? state
 
   return (
-    <div
-      className="flex h-[calc(100vh-var(--topbar-h))] flex-col"
-      style={{ background: '#fbf8f3', color: '#1b1726' }}
-    >
-      {/* Header — same container shape as PageShell (max-w-5xl px-4 py-8) */}
-      <div className="mx-auto w-full max-w-5xl px-4 py-8">
-        <PageHeader
-          breadcrumbs={[
-            { label: 'Gachapon', to: '/play' },
-            { label: t('skills:page.breadcrumb') },
-          ]}
-          title={t('skills:page.title')}
-          right={
-            <div className="flex items-center gap-4">
-              <span
-                className="font-mono text-[12px] uppercase tracking-wider"
-                style={{ color: 'rgba(27,23,38,.65)' }}
-              >
-                <span
-                  className="font-display text-[18px] font-extrabold tabular-nums"
-                  style={{ color: '#8b5cf6' }}
-                >
-                  {view.skillPoints}
-                </span>{' '}
-                {t('skills:page.pointsLabel')}
-              </span>
-              {draft.isDirty && (
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={draft.clear}
-                    disabled={investBatch.isPending}
-                  >
-                    {t('skills:page.cancel')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={handleSave}
-                    disabled={investBatch.isPending}
-                  >
-                    {t('skills:page.save', { count: draft.pendingCount })}
-                  </Button>
-                </>
-              )}
-              {state.totalInvested > 0 && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => setResetOpen(true)}
-                  disabled={reset.isPending || investBatch.isPending}
-                >
-                  {t('skills:page.resetButton', { cost: state.resetCost })}
-                </Button>
-              )}
-            </div>
-          }
-        />
-      </div>
-
-      {/* Canvas — full width because the skill tree benefits from the space */}
-      <div className="flex-1">
-        <SkillTreeCanvas
-          state={view}
-          onInvest={draft.addPoint}
-          onUninvest={handleUninvest}
-        />
-      </div>
+    <PageShell width="wide">
+      <PageHeader
+        breadcrumbs={[
+          { label: 'Gachapon', to: '/play' },
+          { label: t('skills:page.breadcrumb') },
+        ]}
+        title={t('skills:page.title')}
+      />
 
       <PrestigePanel />
 
-      {/* Légende — same container as the header */}
-      <div className="border-t" style={{ borderColor: 'rgba(27,23,38,.08)' }}>
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap gap-x-6 gap-y-1 px-4 py-3">
-          {state.branches.map((b) => (
-            <div
-              key={b.id}
-              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider"
-              style={{ color: 'rgba(27,23,38,.6)' }}
-            >
-              <SkillIcon name={b.icon} size={12} />
-              <span style={{ color: b.color }}>{b.name}</span>
-            </div>
-          ))}
+      <SkillTree
+        state={view}
+        pending={draft.pending}
+        onInvest={draft.addPoint}
+        onUninvest={handleUninvest}
+      />
+
+      <ActionBar className="mx-auto w-full max-w-2xl justify-between shadow-lg">
+        <p className="flex items-center gap-2.5">
+          <span className="font-display text-[28px] leading-none font-extrabold text-primary-light tabular-nums">
+            {view.skillPoints}
+          </span>
+          {t('skills:page.toSpend', { count: view.skillPoints })}
+        </p>
+        <div className="flex items-center gap-2">
+          {draft.isDirty ? (
+            <>
+              <Button
+                variant="outline"
+                className="h-[38px] rounded-xl"
+                onClick={draft.clear}
+                disabled={investBatch.isPending}
+              >
+                {t('skills:page.cancel')}
+              </Button>
+              <Button
+                className="h-[38px] rounded-xl"
+                onClick={handleSave}
+                disabled={investBatch.isPending}
+              >
+                {t('skills:page.save', { count: draft.pendingCount })}
+              </Button>
+            </>
+          ) : (
+            state.totalInvested > 0 && (
+              <ActionBarDangerButton
+                onClick={() => setResetOpen(true)}
+                disabled={reset.isPending}
+              >
+                {t('skills:page.resetButton', { cost: state.resetCost })}
+              </ActionBarDangerButton>
+            )
+          )}
         </div>
-      </div>
+      </ActionBar>
 
       <ConfirmPopup
         open={resetOpen}
@@ -207,6 +183,6 @@ function SkillsPage() {
         confirmLabel={t('skills:page.resetPopup.confirm')}
         onConfirm={() => reset.mutate()}
       />
-    </div>
+    </PageShell>
   )
 }
