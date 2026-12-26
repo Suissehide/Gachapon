@@ -10,8 +10,10 @@ export type Tuning = {
   config: Partial<Record<keyof typeof DEFAULTS, number>>
   /** Prix de boutique remplacés, par nom français. */
   shopCosts?: Record<string, number>
-  /** Poussière qui remplace un doublon manquant pour monter d'un palier. */
-  duplicateSubstitute?: Partial<Record<Rarity, number>>
+  /** Achète par la liste de vœux les doublons qui manquent à son équipe. */
+  buysCopies?: boolean
+  /** Prix d'un doublon qui manque pour monter d'un palier. */
+  copyPrice?: Partial<Record<Rarity, number>>
   /** Multiplie les poids de tirage d'une rareté. */
   dropWeight?: Partial<Record<Rarity, number>>
   /** Multiplie l'échelle des ennemis de campagne, par chapitre (1 à 20). */

@@ -287,6 +287,8 @@ export class Player {
   #wanderer: { at: number; until: number } | null = null
   #shopHour = -1
   #raidWeek = ''
+  /** Carte hors plafond que le joueur est en train de monter. */
+  #project: Owned | null = null
   /** Poussière mise de côté pour le prochain palier. */
   #dustReserve = 0
   /** Défaites du jour : campagne, puis une par tour. */
@@ -734,12 +736,28 @@ export class Player {
 
   /** Niveau que la carte peut atteindre avec ses exemplaires. */
   #reach = (o: Owned): number =>
-    this.#substitute(o)
-      ? maxLevelInPalier(MAX_PALIER)
-      : maxLevelInPalier(Math.min(MAX_PALIER, o.palier + o.quantity - 1))
+    maxLevelInPalier(Math.min(MAX_PALIER, o.palier + o.quantity - 1))
 
-  /** Scénario : monter d'un palier sans exemplaire, en payant. */
-  #substitute = (o: Owned) => this.tuning.duplicateSubstitute?.[this.#rarity(o)]
+  /** Prix d'une carte choisie par la liste de vœux, possédée ou non. */
+  #wishPrice = (r: Rarity): number =>
+    this.#priceOf[r] *
+    this.#cfg[
+      `wishlist.priceMultiplier${r[0]}${r.slice(1).toLowerCase()}` as 'wishlist.priceMultiplierCommon'
+    ]
+
+  /**
+   * Ce que coûte un exemplaire de plus d'une carte précise. Les cartes astrales
+   * ne se vendent pas ; un scénario peut proposer un autre prix.
+   */
+  #copyPrice(o: Owned): number | undefined {
+    const rarity = this.#rarity(o)
+    const special = this.tuning.copyPrice?.[rarity]
+    if (special !== undefined) {
+      return special
+    }
+    const sold = NORMAL_POOL.cards.some((c) => c.id === o.id)
+    return this.tuning.buysCopies && sold ? this.#wishPrice(rarity) : undefined
+  }
 
   #rarity = (o: Owned): Rarity => CARD_BY_ID.get(o.id)?.rarity ?? 'COMMON'
 
@@ -765,38 +783,67 @@ export class Player {
     1.15 ** (Math.ceil(level / 10) - 1) *
     finishMultiplier(o.finishes)
 
+  /** Niveau visé si le joueur achète les exemplaires qui lui manquent. */
+  #goal = (o: Owned): number =>
+    this.#copyPrice(o) === undefined
+      ? this.#reach(o)
+      : maxLevelInPalier(MAX_PALIER)
+
   /**
-   * L'équipe est montée au maximum : le joueur épargne pour la carte qui, une
-   * fois montée elle aussi, remplacera la plus faible.
+   * L'équipe est montée au maximum : le joueur investit dans la carte qui la
+   * renforce le plus pour la poussière qu'elle demande.
    */
   #raiseSuccessor(): void {
     this.#dustReserve = 0
     if (this.team.some((o) => o.level < this.#reach(o))) {
       return
     }
-    const best = (o: Owned) => this.#strengthAt(o, this.#reach(o))
-    const role = (o: Owned) => CARD_BY_ID.get(o.id)?.archetype
-    const weakest = [...this.team].sort((a, b) => best(a) - best(b))[0]
-    if (!weakest) {
+    const done =
+      !this.#project || this.#project.level >= this.#goal(this.#project)
+    if (done) {
+      this.#project = this.#nextProject()
+    }
+    const project = this.#project
+    if (!project) {
       return
     }
+    this.#levelCards([project], this.gold, true)
+    if (
+      project.level < this.#goal(project) &&
+      this.#reach(project) === project.level
+    ) {
+      this.#dustReserve = this.#copyPrice(project) ?? 0
+    }
+  }
+
+  #nextProject(): Owned | null {
+    const role = (o: Owned) => CARD_BY_ID.get(o.id)?.archetype
+    const now = (o: Owned) => this.#strengthAt(o, this.#reach(o))
+    const weakest = [...this.team].sort((a, b) => now(a) - now(b))[0]
+    if (!weakest) {
+      return null
+    }
     const others = this.team.filter((o) => o !== weakest)
-    const successor = [...this.cards.values()]
-      .filter(
-        (o) =>
-          !this.team.includes(o) &&
-          best(o) > best(weakest) * 1.03 &&
-          others.filter((t) => role(t) === role(o)).length < 2,
-      )
-      .sort(
-        (a, b) => best(b) * (1 + b.level / 700) - best(a) * (1 + a.level / 700),
-      )[0]
-    if (successor) {
-      this.#levelCards([successor], this.gold)
-      if (successor.level < this.#reach(successor)) {
-        this.#dustReserve = this.#substitute(successor) ?? 0
+    let best: Owned | null = null
+    let bestValue = 0
+    for (const o of this.cards.values()) {
+      const inTeam = this.team.includes(o)
+      const crowded =
+        !inTeam && others.filter((t) => role(t) === role(o)).length >= 2
+      const gain =
+        this.#strengthAt(o, this.#goal(o)) / now(inTeam ? o : weakest) - 1
+      if (crowded || gain < 0.03) {
+        continue
+      }
+      const copies = Math.max(0, MAX_PALIER - o.palier - o.quantity + 1)
+      // 5 000 : l'ordre de grandeur de la poussière des niveaux eux-mêmes.
+      const value = gain / (5000 + copies * (this.#copyPrice(o) ?? 0))
+      if (value > bestValue) {
+        best = o
+        bestValue = value
       }
     }
+    return best
   }
 
   #bench(): Owned[] {
@@ -829,32 +876,36 @@ export class Player {
     this.#units = null
   }
 
-  /** Un doublon par palier, ou de la poussière si le scénario le permet. */
-  #ascend(o: Owned): boolean {
+  /** Un doublon par palier, acheté s'il manque et si `buy` l'autorise. */
+  #ascend(o: Owned, buy: boolean): boolean {
     if (o.quantity > 1) {
       o.quantity -= 1
     } else {
-      const price = this.#substitute(o)
-      if (price === undefined || price > this.dust) {
+      const price = this.#copyPrice(o)
+      if (!buy || price === undefined || price > this.dust) {
         return false
       }
-      this.#move('dust', 'paliers sans doublon', -price)
+      this.#move('dust', 'doublons achetés', -price)
     }
     o.palier += 1
     return true
   }
 
-  #levelCards(cards: readonly Owned[], budget: number): void {
+  #levelCards(cards: readonly Owned[], budget: number, buy = false): void {
+    const limit = buy ? this.#goal : this.#reach
     const c = this.#cfg
     let left = Math.min(budget, this.gold)
     for (;;) {
       const next = cards
-        .filter((o) => o.level < this.#reach(o))
+        .filter((o) => o.level < limit(o))
         .sort((a, b) => a.level - b.level)[0]
       if (!next) {
         return
       }
-      if (next.level === maxLevelInPalier(next.palier) && !this.#ascend(next)) {
+      if (
+        next.level === maxLevelInPalier(next.palier) &&
+        !this.#ascend(next, buy)
+      ) {
         return
       }
       const rarity = this.#rarity(next)
@@ -1184,15 +1235,17 @@ export class Player {
     for (const card of this.#marketStall()) {
       const held = this.cards.get(card.id)
       const climbs =
-        this.profile.buysDuplicates &&
         held !== undefined &&
-        this.team.includes(held) &&
+        (held === this.#project ||
+          (this.profile.buysDuplicates && this.team.includes(held))) &&
         this.#reach(held) < maxLevelInPalier(MAX_PALIER)
       const price = applyPercentDiscount(
         this.#priceOf[card.rarity],
         this.effects.shopDiscount,
       )
-      if ((!held || climbs) && this.dust - this.#dustReserve >= price) {
+      const spendable =
+        this.dust - (held === this.#project ? 0 : this.#dustReserve)
+      if ((!held || climbs) && spendable >= price) {
         this.#move('dust', 'Marché', -price)
         this.#grant(card)
       }
@@ -1202,13 +1255,15 @@ export class Player {
   /** La carte manquante la moins surpayée par la liste de vœux. */
   #bestWish() {
     return RARITIES.flatMap((r) => {
-      const mult =
-        this.#cfg[
-          `wishlist.priceMultiplier${r[0]}${r.slice(1).toLowerCase()}` as 'wishlist.priceMultiplierCommon'
-        ]
       const target = NORMAL_POOL.of[r].find((c) => !this.cards.has(c.id))
       return target
-        ? [{ target, price: this.#priceOf[r] * mult, ratio: 1 / mult }]
+        ? [
+            {
+              target,
+              price: this.#wishPrice(r),
+              ratio: this.#priceOf[r] / this.#wishPrice(r),
+            },
+          ]
         : []
     }).sort((x, y) => y.ratio - x.ratio)[0]
   }
