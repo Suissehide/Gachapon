@@ -201,6 +201,9 @@ export function WorldMap({
                 <Sketch open={open} width={layout.image.width} />
               )}
               <LevelDots chapters={chapters} />
+              {wanderer && (
+                <WandererMark wanderer={wanderer} onOpen={onOpenWanderer} />
+              )}
               <PassingClouds />
               {chapters.map((c) => (
                 <ChapterMark
@@ -210,13 +213,6 @@ export function WorldMap({
                   onPick={() => setDiving(c.chapter)}
                 />
               ))}
-              {wanderer && (
-                <WandererMark
-                  wanderer={wanderer}
-                  image={layout.image}
-                  onOpen={onOpenWanderer}
-                />
-              )}
             </div>
           </div>
         )}

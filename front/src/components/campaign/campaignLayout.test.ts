@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CAM_LOOK, CAM_POS } from '../battle/grid/framing.ts'
 import { edgeInk, edgeSize } from './mapEdge.ts'
-import { mapLayout, markSide } from './mapLayout.ts'
+import { mapLayout } from './mapLayout.ts'
 import { trailLayout } from './trailLayout.ts'
 import { CHAPTER_LABELS, LEVEL_SPOTS } from './worldMap.data.ts'
 
@@ -36,19 +36,6 @@ describe('mapLayout', () => {
 
   it('place dix niveaux par chapitre', () => {
     expect(LEVEL_SPOTS).toHaveLength(CHAPTER_LABELS.length * 10)
-  })
-})
-
-describe('markSide', () => {
-  const image = { width: 1000, height: 500 }
-
-  it('plante le médaillon au-dessus du niveau', () => {
-    expect(markSide([0.5, 0.5], [], image)).toBe('above')
-    expect(markSide([0.5, 0.5], [[0.5, 0.57]], image)).toBe('above')
-  })
-
-  it('passe dessous quand un nom de chapitre est au-dessus', () => {
-    expect(markSide([0.5, 0.5], [[0.5, 0.43]], image)).toBe('below')
   })
 })
 

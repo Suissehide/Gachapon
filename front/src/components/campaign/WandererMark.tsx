@@ -1,44 +1,81 @@
-import { Swords } from 'lucide-react'
+import { type CSSProperties, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { WandererView } from '../../api/campaign.api.ts'
-import { cn } from '../../libs/utils.ts'
+import { cutoutUrl } from '../battle/grid/combat/cutout.ts'
 import { Tooltip } from '../ui/tooltip.tsx'
-import { type MapLayout, markSide } from './mapLayout.ts'
-import { CHAPTER_LABELS, LEVEL_SPOTS } from './worldMap.data.ts'
+import { LEVEL_SPOTS } from './worldMap.data.ts'
 
-/** Le monstre errant sur la carte : son portrait, planté sur son niveau. */
+type Puff = {
+  /** Centre et demi-largeur, en pixels depuis le niveau. */
+  x: number
+  y: number
+  r: number
+  opacity: number
+  /** Durée d'un aller-retour, en secondes. */
+  lasts: number
+}
+const BEHIND: Puff[] = [
+  { x: -22, y: -30, r: 34, opacity: 0.75, lasts: 4 },
+  { x: 22, y: -36, r: 36, opacity: 0.7, lasts: 5 },
+  { x: 0, y: -56, r: 32, opacity: 0.65, lasts: 3.5 },
+]
+const BEFORE: Puff[] = [
+  { x: -24, y: -4, r: 28, opacity: 0.85, lasts: 4.5 },
+  { x: 20, y: -2, r: 30, opacity: 0.85, lasts: 3.8 },
+  { x: 0, y: 2, r: 26, opacity: 0.7, lasts: 5.4 },
+]
+
+function Mist({ puffs, color }: { puffs: Puff[]; color: string }) {
+  return puffs.map(({ x, y, r, opacity, lasts }) => (
+    <span
+      key={`${x}:${y}`}
+      className="absolute animate-[mistDrift_ease-in-out_infinite] rounded-full motion-reduce:animate-none"
+      style={{
+        left: x - r,
+        top: y - r * 0.72,
+        width: r * 2,
+        height: r * 1.44,
+        opacity,
+        background: `radial-gradient(closest-side, ${color} 35%, transparent)`,
+        animationDuration: `${lasts}s`,
+        animationDelay: `${-lasts / 3}s`,
+      }}
+    />
+  ))
+}
+
+/**
+ * Le monstre errant sur la carte : une silhouette dans la brume, sur son
+ * niveau. On ne découvre qui il est qu'en ouvrant son combat.
+ *
+ * À rendre avant les noms de chapitre, qui restent lisibles par-dessus ; seul
+ * le bouton, invisible, passe devant eux.
+ */
 export function WandererMark({
   wanderer,
-  image,
   onOpen,
 }: {
   wanderer: WandererView
-  image: MapLayout['image']
   onOpen: () => void
 }) {
   const { t } = useTranslation('wanderer')
+  const cutout = wanderer.imageUrl && cutoutUrl(wanderer.imageUrl)
+  // Sans image détourée, la brume et son point d'interrogation suffisent.
+  const [missing, setMissing] = useState<string | null>(null)
   const spot = LEVEL_SPOTS[(wanderer.chapter - 1) * 10 + wanderer.index - 1]
   if (!spot) {
     return null
   }
-  const below = markSide(spot, CHAPTER_LABELS, image) === 'below'
+  const at: CSSProperties = {
+    left: `${spot[0] * 100}%`,
+    top: `${spot[1] * 100}%`,
+  }
   return (
-    <div
-      className={cn(
-        'absolute z-20 -translate-x-1/2',
-        below ? 'pt-1' : '-translate-y-full pb-1',
-      )}
-      style={{ left: `${spot[0] * 100}%`, top: `${spot[1] * 100}%` }}
-    >
+    <>
       <Tooltip
-        side={below ? 'bottom' : 'top'}
-        content={
-          <>
-            <span className="block font-bold">{wanderer.name}</span>
-            {t('wanderer:eyebrowStage', { stage: wanderer.stageLabel })}
-          </>
-        }
+        side="bottom"
+        content={t('wanderer:eyebrowStage', { stage: wanderer.stageLabel })}
       >
         <button
           type="button"
@@ -46,36 +83,33 @@ export function WandererMark({
           aria-label={t('wanderer:levelCard.ariaLabel', {
             stage: wanderer.stageLabel,
           })}
-          className={cn(
-            'group relative flex cursor-pointer items-center outline-none',
-            below ? 'flex-col-reverse' : 'flex-col',
-          )}
-        >
-          <span className="relative h-12 w-12 rounded-full bg-currency-energy p-[3px] shadow-[0_5px_12px_rgba(27,23,38,0.45)] transition-transform group-hover:scale-110 group-focus-visible:scale-110 group-focus-visible:ring-3 group-focus-visible:ring-info motion-reduce:transition-none">
-            <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-currency-energy opacity-60 [animation-duration:2.2s] motion-reduce:animate-none" />
-            <span className="grid h-full w-full place-items-center overflow-hidden rounded-full border-2 border-card bg-currency-energy text-white">
-              {wanderer.imageUrl ? (
-                <img
-                  src={wanderer.imageUrl}
-                  alt=""
-                  draggable={false}
-                  className="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <Swords className="h-5 w-5" />
-              )}
-            </span>
-          </span>
-          <span
-            className={cn(
-              'h-2 w-3.5 bg-currency-energy',
-              below
-                ? '-mb-px [clip-path:polygon(50%_0,100%_100%,0_100%)]'
-                : '-mt-px [clip-path:polygon(0_0,100%_0,50%_100%)]',
-            )}
-          />
-        </button>
+          className="peer absolute z-20 h-18 w-18 -translate-x-1/2 -translate-y-[85%] cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-info"
+          style={at}
+        />
       </Tooltip>
-    </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute transition-transform peer-hover:scale-115 peer-focus-visible:scale-115 motion-reduce:transition-none"
+        style={at}
+      >
+        <Mist
+          puffs={BEHIND}
+          color="color-mix(in oklab, var(--currency-energy-ink), black 40%)"
+        />
+        {cutout && cutout !== missing && (
+          <img
+            src={cutout}
+            alt=""
+            draggable={false}
+            onError={() => setMissing(cutout)}
+            className="absolute -bottom-0.5 h-15 w-20 max-w-none -translate-x-1/2 object-contain object-bottom [filter:brightness(0)_drop-shadow(0_0_1px_white)_drop-shadow(0_0_3px_var(--currency-energy))_drop-shadow(0_0_6px_var(--currency-energy))]"
+          />
+        )}
+        <span className="absolute -top-[46px] w-10 -translate-x-1/2 text-center font-display text-[24px] leading-none font-extrabold text-white [text-shadow:0_0_8px_var(--currency-energy),0_0_2px_var(--currency-energy)]">
+          ?
+        </span>
+        <Mist puffs={BEFORE} color="var(--currency-energy)" />
+      </span>
+    </>
   )
 }
