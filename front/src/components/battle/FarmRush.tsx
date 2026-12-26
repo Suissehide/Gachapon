@@ -133,7 +133,7 @@ export function FarmRush({
         onClick={onDone}
         className="absolute inset-0 cursor-pointer outline-none"
       />
-      <ul className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-2 bg-linear-to-t from-text/70 to-transparent px-3 pt-10 pb-6 sm:gap-3">
+      <ul className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1.5 bg-linear-to-t from-text/70 to-transparent px-2 pt-10 pb-6 sm:gap-3">
         {slots.map(({ loot, key }) => (
           <LootSlot key={key} loot={loot} />
         ))}
@@ -309,15 +309,15 @@ function loadFighter(url: string | null): Promise<void> {
 /** Case d'un combat : vide, puis son lot y retombe quand le nuage éclate. */
 function LootSlot({ loot }: { loot: RushLoot }) {
   return (
-    <li className="relative h-[68px] w-14 rounded-2xl border-[1.5px] border-dashed border-white/40">
+    <li className="relative h-14 w-14 rounded-md border-[1.5px] border-dashed border-white/40">
       {loot.outcome !== 'SKIPPED' && (
         <div
           data-brawl="loot"
-          className="absolute -inset-[1.5px] flex flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-white opacity-0 shadow-md"
+          className="absolute -inset-[1.5px] flex flex-col items-center justify-center gap-1 rounded-md border border-border bg-white opacity-0 shadow-md"
         >
           <span
             className={cn(
-              'flex h-8 w-8 items-center justify-center rounded-lg',
+              'flex h-8 w-8 items-center justify-center rounded-sm',
               loot.iconClassName,
             )}
             style={loot.iconStyle}
