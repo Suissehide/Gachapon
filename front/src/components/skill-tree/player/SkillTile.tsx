@@ -1,16 +1,12 @@
 import { Lock } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SkillNode } from '../../../api/skills.api.ts'
 import { cn } from '../../../libs/utils.ts'
-import {
-  PopoverContent,
-  PopoverRoot,
-  PopoverTrigger,
-} from '../../ui/popover.tsx'
 import { Sheet, SheetContent, SheetTitle } from '../../ui/sheet.tsx'
+import { Tooltip } from '../../ui/tooltip.tsx'
 import { SkillIcon } from '../shared/SkillIcon.tsx'
 import { NodeDetail } from './NodeDetail.tsx'
 import { PriceTag } from './PriceTag.tsx'
@@ -28,10 +24,7 @@ export type TileState = {
   missing: number
 }
 
-// La barre des points reste collée en bas : la fiche s'ouvre au-dessus d'elle.
-const FREE_AREA = { top: 72, bottom: 88, left: 12, right: 12 }
-
-/** Une compétence de l'arbre : sa tuile, son prix, sa fiche au clic. */
+/** Une compétence de l'arbre : sa tuile, son prix, sa fiche au survol. */
 export function SkillTile({
   node,
   tile,
@@ -45,7 +38,7 @@ export function SkillTile({
   tile: TileState
   branchColor: string
   style: CSSProperties
-  /** Fiche en bas de l'écran : sur téléphone, elle ne tient pas à côté. */
+  /** Sans survol (téléphone, tablette) : un appui ouvre la fiche en bas. */
   asSheet: boolean
   onInvest: () => void
   onUninvest: () => void
@@ -53,18 +46,24 @@ export function SkillTile({
   const { t } = useTranslation('skills')
   const { level, isLocked, isMaxed } = tile
   const started = level > 0
-  const detail = (
-    <NodeDetail
-      node={node}
-      tile={tile}
-      branchColor={branchColor}
-      onInvest={onInvest}
-      onUninvest={onUninvest}
-    />
-  )
+  const canInvest = !isLocked && !isMaxed && tile.missing === 0
+  // Sur ordinateur, la tuile elle-même ajoute et retire les points.
+  const direct = !asSheet && {
+    onClick: () => {
+      if (canInvest) {
+        onInvest()
+      }
+    },
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        onUninvest()
+      }
+    },
+  }
   const button = (
     <button
       type="button"
+      {...direct}
       onContextMenu={(e) => {
         e.preventDefault()
         onUninvest()
@@ -81,7 +80,6 @@ export function SkillTile({
         className={cn(
           'relative grid h-13.5 w-13.5 place-items-center rounded-[17px] transition-transform duration-150 group-hover:-translate-y-0.5 motion-reduce:transition-none',
           'group-focus-visible:ring-3 group-focus-visible:ring-info group-focus-visible:ring-offset-3',
-          'group-data-[state=open]:ring-3 group-data-[state=open]:ring-text group-data-[state=open]:ring-offset-3',
           isLocked
             ? 'bg-surface-3 text-text-light shadow-[inset_0_0_0_2px_var(--border-dark)]'
             : started
@@ -130,23 +128,28 @@ export function SkillTile({
           aria-describedby={undefined}
         >
           <SheetTitle className="sr-only">{node.name}</SheetTitle>
-          <div className="p-4 pb-6">{detail}</div>
+          <div className="p-4 pb-6">
+            <NodeDetail
+              node={node}
+              tile={tile}
+              branchColor={branchColor}
+              actions={{ onInvest, onUninvest }}
+            />
+          </div>
         </SheetContent>
       </Sheet>
     )
   }
   return (
-    <PopoverRoot>
-      <PopoverTrigger asChild>{button}</PopoverTrigger>
-      <PopoverContent
-        side="right"
-        collisionPadding={FREE_AREA}
-        className="rounded-2xl bg-card p-0"
-      >
-        <div className="max-h-(--radix-popover-content-available-height) overflow-y-auto p-4">
-          {detail}
-        </div>
-      </PopoverContent>
-    </PopoverRoot>
+    <Tooltip
+      side="right"
+      delayDuration={80}
+      hoverable={false}
+      closeOnClick={false}
+      className="pointer-events-none w-72 rounded-2xl p-4 shadow-xl [--tip-bg:var(--card)]"
+      content={<NodeDetail node={node} tile={tile} branchColor={branchColor} />}
+    >
+      {button}
+    </Tooltip>
   )
 }

@@ -16,6 +16,8 @@ import { type BranchLayout, layoutBranch } from './treeLayout.ts'
 
 /** En dessous, une seule branche à la fois. */
 const WIDE = 900
+/** Écran tactile : pas de survol, la fiche s'ouvre d'un appui. */
+const NO_HOVER = window.matchMedia('(hover: none)').matches
 /** Écart entre deux rangées, et entre deux paires de branches. */
 const ROW = 104
 const PAIR_GAP = 40
@@ -310,7 +312,7 @@ export function SkillTree({
                     tile={tileOf(node)}
                     branchColor={branch.color}
                     style={{ left: at.x, top: at.y }}
-                    asSheet={!wide}
+                    asSheet={!wide || NO_HOVER}
                     onInvest={() => onInvest(node.id)}
                     onUninvest={() => onUninvest(node.id)}
                   />

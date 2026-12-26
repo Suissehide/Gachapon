@@ -103,25 +103,50 @@ function LevelRow({
   )
 }
 
-/** Fiche d'une compétence : ce qu'elle fait, tous ses niveaux, et les boutons. */
+/** Au survol, ce que font le clic et le clic droit sur la tuile. */
+function ClickHints({
+  canUpgrade,
+  canRemove,
+}: {
+  canUpgrade: boolean
+  canRemove: boolean
+}) {
+  const { t } = useTranslation('skills')
+  if (!canUpgrade && !canRemove) {
+    return null
+  }
+  return (
+    <div className="mt-2.5 border-t border-border pt-2.5 text-xs font-semibold text-text-light">
+      {canUpgrade && (
+        <p className="text-primary-darker">
+          {t('skills:nodeTooltip.clickUpgrade')}
+        </p>
+      )}
+      {canRemove && <p>{t('skills:nodeTooltip.rightClickRemove')}</p>}
+    </div>
+  )
+}
+
+/** Fiche d'une compétence : ce qu'elle fait, tous ses niveaux, et comment agir. */
 export function NodeDetail({
   node,
   tile,
   branchColor,
-  onInvest,
-  onUninvest,
+  actions,
 }: {
   node: SkillNode
   tile: TileState
   branchColor: string
-  onInvest: () => void
-  onUninvest: () => void
+  /** Boutons de la fiche ; absents au survol, où c'est la tuile qu'on clique. */
+  actions?: { onInvest: () => void; onUninvest: () => void }
 }) {
   const { t } = useTranslation('skills')
   const { level, isLocked, isMaxed, missingPrereqs, cost, missing } = tile
   // La description du nœud PRIME : c'est la donnée, éditable depuis l'admin.
   const blurb =
     node.description || EFFECT_DESCRIPTIONS[node.effectType] || node.effectType
+  const canRemove = tile.pending > 0
+  const canUpgrade = !isLocked && !isMaxed
   const levels = [...node.levels].sort((a, b) => a.level - b.level)
 
   return (
@@ -167,26 +192,33 @@ export function NodeDetail({
           {t('skills:nodeTooltip.missingPoints', { count: missing })}
         </p>
       )}
-      {(tile.pending > 0 || (!isLocked && !isMaxed)) && (
-        <div className="mt-3 flex gap-2">
-          {tile.pending > 0 && (
-            <Button variant="outline" size="sm" onClick={onUninvest}>
-              {t('skills:nodeTooltip.remove')}
-            </Button>
-          )}
-          {!isLocked && !isMaxed && (
-            <Button
-              size="sm"
-              className="flex-1"
-              onClick={onInvest}
-              disabled={missing > 0}
-            >
-              {t('skills:nodeTooltip.upgrade')}
-              <PointGem />
-              {cost}
-            </Button>
-          )}
-        </div>
+      {actions ? (
+        (canRemove || canUpgrade) && (
+          <div className="mt-3 flex gap-2">
+            {canRemove && (
+              <Button variant="outline" size="sm" onClick={actions.onUninvest}>
+                {t('skills:nodeTooltip.remove')}
+              </Button>
+            )}
+            {canUpgrade && (
+              <Button
+                size="sm"
+                className="flex-1"
+                onClick={actions.onInvest}
+                disabled={missing > 0}
+              >
+                {t('skills:nodeTooltip.upgrade')}
+                <PointGem />
+                {cost}
+              </Button>
+            )}
+          </div>
+        )
+      ) : (
+        <ClickHints
+          canUpgrade={canUpgrade && missing === 0}
+          canRemove={canRemove}
+        />
       )}
     </>
   )

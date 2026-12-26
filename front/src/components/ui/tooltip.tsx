@@ -15,6 +15,7 @@ export function Tooltip({
   className,
   style,
   hoverable = true,
+  closeOnClick = true,
 }: {
   content: ReactNode
   /** Un seul élément, qui reçoit les props du déclencheur (asChild). */
@@ -36,23 +37,39 @@ export function Tooltip({
    * la tuile d'à côté.
    */
   hoverable?: boolean
+  /**
+   * `false` : l'infobulle reste ouverte quand on clique le déclencheur, pour
+   * suivre l'effet de clics répétés (monter une compétence).
+   */
+  closeOnClick?: boolean
 }) {
   if (!content) {
     return children
   }
+  // Radix ferme au clic sauf si l'événement est annulé.
+  const keepOpen = closeOnClick
+    ? undefined
+    : (e: { preventDefault: () => void }) => e.preventDefault()
   return (
     <RadixTooltip.Provider
       delayDuration={delayDuration}
       disableHoverableContent={!hoverable}
     >
       <RadixTooltip.Root>
-        <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
+        <RadixTooltip.Trigger
+          asChild
+          onPointerDown={keepOpen}
+          onClick={keepOpen}
+        >
+          {children}
+        </RadixTooltip.Trigger>
         <RadixTooltip.Portal>
           <RadixTooltip.Content
             side={side}
             sideOffset={6}
             collisionPadding={16}
             style={style}
+            onPointerDownOutside={keepOpen}
             className={cn(
               'z-100 rounded-md border border-(--tip-border) bg-(--tip-bg) px-2.5 py-1.5 text-xs text-text shadow-lg [--tip-bg:var(--background)] [--tip-border:var(--border)]',
               'data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0',

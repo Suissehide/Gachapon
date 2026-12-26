@@ -149,6 +149,8 @@
     "unlockedBy": "Unlocked by {{list}}",
     "upgrade": "Upgrade",
     "remove": "Remove",
+    "clickUpgrade": "Click to upgrade",
+    "rightClickRemove": "Right-click to remove",
     "prereq": "{{name}} lvl {{level}}"
   },
   "branchEditor": {
