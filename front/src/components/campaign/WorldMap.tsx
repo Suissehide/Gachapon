@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { CampaignChapter } from '../../api/campaign.api.ts'
+import type { CampaignChapter, WandererView } from '../../api/campaign.api.ts'
 import cloud1 from '../../assets/images/world/cloud-1.webp'
 import cloud2 from '../../assets/images/world/cloud-2.webp'
 import cloud3 from '../../assets/images/world/cloud-3.webp'
@@ -35,6 +35,7 @@ import {
 import { MapFrame } from './MapFrame.tsx'
 import { mapLayout, ZOOMS } from './mapLayout.ts'
 import { useLockedMask } from './useLockedMask.ts'
+import { WandererMark } from './WandererMark.tsx'
 import {
   CHAPTER_FEET,
   CHAPTER_LABELS,
@@ -69,15 +70,17 @@ export function WorldMap({
   chapters,
   currentChapter,
   focusChapter,
-  wandererChapter,
+  wanderer,
   onPick,
+  onOpenWanderer,
 }: {
   chapters: CampaignChapter[]
   currentChapter: number
   /** Chapitre au centre à l'ouverture. */
   focusChapter: number
-  wandererChapter: number | null
+  wanderer: WandererView | null
   onPick: (chapter: number) => void
+  onOpenWanderer: () => void
 }) {
   const { t } = useTranslation('combat')
   const calm = usePrefersReducedMotion()
@@ -204,10 +207,16 @@ export function WorldMap({
                   key={c.chapter}
                   chapter={c}
                   current={c.chapter === currentChapter}
-                  wanderer={c.chapter === wandererChapter}
                   onPick={() => setDiving(c.chapter)}
                 />
               ))}
+              {wanderer && (
+                <WandererMark
+                  wanderer={wanderer}
+                  image={layout.image}
+                  onOpen={onOpenWanderer}
+                />
+              )}
             </div>
           </div>
         )}
@@ -385,15 +394,13 @@ function LevelDots({ chapters }: { chapters: CampaignChapter[] }) {
 function ChapterMark({
   chapter,
   current,
-  wanderer,
   onPick,
 }: {
   chapter: CampaignChapter
   current: boolean
-  wanderer: boolean
   onPick: () => void
 }) {
-  const { t } = useTranslation(['combat', 'wanderer'])
+  const { t } = useTranslation('combat')
   const label = CHAPTER_LABELS[chapter.chapter - 1]
   const foot = CHAPTER_FEET[chapter.chapter - 1]
   if (!(label && foot)) {
@@ -443,13 +450,6 @@ function ChapterMark({
           <span className="font-mono text-[10px] font-bold text-text-light">
             {progress}
           </span>
-        )}
-        {wanderer && (
-          <span
-            role="img"
-            aria-label={t('wanderer:levelCard.eyebrow')}
-            className="h-2.5 w-2.5 animate-pulse rounded-full bg-currency-energy ring-3 ring-currency-energy/25"
-          />
         )}
       </span>
     </button>

@@ -42,3 +42,25 @@ export function mapLayout(
     },
   }
 }
+
+/** Demi-tailles à l'écran d'un nom de chapitre et du médaillon, en pixels. */
+const NAME = { x: 75, y: 13 }
+const MARK = { half: 24, from: 36 }
+
+/**
+ * Où planter le médaillon d'un niveau : au-dessus, sauf s'il y couvrirait
+ * davantage un nom de chapitre qu'en dessous.
+ */
+export function markSide(
+  [x, y]: readonly [number, number],
+  names: readonly (readonly [number, number])[],
+  { width, height }: { width: number; height: number },
+): 'above' | 'below' {
+  const hidden = (dy: number) =>
+    names.reduce((sum, [nx, ny]) => {
+      const w = NAME.x + MARK.half - Math.abs(nx - x) * width
+      const h = NAME.y + MARK.half - Math.abs(ny * height - (y * height + dy))
+      return sum + Math.max(0, w) * Math.max(0, h)
+    }, 0)
+  return hidden(-MARK.from) > hidden(MARK.from) ? 'below' : 'above'
+}
