@@ -13,6 +13,7 @@ import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button, type ButtonProps } from '../ui/button.tsx'
 import { PopupBody, PopupFooter, PopupHeader } from '../ui/popup.tsx'
 import { BoardNote } from './BoardTag.tsx'
+import { monsterRarity } from './grid/replay.ts'
 
 function fmt(n: number): string {
   return formatNumber(n, currentLocale())
@@ -299,11 +300,10 @@ export function EnemyCard({
   imageUrl: string | null
   element: string | null
 }) {
-  const rarity = boss ? 'LEGENDARY' : 'EPIC'
   return (
     <div className={`relative aspect-[2/3] ${width}`}>
       <TcgCardFace
-        rarity={rarity}
+        rarity={monsterRarity(boss)}
         name=""
         setName=""
         imageUrl={imageUrl}
@@ -313,7 +313,7 @@ export function EnemyCard({
         showName={false}
         element={(element ?? null) as CardElement | null}
       />
-      <div className="pointer-events-none absolute bottom-1.5 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-2 py-[3px] font-display text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
+      <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-2 py-[3px] font-display text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
         <Swords className="h-2.5 w-2.5 text-primary" />
         {fmt(power)}
       </div>

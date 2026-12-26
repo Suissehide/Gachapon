@@ -161,6 +161,9 @@ export function makeFighter(unit: Unit, side: Side, at: Cell): Fighter {
   }
 }
 
+/** Un monstre n'a pas de rareté : son cadre dit seulement s'il est un boss. */
+export const monsterRarity = (boss?: boolean) => (boss ? 'LEGENDARY' : 'EPIC')
+
 /** Une unité du serveur, telle que la scène l'affiche au début du combat. */
 function toFighter(u: GridUnit, side: Side): Fighter {
   const spellCost = u.spell?.cost ?? 100
@@ -170,7 +173,7 @@ function toFighter(u: GridUnit, side: Side): Fighter {
         id: u.id,
         name: u.name ?? '',
         imageUrl: u.imageUrl ?? null,
-        rarity: u.rarity ?? 'COMMON',
+        rarity: u.rarity ?? monsterRarity(u.boss),
         element: u.element as CardElement | null,
         archetype: u.archetype ?? 'BALANCED',
         level: u.level ?? undefined,
