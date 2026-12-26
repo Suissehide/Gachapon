@@ -27,14 +27,16 @@ const RARITY_RANK: Record<RarityKey, number> = {
 const rarityRank = (rarity: string): number =>
   rarity === 'BOSS' ? 5 : (RARITY_RANK[rarity as RarityKey] ?? 1)
 
+/** Le cadre orfèvre laisse voir l'illustration jusqu'au bord : ses ombres se
+ *  posent derrière les textes, pas en bandeau. */
+export const isOpenFrame = (rarity: string): boolean => rarityRank(rarity) === 5
+
 type FrameProps = {
   tone: RarityTone
   /** Demi-largeur de la coupure du haut ; 0 = le fil passe sans s'arrêter. */
   gapTop: number
   /** Demi-largeur de la coupure du bas ; 0 = le fil passe sans s'arrêter. */
   gapBottom: number
-  /** Assombrit l'illustration sous le cadre orfèvre ; inutile sans image. */
-  shaded: boolean
   /** Facteur d'épaisseur des traits. */
   bold: number
 }
@@ -189,38 +191,15 @@ const JEWEL_CORNER =
   'M5,62 C8,52 14,46 14,40 C14,32 20,30 25,25 C30,20 32,14 40,14 C46,14 52,8 62,5'
 const JEWEL_SIDE = 'M5,152 C9,162 15,168 15,180 C15,192 9,198 5,208'
 
-function JewelFrame({ tone, gapTop, gapBottom, shaded, bold }: FrameProps) {
+function JewelFrame({ tone, gapTop, gapBottom, bold }: FrameProps) {
   return (
     <>
-      {shaded && (
-        <path
-          fillRule="evenodd"
-          d="M0,0H240V360H0Z M20,14 H220 Q226,14 226,20 V340 Q226,346 220,346 H20 Q14,346 14,340 V20 Q14,14 20,14Z"
-          fill={CARD_INK}
-          fillOpacity={0.42}
-          stroke="none"
-        />
-      )}
-      {gapTop > 0 && (
-        <path
-          d="M62,3 H178 C171,5 170,11 169,18 C167,28 156,32 120,32 C84,32 73,28 71,18 C70,11 69,5 62,3Z"
-          fill={CARD_INK}
-          fillOpacity={0.8}
-          stroke="none"
-        />
-      )}
       <MirrorX>
         <path d="M5,62 V152 M5,208 V298" strokeWidth={1.3 * bold} />
         <path
           d="M10,66 V148 M10,212 V294"
           strokeWidth={0.7 * bold}
           opacity={0.6}
-        />
-        <path
-          d={`${JEWEL_SIDE}Z`}
-          fill={CARD_INK}
-          fillOpacity={0.55}
-          stroke="none"
         />
         <path d={JEWEL_SIDE} strokeWidth={1.1 * bold} />
         <Gem x={9.2} y={180} size={4.6} fill="#fff" />
@@ -261,12 +240,6 @@ function JewelFrame({ tone, gapTop, gapBottom, shaded, bold }: FrameProps) {
         )}
       </MirrorX>
       <FourCorners>
-        <path
-          d={`M5,5 L62,5 C52,8 46,14 40,14 C32,14 30,20 25,25 C20,30 14,32 14,40 C14,46 8,52 5,62Z`}
-          fill={CARD_INK}
-          fillOpacity={0.55}
-          stroke="none"
-        />
         <path d={JEWEL_CORNER} strokeWidth={1.2 * bold} />
         <path
           d="M9,44 C9,28 16,24 20,20 C24,16 28,9 44,9"
@@ -292,13 +265,11 @@ export function CardFrame({
   rarity,
   tone,
   gapTop,
-  shaded = true,
   bold = 1,
 }: {
   rarity: string
   tone: RarityTone
   gapTop: number
-  shaded?: boolean
   bold?: number
 }) {
   const rank = rarityRank(rarity)
@@ -316,7 +287,6 @@ export function CardFrame({
         tone={tone}
         gapTop={gapTop}
         gapBottom={hasGems ? rank * gem * 1.2 + 7 : 0}
-        shaded={shaded}
         bold={bold}
       />
       {hasGems && (

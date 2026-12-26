@@ -29,6 +29,7 @@ import {
   CARD_INK,
   CARD_W,
   CardFrame,
+  isOpenFrame,
   SMALL_BOLD,
 } from './CardFrame.tsx'
 import {
@@ -194,7 +195,6 @@ export function CardLoadingFace({
           rarity={rarity}
           tone={{ ...tone, light: tone.hex }}
           gapTop={0}
-          shaded={false}
         />
       </CardSvg>
     </div>
@@ -349,6 +349,12 @@ const FADE_BOTTOM =
 const FADE_TOP =
   'linear-gradient(180deg, color-mix(in srgb, var(--card-ink) 72%, transparent) 0%, transparent 100%)'
 
+// Cadre ajouré : une ombre douce sous les textes, l'image reste nue au bord.
+const SHADE_BOTTOM =
+  'radial-gradient(60% 62% at 50% 64%, color-mix(in srgb, var(--card-ink) 82%, transparent) 0%, color-mix(in srgb, var(--card-ink) 62%, transparent) 45%, transparent 100%)'
+const SHADE_TOP =
+  'radial-gradient(34% 62% at 50% 22%, color-mix(in srgb, var(--card-ink) 80%, transparent) 0%, color-mix(in srgb, var(--card-ink) 55%, transparent) 50%, transparent 100%)'
+
 type ChromeProps = {
   rarity: string
   tone: RarityTone
@@ -371,7 +377,8 @@ type ChromeProps = {
  * le détail devient illisible : un second dessin, plus gros, prend le relais.
  */
 function CardChrome(props: ChromeProps) {
-  const { compact, name, stats, power, badges } = props
+  const { rarity, compact, name, stats, power, badges } = props
+  const open = isOpenFrame(rarity)
   const hasBottomText = name !== null || stats !== null || power !== null
   return (
     <div
@@ -381,15 +388,17 @@ function CardChrome(props: ChromeProps) {
     >
       <div
         className="absolute inset-x-0 top-0 h-[18%]"
-        style={{ background: FADE_TOP }}
+        style={{ background: open ? SHADE_TOP : FADE_TOP }}
       />
-      <div
-        className="absolute inset-x-0 bottom-0"
-        style={{
-          height: hasBottomText ? '39%' : '18%',
-          background: FADE_BOTTOM,
-        }}
-      />
+      {(hasBottomText || !open) && (
+        <div
+          className="absolute inset-x-0 bottom-0"
+          style={{
+            height: hasBottomText ? '39%' : '18%',
+            background: open ? SHADE_BOTTOM : FADE_BOTTOM,
+          }}
+        />
+      )}
       {!badges && (
         <CardSvg className={compact ? '@max-[95px]:hidden' : ''}>
           <FullLayout {...props} />
