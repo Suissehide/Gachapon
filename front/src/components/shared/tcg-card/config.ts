@@ -54,7 +54,9 @@ export const RARITY_TONES: Record<RarityKey, RarityTone> = {
 }
 
 export const getRarityTone = (rarity: string): RarityTone =>
-  RARITY_TONES[rarity as RarityKey] ?? RARITY_TONES.COMMON
+  // Le cadre d'un boss (`monsterFrame`) a l'or du légendaire.
+  RARITY_TONES[(rarity === 'BOSS' ? 'LEGENDARY' : rarity) as RarityKey] ??
+  RARITY_TONES.COMMON
 
 // ── Stats ──────────────────────────────────────────────────────────────────────
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { RarityKey, RarityTone } from './config.ts'
+import { isMonsterFrame } from './monsterFrame.ts'
 
 // ── Cadre de la carte ──────────────────────────────────────────────────────────
 // Un fil à la couleur de la rareté, interrompu en haut par le niveau et en bas
@@ -15,7 +16,7 @@ export const CARD_INK = '#0f0b1a'
 
 const CX = CARD_W / 2
 
-export const RARITY_RANK: Record<RarityKey, number> = {
+const RARITY_RANK: Record<RarityKey, number> = {
   COMMON: 1,
   UNCOMMON: 2,
   RARE: 3,
@@ -23,14 +24,14 @@ export const RARITY_RANK: Record<RarityKey, number> = {
   LEGENDARY: 5,
 }
 
-export const rarityRank = (rarity: string): number =>
-  RARITY_RANK[rarity as RarityKey] ?? 1
+const rarityRank = (rarity: string): number =>
+  rarity === 'BOSS' ? 5 : (RARITY_RANK[rarity as RarityKey] ?? 1)
 
 type FrameProps = {
   tone: RarityTone
   /** Demi-largeur de la coupure du haut ; 0 = le fil passe sans s'arrêter. */
   gapTop: number
-  /** Demi-largeur de la coupure du bas. */
+  /** Demi-largeur de la coupure du bas ; 0 = le fil passe sans s'arrêter. */
   gapBottom: number
   /** Assombrit l'illustration sous le cadre orfèvre ; inutile sans image. */
   shaded: boolean
@@ -241,17 +242,23 @@ function JewelFrame({ tone, gapTop, gapBottom, shaded, bold }: FrameProps) {
         ) : (
           <path d="M62,5 H120" strokeWidth={1.3 * bold} />
         )}
-        <path
-          d={`M62,355 H${112 - gapBottom} C${118 - gapBottom},355 ${116 - gapBottom},348 ${121 - gapBottom},348`}
-          strokeWidth={1.3 * bold}
-        />
-        <circle
-          cx={122 - gapBottom}
-          cy={348}
-          r={1.6}
-          fill={tone.light}
-          stroke="none"
-        />
+        {gapBottom > 0 ? (
+          <>
+            <path
+              d={`M62,355 H${112 - gapBottom} C${118 - gapBottom},355 ${116 - gapBottom},348 ${121 - gapBottom},348`}
+              strokeWidth={1.3 * bold}
+            />
+            <circle
+              cx={122 - gapBottom}
+              cy={348}
+              r={1.6}
+              fill={tone.light}
+              stroke="none"
+            />
+          </>
+        ) : (
+          <path d="M62,355 H120" strokeWidth={1.3 * bold} />
+        )}
       </MirrorX>
       <FourCorners>
         <path
@@ -296,6 +303,7 @@ export function CardFrame({
 }) {
   const rank = rarityRank(rarity)
   const Frame = FRAMES[rank - 1]
+  const hasGems = !isMonsterFrame(rarity)
   const gem = bold > 1 ? 7.5 : 4.6
   return (
     <g
@@ -307,16 +315,18 @@ export function CardFrame({
       <Frame
         tone={tone}
         gapTop={gapTop}
-        gapBottom={rank * gem * 1.2 + 7}
+        gapBottom={hasGems ? rank * gem * 1.2 + 7 : 0}
         shaded={shaded}
         bold={bold}
       />
-      <RarityGems
-        rank={rank}
-        y={bold > 1 ? 346 : 348}
-        size={gem}
-        fill={tone.light}
-      />
+      {hasGems && (
+        <RarityGems
+          rank={rank}
+          y={bold > 1 ? 346 : 348}
+          size={gem}
+          fill={tone.light}
+        />
+      )}
     </g>
   )
 }

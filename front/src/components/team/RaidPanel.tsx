@@ -12,6 +12,7 @@
 //
 // Les contributions ne sont plus listées ici : elles ont leur propre section
 // sous ce panneau (`ContributionsTable`), comme dans la maquette.
+
 import { Link } from '@tanstack/react-router'
 import dayjs from 'dayjs'
 import type { TFunction } from 'i18next'
@@ -39,6 +40,7 @@ import { useRaid, useRaidLive } from '../../queries/useRaid.ts'
 import { ArcadeCard } from '../shared/ArcadeCard.tsx'
 import { CardDisplay } from '../shared/tcg-card/CardDisplay.tsx'
 import { CardZoomOverlay } from '../shared/tcg-card/CardZoomOverlay.tsx'
+import { monsterFrame } from '../shared/tcg-card/monsterFrame.ts'
 import { Button } from '../ui/button.tsx'
 import { PanelTitle, SectionLabel } from '../ui/sectionHeading.tsx'
 import { GradedHpBar } from './GradedHpBar.tsx'
@@ -134,9 +136,8 @@ function TierCard({
 }
 
 // Boss rendered as a real game card rather than a bare portrait: no rarity,
-// set or level exist for a boss, so `LEGENDARY` is picked purely for the
-// frame it draws — the raid boss is the hardest fight in the game, so it
-// gets the top-tier frame — never a literal rarity claim about the boss.
+// set or level exist for a boss, so it takes `monsterFrame`, the top-tier
+// frame without the gems that would claim a rarity.
 // `showSetName={false}` hides the family tag (there's no set to name) while
 // keeping the name band; the element badge the card already renders (top
 // left) is the only element signal — no separate colored frame/pill is
@@ -159,7 +160,7 @@ function BossCard({
     // s'effondre a 0x0. Meme piege que le <button> de CollectionCard.tsx.
     <div className="relative w-full">
       <CardDisplay
-        rarity="LEGENDARY"
+        rarity={monsterFrame(true)}
         name={boss.name}
         setName=""
         showSetName={false}
@@ -384,15 +385,13 @@ export function RaidPanel({ teamId }: { teamId: string }) {
       </div>
 
       {/* Même vue agrandie que le butin d'un duel et la main d'un duel réglé :
-          `shared/tcg-card/CardZoomOverlay`. Le boss y entre comme une carte
-          légendaire — c'est déjà ainsi qu'il est dessiné partout ailleurs — et
-          sa puissance se pose AU-DESSUS, le dessous étant réservé aux badges
-          de rareté et de variante, communs à toutes les cartes. */}
+          `shared/tcg-card/CardZoomOverlay`. Le boss y entre avec son cadre,
+          sans badge de rareté, et sa puissance se pose AU-DESSUS. */}
       <CardZoomOverlay
         card={
           inspecting
             ? {
-                rarity: 'LEGENDARY',
+                rarity: monsterFrame(true),
                 name: raid.boss.name,
                 setName: '',
                 imageUrl: raid.boss.imageUrl,

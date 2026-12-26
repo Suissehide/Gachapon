@@ -14,6 +14,7 @@ const RARITY_STRENGTH: Record<string, number> = {
   RARE: 1,
   EPIC: 2,
   LEGENDARY: 3,
+  BOSS: 3,
 }
 
 const GOLD_COLORS = ['#fde68a', '#fcd34d', '#f59e0b']
