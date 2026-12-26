@@ -1,9 +1,6 @@
 // Le rythme et la distribution de la scène de combat multiple (`FarmRush`).
 
-/** Accélère toute la scène d'un bloc, sans toucher à ses proportions. */
-export const RUSH_SPEED = 1.25
-
-/** Rythme de la mêlée, en secondes avant `RUSH_SPEED`. */
+/** Rythme de la mêlée, en secondes. Entière, elle reste sous 2,6 s. */
 export function farmRushTiming(played: number): {
   /** Durée d'un combat. */
   step: number
