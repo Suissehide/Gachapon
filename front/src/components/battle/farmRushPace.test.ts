@@ -5,7 +5,7 @@ import { farmRushTiming, rushOpponents } from './farmRushPace.ts'
 describe('farmRushTiming', () => {
   it('reste courte, quel que soit le nombre de combats', () => {
     for (const played of [1, 2, 5, 10, 50]) {
-      expect(farmRushTiming(played).total).toBeLessThanOrEqual(2500)
+      expect(farmRushTiming(played).total).toBeLessThanOrEqual(2.6)
     }
   })
 })

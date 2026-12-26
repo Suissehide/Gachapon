@@ -1,16 +1,17 @@
 // Le rythme et la distribution de la scène de combat multiple (`FarmRush`).
 
-/** Durée d'un combat selon leur nombre : la scène entière reste sous 2,5 s. */
+/** Rythme de la mêlée, en secondes. Entière, elle reste sous 2,6 s. */
 export function farmRushTiming(played: number): {
+  /** Durée d'un combat. */
   step: number
-  lead: number
+  /** Quand le nuage éclate. */
+  end: number
+  /** Quand le résultat prend la place de la scène. */
   total: number
 } {
-  const step =
-    played <= 1 ? 620 : Math.min(320, Math.round(1500 / Math.max(1, played)))
-  const lead = 220
-  // Dernier impact, puis le lot se pose et on a le temps de le voir.
-  return { step, lead, total: lead + (played - 0.5) * step + 620 }
+  const step = played <= 1 ? 0.45 : Math.min(0.3, 1.5 / played)
+  const end = 0.12 + Math.max(1, played) * step
+  return { step, end, total: end + 0.95 }
 }
 
 /**

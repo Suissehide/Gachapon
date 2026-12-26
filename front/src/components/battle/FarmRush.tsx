@@ -2,7 +2,7 @@ import {
   type CSSProperties,
   type ReactNode,
   useEffect,
-  useMemo,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -12,7 +12,8 @@ import type { SweepRunLot } from '../../api/campaign.api.ts'
 import { cn } from '../../libs/utils.ts'
 import { BiomeImage } from '../campaign/BiomeImage.tsx'
 import { cardImage } from '../shared/tcg-card/cardImage.ts'
-import { farmRushTiming, rushOpponents } from './farmRushPace.ts'
+import { playBrawl } from './farmBrawl.ts'
+import { rushOpponents } from './farmRushPace.ts'
 import { cutoutUrl } from './grid/combat/cutout.ts'
 
 /** De quoi mettre un farm en scène : le décor, l'équipe et ses adversaires. */
@@ -37,9 +38,12 @@ export type RushLoot = {
 const IMAGES_WAIT_MS = 700
 
 /**
- * Courte scène jouée avant le résultat d'un combat multiple : l'équipe fonce,
- * les adversaires valsent, un lot tombe par combat. Un clic la passe. Tout est
- * en keyframes CSS (`farmRush*`, `_globals.css`), décalées combat par combat.
+ * Courte scène jouée avant le résultat d'un combat multiple : tout le monde se
+ * bat dans un nuage de poussière qui grossit à chaque combat, puis éclate sur
+ * les vainqueurs et le butin. Un clic la passe.
+ *
+ * Ce composant ne fait que poser les éléments, repérés par `data-brawl` ;
+ * `farmBrawl.ts` les anime.
  */
 export function FarmRush({
   scene,
@@ -51,186 +55,217 @@ export function FarmRush({
   onDone: () => void
 }) {
   const { t } = useTranslation('combat')
-  const played = loots.filter((loot) => loot.outcome !== 'SKIPPED').length
-  const { step, lead, total } = farmRushTiming(played)
-  // Les combats sont figés et ordonnés : leur rang les identifie.
-  const slots = loots.map((loot, i) => ({ loot, i, key: `slot-${i + 1}` }))
-  const duels = useMemo(() => {
-    const opponents = rushOpponents(scene, played)
-    return opponents.map((enemy, i) => ({
-      key: `duel-${i + 1}`,
-      enemy,
-      hero: scene.team[i % scene.team.length]?.cardImageUrl ?? null,
-    }))
-  }, [scene, played])
+  // Figés à l'ouverture : l'équipe rechargée en route ne relance pas la scène.
+  const [cast] = useState(() => castOf(scene, loots))
+  const { wins, team, foes, brawlers, standing } = cast
+  // Les combats sont ordonnés : leur rang les identifie.
+  const slots = loots.map((loot, i) => ({ loot, key: `slot-${i + 1}` }))
 
-  // Les images d'abord : un combat de 300 ms n'attend pas un téléchargement.
+  // Les images d'abord : la mêlée n'attend pas un téléchargement.
   const [ready, setReady] = useState(false)
-  const urls = useRef(duels.flatMap((duel) => [duel.enemy, duel.hero]))
   useEffect(() => {
     const go = () => setReady(true)
     const timer = setTimeout(go, IMAGES_WAIT_MS)
-    Promise.all([...new Set(urls.current)].map(loadFighter)).then(go)
+    Promise.all([...new Set([...team, ...foes])].map(loadFighter)).then(go)
     return () => clearTimeout(timer)
-  }, [])
+  }, [team, foes])
 
+  const root = useRef<HTMLDivElement>(null)
   const done = useRef(onDone)
   done.current = onDone
-  useEffect(() => {
-    if (!ready) {
-      return
+  useLayoutEffect(() => {
+    if (ready && root.current) {
+      return playBrawl(root.current, wins, () => done.current())
     }
-    const timer = setTimeout(() => done.current(), total)
-    return () => clearTimeout(timer)
-  }, [ready, total])
+  }, [ready, wins])
 
   return (
     <div
-      className="relative flex h-[min(calc(100dvh-2rem),46rem)] flex-col"
-      style={{ '--farm-step': `${step}ms` } as CSSProperties}
+      ref={root}
+      className="relative isolate h-[min(calc(100dvh-2rem),46rem)] overflow-hidden bg-text"
     >
-      <div
-        className="relative min-h-0 flex-1 isolate overflow-hidden bg-text [container-type:inline-size]"
-        aria-hidden
-      >
+      <div aria-hidden data-brawl="shake" className="absolute -inset-4">
+        {scene.theme && <BiomeImage theme={scene.theme} />}
+        <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_48%,transparent,rgba(27,23,38,0.6))]" />
+        {/* Tout se place autour du centre, en pixels d'une scène de 600 × 736
+            que `playBrawl` met à l'échelle de la fenêtre. */}
         <div
-          className="absolute -inset-2"
-          style={
-            ready
-              ? {
-                  animation: `farmRushShake var(--farm-step) linear ${lead}ms ${played}`,
-                }
-              : undefined
-          }
+          data-brawl="stage"
+          className={cn(
+            'absolute top-1/2 left-1/2 h-0 w-0',
+            !ready && 'hidden',
+          )}
         >
-          {scene.theme && <BiomeImage theme={scene.theme} />}
-          <div className="absolute inset-0 bg-[radial-gradient(75%_60%_at_50%_60%,transparent,rgba(27,23,38,0.6))]" />
+          {standing.map(({ key, url }, i) => (
+            <Spot
+              key={key}
+              name="standing"
+              x={(i - (standing.length - 1) / 2) * 108}
+              y={i % 2 ? 192 : 222}
+              className={i % 2 ? undefined : 'z-[1]'}
+            >
+              <Fighter url={url} height={i % 2 ? 300 : 285} />
+            </Spot>
+          ))}
+          <Spot name="cloud" y={22} className="z-[2]">
+            <Puffs puffs={RIM} className="bg-text" />
+            {brawlers.map(({ key, url, height }) => (
+              <Spot key={key} name="brawler" y={60}>
+                <Fighter url={url} height={height} />
+              </Spot>
+            ))}
+            <Puffs puffs={PUFFS} className={PUFF_SHADE} />
+          </Spot>
+          {wins.map((won, i) => (
+            <Hit key={slots[i].key} n={i + 1} won={won} />
+          ))}
         </div>
-        {ready &&
-          duels.map(({ key, enemy, hero }, i) => (
-            <Duel
-              key={key}
-              n={i + 1}
-              enemy={enemy}
-              hero={hero}
-              boss={scene.isBoss}
-              won={loots[i].outcome === 'WIN'}
-              delay={lead + i * step}
-              last={i === played - 1}
-            />
-          ))}
       </div>
-
-      {/* Au-dessus de la scène : le butin part de l'impact et retombe ici. */}
-      <div className="pointer-events-none relative z-10 border-t border-border bg-[#fbf8f3] px-4 pt-4 pb-6 text-center">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
-          {t('combat:farmResult.rushing')}
-        </p>
-        <ul className="mt-3 flex justify-center gap-2 sm:gap-3">
-          {slots.map(({ loot, i, key }) => (
-            <LootSlot
-              key={key}
-              loot={loot}
-              shift={(loots.length - 1) / 2 - i}
-              delay={ready ? lead + (i + 0.5) * step : null}
-            />
-          ))}
-        </ul>
-      </div>
+      <div
+        aria-hidden
+        data-brawl="flash"
+        className="pointer-events-none absolute inset-0 bg-white opacity-0"
+      />
 
       <button
         type="button"
         aria-label={t('combat:farmResult.skipRush')}
         onClick={onDone}
-        className="absolute inset-0 z-[5] cursor-pointer outline-none"
+        className="absolute inset-0 cursor-pointer outline-none"
       />
+      <ul className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-2 bg-linear-to-t from-text/70 to-transparent px-3 pt-10 pb-6 sm:gap-3">
+        {slots.map(({ loot, key }) => (
+          <LootSlot key={key} loot={loot} />
+        ))}
+      </ul>
     </div>
   )
 }
 
-/** Un combat : l'adversaire surgit, un héros le traverse, il s'envole. */
-function Duel({
-  n,
-  enemy,
-  hero,
-  boss,
-  won,
-  delay,
-  last,
-}: {
-  n: number
-  enemy: string | null
-  hero: string | null
-  boss: boolean
-  won: boolean
-  delay: number
-  last: boolean
-}) {
-  const play = (name: string, steps: number, from = 0): CSSProperties => ({
-    animation: `${name} calc(var(--farm-step) * ${steps}) linear calc(${delay}ms + var(--farm-step) * ${from}) both`,
+/** Qui se bat, et qui reste debout quand le nuage se dissipe. */
+function castOf(scene: FarmScene, loots: RushLoot[]) {
+  const wins = loots
+    .filter((loot) => loot.outcome !== 'SKIPPED')
+    .map((loot) => loot.outcome === 'WIN')
+  const team = scene.team.map((unit) => unit.cardImageUrl)
+  const foes = rushOpponents(scene, wins.length)
+  const winners = wins[wins.length - 1] ? team : [...new Set(foes)]
+  return {
+    wins,
+    team,
+    foes,
+    // Un héros puis un adversaire par combat, dans l'ordre où ils jaillissent.
+    brawlers: foes.flatMap((foe, i) => [
+      { key: `hero-${i + 1}`, url: team[i % team.length] ?? null, height: 290 },
+      { key: `foe-${i + 1}`, url: foe, height: scene.isBoss ? 360 : 290 },
+    ]),
+    standing: winners
+      .slice(0, 5)
+      .map((url, i) => ({ url, key: `standing-${i + 1}` })),
+  }
+}
+
+type Puff = { key: string; x: number; y: number; r: number }
+
+/** Une couronne de bouffées, un peu plus large que haute. */
+const ring = (n: number, radius: number, size: number): Puff[] =>
+  Array.from({ length: n }, (_, k) => {
+    const angle = (k / n) * Math.PI * 2 + radius * 0.01
+    return {
+      key: `puff-${radius}-${k}`,
+      x: Math.cos(angle) * radius,
+      y: Math.sin(angle) * radius * 0.74,
+      r: size + ((k * 37) % 26),
+    }
   })
+
+/** Le contour sombre derrière les combattants, et les volutes devant. */
+const RIM = ring(15, 178, 56)
+const PUFFS = [...ring(15, 172, 50), ...ring(10, 96, 64), ...ring(4, 34, 64)]
+const PUFF_SHADE =
+  'bg-[#fffaf0] shadow-[inset_-9px_-13px_0_color-mix(in_srgb,var(--primary-dark)_17%,#fffaf0)]'
+
+function Puffs({ puffs, className }: { puffs: Puff[]; className: string }) {
+  return puffs.map(({ key, x, y, r }) => (
+    <i
+      key={key}
+      data-brawl="puff"
+      className={cn('absolute rounded-full', className)}
+      style={{ left: x - r, top: y - r, width: 2 * r, height: 2 * r }}
+    />
+  ))
+}
+
+/** Un point de la scène, repéré depuis son centre. */
+function Spot({
+  name,
+  x = 0,
+  y = 0,
+  className,
+  children,
+}: {
+  name: string
+  x?: number
+  y?: number
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <>
-      <div
-        className={cn(
-          'absolute bottom-[7%] left-[62%] w-0',
-          boss ? 'h-[82%]' : 'h-[64%]',
-        )}
-        style={
-          {
-            // Le vaincu s'envole devant celui qui le remplace.
-            zIndex: 20 - n,
-            '--farm-end': last ? 1 : 0,
-            ...play(won ? 'farmRushKo' : 'farmRushHold', 1.7, -0.2),
-          } as CSSProperties
-        }
-      >
-        <Fighter url={enemy} />
-      </div>
-      <div
-        className="absolute bottom-[5%] left-1/2 z-20 h-[70%] w-0"
-        style={play(won ? 'farmRushDash' : 'farmRushRepelled', 1.5, -0.2)}
-      >
-        <Fighter url={hero} />
-      </div>
-      <div
-        className="absolute inset-0 z-20 bg-[radial-gradient(45%_55%_at_62%_58%,rgba(255,255,255,0.95),rgba(253,230,138,0.45)_45%,transparent_75%)] opacity-0"
-        style={play('farmRushFlash', 0.6, 0.48)}
-      />
+    <div
+      data-brawl={name}
+      className={cn('absolute h-0 w-0', className)}
+      style={{ left: x, top: y }}
+    >
+      {children}
+    </div>
+  )
+}
+
+const HIT_FILLS = [
+  'fill-amber-500',
+  'fill-violet-500',
+  'fill-emerald-500',
+  'fill-sky-400',
+  'fill-pink-500',
+]
+
+/** Impact d'un combat : son rang s'il est gagné, une croix rouge sinon. */
+function Hit({ n, won }: { n: number; won: boolean }) {
+  return (
+    <div
+      data-brawl="hit"
+      className="absolute z-[3] flex h-0 w-0 items-center justify-center"
+    >
       <svg
-        viewBox="0 0 200 200"
+        viewBox="-50 -50 100 100"
         aria-hidden="true"
-        className="absolute top-[58%] left-[62%] z-20 h-[86%] max-w-none overflow-visible opacity-0"
-        style={
-          {
-            '--farm-tilt': `${[-28, 24, -62, 58, -8][n % 5]}deg`,
-            ...play('farmRushSlash', 0.8, 0.42),
-          } as CSSProperties
-        }
+        className={cn(
+          'absolute h-[170px] w-[170px] overflow-visible stroke-white stroke-[5]',
+          won ? HIT_FILLS[(n - 1) % HIT_FILLS.length] : 'fill-red-600',
+        )}
       >
-        <path
-          d="M-10 108 Q100 62 210 96 Q100 84 -10 108Z"
-          className={won ? 'fill-white' : 'fill-red-400'}
-        />
-        <path
-          d="M6 118 Q104 88 192 104 Q104 100 6 118Z"
-          className={won ? 'fill-primary-light' : 'fill-red-500'}
-        />
+        <path d="M0-48L9-16 36-34 18-7 48 0 18 9 34 36 8 18 0 48-9 17-35 34-18 8-48 0-17-9-34-35-8-18Z" />
       </svg>
-      {won && (
-        <b
-          className="absolute top-4 left-5 z-20 font-display text-5xl font-black italic tabular-nums text-white opacity-0 [text-shadow:0_3px_0_rgba(27,23,38,0.55),0_8px_22px_rgba(245,158,11,0.8)] sm:text-6xl"
-          style={play(last ? 'farmRushCountLast' : 'farmRushCount', 1, 0.5)}
+      <b className="absolute whitespace-nowrap font-display text-[52px] leading-none font-black italic tabular-nums text-white [text-shadow:0_3px_0_rgba(27,23,38,0.55)]">
+        {won ? `×${n}` : '✕'}
+      </b>
+      {[0, 1, 2].map((k) => (
+        <svg
+          key={k}
+          data-brawl="spark"
+          viewBox="-12 -12 24 24"
+          aria-hidden="true"
+          className="absolute h-9 w-9 fill-primary-light stroke-white stroke-2 opacity-0"
         >
-          ×{n}
-        </b>
-      )}
-    </>
+          <path d="M0-10L3-3 10-3 4 2 6 9 0 5-6 9-4 2-10-3-3-3Z" />
+        </svg>
+      ))}
+    </div>
   )
 }
 
 /** Personnage détouré, posé sur ses pieds et centré ; à défaut, sa carte. */
-function Fighter({ url }: { url: string | null }) {
+function Fighter({ url, height }: { url: string | null; height: number }) {
   const cut = url ? cutoutUrl(url) : null
   const [whole, setWhole] = useState(cut === null || missingCutouts.has(cut))
   if (!url) {
@@ -245,8 +280,9 @@ function Fighter({ url }: { url: string | null }) {
       }
       alt=""
       onError={() => setWhole(true)}
+      style={{ height }}
       className={cn(
-        'absolute bottom-0 left-0 h-full w-auto max-w-[70cqw] -translate-x-1/2 object-contain object-bottom',
+        'absolute bottom-0 left-0 w-auto max-w-none -translate-x-1/2 object-contain object-bottom',
         whole
           ? 'rounded-2xl border-4 border-white shadow-xl'
           : 'drop-shadow-[0_10px_14px_rgba(27,23,38,0.55)]',
@@ -270,29 +306,14 @@ function loadFighter(url: string | null): Promise<void> {
   })
 }
 
-/** Case d'un combat : vide, puis son lot y retombe depuis l'impact. */
-function LootSlot({
-  loot,
-  shift,
-  delay,
-}: {
-  loot: RushLoot
-  /** Rang de la case depuis le milieu de la rangée : d'où vient le lot. */
-  shift: number
-  delay: number | null
-}) {
-  const skipped = loot.outcome === 'SKIPPED'
+/** Case d'un combat : vide, puis son lot y retombe quand le nuage éclate. */
+function LootSlot({ loot }: { loot: RushLoot }) {
   return (
-    <li className="relative h-[68px] w-14 rounded-2xl border-[1.5px] border-dashed border-text/20">
-      {delay !== null && !skipped && (
+    <li className="relative h-[68px] w-14 rounded-2xl border-[1.5px] border-dashed border-white/40">
+      {loot.outcome !== 'SKIPPED' && (
         <div
-          className="absolute -inset-[1.5px] flex flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-white shadow-md"
-          style={
-            {
-              '--farm-shift': shift,
-              animation: `farmRushLoot 420ms linear ${delay}ms both`,
-            } as CSSProperties
-          }
+          data-brawl="loot"
+          className="absolute -inset-[1.5px] flex flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-white opacity-0 shadow-md"
         >
           <span
             className={cn(

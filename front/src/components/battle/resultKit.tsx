@@ -18,7 +18,9 @@ import { Dialog } from 'radix-ui'
 import {
   Children,
   isValidElement,
+  lazy,
   type ReactNode,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -47,7 +49,12 @@ import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../ui/button.tsx'
 import { Popup, PopupContent } from '../ui/popup.tsx'
 import { TeamPowerVerdict } from './BattlePrepModal.tsx'
-import { FarmRush, type FarmScene } from './FarmRush.tsx'
+import type { FarmScene } from './FarmRush.tsx'
+
+// À part : gsap ne sert à rien d'autre sur ces écrans.
+const FarmRush = lazy(() =>
+  import('./FarmRush.tsx').then((m) => ({ default: m.FarmRush })),
+)
 
 // Shared visual language for the battle-result popups (victory / defeat) and the
 // campaign farm-result popup, so they stay uniform. The animations referenced
@@ -389,14 +396,20 @@ export function FarmResultPopup({
         {/* Hauteur fixe : d'un farm à l'autre le contenu varie, mais « Relancer »
             ne doit pas bouger sous le curseur quand on l'enchaîne. */}
         {rush ? (
-          <FarmRush
-            scene={rush}
-            loots={(result.runLots ?? []).map((lot) => ({
-              outcome: lot.outcome,
-              ...runCellContent(lot, equipmentOf(lot, result), t),
-            }))}
-            onDone={() => setWatched(result)}
-          />
+          <Suspense
+            fallback={
+              <div className="h-[min(calc(100dvh-2rem),46rem)] bg-text" />
+            }
+          >
+            <FarmRush
+              scene={rush}
+              loots={(result.runLots ?? []).map((lot) => ({
+                outcome: lot.outcome,
+                ...runCellContent(lot, equipmentOf(lot, result), t),
+              }))}
+              onDone={() => setWatched(result)}
+            />
+          </Suspense>
         ) : (
           <ResultPanel
             halo={!summary.stopped}

@@ -200,7 +200,6 @@
     "levelLabel": "Niveau {{level}}"
   },
   "farmResult": {
-    "rushing": "Combats en cours…",
     "skipRush": "Passer l'animation",
     "title": "Farm terminé",
     "runs_one": "× {{count}} combat",
