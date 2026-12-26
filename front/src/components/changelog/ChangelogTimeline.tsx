@@ -71,6 +71,7 @@ export const RELEASES: ChangelogRelease[] = [
       { type: 'improved' },
       { type: 'improved' },
       { type: 'improved' },
+      { type: 'improved' },
       { type: 'fixed' },
       { type: 'fixed' },
       { type: 'fixed' },
