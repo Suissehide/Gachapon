@@ -16,7 +16,11 @@ import cloud1 from '../../assets/images/world/cloud-1.webp'
 import cloud2 from '../../assets/images/world/cloud-2.webp'
 import cloud3 from '../../assets/images/world/cloud-3.webp'
 import cloud4 from '../../assets/images/world/cloud-4.webp'
+import owners from '../../assets/images/world/owners.png'
+import paper from '../../assets/images/world/paper.webp'
 import sea from '../../assets/images/world/sea.webp'
+import sketch from '../../assets/images/world/sketch.webp'
+import sketchSmall from '../../assets/images/world/sketch-small.webp'
 import world from '../../assets/images/world/world.webp'
 import worldSmall from '../../assets/images/world/world-small.webp'
 import { useElementSize } from '../../hooks/useElementSize.ts'
@@ -29,20 +33,28 @@ import {
   clearedCount,
   isChapterLocked,
 } from './chapters.ts'
+import { mapEdge } from './mapEdge.ts'
 import { mapLayout, ZOOMS } from './mapLayout.ts'
-import { mapRim } from './mapRim.ts'
+import { useLockedMask } from './useLockedMask.ts'
 import {
   CHAPTER_FEET,
   CHAPTER_LABELS,
-  CLOUDS,
   LEVEL_SPOTS,
   type MapPoint,
   SEA_TILE,
 } from './worldMap.data.ts'
 
-const CLOUD_IMAGES = [cloud1, cloud2, cloud3, cloud4]
-/** Largeur d'un nuage, en fraction de la carte. */
-const CLOUD_WIDTH = 0.066
+/**
+ * Les nuages de passage, surtout au-dessus de l'eau : hauteur dans la carte,
+ * largeur en pixels, durée d'une traversée et départ, en secondes. Une
+ * traversée finit par un long temps hors de l'écran.
+ */
+const PASSING = [
+  { src: cloud1, top: 9, width: 190, lasts: 150, from: 38 },
+  { src: cloud3, top: 88, width: 240, lasts: 190, from: 95 },
+  { src: cloud2, top: 5, width: 130, lasts: 230, from: 170 },
+  { src: cloud4, top: 80, width: 150, lasts: 260, from: 60 },
+]
 /** Durée du plongeon vers un chapitre. */
 const DIVE_MS = 420
 /** Au-delà, un appui de souris déplace la carte et ne clique plus. */
@@ -161,7 +173,7 @@ export function WorldMap({
             style={{ width: layout.width, height: layout.height }}
           >
             <Sea width={layout.image.width} />
-            <Haze />
+            <PaperEdge width={layout.width} height={layout.height} />
             <div
               className={cn(
                 'absolute transition-[transform,opacity] ease-in motion-reduce:transition-none',
@@ -183,8 +195,11 @@ export function WorldMap({
                 draggable={false}
                 className="absolute inset-0 h-full w-full select-none"
               />
+              {open.size < chapters.length && (
+                <Sketch open={open} width={layout.image.width} />
+              )}
               <LevelDots chapters={chapters} />
-              <Clouds open={open} />
+              <PassingClouds />
               {chapters.map((c) => (
                 <ChapterMark
                   key={c.chapter}
@@ -195,7 +210,6 @@ export function WorldMap({
                 />
               ))}
             </div>
-            <Rim width={layout.width} height={layout.height} />
           </div>
         )}
       </div>
@@ -254,38 +268,81 @@ function Sea({ width }: { width: number }) {
   )
 }
 
-/** La mer pâlit vers les quatre bords, comme prise dans la brume. */
-function Haze() {
+/** Là où la mer n'est pas encore peinte : le papier, et des vagues à la plume. */
+function PaperEdge({ width, height }: { width: number; height: number }) {
+  const { shore, wash, waves } = useMemo(
+    () => mapEdge(width, height),
+    [width, height],
+  )
+  const frame = `M0 0H${width}V${height}H0Z`
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 shadow-[inset_0_0_110px_45px_var(--map-haze)]"
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div
+        className="absolute inset-0 bg-map-paper"
+        style={{
+          backgroundImage: `url(${paper})`,
+          clipPath: `path(evenodd, '${frame}${shore}')`,
+        }}
+      />
+      <svg
+        aria-hidden="true"
+        width={width}
+        height={height}
+        className="absolute inset-0"
+      >
+        <path
+          d={wash + shore}
+          fillRule="evenodd"
+          className="fill-map-wash/60"
+        />
+        <path d={shore} className="fill-none stroke-map-ink/25" />
+        <path
+          d={waves}
+          strokeWidth={1.4}
+          strokeLinecap="round"
+          className="fill-none stroke-map-ink/55"
+        />
+      </svg>
+    </div>
+  )
+}
+
+/** Les chapitres verrouillés : dessinés à l'encre, pas encore peints. */
+function Sketch({ open, width }: { open: Set<number>; width: number }) {
+  const mask = useLockedMask(owners, open)
+  return (
+    <img
+      src={sketch}
+      srcSet={`${sketchSmall} 2100w, ${sketch} 4200w`}
+      sizes={`${Math.round(width)}px`}
+      alt=""
+      draggable={false}
+      className="absolute inset-0 h-full w-full select-none"
+      style={mask ? { mask: `url(${mask}) 0 0 / 100% 100%` } : undefined}
     />
   )
 }
 
-/** Un banc de nuages tout autour : la carte s'y perd au lieu d'être coupée. */
-function Rim({ width, height }: { width: number; height: number }) {
-  const clouds = useMemo(() => mapRim(width, height), [width, height])
-  return CLOUD_IMAGES.map((src, layer) => (
+/** De temps en temps, un nuage traverse la carte et son ombre glisse sur l'eau. */
+function PassingClouds() {
+  return PASSING.map(({ src, top, width, lasts, from }) => (
     <div
       key={src}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 animate-[cloudDrift_9s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
-      style={{ animationDelay: `${layer * -3}s` }}
+      className="pointer-events-none absolute inset-x-0 animate-[cloudPass_linear_infinite] motion-reduce:hidden"
+      style={{
+        top: `${top}%`,
+        animationDuration: `${lasts}s`,
+        animationDelay: `${-from}s`,
+      }}
     >
-      {clouds
-        .filter((c) => c.kind === layer)
-        .map((c) => (
-          <img
-            key={`${c.x}-${c.y}`}
-            src={src}
-            alt=""
-            draggable={false}
-            className="absolute max-w-none -translate-1/2"
-            style={{ left: c.x, top: c.y, width: c.width }}
-          />
-        ))}
+      <img
+        src={src}
+        alt=""
+        className="absolute top-9 left-5 max-w-none opacity-15 brightness-0"
+        style={{ width }}
+      />
+      <img src={src} alt="" className="absolute max-w-none" style={{ width }} />
     </div>
   ))
 }
@@ -364,37 +421,6 @@ function LevelDots({ chapters }: { chapters: CampaignChapter[] }) {
     )
 }
 
-/** Quatre nappes qui dérivent : assez pour vivre, sans animer chaque nuage. */
-function Clouds({ open }: { open: Set<number> }) {
-  const shown = CLOUDS.filter(
-    (c) => !open.has(c.chapter) && c.hides.every((n) => !open.has(n)),
-  )
-  return CLOUD_IMAGES.map((src, layer) => (
-    <div
-      key={src}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 animate-[cloudDrift_9s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
-      style={{ animationDelay: `${layer * -4}s` }}
-    >
-      {shown
-        .filter((_, i) => i % CLOUD_IMAGES.length === layer)
-        .map((c) => (
-          <img
-            key={`${c.x}-${c.y}`}
-            src={src}
-            alt=""
-            draggable={false}
-            className="absolute -translate-1/2"
-            style={{
-              ...place([c.x, c.y]),
-              width: `${c.size * CLOUD_WIDTH * 100}%`,
-            }}
-          />
-        ))}
-    </div>
-  ))
-}
-
 /** Le nom d'un chapitre et la région sous lui, en un seul bouton. */
 function ChapterMark({
   chapter,
@@ -437,14 +463,16 @@ function ChapterMark({
       <span
         className={cn(
           '-translate-y-1/2 flex items-center gap-1.5 rounded-full py-[3px] pr-2.5 pl-[3px] font-display text-[12.5px] font-extrabold whitespace-nowrap shadow-[0_4px_14px_rgba(27,23,38,0.28)] transition-transform group-hover:scale-110 group-focus-visible:scale-110 group-focus-visible:ring-3 group-focus-visible:ring-info motion-reduce:transition-none',
-          locked ? 'bg-card/90 text-text-light' : 'bg-card text-text',
+          locked
+            ? 'bg-map-paper text-map-ink outline-1 outline-dashed outline-map-ink/60 -outline-offset-3 pr-3 pl-1'
+            : 'bg-card text-text',
           current && 'ring-3 ring-primary',
         )}
       >
         <span
           className={cn(
             'grid h-[22px] min-w-[22px] place-items-center rounded-full text-[11px] text-white',
-            locked && 'bg-board-rock-top',
+            locked && 'bg-map-ink/75',
           )}
           style={{ background: locked ? undefined : chapterGradient(hue) }}
         >

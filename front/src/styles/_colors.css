@@ -65,8 +65,11 @@
   --surface-3: #f4f0eb;
   /* La mer de la carte du monde, sous et autour de son image. */
   --map-sea: #2f8cbc;
-  /* La brume où elle se perd, au bord de la carte. */
-  --map-haze: #eaf4fb;
+  /* Le papier et l'encre de ce qui n'est pas encore peint. */
+  --map-paper: #f0e3c4;
+  --map-ink: #5c3e26;
+  /* La mer à peine lavée, entre les deux. */
+  --map-wash: #7cc7cf;
   /* Miniature d'une grille de combat (`MiniBoard`) : dalles, camps, relief. */
   --board-tile: #e9e2d6;
   --board-ally: #f5cf73;

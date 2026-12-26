@@ -121,15 +121,13 @@ const OTHER: Record<number, [number, number, number]> = {
 
 /** Ce que perd de rayon un chapitre entouré d'eau. */
 const ISLES: Partial<Record<Theme, number>> = { water: 3.4, abyss: 4 }
-/** Largeur des plages ; ailleurs, la falaise tombe presque droit dans l'eau. */
+/** Largeur des plages, de l'eau au pied de la pente. */
 const BEACH: Partial<Record<Theme, number>> = {
-  meadow: 1.1,
-  forest: 0.9,
-  water: 1.5,
-  abyss: 0.7,
-  swamp: 0.9,
-  sand: 1.7,
-  sanctuary: 0.7,
+  meadow: 1.5,
+  forest: 1.3,
+  water: 1.7,
+  swamp: 1.2,
+  sand: 2,
 }
 /** Le sable de chaque rivage, blond sauf là où le décor en change. */
 const SHORE: Partial<Record<Theme, string>> = {
@@ -253,8 +251,8 @@ const poolLevel = (i: number) => PLATEAU[THEMES[i]] - 0.38
 /** Le profil du rivage : `s` va de la terre (négatif) au large. */
 function shore(u: number, d: number, s: number, id: Theme): number {
   const wide =
-    0.18 +
-    (BEACH[id] ?? 0.25) * smooth(0.36, 0.6, fbm(u * 0.22 + 31, d * 0.22, 2))
+    0.45 +
+    (BEACH[id] ?? 0.9) * smooth(0.3, 0.62, fbm(u * 0.22 + 31, d * 0.22, 2))
   return s < wide
     ? mix(SEA + 0.26, SEA - 0.04, Math.max(0, s) / wide)
     : mix(SEA - 0.04, FLOOR, smooth(wide, wide + 1.3, s))
@@ -273,13 +271,14 @@ export function ground(u: number, d: number, r = regionOf(u, d)): number {
   })
   isle /= sum
   level /= sum
-  // De grandes anses, puis les redans de la roche.
+  // De grandes anses, aux contours à peine irréguliers.
   const s =
     r.near -
     (9 - isle) +
-    (fbm(u * 0.25 + 3, d * 0.25 + 7, 3) - 0.5) * 6 +
-    (fbm(u * 1.15 + 9, d * 1.15, 2) - 0.5) * 0.9
-  const land = smooth(0.06, -0.26, s)
+    (fbm(u * 0.22 + 3, d * 0.22 + 7, 2) - 0.5) * 6 +
+    (fbm(u * 0.8 + 9, d * 0.8, 2) - 0.5) * 0.7
+  // La terre descend vers la plage en pente douce.
+  const land = smooth(0.3, -2.4, s)
   const steep = ['snow', 'lava', 'storm', 'throne'].includes(id) ? 1.5 : 0.6
   const way = toTrail(u, d)
   const hills = level + (fbm(u * 0.28, d * 0.28 + 20, 4) - 0.45) * steep
@@ -363,6 +362,9 @@ function offshore(position: Float32Array, rocks: Rock[]): Float32Array {
   }
   return far
 }
+
+/** Une copie plantée : position, rotation, taille, rang de son chapitre. */
+export type Planted = [number, number, number, number, number, number]
 
 type Rock = { u: number; d: number; size: number; chapter: number }
 
@@ -471,6 +473,9 @@ export function terrain() {
     new Float32BufferAttribute(new Float32Array(count), 1),
   )
 
+  const owner = Float32Array.from(regions, (r) => r.best)
+  soil.setAttribute('owner', new Float32BufferAttribute(owner, 1))
+
   /** Une nappe à cette hauteur, là où `keep` la garde. */
   const liquid = (level: number, keep?: (k: number) => boolean) => {
     const surface = position.slice()
@@ -497,6 +502,7 @@ export function terrain() {
   }
   const pools = THEMES.map((id, i) => ({
     id,
+    chapter: i,
     geometry: liquid(poolLevel(i), (k) => {
       const [x, y, z] = position.subarray(k * 3, k * 3 + 3)
       const r = regions[k]
@@ -519,12 +525,12 @@ const tint = (c: string) => new Color(c)
 
 /** Les écueils, trois formes par décor, taillés dans la roche du chapitre. */
 function stacks(rocks: Rock[]) {
-  const groves = new Map<string, [number, number, number, number, number][]>()
+  const groves = new Map<string, Planted[]>()
   rocks.forEach(({ u, d, size, chapter }, i) => {
     const key = `${THEMES[chapter]}:${i % 3}`
     const [x, z] = toXZ(u, d)
     const list = groves.get(key) ?? []
-    list.push([x, SEA + size * 0.12, z, i * 2.4, size])
+    list.push([x, SEA + size * 0.12, z, i * 2.4, size, chapter])
     groves.set(key, list)
   })
   return [...groves].map(([key, at]) => {
@@ -546,7 +552,7 @@ export function planting() {
   const random = seeded('monde')
   const groves = new Map<
     ReturnType<typeof propsOf>['landmark'],
-    [number, number, number, number, number][]
+    Planted[]
   >()
   const taken = CENTERS.map(([u, d]) => [u, d, 2.7])
   const landmarks = CENTERS.map(([u, d], i) => {
@@ -591,7 +597,7 @@ export function planting() {
       const [x, z] = toXZ(u, d)
       const turn = model.faces ? -0.75 + random() * 0.5 : random() * Math.PI * 2
       const list = groves.get(model) ?? []
-      list.push([x, y - 0.03, z, turn, size * (0.8 + random() * 0.4)])
+      list.push([x, y - 0.03, z, turn, size * (0.8 + random() * 0.4), i])
       groves.set(model, list)
     }
   }
@@ -604,36 +610,27 @@ export function planting() {
   return { landmarks, groves: [...groves] }
 }
 
-// ── Nuages ──────────────────────────────────────────────────────────────────
+// ── Frontières ──────────────────────────────────────────────────────────────
 
-export type Cloud = {
-  chapter: number
-  u: number
-  d: number
-  size: number
-  /** Chapitres que ce nuage gênerait : ouverts, ils le chassent. */
-  hides: number[]
-}
-
-/** Les nuages qui cernent chaque chapitre tant qu'il est verrouillé. */
-export function clouds(): Cloud[] {
-  const random = seeded('nuages')
-  return CENTERS.flatMap(([u, d], i) =>
-    Array.from({ length: 13 }, (_, k) => {
-      const a = (k / 13) * Math.PI * 2 + random() * 0.4
-      const far = 6.1 + random() * 1.6
-      const cu = u + Math.cos(a) * far
-      const cd = d + Math.sin(a) * far
-      const hides = CENTERS.flatMap(([x, y], j) => {
-        const veiled =
-          Math.hypot(x - cu, y - cd) < 7.2 ||
-          NODES.slice(j * 10, j * 10 + 10).some(
-            ([nu, nd]) =>
-              Math.abs(nu - cu) < 3 && cd - nd > -4.4 && cd - nd < 2.6,
-          )
-        return veiled && j !== i ? [j + 1] : []
-      })
-      return { chapter: i + 1, u: cu, d: cd, size: 0.75 + random() ** 2 * 0.75, hides }
-    }),
-  )
+/** Des points le long des frontières entre chapitres, à terre. */
+export function borders(): [number, number, number][] {
+  const step = 0.1
+  const kept: [number, number, number][] = []
+  for (let u = -42; u < 42; u += step) {
+    for (let d = -36; d < 34; d += step) {
+      const r = regionOf(u, d)
+      if (
+        (r.best === regionOf(u + step, d).best &&
+          r.best === regionOf(u, d + step).best) ||
+        kept.some(([a, b]) => Math.hypot(a - u, b - d) < 0.85)
+      ) {
+        continue
+      }
+      const y = ground(u, d, r)
+      if (y > SEA + 0.1) {
+        kept.push([u, d, y])
+      }
+    }
+  }
+  return kept
 }

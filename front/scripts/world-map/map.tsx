@@ -1,15 +1,17 @@
 // La page photographiée par render.mjs : le continent, un nuage (`?cloud=n`), ou
-// un carreau de mer qui se répète (`?sea`).
+// un carreau de mer qui se répète (`?sea`). Deux autres vues servent aux chapitres
+// verrouillés : les terres seules (`?land`), et à qui est chaque pixel (`?owners`).
 import { Canvas } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   type BufferGeometry,
+  InstancedBufferAttribute,
   type InstancedMesh,
   type Material,
   Object3D,
   Plane,
-  type ShaderMaterial,
+  ShaderMaterial,
   Vector3,
 } from 'three'
 
@@ -21,21 +23,24 @@ import {
   sceneTime,
 } from '../../src/components/battle/grid/scenery/materials.ts'
 import type { Actor } from '../../src/components/battle/grid/scenery/life.ts'
+import { fbm, hash } from '../../src/components/battle/grid/scenery/noise.ts'
 import { cumulus } from '../../src/components/battle/grid/scenery/vapour.ts'
 import {
+  borders,
   CENTERS,
-  clouds,
   ground,
   NODES,
   planting,
   SEA,
   OFFING,
+  type Planted,
   terrain,
   THEMES,
 } from './worldgen.ts'
 
 const query = new URLSearchParams(location.search)
 const cloud = query.get('cloud')
+const owners = query.has('owners')
 const W = window.innerWidth
 const H = window.innerHeight
 /** Pixels par unité, et hauteur du sol au centre de l'image. */
@@ -61,7 +66,7 @@ function Grove({
 }: {
   geometry: BufferGeometry
   material: Material
-  at: [number, number, number, number, number][]
+  at: Planted[]
   shadow: boolean
 }) {
   const mesh = useRef<InstancedMesh>(null)
@@ -73,6 +78,10 @@ function Grove({
       dummy.updateMatrix()
       mesh.current?.setMatrixAt(i, dummy.matrix)
     })
+    mesh.current?.geometry.setAttribute(
+      'owner',
+      new InstancedBufferAttribute(new Float32Array(at.map((a) => a[5])), 1),
+    )
   }, [at])
   return (
     <instancedMesh
@@ -130,6 +139,59 @@ function drySoil() {
   const soil = groundedMaterial('#ffffff', { grain: 0.16, painted: true })
   soil.clippingPlanes = [new Plane(new Vector3(0, 1, 0), 0.02 - SEA)]
   return soil
+}
+
+/**
+ * Peint chaque pixel du rang de son chapitre, que render.mjs relit. Le vert
+ * marque les monuments.
+ */
+function ownerMaterial(chapter?: number, monument = false) {
+  return new ShaderMaterial({
+    vertexShader: `
+      ${chapter === undefined ? 'attribute float owner;' : ''}
+      flat varying float vOwner;
+      void main() {
+        vOwner = ${chapter === undefined ? 'owner' : chapter.toFixed(1)};
+        vec4 at = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+          at = instanceMatrix * at;
+        #endif
+        gl_Position = projectionMatrix * modelViewMatrix * at;
+      }`,
+    fragmentShader: `
+      flat varying float vOwner;
+      void main() {
+        gl_FragColor = vec4((vOwner + 1.0) * ${OWNER_STEP}.0 / 255.0, ${monument ? '1.0' : '0.0'}, 0.0, 1.0);
+      }`,
+  })
+}
+/** Écart de gris entre deux chapitres (aussi dans render.mjs). */
+const OWNER_STEP = 12
+
+/** Une feuille de papier ancien, répétable. */
+function drawPaper(canvas: HTMLCanvasElement) {
+  const size = 512
+  canvas.width = canvas.height = size
+  const pen = canvas.getContext('2d')
+  if (!pen) {
+    return
+  }
+  const sheet = pen.createImageData(size, size)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const stain = fbm((x / size) * 3, (y / size) * 3, 4, 3) - 0.5
+      const fibre = fbm((x / size) * 90, (y / size) * 30, 2, 30) - 0.5
+      const speck = hash(x, y) - 0.5
+      const light = 1 + stain * 0.17 + fibre * 0.045 + speck * 0.022
+      const warm = 1 + stain * 0.1
+      sheet.data.set(
+        [240 * light, 227 * light * warm ** 0.3, 196 * light * warm, 255],
+        (y * size + x) * 4,
+      )
+    }
+  }
+  pen.putImageData(sheet, 0, 0)
+  Object.assign(window, { mapReady: true })
 }
 
 /** Largeur du carreau de mer, en unités du monde (aussi dans `WorldMap`). */
@@ -193,10 +255,61 @@ function World() {
     }),
     [],
   )
+  if (owners) {
+    const planted = ownerMaterial()
+    const soil = ownerMaterial()
+    soil.clipping = true
+    soil.clippingPlanes = mats.soil.clippingPlanes
+    soil.vertexShader = soil.vertexShader
+      .replace('void main', '#include <clipping_planes_pars_vertex>\nvoid main')
+      .replace(
+        /gl_Position = .*;/,
+        'vec4 mvPosition = modelViewMatrix * at; gl_Position = projectionMatrix * mvPosition;\n#include <clipping_planes_vertex>',
+      )
+    soil.fragmentShader = soil.fragmentShader
+      .replace('void main', '#include <clipping_planes_pars_fragment>\nvoid main')
+      .replace('gl_FragColor', '#include <clipping_planes_fragment>\ngl_FragColor')
+    return (
+      <>
+        <mesh geometry={land.soil} material={soil} />
+        {land.pools.map(({ chapter, geometry }) => (
+          <mesh
+            key={geometry.uuid}
+            geometry={geometry}
+            material={ownerMaterial(chapter)}
+          />
+        ))}
+        {[
+          ...land.reefs,
+          ...plants.groves.map(([{ geometry }, at]) => ({ geometry, at })),
+        ].map(({ geometry, at }) => (
+          <Grove
+            key={geometry.uuid}
+            geometry={geometry}
+            material={planted}
+            at={at}
+            shadow={false}
+          />
+        ))}
+        {plants.landmarks.map(({ model, at, size, turn }, i) => (
+          <mesh
+            key={at.join()}
+            geometry={model.geometry}
+            material={ownerMaterial(i, true)}
+            position={at}
+            rotation-y={turn}
+            scale={size}
+          />
+        ))}
+      </>
+    )
+  }
   return (
     <>
       <mesh geometry={land.soil} material={mats.soil} castShadow receiveShadow />
-      <mesh geometry={land.sea} material={mats.sea} />
+      {!query.has('land') && (
+        <mesh geometry={land.sea} material={mats.sea} />
+      )}
       {land.reefs.map(({ geometry, at }) => (
         <Grove
           key={geometry.uuid}
@@ -280,22 +393,28 @@ Object.assign(window, {
     sea: [SEA_SPAN / 100, (SEA_SPAN / 100) * RISE],
     labels,
     feet: CENTERS.map(([u, d]) => project(u, d, Math.max(ground(u, d), -0.3))),
+    borders: owners
+      ? borders().map(([u, d, y]) => project(u, d, y))
+      : undefined,
     nodes: NODES.map(([u, d]) => project(u, d, Math.max(ground(u, d), SEA))),
-    clouds: clouds().map(({ u, d, ...rest }) => {
-      const [x, y] = project(u, d, 2.4)
-      return { x, y, ...rest, size: Math.round(rest.size * 100) / 100 }
-    }),
   },
 })
 
 const root = document.getElementById('root')
-if (root) {
+if (root && query.has('paper')) {
+  const sheet = document.createElement('canvas')
+  root.append(sheet)
+  drawPaper(sheet)
+  // render.mjs attend quelques images avant de photographier.
+  const tick = () => requestAnimationFrame(tick)
+  tick()
+} else if (root) {
   createRoot(root).render(
     <Canvas
       orthographic
       flat
       shadows
-      gl={{ alpha: true }}
+      gl={{ alpha: true, antialias: !owners }}
       dpr={window.devicePixelRatio}
       camera={{ position: [-60, 52, 60], zoom: ZOOM, near: 0.1, far: 400 }}
       onCreated={({ camera, gl }) => {

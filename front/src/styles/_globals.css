@@ -55,6 +55,9 @@
      silence. Un jeton non mappe en --color-* est un utilitaire mort, sans
      erreur ni avertissement. */
   --color-map-sea: var(--map-sea);
+  --color-map-paper: var(--map-paper);
+  --color-map-ink: var(--map-ink);
+  --color-map-wash: var(--map-wash);
   --color-board-tile: var(--board-tile);
   --color-board-ally: var(--board-ally);
   --color-board-enemy: var(--board-enemy);
@@ -247,13 +250,14 @@ h6 {
   animation: rewardClaim 300ms ease-in forwards;
 }
 
-/* Carte du monde : les nuages des chapitres verrouillés. */
-@keyframes cloudDrift {
+/* Carte du monde : un nuage la traverse, puis on l'attend un moment. */
+@keyframes cloudPass {
   from {
-    transform: translateX(-5px);
+    transform: translateX(-20%);
   }
+  55%,
   to {
-    transform: translateX(6px);
+    transform: translateX(110%);
   }
 }
 

@@ -2,9 +2,10 @@ import { OrthographicCamera, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
 import { CAM_LOOK, CAM_POS } from '../battle/grid/framing.ts'
+import { mapEdge } from './mapEdge.ts'
 import { mapLayout } from './mapLayout.ts'
 import { trailLayout } from './trailLayout.ts'
-import { CHAPTER_LABELS, CLOUDS, LEVEL_SPOTS } from './worldMap.data.ts'
+import { CHAPTER_LABELS, LEVEL_SPOTS } from './worldMap.data.ts'
 
 const SCREENS = [
   [390, 726],
@@ -33,11 +34,21 @@ describe('mapLayout', () => {
     }
   })
 
-  it('place dix niveaux par chapitre, et des nuages sur chacun', () => {
+  it('place dix niveaux par chapitre', () => {
     expect(LEVEL_SPOTS).toHaveLength(CHAPTER_LABELS.length * 10)
-    expect(new Set(CLOUDS.map((c) => c.chapter)).size).toBe(
-      CHAPTER_LABELS.length,
-    )
+  })
+})
+
+describe('mapEdge', () => {
+  it.each(SCREENS)('ne laisse le papier que sur le bord en %i×%i', (w, h) => {
+    const { shore, waves } = mapEdge(w, h)
+    expect(waves).not.toContain('NaN')
+    for (const point of shore.slice(1, -1).split('L')) {
+      const [x, y] = point.split(' ').map(Number)
+      const gap = Math.min(x, y, w - x, h - y)
+      expect(gap).toBeGreaterThan(0)
+      expect(gap).toBeLessThan(120)
+    }
   })
 })
 
