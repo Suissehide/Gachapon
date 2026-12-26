@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleSlash, Wand2 } from 'lucide-react'
+import { ArrowRight, Check, Wand2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -190,12 +190,12 @@ function ChangeRow({
 /** Écart d'une stat : pastille de couleur, nom, valeur gagnée ou perdue. */
 function StatDelta({ k, d }: { k: LabStat; d: number }) {
   return (
-    <span
+    <li
       style={{ '--c': statColorVar(k) } as React.CSSProperties}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-[color-mix(in_oklab,var(--c)_8%,white)] px-2 py-1 text-[12px] font-semibold text-[rgba(27,23,38,0.7)]"
+      className="flex items-center gap-2 text-[12.5px] text-[rgba(27,23,38,0.7)]"
     >
-      <i className="h-1.5 w-1.5 rounded-full bg-[var(--c)]" />
-      {STAT_LABEL[k]}
+      <i className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--c)]" />
+      <span className="min-w-0 flex-1 truncate">{STAT_LABEL[k]}</span>
       <b
         className={cn(
           'font-display font-extrabold tabular-nums',
@@ -205,7 +205,42 @@ function StatDelta({ k, d }: { k: LabStat; d: number }) {
         {d > 0 ? '+' : '−'}
         {fmt(k, Math.abs(d))}
       </b>
-    </span>
+    </li>
+  )
+}
+
+/** Set activé (coche) ou perdu (croix), à sa couleur. */
+function SetChange({
+  def,
+  color,
+  gained,
+}: {
+  def: EquipmentSetDefinition
+  color: string | undefined
+  gained: boolean
+}) {
+  const { t } = useTranslation('collection')
+  const Icon = gained ? Check : X
+  return (
+    <li
+      style={{ '--s': color } as React.CSSProperties}
+      className="flex items-start gap-2 text-[12.5px]"
+    >
+      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--s)]" />
+      <span className="min-w-0">
+        <b
+          className={cn(
+            'font-bold text-[color-mix(in_oklab,var(--s)_80%,var(--text))]',
+            !gained && 'line-through',
+          )}
+        >
+          {def.label}
+        </b>{' '}
+        <span className="text-text-light">
+          {gained ? def.bonus.label : t('collection:workshop.adviceSetLost')}
+        </span>
+      </span>
+    </li>
   )
 }
 
@@ -315,81 +350,79 @@ export function AdvicePopup({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between">
-                  <span className={KICKER}>
-                    {t('collection:workshop.adviceChanges', {
-                      count: chosen.length,
-                      total: plan.length,
-                    })}
-                  </span>
-                  <span className="hidden text-[11.5px] text-text-light sm:inline">
-                    {t('collection:workshop.adviceToggle')}
-                  </span>
+              <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1fr)_210px]">
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="flex items-baseline justify-between">
+                    <span className={KICKER}>
+                      {t('collection:workshop.adviceChanges', {
+                        count: chosen.length,
+                        total: plan.length,
+                      })}
+                    </span>
+                    <span className="hidden text-[11.5px] text-text-light sm:inline">
+                      {t('collection:workshop.adviceToggle')}
+                    </span>
+                  </div>
+                  <ul className="flex flex-col gap-1.5">
+                    {plan.map((it) => (
+                      <ChangeRow
+                        key={it.id}
+                        item={it}
+                        old={worn.get(it.slot)}
+                        on={!off.includes(it.id)}
+                        gain={pieceGain(it)}
+                        mainValueOf={mainValueOf}
+                        onToggle={() => toggle(it.id)}
+                      />
+                    ))}
+                  </ul>
                 </div>
-                <ul className="flex flex-col gap-1.5">
-                  {plan.map((it) => (
-                    <ChangeRow
-                      key={it.id}
-                      item={it}
-                      old={worn.get(it.slot)}
-                      on={!off.includes(it.id)}
-                      gain={pieceGain(it)}
-                      mainValueOf={mainValueOf}
-                      onToggle={() => toggle(it.id)}
-                    />
-                  ))}
-                </ul>
-              </div>
 
-              {(deltas.length > 0 ||
-                next.gained.length > 0 ||
-                next.lost.length > 0) && (
-                <div className="flex flex-col gap-2 rounded-[14px] bg-[#faf8f4] p-3">
+                <aside className="flex flex-col gap-3 rounded-[14px] bg-[#faf8f4] p-3 md:sticky md:top-0">
                   <span className={KICKER}>
                     {t('collection:workshop.adviceEffect')}
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {deltas.map(({ k, d }) => (
-                      <StatDelta key={k} k={k} d={d} />
-                    ))}
-                  </div>
-                  {(next.gained.length > 0 || next.lost.length > 0) && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {next.gained.map((s) => (
-                        <span
-                          key={s.key}
-                          style={
-                            {
-                              '--s': setColor.get(s.key),
-                            } as React.CSSProperties
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--s)_40%,white)] bg-card px-2.5 py-1 text-[12px] font-bold text-[#15803d]"
-                        >
-                          <Check className="h-3.5 w-3.5" />
-                          {t('collection:workshop.adviceSetOn', {
-                            set: s.label,
-                          })}
-                          <span className="font-semibold text-text-light">
-                            {s.bonus.label}
-                          </span>
-                        </span>
+                  {deltas.length > 0 ? (
+                    <ul className="flex flex-col gap-1.5">
+                      {deltas.map(({ k, d }) => (
+                        <StatDelta key={k} k={k} d={d} />
                       ))}
-                      {next.lost.map((s) => (
-                        <span
-                          key={s.key}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#fecdd3] bg-card px-2.5 py-1 text-[12px] font-bold text-[#be123c]"
-                        >
-                          <CircleSlash className="h-3.5 w-3.5" />
-                          {t('collection:workshop.adviceSetOff', {
-                            set: s.label,
-                          })}
-                        </span>
-                      ))}
-                    </div>
+                    </ul>
+                  ) : (
+                    <span className="text-[12.5px] text-text-light">—</span>
                   )}
-                </div>
-              )}
+                  {(next.gained.length > 0 || next.lost.length > 0) && (
+                    <>
+                      <span
+                        className={cn(
+                          KICKER,
+                          'border-t border-[rgba(27,23,38,0.07)] pt-3',
+                        )}
+                      >
+                        {t('collection:workshop.sets')}
+                      </span>
+                      <ul className="flex flex-col gap-1.5">
+                        {next.gained.map((s) => (
+                          <SetChange
+                            key={s.key}
+                            def={s}
+                            color={setColor.get(s.key)}
+                            gained
+                          />
+                        ))}
+                        {next.lost.map((s) => (
+                          <SetChange
+                            key={s.key}
+                            def={s}
+                            color={setColor.get(s.key)}
+                            gained={false}
+                          />
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </aside>
+              </div>
             </>
           )}
         </PopupBody>

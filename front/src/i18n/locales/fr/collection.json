@@ -202,7 +202,6 @@
     "adviceNone": "{{name}} porte déjà le meilleur équipement disponible.",
     "adviceApply_one": "Appliquer {{count}} changement",
     "adviceApply_other": "Appliquer {{count}} changements",
-    "adviceSetOn": "{{set}} activé",
     "close": "Fermer",
     "slotEmpty": "Vide · choisir",
     "slotEmptyTitle": "{{slot}} : vide.",
@@ -263,7 +262,7 @@
     "adviceChanges_one": "{{count}} changement sur {{total}}",
     "adviceChanges_other": "{{count}} changements sur {{total}}",
     "adviceEffect": "Effet sur la carte",
-    "adviceSetOff": "{{set}} perdu"
+    "adviceSetLost": "perdu"
   },
   "page": {
     "breadcrumbProfile": "Profil",

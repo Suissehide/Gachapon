@@ -202,7 +202,6 @@
     "adviceNone": "{{name}} already wears the best gear available.",
     "adviceApply_one": "Apply {{count}} change",
     "adviceApply_other": "Apply {{count}} changes",
-    "adviceSetOn": "{{set}} activated",
     "close": "Close",
     "slotEmpty": "Empty · pick one",
     "slotEmptyTitle": "{{slot}}: empty.",
@@ -263,7 +262,7 @@
     "adviceChanges_one": "{{count}} change of {{total}}",
     "adviceChanges_other": "{{count}} changes of {{total}}",
     "adviceEffect": "Effect on the card",
-    "adviceSetOff": "{{set}} lost"
+    "adviceSetLost": "lost"
   },
   "page": {
     "breadcrumbProfile": "Profile",
