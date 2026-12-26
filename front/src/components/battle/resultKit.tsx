@@ -20,6 +20,7 @@ import {
   isValidElement,
   type ReactNode,
   useEffect,
+  useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +29,7 @@ import type { CardDrop, SweepRunLot } from '../../api/campaign.api.ts'
 import type { TeamUnit } from '../../api/combat.api.ts'
 import type { EquipmentDrop } from '../../api/equipment.api.ts'
 import type { CardElement } from '../../constants/card.constant.ts'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.ts'
 import { currentLocale } from '../../i18n/index.ts'
 import { RARITY_LABEL_FR } from '../../libs/rarity.ts'
 import { cn, formatNumber } from '../../libs/utils.ts'
@@ -45,6 +47,7 @@ import { TcgCardFace } from '../shared/tcg-card/TcgCardFace.tsx'
 import { Button } from '../ui/button.tsx'
 import { Popup, PopupContent } from '../ui/popup.tsx'
 import { TeamPowerVerdict } from './BattlePrepModal.tsx'
+import { FarmRush, type FarmScene } from './FarmRush.tsx'
 
 // Shared visual language for the battle-result popups (victory / defeat) and the
 // campaign farm-result popup, so they stay uniform. The animations referenced
@@ -308,17 +311,24 @@ export function DropRail({ children }: { children: ReactNode }) {
  * l'équipement en lignes triées par rareté, les cartes (campagne seulement),
  * puis le détail repliable combat par combat. La tour ne droppe pas de carte :
  * elle passe `cardDrops` vide et la rangée disparaît d'elle-même.
+ *
+ * Avec `scene`, chaque farm (relance comprise) s'ouvre sur une courte
+ * animation, dans la même fenêtre ; `onReveal` part quand le résultat paraît.
  */
 export function FarmResultPopup({
   result,
   place,
+  scene,
   replay,
   defeat,
+  onReveal,
   onClose,
 }: {
   result: FarmResult
   /** Où l'on a farmé : nom de l'étage ou de l'étape. */
   place?: string
+  /** Décor et combattants de l'animation ; sans eux, le résultat seul. */
+  scene?: FarmScene
   /** « Relancer » : absent, le bouton n'est pas proposé. */
   replay?: FarmReplay
   /**
@@ -326,22 +336,48 @@ export function FarmResultPopup({
    * l'équipe face à la recommandée, et l'accès à l'éditeur d'équipe.
    */
   defeat?: FarmDefeatContext
+  /** Une fois par farm, quand son résultat devient visible. */
+  onReveal?: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation('combat')
   const summary = summarizeRuns(result.runLots ?? [])
+  const reducedMotion = usePrefersReducedMotion()
+  // Le farm dont l'animation est finie : une relance apporte un autre
+  // `result`, donc une nouvelle animation.
+  const [watched, setWatched] = useState<FarmResult | null>(null)
+  const rush =
+    scene && !reducedMotion && summary.played > 0 && watched !== result
+      ? scene
+      : null
+
+  const announced = useRef<FarmResult | null>(null)
+  const announce = () => {
+    if (announced.current !== result) {
+      announced.current = result
+      onReveal?.()
+    }
+  }
+  useEffect(() => {
+    if (!rush) {
+      announce()
+    }
+  })
+
   return (
     <Popup
       open
       onOpenChange={(v) => {
         if (!v) {
+          // Fermée en pleine animation : le niveau gagné se fête quand même.
+          announce()
           onClose()
         }
       }}
     >
       <PopupContent
         size="lg"
-        className="border-0 bg-[#fbf8f3] p-0 shadow-[0_30px_80px_-12px_rgba(0,0,0,0.4)]"
+        className="border-0 bg-[#fbf8f3] p-0 outline-none shadow-[0_30px_80px_-12px_rgba(0,0,0,0.4)]"
       >
         <Dialog.Title className="sr-only">
           {t(
@@ -352,56 +388,67 @@ export function FarmResultPopup({
         </Dialog.Title>
         {/* Hauteur fixe : d'un farm à l'autre le contenu varie, mais « Relancer »
             ne doit pas bouger sous le curseur quand on l'enchaîne. */}
-        <ResultPanel
-          halo={!summary.stopped}
-          className="h-[min(calc(100dvh-2rem),46rem)]"
-        >
-          <FarmHeader
-            place={place}
-            runs={result.runs}
-            summary={summary}
-            runLots={result.runLots ?? []}
-            energySpent={result.energySpent}
-            energyRefunded={result.energyRefunded}
+        {rush ? (
+          <FarmRush
+            scene={rush}
+            loots={(result.runLots ?? []).map((lot) => ({
+              outcome: lot.outcome,
+              ...runCellContent(lot, equipmentOf(lot, result), t),
+            }))}
+            onDone={() => setWatched(result)}
           />
-          {summary.stopped && (
-            <FarmStoppedNotice summary={summary} defeat={defeat} />
-          )}
-          <div className="mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <TotalTile
-              icon={<Coins className="h-5 w-5" />}
-              tone="#f59e0b"
-              label={t('combat:battle.rewards.gold')}
-              value={result.totalGold}
+        ) : (
+          <ResultPanel
+            halo={!summary.stopped}
+            className="h-[min(calc(100dvh-2rem),46rem)]"
+          >
+            <FarmHeader
+              place={place}
+              runs={result.runs}
+              summary={summary}
+              runLots={result.runLots ?? []}
+              energySpent={result.energySpent}
+              energyRefunded={result.energyRefunded}
             />
-            <XpTotalTile
-              totalXp={result.totalXp}
-              xpBefore={result.xpBefore}
-              levelBefore={result.levelBefore}
+            {summary.stopped && (
+              <FarmStoppedNotice summary={summary} defeat={defeat} />
+            )}
+            <div className="mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <TotalTile
+                icon={<Coins className="h-5 w-5" />}
+                tone="#f59e0b"
+                label={t('combat:battle.rewards.gold')}
+                value={result.totalGold}
+              />
+              <XpTotalTile
+                totalXp={result.totalXp}
+                xpBefore={result.xpBefore}
+                levelBefore={result.levelBefore}
+              />
+            </div>
+            <FarmResources
+              dustDrops={result.dustDrops}
+              energyDrops={result.energyDrops}
             />
-          </div>
-          <FarmResources
-            dustDrops={result.dustDrops}
-            energyDrops={result.energyDrops}
-          />
-          <FarmEquipment drops={result.equipmentDrops} />
-          <FarmCards drops={result.cardDrops ?? []} />
-          <FarmRunDetails
-            runLots={result.runLots ?? []}
-            equipmentDrops={result.equipmentDrops}
-            // Avec des défaites, le détail s'ouvre de lui-même : c'est là
-            // qu'on voit lesquelles.
-            defaultOpen={summary.losses > 0}
-          />
-          <div className="flex-1" aria-hidden />
-          <FarmActions
-            runs={result.runs}
-            energySpent={result.energySpent}
-            replay={summary.stopped ? undefined : replay}
-            onEditTeam={summary.stopped ? defeat?.onEditTeam : undefined}
-            onClose={onClose}
-          />
-        </ResultPanel>
+            <FarmEquipment drops={result.equipmentDrops} />
+            <FarmCards drops={result.cardDrops ?? []} />
+            <FarmRunDetails
+              runLots={result.runLots ?? []}
+              equipmentDrops={result.equipmentDrops}
+              // Avec des défaites, le détail s'ouvre de lui-même : c'est là
+              // qu'on voit lesquelles.
+              defaultOpen={summary.losses > 0}
+            />
+            <div className="flex-1" aria-hidden />
+            <FarmActions
+              runs={result.runs}
+              energySpent={result.energySpent}
+              replay={summary.stopped ? undefined : replay}
+              onEditTeam={summary.stopped ? defeat?.onEditTeam : undefined}
+              onClose={onClose}
+            />
+          </ResultPanel>
+        )}
       </PopupContent>
     </Popup>
   )
@@ -725,10 +772,7 @@ function FarmRunDetails({
     lot,
     n: i + 1,
     key: `run-${i + 1}`,
-    equipment:
-      lot.equipmentIndex === null
-        ? null
-        : (equipmentDrops[lot.equipmentIndex] ?? null),
+    equipment: equipmentOf(lot, { equipmentDrops }),
   }))
   return (
     <>
@@ -1131,6 +1175,16 @@ type RunCellContent = {
   amount?: boolean
   caption: string
   captionStyle?: React.CSSProperties
+}
+
+/** La pièce gagnée par un combat, s'il en a donné une. */
+function equipmentOf(
+  lot: SweepRunLot,
+  { equipmentDrops }: { equipmentDrops: EquipmentDrop[] },
+): EquipmentDrop | null {
+  return lot.equipmentIndex === null
+    ? null
+    : (equipmentDrops[lot.equipmentIndex] ?? null)
 }
 
 /** Ce que montre une case selon l'issue du passage et son lot. */

@@ -200,6 +200,8 @@
     "levelLabel": "Level {{level}}"
   },
   "farmResult": {
+    "rushing": "Battles under way…",
+    "skipRush": "Skip the animation",
     "title": "Farm complete",
     "runs_one": "× {{count}} battle",
     "runs_other": "× {{count}} battles",

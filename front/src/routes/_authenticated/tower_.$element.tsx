@@ -99,9 +99,8 @@ function TowerFloorsPage() {
   // Étage en préparation : cliquer « Combattre » ouvre d'abord un aperçu
   // équipe / ennemis, comme la campagne, plutôt que de lancer le combat sec.
   const [prep, setPrep] = useState<TowerFloorView | null>(null)
-  // Résultat d'un combat multiple. Pas d'animation à jouer — le balayage ne
-  // simule rien à l'écran —, donc pas de `sceneDone` ici : la fenêtre s'ouvre
-  // dès la réponse.
+  // Résultat d'un combat multiple. Pas de `sceneDone` ici : la fenêtre s'ouvre
+  // dès la réponse et joue elle-même sa courte animation.
   const [sweepResult, setSweepResult] = useState<TowerSweepResult | null>(null)
   // De quoi relancer le même balayage depuis la fenêtre de résultat, une fois
   // l'aperçu d'étage refermé.
@@ -141,9 +140,6 @@ function TowerFloorsPage() {
       {
         onSuccess: (res) => {
           setSweepResult(res)
-          // Pas d'animation à attendre ici : la fenêtre de balayage s'ouvre
-          // avec la réponse, la célébration peut donc partir tout de suite.
-          celebrateLevelUp({ ...res, xp: res.totalXp })
         },
       },
     )
@@ -302,6 +298,7 @@ function TowerFloorsPage() {
         <TowerFarmResult
           result={sweepResult}
           floor={sweepCtx.floor}
+          theme={tower.data?.theme}
           team={team.data?.team ?? []}
           canReplay={currentPC >= sweepResult.energySpent}
           replayPending={sweep.isPending}
@@ -313,6 +310,9 @@ function TowerFloorsPage() {
             setPrepBeforeEditor(sweepCtx.floor)
             setEditorOpen(true)
           }}
+          onReveal={() =>
+            celebrateLevelUp({ ...sweepResult, xp: sweepResult.totalXp })
+          }
           onClose={() => setSweepResult(null)}
         />
       )}
@@ -340,26 +340,32 @@ function TowerUnavailable({ failed }: { failed: boolean }) {
 function TowerFarmResult({
   result,
   floor,
+  theme,
   team,
   canReplay,
   replayPending,
   onReplay,
   onEditTeam,
+  onReveal,
   onClose,
 }: {
   result: TowerSweepResult
   floor: TowerFloorView
+  theme?: string
   team: TeamUnit[]
   canReplay: boolean
   replayPending: boolean
   onReplay: () => void
   onEditTeam: () => void
+  onReveal: () => void
   onClose: () => void
 }) {
   return (
     <FarmResultPopup
       result={result}
       place={floor.label}
+      scene={{ theme, isBoss: floor.isBoss, enemies: floor.enemies, team }}
+      onReveal={onReveal}
       replay={{ onReplay, disabled: !canReplay, pending: replayPending }}
       defeat={{ team, recommendedPower: floor.recommendedPower, onEditTeam }}
       onClose={onClose}

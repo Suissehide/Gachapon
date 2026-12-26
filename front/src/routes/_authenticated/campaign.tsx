@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod/v4-mini'
 
-import type { CampaignStage, SweepResult } from '../../api/campaign.api.ts'
+import type {
+  Campaign,
+  CampaignStage,
+  SweepResult,
+} from '../../api/campaign.api.ts'
 import type { TeamUnit } from '../../api/combat.api.ts'
 import {
   BattlePrepModal,
@@ -14,6 +18,7 @@ import {
   RewardPill,
 } from '../../components/battle/BattlePrepModal.tsx'
 import { ElementGuidePopup } from '../../components/battle/ElementGuidePopup.tsx'
+import type { FarmScene } from '../../components/battle/FarmRush.tsx'
 import { FarmResultPopup, XP_TONE } from '../../components/battle/resultKit.tsx'
 import { TeamDock } from '../../components/battle/TeamDock.tsx'
 import { ChapterTrail } from '../../components/campaign/ChapterTrail.tsx'
@@ -168,9 +173,6 @@ function CampaignPage() {
         onSuccess: (result) => {
           setSweepResult(result)
           setPrep(null)
-          // Pas d'animation à attendre : la fenêtre de balayage s'ouvre avec
-          // la réponse, la célébration de niveau peut partir tout de suite.
-          celebrateLevelUp({ ...result, xp: result.totalXp })
         },
       },
     )
@@ -313,6 +315,10 @@ function CampaignPage() {
         <FarmResultPopup
           result={sweepResult}
           place={sweepCtx?.stage.label}
+          scene={farmScene(data, sweepCtx?.stage, teamUnits)}
+          onReveal={() =>
+            celebrateLevelUp({ ...sweepResult, xp: sweepResult.totalXp })
+          }
           replay={
             sweepCtx
               ? {
@@ -343,6 +349,20 @@ function CampaignPage() {
       )}
     </div>
   )
+}
+
+/** Ce que l'animation d'un farm montre de l'étape : son décor et ses combattants. */
+function farmScene(
+  campaign: Campaign,
+  stage: CampaignStage | undefined,
+  team: TeamUnit[],
+): FarmScene | undefined {
+  if (!stage) {
+    return undefined
+  }
+  const { chapter, isBoss, enemies } = stage
+  const theme = campaign.chapters.find((c) => c.chapter === chapter)?.theme
+  return { theme, isBoss, enemies, team }
 }
 
 // ── Prep modal ──────────────────────────────────────────────────────────────
