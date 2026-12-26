@@ -133,10 +133,11 @@ export function FarmRush({
         onClick={onDone}
         className="absolute inset-0 cursor-pointer outline-none"
       />
-      <ul className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1.5 bg-linear-to-t from-text/70 to-transparent px-2 pt-10 pb-6 sm:gap-3">
-        {slots.map(({ loot, key }) => (
-          <LootSlot key={key} loot={loot} />
-        ))}
+      <ul className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1.5 bg-linear-to-t from-text/85 to-transparent px-2 pt-14 pb-6 sm:gap-3">
+        {slots.map(
+          ({ loot, key }) =>
+            loot.outcome !== 'SKIPPED' && <Loot key={key} loot={loot} />,
+        )}
       </ul>
     </div>
   )
@@ -306,29 +307,29 @@ function loadFighter(url: string | null): Promise<void> {
   })
 }
 
-/** Case d'un combat : vide, puis son lot y retombe quand le nuage éclate. */
-function LootSlot({ loot }: { loot: RushLoot }) {
+/** Le lot d'un combat : son icône et son nom, qui retombent du nuage. */
+function Loot({ loot }: { loot: RushLoot }) {
   return (
-    <li className="relative h-14 w-14 rounded-md border-[1.5px] border-dashed border-white/40">
-      {loot.outcome !== 'SKIPPED' && (
-        <div
-          data-brawl="loot"
-          className="absolute -inset-[1.5px] flex flex-col items-center justify-center gap-1 rounded-md border border-border bg-white opacity-0 shadow-md"
+    <li className="w-14">
+      <div
+        data-brawl="loot"
+        className="flex flex-col items-center gap-1.5 opacity-0"
+      >
+        <span
+          className={cn(
+            'drop-shadow-[0_2px_3px_rgba(27,23,38,0.7)] brightness-125 [&_svg]:h-9 [&_svg]:w-9',
+            loot.iconClassName,
+            'bg-transparent',
+          )}
+          // Une pièce porte sa rareté en fond : ici, c'est l'icône qui la prend.
+          style={{ color: loot.iconStyle?.background as string | undefined }}
         >
-          <span
-            className={cn(
-              'flex h-8 w-8 items-center justify-center rounded-sm',
-              loot.iconClassName,
-            )}
-            style={loot.iconStyle}
-          >
-            {loot.icon}
-          </span>
-          <b className="max-w-full truncate px-1 font-display text-[11px] leading-none tabular-nums text-text">
-            {loot.value}
-          </b>
-        </div>
-      )}
+          {loot.icon}
+        </span>
+        <b className="whitespace-nowrap font-display text-sm leading-none tabular-nums text-white [text-shadow:0_1px_4px_rgba(27,23,38,0.9)]">
+          {loot.value}
+        </b>
+      </div>
     </li>
   )
 }
