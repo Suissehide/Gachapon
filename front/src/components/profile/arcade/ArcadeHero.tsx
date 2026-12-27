@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { FeaturedCard, UserProfile } from '../../../api/profile.api'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -30,6 +31,7 @@ export function ArcadeHero({ profile, featuredCards, isOwnProfile }: Props) {
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState(profile.username)
   const updateUsername = useUpdateUsernameMutation()
+  const isPhone = useMediaQuery('(max-width: 639px)')
   const canSaveName =
     USERNAME_RE.test(nameDraft) && nameDraft !== profile.username
 
@@ -57,12 +59,16 @@ export function ArcadeHero({ profile, featuredCards, isOwnProfile }: Props) {
   const joinedYear = new Date(profile.createdAt).getFullYear()
 
   return (
-    <Card className="rounded-3xl p-8 overflow-visible">
-      <div className="grid grid-cols-1 gap-8 md:[grid-template-columns:minmax(0,320px)_minmax(0,1fr)]">
+    <Card className="rounded-3xl p-5 sm:p-8 overflow-visible">
+      <div className="grid grid-cols-1 gap-5 sm:gap-8 md:[grid-template-columns:minmax(0,320px)_minmax(0,1fr)]">
         {/* Identity column */}
-        <div className="flex flex-col gap-5 min-w-0">
-          <FoilAvatar initials={initials} isMax={isMax} />
-          <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-4 sm:flex-col sm:items-stretch sm:gap-5">
+          <FoilAvatar
+            initials={initials}
+            isMax={isMax}
+            size={isPhone ? 68 : undefined}
+          />
+          <div className="min-w-0 flex-1">
             <div className="font-mono text-[11px] uppercase tracking-[.2em] text-primary-light">
               {isMax
                 ? t('arcadeHero.levelMaxBadge', { year: joinedYear })
@@ -109,7 +115,7 @@ export function ArcadeHero({ profile, featuredCards, isOwnProfile }: Props) {
               </div>
             ) : (
               <div className="group flex items-center gap-2 mt-1">
-                <h1 className="font-display text-[44px] font-extrabold leading-none text-text truncate">
+                <h1 className="font-display text-[30px] font-extrabold leading-none sm:text-[44px] text-text truncate">
                   {profile.username}
                 </h1>
                 <PrestigeBadge rank={profile.prestigeRank} />

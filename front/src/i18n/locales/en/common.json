@@ -194,5 +194,10 @@
     "title": "New version available",
     "message": "Refresh the page to get the latest updates.",
     "action": "Refresh"
+  },
+  "filterSheet": {
+    "title": "Filters",
+    "reset": "Reset",
+    "apply": "See results"
   }
 }

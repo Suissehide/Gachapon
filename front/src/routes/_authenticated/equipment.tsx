@@ -37,6 +37,7 @@ import {
   ActionBarDangerButton,
 } from '../../components/ui/actionBar.tsx'
 import { Button } from '../../components/ui/button.tsx'
+import { FilterSheet } from '../../components/ui/filterSheet.tsx'
 import { Checkbox, Input, Select } from '../../components/ui/input.tsx'
 import {
   Popup,
@@ -47,6 +48,7 @@ import {
   PopupTitle,
 } from '../../components/ui/popup.tsx'
 import { SelectMulti } from '../../components/ui/selectMulti.tsx'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { useProgressiveCount } from '../../hooks/useProgressiveCount.ts'
 import { useStoredState } from '../../hooks/useStoredState.ts'
 import i18n, { currentLocale } from '../../i18n/index.ts'
@@ -430,6 +432,104 @@ function EquipmentPage() {
   }
 
   const handleUnequip = (id: string) => unequipItem.mutate(id)
+  const isPhone = useMediaQuery('(max-width: 639px)')
+
+  const searchField = (
+    <div className="relative w-full sm:w-52">
+      <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-text-light" />
+      <Input
+        aria-label={t('equipment:filters.searchAria')}
+        placeholder={t('equipment:filters.searchPlaceholder')}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="pl-8"
+      />
+    </div>
+  )
+  const selectFields = (
+    <>
+      <FilterField id="filter-equip-set" label={t('equipment:filters.set')}>
+        <SelectMulti
+          id="filter-equip-set"
+          options={sets.map((st) => ({ value: st.key, label: st.label }))}
+          value={setFilter}
+          onChange={(v) => setSetFilter(v as EquipmentSetKey[])}
+        />
+      </FilterField>
+      <FilterField
+        id="filter-equip-mainstat"
+        label={t('equipment:filters.mainStat')}
+      >
+        <SelectMulti
+          id="filter-equip-mainstat"
+          options={MAIN_STAT_FILTER_OPTIONS}
+          value={mainStatFilter}
+          onChange={(v) => setMainStatFilter(v as SubstatKey[])}
+        />
+      </FilterField>
+      <FilterField id="filter-equip-sort" label={t('equipment:filters.sort')}>
+        <Select
+          id="filter-equip-sort"
+          options={SORT_OPTIONS}
+          value={sort}
+          onValueChange={(v) => setSort(v as SortMode)}
+          clearable={false}
+        />
+      </FilterField>
+    </>
+  )
+  const slotChips = (
+    <>
+      <Button
+        variant="chip"
+        size="sm"
+        className="rounded-full"
+        aria-pressed={slotFilter.length === 0}
+        onClick={() => setSlotFilter([])}
+      >
+        {t('equipment:filters.all')}
+        <span className="font-mono text-[10.5px] opacity-55">
+          {items.length}
+        </span>
+      </Button>
+      {SLOT_FILTER_OPTIONS.map((o) => {
+        const Icon = SLOT_ICONS[o.value]
+        return (
+          <Button
+            key={o.value}
+            variant="chip"
+            size="sm"
+            className="rounded-full"
+            aria-pressed={slotFilter.includes(o.value)}
+            onClick={() => setSlotFilter((prev) => toggle(prev, o.value))}
+          >
+            <Icon />
+            {o.label}
+            <span className="font-mono text-[10.5px] opacity-55">
+              {items.filter((i) => i.slot === o.value).length}
+            </span>
+          </Button>
+        )
+      })}
+    </>
+  )
+  const rarityChips = (
+    <>
+      {RARITY_FILTER_OPTIONS.map((o) => (
+        <Button
+          key={o.value}
+          variant="chip"
+          size="sm"
+          className="rounded-full"
+          aria-pressed={rarityFilter.includes(o.value)}
+          onClick={() => setRarityFilter((prev) => toggle(prev, o.value))}
+        >
+          {o.icon}
+          {o.label}
+        </Button>
+      ))}
+    </>
+  )
 
   return (
     <PageShell>
@@ -450,99 +550,41 @@ function EquipmentPage() {
         }
       />
 
-      <div className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-          <div className="relative w-full sm:w-52">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-text-light" />
-            <Input
-              aria-label={t('equipment:filters.searchAria')}
-              placeholder={t('equipment:filters.searchPlaceholder')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8"
-            />
-          </div>
-          <FilterField id="filter-equip-set" label={t('equipment:filters.set')}>
-            <SelectMulti
-              id="filter-equip-set"
-              options={sets.map((st) => ({ value: st.key, label: st.label }))}
-              value={setFilter}
-              onChange={(v) => setSetFilter(v as EquipmentSetKey[])}
-            />
-          </FilterField>
-          <FilterField
-            id="filter-equip-mainstat"
-            label={t('equipment:filters.mainStat')}
-          >
-            <SelectMulti
-              id="filter-equip-mainstat"
-              options={MAIN_STAT_FILTER_OPTIONS}
-              value={mainStatFilter}
-              onChange={(v) => setMainStatFilter(v as SubstatKey[])}
-            />
-          </FilterField>
-          <FilterField
-            id="filter-equip-sort"
-            label={t('equipment:filters.sort')}
-          >
-            <Select
-              id="filter-equip-sort"
-              options={SORT_OPTIONS}
-              value={sort}
-              onValueChange={(v) => setSort(v as SortMode)}
-              clearable={false}
-            />
-          </FilterField>
-        </div>
-        <ChipRow label={t('equipment:filters.slot')}>
-          <Button
-            variant="chip"
-            size="sm"
-            className="rounded-full"
-            aria-pressed={slotFilter.length === 0}
-            onClick={() => setSlotFilter([])}
-          >
-            {t('equipment:filters.all')}
-            <span className="font-mono text-[10.5px] opacity-55">
-              {items.length}
-            </span>
-          </Button>
-          {SLOT_FILTER_OPTIONS.map((o) => {
-            const Icon = SLOT_ICONS[o.value]
-            return (
-              <Button
-                key={o.value}
-                variant="chip"
-                size="sm"
-                className="rounded-full"
-                aria-pressed={slotFilter.includes(o.value)}
-                onClick={() => setSlotFilter((prev) => toggle(prev, o.value))}
-              >
-                <Icon />
-                {o.label}
-                <span className="font-mono text-[10.5px] opacity-55">
-                  {items.filter((i) => i.slot === o.value).length}
-                </span>
-              </Button>
-            )
-          })}
-        </ChipRow>
-        <ChipRow label={t('equipment:filters.rarity')}>
-          {RARITY_FILTER_OPTIONS.map((o) => (
-            <Button
-              key={o.value}
-              variant="chip"
-              size="sm"
-              className="rounded-full"
-              aria-pressed={rarityFilter.includes(o.value)}
-              onClick={() => setRarityFilter((prev) => toggle(prev, o.value))}
+      {isPhone ? (
+        <div className="flex flex-col gap-2.5">
+          <div className="flex gap-2">
+            {searchField}
+            <FilterSheet
+              activeCount={
+                rarityFilter.length + setFilter.length + mainStatFilter.length
+              }
+              onReset={() => {
+                setRarityFilter([])
+                setSetFilter([])
+                setMainStatFilter([])
+              }}
             >
-              {o.icon}
-              {o.label}
-            </Button>
-          ))}
-        </ChipRow>
-      </div>
+              <ChipRow label={t('equipment:filters.rarity')}>
+                {rarityChips}
+              </ChipRow>
+              <div className="grid grid-cols-2 gap-3">{selectFields}</div>
+            </FilterSheet>
+          </div>
+          {/* Le type reste sous la main : c'est le filtre le plus utilisé. */}
+          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&>*]:shrink-0">
+            {slotChips}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+            {searchField}
+            {selectFields}
+          </div>
+          <ChipRow label={t('equipment:filters.slot')}>{slotChips}</ChipRow>
+          <ChipRow label={t('equipment:filters.rarity')}>{rarityChips}</ChipRow>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="mt-12 rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center text-text-light">

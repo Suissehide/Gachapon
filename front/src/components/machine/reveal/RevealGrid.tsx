@@ -190,10 +190,10 @@ export function RevealGrid({
           <div
             className={cn(
               'flex min-h-full items-center justify-center',
-              !isSingle && 'px-4 pt-14 pb-32',
+              !isSingle && 'px-4 pt-24 pb-28 sm:pt-14 sm:pb-32',
             )}
           >
-            <div className="flex max-w-[52rem] flex-wrap justify-center gap-x-3 gap-y-10 md:gap-x-4">
+            <div className="flex max-w-[52rem] flex-wrap justify-center gap-x-2 gap-y-8 sm:gap-x-3 sm:gap-y-10 md:gap-x-4">
               {cards.map(({ entry, idx, key }) => (
                 <RevealCard
                   key={key}
@@ -241,7 +241,7 @@ export function RevealGrid({
               : undefined
           }
         >
-          <div className="pointer-events-auto inline-flex items-center gap-4 rounded-[20px] bg-[#1b1726] px-5 py-3 text-white shadow-[0_18px_44px_-16px_rgba(0,0,0,0.7)]">
+          <div className="pointer-events-auto inline-flex items-center gap-3 rounded-[20px] bg-[#1b1726] px-3 py-2.5 sm:gap-4 sm:px-5 sm:py-3 text-white shadow-[0_18px_44px_-16px_rgba(0,0,0,0.7)]">
             {showPullAgain ? (
               <>
                 <div className="flex items-center gap-2">
@@ -251,7 +251,7 @@ export function RevealGrid({
                     <Ticket className="h-5 w-5 text-amber-400" />
                   )}
                   <div>
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white/50">
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white/50 max-sm:sr-only">
                       {fromCapsules
                         ? t('machine:grid.capsulesRemaining')
                         : t('machine:grid.tokensRemaining')}
@@ -263,14 +263,19 @@ export function RevealGrid({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
                       onClick={() => onPullAgain(1)}
                       disabled={(tokensRemaining ?? 0) < 1}
                       className="gap-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                     >
-                      {t('machine:grid.pullAgainX1')}
+                      <span className="max-sm:sr-only">
+                        {t('machine:grid.pullAgainX1')}
+                      </span>
+                      <span aria-hidden className="px-1 sm:hidden">
+                        ×1
+                      </span>
                     </Button>
                     <Button
                       variant="gradient"
@@ -484,7 +489,7 @@ function RevealCard({
       ref={slot}
       className={cn(
         'aspect-[2/3]',
-        size === 'lg' ? 'w-64' : 'w-[min(26vw,11vh)] md:w-36',
+        size === 'lg' ? 'w-64' : 'w-[min(20vw,11vh)] md:w-36',
       )}
     >
       <div
@@ -580,16 +585,16 @@ function RevealCard({
 
 function SpecialBadges({ entry }: { entry: PullBatchEntry }) {
   return (
-    <div className="pointer-events-none absolute top-2 right-2 z-50 flex flex-col items-end gap-1">
+    <div className="pointer-events-none absolute top-1 right-1 z-50 sm:top-2 sm:right-2 flex flex-col items-end gap-1">
       {getSpecialBadges(entry).map((badge) => (
         <span
           key={badge.label}
           className={cn(
-            'flex items-center gap-1 rounded-full px-2 py-0.5 font-black text-[10px] text-white uppercase tracking-widest shadow-lg',
+            'flex items-center gap-1 rounded-full px-1.5 py-0.5 font-black text-[8px] text-white uppercase tracking-wide shadow-lg sm:px-2 sm:text-[10px] sm:tracking-widest',
             badge.cls,
           )}
         >
-          <badge.Icon className="h-3 w-3" strokeWidth={2.5} />
+          <badge.Icon className="h-3 w-3 max-sm:hidden" strokeWidth={2.5} />
           {badge.label}
         </span>
       ))}

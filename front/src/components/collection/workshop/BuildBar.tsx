@@ -134,8 +134,8 @@ export function BuildBar({
           })}
           value={build}
           onChange={onBuild}
-          className="max-sm:order-last max-sm:grid max-sm:w-full max-sm:grid-cols-2"
-          optionClassName="max-sm:h-10 max-sm:justify-start"
+          className="max-sm:order-last max-sm:flex max-sm:w-full max-sm:overflow-x-auto"
+          optionClassName="shrink-0 whitespace-nowrap max-sm:h-10"
         />
         <Button
           variant="amberSoft"
@@ -149,7 +149,12 @@ export function BuildBar({
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-[13px] text-text-light">
+        <p
+          className={cn(
+            'text-[13px] text-text-light',
+            build !== 'custom' && 'max-sm:hidden',
+          )}
+        >
           {t(`collection:workshop.build.hint.${build}`, {
             max: MAX_TARGETS,
           })}

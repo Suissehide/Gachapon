@@ -104,12 +104,12 @@ export function OrderRow({
   return (
     <article
       className={cn(
-        'grid grid-cols-1 items-center gap-[18px] rounded-[22px] border border-border bg-card py-5 pr-6 pl-5 shadow-card md:grid-cols-[112px_minmax(0,1fr)_auto] md:gap-7',
+        'grid grid-cols-[72px_minmax(0,1fr)] items-start gap-3.5 rounded-[22px] border border-border bg-card p-3.5 md:items-center md:py-5 md:pr-6 md:pl-5 shadow-card md:grid-cols-[112px_minmax(0,1fr)_auto] md:gap-7',
         ready &&
           'border-primary/50 bg-gradient-to-r from-primary/8 via-card to-card shadow-[0_2px_0_rgba(245,158,11,0.08),0_18px_36px_-20px_rgba(245,158,11,0.35)]',
       )}
     >
-      <div className="mx-auto w-[112px] shrink-0 md:mx-0">
+      <div className="w-full shrink-0">
         <CardDisplay
           rarity={order.client.rarity}
           name={order.client.name}
@@ -120,12 +120,12 @@ export function OrderRow({
         />
       </div>
 
-      <div className="flex min-w-0 flex-col gap-3.5">
+      <div className="flex min-w-0 flex-col gap-2.5 md:gap-3.5">
         <div className="flex flex-wrap items-baseline gap-2.5">
-          <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-text">
+          <h2 className="font-display text-lg leading-tight font-extrabold tracking-[-0.02em] text-text md:text-2xl">
             {order.client.name}
           </h2>
-          <span className="text-[15px] text-text-light">
+          <span className="text-[15px] text-text-light max-md:sr-only">
             {t('orders:card.lookingFor')}
           </span>
         </div>
@@ -137,7 +137,7 @@ export function OrderRow({
             return (
               <li
                 key={`${line.rarity}-${line.element ?? ''}-${line.setId ?? ''}`}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-2 py-2 pr-3 pl-2.5 text-[15px] text-text"
+                className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-2 py-1.5 pr-2 pl-2.5 text-sm text-text md:py-2 md:pr-3 md:text-[15px]"
               >
                 <i
                   className={cn(
@@ -161,8 +161,8 @@ export function OrderRow({
           })}
         </ul>
 
-        <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
-          <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-text-light uppercase">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-[18px] md:gap-y-2">
+          <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-text-light uppercase max-md:sr-only">
             {t('orders:card.reward')}
           </span>
           <Reward
@@ -188,23 +188,23 @@ export function OrderRow({
         </div>
       </div>
 
-      <div className="col-span-full flex flex-col items-stretch gap-2.5 md:col-span-1 md:w-[210px]">
+      <div className="col-span-full flex flex-row-reverse flex-wrap items-center gap-2 md:col-span-1 md:w-[210px] md:flex-col md:flex-nowrap md:items-stretch md:gap-2.5">
         <Button
           variant="amber"
-          className="h-[52px] rounded-[14px] text-[17px]"
+          className="h-11 flex-1 rounded-[14px] text-base md:h-[52px] md:flex-none md:text-[17px]"
           disabled={!able}
           onClick={() => setDeliverOpen(true)}
         >
           {t('orders:card.deliver')}
         </Button>
         {hint && (
-          <p className="text-center text-[13px] leading-snug text-danger-ink">
+          <p className="text-center text-[13px] leading-snug text-danger-ink max-md:order-last max-md:w-full">
             {hint}
           </p>
         )}
         <Button
           variant="ghost"
-          className="h-9 text-text-light hover:bg-foreground/5 hover:text-text"
+          className="h-11 text-text-light md:h-9 hover:bg-foreground/5 hover:text-text"
           disabled={dismiss.isPending}
           onClick={() => setDismissOpen(true)}
         >
@@ -251,12 +251,14 @@ function Reward({
   return (
     <span
       className={cn(
-        'flex items-center gap-1.5 text-[17px] font-bold',
+        'flex items-center gap-1.5 text-[15px] font-bold md:text-[17px]',
         color.ink,
       )}
     >
       <span className={color.icon}>{icon}</span>+{value}
-      <small className="text-sm font-medium text-text-light">{unit}</small>
+      <small className="text-sm font-medium text-text-light max-md:sr-only">
+        {unit}
+      </small>
     </span>
   )
 }

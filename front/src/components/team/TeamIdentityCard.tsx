@@ -13,6 +13,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TeamDetail } from '../../api/teamProgression.api.ts'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { currentLocale } from '../../i18n/index.ts'
 import { formatNumber } from '../../libs/utils.ts'
 import { ArcadeCard } from '../shared/ArcadeCard.tsx'
@@ -45,42 +46,49 @@ export function TeamIdentityCard({
   footer,
 }: TeamIdentityCardProps) {
   const { t } = useTranslation('team')
+  const isWide = useMediaQuery('(min-width: 1024px)')
   return (
     <ArcadeCard className="text-center">
-      <TeamEmblem
-        letter={team.name[0]?.toUpperCase() ?? '?'}
-        size={72}
-        className="mx-auto"
-      />
+      {/* Au téléphone, emblème, nom et niveau tiennent sur une ligne : le raid
+          reste visible sans défiler. */}
+      <div className="flex items-center gap-3 text-left lg:block lg:text-center">
+        <TeamEmblem
+          letter={team.name[0]?.toUpperCase() ?? '?'}
+          size={isWide ? 72 : 52}
+          className="shrink-0 lg:mx-auto"
+        />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[22px] lg:mt-3.5 lg:text-[30px] font-extrabold leading-tight tracking-[-0.025em] text-text">
+            {team.name}
+          </h1>
 
-      <h1 className="mt-3.5 font-display text-[30px] font-extrabold leading-tight tracking-[-0.025em] text-text">
-        {team.name}
-      </h1>
+          {team.motto && (
+            <p className="mt-1 text-[12.5px] lg:mt-2 leading-[1.5] text-foreground/55 [text-wrap:pretty]">
+              {team.motto}
+            </p>
+          )}
+        </div>
 
-      {team.motto && (
-        <p className="mt-2 text-[12.5px] leading-[1.5] text-foreground/55 [text-wrap:pretty]">
-          {team.motto}
-        </p>
-      )}
-
-      {/* `xp` est l'XP acquise DANS le niveau courant et `xpNext` le seuil de
+        {/* `xp` est l'XP acquise DANS le niveau courant et `xpNext` le seuil de
           ce niveau (jamais le reliquat) : le rapport est directement la
           fraction de l'anneau. Une équipe à 0 XP rend un anneau vide, et une
           équipe au niveau maximum reste à 0 XP côté serveur — l'anneau se
           vide, il ne déborde pas. `ProgressRing` borne de toute façon la
           fraction entre 0 et 1. */}
-      <ProgressRing
-        className="mx-auto mt-[18px]"
-        value={team.xp}
-        max={team.xpNext}
-        label={team.level}
-        sublabel={t('identityCard.levelSublabel')}
-      />
-      <p className="mt-2 font-mono text-[10px] tracking-[0.06em] text-foreground/50">
+        <ProgressRing
+          className="shrink-0 lg:mx-auto lg:mt-[18px]"
+          size={isWide ? undefined : 76}
+          value={team.xp}
+          max={team.xpNext}
+          label={team.level}
+          sublabel={isWide ? t('identityCard.levelSublabel') : undefined}
+        />
+      </div>
+      <p className="mt-2 font-mono text-[10px] tracking-[0.06em] text-foreground/50 max-lg:hidden">
         {fr(team.xp)} / {fr(team.xpNext)} XP
       </p>
 
-      <div className="mt-[18px] grid grid-cols-2 gap-2.5">
+      <div className="mt-3.5 grid grid-cols-2 gap-2 lg:mt-[18px] lg:gap-2.5">
         <StatTile
           value={
             <>
