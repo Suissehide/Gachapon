@@ -49,13 +49,11 @@ export const PANEL =
 export const KICKER =
   'font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(27,23,38,0.45)]'
 
-/** Nom du score affiché : la puissance pour « Conseillé », sinon celui du build. */
+/** Nom du score affiché : celui du build choisi. */
 export function scoreLabel(build: BuildId): string {
-  return build === 'advised'
-    ? i18n.t('collection:workshop.power')
-    : i18n.t('collection:workshop.buildScore', {
-        build: i18n.t(`collection:workshop.build.name.${build}`),
-      })
+  return i18n.t('collection:workshop.buildScore', {
+    build: i18n.t(`collection:workshop.build.name.${build}`),
+  })
 }
 
 export function fmt(k: LabStat, v: number): string {

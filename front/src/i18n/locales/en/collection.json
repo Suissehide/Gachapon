@@ -243,7 +243,7 @@
         "custom": "Custom"
       },
       "hint": {
-        "advised": "Damage and survival in equal parts: the most power. The stats that pay off most:",
+        "advised": "The damage / survival mix that wins the most fights for the {{role}} archetype. The stats that pay off most:",
         "damage": "Hit as hard as possible. The stats that pay off most:",
         "crit": "Frequent, heavy critical hits. The stats that pay off most:",
         "survival": "Last as long as possible. The stats that pay off most:",

@@ -340,13 +340,11 @@ export function AdvicePopup({
                     </span>
                     <GainBadge gain={next.score - curScore} />
                   </span>
-                  {build !== 'advised' && (
-                    <span className="text-[12px] font-semibold text-text-light">
-                      {t('collection:workshop.power')}{' '}
-                      {formatNumber(cur.power, locale)} →{' '}
-                      {formatNumber(next.totals.power, locale)}
-                    </span>
-                  )}
+                  <span className="text-[12px] font-semibold text-text-light">
+                    {t('collection:workshop.power')}{' '}
+                    {formatNumber(cur.power, locale)} →{' '}
+                    {formatNumber(next.totals.power, locale)}
+                  </span>
                 </span>
               </div>
 

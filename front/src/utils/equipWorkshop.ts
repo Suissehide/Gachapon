@@ -2,7 +2,11 @@ import type {
   EquipmentInstance,
   EquipmentSetDefinition,
 } from '../api/equipment.api'
-import type { Card, CardVariant } from '../constants/card.constant'
+import type {
+  Card,
+  CardArchetype,
+  CardVariant,
+} from '../constants/card.constant'
 import {
   aggregateEquipmentBonuses,
   cardStuffStats,
@@ -159,6 +163,8 @@ export type BuildWeights = {
   offense: number
   survival: number
   accent: Partial<Record<LabStat, number>>
+  /** Stats toujours mises en avant, en tête, même quand elles rapportent peu. */
+  pinned?: LabStat[]
 }
 
 /** Accent des stats visées à la main, de la première à la troisième. */
@@ -166,13 +172,32 @@ const CUSTOM_ACCENTS = [1, 0.65, 0.4]
 export const MAX_TARGETS = CUSTOM_ACCENTS.length
 
 /**
- * « Conseillé » : dégâts et survie à parts égales, ce que mesure la puissance.
- * Ses gains sont donc des points de puissance. Une répartition propre à chaque
- * archétype ne gagnait pas mieux en simulation (0 à 4 victoires sur 100).
+ * Part des dégâts qui gagne le plus de combats, par archétype : un Tireur ou un
+ * Mage est protégé derrière et vise les dégâts, un Tank tient la ligne. Mesurée
+ * en simulant des équipes de cinq, niveaux 35 et 70.
  */
-const ADVISED: BuildWeights = { offense: 0.5, survival: 0.5, accent: {} }
+const OFFENSE_SHARE: Record<CardArchetype, number> = {
+  TANK: 0.3,
+  FIGHTER: 0.35,
+  ASSASSIN: 0.4,
+  BALANCED: 0.45,
+  SUPPORT: 0.7,
+  RANGER: 0.7,
+  MAGE: 0.75,
+}
 
-export function buildWeights(build: BuildId, targets: LabStat[]): BuildWeights {
+/** « Conseillé » : dégâts et survie dosés selon l'archétype de la carte. */
+function advisedWeights(archetype: CardArchetype): BuildWeights {
+  const offense = OFFENSE_SHARE[archetype]
+  return { offense, survival: 1 - offense, accent: {} }
+}
+
+export function buildWeights(
+  build: BuildId,
+  archetype: CardArchetype,
+  targets: LabStat[],
+): BuildWeights {
+  const advised = advisedWeights(archetype)
   switch (build) {
     case 'damage':
       return { offense: 0.8, survival: 0.2, accent: {} }
@@ -183,18 +208,23 @@ export function buildWeights(build: BuildId, targets: LabStat[]): BuildWeights {
         accent: { critRate: 0.4, critDmg: 0.4 },
       }
     case 'survival':
-      return { offense: 0.2, survival: 0.8, accent: {} }
+      return {
+        offense: 0.2,
+        survival: 0.8,
+        accent: {},
+        pinned: ['hp', 'def'],
+      }
     case 'speed':
-      return { ...ADVISED, accent: { spd: 0.6 } }
+      return { ...advised, accent: { spd: 0.6 } }
     case 'custom':
       return {
-        ...ADVISED,
+        ...advised,
         accent: Object.fromEntries(
           targets.map((k, i) => [k, CUSTOM_ACCENTS[i] ?? 0]),
         ),
       }
     default:
-      return ADVISED
+      return advised
   }
 }
 
@@ -247,8 +277,8 @@ function statProgress(k: LabStat, value: number): number {
 
 /**
  * Score du build, à l'échelle de la puissance : la carte nue vaut sa puissance,
- * puis l'équipement compte selon ce que le build cherche. Pour « Conseillé »,
- * c'est exactement la puissance.
+ * puis l'équipement compte selon ce que le build cherche. À parts
+ * égales de dégâts et de survie, ce serait exactement la puissance.
  */
 export function buildScore(
   totals: LabTotals,
@@ -261,7 +291,8 @@ export function buildScore(
 
 /**
  * Stats qui servent vraiment le build, de la plus utile à la moins utile :
- * celles dont un tirage moyen rapporte au moins la moitié du meilleur.
+ * celles dont un tirage moyen rapporte au moins la moitié du meilleur. Celles
+ * que le build épingle passent devant.
  */
 export function usefulStats(
   totals: LabTotals,
@@ -279,7 +310,11 @@ export function usefulStats(
     }
   }).sort((a, b) => b.gain - a.gain)
   const floor = (gains[0]?.gain ?? 0) / 2
-  return gains.filter((g) => g.gain > 0 && g.gain >= floor).map((g) => g.k)
+  const pinned = weights.pinned ?? []
+  const useful = gains
+    .filter((g) => g.gain > 0 && g.gain >= floor && !pinned.includes(g.k))
+    .map((g) => g.k)
+  return [...pinned, ...useful]
 }
 
 /** Ajoute ou retire une stat visée ; au-delà du maximum, la dernière cède. */

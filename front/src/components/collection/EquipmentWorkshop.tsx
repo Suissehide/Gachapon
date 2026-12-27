@@ -553,7 +553,7 @@ export function EquipmentWorkshop({
     setDefs,
     baseline: stuffBaseline(economy.combat),
   }
-  const weights = buildWeights(build, targets)
+  const weights = buildWeights(build, card.archetype, targets)
   const mainValueOf = (it: EquipmentInstance) =>
     scaledBaseBonus(
       it.bonuses[it.mainStat] ?? 0,
@@ -831,6 +831,7 @@ export function EquipmentWorkshop({
         />
 
         <BuildBar
+          archetype={card.archetype}
           build={build}
           useful={useful}
           targets={targets}

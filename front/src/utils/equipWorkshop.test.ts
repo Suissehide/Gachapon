@@ -63,7 +63,7 @@ const ctx: LabContext = {
   baseline: { critRate: 5, critDmg: 150, armorPen: 0, lifesteal: 0 },
 }
 
-const DAMAGE: BuildWeights = buildWeights('damage', [])
+const DAMAGE: BuildWeights = buildWeights('damage', 'BALANCED', [])
 
 let n = 0
 function piece(
@@ -164,33 +164,32 @@ describe('valeur en combat', () => {
   })
 
   it('suit le build : l’ATQ pour les dégâts, les PV pour la survie', () => {
-    const survival = buildWeights('survival', [])
+    const survival = buildWeights('survival', 'BALANCED', [])
     expect(gain({ atk: 660 })).toBeGreaterThan(gain({ hp: 4400 }))
     expect(gain({ atk: 660 }, survival)).toBeLessThan(
       gain({ hp: 4400 }, survival),
     )
   })
 
-  it('« Conseillé » note en puissance : badge et puissance ne se contredisent jamais', () => {
-    const advised = buildWeights('advised', [])
-    const base = labBase(ctx)
-    const loadouts = [
-      [],
-      [piece('WEAPON', 60, { equippedOnId: UC })],
-      [
-        piece('RING', 5, {
-          equippedOnId: UC,
-          substats: [
-            { key: 'critRatePct', value: 12 },
-            { key: 'armorPenPct', value: 9 },
-          ] as EquipmentInstance['substats'],
-        }),
-      ],
-    ]
-    for (const items of loadouts) {
-      const t = labTotals(items, ctx)
-      expect(buildScore(t, base, advised)).toBe(t.power)
-    }
+  it('« Conseillé » suit l’archétype : dégâts pour un Tireur, PV pour un Tank', () => {
+    const top = (archetype: 'RANGER' | 'MAGE' | 'TANK') =>
+      usefulStats(totals, buildWeights('advised', archetype, []))[0]
+    expect(top('TANK')).toBe('hp')
+    expect(top('RANGER')).not.toBe('hp')
+    expect(top('MAGE')).not.toBe('hp')
+  })
+
+  it('à parts égales, le score est la puissance', () => {
+    const even: BuildWeights = { offense: 0.5, survival: 0.5, accent: {} }
+    const worn = piece('RING', 5, {
+      equippedOnId: UC,
+      substats: [
+        { key: 'critRatePct', value: 12 },
+        { key: 'armorPenPct', value: 9 },
+      ] as EquipmentInstance['substats'],
+    })
+    const t = labTotals([worn], ctx)
+    expect(buildScore(t, labBase(ctx), even)).toBe(t.power)
   })
 
   it('part de la puissance de la carte nue, quel que soit le build', () => {
@@ -205,8 +204,13 @@ describe('valeur en combat', () => {
   })
 
   it('met en tête la stat visée à la main', () => {
-    const weights = buildWeights('custom', ['lifesteal', 'def'])
+    const weights = buildWeights('custom', 'BALANCED', ['lifesteal', 'def'])
     expect(usefulStats(totals, weights)[0]).toBe('lifesteal')
+  })
+
+  it('montre PV puis DEF pour la survie, même quand la DEF rapporte peu', () => {
+    const weights = buildWeights('survival', 'BALANCED', [])
+    expect(usefulStats(totals, weights)).toEqual(['hp', 'def'])
   })
 
   it('garde trois stats visées, la dernière cédant sa place', () => {

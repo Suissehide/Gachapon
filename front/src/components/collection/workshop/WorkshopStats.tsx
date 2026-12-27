@@ -175,16 +175,14 @@ export function WorkshopStats({
           </b>
           {prev && <Delta v={scoreOf(prev) - scoreOf(cur)} />}
         </div>
-        {/* Hors « Conseillé », le score suit le build : la puissance reste lisible. */}
-        {build !== 'advised' && (
-          <div className="flex items-center gap-2 text-[12px] text-[rgba(27,23,38,0.55)]">
-            <span>{t('collection:workshop.power')}</span>
-            <b className="ml-auto font-display font-extrabold tabular-nums">
-              {formatNumber(show.power, locale)}
-            </b>
-            {prev && <Delta v={prev.power - cur.power} />}
-          </div>
-        )}
+        {/* Le score suit le build : la puissance reste lisible. */}
+        <div className="flex items-center gap-2 text-[12px] text-[rgba(27,23,38,0.55)]">
+          <span>{t('collection:workshop.power')}</span>
+          <b className="ml-auto font-display font-extrabold tabular-nums">
+            {formatNumber(show.power, locale)}
+          </b>
+          {prev && <Delta v={prev.power - cur.power} />}
+        </div>
       </div>
 
       <ul className="flex flex-col gap-0.5">
