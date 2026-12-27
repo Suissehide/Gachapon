@@ -9,6 +9,11 @@ export type RarityTone = {
   hex: string
   light: string
   dark: string
+  /** Trait du cadre : plus vif que `hex`, et des teintes écartées l'une de
+   *  l'autre (bleu azur, violet magenta) pour se lire en vignette. */
+  line: string
+  /** Pointes, losanges et petits textes de la carte. */
+  accent: string
   label: string
 }
 
@@ -25,30 +30,40 @@ export const RARITY_TONES: Record<RarityKey, RarityTone> = {
     hex: '#6b7280',
     light: '#d1d5db',
     dark: '#374151',
+    line: '#c5ccd8',
+    accent: '#e8ecf2',
     label: i18n.t('common:cardRarity.common'),
   },
   UNCOMMON: {
     hex: '#22c55e',
     light: '#86efac',
     dark: '#14532d',
+    line: '#35d870',
+    accent: '#8ff5b0',
     label: i18n.t('common:cardRarity.uncommon'),
   },
   RARE: {
     hex: '#3b82f6',
     light: '#93c5fd',
     dark: '#1e3a8a',
+    line: '#2f97ff',
+    accent: '#86c8ff',
     label: i18n.t('common:cardRarity.rare'),
   },
   EPIC: {
     hex: '#8b5cf6',
     light: '#c4b5fd',
     dark: '#4c1d95',
+    line: '#b83dff',
+    accent: '#e0a3ff',
     label: i18n.t('common:cardRarity.epic'),
   },
   LEGENDARY: {
     hex: '#f59e0b',
     light: '#fcd34d',
     dark: '#78350f',
+    line: '#ffb920',
+    accent: '#ffe07a',
     label: i18n.t('common:cardRarity.legendary'),
   },
 }

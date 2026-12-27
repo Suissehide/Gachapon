@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CardFrame } from './CardFrame.tsx'
-import { getRarityTone } from './config.ts'
+import { getRarityTone, RARITY_TONES } from './config.ts'
 import { monsterFrame } from './monsterFrame.ts'
 
 // Les libellés de rareté demandent un navigateur.
@@ -17,7 +17,9 @@ const drawn = (rarity: string) =>
       gapTop: 0,
     }),
   )
-const gems = (svg: string) => svg.split('stroke="none"').length - 1
+/** Pointes et losanges, à la teinte claire de la rareté. */
+const gems = (rarity: string) =>
+  drawn(rarity).split(`fill="${getRarityTone(rarity).accent}"`).length - 1
 
 describe('cadre des monstres', () => {
   it('donne le cadre simple aux monstres et le légendaire aux boss', () => {
@@ -25,10 +27,18 @@ describe('cadre des monstres', () => {
     expect(getRarityTone(monsterFrame(true))).toBe(getRarityTone('LEGENDARY'))
   })
 
+  it('donne à chaque rareté une couleur de cadre distincte', () => {
+    const lines = Object.values(RARITY_TONES).map((tone) => tone.line)
+    expect(new Set(lines).size).toBe(lines.length)
+    for (const [rarity, { line }] of Object.entries(RARITY_TONES)) {
+      expect(drawn(rarity)).toContain(`stroke="${line}"`)
+    }
+  })
+
   it('ne dessine aucun losange de rareté', () => {
-    expect(gems(drawn('COMMON'))).toBe(1)
-    expect(gems(drawn(monsterFrame()))).toBe(0)
+    expect(gems('COMMON')).toBe(1)
+    expect(gems(monsterFrame())).toBe(0)
     // Cinq losanges de rareté et les deux points qui les bordent.
-    expect(gems(drawn('LEGENDARY')) - gems(drawn(monsterFrame(true)))).toBe(7)
+    expect(gems('LEGENDARY') - gems(monsterFrame(true))).toBe(7)
   })
 })

@@ -29,6 +29,8 @@ import {
   CARD_INK,
   CARD_W,
   CardFrame,
+  COMPACT_BOLD,
+  FULL_BOLD,
   isOpenFrame,
   SMALL_BOLD,
 } from './CardFrame.tsx'
@@ -193,7 +195,7 @@ export function CardLoadingFace({
         {/* Fond pâle : le fil prend la teinte pleine, la claire s'y perdrait. */}
         <CardFrame
           rarity={rarity}
-          tone={{ ...tone, light: tone.hex }}
+          tone={{ ...tone, accent: tone.hex }}
           gapTop={0}
         />
       </CardSvg>
@@ -556,6 +558,7 @@ function FullLayout(props: ChromeProps) {
         rarity={rarity}
         tone={tone}
         gapTop={halfWidth && halfWidth + 7}
+        bold={compact ? COMPACT_BOLD : FULL_BOLD}
       />
       {level !== null && (
         <ChromeText y={compact ? 26 : 24} size={levelSize}>
@@ -569,8 +572,15 @@ function FullLayout(props: ChromeProps) {
         size={iconSize}
       />
       <NameBlock {...props} />
-      {stats && <StatsRow stats={stats} color={tone.light} />}
-      {power !== null && <PowerRow power={power} color={tone.light} />}
+      {stats && (
+        <StatsRow
+          stats={stats}
+          color={tone.accent}
+          // Le cadre orfèvre se resserre à hauteur des stats.
+          maxWidth={isOpenFrame(rarity) ? 154 : 164}
+        />
+      )}
+      {power !== null && <PowerRow power={power} color={tone.accent} />}
     </>
   )
 }
@@ -598,7 +608,7 @@ function NameBlock({
         <ChromeText
           y={nameY - nameSize * 0.86}
           size={compact ? 13 : 10.5}
-          fill={tone.light}
+          fill={tone.accent}
           weight={600}
           stretch={100}
         >
@@ -612,7 +622,7 @@ function NameBlock({
         <ChromeText
           y={baseline + 1}
           size={titleSize}
-          fill={tone.light}
+          fill={tone.accent}
           weight={600}
           stretch={85}
         >
@@ -708,7 +718,15 @@ function CornerBadges({ level, element, tone }: ChromeProps) {
   )
 }
 
-function StatsRow({ stats, color }: { stats: CardStats; color: string }) {
+function StatsRow({
+  stats,
+  color,
+  maxWidth,
+}: {
+  stats: CardStats
+  color: string
+  maxWidth: number
+}) {
   const iconSize = 10
   const gap = 10
   const items = STAT_DEFS.map(({ key }) => ({
@@ -719,7 +737,7 @@ function StatsRow({ stats, color }: { stats: CardStats; color: string }) {
   const total =
     items.reduce((sum, item) => sum + item.width, 0) + gap * (items.length - 1)
   // Des stats de fin de partie à cinq chiffres : la ligne rétrécit en bloc.
-  const scale = Math.min(1, 164 / total)
+  const scale = Math.min(1, maxWidth / total)
   let x = 0
   return (
     <g
