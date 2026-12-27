@@ -77,7 +77,7 @@ export function LeaderboardTabs({ active, onChange, info }: Props) {
             className={cn(
               // Sur mobile, les trois onglets tiennent sur une ligne : titre et rang
               // empilés, sans icône ni compteur.
-              'flex min-w-0 cursor-pointer flex-col items-start gap-1 rounded-[14px] border-[1.5px] px-3 py-2 text-left transition-[border-color,box-shadow] duration-200 sm:flex-row sm:items-center sm:gap-[11px] sm:px-[14px] sm:py-[10px]',
+              'flex min-w-0 cursor-pointer flex-col items-start gap-1 rounded-[14px] border-[1.5px] px-2 py-2 text-left transition-[border-color,box-shadow] duration-200 sm:flex-row sm:items-center sm:gap-[11px] sm:px-[14px] sm:py-[10px]',
               on
                 ? 'border-[#f5b942] bg-[linear-gradient(135deg,#fffbeb,#fff)] shadow-[0_12px_26px_-16px_rgba(245,158,11,0.5)]'
                 : 'border-[rgba(27,23,38,0.07)] bg-white hover:border-[rgba(27,23,38,0.14)]',
@@ -94,7 +94,7 @@ export function LeaderboardTabs({ active, onChange, info }: Props) {
               <Icon size={16} />
             </span>
             <span className="w-full min-w-0 sm:w-auto">
-              <span className="block truncate font-display text-[13px] font-extrabold sm:text-[15px] leading-tight text-[#1b1726]">
+              <span className="block truncate font-display text-[11.5px] font-extrabold tracking-tight sm:text-[15px] sm:tracking-normal leading-tight text-[#1b1726]">
                 {t(TITLE_KEY[tab])}
               </span>
               <span className="hidden font-mono text-[10.5px] text-[rgba(27,23,38,0.5)] sm:block">

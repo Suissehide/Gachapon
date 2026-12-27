@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { Check, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { SkillNode } from '../../../api/skills.api.ts'
@@ -88,9 +88,12 @@ function LevelRow({
         )}
       </span>
       {state === 'done' ? (
-        <span className="font-black" style={{ color: branchColor }}>
-          ✓
-        </span>
+        <Check
+          aria-hidden="true"
+          className="h-3.5 w-3.5 shrink-0"
+          strokeWidth={3.5}
+          style={{ color: branchColor }}
+        />
       ) : (
         <span
           className={`inline-flex items-center gap-[3px] font-display text-[11px] font-extrabold tabular-nums ${LEVEL_COST[state]}`}

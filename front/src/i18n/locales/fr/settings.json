@@ -28,7 +28,7 @@
     "description": "Utilisées pour accéder à l'API publique. La clé n'est affichée qu'une seule fois à la création.",
     "namePlaceholder": "Nom de la clé (ex: bot-discord)",
     "create": "Créer",
-    "newKeyWarning": "⚠️ Copiez cette clé maintenant — elle ne sera plus affichée.",
+    "newKeyWarning": "Copie cette clé maintenant : elle ne sera plus affichée.",
     "hide": "Masquer",
     "show": "Afficher",
     "copy": "Copier",

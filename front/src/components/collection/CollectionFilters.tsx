@@ -161,12 +161,15 @@ export function CollectionFilters({
           options={OWNERSHIP_OPTIONS}
           value={ownership}
           onChange={onOwnershipChange}
+          optionClassName="whitespace-nowrap"
         />
         <Divider />
         <SegmentedControl
           options={GROUP_OPTIONS}
           value={group}
           onChange={onGroupChange}
+          className="flex w-full sm:inline-flex sm:w-auto"
+          optionClassName="flex-auto whitespace-nowrap px-1.5 sm:flex-none sm:px-3"
         />
         {action && <div className="ml-auto">{action}</div>}
       </div>

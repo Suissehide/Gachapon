@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { Check, Lightbulb, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -34,8 +35,9 @@ function CodeBlock({
         <button
           type="button"
           onClick={() => void copy()}
-          className="text-xs text-text-light/60 hover:text-foreground transition-colors px-2 py-0.5 rounded hover:bg-muted"
+          className="inline-flex items-center gap-1 text-xs text-text-light/60 hover:text-foreground transition-colors px-2 py-0.5 rounded hover:bg-muted"
         >
+          {copied && <Check className="h-3 w-3" />}
           {copied ? t('copyButton.copied') : t('copyButton.copy')}
         </button>
       </div>
@@ -211,7 +213,8 @@ function DiscordIntegrationPage() {
               </code>{' '}
               {t('steps.step2.textAfter')}
             </p>
-            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-600">
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-700 flex items-start gap-2">
+              <TriangleAlert className="h-4 w-4 shrink-0" />
               {t('steps.step2.warning')}
             </div>
           </Step>
@@ -573,6 +576,7 @@ export async function handleRates(interaction) {
             />
 
             <div className="rounded-lg border border-border/50 bg-muted/30 px-4 py-3 text-xs text-text-light mt-4">
+              <Lightbulb className="mr-1.5 inline h-4 w-4 align-text-bottom" />
               {t('steps.step8.tipBefore')}{' '}
               <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
                 deploy-commands.js

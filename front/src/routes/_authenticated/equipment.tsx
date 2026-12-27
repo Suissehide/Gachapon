@@ -51,7 +51,7 @@ import { useProgressiveCount } from '../../hooks/useProgressiveCount.ts'
 import { useStoredState } from '../../hooks/useStoredState.ts'
 import i18n, { currentLocale } from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR, RARITY_LABEL_FR } from '../../libs/rarity.ts'
-import { formatNumber } from '../../libs/utils.ts'
+import { cn, formatNumber } from '../../libs/utils.ts'
 import {
   DEFAULT_ECONOMY,
   useEconomyConfig,
@@ -599,7 +599,7 @@ function EquipmentPage() {
               ? t('equipment:bulk.selectedCount', { count: selected.size })
               : t('equipment:bulk.selectAll')}
             {selected.size === 0 && (
-              <span className="text-white/60">
+              <span className="max-sm:hidden text-white/60">
                 {' · '}
                 {t('equipment:bulk.freeCount', { count: sellable.length })}
               </span>
@@ -619,7 +619,7 @@ function EquipmentPage() {
               {t('equipment:bulk.clearSelection')}
             </Button>
           )}
-          <div className="w-44">
+          <div className="w-32 max-sm:ml-auto sm:w-44">
             <Select
               id="bulk-select-below-level"
               placeholder={t('equipment:bulk.belowLevelPlaceholder')}
@@ -632,7 +632,12 @@ function EquipmentPage() {
             />
           </div>
           <ActionBarDangerButton
-            className="ml-auto gap-1"
+            // Sur mobile, le bouton n'apparaît qu'avec une sélection : la barre
+            // tient sur une ligne et laisse voir la liste.
+            className={cn(
+              'ml-auto gap-1 max-sm:w-full',
+              selected.size === 0 && !salvageItems.progress && 'max-sm:hidden',
+            )}
             disabled={selected.size === 0 || salvageItems.isPending}
             onClick={handleSellSelection}
           >

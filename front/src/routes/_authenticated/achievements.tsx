@@ -72,14 +72,14 @@ function AchievementsBody({
     {
       value: 'unlocked',
       label: t('achievements:filter.unlocked', { count: totalUnlocked }),
-      icon: <Award className="h-3.5 w-3.5" />,
+      icon: <Award className="hidden h-3.5 w-3.5 sm:block" />,
     },
     {
       value: 'locked',
       label: t('achievements:filter.locked', {
         count: total - totalUnlocked,
       }),
-      icon: <Lock className="h-3.5 w-3.5" />,
+      icon: <Lock className="hidden h-3.5 w-3.5 sm:block" />,
     },
   ]
 
@@ -105,6 +105,8 @@ function AchievementsBody({
           options={filterOptions}
           value={filter}
           onChange={setFilter}
+          className="flex w-full sm:inline-flex sm:w-auto"
+          optionClassName="flex-auto whitespace-nowrap px-1.5 sm:flex-none sm:px-3"
         />
       </div>
 

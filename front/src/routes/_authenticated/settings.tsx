@@ -1,6 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import dayjs from 'dayjs'
-import { Check, Copy, Eye, EyeOff, Key, Plus, Trash2 } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Key,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod/v4-mini'
@@ -188,7 +197,8 @@ function ApiKeysSection() {
         {/* Nouvelle clé affichée une fois */}
         {createdKey && (
           <div className="mb-5 rounded-lg border border-primary/30 bg-primary/5 p-4">
-            <p className="mb-3 text-xs font-semibold text-primary">
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <TriangleAlert className="h-4 w-4 shrink-0" />
               {t('apiKeys.newKeyWarning')}
             </p>
             <div className="flex items-center gap-2">

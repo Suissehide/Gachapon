@@ -1,7 +1,7 @@
 {
   "copyButton": {
     "copy": "Copier",
-    "copied": "Copié ✓"
+    "copied": "Copié"
   },
   "header": {
     "eyebrow": "Intégrations",
@@ -31,7 +31,7 @@
       "settingsLink": "Paramètres → Clés API",
       "textMiddle": "et génère une nouvelle clé. Elle sera passée dans le header",
       "textAfter": "de chaque requête.",
-      "warning": "⚠ Stocke ta clé dans une variable d'environnement, jamais en clair dans le code."
+      "warning": "Stocke ta clé dans une variable d'environnement, jamais en clair dans le code."
     },
     "step3": {
       "title": "Initialiser le projet",
@@ -67,7 +67,7 @@
       "example2Command": "/taux",
       "example2ViaEndpoint": "via l'endpoint",
       "example2Requirement": "(aucune clé requise) :",
-      "tipBefore": "💡 Pense à déclarer chaque nouvelle commande dans",
+      "tipBefore": "Pense à déclarer chaque nouvelle commande dans",
       "tipMiddle": "(Étape 4) et à router son interaction dans",
       "tipAfter": "(Étape 7)."
     }

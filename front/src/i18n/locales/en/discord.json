@@ -1,7 +1,7 @@
 {
   "copyButton": {
     "copy": "Copy",
-    "copied": "Copied ✓"
+    "copied": "Copied"
   },
   "header": {
     "eyebrow": "Integrations",
@@ -31,7 +31,7 @@
       "settingsLink": "Settings → API Keys",
       "textMiddle": "and generate a new key. It will be sent in the",
       "textAfter": "header of every request.",
-      "warning": "⚠ Store your key in an environment variable, never hard-coded in your source."
+      "warning": "Store your key in an environment variable, never hard-coded in your source."
     },
     "step3": {
       "title": "Set up the project",
@@ -67,7 +67,7 @@
       "example2Command": "/rates",
       "example2ViaEndpoint": "via the",
       "example2Requirement": "(no key required):",
-      "tipBefore": "💡 Remember to declare every new command in",
+      "tipBefore": "Remember to declare every new command in",
       "tipMiddle": "(Step 4) and route its interaction in",
       "tipAfter": "(Step 7)."
     }

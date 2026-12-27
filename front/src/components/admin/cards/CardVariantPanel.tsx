@@ -1,3 +1,5 @@
+import { Rainbow, Sparkles } from 'lucide-react'
+
 import { useAppForm } from '../../../hooks/formConfig'
 import {
   useAdminConfig,
@@ -108,8 +110,8 @@ function CardVariantForm({
       <div className="flex flex-col gap-2">
         {/* Holographic */}
         <div className="flex items-center gap-6">
-          <span className="w-32 shrink-0 text-xs font-semibold text-primary">
-            🌈 Holographic
+          <span className="flex w-32 shrink-0 items-center gap-1.5 text-xs font-semibold text-primary">
+            <Rainbow className="h-3.5 w-3.5" /> Holographic
           </span>
           <div className="flex items-center gap-8">
             {HOLO_FIELDS.map(({ key, label, dot }) => (
@@ -145,8 +147,8 @@ function CardVariantForm({
 
         {/* Brilliant */}
         <div className="flex items-center gap-6">
-          <span className="w-32 shrink-0 text-xs font-semibold text-rarity-legendary">
-            ✨ Brilliant
+          <span className="flex w-32 shrink-0 items-center gap-1.5 text-xs font-semibold text-rarity-legendary">
+            <Sparkles className="h-3.5 w-3.5" /> Brilliant
           </span>
           <div className="flex items-center gap-8">
             {BRILLIANT_FIELDS.map(({ key, label, dot }) => (

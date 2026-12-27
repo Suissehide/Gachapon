@@ -662,13 +662,13 @@
     "rarityPointsTitle": "Points par rareté",
     "variantMultipliersTitle": "Multiplicateurs de variante",
     "fields": {
-      "commonPoints": "⬜ Commun",
-      "uncommonPoints": "🟩 Peu commun",
-      "rarePoints": "🔷 Rare",
-      "epicPoints": "🟣 Épique",
-      "legendaryPoints": "🌟 Légendaire",
-      "brilliantMultiplier": "☀️ Multiplicateur Brillante",
-      "holographicMultiplier": "🌊 Multiplicateur Holographique"
+      "commonPoints": "Commun",
+      "uncommonPoints": "Peu commun",
+      "rarePoints": "Rare",
+      "epicPoints": "Épique",
+      "legendaryPoints": "Légendaire",
+      "brilliantMultiplier": "Multiplicateur Brillante",
+      "holographicMultiplier": "Multiplicateur Holographique"
     }
   },
   "capsuleLab": {

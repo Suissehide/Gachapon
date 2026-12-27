@@ -28,7 +28,7 @@
     "description": "Used to access the public API. The key is only shown once, at creation.",
     "namePlaceholder": "Key name (e.g. bot-discord)",
     "create": "Create",
-    "newKeyWarning": "⚠️ Copy this key now — it won't be shown again.",
+    "newKeyWarning": "Copy this key now — it won't be shown again.",
     "hide": "Hide",
     "show": "Show",
     "copy": "Copy",

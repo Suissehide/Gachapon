@@ -22,7 +22,7 @@ export function StatCard({ icon: Icon, label, value, rarity, hint }: Props) {
   // valeur exacte passe dans l'infobulle.
   const compact = value >= 100_000
   return (
-    <Card className="group relative overflow-hidden p-[22px] pl-[18px] flex items-center gap-4">
+    <Card className="group relative overflow-hidden flex flex-col items-start gap-2.5 p-4 lg:flex-row lg:items-center lg:gap-4 lg:p-[22px] lg:pl-[18px]">
       <span
         className="absolute top-0 left-0 right-0 h-1"
         style={{ background: color }}
@@ -46,7 +46,7 @@ export function StatCard({ icon: Icon, label, value, rarity, hint }: Props) {
         </span>
         <Tooltip content={compact && formatNumber(value, locale)}>
           <span
-            className="font-display text-[48px] font-extrabold leading-none tabular-nums text-text"
+            className="font-display text-[32px] lg:text-[40px] font-extrabold leading-none tabular-nums text-text"
             tabIndex={compact ? 0 : undefined}
           >
             {formatNumber(
