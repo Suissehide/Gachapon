@@ -33,7 +33,7 @@ type Props = {
 /** Grille des cartes sélectionnables (Alchimie, livraison de commande). */
 export function SelectableCardGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-5">
+    <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-5">
       {children}
     </div>
   )
@@ -83,17 +83,17 @@ export function SelectableDuplicateCard({
         )}
       </Button>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 max-sm:flex-col max-sm:items-stretch">
         <span className="flex min-w-0 items-center gap-1.5 text-[13px] leading-tight text-text-light">
           {action}
           <span className="min-w-0 whitespace-nowrap">{labels.spare}</span>
         </span>
-        <div className="flex items-center gap-0.5 rounded-[11px] border border-border bg-surface-2 p-0.5">
+        <div className="flex items-center gap-0.5 max-sm:justify-between rounded-[11px] border border-border bg-surface-2 p-0.5">
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="h-7 w-7"
+            className="h-9 w-11 sm:h-7 sm:w-7"
             disabled={selected === 0}
             aria-label={labels.remove}
             onClick={onRemove}
@@ -112,7 +112,7 @@ export function SelectableDuplicateCard({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="h-7 w-7"
+            className="h-9 w-11 sm:h-7 sm:w-7"
             disabled={!canAdd}
             aria-label={labels.add}
             onClick={onAdd}

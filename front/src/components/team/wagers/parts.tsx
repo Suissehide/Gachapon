@@ -113,13 +113,15 @@ export function LockedPill({
  */
 export function WagerEmpty({
   icon: Icon,
+  className,
   children,
 }: {
   icon: LucideIcon
+  className?: string
   children: ReactNode
 }) {
   return (
-    <EmptyState icon={Icon} className="flex-1">
+    <EmptyState icon={Icon} className={cn('flex-1', className)}>
       {children}
     </EmptyState>
   )

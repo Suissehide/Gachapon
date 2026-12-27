@@ -69,7 +69,7 @@ export function BoostCard({ boosts }: { boosts?: ShopItem[] }) {
     })
 
   return (
-    <div className="w-full rounded-2xl border border-border bg-card px-4 py-3.5 text-left shadow-sm">
+    <div className="w-full max-md:col-span-2 rounded-2xl border border-border bg-card px-4 py-3.5 text-left shadow-sm">
       <button
         type="button"
         className="group flex w-full cursor-pointer items-baseline justify-between gap-2"

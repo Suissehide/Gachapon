@@ -389,7 +389,9 @@ export function DuelCard({
       />
 
       {mine === null ? (
-        <WagerEmpty icon={Swords}>{t('duelCard.emptyBody')}</WagerEmpty>
+        <WagerEmpty icon={Swords} className="mt-4">
+          {t('duelCard.emptyBody')}
+        </WagerEmpty>
       ) : mine.status === 'ACTIVE' ? (
         <ActiveDuel duel={mine} />
       ) : mine.myRole === 'OPPONENT' ? (

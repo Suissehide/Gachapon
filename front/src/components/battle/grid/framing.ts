@@ -1,7 +1,9 @@
 // Le cadrage du plateau : la caméra s'y règle, et le décor sait ce qu'il montre.
 
-/** Étendue de la scène à l'écran, en unités monde : la caméra s'y ajuste. */
-export const VIEW_W = 18.5
+/** Étendue de la scène à l'écran, en unités monde : la caméra s'y ajuste.
+    La largeur ne compte que sur un écran étroit (téléphone debout) : le plus
+    large des plateaux en occupe 14, et chaque pixel de marge y coûte cher. */
+export const VIEW_W = 15.2
 export const VIEW_H = 13
 /** Rayon du socle de l'hexagone de rayon 3 : la vue de référence. */
 const BASE_REACH = 8

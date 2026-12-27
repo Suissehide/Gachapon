@@ -426,7 +426,7 @@ export function AdvicePopup({
             </>
           )}
         </PopupBody>
-        <PopupFooter>
+        <PopupFooter className="max-sm:px-4">
           <Button variant="outline" onClick={onClose}>
             {plan.length === 0
               ? t('collection:workshop.close')
@@ -437,9 +437,9 @@ export function AdvicePopup({
               variant="amber"
               disabled={busy || chosen.length === 0}
               onClick={() => onApply(chosen.map((p) => p.id))}
-              className="whitespace-nowrap"
+              className="whitespace-nowrap max-sm:flex-1 max-sm:px-3"
             >
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4 max-sm:hidden" />
               {t('collection:workshop.adviceApply', { count: chosen.length })}
             </Button>
           )}

@@ -28,7 +28,7 @@ export function DuplicatesPanel({
   const spare = tier.candidates.reduce((s, c) => s + c.available, 0)
 
   return (
-    <Card className="rounded-[22px] p-[22px]">
+    <Card className="rounded-[22px] p-4 sm:p-[22px]">
       <div className="mb-[18px] flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="font-display text-[22px] font-extrabold tracking-[-0.01em] text-text">
           {t('alchemy:duplicates.title')}

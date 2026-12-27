@@ -243,7 +243,9 @@ export function BetCard({
       />
 
       {bets.length === 0 ? (
-        <WagerEmpty icon={Target}>{t('betCard.emptyBody')}</WagerEmpty>
+        <WagerEmpty icon={Target} className="mt-4">
+          {t('betCard.emptyBody')}
+        </WagerEmpty>
       ) : (
         <ul className="mt-4 flex flex-col gap-2.5">
           {bets.map((bet) => (

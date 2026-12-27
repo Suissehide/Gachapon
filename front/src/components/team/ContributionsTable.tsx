@@ -122,22 +122,17 @@ function seenLabel(
  * 34px / 1.2fr / 108px / 1.6fr / 92px / 96px, gap 16px, plus une colonne
  * d'action de 36px quand le lecteur est chef ou officier.
  *
- * Sous `md`, les quatre dernières cellules retombent sous l'identité
- * (`col-start-2`) au lieu de se comprimer : la colonne droite de la page
- * fait toute la largeur de l'écran en dessous de `lg`, et six colonnes ne
- * tiennent pas sur un téléphone.
+ * Sous `md`, six colonnes ne tiennent pas : la ligne passe sur trois rangs
+ * (identité et menu, barre de dégâts, puis rôle, attaques et points).
  */
 function rowGrid(withAction: boolean): string {
   return cn(
-    'grid grid-cols-[34px_minmax(0,1fr)] items-center gap-x-4 gap-y-2',
+    'grid grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 md:gap-x-4',
     withAction
       ? 'md:grid-cols-[34px_minmax(150px,1.2fr)_108px_minmax(0,1.6fr)_92px_96px_36px]'
       : 'md:grid-cols-[34px_minmax(150px,1.2fr)_108px_minmax(0,1.6fr)_92px_96px]',
   )
 }
-
-/** Chaque cellule après l'identité : empilée sous le nom en dessous de `md`. */
-const STACKED = 'col-start-2 md:col-start-auto'
 
 /**
  * Ce qu'un lecteur peut faire sur UNE autre ligne. Miroir exact des gardes
@@ -444,8 +439,7 @@ function MemberRow({
 
       <span
         className={cn(
-          STACKED,
-          'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--rc)]',
+          'inline-flex items-center gap-1.5 max-md:col-start-2 max-md:row-start-3 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--rc)]',
         )}
         style={{ '--rc': ROLE_COLOR[member.roleLabel] } as CSSProperties}
       >
@@ -453,11 +447,11 @@ function MemberRow({
         {member.roleLabel}
       </span>
 
-      <div className={cn(STACKED, 'min-w-0')}>
+      <div className="min-w-0 max-md:col-span-2 max-md:col-start-2 max-md:row-start-2">
         <ContributionBar damage={member.raidDamage} best={best} share={share} />
       </div>
 
-      <div className={cn(STACKED, 'md:text-right')}>
+      <div className="max-md:col-start-3 max-md:row-start-3 max-md:flex max-md:items-baseline max-md:gap-1 md:text-right">
         <span className="block font-display text-lg font-extrabold tabular-nums text-text">
           {fr(member.weekPoints)}
         </span>
@@ -466,12 +460,12 @@ function MemberRow({
         </span>
       </div>
 
-      <div className={cn(STACKED, 'flex md:justify-end')}>
+      <div className="flex max-md:col-start-2 max-md:row-start-3 max-md:justify-self-end md:justify-end">
         <AttackDots left={member.raidAttacksLeft} perDay={attacksPerDay} />
       </div>
 
       {viewerRole !== null && (
-        <div className={cn(STACKED, 'flex md:justify-end')}>
+        <div className="flex max-md:col-start-3 max-md:row-start-1 max-md:justify-self-end md:justify-end">
           {hasActions && (
             <MemberActionsMenu
               member={member}

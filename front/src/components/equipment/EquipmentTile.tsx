@@ -2,12 +2,14 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { EquipmentInstance } from '../../api/equipment.api.ts'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { RARITY_LABEL_FR } from '../../libs/rarity.ts'
 import { cn } from '../../libs/utils.ts'
 import { statColorVar } from '../../utils/cardStats.ts'
 import { SLOT_ICONS } from '../collection/EquipmentSlotsPanel.tsx'
 import { Checkbox } from '../ui/input.tsx'
 import { PopoverContent, PopoverRoot, PopoverTrigger } from '../ui/popover.tsx'
+import { Sheet, SheetContent, SheetTitle } from '../ui/sheet.tsx'
 import { Tooltip } from '../ui/tooltip.tsx'
 import {
   formatValue,
@@ -165,6 +167,8 @@ export function EquipmentTile({
 }) {
   const { t } = useTranslation('equipment')
   const [open, setOpen] = useState(false)
+  // Une fiche de 310 px ne tient pas à côté d'une tuile de téléphone.
+  const onPhone = useMediaQuery('(max-width: 767px)')
   const main = mainStat(item, equipLevelScale)
   const subs = item.substats.length
 
@@ -250,14 +254,29 @@ export function EquipmentTile({
             </button>
           </PopoverTrigger>
         </Tooltip>
-        <PopoverContent
-          side="right"
-          align="start"
-          className="w-[310px] border-0 bg-transparent p-0 shadow-none"
-        >
-          {sheet}
-        </PopoverContent>
+        {!onPhone && (
+          <PopoverContent
+            side="right"
+            align="start"
+            className="w-[310px] border-0 bg-transparent p-0 shadow-none"
+          >
+            {sheet}
+          </PopoverContent>
+        )}
       </PopoverRoot>
+
+      {onPhone && (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            side="bottom"
+            className="max-h-[85dvh] rounded-t-2xl"
+            aria-describedby={undefined}
+          >
+            <SheetTitle className="sr-only">{item.name}</SheetTitle>
+            <div className="px-4 pt-14 pb-6">{sheet}</div>
+          </SheetContent>
+        </Sheet>
+      )}
 
       {item.equippedOnId && (
         <Tooltip
@@ -276,7 +295,8 @@ export function EquipmentTile({
             'absolute right-2 bottom-2 transition-opacity duration-150',
             selected || selectionActive
               ? 'opacity-100'
-              : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100',
+              : // Sans survol (tactile), la case reste visible.
+                'opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100',
           )}
         >
           <Checkbox

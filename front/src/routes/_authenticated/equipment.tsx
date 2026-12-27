@@ -619,7 +619,7 @@ function EquipmentPage() {
               {t('equipment:bulk.clearSelection')}
             </Button>
           )}
-          <div className="w-32 max-sm:ml-auto sm:w-44">
+          <div className="w-36 whitespace-nowrap max-sm:ml-auto sm:w-44">
             <Select
               id="bulk-select-below-level"
               placeholder={t('equipment:bulk.belowLevelPlaceholder')}

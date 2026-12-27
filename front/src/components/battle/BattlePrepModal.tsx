@@ -261,8 +261,8 @@ export function MultiRunActions({
     <div className="ml-auto flex h-10 items-stretch overflow-hidden rounded-md border border-primary bg-primary text-primary-foreground shadow-sm">
       {/* Le libellé n'est pas cliquable : fond blanc cerné d'orange, quand
           les segments ambrés portent seuls l'affordance. */}
-      <span className="flex shrink-0 items-center gap-1.5 bg-white pl-4 pr-3.5 font-display text-sm font-bold text-text">
-        <Swords className="mr-0.5 h-4 w-4 text-primary" />
+      <span className="flex shrink-0 items-center gap-1.5 bg-white px-2.5 font-display max-[379px]:hidden sm:pr-3.5 sm:pl-4 text-sm font-bold text-text">
+        <Swords className="mr-0.5 h-4 w-4 text-primary max-sm:hidden" />
         {t('combat:battlePrep.combat')}
         <span className="hidden sm:inline">
           {t('combat:battlePrep.multiple')}
@@ -274,7 +274,7 @@ export function MultiRunActions({
           variant="ghost"
           onClick={() => onRun(runs)}
           disabled={pending || currentPC < sweepCost * runs}
-          className="h-full gap-1.5 rounded-none border-l border-white/25 px-3.5 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
+          className="h-full gap-1.5 rounded-none border-l border-white/25 px-2.5 text-primary-foreground sm:px-3.5 hover:bg-white/15 hover:text-primary-foreground"
         >
           ×{runs}
           <span className="inline-flex items-center gap-0.5 rounded bg-white/25 px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums">

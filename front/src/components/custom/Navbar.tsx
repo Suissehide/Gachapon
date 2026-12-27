@@ -1,6 +1,30 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ArrowRight, Coins, LogOut, Sparkles, Ticket, Zap } from 'lucide-react'
+import {
+  ArrowRight,
+  Award,
+  Castle,
+  CircleUser,
+  ClipboardList,
+  Coins,
+  FlaskConical,
+  GalleryVerticalEnd,
+  Layers,
+  LogOut,
+  type LucideIcon,
+  Map as MapIcon,
+  Network,
+  Settings,
+  Shield,
+  ShoppingBag,
+  Sparkles,
+  Swords,
+  Target,
+  Ticket,
+  Trophy,
+  Users,
+  Zap,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,9 +32,9 @@ import { TeamsApi } from '../../api/teams.api.ts'
 import { apiUrl } from '../../constants/config.constant.ts'
 import { useCardBackUnlocks } from '../../hooks/useCardBackUnlocks.ts'
 import { useDailyShopIsNew } from '../../hooks/useDailyShopIsNew.ts'
-import { currentLocale } from '../../i18n/index.ts'
+import { currentLocale, type Locale } from '../../i18n/index.ts'
 import { wsClient } from '../../lib/ws.ts'
-import { formatNumber } from '../../libs/utils.ts'
+import { cn, formatNumber } from '../../libs/utils.ts'
 import { useWanderer } from '../../queries/useCampaign.ts'
 import { useCombatPoints } from '../../queries/useCombatPoints.ts'
 import { useTokenBalance } from '../../queries/useGacha.ts'
@@ -22,13 +46,14 @@ import { ChangelogButton } from '../changelog/ChangelogButton.tsx'
 import { NotificationsBadge } from '../notifications/NotificationsBadge.tsx'
 import { RewardsBadge } from '../rewards/RewardsBadge.tsx'
 import { LocaleSwitcher } from '../shared/LocaleSwitcher.tsx'
+import { TeamEmblem } from '../shared/TeamEmblem.tsx'
 import { ConfirmPopup } from '../team/ConfirmPopup.tsx'
 import { Button } from '../ui/button.tsx'
 import {
   CapsuleIcon,
   MobileMenuShell,
-  MobileNavHeading,
-  MobileNavLink,
+  MobileNavSection,
+  type MobileTile,
   useMobileMenu,
 } from './MobileMenu.tsx'
 import {
@@ -96,7 +121,8 @@ export function Navbar() {
   const newCardBacks = useCardBackUnlocks(Boolean(user))
 
   // Source unique de la navigation : barre desktop (déroulants) et menu
-  // mobile (sections) lisent tous deux ce tableau.
+  // mobile (sections) lisent tous deux ce tableau. Le menu mobile y ajoute
+  // les pages du compte, que l'ordinateur atteint par l'avatar.
   const playItem: NavItem = { to: '/play', label: t('layout:appNav.play') }
   const navGroups: NavGroupDef[] = [
     {
@@ -169,21 +195,42 @@ export function Navbar() {
     },
   ]
 
-  // Entrées du menu mobile dans l'ordre d'affichage (titres de section
-  // compris), pour un index d'animation continu.
-  const mobileEntries: MobileEntryDef[] = [
-    { kind: 'link' as const, item: playItem },
-    ...navGroups.flatMap((g) => [
-      { kind: 'heading' as const, id: g.id, label: g.label },
-      ...g.items.flatMap((item) => [
-        { kind: 'link' as const, item },
-        ...(item.teams ?? []).map((team) => ({
-          kind: 'team' as const,
-          team,
-        })),
-      ]),
-    ]),
-  ]
+  const accountTiles: MobileTile[] = user
+    ? [
+        {
+          to: `/profile/${user.username}`,
+          label: t('layout:appNav.profile'),
+          icon: <CircleUser />,
+        },
+        {
+          to: '/quests',
+          label: t('layout:appNav.quests'),
+          icon: <Target />,
+        },
+        {
+          to: '/achievements',
+          label: t('layout:appNav.achievements'),
+          icon: <Award />,
+        },
+        {
+          to: '/settings',
+          label: t('layout:appNav.settings'),
+          icon: <Settings />,
+        },
+      ]
+    : []
+  const mobileSections = [
+    ...navGroups.map((g) => ({
+      id: g.id,
+      label: g.label,
+      tiles: g.items.flatMap(mobileTilesOf),
+    })),
+    {
+      id: 'account',
+      label: t('layout:appNav.groups.account'),
+      tiles: accountTiles,
+    },
+  ].filter((section) => section.tiles.length > 0)
 
   const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
@@ -210,7 +257,7 @@ export function Navbar() {
       <nav className="fixed top-0 z-50 w-full border-b border-border bg-background">
         {/* Mobile / tablet — resources row (jetons · poussière · or · énergie) */}
         {user && (
-          <div className="flex h-12 items-center gap-1.5 overflow-x-auto px-3 lg:hidden">
+          <div className="flex h-12 items-center gap-1 overflow-x-auto px-3 lg:hidden">
             <TokensPill />
             <Wallet user={user} />
             <Energy />
@@ -218,7 +265,7 @@ export function Navbar() {
         )}
 
         {/* Mobile / tablet bar — single compact row */}
-        <div className="flex h-16 items-center justify-between gap-3 px-6 lg:hidden">
+        <div className="flex h-12 items-center justify-between gap-3 px-4 pb-1.5 lg:hidden">
           <BrandLink onClick={closeMenu} compact />
           <div className="flex items-center gap-2">
             {user && (
@@ -239,7 +286,7 @@ export function Navbar() {
               }
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-muted"
+              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-muted"
               onClick={() => setMenuOpen((o) => !o)}
             >
               <CapsuleIcon open={menuOpen} />
@@ -323,52 +370,46 @@ export function Navbar() {
         onClose={closeMenu}
         topOffset="var(--topbar-h)"
       >
-        {mobileEntries.map((entry, i) => (
-          <MobileEntry
-            key={mobileEntryKey(entry)}
-            entry={entry}
+        <Button
+          asChild
+          variant="gradient"
+          className={cn(
+            'h-11 rounded-xl text-base transition-[opacity,transform] duration-300 ease-spring-pop',
+            menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0',
+          )}
+        >
+          <Link to={playItem.to} onClick={closeMenu}>
+            <Ticket className="h-5 w-5" />
+            {playItem.label}
+          </Link>
+        </Button>
+        {mobileSections.map((section, i) => (
+          <MobileNavSection
+            key={section.id}
+            label={section.label}
+            tiles={section.tiles}
             index={i}
             open={menuOpen}
             onNavigate={closeMenu}
           />
         ))}
 
-        <div
-          className={`mt-1 flex items-center justify-between border-t border-border/60 pt-3 transition-opacity duration-300 ${menuOpen ? 'opacity-100' : 'opacity-0'}`}
-          style={{ transitionDelay: `${mobileEntries.length * 45 + 120}ms` }}
-        >
-          <span className="px-2 text-sm font-semibold uppercase tracking-wide text-text-light/60">
-            {t('layout:appNav.languageLabel')}
-          </span>
-          <LocaleSwitcher />
-        </div>
-
-        {user && (
-          <div
-            className={`mt-1 flex items-center justify-between border-t border-border/60 pt-1 transition-opacity duration-300 ${menuOpen ? 'opacity-100' : 'opacity-0'}`}
-            style={{ transitionDelay: `${mobileEntries.length * 45 + 160}ms` }}
-          >
-            <Link
-              to="/profile/$username"
-              params={{ username: user.username }}
-              className="px-2 py-3 text-3xl font-semibold uppercase tracking-wide text-text-light transition-colors hover:text-text"
-              onClick={closeMenu}
-            >
-              {user.username}
-            </Link>
+        <div className="mt-2 flex items-center justify-between border-t border-border/60 px-1 pt-1">
+          <LocaleSwitcher className="h-10" />
+          {user && (
             <Button
               variant="ghost"
               onClick={() => {
                 handleLogout()
                 closeMenu()
               }}
-              title={t('layout:appNav.logoutAriaLabel')}
-              className="rounded-full p-2 hover:bg-destructive/10 hover:text-destructive"
+              className="h-10 gap-2 px-2 text-text-light hover:bg-destructive/10 hover:text-destructive"
             >
-              <LogOut className="h-7 w-7 font-semibold text-text-light" />
+              <LogOut className="h-4 w-4" />
+              {t('layout:appNav.logoutAriaLabel')}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </MobileMenuShell>
 
       <ConfirmPopup
@@ -383,57 +424,39 @@ export function Navbar() {
   )
 }
 
-type MobileEntryDef =
-  | { kind: 'heading'; id: string; label: string }
-  | { kind: 'link'; item: NavItem }
-  | { kind: 'team'; team: { id: string; name: string } }
-
-function mobileEntryKey(entry: MobileEntryDef): string {
-  if (entry.kind === 'heading') {
-    return entry.id
-  }
-  return entry.kind === 'team' ? entry.team.id : entry.item.to
+const NAV_ICONS: Record<NavItem['to'], LucideIcon> = {
+  '/play': Ticket,
+  '/collection': Layers,
+  '/card-backs': GalleryVerticalEnd,
+  '/equipment': Shield,
+  '/skills': Network,
+  '/alchemy': FlaskConical,
+  '/campaign': MapIcon,
+  '/tower': Castle,
+  '/dummy': Swords,
+  '/shop': ShoppingBag,
+  '/orders': ClipboardList,
+  '/team': Users,
+  '/leaderboard': Trophy,
 }
 
-function MobileEntry({
-  entry,
-  index,
-  open,
-  onNavigate,
-}: {
-  entry: MobileEntryDef
-  index: number
-  open: boolean
-  onNavigate: () => void
-}) {
-  if (entry.kind === 'heading') {
-    return <MobileNavHeading label={entry.label} index={index} open={open} />
-  }
-  if (entry.kind === 'team') {
-    return (
-      <MobileNavLink
-        to={`/team/${entry.team.id}`}
-        label={entry.team.name}
-        index={index}
-        open={open}
-        onClick={onNavigate}
-        nested
-      />
-    )
-  }
-  return (
-    <MobileNavLink
-      to={entry.item.to}
-      label={entry.item.label}
-      index={index}
-      open={open}
-      onClick={onNavigate}
-      badgeCount={entry.item.badge}
-      badgeTone={entry.item.badgeTone}
-      badgeDot={entry.item.badgeDot}
-      locked={entry.item.locked}
-    />
-  )
+/** Une page, suivie des équipes du joueur s'il s'agit de « Équipes ». */
+function mobileTilesOf(item: NavItem): MobileTile[] {
+  const Icon = NAV_ICONS[item.to]
+  return [
+    { ...item, icon: <Icon /> },
+    ...(item.teams ?? []).map((team) => ({
+      to: `/team/${team.id}`,
+      label: team.name,
+      icon: (
+        <TeamEmblem
+          hue={team.hue}
+          letter={team.name[0]?.toUpperCase() ?? '?'}
+          size={22}
+        />
+      ),
+    })),
+  ]
 }
 
 function BrandLink({
@@ -459,16 +482,32 @@ function BrandLink({
   )
 }
 
+/** Sur téléphone, les quatre ressources tiennent côte à côte : au-delà de
+    100 000, le montant passe en « 128 k » ou « 1,2 M ». */
+function shortAmount(n: number, locale: Locale): string {
+  if (n < 100_000) {
+    return formatNumber(n, locale)
+  }
+  // Arrondi vers le bas : ne jamais afficher plus que ce que le joueur a.
+  const step = n < 1_000_000 ? 1000 : 100_000
+  return formatNumber(Math.floor(n / step) * step, locale, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  })
+}
+
 function Wallet({ user }: { user: AuthUser }) {
   const { t } = useTranslation('layout')
   const locale = currentLocale()
   const fmt = (n: number) => formatNumber(n, locale)
+  const short = (n: number) => shortAmount(n, locale)
   return (
     <div className="contents lg:flex lg:items-center lg:gap-2">
       <CoinPill
         title={t('appNav.dustTitle', { amount: fmt(user.dust) })}
         icon={<Sparkles size={15} strokeWidth={1.8} />}
         value={fmt(user.dust)}
+        shortValue={short(user.dust)}
         bgClassName="bg-[#e0f2fe]"
         borderClassName="border-[#7dd3fc]"
         iconColorClassName="text-[#0284c7]"
@@ -479,6 +518,7 @@ function Wallet({ user }: { user: AuthUser }) {
         title={t('appNav.goldTitle', { amount: fmt(user.gold) })}
         icon={<Coins size={15} strokeWidth={1.8} />}
         value={fmt(user.gold)}
+        shortValue={short(user.gold)}
         bgClassName="bg-[#fef9c3]"
         borderClassName="border-[#fde047]"
         iconColorClassName="text-[#ca8a04]"
@@ -529,7 +569,7 @@ function TokensPill() {
         t('appNav.tokensTitle', { current: data.tokens, max: data.maxStock }) +
         (timer ? t('appNav.nextInSuffix', { timer }) : '')
       }
-      className="relative inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border border-[#fdba74] bg-[#ffedd5] px-2 py-2 shadow-[0_2px_6px_rgba(234,88,12,0.1)] lg:flex-none lg:justify-start lg:gap-2 lg:pr-3 lg:pl-[11px]"
+      className="relative inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[13px] border border-[#fdba74] bg-[#ffedd5] px-1.5 py-2 shadow-[0_2px_6px_rgba(234,88,12,0.1)] lg:flex-none lg:justify-start lg:gap-2 lg:pr-3 lg:pl-[11px]"
     >
       <span className="flex text-[#ea580c]">
         <Ticket size={15} strokeWidth={1.8} />
@@ -552,6 +592,7 @@ function TokensPill() {
 function CoinPill({
   icon,
   value,
+  shortValue,
   title,
   bgClassName,
   borderClassName,
@@ -561,6 +602,8 @@ function CoinPill({
 }: {
   icon: React.ReactNode
   value: string
+  /** Version courte, affichée sous `lg`. */
+  shortValue: string
   title: string
   bgClassName: string
   borderClassName: string
@@ -572,13 +615,14 @@ function CoinPill({
     <Link
       to="/shop"
       title={title}
-      className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border px-2 py-2 lg:flex-none lg:justify-start lg:gap-2 lg:px-3 ${bgClassName} ${borderClassName} ${shadowClassName}`}
+      className={`inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[13px] border px-1.5 py-2 lg:flex-none lg:justify-start lg:gap-2 lg:px-3 ${bgClassName} ${borderClassName} ${shadowClassName}`}
     >
       <span className={`flex ${iconColorClassName}`}>{icon}</span>
       <b
         className={`font-display text-[13px] font-extrabold tabular-nums lg:text-[15px] ${textColorClassName}`}
       >
-        {value}
+        <span className="lg:hidden">{shortValue}</span>
+        <span className="max-lg:hidden">{value}</span>
       </b>
     </Link>
   )
@@ -615,7 +659,7 @@ function Energy() {
           max: data.maxStock,
         }) + (timer ? t('appNav.nextInSuffix', { timer }) : '')
       }
-      className="relative inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] border border-[#ddd0ff] bg-[#f3efff] px-2 py-2 shadow-[0_2px_6px_rgba(139,92,246,0.1)] lg:flex-none lg:justify-start lg:gap-2 lg:pr-3 lg:pl-[11px]"
+      className="relative inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[13px] border border-[#ddd0ff] bg-[#f3efff] px-1.5 py-2 shadow-[0_2px_6px_rgba(139,92,246,0.1)] lg:flex-none lg:justify-start lg:gap-2 lg:pr-3 lg:pl-[11px]"
     >
       <span className="flex text-[#7c3aed]">
         <Zap size={15} strokeWidth={1.8} />
@@ -627,7 +671,7 @@ function Energy() {
         </span>
       </span>
       {timer && (
-        <span className="font-mono text-[10px] tracking-[0.04em] text-[#5b21b6]/60 lg:text-[11px]">
+        <span className="font-mono text-[10px] tracking-[0.04em] text-[#5b21b6]/60 max-[379px]:hidden lg:text-[11px]">
           {timer}
         </span>
       )}

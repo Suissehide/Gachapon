@@ -81,7 +81,8 @@ export function PageHeader({
                   {crumb.to && !isLast ? (
                     <Link
                       {...(crumb as LinkOptions)}
-                      className={`${baseChip} text-text-light/70 hover:text-text`}
+                      // Zone d'appui élargie au doigt, sans déplacer la ligne.
+                      className={`${baseChip} -my-2.5 py-2.5 text-text-light/70 hover:text-text`}
                     >
                       {crumb.label}
                     </Link>
@@ -109,7 +110,7 @@ export function PageHeader({
           <p className="mt-1 font-body text-sm text-text-light">{subtitle}</p>
         )}
       </div>
-      {right && <div className="text-right shrink-0">{right}</div>}
+      {right && <div className="max-w-full shrink-0 text-right">{right}</div>}
     </div>
   )
 }

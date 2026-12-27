@@ -46,7 +46,7 @@ function TeamsPageContent() {
         ]}
         title={t('page.title')}
         right={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-2.5">
             <TeamDirectoryPopup
               trigger={
                 <PopupTrigger variant="outline" className="gap-2">

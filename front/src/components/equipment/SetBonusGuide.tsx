@@ -124,10 +124,10 @@ function SetRow({ set }: { set: EquipmentSetDefinition }) {
       <span className="flex h-7 w-10 shrink-0 items-center justify-center rounded-md bg-[var(--sc)] font-mono text-[10px] font-extrabold tracking-[0.06em] text-white">
         {t('equipment:setGuide.piecesBadge', { count: set.pieces })}
       </span>
-      <span className="min-w-0 flex-1 truncate font-display text-base font-extrabold text-text">
+      <span className="flex-1 font-display text-base font-extrabold text-text">
         {set.label}
       </span>
-      <span className="shrink-0 font-mono text-xs font-bold text-[color-mix(in_oklab,var(--sc)_72%,var(--text))]">
+      <span className="min-w-0 text-right font-mono text-xs font-bold text-[color-mix(in_oklab,var(--sc)_72%,var(--text))]">
         {set.bonus.label}
       </span>
     </div>

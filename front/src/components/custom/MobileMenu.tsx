@@ -1,9 +1,10 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '../../libs/utils.ts'
 import { NotificationBadge } from '../notifications/NotificationBadge.tsx'
 import type { BadgeTone } from './NavGroup.tsx'
 
@@ -34,10 +35,27 @@ export function CapsuleIcon({ open }: { open: boolean }) {
   )
 }
 
-/** Mobile menu state + Escape key / resize-to-desktop close handlers */
+/** Mobile menu state + Escape key / navigation / resize-to-desktop close handlers */
 export function useMobileMenu() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  // Le bouton « retour » du téléphone, ou une pastille de la barre du haut,
+  // change de page sans passer par une entrée du menu.
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  // biome-ignore lint/correctness/useExhaustiveDependencies: la page est le déclencheur
+  useEffect(closeMenu, [pathname, closeMenu])
+
+  // La page ne défile pas derrière le menu.
+  useEffect(() => {
+    if (!menuOpen) {
+      return
+    }
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     if (!menuOpen) {
@@ -98,6 +116,9 @@ export function MobileMenuShell({
       />
       <div
         id={id}
+        // Replié, le menu reste monté : `inert` le sort du clavier et des
+        // lecteurs d'écran.
+        inert={!open}
         style={{ top: topOffset, maxHeight: `calc(100dvh - ${topOffset})` }}
         className={`fixed left-0 right-0 z-40 lg:hidden grid transition-[grid-template-rows] duration-[420ms] ease-spring-soft ${
           open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
@@ -105,7 +126,7 @@ export function MobileMenuShell({
       >
         <div className="min-h-0 overflow-hidden">
           <div className="max-h-full overflow-y-auto overscroll-contain bg-background/95 backdrop-blur-xl border-b border-border shadow-[0_8px_32px_rgba(0,0,0,0.1)]">
-            <div className="mx-auto max-w-7xl px-6 py-3 flex flex-col gap-0.5">
+            <div className="mx-auto max-w-7xl px-4 py-2 flex flex-col gap-0.5">
               {children}
             </div>
           </div>
@@ -122,87 +143,122 @@ export function MobileNavLink({
   index,
   open,
   onClick,
-  badgeCount,
-  badgeTone,
-  badgeDot,
-  locked,
-  nested = false,
 }: {
   to: string
   label: string
   index: number
   open: boolean
   onClick: () => void
-  badgeCount?: number
-  badgeTone?: BadgeTone
-  badgeDot?: boolean
-  locked?: boolean
-  /** Sous-entrée (une équipe sous « Équipes ») : en retrait, plus petite. */
-  nested?: boolean
 }) {
-  const { t } = useTranslation('notifications')
   return (
     <Link
       to={to as never}
       onClick={onClick}
-      className={`flex items-center justify-between gap-4 px-2 py-3 rounded-xl text-text-light hover:text-text
+      className={`flex items-center gap-4 px-2 py-3 rounded-xl text-text-light hover:text-text
         transition-[opacity,transform] duration-300 ease-spring-pop
         [&.active]:text-primary [&.active]:font-semibold
-        ${nested ? 'pl-10' : ''}
         ${open ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3'}`}
       style={{ transitionDelay: staggerDelay(index) }}
     >
-      <span className="flex items-center gap-4">
-        <span
-          className={`w-4 h-4 rounded-full shrink-0 bg-linear-to-br ${dotGradients[index % 3]}`}
-        />
-        <span
-          className={`flex items-center gap-2 font-semibold uppercase tracking-wide ${nested ? 'text-xl' : 'text-3xl'}`}
-        >
-          {label}
-          {locked && <Lock className="h-3 w-3 text-text-light" />}
-        </span>
+      <span
+        className={`w-4 h-4 rounded-full shrink-0 bg-linear-to-br ${dotGradients[index % 3]}`}
+      />
+      <span className="text-3xl font-semibold uppercase tracking-wide">
+        {label}
       </span>
-      {badgeDot ? (
-        (badgeCount ?? 0) > 0 && (
-          <NotificationBadge
-            shape="dot"
-            tone={badgeTone ?? 'alert'}
-            ariaLabel={t('newAriaLabel')}
-            className="h-3 w-3"
-          />
-        )
-      ) : (
-        <NotificationBadge
-          shape="pill"
-          tone={badgeTone ?? 'alert'}
-          count={badgeCount ?? 0}
-          ariaLabel={t('pendingAriaLabel', { count: badgeCount ?? 0 })}
-        />
-      )}
     </Link>
   )
 }
 
-/** Titre de section (non repliable) du menu mobile, animé comme les lignes */
-export function MobileNavHeading({
+export type MobileTile = {
+  to: string
+  label: string
+  icon: ReactNode
+  badge?: number
+  badgeTone?: BadgeTone
+  badgeDot?: boolean
+  locked?: boolean
+}
+
+/** Section du menu connecté : un titre et ses pages en tuiles, trois ou
+    quatre par ligne, pour que tout le menu tienne sur un écran de téléphone. */
+export function MobileNavSection({
   label,
+  tiles,
   index,
   open,
+  onNavigate,
 }: {
   label: string
+  tiles: MobileTile[]
   index: number
   open: boolean
+  onNavigate: () => void
 }) {
   return (
-    <span
-      className={`px-2 pt-4 pb-1 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-text-light/60
-        transition-[opacity,transform] duration-300 ease-spring-pop
-        ${open ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3'}`}
+    <section
+      className={cn(
+        'transition-[opacity,transform] duration-300 ease-spring-pop',
+        open ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0',
+      )}
       style={{ transitionDelay: staggerDelay(index) }}
     >
-      {label}
-    </span>
+      <h2 className="px-1 pt-2 pb-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-text-light">
+        {label}
+      </h2>
+      <div
+        className={cn(
+          'grid gap-1.5',
+          tiles.length === 4 ? 'grid-cols-4' : 'grid-cols-3',
+        )}
+      >
+        {tiles.map((tile) => (
+          <MobileNavTile key={tile.to} tile={tile} onClick={onNavigate} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function MobileNavTile({
+  tile,
+  onClick,
+}: {
+  tile: MobileTile
+  onClick: () => void
+}) {
+  const { t } = useTranslation('notifications')
+  const count = tile.badge ?? 0
+  return (
+    <Link
+      to={tile.to as never}
+      onClick={onClick}
+      className="relative flex h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card px-1 text-center text-text transition-colors active:bg-primary/10 [&.active]:border-primary/50 [&.active]:bg-primary/10 [&.active]:text-primary-dark"
+    >
+      <span className="grid h-5 shrink-0 place-items-center text-primary-dark [&_svg]:h-[18px] [&_svg]:w-[18px]">
+        {tile.icon}
+      </span>
+      <span className="line-clamp-2 max-w-full text-[12px] leading-[1.1] font-semibold">
+        {tile.label}
+      </span>
+      {tile.locked && (
+        <Lock className="absolute top-1.5 right-1.5 h-3 w-3 text-text-light" />
+      )}
+      {count > 0 && (
+        <NotificationBadge
+          shape={tile.badgeDot ? 'dot' : 'pill'}
+          tone={tile.badgeTone ?? 'alert'}
+          count={count}
+          ariaLabel={
+            tile.badgeDot ? t('newAriaLabel') : t('pendingAriaLabel', { count })
+          }
+          className={cn(
+            'absolute top-1.5 right-1.5',
+            !tile.badgeDot && 'h-[18px] min-w-[18px] px-[5px] text-[11px]',
+          )}
+        />
+      )}
+    </Link>
   )
 }
 

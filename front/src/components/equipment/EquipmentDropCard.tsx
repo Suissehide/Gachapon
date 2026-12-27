@@ -312,7 +312,7 @@ export function EquipmentDropCard({
               <span className="min-w-0 truncate font-display text-[12px] font-semibold whitespace-nowrap text-text-light/60">
                 {t('equipment:drop.emptySubstat')}
               </span>
-              <span className="ml-auto shrink-0 font-display text-sm font-extrabold text-text-light/30">
+              <span className="ml-auto shrink-0 font-display text-sm font-extrabold text-text-light/30 @max-[340px]:hidden">
                 —
               </span>
             </div>

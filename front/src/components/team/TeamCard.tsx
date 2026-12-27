@@ -1,6 +1,6 @@
 // TeamCard — ligne d'équipe de l'écran « Mes équipes ». Reprend
 // `docs/design_handoff_equipe/equipe.css` (`.tml-card` et enfants) : grille
-// 56px/1fr/200px/auto, toute la ligne cliquable, survol ambré. L'ombre et
+// 56px/1fr/200px/auto (le raid passe dessous sur téléphone), toute la ligne cliquable, survol ambré. L'ombre et
 // le décalage au survol de la maquette ont été retirés à la demande : le
 // survol ne change plus que la couleur de bordure.
 //
@@ -25,7 +25,7 @@ export function TeamCard({ team }: { team: TeamSummary }) {
     <Link
       to="/team/$id"
       params={{ id: team.id }}
-      className="group grid w-full grid-cols-[56px_1fr_200px_auto] items-center gap-5 rounded-[20px] border-[1.5px] border-border bg-card px-5 py-[18px] transition-colors duration-[.25s] hover:border-primary/40"
+      className="group grid w-full grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-[20px] border-[1.5px] border-border bg-card px-4 py-4 transition-colors duration-[.25s] hover:border-primary/40 md:grid-cols-[56px_minmax(0,1fr)_200px_auto] md:gap-5 md:px-5 md:py-[18px]"
     >
       <TeamEmblem
         hue={team.hue}
@@ -52,7 +52,7 @@ export function TeamCard({ team }: { team: TeamSummary }) {
         </div>
       </div>
 
-      <div className="min-w-0">
+      <div className="min-w-0 max-md:order-last max-md:col-span-full">
         {team.raid ? (
           <>
             <div className="mb-[5px] flex justify-between gap-3 font-mono text-[10px] text-text-light">
