@@ -19,7 +19,7 @@ export function ActionBar({
   return (
     <div
       className={cn(
-        'sticky bottom-3 z-10 mt-3 flex flex-wrap items-center gap-3 rounded-[14px] bg-text py-2.5 pr-2.5 pl-4 text-[13px] text-white',
+        'sticky bottom-[calc(var(--dock-lift)+0.75rem)] z-10 mt-3 flex flex-wrap items-center gap-3 rounded-[14px] bg-text py-2.5 pr-2.5 pl-4 text-[13px] text-white',
         className,
       )}
     >

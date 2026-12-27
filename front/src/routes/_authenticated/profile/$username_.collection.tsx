@@ -160,7 +160,7 @@ function UserCollectionPage() {
 
   if (profileLoading) {
     return (
-      <div className="flex min-h-[calc(100vh-var(--topbar-h))] items-center justify-center">
+      <div className="flex min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] items-center justify-center">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     )
@@ -168,7 +168,7 @@ function UserCollectionPage() {
 
   if (!profile) {
     return (
-      <div className="flex min-h-[calc(100vh-var(--topbar-h))] items-center justify-center">
+      <div className="flex min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] items-center justify-center">
         <p className="text-text-light">{t('collection:userPage.notFound')}</p>
       </div>
     )

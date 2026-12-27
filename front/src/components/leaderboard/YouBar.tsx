@@ -128,7 +128,7 @@ export function YouBar(props: Props) {
 
   return (
     <div
-      className="sticky bottom-4 z-20 mt-[18px] flex items-center justify-between gap-3 rounded-[18px] p-3 shadow-[0_16px_40px_-12px_rgba(27,23,38,0.5)] sm:gap-4 sm:p-[16px_22px]"
+      className="sticky bottom-[calc(var(--dock-lift)+1rem)] z-20 mt-[18px] flex items-center justify-between gap-3 rounded-[18px] p-3 shadow-[0_16px_40px_-12px_rgba(27,23,38,0.5)] sm:gap-4 sm:p-[16px_22px]"
       style={{
         background: 'linear-gradient(135deg, #1b1726, #2a2336)',
       }}

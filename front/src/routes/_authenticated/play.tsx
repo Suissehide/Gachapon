@@ -855,7 +855,7 @@ function Play() {
 
   return (
     <div
-      className="relative flex min-h-[calc(100vh-var(--topbar-h))] flex-col overflow-x-clip pb-8 pt-8"
+      className="relative flex min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] flex-col overflow-x-clip pb-8 pt-8"
       style={{ background: '#fbf8f3', color: '#1b1726' }}
     >
       <AuroraGrid />
@@ -923,7 +923,7 @@ function Play() {
             {/* Emplacement machine 3D — balle / flash / reveal vivent dans l'overlay plein écran.
                 Zoom CSS plutôt que dolly caméra : le canvas carré couperait la machine, ici elle déborde du cadre. */}
             {/* Sur un écran bas, la machine rétrécit pour garder les boutons de tirage visibles sans défiler. */}
-            <div className="relative aspect-square w-full max-w-[320px] lg:max-w-[clamp(280px,calc(100svh-364px),440px)]">
+            <div className="relative aspect-square w-full max-w-[clamp(220px,calc(100svh-560px),320px)] lg:max-w-[clamp(280px,calc(100svh-364px),440px)]">
               <div
                 className={cn(
                   'absolute inset-0 origin-[50%_70%] transition-transform delay-[600ms] duration-[1300ms] ease-in-out',
@@ -954,6 +954,9 @@ function Play() {
           <div
             className={cn(
               'mt-4 flex w-full flex-col items-center gap-1.5',
+              // Au téléphone, tirer reste à portée : la commande colle
+              // au-dessus de la barre d'onglets.
+              'max-lg:sticky max-lg:bottom-[calc(var(--dock-lift)+0.75rem)] max-lg:z-10',
               !showActions && 'invisible pointer-events-none',
             )}
           >

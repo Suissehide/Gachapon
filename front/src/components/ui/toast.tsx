@@ -24,7 +24,7 @@ const ToastViewport = React.forwardRef<
       // Sur téléphone, en haut (en bas, ils cachent les boutons d'action) et un
       // seul toast visible (le plus récent, dernier monté) : les autres gardent
       // leur minuteur et se ferment sans couvrir l'écran.
-      'fixed top-0 sm:top-auto sm:bottom-0 z-[9999] flex max-h-screen w-full flex-col p-4 sm:right-0 md:max-w-[420px] max-sm:[&>li:not(:last-child)]:hidden',
+      'fixed top-0 sm:top-auto sm:bottom-[var(--tabbar-h)] z-[9999] flex max-h-screen w-full flex-col p-4 sm:right-0 md:max-w-[420px] max-sm:[&>li:not(:last-child)]:hidden',
       className,
     )}
     {...props}

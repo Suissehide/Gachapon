@@ -50,7 +50,7 @@ type Props = {
 export function PageShell({ children, width = 'default' }: Props) {
   return (
     <div
-      className="relative min-h-[calc(100vh-var(--topbar-h))]"
+      className="relative min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))]"
       style={{ background: '#fbf8f3', color: '#1b1726' }}
     >
       <AuroraGrid />

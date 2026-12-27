@@ -31,7 +31,7 @@ export function ArcadeProfile({ username }: Props) {
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-var(--topbar-h))] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] flex items-center justify-center">
         <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     )
@@ -39,7 +39,7 @@ export function ArcadeProfile({ username }: Props) {
 
   if (isError || !profile) {
     return (
-      <div className="min-h-[calc(100vh-var(--topbar-h))] flex items-center justify-center">
+      <div className="min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] flex items-center justify-center">
         <div className="text-center">
           <p className="font-display text-2xl font-extrabold">
             {t('arcadeProfile.notFoundTitle')}

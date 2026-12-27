@@ -29,7 +29,7 @@ function AuthenticatedLayout() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
-      <main className="pt-[var(--topbar-h)]">
+      <main className="pt-[var(--topbar-h)] pb-[var(--tabbar-h)]">
         <GuestSaveBanner />
         <Outlet />
       </main>

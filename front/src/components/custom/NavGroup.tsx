@@ -78,6 +78,21 @@ function groupTone(items: NavItem[]): BadgeTone | null {
   return hasGain ? 'gain' : null
 }
 
+/** Pastille de la famille dans la barre d'onglets du téléphone : le total des
+    compteurs de la teinte affichée, ou 0 s'il n'y a que des nouveautés. */
+export function groupBadge(
+  items: NavItem[],
+): { tone: BadgeTone; count: number } | null {
+  const tone = groupTone(items)
+  if (!tone) {
+    return null
+  }
+  const count = items
+    .filter((item) => (item.badgeTone ?? 'alert') === tone && !item.badgeDot)
+    .reduce((sum, item) => sum + (item.badge ?? 0), 0)
+  return { tone, count }
+}
+
 /** Onglet déroulant de la barre desktop : même allure que les onglets-liens. */
 export function NavGroup({
   group,

@@ -65,7 +65,7 @@ export function TeamDock({
       )}
       <div
         ref={barRef}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-3"
+        className="pointer-events-none fixed inset-x-0 bottom-[var(--tabbar-h)] z-40 px-4 pt-3 pb-[calc(1rem+var(--dock-lift)-var(--tabbar-h))]"
         style={{
           background: floating
             ? undefined
