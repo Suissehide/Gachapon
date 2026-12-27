@@ -9,15 +9,18 @@ import {
   Repeat,
   Settings2,
   Shield,
+  ShieldOff,
   Sword,
 } from 'lucide-react'
-import { useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import type {
   EquipmentInstance,
   EquipmentSlot,
 } from '../../api/equipment.api.ts'
+import { TOAST_SEVERITY } from '../../constants/ui.constant.ts'
+import { useToast } from '../../hooks/useToast.ts'
 import i18n from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR, RARITY_LABEL_FR } from '../../libs/rarity.ts'
 import { cn } from '../../libs/utils.ts'
@@ -26,6 +29,7 @@ import {
   useEquipmentList,
   useSetColorByKey,
   useSwapEquipment,
+  useUnequipAll,
 } from '../../queries/useEquipment.ts'
 import { Button } from '../ui/button.tsx'
 import {
@@ -36,6 +40,7 @@ import {
   PopupHeader,
   PopupTitle,
 } from '../ui/popup.tsx'
+import { Tooltip } from '../ui/tooltip.tsx'
 import { PowerCardPicker } from './PowerCardPicker.tsx'
 
 export const SLOT_ORDER = [
@@ -74,6 +79,80 @@ type Props = {
   rarityHex: string
 }
 
+/** Action de l'en-tête : une icône seule, nommée par son infobulle. */
+function PanelAction({
+  label,
+  className,
+  ...props
+}: { label: string } & ComponentProps<typeof Button>) {
+  return (
+    <Tooltip content={label}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={label}
+        className={cn('h-8 w-8 text-[rgba(27,23,38,0.65)]', className)}
+        {...props}
+      />
+    </Tooltip>
+  )
+}
+
+/**
+ * Retire toutes les pièces de la carte, en deux clics comme dans l'atelier.
+ * La confirmation s'écrit en toutes lettres : au doigt, pas d'infobulle.
+ */
+function StripAction({
+  userCardId,
+  canStrip,
+}: {
+  userCardId: string
+  canStrip: boolean
+}) {
+  const { t } = useTranslation('collection')
+  const { toast } = useToast()
+  const unequipAll = useUnequipAll()
+  const [confirming, setConfirming] = useState(false)
+
+  const onClick = () => {
+    if (!confirming) {
+      setConfirming(true)
+      return
+    }
+    setConfirming(false)
+    unequipAll.mutate(userCardId, {
+      onSuccess: () =>
+        toast({
+          title: t('collection:workshop.toastStripped'),
+          severity: TOAST_SEVERITY.SUCCESS,
+        }),
+    })
+  }
+
+  return (
+    <PanelAction
+      label={
+        confirming
+          ? t('collection:workshop.stripAllConfirm')
+          : t('collection:workshop.stripAll')
+      }
+      disabled={!canStrip || unequipAll.isPending}
+      onClick={onClick}
+      onBlur={() => setConfirming(false)}
+      className={cn(
+        confirming &&
+          'w-auto bg-destructive/10 px-2 text-[12.5px] font-semibold text-destructive hover:bg-destructive/15 hover:text-destructive',
+      )}
+    >
+      {confirming ? (
+        t('collection:slotsPanel.stripConfirmShort')
+      ) : (
+        <ShieldOff className="h-4 w-4" />
+      )}
+    </PanelAction>
+  )
+}
+
 export function EquipmentSlotsPanel({ userCardId, rarityHex }: Props) {
   const { t } = useTranslation('collection')
   const equipment = useEquipmentList()
@@ -101,8 +180,8 @@ export function EquipmentSlotsPanel({ userCardId, rarityHex }: Props) {
 
   return (
     <div className="mt-5">
-      {/* En-tête : titre, compteur, filet, puis les deux actions — « Gérer »
-          y remonte depuis le pied de section. */}
+      {/* En-tête : titre, compteur, filet, puis les actions en icônes : échanger,
+          tout retirer, gérer. */}
       <div className="mb-2.5 flex items-center gap-2">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[rgba(27,23,38,0.45)]">
           {t('collection:slotsPanel.title')}
@@ -115,25 +194,25 @@ export function EquipmentSlotsPanel({ userCardId, rarityHex }: Props) {
             components={{ equipped: <b className="text-text" /> }}
           />
         </p>
-        <span className="h-px min-w-4 flex-1 bg-[rgba(27,23,38,0.08)]" />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 gap-1.5 px-2 text-[12.5px] font-semibold text-[rgba(27,23,38,0.65)]"
-          onClick={() => setSwapOpen(true)}
-        >
-          <Repeat className="h-3.5 w-3.5" />
-          {t('collection:slotsPanel.swap')}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 gap-1.5 px-2 text-[12.5px] font-semibold text-[rgba(27,23,38,0.65)]"
-          onClick={() => openWorkshop()}
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-          {t('collection:slotsPanel.manageShort')}
-        </Button>
+        <span className="h-px min-w-0 flex-1 bg-[rgba(27,23,38,0.08)]" />
+        <div className="flex items-center gap-0.5">
+          <PanelAction
+            label={t('collection:slotsPanel.swapTitle')}
+            onClick={() => setSwapOpen(true)}
+          >
+            <Repeat className="h-4 w-4" />
+          </PanelAction>
+          <StripAction
+            userCardId={userCardId}
+            canStrip={equippedOnCard.length > 0}
+          />
+          <PanelAction
+            label={t('collection:slotsPanel.manage')}
+            onClick={() => openWorkshop()}
+          >
+            <Settings2 className="h-4 w-4" />
+          </PanelAction>
+        </div>
       </div>
 
       {/* Sets portés : pastille, nom, avancement — le détail vit dans l'atelier. */}

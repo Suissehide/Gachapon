@@ -133,13 +133,12 @@
     "equippedCount_other": "<equipped>{{count}}</equipped> / {{total}} equipped",
     "slotTitle": "{{name}} — {{rarity}} · set {{set}} · Lvl. {{level}}",
     "itemLevel": "LVL.",
-    "swap": "Swap",
     "swapTitle": "Swap equipment",
     "swapSubtitle": "This card's pieces move to the card you pick, and vice versa.",
     "swapCancel": "Cancel",
     "manage": "Manage equipment",
     "equippedCountShort": "<equipped>{{count}}</equipped>/{{total}}",
-    "manageShort": "Manage"
+    "stripConfirmShort": "Confirm"
   },
   "cardPicker": {
     "searchLabel": "Name",
