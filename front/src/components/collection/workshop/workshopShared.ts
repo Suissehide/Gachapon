@@ -1,6 +1,7 @@
 import type {
   EquipmentInstance,
   EquipmentSetDefinition,
+  SubstatKey,
 } from '../../../api/equipment.api.ts'
 import i18n, { currentLocale } from '../../../i18n/index.ts'
 import { formatNumber } from '../../../libs/utils.ts'
@@ -21,6 +22,25 @@ export const STAT_LABEL: Record<LabStat, string> = {
   armorPen: i18n.t('common:stats.armorPenShort'),
   lifesteal: i18n.t('common:stats.lifesteal'),
 }
+
+/** Sous-stats possibles, dans l'ordre d'affichage des filtres. */
+export const SUBSTAT_ORDER: SubstatKey[] = [
+  'hpFlat',
+  'hpPct',
+  'atkFlat',
+  'atkPct',
+  'defFlat',
+  'defPct',
+  'spdFlat',
+  'critRatePct',
+  'critDmgPct',
+  'armorPenPct',
+  'lifestealPct',
+]
+
+/** Combien des sous-stats cherchées cette pièce porte-t-elle ? */
+export const substatMatches = (it: EquipmentInstance, keys: string[]) =>
+  it.substats.filter((s) => keys.includes(s.key)).length
 
 // Même gabarit que `ArcadeCard` (rayon, bordure, ombre) : les panneaux de
 // l'atelier ont le rythme des autres pages.

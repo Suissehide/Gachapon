@@ -39,6 +39,7 @@
     "rarity": "Rarity",
     "set": "Set",
     "mainStat": "Main stat",
+    "substat": "Substats",
     "all": "All",
     "searchPlaceholder": "Name, set…",
     "searchAria": "Search a piece by name or set"

@@ -27,6 +27,11 @@ import {
 } from '../../components/collection/CollectionFilters.tsx'
 import { SLOT_ICONS } from '../../components/collection/EquipmentSlotsPanel.tsx'
 import { PowerCardPicker } from '../../components/collection/PowerCardPicker.tsx'
+import {
+  bonusLabel,
+  SUBSTAT_ORDER,
+  substatMatches,
+} from '../../components/collection/workshop/workshopShared.ts'
 import { EquipmentDropCard } from '../../components/equipment/EquipmentDropCard.tsx'
 import { EquipmentTile } from '../../components/equipment/EquipmentTile.tsx'
 import { SetBonusGuide } from '../../components/equipment/SetBonusGuide.tsx'
@@ -68,7 +73,7 @@ import {
   useUpgradeItem,
 } from '../../queries/useEquipment.ts'
 import { useAuthStore } from '../../stores/auth.store.ts'
-import { formatBonusKey } from '../../utils/cardStats.ts'
+import { formatBonusKey, statColorVar } from '../../utils/cardStats.ts'
 
 // Options de rareté — mêmes libellés et mêmes pastilles que la page
 // Collection, dont on réutilise RARITY_LABEL_FR et RARITY_COLOR_VAR plutôt
@@ -132,6 +137,13 @@ const MAIN_STAT_ORDER: SubstatKey[] = [
 const MAIN_STAT_FILTER_OPTIONS = MAIN_STAT_ORDER.map((key) => ({
   value: key,
   label: formatBonusKey(key),
+}))
+
+// Mêmes libellés et mêmes pastilles que le filtre de l'atelier d'une carte.
+const SUBSTAT_FILTER_OPTIONS = SUBSTAT_ORDER.map((key) => ({
+  value: key,
+  label: bonusLabel(key),
+  icon: <RarityDot color={statColorVar(key)} />,
 }))
 
 // Tri de l'inventaire, sur le modèle de la page Collection : un Select
@@ -296,6 +308,9 @@ function EquipmentPage() {
   // Filtre par stat principale : depuis que chaque emplacement en propose
   // plusieurs, deux pièces du même nom peuvent ne rien avoir en commun.
   const [mainStatFilter, setMainStatFilter] = useState<SubstatKey[]>([])
+  // Comme dans l'atelier d'une carte : au moins une des sous-stats cochées, les
+  // pièces qui en portent le plus en tête.
+  const [substatFilter, setSubstatFilter] = useState<SubstatKey[]>([])
   const [search, setSearch] = useState('')
   const [sort, setSort] = useStoredState<SortMode>(
     'equipment-filters/sort-v2',
@@ -326,13 +341,15 @@ function EquipmentPage() {
       [mainStatFilter, (i) => i.mainStat],
     ]
     const needle = search.trim().toLocaleLowerCase(currentLocale())
-    return sortItems(
+    const kept = sortItems(
       items.filter(
         (i) =>
           criteres.every(
             ([selection, valeur]) =>
               selection.length === 0 || selection.includes(valeur(i)),
           ) &&
+          (substatFilter.length === 0 ||
+            substatMatches(i, substatFilter) > 0) &&
           (needle === '' ||
             `${i.name} ${i.setLabel}`
               .toLocaleLowerCase(currentLocale())
@@ -340,13 +357,30 @@ function EquipmentPage() {
       ),
       sort,
     )
-  }, [items, slotFilter, rarityFilter, setFilter, mainStatFilter, sort, search])
+    // Tri stable : à nombre égal de sous-stats cherchées, le tri choisi reste.
+    return substatFilter.length < 2
+      ? kept
+      : kept.sort(
+          (a, b) =>
+            substatMatches(b, substatFilter) - substatMatches(a, substatFilter),
+        )
+  }, [
+    items,
+    slotFilter,
+    rarityFilter,
+    setFilter,
+    mainStatFilter,
+    substatFilter,
+    sort,
+    search,
+  ])
   const listSignature = [
     sort,
     slotFilter.join(),
     rarityFilter.join(),
     setFilter.join(),
     mainStatFilter.join(),
+    substatFilter.join(),
     search,
   ].join('|')
   const filtered = useFrozenOrder(sorted, listSignature)
@@ -467,6 +501,17 @@ function EquipmentPage() {
           onChange={(v) => setMainStatFilter(v as SubstatKey[])}
         />
       </FilterField>
+      <FilterField
+        id="filter-equip-substat"
+        label={t('equipment:filters.substat')}
+      >
+        <SelectMulti
+          id="filter-equip-substat"
+          options={SUBSTAT_FILTER_OPTIONS}
+          value={substatFilter}
+          onChange={(v) => setSubstatFilter(v as SubstatKey[])}
+        />
+      </FilterField>
       <FilterField id="filter-equip-sort" label={t('equipment:filters.sort')}>
         <Select
           id="filter-equip-sort"
@@ -556,12 +601,16 @@ function EquipmentPage() {
             {searchField}
             <FilterSheet
               activeCount={
-                rarityFilter.length + setFilter.length + mainStatFilter.length
+                rarityFilter.length +
+                setFilter.length +
+                mainStatFilter.length +
+                substatFilter.length
               }
               onReset={() => {
                 setRarityFilter([])
                 setSetFilter([])
                 setMainStatFilter([])
+                setSubstatFilter([])
               }}
             >
               <ChipRow label={t('equipment:filters.rarity')}>
@@ -603,6 +652,7 @@ function EquipmentPage() {
                 equipLevelScale={economy.equip.levelScale}
                 selected={selected.has(item.id)}
                 selectionActive={selected.size > 0}
+                wantedSubstats={substatFilter}
                 onSelectedChange={(v) => toggleSelected(item.id, v)}
                 sheet={
                   <EquipmentCard

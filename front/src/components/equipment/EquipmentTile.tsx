@@ -153,6 +153,7 @@ export function EquipmentTile({
   equipLevelScale,
   selected,
   selectionActive,
+  wantedSubstats,
   onSelectedChange,
   sheet,
 }: {
@@ -161,6 +162,8 @@ export function EquipmentTile({
   selected: boolean
   /** Une sélection existe : les cases restent visibles sur toutes les tuiles. */
   selectionActive: boolean
+  /** Sous-stats cherchées : celles de la pièce s'affichent sur la tuile. */
+  wantedSubstats: string[]
   onSelectedChange: (checked: boolean) => void
   /** Fiche complète, avec ses actions, ouverte au clic. */
   sheet: ReactNode
@@ -171,6 +174,7 @@ export function EquipmentTile({
   const onPhone = useMediaQuery('(max-width: 767px)')
   const main = mainStat(item, equipLevelScale)
   const subs = item.substats.length
+  const found = item.substats.filter((s) => wantedSubstats.includes(s.key))
 
   return (
     <div
@@ -235,9 +239,33 @@ export function EquipmentTile({
                   </span>
                 </span>
               )}
+              {found.length > 0 && (
+                <span className="flex flex-col gap-0.5">
+                  {found.map((s) => (
+                    <span
+                      key={s.key}
+                      style={
+                        { '--sc': statColorVar(s.key) } as React.CSSProperties
+                      }
+                      className="flex items-center gap-1 rounded-md bg-[color-mix(in_oklab,var(--sc)_12%,var(--card))] px-1.5 py-0.5 text-[10.5px] font-semibold text-text-light"
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {statLabel(s.key)}
+                      </span>
+                      <b className="font-display font-extrabold tabular-nums text-text">
+                        {formatValue(s.key, s.value)}
+                      </b>
+                    </span>
+                  ))}
+                </span>
+              )}
               <span
                 role="img"
-                className="flex gap-[3px]"
+                className={cn(
+                  'flex gap-[3px]',
+                  // Laisse la case de vente sous les sous-stats affichées.
+                  found.length > 0 && 'min-h-5 items-center',
+                )}
                 aria-label={t('drop.substats', { count: subs })}
               >
                 {Array.from({ length: MAX_SUBSTATS }, (_, i) => (

@@ -83,8 +83,10 @@ import {
   bonusText,
   PANEL,
   type SetEffect,
+  SUBSTAT_ORDER,
   type SubstatHighlight,
   setEffect,
+  substatMatches,
 } from './workshop/workshopShared.ts'
 
 type Props = {
@@ -98,19 +100,6 @@ type Props = {
 const RARITY_ORDER = Object.keys(RARITY_LABEL_FR)
 const RARITY_RANK = new Map(RARITY_ORDER.map((r, i) => [r, i]))
 const rarityRank = (i: EquipmentInstance) => RARITY_RANK.get(i.rarity) ?? -1
-const SUBSTAT_ORDER: SubstatKey[] = [
-  'hpFlat',
-  'hpPct',
-  'atkFlat',
-  'atkPct',
-  'defFlat',
-  'defPct',
-  'spdFlat',
-  'critRatePct',
-  'critDmgPct',
-  'armorPenPct',
-  'lifestealPct',
-]
 
 const RECENT_KEY = 'gachapon.workshopRecent'
 const RECENT_MAX = 4
@@ -196,10 +185,6 @@ type Row = {
 }
 
 type Dim = 'sets' | 'mainStats' | 'rarities' | 'substats'
-
-/** Combien des sous-stats cherchées cette pièce porte-t-elle ? */
-const substatMatches = (it: EquipmentInstance, keys: string[]) =>
-  it.substats.filter((s) => keys.includes(s.key)).length
 
 /** Une pièce passe-t-elle les filtres (hors dimension `skip`, pour les comptes) ? */
 function rowPasses(r: Row, f: WorkshopFilter, skip?: Dim): boolean {
