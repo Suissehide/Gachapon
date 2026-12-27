@@ -120,6 +120,7 @@ export class RewardsDomain implements RewardsDomainInterface {
         imageUrl: picked.imageUrl,
         rarity: picked.rarity,
         element: picked.element,
+        archetype: picked.archetype,
         variant,
         set: { id: picked.set.id, name: picked.set.name },
       },

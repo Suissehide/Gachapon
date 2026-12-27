@@ -27,6 +27,7 @@ export function claimedCardToRevealEntry(c: ClaimedCard): PullBatchEntry {
       imageUrl: c.card.imageUrl,
       rarity: c.card.rarity,
       element: c.card.element,
+      archetype: c.card.archetype,
       variant: c.card.variant,
       set: c.card.set,
     },

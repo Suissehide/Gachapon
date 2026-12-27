@@ -85,6 +85,7 @@ describe('POST /pulls/capsules/:type (élémentaire, Constellation)', () => {
     const body = res.json()
     expect(body.pulls).toHaveLength(10)
     expect(body.pulls.every((p: any) => p.card.element === 'FIRE')).toBe(true)
+    expect(body.pulls.every((p: any) => typeof p.card.archetype === 'string')).toBe(true)
     expect(body.capsulesRemaining).toBe(2)
     const pulls = await prisma.gachaPull.findMany({ where: { userId } })
     expect(pulls.every((p: { source: string }) => p.source === 'CAPSULE')).toBe(true)

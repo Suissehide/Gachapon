@@ -84,6 +84,7 @@ export type TransmutedCard = {
     imageUrl: string | null
     rarity: CardRarity
     element: CardElement | null
+    archetype: CardArchetype
     variant: CardVariant
     set: { id: string; name: string }
   }

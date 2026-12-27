@@ -32,6 +32,7 @@ export function RevealInspectOverlay({ entry, onClose }: Props) {
         imageUrl: entry.card.imageUrl,
         variant: entry.card.variant,
         element: entry.card.element,
+        archetype: entry.card.archetype,
       }}
       onClose={onClose}
       extraBadges={

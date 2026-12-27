@@ -24,7 +24,10 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import type { CardElement } from '../../../constants/card.constant.ts'
+import type {
+  CardArchetype,
+  CardElement,
+} from '../../../constants/card.constant.ts'
 import i18n from '../../../i18n/index.ts'
 import { Button } from '../../ui/button.tsx'
 import { CardDisplay } from './CardDisplay.tsx'
@@ -47,6 +50,7 @@ export type ZoomableCard = {
   imageUrl?: string | null
   variant?: string | null
   element?: CardElement | null
+  archetype?: CardArchetype | null
   /** Grise la carte quand elle n'est pas (ou plus) à soi. Vrai par défaut. */
   isOwned?: boolean
   /** Halo derrière la carte. Vrai par défaut : c'est la vue où il se justifie. */
@@ -179,6 +183,7 @@ export function CardZoomOverlay({
           imageUrl={card.imageUrl}
           variant={card.variant}
           element={card.element}
+          archetype={card.archetype}
         />
 
         {/* Badges dessinés pour un fond SOMBRE : le `Badge` de `ui/` est

@@ -1,5 +1,6 @@
 import type { RewardSource, UserReward } from '../../../../generated/client'
 import type {
+  CardArchetype,
   CardElement,
   CardRarity,
   CardVariant,
@@ -19,6 +20,7 @@ export type ClaimedCard = {
     imageUrl: string | null
     rarity: CardRarity
     element: CardElement | null
+    archetype: CardArchetype
     variant: CardVariant
     set: { id: string; name: string }
   }

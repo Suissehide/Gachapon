@@ -76,6 +76,11 @@ describe('Gacha routes', () => {
     expect(body).toHaveProperty('card')
     expect(body.card).toHaveProperty('name')
     expect(body.card).toHaveProperty('rarity')
+    // L'archétype s'affiche sur la carte révélée, comme dans la collection.
+    const pulled = await (app as any).iocContainer.postgresOrm.prisma.card.findUnique({
+      where: { id: body.card.id },
+    })
+    expect(body.card.archetype).toBe(pulled.archetype)
     expect(body).toHaveProperty('wasDuplicate')
     expect(typeof body.newFinish).toBe('boolean')
     expect(body).toHaveProperty('dustEarned')

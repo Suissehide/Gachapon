@@ -9,6 +9,7 @@ export type PullResult = {
     imageUrl: string | null
     rarity: string
     element: CardElement | null
+    archetype: CardArchetype
     variant: string | null
     set: { id: string; name: string }
   }
@@ -61,6 +62,7 @@ export type PullBatchEntry = {
     imageUrl: string | null
     rarity: string
     element: CardElement | null
+    archetype: CardArchetype
     variant: string | null
     set: { id: string; name: string }
   }

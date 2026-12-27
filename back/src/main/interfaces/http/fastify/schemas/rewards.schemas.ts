@@ -1,7 +1,7 @@
 import { z } from 'zod/v4'
 
 import { unlockedAchievementSchema } from './achievements.schemas'
-import { cardElementEnum } from './admin-cards.schema'
+import { cardArchetypeEnum, cardElementEnum } from './admin-cards.schema'
 
 const cardRarityEnum = z.enum([
   'COMMON',
@@ -39,6 +39,7 @@ const claimedCardSchema = z.object({
     imageUrl: z.string().nullable(),
     rarity: cardRarityEnum,
     element: cardElementEnum.nullable(),
+    archetype: cardArchetypeEnum,
     variant: cardVariantEnum,
     set: z.object({ id: z.string(), name: z.string() }),
   }),

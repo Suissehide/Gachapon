@@ -548,6 +548,7 @@ function RevealCard({
               imageUrl={entry.card.imageUrl}
               variant={entry.card.variant}
               element={entry.card.element}
+              archetype={entry.card.archetype}
               interactive
               compact
               showAura
@@ -578,9 +579,10 @@ function RevealCard({
   )
 }
 
+/** Sous l'en-tête de la carte : plus haut, ils cachent élément et archétype. */
 function SpecialBadges({ entry }: { entry: PullBatchEntry }) {
   return (
-    <div className="pointer-events-none absolute top-2 right-2 z-50 flex flex-col items-end gap-1">
+    <div className="pointer-events-none absolute top-[11%] right-2 z-50 flex flex-col items-end gap-1">
       {getSpecialBadges(entry).map((badge) => (
         <span
           key={badge.label}

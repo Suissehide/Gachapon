@@ -188,12 +188,13 @@ export function PullRecap({
                           imageUrl={p.card.imageUrl}
                           variant={p.card.variant}
                           element={p.card.element}
+                          archetype={p.card.archetype}
                           compact
                           showAura={offset === 0}
                           newBadge={false}
                         />
                         {(!p.wasDuplicate || p.newFinish) && (
-                          <span className="absolute -top-2.5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-md">
+                          <span className="absolute -top-4 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-md">
                             {p.wasDuplicate ? (
                               <Sparkles className="h-2.5 w-2.5" />
                             ) : (
@@ -349,6 +350,7 @@ export function PullRecap({
                       imageUrl={g.entry.card.imageUrl}
                       variant={g.entry.card.variant}
                       element={g.entry.card.element}
+                      archetype={g.entry.card.archetype}
                       compact
                       newBadge={false}
                     />

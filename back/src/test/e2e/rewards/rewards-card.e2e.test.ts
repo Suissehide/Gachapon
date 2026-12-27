@@ -131,6 +131,7 @@ describe('Rewards card grant e2e', () => {
     expect(body.cards[0].card.id).toBe(cardId)
     expect(body.cards[0].card.rarity).toBe('EPIC')
     expect(body.cards[0].card.variant).toBe('NORMAL')
+    expect(typeof body.cards[0].card.archetype).toBe('string')
 
     // imageUrl must be the resolved public URL, not the raw storage key, so
     // the front reveal shows the art instead of the not-found placeholder.

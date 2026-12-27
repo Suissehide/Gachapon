@@ -271,6 +271,7 @@ export class AlchemyDomain implements IAlchemyDomain {
               imageUrl: card.imageUrl,
               rarity: card.rarity as CardRarity,
               element: card.element,
+              archetype: card.archetype,
               variant: r.variant,
               set: { id: card.set.id, name: card.set.name },
             },
