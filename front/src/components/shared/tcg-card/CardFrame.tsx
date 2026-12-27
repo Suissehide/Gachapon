@@ -285,22 +285,17 @@ function JewelFrame({ tone, gapTop, gapBottom, bold, casing }: FrameProps) {
   )
 }
 
-/** Du plus discret au plus affirmé ; le légendaire a une marge plus fine. */
-const MARGIN_OPACITY = [0.3, 0.5, 0.55, 0.6, 0.85]
-
 const FRAMES = [SimpleFrame, DoubleFrame, BracketFrame, ScrollFrame, JewelFrame]
 
-/** Marge teintée entre le bord de la carte et le fil : la rareté se reconnaît
- *  à sa couleur avant même qu'on distingue le dessin du cadre. */
-function RarityMargin({ rank, tone }: { rank: number; tone: RarityTone }) {
-  const inset = rank === 5 ? 5 : 12
-  const radius = rank === 5 ? 6 : 8
+/** Liseré plein au bord de la carte, le même pour toutes : la rareté se
+ *  reconnaît à sa couleur avant même qu'on distingue le dessin du cadre. */
+function RarityMargin({ tone }: { tone: RarityTone }) {
   return (
     <path
-      d={`M0,0 H${CARD_W} V${CARD_H} H0Z ${roundedRect(inset, radius)}`}
+      d={`M0,0 H${CARD_W} V${CARD_H} H0Z ${roundedRect(5, 6)}`}
       fillRule="evenodd"
       fill={tone.line}
-      opacity={MARGIN_OPACITY[rank - 1]}
+      opacity={0.85}
     />
   )
 }
@@ -329,8 +324,7 @@ export function CardFrame({
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <g stroke="none">
-        {/* Sur une fiche le cadre se lit déjà : l'illustration reste entière. */}
-        {bold >= COMPACT_BOLD && <RarityMargin rank={rank} tone={tone} />}
+        <RarityMargin tone={tone} />
       </g>
       {/* Liseré sombre : le fil garde son contraste sur une image claire. */}
       <g stroke={tone.dark} opacity={0.75}>
