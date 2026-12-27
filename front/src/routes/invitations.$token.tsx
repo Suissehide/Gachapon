@@ -76,11 +76,17 @@ function InvitationPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {isAuthenticated ? <Navbar /> : <LandingNavbar />}
-      <main className={isAuthenticated ? 'pt-[var(--topbar-h)]' : 'pt-16'}>
+      <main
+        className={
+          isAuthenticated
+            ? 'pt-[var(--topbar-h)] pb-[var(--tabbar-h)]'
+            : 'pt-16'
+        }
+      >
         <div
           className={`flex items-center justify-center px-4 ${
             isAuthenticated
-              ? 'min-h-[calc(100vh-var(--topbar-h))]'
+              ? 'min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))]'
               : 'min-h-[calc(100vh-4rem)]'
           }`}
         >

@@ -60,7 +60,7 @@ export function Cauldron({
   const fill = needed > 0 ? Math.min(1, picked / needed) : 0
 
   return (
-    <Card className="flex flex-col gap-4 rounded-[22px] p-[22px]">
+    <Card className="flex flex-col gap-3 rounded-[22px] p-4 sm:gap-4 sm:p-[22px]">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-display text-[22px] font-extrabold tracking-[-0.01em] text-text">
           {t('alchemy:cauldron.title')}
@@ -80,7 +80,7 @@ export function Cauldron({
       <div>
         <div
           ref={view}
-          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] max-[959px]:aspect-[4/3]"
+          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] max-[959px]:aspect-[4/3] max-sm:aspect-[5/2]"
         >
           <Suspense fallback={null}>
             <CauldronView
@@ -101,7 +101,7 @@ export function Cauldron({
           )}
         </div>
 
-        <p className="mt-3 text-center leading-tight">
+        <p className="mt-3 text-center leading-tight max-sm:mt-2 max-sm:flex max-sm:items-baseline max-sm:justify-center max-sm:gap-2">
           <b
             className={cn(
               'font-display text-2xl tabular-nums text-text',
@@ -121,7 +121,7 @@ export function Cauldron({
       {/* Ce qui en sortira */}
       <div
         className={cn(
-          'flex items-center gap-3.5 transition-opacity',
+          'flex items-center gap-3.5 transition-opacity max-sm:hidden',
           !ready && 'opacity-50',
         )}
       >
@@ -173,7 +173,7 @@ export function Cauldron({
       <Button
         type="button"
         variant="amber"
-        className="h-[54px] w-full flex-none rounded-[14px] text-[17px]"
+        className="h-12 w-full flex-none sm:h-[54px] rounded-[14px] text-[17px]"
         disabled={!ready || pending}
         onClick={() => {
           // Sur téléphone, le chaudron peut être sorti de l'écran

@@ -93,14 +93,14 @@ function RaidGate({
   const { t } = useTranslation('team')
   if (raid.isPending) {
     return (
-      <div className="flex min-h-[calc(100vh-var(--topbar-h))] items-center justify-center">
+      <div className="flex min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     )
   }
   if (raid.isError || !raid.data) {
     return (
-      <div className="flex min-h-[calc(100vh-var(--topbar-h))] flex-col items-center justify-center gap-3 text-center">
+      <div className="flex min-h-[calc(100vh-var(--topbar-h)-var(--tabbar-h))] flex-col items-center justify-center gap-3 text-center">
         <p className="text-text-light">
           {isApiError(raid.error)
             ? raid.error.message

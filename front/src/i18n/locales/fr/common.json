@@ -194,5 +194,10 @@
     "title": "Nouvelle version disponible",
     "message": "Rafraîchis la page pour profiter des dernières nouveautés.",
     "action": "Rafraîchir"
+  },
+  "filterSheet": {
+    "title": "Filtres",
+    "reset": "Réinitialiser",
+    "apply": "Voir le résultat"
   }
 }

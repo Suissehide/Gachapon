@@ -180,47 +180,8 @@ export type MobileTile = {
   locked?: boolean
 }
 
-/** Section du menu connecté : un titre et ses pages en tuiles, trois ou
-    quatre par ligne, pour que tout le menu tienne sur un écran de téléphone. */
-export function MobileNavSection({
-  label,
-  tiles,
-  index,
-  open,
-  onNavigate,
-}: {
-  label: string
-  tiles: MobileTile[]
-  index: number
-  open: boolean
-  onNavigate: () => void
-}) {
-  return (
-    <section
-      className={cn(
-        'transition-[opacity,transform] duration-300 ease-spring-pop',
-        open ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0',
-      )}
-      style={{ transitionDelay: staggerDelay(index) }}
-    >
-      <h2 className="px-1 pt-2 pb-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-text-light">
-        {label}
-      </h2>
-      <div
-        className={cn(
-          'grid gap-1.5',
-          tiles.length === 4 ? 'grid-cols-4' : 'grid-cols-3',
-        )}
-      >
-        {tiles.map((tile) => (
-          <MobileNavTile key={tile.to} tile={tile} onClick={onNavigate} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function MobileNavTile({
+/** Une page du jeu dans le panneau de la barre d'onglets. */
+export function MobileNavTile({
   tile,
   onClick,
 }: {
@@ -233,12 +194,12 @@ function MobileNavTile({
     <Link
       to={tile.to as never}
       onClick={onClick}
-      className="relative flex h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card px-1 text-center text-text transition-colors active:bg-primary/10 [&.active]:border-primary/50 [&.active]:bg-primary/10 [&.active]:text-primary-dark"
+      className="relative flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-1 text-center text-text transition-colors active:bg-primary/10 [&.active]:border-primary/50 [&.active]:bg-primary/10 [&.active]:text-primary-dark"
     >
-      <span className="grid h-5 shrink-0 place-items-center text-primary-dark [&_svg]:h-[18px] [&_svg]:w-[18px]">
+      <span className="grid h-6 shrink-0 place-items-center text-primary-dark [&_svg]:h-[22px] [&_svg]:w-[22px]">
         {tile.icon}
       </span>
-      <span className="line-clamp-2 max-w-full text-[12px] leading-[1.1] font-semibold">
+      <span className="line-clamp-2 max-w-full text-[12.5px] leading-[1.15] font-semibold">
         {tile.label}
       </span>
       {tile.locked && (

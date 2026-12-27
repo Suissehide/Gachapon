@@ -222,7 +222,7 @@ function TowerFloorsPage() {
           )}
         </PageShell>
       ) : (
-        <div className="relative isolate h-[calc(100dvh-var(--topbar-h)-var(--guest-banner-h,0px))] min-h-[480px] overflow-hidden">
+        <div className="relative isolate h-[calc(100dvh-var(--topbar-h)-var(--tabbar-h)-var(--guest-banner-h,0px))] min-h-[480px] overflow-hidden">
           {tower.data ? (
             <TowerClimb
               tower={tower.data}

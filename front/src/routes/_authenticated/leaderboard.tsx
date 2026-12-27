@@ -113,7 +113,7 @@ function MyPositionPill({
 }) {
   const { t } = useTranslation('leaderboard')
   return (
-    <div className="flex items-center gap-3 rounded-[16px] border-[1.5px] border-[#fcd34d] bg-white py-2 pr-[14px] pl-2 shadow-[0_12px_26px_-16px_rgba(245,158,11,0.5)]">
+    <div className="flex items-center gap-3 rounded-[16px] border-[1.5px] border-[#fcd34d] bg-white py-2 max-sm:hidden pr-[14px] pl-2 shadow-[0_12px_26px_-16px_rgba(245,158,11,0.5)]">
       <FoilAvatar initials={name.slice(0, 1).toUpperCase()} size={34} />
       <div>
         <span className="block font-mono text-[9px] tracking-[0.16em] text-[rgba(27,23,38,0.5)]">

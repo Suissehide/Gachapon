@@ -6,7 +6,10 @@ import type { ReactNode } from 'react'
  */
 export function BattleStage({ children }: { children: ReactNode }) {
   return (
-    <div className="fixed inset-x-0 top-[var(--topbar-h)] bottom-0 z-30 overflow-hidden bg-foreground">
+    <div
+      data-immersive
+      className="fixed inset-x-0 top-[var(--topbar-h)] bottom-0 z-30 overflow-hidden bg-foreground"
+    >
       {children}
     </div>
   )

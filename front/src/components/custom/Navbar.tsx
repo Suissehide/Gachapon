@@ -34,7 +34,7 @@ import { useCardBackUnlocks } from '../../hooks/useCardBackUnlocks.ts'
 import { useDailyShopIsNew } from '../../hooks/useDailyShopIsNew.ts'
 import { currentLocale, type Locale } from '../../i18n/index.ts'
 import { wsClient } from '../../lib/ws.ts'
-import { cn, formatNumber } from '../../libs/utils.ts'
+import { formatNumber } from '../../libs/utils.ts'
 import { useWanderer } from '../../queries/useCampaign.ts'
 import { useCombatPoints } from '../../queries/useCombatPoints.ts'
 import { useTokenBalance } from '../../queries/useGacha.ts'
@@ -49,13 +49,12 @@ import { LocaleSwitcher } from '../shared/LocaleSwitcher.tsx'
 import { TeamEmblem } from '../shared/TeamEmblem.tsx'
 import { ConfirmPopup } from '../team/ConfirmPopup.tsx'
 import { Button } from '../ui/button.tsx'
+import { type MobileTile, useMobileMenu } from './MobileMenu.tsx'
 import {
-  CapsuleIcon,
-  MobileMenuShell,
-  MobileNavSection,
-  type MobileTile,
-  useMobileMenu,
-} from './MobileMenu.tsx'
+  MOBILE_PANEL_ID,
+  MobileNavPanel,
+  MobileTabBar,
+} from './MobileTabBar.tsx'
 import {
   isUnder,
   NavGroup,
@@ -120,9 +119,9 @@ export function Navbar() {
   const myTeams = useNavTeams()
   const newCardBacks = useCardBackUnlocks(Boolean(user))
 
-  // Source unique de la navigation : barre desktop (déroulants) et menu
-  // mobile (sections) lisent tous deux ce tableau. Le menu mobile y ajoute
-  // les pages du compte, que l'ordinateur atteint par l'avatar.
+  // Source unique de la navigation : barre desktop (déroulants) et barre
+  // d'onglets du téléphone lisent tous deux ce tableau. Le téléphone y ajoute
+  // les pages du compte, ouvertes par la pastille du joueur.
   const playItem: NavItem = { to: '/play', label: t('layout:appNav.play') }
   const navGroups: NavGroupDef[] = [
     {
@@ -219,22 +218,16 @@ export function Navbar() {
         },
       ]
     : []
-  const mobileSections = [
-    ...navGroups.map((g) => ({
-      id: g.id,
-      label: g.label,
-      tiles: g.items.flatMap(mobileTilesOf),
-    })),
-    {
-      id: 'account',
-      label: t('layout:appNav.groups.account'),
-      tiles: accountTiles,
-    },
-  ].filter((section) => section.tiles.length > 0)
-
   const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
   const { menuOpen, setMenuOpen, closeMenu } = useMobileMenu()
+  // Dernière section ouverte : gardée pendant que le panneau se replie.
+  const [section, setSection] = useState('account')
+  const toggleSection = (id: string) => {
+    setMenuOpen(!menuOpen || section !== id)
+    setSection(id)
+  }
+  const openGroup = navGroups.find((g) => g.id === section)
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
 
   const doLogout = async () => {
@@ -277,20 +270,21 @@ export function Navbar() {
                 />
               </>
             )}
-            <button
-              type="button"
-              aria-label={
-                menuOpen
-                  ? t('layout:appNav.closeMenuAriaLabel')
-                  : t('layout:appNav.openMenuAriaLabel')
-              }
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-muted"
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              <CapsuleIcon open={menuOpen} />
-            </button>
+            {user && (
+              <Button
+                variant="none"
+                size="bare"
+                aria-label={t('layout:appNav.groups.account')}
+                aria-expanded={menuOpen && section === 'account'}
+                aria-controls={MOBILE_PANEL_ID}
+                onClick={() => toggleSection('account')}
+                className="grid h-10 w-10 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-primary to-secondary text-xs font-bold text-white ring-2 ring-primary/20">
+                  {user.username[0]?.toUpperCase()}
+                </span>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -364,53 +358,41 @@ export function Navbar() {
         </div>
       </nav>
 
-      <MobileMenuShell
-        id="mobile-menu"
-        open={menuOpen}
-        onClose={closeMenu}
-        topOffset="var(--topbar-h)"
-      >
-        <Button
-          asChild
-          variant="gradient"
-          className={cn(
-            'h-11 rounded-xl text-base transition-[opacity,transform] duration-300 ease-spring-pop',
-            menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0',
-          )}
-        >
-          <Link to={playItem.to} onClick={closeMenu}>
-            <Ticket className="h-5 w-5" />
-            {playItem.label}
-          </Link>
-        </Button>
-        {mobileSections.map((section, i) => (
-          <MobileNavSection
-            key={section.id}
-            label={section.label}
-            tiles={section.tiles}
-            index={i}
+      {user && (
+        <>
+          <MobileNavPanel
             open={menuOpen}
+            title={openGroup?.label ?? t('layout:appNav.groups.account')}
+            tiles={openGroup?.items.flatMap(mobileTilesOf) ?? accountTiles}
+            onClose={closeMenu}
+            footer={
+              !openGroup && (
+                <div className="mt-3.5 flex items-center justify-between border-t border-border/60 px-1 pt-1.5">
+                  <LocaleSwitcher className="h-11" />
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      handleLogout()
+                      closeMenu()
+                    }}
+                    className="h-11 gap-2 px-2 text-text-light hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    {t('layout:appNav.logoutAriaLabel')}
+                  </Button>
+                </div>
+              )
+            }
+          />
+          <MobileTabBar
+            groups={navGroups}
+            playItem={playItem}
+            openSection={menuOpen ? section : null}
+            onToggle={toggleSection}
             onNavigate={closeMenu}
           />
-        ))}
-
-        <div className="mt-2 flex items-center justify-between border-t border-border/60 px-1 pt-1">
-          <LocaleSwitcher className="h-10" />
-          {user && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                handleLogout()
-                closeMenu()
-              }}
-              className="h-10 gap-2 px-2 text-text-light hover:bg-destructive/10 hover:text-destructive"
-            >
-              <LogOut className="h-4 w-4" />
-              {t('layout:appNav.logoutAriaLabel')}
-            </Button>
-          )}
-        </div>
-      </MobileMenuShell>
+        </>
+      )}
 
       <ConfirmPopup
         open={confirmLogoutOpen}

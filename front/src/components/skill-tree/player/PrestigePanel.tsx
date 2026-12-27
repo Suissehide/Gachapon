@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { TOAST_SEVERITY } from '../../../constants/ui.constant.ts'
 import { useAppForm } from '../../../hooks/formConfig.tsx'
 import { useToast } from '../../../hooks/useToast.ts'
+import { cn } from '../../../libs/utils.ts'
 import { usePrestige, usePrestigeStatus } from '../../../queries/usePrestige.ts'
 import { useAuthStore } from '../../../stores/auth.store.ts'
 import { PrestigeBadge } from '../../profile/PrestigeBadge.tsx'
@@ -199,7 +200,7 @@ export function PrestigePanel() {
   }
 
   return (
-    <Card className="relative flex w-full flex-wrap items-center justify-between gap-3 p-4 pr-12">
+    <Card className="relative flex w-full flex-wrap items-center justify-between gap-3 p-4 pr-12 max-sm:p-3 max-sm:pr-12">
       <Button
         size="icon-sm"
         variant="ghost"
@@ -215,11 +216,20 @@ export function PrestigePanel() {
           {t('panel.title')}
           <PrestigeBadge rank={data.rank} />
         </div>
-        <p className="text-sm text-text-light">
+        <p
+          className={cn(
+            'text-sm text-text-light',
+            // Tant que le prestige est hors d'atteinte, le téléphone ne garde
+            // que la condition à remplir.
+            data.blocker && 'max-sm:hidden',
+          )}
+        >
           {t('panel.explain', { perRank: data.pointsPerRank })}
         </p>
         {data.rank > 0 && (
-          <p className="text-sm text-text">
+          <p
+            className={cn('text-sm text-text', data.blocker && 'max-sm:hidden')}
+          >
             {t('panel.current', { rank: data.rank, points: data.points })}
           </p>
         )}

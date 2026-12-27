@@ -171,9 +171,8 @@ function AlchemyPage() {
       {activeTier && (
         <>
           <SegmentedControl
-            wrap
-            className="w-fit max-w-full gap-1.5 rounded-2xl bg-card/70 p-[5px]"
-            optionClassName="group h-[42px] gap-1.5 rounded-xl px-3 text-[15px] font-bold aria-pressed:border-transparent aria-pressed:bg-card aria-pressed:shadow-[0_1px_0_rgba(27,23,38,0.05),0_6px_16px_-8px_rgba(27,23,38,0.2)]"
+            className="flex w-fit max-w-full gap-1.5 overflow-x-auto rounded-2xl bg-card/70 p-[5px] sm:flex-wrap"
+            optionClassName="group h-[42px] shrink-0 whitespace-nowrap gap-1.5 rounded-xl px-3 text-[15px] font-bold aria-pressed:border-transparent aria-pressed:bg-card aria-pressed:shadow-[0_1px_0_rgba(27,23,38,0.05),0_6px_16px_-8px_rgba(27,23,38,0.2)]"
             options={tiers.map((tier) => ({
               value: tier.fromRarity,
               label: (

@@ -14,8 +14,10 @@ import {
   ELEMENT_LABELS,
   ELEMENT_ORDER,
 } from '../../constants/card.constant.ts'
+import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import i18n from '../../i18n/index.ts'
 import { RARITY_COLOR_VAR } from '../../libs/rarity.ts'
+import { FilterSheet } from '../ui/filterSheet.tsx'
 import { Select } from '../ui/input.tsx'
 import { Label } from '../ui/label.tsx'
 import { SegmentedControl } from '../ui/segmentedControl.tsx'
@@ -153,9 +155,109 @@ export function CollectionFilters({
   action,
 }: Props) {
   const { t } = useTranslation('collection')
+  const isPhone = useMediaQuery('(max-width: 639px)')
+  const activeCount = [rarity, variant, element, archetype].filter(
+    (v) => v !== 'all',
+  ).length
+  const reset = () => {
+    onRarityChange('all')
+    onVariantChange('all')
+    onElementChange('all')
+    onArchetypeChange('all')
+  }
+
+  const grouping = (
+    <SegmentedControl
+      options={GROUP_OPTIONS}
+      value={group}
+      onChange={onGroupChange}
+      className="flex w-full sm:inline-flex sm:w-auto"
+      optionClassName="flex-auto whitespace-nowrap px-1.5 max-sm:h-10 sm:flex-none sm:px-3"
+    />
+  )
+  const selects = (
+    <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap sm:gap-x-4">
+      <FilterField
+        id="filter-rarity"
+        label={t('collection:filters.labels.rarity')}
+      >
+        <Select
+          id="filter-rarity"
+          options={RARITY_OPTIONS}
+          value={rarity}
+          onValueChange={(v) => onRarityChange(v as RarityFilter)}
+          clearable={false}
+        />
+      </FilterField>
+      <FilterField
+        id="filter-variant"
+        label={t('collection:filters.labels.variant')}
+      >
+        <Select
+          id="filter-variant"
+          options={VARIANT_OPTIONS}
+          value={variant}
+          onValueChange={(v) => onVariantChange(v as FinishFilter)}
+          clearable={false}
+        />
+      </FilterField>
+      <FilterField
+        id="filter-element"
+        label={t('collection:filters.labels.element')}
+      >
+        <Select
+          id="filter-element"
+          options={ELEMENT_OPTIONS}
+          value={element}
+          onValueChange={(v) => onElementChange(v as ElementFilter)}
+          clearable={false}
+        />
+      </FilterField>
+      <FilterField
+        id="filter-archetype"
+        label={t('collection:filters.labels.archetype')}
+      >
+        <Select
+          id="filter-archetype"
+          options={ARCHETYPE_FILTER_OPTIONS}
+          value={archetype}
+          onValueChange={(v) => onArchetypeChange(v as ArchetypeFilter)}
+          clearable={false}
+        />
+      </FilterField>
+      <FilterField id="filter-sort" label={t('collection:filters.labels.sort')}>
+        <Select
+          id="filter-sort"
+          options={SORT_OPTIONS}
+          value={sort}
+          onValueChange={(v) => onSortChange(v as SortMode)}
+          clearable={false}
+        />
+      </FilterField>
+    </div>
+  )
+
+  // Au téléphone, une seule ligne : les cartes arrivent tout de suite.
+  if (isPhone) {
+    return (
+      <div className="flex items-center justify-between gap-2">
+        <SegmentedControl
+          options={OWNERSHIP_OPTIONS}
+          value={ownership}
+          onChange={onOwnershipChange}
+          optionClassName="h-9 whitespace-nowrap px-2.5"
+        />
+        <FilterSheet activeCount={activeCount} onReset={reset}>
+          {grouping}
+          {selects}
+          {action}
+        </FilterSheet>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-3">
-      {/* Row 1 — Ownership + Grouping */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <SegmentedControl
           options={OWNERSHIP_OPTIONS}
@@ -164,79 +266,10 @@ export function CollectionFilters({
           optionClassName="whitespace-nowrap"
         />
         <Divider />
-        <SegmentedControl
-          options={GROUP_OPTIONS}
-          value={group}
-          onChange={onGroupChange}
-          className="flex w-full sm:inline-flex sm:w-auto"
-          optionClassName="flex-auto whitespace-nowrap px-1.5 sm:flex-none sm:px-3"
-        />
+        {grouping}
         {action && <div className="ml-auto">{action}</div>}
       </div>
-
-      {/* Row 2 — Rarity / Variant / Sort selects */}
-      <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap sm:gap-x-4">
-        <FilterField
-          id="filter-rarity"
-          label={t('collection:filters.labels.rarity')}
-        >
-          <Select
-            id="filter-rarity"
-            options={RARITY_OPTIONS}
-            value={rarity}
-            onValueChange={(v) => onRarityChange(v as RarityFilter)}
-            clearable={false}
-          />
-        </FilterField>
-        <FilterField
-          id="filter-variant"
-          label={t('collection:filters.labels.variant')}
-        >
-          <Select
-            id="filter-variant"
-            options={VARIANT_OPTIONS}
-            value={variant}
-            onValueChange={(v) => onVariantChange(v as FinishFilter)}
-            clearable={false}
-          />
-        </FilterField>
-        <FilterField
-          id="filter-element"
-          label={t('collection:filters.labels.element')}
-        >
-          <Select
-            id="filter-element"
-            options={ELEMENT_OPTIONS}
-            value={element}
-            onValueChange={(v) => onElementChange(v as ElementFilter)}
-            clearable={false}
-          />
-        </FilterField>
-        <FilterField
-          id="filter-archetype"
-          label={t('collection:filters.labels.archetype')}
-        >
-          <Select
-            id="filter-archetype"
-            options={ARCHETYPE_FILTER_OPTIONS}
-            value={archetype}
-            onValueChange={(v) => onArchetypeChange(v as ArchetypeFilter)}
-            clearable={false}
-          />
-        </FilterField>
-        <FilterField
-          id="filter-sort"
-          label={t('collection:filters.labels.sort')}
-        >
-          <Select
-            id="filter-sort"
-            options={SORT_OPTIONS}
-            value={sort}
-            onValueChange={(v) => onSortChange(v as SortMode)}
-            clearable={false}
-          />
-        </FilterField>
-      </div>
+      {selects}
     </div>
   )
 }

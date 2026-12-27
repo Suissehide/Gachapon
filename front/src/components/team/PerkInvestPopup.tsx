@@ -138,7 +138,7 @@ export function PerkInvestPopup({
             return (
               <div
                 key={perk.key}
-                className="flex items-start gap-3 rounded-xl border border-border bg-card p-3"
+                className="flex items-start gap-3 rounded-xl border border-border bg-card p-3 max-sm:flex-wrap"
               >
                 <span
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] text-white"
@@ -188,10 +188,11 @@ export function PerkInvestPopup({
                   )}
                 </div>
 
-                <div className="flex w-[150px] shrink-0 flex-col items-end gap-1">
+                <div className="flex w-[150px] shrink-0 flex-col items-end gap-1 max-sm:w-full max-sm:items-stretch">
                   <Button
                     type="button"
                     size="sm"
+                    className="max-sm:h-10"
                     disabled={reason !== null || isPending}
                     onClick={() => spend(perk.key)}
                   >
@@ -200,7 +201,7 @@ export function PerkInvestPopup({
                       : t('perkInvest.investButton')}
                   </Button>
                   {reason && (
-                    <span className="text-right text-[10px] leading-[1.3] text-text-light">
+                    <span className="text-right text-[10px] max-sm:text-center leading-[1.3] text-text-light">
                       {reason}
                     </span>
                   )}

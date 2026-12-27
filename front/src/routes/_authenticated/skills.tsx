@@ -96,7 +96,7 @@ function SkillsPage() {
         onUninvest={handleUninvest}
       />
 
-      <ActionBar className="mx-auto w-full max-w-2xl justify-between shadow-lg">
+      <ActionBar className="mx-auto w-full max-w-2xl justify-between shadow-lg max-sm:flex-nowrap max-sm:gap-2 max-sm:text-xs">
         <p className="flex items-center gap-2.5">
           <span className="font-display text-[28px] leading-none font-extrabold text-primary-light tabular-nums">
             {view.skillPoints}
@@ -125,6 +125,7 @@ function SkillsPage() {
           ) : (
             state.totalInvested > 0 && (
               <ActionBarDangerButton
+                className="whitespace-nowrap max-sm:px-3"
                 onClick={() => setResetOpen(true)}
                 disabled={reset.isPending}
               >

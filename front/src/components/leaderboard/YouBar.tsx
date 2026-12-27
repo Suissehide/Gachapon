@@ -128,14 +128,16 @@ export function YouBar(props: Props) {
 
   return (
     <div
-      className="sticky bottom-4 mt-[18px] flex flex-col gap-4 rounded-[18px] p-[16px_22px] shadow-[0_16px_40px_-12px_rgba(27,23,38,0.5)] sm:flex-row sm:items-center sm:justify-between"
+      className="sticky bottom-[calc(var(--dock-lift)+1rem)] z-20 mt-[18px] flex items-center justify-between gap-3 rounded-[18px] p-3 shadow-[0_16px_40px_-12px_rgba(27,23,38,0.5)] sm:gap-4 sm:p-[16px_22px]"
       style={{
         background: 'linear-gradient(135deg, #1b1726, #2a2336)',
       }}
     >
-      <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
         <MedalRank rank={entry.rank} />
-        <FoilAvatar initials={initials} size={42} />
+        <span className="max-sm:hidden">
+          <FoilAvatar initials={initials} size={42} />
+        </span>
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 truncate text-[16px] font-bold text-white">
             {displayName}
@@ -148,14 +150,17 @@ export function YouBar(props: Props) {
               rankOrdinal: ordinal(entry.rank, locale),
               total,
             })}
-            {gapText && ` · ${gapText}`}
+            {gapText && <span className="max-sm:hidden"> · {gapText}</span>}
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+      <div className="flex shrink-0 items-center gap-x-7">
         {stats.map((s) => (
-          <div key={s.lab} className="flex flex-col items-center gap-[2px]">
+          <div
+            key={s.lab}
+            className="flex flex-col items-center gap-[2px] max-sm:hidden"
+          >
             <span className="font-display text-[26px] font-extrabold leading-none tabular-nums text-white">
               {s.val}
             </span>
@@ -168,7 +173,7 @@ export function YouBar(props: Props) {
           variant="gradient"
           size="action"
           onClick={() => onJump(entry.rank)}
-          className="gap-2 px-5 py-3 text-[15px] transition-[transform,box-shadow] duration-200 hover:-translate-y-[2px] motion-reduce:transform-none motion-reduce:transition-none"
+          className="gap-2 px-4 py-2.5 text-sm sm:px-5 sm:py-3 sm:text-[15px] transition-[transform,box-shadow] duration-200 hover:-translate-y-[2px] motion-reduce:transform-none motion-reduce:transition-none"
         >
           {t('youBar.goThere')}
           <ChevronRight className="h-4 w-4" />

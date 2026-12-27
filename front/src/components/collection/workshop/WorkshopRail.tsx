@@ -69,8 +69,9 @@ export function WorkshopRail({
         <span
           className={cn(
             'relative block aspect-[2/3] w-[52px] rounded-[9px]',
+            'max-lg:w-[42px]',
             on &&
-              'w-[60px] shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--primary),0_10px_22px_-10px_rgba(245,158,11,0.8)]',
+              'w-[60px] max-lg:w-[42px] shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--primary),0_10px_22px_-10px_rgba(245,158,11,0.8)]',
           )}
         >
           <TcgCardFace
@@ -95,7 +96,7 @@ export function WorkshopRail({
         </span>
         <span
           className={cn(
-            'max-w-[72px] truncate font-display text-[11.5px] font-bold text-[rgba(27,23,38,0.6)]',
+            'max-w-[72px] truncate font-display max-lg:hidden text-[11.5px] font-bold text-[rgba(27,23,38,0.6)]',
             on && 'font-extrabold text-text',
           )}
         >
@@ -129,7 +130,7 @@ export function WorkshopRail({
       {showCurrent && thumb(current)}
       {team.length > 0 && (
         <>
-          <span className={cn(KICKER, 'text-[9.5px] lg:block')}>
+          <span className={cn(KICKER, 'hidden text-[9.5px] lg:block')}>
             {t('collection:workshop.railTeam')}
           </span>
           {team.map(thumb)}
@@ -147,7 +148,7 @@ export function WorkshopRail({
       <Button
         variant="dashed"
         onClick={() => setPickerOpen(true)}
-        className="h-16 w-[70px] shrink-0 flex-col gap-1 rounded-[14px] px-1 text-[11.5px] font-bold"
+        className="h-16 w-[62px] shrink-0 lg:w-[70px] flex-col gap-1 rounded-[14px] px-1 text-[11.5px] font-bold"
       >
         <LayoutGrid className="h-4 w-4" />
         {t('collection:workshop.railAll')}

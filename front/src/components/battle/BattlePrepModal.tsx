@@ -109,9 +109,9 @@ export function BattlePrepModal({
         {headerAside && <div className="ml-auto">{headerAside}</div>}
       </PopupHeader>
 
-      <PopupBody className="min-h-0 space-y-4 overflow-y-auto bg-transparent">
+      <PopupBody className="flex min-h-0 flex-col gap-4 overflow-y-auto bg-transparent max-sm:gap-3 max-sm:px-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-2xl border border-[rgba(27,23,38,0.06)] bg-white p-4">
+          <div className="rounded-2xl border border-[rgba(27,23,38,0.06)] bg-white p-4 max-sm:p-3">
             <div className="mb-3 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-text-light/60">
               <Swords className="h-3 w-3 text-amber-600" />
               {enemiesLabel ??
@@ -120,7 +120,7 @@ export function BattlePrepModal({
                   : t('combat:battlePrep.enemiesNormal'))}
             </div>
             <div
-              className={`flex flex-wrap justify-center gap-2.5 ${
+              className={`flex justify-center gap-1.5 sm:flex-wrap sm:gap-2.5 ${
                 isBoss ? 'py-1' : ''
               }`}
             >
@@ -129,7 +129,7 @@ export function BattlePrepModal({
                   key={enemy.id}
                   boss={isBoss}
                   power={enemy.power}
-                  width={isBoss ? 'w-[110px]' : 'w-[74px]'}
+                  width={isBoss ? 'w-[110px]' : 'w-[74px] max-sm:shrink'}
                   imageUrl={enemy.imageUrl}
                   element={enemy.element}
                 />
@@ -313,8 +313,8 @@ export function EnemyCard({
         showName={false}
         element={(element ?? null) as CardElement | null}
       />
-      <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-2 py-[3px] font-display text-[10px] font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
-        <Swords className="h-2.5 w-2.5 text-primary" />
+      <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-sm border-[0.5px] border-white bg-[#1b1726]/92 px-2 py-[3px] font-display text-[10px] max-sm:bottom-2 max-sm:gap-0.5 max-sm:px-1 font-extrabold leading-none tabular-nums text-white shadow-[0_2px_6px_rgba(27,23,38,0.45)]">
+        <Swords className="h-2.5 w-2.5 text-primary max-sm:hidden" />
         {fmt(power)}
       </div>
     </div>
@@ -451,7 +451,7 @@ function PowerVerdict({
 
   return (
     <div
-      className="my-4 rounded-2xl border p-4"
+      className="rounded-2xl border p-4 max-sm:order-first max-sm:p-3"
       style={{ background: bg, borderColor: border }}
     >
       <div className="flex items-baseline justify-center gap-3.5">
