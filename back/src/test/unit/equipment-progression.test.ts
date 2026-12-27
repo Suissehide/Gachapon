@@ -206,7 +206,7 @@ describe('equipment-progression: effectiveEquipmentBonuses', () => {
 })
 
 describe('equipment-progression: substatRangesFromConfig', () => {
-  it('construit les ranges depuis les 18 valeurs de config', () => {
+  it('construit les ranges depuis les 20 valeurs de config', () => {
     const ranges = substatRangesFromConfig({
       'equip.substatHpFlatMin': 20,
       'equip.substatHpFlatMax': 60,
@@ -218,6 +218,8 @@ describe('equipment-progression: substatRangesFromConfig', () => {
       'equip.substatSpdFlatMax': 9,
       'equip.substatPctMin': 3,
       'equip.substatPctMax': 8,
+      'equip.substatDefPctMin': 3,
+      'equip.substatDefPctMax': 8,
       'equip.substatCritRatePctMin': 2,
       'equip.substatCritRatePctMax': 5,
       'equip.substatCritDmgPctMin': 4,
@@ -316,7 +318,6 @@ describe('equipment-progression: bornes plat vs % des sous-stats', () => {
   it.each([
     ['hp', 'equip.substatHpFlatMin', 'equip.substatHpFlatMax'],
     ['atk', 'equip.substatAtkFlatMin', 'equip.substatAtkFlatMax'],
-    ['def', 'equip.substatDefFlatMin', 'equip.substatDefFlatMax'],
   ] as const)('%s : même rapport plat/%% que la stat principale (±20 %%)', (stat, minKey, maxKey) => {
     const main = MAIN_STAT_SCALE[`${stat}Flat`]?.LEGENDARY as number
     const mainPct = MAIN_STAT_SCALE[`${stat}Pct`]?.LEGENDARY as number
@@ -324,6 +325,18 @@ describe('equipment-progression: bornes plat vs % des sous-stats', () => {
     const subRatio = mid(DEFAULTS[minKey], DEFAULTS[maxKey]) / pctMid
     expect(subRatio).toBeGreaterThan(mainRatio * 0.8)
     expect(subRatio).toBeLessThan(mainRatio * 1.2)
+  })
+
+  // La DEF n'agit que par 1 + DEF/1000 : à chiffres égaux, son tirage valait la
+  // moitié d'un tirage de PV en %, presque rien en plat. Ses plages sont donc
+  // relevées, le plat davantage que le %.
+  it('DEF : le double des autres stats en %, un plat encore au-dessus', () => {
+    const defMid = mid(DEFAULTS['equip.substatDefPctMin'], DEFAULTS['equip.substatDefPctMax'])
+    const flatMid = mid(DEFAULTS['equip.substatDefFlatMin'], DEFAULTS['equip.substatDefFlatMax'])
+    const main = MAIN_STAT_SCALE.defFlat?.LEGENDARY as number
+    const mainPct = MAIN_STAT_SCALE.defPct?.LEGENDARY as number
+    expect(defMid).toBe(pctMid * 2)
+    expect(flatMid / defMid).toBeGreaterThan(main / mainPct)
   })
 
   // Base de vitesse ~100 sans niveau : un point plat vaut un point de %, et le

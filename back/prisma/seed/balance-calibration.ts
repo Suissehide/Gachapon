@@ -62,11 +62,11 @@ export const SET_DEFS = setBonusesFromConfig({
 const SUBSTAT_RANGES: SubstatRanges = {
   hpFlat: { min: 60, max: 180 },
   atkFlat: { min: 13, max: 38 },
-  defFlat: { min: 5, max: 15 },
+  defFlat: { min: 15, max: 45 },
   spdFlat: { min: 3, max: 8 },
   hpPct: { min: 3, max: 8 },
   atkPct: { min: 3, max: 8 },
-  defPct: { min: 3, max: 8 },
+  defPct: { min: 6, max: 16 },
   critRatePct: { min: 2, max: 5 },
   critDmgPct: { min: 4, max: 10 },
   armorPenPct: { min: 2, max: 6 },

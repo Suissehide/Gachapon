@@ -74,6 +74,8 @@ describe('GET /economy/config', () => {
     // plage par clé, plus de "pct" partagé.
     expect(body.equip.substatRanges.hpFlat).toEqual({ min: 60, max: 180 })
     expect(body.equip.substatRanges.hpPct).toEqual({ min: 3, max: 8 })
+    // La DEF a sa propre plage, plus haute que les autres stats en %.
+    expect(body.equip.substatRanges.defPct).toEqual({ min: 6, max: 16 })
     expect(body.equip.substatRanges.critRatePct).toEqual({ min: 2, max: 5 })
     expect(body.equip.substatRanges.critDmgPct).toEqual({ min: 4, max: 10 })
     expect(body.equip.substatRanges.armorPenPct).toEqual({ min: 2, max: 6 })

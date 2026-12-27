@@ -78,6 +78,8 @@ export const CONFIG_KEYS = [
   'equip.substatSpdFlatMax',
   'equip.substatPctMin',
   'equip.substatPctMax',
+  'equip.substatDefPctMin',
+  'equip.substatDefPctMax',
   'equip.substatCritRatePctMin',
   'equip.substatCritRatePctMax',
   'equip.substatCritDmgPctMin',

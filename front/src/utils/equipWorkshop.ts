@@ -232,7 +232,7 @@ export function buildWeights(
 const TYPICAL_ROLL: Record<LabStat, number> = {
   hp: 5.5,
   atk: 5.5,
-  def: 5.5,
+  def: 11,
   spd: 5.5,
   critRate: 3.5,
   critDmg: 7,
@@ -272,7 +272,7 @@ export function combatValue(totals: LabTotals, weights: BuildWeights): number {
 function statProgress(k: LabStat, value: number): number {
   return PCT_STATS.has(k)
     ? (value / TYPICAL_ROLL[k]) * (TYPICAL_ROLL.atk / 100)
-    : Math.log(Math.max(value, 1))
+    : Math.log(Math.max(value, 1)) * (TYPICAL_ROLL.atk / TYPICAL_ROLL[k])
 }
 
 /**

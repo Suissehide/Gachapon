@@ -124,15 +124,20 @@ export const DEFAULTS: Record<ConfigKey, number> = {
   'equip.salvageGoldLegendary': 800,
   // Plat vs % : le rapport (milieu plat) / (milieu %) suit celui de la stat
   // principale légendaire (equipment.definitions.ts, MAIN_STAT_SCALE) :
-  // ATQ 115/24 ≈ 4,8 · PV 540/24 ≈ 22,5 · DEF 50/24 ≈ 2,1. Une sous-stat plate
+  // ATQ 115/24 ≈ 4,8 · PV 540/24 ≈ 22,5. Une sous-stat plate
   // ne suit pas le niveau de la carte, c'est ce rapport qui fixe jusqu'où elle
   // reste compétitive face au %. Invariant gardé par equipment-progression.test.ts.
   'equip.substatHpFlatMin': 60,
   'equip.substatHpFlatMax': 180,
   'equip.substatAtkFlatMin': 13,
   'equip.substatAtkFlatMax': 38,
-  'equip.substatDefFlatMin': 5,
-  'equip.substatDefFlatMax': 15,
+  // La DEF a ses propres plages, plus hautes : elle n'agit que par 1 + DEF/1000,
+  // et un tirage aux mêmes chiffres que les PV valait moitié moins (en %) à
+  // presque rien (en plat), simulé aux niveaux 35 et 70.
+  'equip.substatDefFlatMin': 15,
+  'equip.substatDefFlatMax': 45,
+  'equip.substatDefPctMin': 6,
+  'equip.substatDefPctMax': 16,
   // Base de vitesse ~100, sans niveau : un point plat vaut un point de %, et
   // le banc donne la même valeur à +10 % de VIT qu'à +10 % d'ATQ. Même plage
   // que les sous-stats en %.

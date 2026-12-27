@@ -59,6 +59,8 @@ export const SUBSTAT_RANGE_CONFIG_KEYS = [
   'equip.substatSpdFlatMax',
   'equip.substatPctMin',
   'equip.substatPctMax',
+  'equip.substatDefPctMin',
+  'equip.substatDefPctMax',
   'equip.substatCritRatePctMin',
   'equip.substatCritRatePctMax',
   'equip.substatCritDmgPctMin',
@@ -98,7 +100,10 @@ export function substatRangesFromConfig(
     },
     hpPct: { ...pct },
     atkPct: { ...pct },
-    defPct: { ...pct },
+    defPct: {
+      min: c['equip.substatDefPctMin'],
+      max: c['equip.substatDefPctMax'],
+    },
     critRatePct: {
       min: c['equip.substatCritRatePctMin'],
       max: c['equip.substatCritRatePctMax'],
