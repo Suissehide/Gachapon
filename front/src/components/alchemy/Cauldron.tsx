@@ -80,7 +80,7 @@ export function Cauldron({
       <div>
         <div
           ref={view}
-          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] max-[959px]:aspect-[4/3] max-sm:aspect-[2/1]"
+          className="scroll-mt-[calc(var(--topbar-h)+12px)] relative aspect-[6/5] max-[959px]:aspect-[4/3] max-sm:aspect-[5/2]"
         >
           <Suspense fallback={null}>
             <CauldronView
@@ -101,7 +101,7 @@ export function Cauldron({
           )}
         </div>
 
-        <p className="mt-3 text-center leading-tight">
+        <p className="mt-3 text-center leading-tight max-sm:mt-2 max-sm:flex max-sm:items-baseline max-sm:justify-center max-sm:gap-2">
           <b
             className={cn(
               'font-display text-2xl tabular-nums text-text',
