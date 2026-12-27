@@ -292,15 +292,7 @@ const FRAMES = [SimpleFrame, DoubleFrame, BracketFrame, ScrollFrame, JewelFrame]
 
 /** Marge teintée entre le bord de la carte et le fil : la rareté se reconnaît
  *  à sa couleur avant même qu'on distingue le dessin du cadre. */
-function RarityMargin({
-  rank,
-  tone,
-  bold,
-}: {
-  rank: number
-  tone: RarityTone
-  bold: number
-}) {
+function RarityMargin({ rank, tone }: { rank: number; tone: RarityTone }) {
   const inset = rank === 5 ? 5 : 12
   const radius = rank === 5 ? 6 : 8
   return (
@@ -308,8 +300,7 @@ function RarityMargin({
       d={`M0,0 H${CARD_W} V${CARD_H} H0Z ${roundedRect(inset, radius)}`}
       fillRule="evenodd"
       fill={tone.line}
-      // Sur une fiche le dessin du cadre se lit déjà : la marge s'allège.
-      opacity={MARGIN_OPACITY[rank - 1] * (bold < COMPACT_BOLD ? 0.65 : 1)}
+      opacity={MARGIN_OPACITY[rank - 1]}
     />
   )
 }
@@ -338,7 +329,8 @@ export function CardFrame({
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       <g stroke="none">
-        <RarityMargin rank={rank} tone={tone} bold={bold} />
+        {/* Sur une fiche le cadre se lit déjà : l'illustration reste entière. */}
+        {bold >= COMPACT_BOLD && <RarityMargin rank={rank} tone={tone} />}
       </g>
       {/* Liseré sombre : le fil garde son contraste sur une image claire. */}
       <g stroke={tone.dark} opacity={0.75}>
