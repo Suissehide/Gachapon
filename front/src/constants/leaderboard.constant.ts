@@ -1,3 +1,5 @@
+import type { TowerElement } from '../api/tower.api.ts'
+
 export type LeaderboardUserMini = {
   id: string
   username: string
@@ -30,10 +32,18 @@ export type CombatEntry = {
   palier: number
   stage: string | null
   maxPalier: number
-  /** Étages franchis, les quatre tours additionnées. */
-  towerFloors: number
-  maxTowerFloors: number
+  /** Les quatre tours, toujours dans le même ordre. */
+  towers: { element: TowerElement; highestFloor: number; totalFloors: number }[]
   combatPower: number
+  /** Équipe de campagne, dans l'ordre où elle est alignée. */
+  teamCards: {
+    userCardId: string
+    name: string
+    imageUrl: string | null
+    rarity: string
+    variant: string
+    level: number
+  }[]
 }
 
 export type PrestigeEntry = {

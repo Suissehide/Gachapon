@@ -1,4 +1,8 @@
-import type { CardVariant } from '../../../../../generated/client'
+import type {
+  CardElement,
+  CardRarity,
+  CardVariant,
+} from '../../../../../generated/client'
 
 export type CollectorRankingRowWithLevel = {
   userId: string
@@ -38,6 +42,16 @@ export type CombatTeamCardForPower = {
   equipmentBonuses: Record<string, number | undefined>[]
   /** Clés de set des pièces portées par cette carte — comptage par carte. */
   setKeys: string[]
+}
+
+export type CombatTeamCardForDisplay = {
+  userCardId: string
+  name: string
+  /** Clé de stockage, pas encore une URL. */
+  imageKey: string | null
+  rarity: CardRarity
+  variant: CardVariant
+  level: number
 }
 
 export type PrestigeRankingRow = {
@@ -95,8 +109,10 @@ export interface ILeaderboardRepository {
   getCampaignProgressByUsers(
     userIds: string[],
   ): Promise<Map<string, { highestChapter: number; highestIndex: number }>>
-  /** Étages franchis par joueur, toutes tours additionnées. */
-  getTowerFloorsByUsers(userIds: string[]): Promise<Map<string, number>>
+  /** Plus haut étage franchi par joueur, tour par tour. */
+  getTowerFloorsByUsers(
+    userIds: string[],
+  ): Promise<Map<string, Map<CardElement, number>>>
   computePalierForProgress(
     progress: { highestChapter: number; highestIndex: number } | null,
     stagesOrdered: { chapter: number; index: number }[],
@@ -105,5 +121,9 @@ export interface ILeaderboardRepository {
   getCombatTeamCardsByUsers(
     userIds: string[],
   ): Promise<Map<string, CombatTeamCardForPower[]>>
+  /** L'équipe de campagne telle qu'on l'affiche, dans l'ordre d'alignement. */
+  getCampaignTeamsForDisplay(
+    userIds: string[],
+  ): Promise<Map<string, CombatTeamCardForDisplay[]>>
   getAllCampaignStagesOrdered(): Promise<{ chapter: number; index: number }[]>
 }

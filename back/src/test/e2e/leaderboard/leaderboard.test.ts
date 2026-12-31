@@ -138,9 +138,13 @@ describe('Leaderboard routes', () => {
         },
         palier: expect.any(Number),
         maxPalier: expect.any(Number),
-        towerFloors: expect.any(Number),
-        maxTowerFloors: 100,
+        towers: ['FIRE', 'WATER', 'NATURE', 'EARTH'].map((element) => ({
+          element,
+          highestFloor: expect.any(Number),
+          totalFloors: 25,
+        })),
         combatPower: expect.any(Number),
+        teamCards: expect.any(Array),
       })
       expect(e.palier).toBeGreaterThanOrEqual(0)
       expect(e.palier).toBeLessThanOrEqual(e.maxPalier)
@@ -248,7 +252,7 @@ describe('Leaderboard routes', () => {
       })
     })
 
-    it('additionne les étages franchis dans les quatre tours', async () => {
+    it('donne les étages de chaque tour et l’équipe de campagne', async () => {
       await app.iocContainer.postgresOrm.prisma.userTowerProgress.createMany({
         data: [
           { userId: campaignUserId, element: 'FIRE', highestFloor: 12 },
@@ -260,7 +264,11 @@ describe('Leaderboard routes', () => {
         url: '/leaderboard/combat',
         headers: { cookie: cookiesA },
       })
-      type Entry = { user: { id: string }; towerFloors: number }
+      type Entry = {
+        user: { id: string }
+        towers: { element: string; highestFloor: number }[]
+        teamCards: { name: string; rarity: string; level: number }[]
+      }
       const body = res.json() as {
         entries: Entry[]
         currentUserEntry: Entry | null
@@ -268,7 +276,21 @@ describe('Leaderboard routes', () => {
       const entry =
         body.entries.find((e) => e.user.id === campaignUserId) ??
         body.currentUserEntry
-      expect(entry?.towerFloors).toBe(17)
+      expect(entry?.towers.map((t) => [t.element, t.highestFloor])).toEqual([
+        ['FIRE', 12],
+        ['WATER', 5],
+        ['NATURE', 0],
+        ['EARTH', 0],
+      ])
+      expect(entry?.teamCards).toEqual([
+        expect.objectContaining({
+          name: `LbCombatCard${suffix}`,
+          rarity: 'RARE',
+          variant: 'NORMAL',
+          level: 1,
+          imageUrl: null,
+        }),
+      ])
     })
 
     it('un joueur avec une equipe de CAMPAGNE est classé à la puissance de grille de ses cartes', async () => {

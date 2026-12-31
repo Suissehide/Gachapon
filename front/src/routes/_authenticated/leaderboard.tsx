@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CombatRow } from '../../components/leaderboard/CombatRow'
 import { LeaderboardTabs } from '../../components/leaderboard/LeaderboardTabs'
 import { LeaderRow } from '../../components/leaderboard/LeaderRow'
 import { PrestigeDistribution } from '../../components/leaderboard/PrestigeDistribution'
@@ -192,7 +193,7 @@ function ActiveRows({
         ))}
       {tab === 'combat' &&
         list.combat.data?.entries.map((e) => (
-          <LeaderRow key={e.user.id} mode="combat" entry={e} isMe={isMe(e)} />
+          <CombatRow key={e.user.id} entry={e} isMe={isMe(e)} />
         ))}
       {tab === 'teams' &&
         list.teams.data?.entries.map((e) => (

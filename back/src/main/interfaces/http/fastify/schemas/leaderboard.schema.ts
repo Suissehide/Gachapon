@@ -1,5 +1,7 @@
 import { z } from 'zod/v4'
 
+import { CardRarity, CardVariant } from '../../../../../generated/client'
+import { TOWER_ELEMENTS } from '../../../../domain/tower/tower-slots'
 import { LEADERBOARD_SORTS } from '../../../../types/domain/leaderboard/leaderboard.domain.interface'
 
 // Miroir des types de `types/domain/leaderboard/leaderboard.domain.interface.ts`.
@@ -45,9 +47,24 @@ const combatEntrySchema = z.object({
   palier: z.number().int(),
   stage: z.string().nullable(),
   maxPalier: z.number().int(),
-  towerFloors: z.number().int(),
-  maxTowerFloors: z.number().int(),
+  towers: z.array(
+    z.object({
+      element: z.enum(TOWER_ELEMENTS),
+      highestFloor: z.number().int(),
+      totalFloors: z.number().int(),
+    }),
+  ),
   combatPower: z.number(),
+  teamCards: z.array(
+    z.object({
+      userCardId: z.string(),
+      name: z.string(),
+      imageUrl: z.string().nullable(),
+      rarity: z.enum(CardRarity),
+      variant: z.enum(CardVariant),
+      level: z.number().int(),
+    }),
+  ),
 })
 
 export const collectorsLeaderboardResponseSchema = z.object({

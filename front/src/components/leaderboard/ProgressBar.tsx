@@ -1,10 +1,9 @@
-type Variant = 'cards' | 'variants' | 'combat' | 'towers'
+type Variant = 'cards' | 'variants' | 'combat'
 
 const FILL: Record<Variant, string> = {
   cards: 'linear-gradient(90deg, #f59e0b, #ec4899)',
   variants: 'linear-gradient(90deg, #8b5cf6, #3b82f6)',
   combat: 'linear-gradient(90deg, #ef4444, #f59e0b)',
-  towers: 'linear-gradient(90deg, #0ea5e9, #14b8a6)',
 }
 
 type Props = {

@@ -1,5 +1,8 @@
 // Leaderboard domain — shapes the 3 ranking endpoints (collectors, teams, combat).
 
+import type { CardRarity, CardVariant } from '../../../../generated/client'
+import type { TowerElement } from '../../../domain/tower/tower-slots'
+
 export type LeaderboardUserMini = {
   id: string
   username: string
@@ -27,6 +30,23 @@ export type TeamEntry = {
   pullsTotal: number
 }
 
+/** Une tour d'un classé : `highestFloor` à 0 quand il n'y est jamais monté. */
+export type CombatEntryTower = {
+  element: TowerElement
+  highestFloor: number
+  totalFloors: number
+}
+
+/** Une carte de l'équipe de campagne, réduite à ce que la vignette affiche. */
+export type CombatEntryCard = {
+  userCardId: string
+  name: string
+  imageUrl: string | null
+  rarity: CardRarity
+  variant: CardVariant
+  level: number
+}
+
 export type CombatEntry = {
   rank: number
   user: LeaderboardUserMini
@@ -34,10 +54,11 @@ export type CombatEntry = {
   /** Dernier étage franchi, « 6-7 » ; null sans progression. */
   stage: string | null
   maxPalier: number
-  /** Étages franchis, les quatre tours additionnées. */
-  towerFloors: number
-  maxTowerFloors: number
+  /** Les quatre tours, toujours dans le même ordre. */
+  towers: CombatEntryTower[]
   combatPower: number
+  /** Équipe de campagne, dans l'ordre où elle est alignée. */
+  teamCards: CombatEntryCard[]
 }
 
 export type PrestigeEntry = {

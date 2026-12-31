@@ -1,3 +1,4 @@
+import type { CardElement } from '../../../../generated/client'
 import { CAMPAIGN_TEAM_KEY } from '../../../domain/combat/combat-team-keys'
 import {
   effectiveEquipmentBonuses,
@@ -7,6 +8,7 @@ import type { IocContainer } from '../../../types/application/ioc'
 import type {
   ActiveCardCounts,
   CollectorRankingRowWithLevel,
+  CombatTeamCardForDisplay,
   CombatTeamCardForPower,
   ILeaderboardRepository,
   PrestigeRankingRow,
@@ -347,16 +349,23 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     )
   }
 
-  async getTowerFloorsByUsers(userIds: string[]): Promise<Map<string, number>> {
+  async getTowerFloorsByUsers(
+    userIds: string[],
+  ): Promise<Map<string, Map<CardElement, number>>> {
     if (userIds.length === 0) {
       return new Map()
     }
-    const groups = await this.#prisma.userTowerProgress.groupBy({
-      by: ['userId'],
+    const rows = await this.#prisma.userTowerProgress.findMany({
       where: { userId: { in: userIds } },
-      _sum: { highestFloor: true },
+      select: { userId: true, element: true, highestFloor: true },
     })
-    return new Map(groups.map((g) => [g.userId, g._sum.highestFloor ?? 0]))
+    const byUser = new Map<string, Map<CardElement, number>>()
+    for (const r of rows) {
+      const floors = byUser.get(r.userId) ?? new Map<CardElement, number>()
+      floors.set(r.element, r.highestFloor)
+      byUser.set(r.userId, floors)
+    }
+    return byUser
   }
 
   computePalierForProgress(
@@ -454,5 +463,51 @@ export class LeaderboardRepository implements ILeaderboardRepository {
       byUser.set(uc.userId, list)
     }
     return byUser
+  }
+
+  /**
+   * À part de `getCombatTeamCardsByUsers`, qui note TOUS les classés : celle-ci
+   * ne sert que les lignes affichées, et garde l'ordre d'alignement.
+   */
+  async getCampaignTeamsForDisplay(
+    userIds: string[],
+  ): Promise<Map<string, CombatTeamCardForDisplay[]>> {
+    if (userIds.length === 0) {
+      return new Map()
+    }
+    const teams = await this.#prisma.userCombatTeam.findMany({
+      where: { userId: { in: userIds }, key: CAMPAIGN_TEAM_KEY },
+      select: { userId: true, userCardIds: true },
+    })
+    const userCards = await this.#prisma.userCard.findMany({
+      where: { id: { in: teams.flatMap((t) => t.userCardIds) } },
+      select: {
+        id: true,
+        level: true,
+        displayedFinish: true,
+        card: { select: { name: true, imageUrl: true, rarity: true } },
+      },
+    })
+    const byId = new Map(userCards.map((uc) => [uc.id, uc]))
+    return new Map(
+      teams.map((t) => [
+        t.userId,
+        t.userCardIds.flatMap((id) => {
+          const uc = byId.get(id)
+          return uc
+            ? [
+                {
+                  userCardId: uc.id,
+                  name: uc.card.name,
+                  imageKey: uc.card.imageUrl,
+                  rarity: uc.card.rarity,
+                  variant: uc.displayedFinish,
+                  level: uc.level,
+                },
+              ]
+            : []
+        }),
+      ]),
+    )
   }
 }

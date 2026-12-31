@@ -51,9 +51,6 @@ function tierWindow(tiers: PrestigeTier[], prestigeRank: number) {
   return { above, count }
 }
 
-/** Étages de toutes les tours réunies. */
-const MAX_TOWER_FLOORS = TOWER_ELEMENTS.length * TOWER_FLOOR_COUNT
-
 /** Une équipe notée, réduite à ce que les deux vues affichent. */
 type RankedTeam = Omit<TeamEntry, 'rank'>
 
@@ -62,17 +59,20 @@ export class LeaderboardDomain implements ILeaderboardDomain {
   readonly #userRepository: UserRepositoryInterface
   readonly #configService: ConfigServiceInterface
   readonly #redis: RedisClientInterface
+  readonly #storageClient: IocContainer['storageClient']
 
   constructor({
     leaderboardRepository,
     userRepository,
     configService,
     redisClient,
+    storageClient,
   }: IocContainer) {
     this.#leaderboardRepository = leaderboardRepository
     this.#userRepository = userRepository
     this.#configService = configService
     this.#redis = redisClient
+    this.#storageClient = storageClient
   }
 
   async getCollectorsLeaderboard(
@@ -434,10 +434,9 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       }
     }
 
-    const [progressMap, towerFloorsMap, combatCardsMap, users, baseStatsCfg] =
+    const [progressMap, combatCardsMap, users, baseStatsCfg] =
       await Promise.all([
         this.#leaderboardRepository.getCampaignProgressByUsers(candidateIds),
-        this.#leaderboardRepository.getTowerFloorsByUsers(candidateIds),
         this.#leaderboardRepository.getCombatTeamCardsByUsers(candidateIds),
         this.#userRepository.findManyByIds(candidateIds),
         this.#configService.getMany(
@@ -513,34 +512,6 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       return a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0
     })
 
-    const toEntry = (
-      s: {
-        userId: string
-        palier: number
-        stage: string | null
-        combatPower: number
-      },
-      rank: number,
-    ): CombatEntry => {
-      const u = userMap.get(s.userId)
-      return {
-        rank,
-        user: {
-          id: s.userId,
-          username: u?.username ?? errorMessage('user.unknownUsernameFallback'),
-          level: u?.level ?? 1,
-          avatar: u?.avatar ?? null,
-          prestigeRank: u?.prestigeRank ?? 0,
-        },
-        palier: s.palier,
-        stage: s.stage,
-        maxPalier,
-        towerFloors: towerFloorsMap.get(s.userId) ?? 0,
-        maxTowerFloors: MAX_TOWER_FLOORS,
-        combatPower: Math.round(s.combatPower),
-      }
-    }
-
     const tierCounts = new Map<number, number>()
     for (const s of scored) {
       tierCounts.set(s.prestigeRank, (tierCounts.get(s.prestigeRank) ?? 0) + 1)
@@ -556,18 +527,57 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       : { above: 0, count: scored.length }
     const visible = scored.slice(window.above, window.above + window.count)
 
-    const entries = visible
-      .slice(offset, offset + LEADERBOARD_PAGE_SIZE)
-      .map((s, i) => toEntry(s, window.above + offset + i + 1))
+    const shown = visible.slice(offset, offset + LEADERBOARD_PAGE_SIZE)
+    const myIndex = visible.findIndex((s) => s.userId === currentUserId)
+    // Hors de la page (ou du filtre), ma ligne part à part.
+    const mine = shown.some((s) => s.userId === currentUserId)
+      ? undefined
+      : visible[myIndex]
 
-    let currentUserEntry: CombatEntry | null = null
-    if (!entries.find((e) => e.user.id === currentUserId)) {
-      const myIndex = visible.findIndex((s) => s.userId === currentUserId)
-      const myScored = myIndex >= 0 ? visible[myIndex] : undefined
-      if (myScored) {
-        currentUserEntry = toEntry(myScored, window.above + myIndex + 1)
+    // Tours et équipes : pour les seules lignes affichées, elles n'entrent
+    // pas dans l'ordre du classement.
+    const shownIds = [...shown, ...(mine ? [mine] : [])].map((s) => s.userId)
+    const [towerFloorsMap, teamsMap] = await Promise.all([
+      this.#leaderboardRepository.getTowerFloorsByUsers(shownIds),
+      this.#leaderboardRepository.getCampaignTeamsForDisplay(shownIds),
+    ])
+
+    const toEntry = (s: (typeof scored)[number], rank: number): CombatEntry => {
+      const u = userMap.get(s.userId)
+      const floors = towerFloorsMap.get(s.userId)
+      return {
+        rank,
+        user: {
+          id: s.userId,
+          username: u?.username ?? errorMessage('user.unknownUsernameFallback'),
+          level: u?.level ?? 1,
+          avatar: u?.avatar ?? null,
+          prestigeRank: u?.prestigeRank ?? 0,
+        },
+        palier: s.palier,
+        stage: s.stage,
+        maxPalier,
+        towers: TOWER_ELEMENTS.map((element) => ({
+          element,
+          highestFloor: floors?.get(element) ?? 0,
+          totalFloors: TOWER_FLOOR_COUNT,
+        })),
+        combatPower: Math.round(s.combatPower),
+        teamCards: (teamsMap.get(s.userId) ?? []).map(
+          ({ imageKey, ...card }) => ({
+            ...card,
+            imageUrl: imageKey ? this.#storageClient.publicUrl(imageKey) : null,
+          }),
+        ),
       }
     }
+
+    const entries = shown.map((s, i) =>
+      toEntry(s, window.above + offset + i + 1),
+    )
+    const currentUserEntry = mine
+      ? toEntry(mine, window.above + myIndex + 1)
+      : null
 
     return {
       entries,
