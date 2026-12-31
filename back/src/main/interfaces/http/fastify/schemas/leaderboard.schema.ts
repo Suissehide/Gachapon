@@ -45,6 +45,8 @@ const combatEntrySchema = z.object({
   palier: z.number().int(),
   stage: z.string().nullable(),
   maxPalier: z.number().int(),
+  towerFloors: z.number().int(),
+  maxTowerFloors: z.number().int(),
   combatPower: z.number(),
 })
 

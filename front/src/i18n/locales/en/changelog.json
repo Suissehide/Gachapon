@@ -32,7 +32,8 @@
         "e15": "Card sheet: “Remove all” button for equipment",
         "e16": "Cards: clearer rarity color on the frame",
         "e17": "World map: wandering monster as a silhouette, revealed when the fight opens",
-        "e18": "Pulls: archetype shown on revealed cards"
+        "e18": "Pulls: archetype shown on revealed cards",
+        "e19": "Combat leaderboard: tower floors cleared"
       }
     },
     "v6_0": {

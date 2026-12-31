@@ -8,7 +8,7 @@ import {
   type TeamEntry,
 } from '../../constants/leaderboard.constant'
 import { currentLocale } from '../../i18n/index.ts'
-import { formatNumber, ordinal } from '../../libs/utils.ts'
+import { cn, formatNumber, ordinal } from '../../libs/utils.ts'
 import { FoilAvatar } from '../profile/arcade/FoilAvatar'
 import { Button } from '../ui/button.tsx'
 import { MedalRank } from './MedalRank'
@@ -123,6 +123,10 @@ export function YouBar(props: Props) {
             lab: t('youBar.tierLabel'),
             val: formatCampaignProgress(entry),
           },
+          {
+            lab: t('leaderRow.towersLabel'),
+            val: `${entry.towerFloors}/${entry.maxTowerFloors}`,
+          },
           { lab: t('youBar.powerLabel'), val: fmt(entry.combatPower) },
         ]
 
@@ -159,7 +163,11 @@ export function YouBar(props: Props) {
         {stats.map((s) => (
           <div
             key={s.lab}
-            className="flex flex-col items-center gap-[2px] max-sm:hidden"
+            className={cn(
+              'flex flex-col items-center gap-[2px]',
+              // Trois valeurs en Combats : il leur faut plus de place.
+              mode === 'combat' ? 'max-lg:hidden' : 'max-sm:hidden',
+            )}
           >
             <span className="font-display text-[26px] font-extrabold leading-none tabular-nums text-white">
               {s.val}

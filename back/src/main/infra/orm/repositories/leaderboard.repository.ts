@@ -347,6 +347,18 @@ export class LeaderboardRepository implements ILeaderboardRepository {
     )
   }
 
+  async getTowerFloorsByUsers(userIds: string[]): Promise<Map<string, number>> {
+    if (userIds.length === 0) {
+      return new Map()
+    }
+    const groups = await this.#prisma.userTowerProgress.groupBy({
+      by: ['userId'],
+      where: { userId: { in: userIds } },
+      _sum: { highestFloor: true },
+    })
+    return new Map(groups.map((g) => [g.userId, g._sum.highestFloor ?? 0]))
+  }
+
   computePalierForProgress(
     progress: { highestChapter: number; highestIndex: number } | null,
     stagesOrdered: { chapter: number; index: number }[],

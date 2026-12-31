@@ -32,7 +32,8 @@
         "e15": "Fiche de carte : bouton « Tout retirer » pour l’équipement",
         "e16": "Cartes : couleur de rareté plus nette sur le cadre",
         "e17": "Carte du monde : monstre errant en silhouette, révélé à l’ouverture du combat",
-        "e18": "Tirage : archétype affiché sur les cartes révélées"
+        "e18": "Tirage : archétype affiché sur les cartes révélées",
+        "e19": "Classement Combats : étages franchis dans les tours"
       }
     },
     "v6_0": {

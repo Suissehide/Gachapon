@@ -138,6 +138,8 @@ describe('Leaderboard routes', () => {
         },
         palier: expect.any(Number),
         maxPalier: expect.any(Number),
+        towerFloors: expect.any(Number),
+        maxTowerFloors: 100,
         combatPower: expect.any(Number),
       })
       expect(e.palier).toBeGreaterThanOrEqual(0)
@@ -244,6 +246,29 @@ describe('Leaderboard routes', () => {
       await postgresOrm.prisma.userCombatTeam.create({
         data: { userId: userB.id, key: 'tower:FIRE', userCardIds: [ucB.id] },
       })
+    })
+
+    it('additionne les étages franchis dans les quatre tours', async () => {
+      await app.iocContainer.postgresOrm.prisma.userTowerProgress.createMany({
+        data: [
+          { userId: campaignUserId, element: 'FIRE', highestFloor: 12 },
+          { userId: campaignUserId, element: 'WATER', highestFloor: 5 },
+        ],
+      })
+      const res = await app.inject({
+        method: 'GET',
+        url: '/leaderboard/combat',
+        headers: { cookie: cookiesA },
+      })
+      type Entry = { user: { id: string }; towerFloors: number }
+      const body = res.json() as {
+        entries: Entry[]
+        currentUserEntry: Entry | null
+      }
+      const entry =
+        body.entries.find((e) => e.user.id === campaignUserId) ??
+        body.currentUserEntry
+      expect(entry?.towerFloors).toBe(17)
     })
 
     it('un joueur avec une equipe de CAMPAGNE est classé à la puissance de grille de ses cartes', async () => {

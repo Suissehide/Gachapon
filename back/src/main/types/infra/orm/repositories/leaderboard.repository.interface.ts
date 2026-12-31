@@ -95,6 +95,8 @@ export interface ILeaderboardRepository {
   getCampaignProgressByUsers(
     userIds: string[],
   ): Promise<Map<string, { highestChapter: number; highestIndex: number }>>
+  /** Étages franchis par joueur, toutes tours additionnées. */
+  getTowerFloorsByUsers(userIds: string[]): Promise<Map<string, number>>
   computePalierForProgress(
     progress: { highestChapter: number; highestIndex: number } | null,
     stagesOrdered: { chapter: number; index: number }[],

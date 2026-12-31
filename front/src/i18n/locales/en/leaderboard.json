@@ -38,7 +38,8 @@
     "me": "you",
     "memberCount_one": "{{count}} member",
     "memberCount_other": "{{count}} members",
-    "tierReachedLabel": "TIER REACHED",
+    "tierReachedLabel": "CAMPAIGN",
+    "towersLabel": "TOWERS",
     "cardsLabel": "CARDS",
     "variantsLabel": "VARIANTS",
     "pullsLabel": "PULLS",
@@ -60,7 +61,7 @@
     "gapTiers_one": "{{gap}} tier behind {{rankOrdinal}}",
     "gapTiers_other": "{{gap}} tiers behind {{rankOrdinal}}",
     "rankOfTotal": "{{rankOrdinal}} out of {{total}}",
-    "tierLabel": "TIER",
+    "tierLabel": "CAMPAIGN",
     "powerLabel": "POWER",
     "goThere": "Go there"
   },

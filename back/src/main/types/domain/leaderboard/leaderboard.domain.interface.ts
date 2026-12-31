@@ -34,6 +34,9 @@ export type CombatEntry = {
   /** Dernier étage franchi, « 6-7 » ; null sans progression. */
   stage: string | null
   maxPalier: number
+  /** Étages franchis, les quatre tours additionnées. */
+  towerFloors: number
+  maxTowerFloors: number
   combatPower: number
 }
 

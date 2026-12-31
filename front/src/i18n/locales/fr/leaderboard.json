@@ -38,7 +38,8 @@
     "me": "moi",
     "memberCount_one": "{{count}} membre",
     "memberCount_other": "{{count}} membres",
-    "tierReachedLabel": "PALIER ATTEINT",
+    "tierReachedLabel": "CAMPAGNE",
+    "towersLabel": "TOURS",
     "cardsLabel": "CARTES",
     "variantsLabel": "VARIANTES",
     "pullsLabel": "TIRAGES",
@@ -60,7 +61,7 @@
     "gapTiers_one": "à {{gap}} palier du {{rankOrdinal}}",
     "gapTiers_other": "à {{gap}} paliers du {{rankOrdinal}}",
     "rankOfTotal": "{{rankOrdinal}} sur {{total}}",
-    "tierLabel": "PALIER",
+    "tierLabel": "CAMPAGNE",
     "powerLabel": "FORCE",
     "goThere": "Y aller"
   },

@@ -33,12 +33,22 @@ function LeaderBars({ mode, entry }: Props) {
   }
   if (mode === 'combat') {
     return (
-      <ProgressBar
-        variant="combat"
-        value={entry.maxPalier > 0 ? (entry.palier / entry.maxPalier) * 100 : 0}
-        label={t('leaderRow.tierReachedLabel')}
-        displayValue={formatCampaignProgress(entry)}
-      />
+      <div className="grid gap-x-[18px] gap-y-3 lg:grid-cols-2">
+        <ProgressBar
+          variant="combat"
+          value={
+            entry.maxPalier > 0 ? (entry.palier / entry.maxPalier) * 100 : 0
+          }
+          label={t('leaderRow.tierReachedLabel')}
+          displayValue={formatCampaignProgress(entry)}
+        />
+        <ProgressBar
+          variant="towers"
+          value={(entry.towerFloors / entry.maxTowerFloors) * 100}
+          label={t('leaderRow.towersLabel')}
+          displayValue={`${entry.towerFloors}/${entry.maxTowerFloors}`}
+        />
+      </div>
     )
   }
   return (

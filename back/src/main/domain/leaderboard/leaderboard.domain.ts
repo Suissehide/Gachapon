@@ -29,6 +29,7 @@ import {
   SET_BONUS_CONFIG_KEYS,
   setBonusesFromConfig,
 } from '../equipment/set-bonuses'
+import { TOWER_ELEMENTS, TOWER_FLOOR_COUNT } from '../tower/tower-slots'
 
 /** Une seule clé, partagée par la page Classement et par le rang de la fiche. */
 const TEAM_RANKING_CACHE_KEY = 'leaderboard:teams:ranking'
@@ -49,6 +50,9 @@ function tierWindow(tiers: PrestigeTier[], prestigeRank: number) {
   const count = tiers.find((t) => t.prestigeRank === prestigeRank)?.count ?? 0
   return { above, count }
 }
+
+/** Étages de toutes les tours réunies. */
+const MAX_TOWER_FLOORS = TOWER_ELEMENTS.length * TOWER_FLOOR_COUNT
 
 /** Une équipe notée, réduite à ce que les deux vues affichent. */
 type RankedTeam = Omit<TeamEntry, 'rank'>
@@ -430,9 +434,10 @@ export class LeaderboardDomain implements ILeaderboardDomain {
       }
     }
 
-    const [progressMap, combatCardsMap, users, baseStatsCfg] =
+    const [progressMap, towerFloorsMap, combatCardsMap, users, baseStatsCfg] =
       await Promise.all([
         this.#leaderboardRepository.getCampaignProgressByUsers(candidateIds),
+        this.#leaderboardRepository.getTowerFloorsByUsers(candidateIds),
         this.#leaderboardRepository.getCombatTeamCardsByUsers(candidateIds),
         this.#userRepository.findManyByIds(candidateIds),
         this.#configService.getMany(
@@ -530,6 +535,8 @@ export class LeaderboardDomain implements ILeaderboardDomain {
         palier: s.palier,
         stage: s.stage,
         maxPalier,
+        towerFloors: towerFloorsMap.get(s.userId) ?? 0,
+        maxTowerFloors: MAX_TOWER_FLOORS,
         combatPower: Math.round(s.combatPower),
       }
     }

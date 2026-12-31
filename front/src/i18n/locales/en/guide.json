@@ -350,7 +350,7 @@
         },
         "i3": {
           "title": "Combat",
-          "text": "Campaign progress; ties are broken by your campaign team's power."
+          "text": "Campaign progress; ties are broken by your campaign team's power. Tower floors cleared are shown next to it."
         }
       }
     },
