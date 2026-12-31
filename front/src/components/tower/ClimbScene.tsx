@@ -39,6 +39,8 @@ import {
   FACING,
   LEDGE,
   landings,
+  roofOf,
+  storeys,
   YARD,
   YARD_REACH,
 } from './climbLayout.ts'
@@ -177,8 +179,8 @@ function Tower({
   const count = floors.length
   const made = useMemo(() => {
     const design = architectureOf(theme.id)
-    const tiers = Math.ceil(count / 2)
-    const top = tiers * SPAN
+    const tiers = storeys(count)
+    const top = roofOf(count)
     const fine = tier === 'full'
     const build = (parts: () => BufferGeometry[]) =>
       modelAt(fine, () => fuse(parts()))

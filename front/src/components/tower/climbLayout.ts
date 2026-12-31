@@ -21,8 +21,8 @@ export const FIRST = 1.2
 export const STEP = 1.75
 /** Dessus d'une case, posée sur son palier. */
 const TILE = 0.13
-/** Ce que le toit ajoute au-dessus du dernier palier. */
-export const CROWN = 6.2
+/** Hauteur du toit, posé sur le dernier étage de mur. */
+export const CROWN = 6.3
 
 /** Le parvis : l'hexagone de cases que la tour occupe au sol. */
 export const YARD: Spot[] = (() => {
@@ -50,6 +50,14 @@ export const landings = (count: number): Landing[] =>
     y: FIRST + i * STEP,
   }))
 
+/**
+ * Étages de mur : un pour deux paliers. Un nombre impair de paliers laisse
+ * donc un demi-étage de mur au-dessus du dernier.
+ */
+export const storeys = (count: number): number => Math.ceil(count / 2)
+/** Pied du toit. */
+export const roofOf = (count: number): number => storeys(count) * 2 * STEP
+
 export type ClimbLayout = {
   /** Hauteur de tout le parcours, en pixels. */
   height: number
@@ -70,10 +78,10 @@ export function climbLayout(
     ? Math.max(36, width / 9.4)
     : Math.max(46, Math.min(width / 14, height / 11.6))
   const steps = landings(count)
-  const top = steps[count - 1]?.y ?? FIRST
   // Un point de la tour à l'écran : sa hauteur, et son avancée vers la caméra.
   const up = (y: number, z: number) => (y * RISE - z * TILT) * zoom
-  const above = up(top + CROWN, 0) + 70
+  // Le toit s'arrête sous les boutons du haut, sur deux lignes au téléphone.
+  const above = up(roofOf(count) + CROWN, 0) + (narrow ? 160 : 110)
   const below = Math.max(230, height * 0.32)
   const total = Math.max(height, above + below)
   const ground = total - below
