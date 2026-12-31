@@ -530,7 +530,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'TARGET' },
       effects: [
         { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 5000 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 5000 },
         { type: 'DAMAGE', defPct: 605 },
       ],
     },
@@ -546,7 +546,7 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', defPct: 375, durationMs: 5000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 40, durationMs: 5000 },
       ],
     },
   },

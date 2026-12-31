@@ -429,9 +429,9 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', maxHpPct: 28, durationMs: 4000 },
+        { type: 'SHIELD', maxHpPct: 26, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 4000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 40, durationMs: 4000 },
       ],
     },
   },
@@ -465,8 +465,8 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
-        { type: 'DAMAGE', atkPct: 135 },
-        { type: 'DOT', atkPct: 40, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 220 },
+        { type: 'DOT', atkPct: 35, durationMs: 4000 },
       ],
     },
   },
@@ -496,7 +496,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'RING', radius: 2 },
       effects: [
         { type: 'DOT', atkPct: 140, durationMs: 5000 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 5000 },
       ],
     },
   },

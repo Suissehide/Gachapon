@@ -511,7 +511,7 @@ export const PUAZIS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 235 },
-        { type: 'DAMAGE_MAX_HP', pct: 8 },
+        { type: 'DAMAGE_MAX_HP', pct: 10 },
       ],
     },
   },

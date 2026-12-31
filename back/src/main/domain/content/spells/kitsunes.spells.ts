@@ -508,8 +508,9 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 75, durationMs: 5000 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 40, durationMs: 6000 },
+        { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 6000 },
       ],
     },
   },
@@ -535,8 +536,8 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 4000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 35, durationMs: 4000 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 4000 },
       ],
     },
   },

@@ -528,10 +528,10 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       id: 'lam-031',
       cost: 100,
       startEnergy: 100,
-      shape: { type: 'CONE', length: 3 },
+      shape: { type: 'CONE', length: 4 },
       effects: [
         { type: 'STATUS', status: 'STUN', durationMs: 2000 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 45, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 40, durationMs: 6000 },
       ],
     },
   },
@@ -560,7 +560,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'LINE', length: 2 },
       effects: [
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 5000 },
         { type: 'DAMAGE', atkPct: 320, hits: 2 },
       ],
     },
@@ -577,7 +577,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       effects: [
         { type: 'PULL', cells: 2 },
         { type: 'STATUS', status: 'STUN', durationMs: 2000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 6000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 35, durationMs: 6000 },
       ],
     },
   },

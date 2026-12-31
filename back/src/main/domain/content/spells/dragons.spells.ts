@@ -423,8 +423,9 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 70, durationMs: 5000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 40, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 45, durationMs: 6000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 45, durationMs: 6000 },
+        { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
       ],
     },
   },
@@ -439,7 +440,8 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'STATUS', status: 'STUN', durationMs: 2000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 60, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 35, durationMs: 6000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 45, durationMs: 6000 },
       ],
     },
   },
@@ -453,7 +455,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'LINE', length: 3 },
       effects: [
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 45, durationMs: 5000 },
         { type: 'DAMAGE', atkPct: 225, hits: 3 },
       ],
     },
@@ -488,8 +490,8 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
         {
           type: 'STATUS',
           status: 'REFLECT',
-          pct: 95,
-          durationMs: 5000,
+          pct: 80,
+          durationMs: 6000,
           to: 'SELF',
         },
       ],
@@ -506,7 +508,7 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', maxHpPct: 45, durationMs: 5000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 40, durationMs: 5000 },
       ],
     },
   },

@@ -513,7 +513,7 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       effects: [
         { type: 'DAMAGE', atkPct: 335 },
         { type: 'DOT', casterHpPct: 4, durationMs: 4000 },
-        { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
+        { type: 'STATUS', status: 'ANTI_HEAL', pct: 70, durationMs: 4000 },
       ],
     },
   },
@@ -528,11 +528,11 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'DEAD_ALLY' },
       effects: [
         { type: 'REVIVE', hpPct: 50 },
-        { type: 'HEAL', maxHpPct: 10, to: 'ALL_ALLIES' },
+        { type: 'HEAL', maxHpPct: 20, to: 'ALL_ALLIES' },
         {
           type: 'STATUS',
           status: 'REGEN',
-          pct: 4,
+          pct: 3,
           durationMs: 5000,
           to: 'ALL_ALLIES',
         },

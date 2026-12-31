@@ -17,6 +17,7 @@ import {
   rareBricksOf,
   spellSignature,
 } from '../../main/domain/combat/grid/spell-catalog-rules'
+import { scaleSpell } from '../../main/domain/combat/grid/spell-scale'
 import { setBonusesFromConfig } from '../../main/domain/equipment/set-bonuses'
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
 import {
@@ -116,6 +117,18 @@ describe('catalogue des sorts', () => {
       )
     })
     expect(scattered.map((e) => e.code)).toEqual([])
+  })
+
+  it('ne réduit jamais l’ATQ ou la vitesse de plus de 70 %, même au dernier palier', () => {
+    const crushing = entries.filter((e) =>
+      scaleSpell(e.spell, MAX_PALIER, R, e.card?.element).effects.some(
+        (x) =>
+          x.type === 'STATUS' &&
+          (x.status === 'ATK_DOWN' || x.status === 'SPD_DOWN') &&
+          (x.pct ?? 0) > 70,
+      ),
+    )
+    expect(crushing.map((e) => e.code)).toEqual([])
   })
 
   it('met le sort des légendaires au-dessus de la bande', () => {

@@ -566,8 +566,8 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'STATUS', status: 'ATK_UP', pct: 45, durationMs: 5000 },
-        { type: 'ENERGY_GIVE', pct: 15 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 40, durationMs: 5000 },
+        { type: 'ENERGY_GIVE', pct: 25 },
       ],
     },
   },
@@ -581,9 +581,9 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'ENERGY_DRAIN', pct: 30 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 75, durationMs: 5000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 35, durationMs: 5000 },
+        { type: 'ENERGY_DRAIN', pct: 45 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 45, durationMs: 7000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 45, durationMs: 7000 },
       ],
     },
   },
@@ -598,7 +598,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'STATUS', status: 'SPD_UP', pct: 30, durationMs: 5000 },
-        { type: 'ENERGY_GIVE', pct: 15 },
+        { type: 'ENERGY_GIVE', pct: 25 },
       ],
     },
   },

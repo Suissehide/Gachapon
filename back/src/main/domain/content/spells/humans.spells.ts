@@ -612,7 +612,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
         {
           type: 'STATUS',
           status: 'REFLECT',
-          pct: 30,
+          pct: 50,
           durationMs: 4000,
           to: 'SELF',
         },

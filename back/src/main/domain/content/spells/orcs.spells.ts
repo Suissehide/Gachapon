@@ -487,10 +487,10 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
       id: 'orc-028',
       cost: 100,
       startEnergy: 100,
-      shape: { type: 'RING', radius: 2 },
+      shape: { type: 'RING', radius: 3 },
       effects: [
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 75, durationMs: 5000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 50, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 35, durationMs: 4000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 30, durationMs: 4000 },
       ],
     },
   },

@@ -507,7 +507,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       effects: [
         { type: 'PULL', cells: 2 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 3000 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 25, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 30, durationMs: 5000 },
       ],
     },
   },
@@ -534,10 +534,11 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       id: 'mor-030',
       cost: 100,
       startEnergy: 100,
-      shape: { type: 'TARGET_ADJACENT' },
+      shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'STATUS', status: 'FREEZE', durationMs: 2000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 65, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 40, durationMs: 6000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 40, durationMs: 6000 },
       ],
     },
   },
