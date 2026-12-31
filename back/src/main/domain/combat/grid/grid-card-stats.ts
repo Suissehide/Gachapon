@@ -15,20 +15,20 @@ export const GRID_STAT_REFERENCE = { hp: 560, atk: 66, def: 36 } as const
 /**
  * La rareté ne touche ni la vitesse ni la portée.
  *
- * Écart élargi le 2026-12-10 (+16 % → +38 % de la commune à la légendaire) :
- * une commune coûte 12 fois moins cher à monter et trouve ses doublons
- * d'ascension en quelques tirages, si bien qu'une commune n70 p7 valait plus
- * qu'une légendaire n30 et portait seule la campagne 10+. +38 % est le plus
- * grand écart qui garde l'invariant de survie (un Mage commun encaisse 4
- * coups d'un Mage légendaire de même niveau) sans toucher aux PV de
- * référence, donc sans re-tarifer les sorts.
+ * Épique et légendaire se détachent de la rare depuis le 2026-12-31 (1,28 →
+ * 1,45 et 1,38 → 1,75) : elles coûtent 3 à 4 fois plus cher à monter, et rien
+ * ne justifiait ce prix. Les ennemis n'ont pas été réglés à nouveau, exprès :
+ * le joueur de référence du réglage garde les anciennes valeurs
+ * (`CALIBRATION_RARITY_MULT`, `test/helpers/grid-calibration.ts`).
+ * Aucun combat n'oppose deux cartes de joueurs : un Mage commun qui n'encaisse
+ * plus que 3 coups d'un Mage légendaire ne se voit pas en jeu.
  */
 export const GRID_RARITY_MULT: Record<CardRarity, number> = {
   COMMON: 1,
   UNCOMMON: 1.09,
   RARE: 1.18,
-  EPIC: 1.28,
-  LEGENDARY: 1.38,
+  EPIC: 1.45,
+  LEGENDARY: 1.75,
 }
 
 /** Multiplicateurs de PV, ATQ, DEF, puis vitesse et portée de l'archétype. */

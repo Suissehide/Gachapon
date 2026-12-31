@@ -30,11 +30,18 @@ import {
   type Board,
   DEFAULT_BOARD,
 } from '../../main/domain/combat/grid/board'
-import type { EquippedPiece } from '../../main/domain/combat/equipped-card-stats'
+import {
+  computeEquippedCardStats,
+  type EquippedPiece,
+} from '../../main/domain/combat/equipped-card-stats'
 import {
   defaultFormation,
   seatUnits,
 } from '../../main/domain/combat/grid/formation'
+import {
+  GRID_ARCHETYPE,
+  GRID_STAT_REFERENCE,
+} from '../../main/domain/combat/grid/grid-card-stats'
 import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
 import {
   type GridUnit,
@@ -74,6 +81,35 @@ const RARITIES: readonly CardRarity[] = [
   'EPIC',
   'LEGENDARY',
 ]
+
+/**
+ * Les multiplicateurs de rareté sur lesquels les ennemis ont été réglés. Le
+ * jeu a renforcé épique et légendaire ensuite (`GRID_RARITY_MULT`), sans
+ * nouveau réglage : le joueur de référence garde ceux-ci, sinon les ennemis
+ * suivraient et le gain des cartes s'annulerait.
+ */
+const CALIBRATION_RARITY_MULT: Record<CardRarity, number> = {
+  COMMON: 1,
+  UNCOMMON: 1.09,
+  RARE: 1.18,
+  EPIC: 1.28,
+  LEGENDARY: 1.38,
+}
+
+function calibrationBase(code: string) {
+  const { rarity, archetype } = CARD_ROSTER[code]!
+  const role = GRID_ARCHETYPE[archetype]
+  const of = (key: 'hp' | 'atk' | 'def') =>
+    Math.round(
+      GRID_STAT_REFERENCE[key] * role[key] * CALIBRATION_RARITY_MULT[rarity],
+    )
+  return {
+    baseHp: of('hp'),
+    baseAtk: of('atk'),
+    baseDef: of('def'),
+    baseSpd: role.spd,
+  }
+}
 
 /** Étale trois valeurs sur `size` places : la place j prend la valeur j×3/size. */
 export function spread<T>(three: readonly T[], size: number): T[] {
@@ -124,23 +160,36 @@ export function gridReferenceTeam(
   const cells = defaultFormation(roles)
   return cards.map((card, i) => {
     const code = rosterCode(card.rarity as CardRarity, roles[i] as CardArchetype)
+    const build = {
+      level: card.level,
+      palier: Math.min(7, Math.max(1, Math.ceil(card.level / 10))),
+      finishes: [],
+      pieces: referencePieces(profile, rng) as EquippedPiece[],
+      setDefs: SET_DEFS,
+      baseStats: BASE_STATS,
+    }
     const unit = toGridUnit(
       {
+        ...build,
         id: `A${i}`,
         cell: cells[i] as GridUnit['cell'],
         code,
-        level: card.level,
-        palier: Math.min(7, Math.max(1, Math.ceil(card.level / 10))),
-        finishes: [],
-        pieces: referencePieces(profile, rng) as EquippedPiece[],
-        setDefs: SET_DEFS,
-        baseStats: BASE_STATS,
         spell: cardSpell(code).spell,
       },
       DEFAULT_GRID_RULES,
     )
+    const stats = computeEquippedCardStats({
+      ...build,
+      ...calibrationBase(code),
+    })
     const counters = i < (opts.counterCards ?? opts.size)
-    return { ...unit, element: counters ? opts.element : null }
+    return {
+      ...unit,
+      hp: Math.round(stats.hp),
+      atk: Math.round(stats.atk),
+      def: Math.round(stats.def),
+      element: counters ? opts.element : null,
+    }
   })
 }
 

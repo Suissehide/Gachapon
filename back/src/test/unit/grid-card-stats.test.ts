@@ -37,12 +37,12 @@ describe('gridBaseStats', () => {
     })
   })
 
-  it('donne 38 % de plus à une légendaire qu’à une commune, hors vitesse et portée', () => {
+  it('donne 75 % de plus à une légendaire qu’à une commune, hors vitesse et portée', () => {
     for (const archetype of CARD_ARCHETYPES) {
       const c = gridBaseStats('COMMON', archetype)
       const l = gridBaseStats('LEGENDARY', archetype)
       for (const key of ['hp', 'atk', 'def'] as const) {
-        expect(l[key] / c[key]).toBeCloseTo(1.38, 1)
+        expect(l[key] / c[key]).toBeCloseTo(1.75, 1)
       }
       expect([l.spd, l.range]).toEqual([c.spd, c.range])
     }
@@ -71,13 +71,13 @@ describe('survie à niveau égal', () => {
   const hit =
     strong.atk * defenseFactor(fragile.def, 0, DEFAULT_GRID_RULES)
 
-  it('un Mage commun encaisse 4 attaques d’un Mage légendaire', () => {
-    expect(fragile.hp / Math.round(hit)).toBeGreaterThanOrEqual(4)
+  it('un Mage commun encaisse 3 attaques d’un Mage légendaire', () => {
+    expect(fragile.hp / Math.round(hit)).toBeGreaterThanOrEqual(3)
   })
 
-  it('et 3 quand celui-ci a l’avantage élémentaire', () => {
+  it('et 2 quand celui-ci a l’avantage élémentaire', () => {
     const boosted = Math.round(hit * DEFAULT_GRID_RULES.elementAdvantageMult)
-    expect(fragile.hp / boosted).toBeGreaterThanOrEqual(3)
+    expect(fragile.hp / boosted).toBeGreaterThanOrEqual(2)
   })
 })
 
