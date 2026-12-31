@@ -185,6 +185,39 @@ describe('sauter et échanger', () => {
     expect(ofType(log, 'DISPLACE')).toHaveLength(0)
   })
 
+  describe('finishBelowPct : achever avant de sauter', () => {
+    // B0 est tout près, B1 au fond ; un sort part toutes les cinq attaques.
+    const castTargets = (hp: number, shape: Shape) =>
+      ofType(
+        simulateGridBattle(
+          battle(
+            [
+              unit('A0', -1, 0, {
+                spell: spell(shape, [{ type: 'LEAP' }, HIT], { startEnergy: 0 }),
+              }),
+            ],
+            [dummy('B0', 1, 0, { hp }), dummy('B1', 3, 0, { hp: BIG })],
+            { rules: { timeoutMs: 9000 } },
+          ),
+        ).log,
+        'CAST',
+      )[0]?.targetIds
+
+    const FINISH: Shape = { type: 'FARTHEST_ENEMY', finishBelowPct: 50 }
+
+    it('reste sur sa cible passée sous le seuil', () => {
+      expect(castTargets(900, FINISH)).toEqual(['B0'])
+    })
+
+    it('saute au plus loin tant que sa cible est au-dessus', () => {
+      expect(castTargets(BIG, FINISH)).toEqual(['B1'])
+    })
+
+    it('sans seuil, l’abandonne même entamée', () => {
+      expect(castTargets(900, { type: 'FARTHEST_ENEMY' })).toEqual(['B1'])
+    })
+  })
+
   it('un bond d’ouverture attend sur place, puis pose l’unité sur l’ennemi le plus loin', () => {
     const { log } = simulateGridBattle(
       battle(

@@ -94,8 +94,13 @@ const SHAPES: Record<Shape['type'], (shape: Shape, l: SpellLocale) => string> =
             `Hits enemies within ${cells(s.radius, l)} of the caster.`,
           )[l]
         : '',
-    FARTHEST_ENEMY: (_s, l) =>
-      t('Vise l’ennemi le plus éloigné.', 'Targets the farthest enemy.')[l],
+    FARTHEST_ENEMY: (s, l) =>
+      s.type === 'FARTHEST_ENEMY' && s.finishBelowPct
+        ? t(
+            `Vise sa cible actuelle si elle a moins de ${pct(s.finishBelowPct, l)} de PV, sinon l’ennemi le plus éloigné.`,
+            `Targets its current target if it is below ${pct(s.finishBelowPct, l)} HP, otherwise the farthest enemy.`,
+          )[l]
+        : t('Vise l’ennemi le plus éloigné.', 'Targets the farthest enemy.')[l],
     WEAKEST_ENEMY: (_s, l) =>
       t('Vise l’ennemi le plus blessé.', 'Targets the most wounded enemy.')[l],
     ALL_ENEMIES: (_s, l) =>

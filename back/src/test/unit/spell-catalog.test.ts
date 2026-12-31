@@ -112,6 +112,24 @@ describe('catalogue des sorts', () => {
     }
   })
 
+  it('fait achever leur cible aux cartes qui sautent au plus loin', () => {
+    const leapers = entries.filter(
+      (e) =>
+        e.spell.shape.type === 'FARTHEST_ENEMY' &&
+        e.spell.effects.some((effect) => effect.type === 'LEAP'),
+    )
+    expect(leapers.length).toBeGreaterThan(0)
+    for (const e of leapers) {
+      expect(e.spell.shape).toEqual({
+        type: 'FARTHEST_ENEMY',
+        finishBelowPct: 50,
+      })
+      expect(describeSpell(e.spell, 'fr').join(' ')).toContain(
+        'Vise sa cible actuelle si elle a moins de 50 % de PV, sinon l’ennemi le plus éloigné.',
+      )
+    }
+  })
+
   it('couvre les 602 cartes du jeu', () => {
     expect(Object.keys(CARD_SPELLS).sort()).toEqual(
       Object.keys(CARD_ROSTER).sort(),

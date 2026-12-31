@@ -177,7 +177,7 @@ const WITNESSES: Record<CardArchetype, Entrant> = {
       id: 'ref-assassin',
       cost: 100,
       startEnergy: 50,
-      shape: { type: 'FARTHEST_ENEMY' },
+      shape: { type: 'FARTHEST_ENEMY', finishBelowPct: 50 },
       effects: [{ type: 'LEAP' }, { type: 'DAMAGE', atkPct: 100 }],
     },
   },

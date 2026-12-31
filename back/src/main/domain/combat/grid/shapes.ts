@@ -81,11 +81,13 @@ const RESOLVERS: {
     )
     return { targets, cells, aimed: false }
   },
-  FARTHEST_ENEMY: ({ sim, caster, enemies }) =>
-    single(
-      lowest(enemies, (e) => -hexDistance(caster.cell, e.cell)),
-      sim.rng,
-    ),
+  FARTHEST_ENEMY: ({ sim, caster, target, enemies }, { finishBelowPct }) =>
+    target && hpShare(target) * 100 < (finishBelowPct ?? 0)
+      ? { targets: [target], aimed: true }
+      : single(
+          lowest(enemies, (e) => -hexDistance(caster.cell, e.cell)),
+          sim.rng,
+        ),
   WEAKEST_ENEMY: ({ sim, enemies }) =>
     single(lowest(enemies, hpShare), sim.rng),
   ALL_ENEMIES: ({ enemies }) => ({ targets: enemies, aimed: false }),

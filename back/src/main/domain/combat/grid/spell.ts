@@ -28,7 +28,6 @@ export type Shape =
       type:
         | 'TARGET'
         | 'TARGET_ADJACENT'
-        | 'FARTHEST_ENEMY'
         | 'WEAKEST_ENEMY'
         | 'ALL_ENEMIES'
         | 'LOWEST_ALLY'
@@ -39,6 +38,11 @@ export type Shape =
         /** L'allié marqué boss : la forme des totems. */
         | 'ALLY_BOSS'
     }
+  /**
+   * `finishBelowPct` : la cible en cours, à portée et sous cette part de ses PV
+   * max, passe avant l'ennemi le plus loin.
+   */
+  | { type: 'FARTHEST_ENEMY'; finishBelowPct?: number }
   | { type: 'LINE'; length: number }
   | { type: 'CONE'; length: number }
   | { type: 'RING'; radius: number }
@@ -244,6 +248,12 @@ const isStatus = (status: string): boolean =>
 function shapeProblem(shape: Shape, range: number): string | null {
   if (!SHAPE_TYPES.has(shape.type)) {
     return 'forme inconnue'
+  }
+  if (shape.type === 'FARTHEST_ENEMY') {
+    return shape.finishBelowPct === undefined ||
+      intIn(shape.finishBelowPct, 1, 100)
+      ? null
+      : 'seuil d’achèvement invalide'
   }
   if (shape.type === 'RING') {
     return intIn(shape.radius, 1, MAX_REACH) ? null : 'rayon invalide'

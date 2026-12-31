@@ -1,3 +1,4 @@
+import type { Spell } from '../../combat/grid/spell'
 import { ANGELS_SPELLS } from './angels.spells'
 import type { CardSpell } from './card-spell'
 import { CENTAURS_SPELLS } from './centaurs.spells'
@@ -18,8 +19,8 @@ import { PUAZIS_SPELLS } from './puazis.spells'
 import { TABAXIS_SPELLS } from './tabaxis.spells'
 import { UNDEADS_SPELLS } from './undeads.spells'
 
-/** Le sort de chaque carte, par code (`HUM-037`). Un fichier par famille. */
-export const CARD_SPELLS: Readonly<Record<string, CardSpell>> = {
+/** Les fiches telles qu'écrites, un fichier par famille. */
+const WRITTEN: Readonly<Record<string, CardSpell>> = {
   ...HUMANS_SPELLS,
   ...UNDEADS_SPELLS,
   ...TABAXIS_SPELLS,
@@ -39,6 +40,31 @@ export const CARD_SPELLS: Readonly<Record<string, CardSpell>> = {
   ...CENTAURS_SPELLS,
   ...ANGELS_SPELLS,
 }
+
+const FINISH_BELOW_PCT = 50
+
+/**
+ * Une carte qui saute sur l'ennemi le plus loin achève d'abord sa cible en
+ * cours. Sans cela, 4 sorts sur 5 abandonnaient un ennemi entamé et ces
+ * Assassins ne tuaient personne. Les monstres gardent le saut simple : leurs
+ * combats sont réglés avec lui.
+ */
+function finishing(spell: Spell): Spell {
+  const { shape, effects } = spell
+  return shape.type === 'FARTHEST_ENEMY' &&
+    effects.some((e) => e.type === 'LEAP')
+    ? { ...spell, shape: { ...shape, finishBelowPct: FINISH_BELOW_PCT } }
+    : spell
+}
+
+/** Le sort de chaque carte, par code (`HUM-037`). */
+export const CARD_SPELLS: Readonly<Record<string, CardSpell>> =
+  Object.fromEntries(
+    Object.entries(WRITTEN).map(([code, card]) => [
+      code,
+      { ...card, spell: finishing(card.spell) },
+    ]),
+  )
 
 export function cardSpell(code: string): CardSpell {
   const found = CARD_SPELLS[code]
