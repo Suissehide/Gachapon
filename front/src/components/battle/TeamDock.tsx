@@ -63,9 +63,11 @@ export function TeamDock({
           style={{ height: reservedHeight }}
         />
       )}
+      {/* Sous les menus du téléphone (z-40) : monté après eux dans la page, il
+          passerait devant à niveau égal. */}
       <div
         ref={barRef}
-        className="pointer-events-none fixed inset-x-0 bottom-[var(--tabbar-h)] z-40 px-4 pt-3 pb-[calc(1rem+var(--dock-lift)-var(--tabbar-h))]"
+        className="pointer-events-none fixed inset-x-0 bottom-[var(--tabbar-h)] z-30 px-4 pt-3 pb-[calc(1rem+var(--dock-lift)-var(--tabbar-h))]"
         style={{
           background: floating
             ? undefined
