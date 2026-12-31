@@ -10,6 +10,28 @@
     "fixed": "Fixed"
   },
   "releases": {
+    "v6_1": {
+      "title": "Make Way for Legends",
+      "date": "December 2026",
+      "summary": "Much stronger epics and legendaries, new phone navigation.",
+      "entries": {
+        "e1": "Epics: HP, ATK and DEF +23% over a rare (was +8%)",
+        "e2": "Legendaries: HP, ATK and DEF +48% over a rare (was +17%)",
+        "e3": "26 legendary and 56 epic spells reworked, ready as soon as the fight starts",
+        "e4": "Epic and legendary spells: effective from low levels, mostly % effects",
+        "e5": "Multiple battle: animated brawl, loot revealed at the end, click to skip",
+        "e6": "Phone: tab bar at the bottom, Play in the center",
+        "e7": "Phone: filters in a panel, more compact team, equipment, orders and battle setup",
+        "e8": "Skills: tree in tiles, next level price and “MAX” shown",
+        "e9": "Skills: details on hover, click = +1 point, right click = −1 point",
+        "e10": "Recommended gear: before → after for each piece, keep it or skip it",
+        "e11": "My equipment: substat filter",
+        "e12": "Card sheet: “Remove all” button for equipment",
+        "e13": "Cards: clearer rarity color on the frame",
+        "e14": "World map: wandering monster as a silhouette, revealed when the fight opens",
+        "e15": "Pulls: archetype shown on revealed cards"
+      }
+    },
     "v6_0": {
       "title": "The Grand Stage",
       "date": "December 2026",

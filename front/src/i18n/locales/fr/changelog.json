@@ -10,6 +10,28 @@
     "fixed": "Corrigé"
   },
   "releases": {
+    "v6_1": {
+      "title": "Place aux légendes",
+      "date": "Décembre 2026",
+      "summary": "Épiques et légendaires nettement plus fortes, nouvelle navigation au téléphone.",
+      "entries": {
+        "e1": "Épiques : PV, ATQ et DEF +23 % par rapport à une rare (avant +8 %)",
+        "e2": "Légendaires : PV, ATQ et DEF +48 % par rapport à une rare (avant +17 %)",
+        "e3": "26 sorts de légendaires et 56 sorts d’épiques refaits, prêts dès le début du combat",
+        "e4": "Sorts d’épiques et de légendaires : efficaces dès les bas niveaux, effets surtout en %",
+        "e5": "Combat multiple : bagarre animée, butin révélé à la fin, clic pour passer",
+        "e6": "Téléphone : barre d’onglets en bas, Jouer au centre",
+        "e7": "Téléphone : filtres en panneau, équipe, équipement, commandes et préparation de combat plus compacts",
+        "e8": "Compétences : arbre en tuiles, prix du prochain niveau et « MAX » visibles",
+        "e9": "Compétences : fiche au survol, clic = +1 point, clic droit = −1 point",
+        "e10": "Équipement conseillé : avant → après pour chaque pièce, à garder ou à écarter",
+        "e11": "Mon équipement : filtre par sous-stats",
+        "e12": "Fiche de carte : bouton « Tout retirer » pour l’équipement",
+        "e13": "Cartes : couleur de rareté plus nette sur le cadre",
+        "e14": "Carte du monde : monstre errant en silhouette, révélé à l’ouverture du combat",
+        "e15": "Tirage : archétype affiché sur les cartes révélées"
+      }
+    },
     "v6_0": {
       "title": "Le Grand Décor",
       "date": "Décembre 2026",

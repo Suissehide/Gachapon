@@ -110,7 +110,7 @@
         "i2": "<pill>BRILLANTE</pill> plus rare, avec un éclat animé.",
         "i3": "<pill>HOLOGRAPHIQUE</pill> la plus rare des trois, avec un reflet arc-en-ciel."
       },
-      "outro": "Plus la rareté est haute, plus les variantes sortent souvent : une légendaire a plus de chances d'être holographique qu'une rare. Une variante est un <strong>vernis</strong> de la carte, pas une carte à part : la tirer ajoute un exemplaire à ta pile et débloque ce vernis. Chaque vernis débloqué renforce la carte (×1,08 pour le brillant, ×1,15 pour l'holographique, cumulables), et tu choisis celui qui s'affiche. En combat, la rareté fixe la base des stats : à archétype et niveau égaux, une légendaire a 38 % de stats en plus qu'une commune."
+      "outro": "Plus la rareté est haute, plus les variantes sortent souvent : une légendaire a plus de chances d'être holographique qu'une rare. Une variante est un <strong>vernis</strong> de la carte, pas une carte à part : la tirer ajoute un exemplaire à ta pile et débloque ce vernis. Chaque vernis débloqué renforce la carte (×1,08 pour le brillant, ×1,15 pour l'holographique, cumulables), et tu choisis celui qui s'affiche. En combat, la rareté fixe la base des stats : à archétype et niveau égaux, une légendaire a 75 % de PV, d'ATQ et de DEF en plus qu'une commune. Le sort des épiques et des légendaires est en plus prêt dès le début du combat."
     },
     "piete": {
       "intro": "La pitié garantit une légendaire au bout d'un certain nombre de tirages. Un compteur avance à chaque tirage qui n'en donne pas.",
