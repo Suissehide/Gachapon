@@ -95,7 +95,12 @@
       "17": "Eclipse",
       "18": "Sanctum",
       "19": "Necropolis",
-      "20": "Throne of Chaos"
+      "20": "Throne of Chaos",
+      "21": "Forge of the Titans",
+      "22": "Sunken Harbor",
+      "23": "High Canopy",
+      "24": "Pillars of the World",
+      "25": "Eye of Chaos"
     },
     "chapterFallback": "Chapter {{n}}",
     "loading": "Loading the campaign…",

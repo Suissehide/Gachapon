@@ -24,22 +24,22 @@ export type { TowerElement }
 /**
  * Échelle du BUTIN par étage, indépendante de la difficulté : l'économie
  * (packs d'énergie, marché, courbe d'XP) ne bouge pas quand un étage est
- * rééquilibré. Les étages 11 à 20 restent au niveau du 10 : ils paient en
+ * rééquilibré. Les étages 11 à 25 restent au niveau du 10 : ils paient en
  * raretés (RARITY_WEIGHTS), pas en or, poussière ou XP.
  */
 const LOOT_SCALE = [
   1, 2.2, 4, 6.2, 8.6, 11, 13, 14.6, 15.9, 16.9, 16.9, 16.9, 16.9, 16.9, 16.9,
-  16.9, 16.9, 16.9, 16.9, 16.9,
+  16.9, 16.9, 16.9, 16.9, 16.9, 16.9, 16.9, 16.9, 16.9, 16.9,
 ] as const
 
 // Poussière de farm par étage : ~1,25× celle du niveau de campagne de même
 // puissance ennemie (ancienne formule) — l'étage 7 vaut la campagne 18-3, le 10
-// la 19-9 —, puis +2 par étage jusqu'à 165 au 20. Plafond de fait : le
+// la 19-9 —, puis +2 par étage jusqu'à 165 au 20, +1 ensuite. Plafond de fait : le
 // meilleur farm doit rester sous le prix au point des packs d'énergie
 // (energy-pack-pricing.test.ts), qui lit aussi les tours.
 const FARM_DUST = [
   10, 19, 29, 39, 51, 75, 129, 134, 141, 145, 147, 149, 151, 153, 155, 157, 159,
-  161, 163, 165,
+  161, 163, 165, 166, 167, 168, 169, 170,
 ] as const
 
 // Garde-fou : floor doit rester dans 1..TOWER_FLOOR_COUNT, sinon la lecture
@@ -100,6 +100,11 @@ const RARITY_WEIGHTS: Record<number, Record<string, number>> = {
   18: { RARE: 31, EPIC: 66.8, LEGENDARY: 2.2 },
   19: { RARE: 29, EPIC: 68.7, LEGENDARY: 2.3 },
   20: { RARE: 27, EPIC: 70.5, LEGENDARY: 2.5 },
+  21: { RARE: 25, EPIC: 72.3, LEGENDARY: 2.7 },
+  22: { RARE: 23, EPIC: 74.2, LEGENDARY: 2.8 },
+  23: { RARE: 21, EPIC: 76, LEGENDARY: 3 },
+  24: { RARE: 19, EPIC: 77.8, LEGENDARY: 3.2 },
+  25: { RARE: 17, EPIC: 79.7, LEGENDARY: 3.3 },
 }
 
 export function towerFloorLoot(floor: number) {
@@ -129,18 +134,19 @@ export function towerFloorLoot(floor: number) {
   }
 }
 
-// Étages d'origine : leurs `order` (0..39, tour par tour) ne bougent pas ;
-// ceux de fin de jeu sont numérotés après.
-const ORIGINAL_FLOOR_COUNT = 10
+/**
+ * Dernier étage de chaque ajout. Les `order` déjà en base ne bougent pas : un
+ * ajout numérote ses étages, tour par tour, après tous ceux d'avant.
+ */
+const FLOOR_BATCHES = [10, 20, 25] as const
 
 function floorOrder(elementIndex: number, index: number): number {
-  return index <= ORIGINAL_FLOOR_COUNT
-    ? elementIndex * ORIGINAL_FLOOR_COUNT + index - 1
-    : TOWER_ELEMENTS.length * ORIGINAL_FLOOR_COUNT +
-        elementIndex * (TOWER_FLOOR_COUNT - ORIGINAL_FLOOR_COUNT) +
-        index -
-        ORIGINAL_FLOOR_COUNT -
-        1
+  const batch = FLOOR_BATCHES.findIndex((last) => index <= last)
+  const before = FLOOR_BATCHES[batch - 1] ?? 0
+  const size = (FLOOR_BATCHES[batch] ?? TOWER_FLOOR_COUNT) - before
+  return (
+    TOWER_ELEMENTS.length * before + elementIndex * size + index - before - 1
+  )
 }
 
 export function buildTowerFloors() {

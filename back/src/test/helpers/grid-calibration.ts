@@ -17,6 +17,7 @@ import {
   referencePieces,
   SET_DEFS,
   TOWER_COUNTER_CARDS,
+  ENDGAME_TOWER_FLOORS,
   towerFloorProfile,
 } from '../../../prisma/seed/balance-calibration'
 import {
@@ -50,6 +51,7 @@ import {
 import { toGridUnit } from '../../main/domain/combat/grid/grid-unit-builder'
 import {
   LEGACY_CHAPTERS,
+  PRESTIGE_CHAPTER,
   STAGES_PER_CHAPTER,
 } from '../../main/domain/content/campaign.definitions'
 import { CARD_ROSTER } from '../../main/domain/content/card-roster'
@@ -175,21 +177,27 @@ export function gridReferenceTeam(
         id: `A${i}`,
         cell: cells[i] as GridUnit['cell'],
         code,
-        spell: CALIBRATION_SPELLS[code] ?? cardSpell(code).spell,
+        spell:
+          (profile.reinforced ? undefined : CALIBRATION_SPELLS[code]) ??
+          cardSpell(code).spell,
       },
       DEFAULT_GRID_RULES,
     )
+    const counters = i < (opts.counterCards ?? opts.size)
+    const element = counters ? opts.element : null
+    if (profile.reinforced) {
+      return { ...unit, element }
+    }
     const stats = computeEquippedCardStats({
       ...build,
       ...calibrationBase(code),
     })
-    const counters = i < (opts.counterCards ?? opts.size)
     return {
       ...unit,
       hp: Math.round(stats.hp),
       atk: Math.round(stats.atk),
       def: Math.round(stats.def),
-      element: counters ? opts.element : null,
+      element,
     }
   })
 }
@@ -367,7 +375,9 @@ function outcome(
 
 /** Le joueur d'un niveau, et celui de la fin du contenu d'origine au-delà. */
 const campaignProfiles = (chapter: number, index: number) =>
-  chapter > LEGACY_CHAPTERS
+  chapter > PRESTIGE_CHAPTER
+    ? [campaignProfile(chapter, index)]
+    : chapter > LEGACY_CHAPTERS
     ? [
         campaignProfile(LEGACY_CHAPTERS, STAGES_PER_CHAPTER),
         campaignProfile(chapter, index),
@@ -376,7 +386,9 @@ const campaignProfiles = (chapter: number, index: number) =>
 
 const ORIGINAL_TOWER_FLOORS = 10
 const towerProfiles = (floor: number) =>
-  floor > ORIGINAL_TOWER_FLOORS
+  floor > ENDGAME_TOWER_FLOORS
+    ? [towerFloorProfile(floor)]
+    : floor > ORIGINAL_TOWER_FLOORS
     ? [towerFloorProfile(ORIGINAL_TOWER_FLOORS), towerFloorProfile(floor)]
     : [towerFloorProfile(floor)]
 

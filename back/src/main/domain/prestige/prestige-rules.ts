@@ -1,6 +1,6 @@
 import { isStageCleared } from '../campaign/campaign.domain'
 import {
-  CHAPTER_COUNT,
+  PRESTIGE_CHAPTER,
   STAGES_PER_CHAPTER,
 } from '../content/campaign.definitions'
 
@@ -29,7 +29,7 @@ export function prestigeBlocker(
   if (!input.freeToken && input.level < input.levelCap) {
     return 'LEVEL'
   }
-  const lastStage = { chapter: CHAPTER_COUNT, index: STAGES_PER_CHAPTER }
+  const lastStage = { chapter: PRESTIGE_CHAPTER, index: STAGES_PER_CHAPTER }
   if (
     !input.freeToken &&
     (!input.campaign || !isStageCleared(lastStage, input.campaign))

@@ -22,6 +22,7 @@ import {
   CHAPTER_COUNT,
   curvePosition,
   LEGACY_CHAPTERS,
+  PRESTIGE_CHAPTER,
   REFERENCE_CHAPTERS,
   STAGES_PER_CHAPTER,
 } from '../../src/main/domain/content/campaign.definitions'
@@ -205,6 +206,11 @@ export interface ReferenceProfile {
    * la campagne, où le joueur améliore ses pièces une à une.
    */
   pieces?: readonly { rarity: CardRarity; level: number }[]
+  /**
+   * Cartes prises telles que le jeu les sert aujourd'hui (multiplicateurs de
+   * rareté et sorts renforcés), au lieu de celles du réglage d'origine.
+   */
+  reinforced?: boolean
   /** Taux de victoire visé pour ce profil. */
   target: number
 }
@@ -221,6 +227,9 @@ export interface ProfilePiece {
 
 /** Les trois cartes d'un profil, quelle que soit la façon dont il les décrit. */
 export function profileCards(profile: ReferenceProfile): ProfileCard[] {
+  if (profile.cards && profile.cards.length > 3) {
+    return [...profile.cards]
+  }
   return [0, 1, 2].map(
     (idx) =>
       profile.cards?.[idx] ?? {
@@ -331,6 +340,8 @@ export function referencePieces(profile: ReferenceProfile, rng: () => number) {
  */
 /** Le sommet d'origine des tours, d'où part le chemin de fin de jeu. */
 const ORIGINAL_TOWER_FLOORS = 10
+/** Fin du chemin de fin de jeu ; au-delà, l'équipe de `SUMMIT_TEAMS`. */
+export const ENDGAME_TOWER_FLOORS = 20
 
 const TOWER_FLOOR_TARGETS: Record<number, number> = {
   1: 0.8,
@@ -353,6 +364,11 @@ const TOWER_FLOOR_TARGETS: Record<number, number> = {
   18: 0.4,
   19: 0.4,
   20: 0.4,
+  21: 0.4,
+  22: 0.4,
+  23: 0.4,
+  24: 0.4,
+  25: 0.4,
 }
 
 /**
@@ -380,6 +396,10 @@ export function towerFloorProfile(floor: number): ReferenceProfile {
       `Aucune cible pour l'étage de tour ${floor} (attendu 1..${TOWER_FLOOR_COUNT})`,
     )
   }
+  if (floor > ENDGAME_TOWER_FLOORS) {
+    const floors = TOWER_FLOOR_COUNT - ENDGAME_TOWER_FLOORS
+    return summitProfile((floor - ENDGAME_TOWER_FLOORS) / floors, target)
+  }
   // Fin de jeu : le grimpeur de l'étage 10 avance d'au moins une étape du
   // chemin de fin de jeu par étage, à cible constante — chaque étage est un
   // cran plus dur que le précédent pour le même joueur — et l'a parcouru en
@@ -387,7 +407,7 @@ export function towerFloorProfile(floor: number): ReferenceProfile {
   if (floor > ORIGINAL_TOWER_FLOORS) {
     const depart = towerFloorProfile(ORIGINAL_TOWER_FLOORS)
     const etapes = endgameSteps(depart).length
-    const fins = TOWER_FLOOR_COUNT - ORIGINAL_TOWER_FLOORS
+    const fins = ENDGAME_TOWER_FLOORS - ORIGINAL_TOWER_FLOORS
     return endgameProfileAt(
       depart,
       Math.round(((floor - ORIGINAL_TOWER_FLOORS) * etapes) / fins),
@@ -521,12 +541,17 @@ export function campaignProfile(
     index === STAGES_PER_CHAPTER
       ? CAMPAIGN_TARGETS.boss
       : CAMPAIGN_TARGETS.normal
+  if (chapter > PRESTIGE_CHAPTER) {
+    const stages = (CHAPTER_COUNT - PRESTIGE_CHAPTER) * STAGES_PER_CHAPTER
+    const s = (chapter - PRESTIGE_CHAPTER - 1) * STAGES_PER_CHAPTER + index
+    return summitProfile(s / stages, target)
+  }
   // Fin de jeu : le joueur qui a battu 15-10 avance sur le chemin de fin de
   // jeu au fil des 50 étages, et l'a parcouru en entier au boss 20-10.
   if (chapter > LEGACY_CHAPTERS) {
     const depart = campaignProfile(LEGACY_CHAPTERS, STAGES_PER_CHAPTER)
     const etapes = endgameSteps(depart).length
-    const fins = (CHAPTER_COUNT - LEGACY_CHAPTERS) * STAGES_PER_CHAPTER
+    const fins = (PRESTIGE_CHAPTER - LEGACY_CHAPTERS) * STAGES_PER_CHAPTER
     const s = (chapter - LEGACY_CHAPTERS - 1) * STAGES_PER_CHAPTER + index
     return endgameProfileAt(depart, Math.round((s * etapes) / fins), target)
   }
@@ -544,6 +569,38 @@ export function campaignProfile(
     ...gearTier(refChapter),
     pieces: campaignPieces(refChapter, refIndex),
     campaignSlotRarity: campaignSlotRarityAt(refChapter),
+    target,
+  }
+}
+
+/**
+ * L'équipe du dernier joueur, chapitres et étages 21 à 25 : cinq cartes niveau 70 et sept
+ * pièces légendaires n12. Une carte monte d'une rareté à la fois, de quatre
+ * rares et une épique (21-1) à trois épiques et deux légendaires (25-10).
+ * Ordre des rôles : combattant, mage, soutien, tank, tireur.
+ */
+const SUMMIT_TEAMS: readonly (readonly CardRarity[])[] = [
+  ['EPIC', 'RARE', 'RARE', 'RARE', 'RARE'],
+  ['EPIC', 'EPIC', 'RARE', 'RARE', 'RARE'],
+  ['EPIC', 'EPIC', 'EPIC', 'RARE', 'RARE'],
+  ['EPIC', 'EPIC', 'EPIC', 'EPIC', 'RARE'],
+  ['EPIC', 'EPIC', 'EPIC', 'EPIC', 'EPIC'],
+  ['LEGENDARY', 'EPIC', 'EPIC', 'EPIC', 'EPIC'],
+  ['LEGENDARY', 'LEGENDARY', 'EPIC', 'EPIC', 'EPIC'],
+]
+
+/** `progress` : 1 au dernier combat. */
+function summitProfile(progress: number, target: number): ReferenceProfile {
+  // L'epsilon protège les rangs entiers de l'arrondi des divisions.
+  const rank = Math.floor(progress * (SUMMIT_TEAMS.length - 1) + 1e-9)
+  const team = SUMMIT_TEAMS[rank] ?? []
+  return {
+    level: 70,
+    cards: team.map((rarity) => ({ rarity, level: 70 })),
+    equipRarity: 'LEGENDARY',
+    equipLevel: EQUIP_MAX_LEVEL,
+    gearCount: 7,
+    reinforced: true,
     target,
   }
 }

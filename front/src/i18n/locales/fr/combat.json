@@ -95,7 +95,12 @@
       "17": "Éclipse",
       "18": "Sanctuaire",
       "19": "Nécropole",
-      "20": "Trône du Chaos"
+      "20": "Trône du Chaos",
+      "21": "Forge des Titans",
+      "22": "Port englouti",
+      "23": "Haute Canopée",
+      "24": "Colonnes du Monde",
+      "25": "Œil du Chaos"
     },
     "chapterFallback": "Chapitre {{n}}",
     "loading": "Chargement de la campagne…",

@@ -166,7 +166,7 @@ function ownerMaterial(chapter?: number, monument = false) {
   })
 }
 /** Écart de gris entre deux chapitres (aussi dans render.mjs). */
-const OWNER_STEP = 12
+const OWNER_STEP = 10
 
 /** Une feuille de papier ancien, répétable. */
 function drawPaper(canvas: HTMLCanvasElement) {

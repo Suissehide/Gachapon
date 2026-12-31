@@ -21,7 +21,7 @@ export const TOWER_ELEMENTS = [
 export type TowerElement = (typeof TOWER_ELEMENTS)[number]
 
 /** Nombre d'étages par tour (§6 design spec, étages 11-20 de fin de jeu). */
-export const TOWER_FLOOR_COUNT = 20
+export const TOWER_FLOOR_COUNT = 25
 
 /**
  * Tour = slot (une tour alimente un slot, tous sets confondus — §6/§8 design

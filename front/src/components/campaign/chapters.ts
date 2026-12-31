@@ -7,7 +7,7 @@ import i18n from '../../i18n/index.ts'
 
 const CHAPTER_HUES = [
   95, 140, 16, 200, 285, 8, 205, 220, 80, 38, 30, 210, 255, 45, 300, 265, 340,
-  330, 270, 42,
+  330, 270, 42, 18, 190, 130, 34, 235,
 ]
 
 /** Nom et teinte d'un chapitre ; au-delà de la liste, une teinte stable. */

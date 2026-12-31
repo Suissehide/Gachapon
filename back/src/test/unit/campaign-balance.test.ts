@@ -18,6 +18,7 @@ import {
   difficultyMult,
   LEGACY_CHAPTERS,
   lootTableNormal,
+  PRESTIGE_CHAPTER,
   STAGES_PER_CHAPTER,
 } from '../../main/domain/content/campaign.definitions'
 
@@ -242,9 +243,9 @@ describe('boss de chapitre', () => {
     const sprites = [...BOSS_SPRITE_BY_CHAPTER]
     expect(sprites).toHaveLength(CHAPTER_COUNT)
     // Distincts sur la campagne d'origine ; les chapitres de fin de jeu
-    // reprennent les boss des cinq premiers.
+    // reprennent les boss des dix premiers.
     expect(new Set(sprites.slice(0, LEGACY_CHAPTERS)).size).toBe(LEGACY_CHAPTERS)
-    expect(sprites.slice(LEGACY_CHAPTERS)).toEqual([1, 2, 3, 4, 5])
+    expect(sprites.slice(LEGACY_CHAPTERS)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 14, 15])
     for (const numero of sprites) {
       expect(numero).toBeGreaterThanOrEqual(1)
       expect(numero).toBeLessThanOrEqual(19)
@@ -271,7 +272,7 @@ describe('joueur de référence et butin de la campagne', () => {
   })
 })
 
-describe('fin de jeu — chapitres 16 à 20', () => {
+describe('fin de jeu — chapitres 16 à 25', () => {
   const nouveaux = Array.from(
     { length: (CHAPTER_COUNT - LEGACY_CHAPTERS) * STAGES_PER_CHAPTER },
     (_, k) => LEGACY_STAGES + 1 + k,
@@ -281,14 +282,15 @@ describe('fin de jeu — chapitres 16 à 20', () => {
     return i === STAGES_PER_CHAPTER ? bossLoot(c) : lootTableNormal(c, i)
   }
 
-  it('vingt chapitres, la courbe d’origine finit toujours à 15-10', () => {
-    expect(CHAPTER_COUNT).toBe(20)
+  it('vingt-cinq chapitres, prestige au 20, la courbe d’origine finit toujours à 15-10', () => {
+    expect(CHAPTER_COUNT).toBe(25)
+    expect(PRESTIGE_CHAPTER).toBe(20)
     expect(LEGACY_CHAPTERS).toBe(15)
     expect(curvePosition(LEGACY_STAGES)).toBe(90)
     expect(curvePosition(LEGACY_STAGES + 1)).toBeGreaterThan(90)
   })
 
-  it('le farm des étages 151-200 est celui du boss 15-10, sauf la poussière qui monte', () => {
+  it('le farm des étages 151-250 est celui du boss 15-10, sauf la poussière qui monte', () => {
     // Le boss 15-10 farme comme l'étage 152 : 151 est un cran en dessous,
     // tout ce qui suit est au plafond — sauf la poussière, qui suit la courbe.
     const plafond = bossLoot(LEGACY_CHAPTERS).farm
@@ -315,7 +317,7 @@ describe('fin de jeu — chapitres 16 à 20', () => {
     }
   })
 
-  it('les boss 16-20 paient comme le 15, plus une carte et une pièce légendaires', () => {
+  it('les boss 16-25 paient comme le 15, plus une carte et une pièce légendaires', () => {
     const quinze = bossLoot(LEGACY_CHAPTERS).firstClear
     for (let c = LEGACY_CHAPTERS + 1; c <= CHAPTER_COUNT; c++) {
       const fc = bossLoot(c).firstClear
@@ -330,7 +332,7 @@ describe('fin de jeu — chapitres 16 à 20', () => {
   })
 
   it('le joueur de référence de 20-10 est la cible : 3 légendaires n70, 7 pièces légendaires n12', () => {
-    const p = campaignProfile(CHAPTER_COUNT, STAGES_PER_CHAPTER)
+    const p = campaignProfile(PRESTIGE_CHAPTER, STAGES_PER_CHAPTER)
     expect(p.cards).toEqual(
       [0, 1, 2].map(() => ({ rarity: 'LEGENDARY', level: 70 })),
     )
@@ -340,10 +342,17 @@ describe('fin de jeu — chapitres 16 à 20', () => {
     expect(p.target).toBe(CAMPAIGN_TARGETS.boss)
   })
 
-  it('des succès marquent l’entrée aux chapitres 17 et 20', () => {
+  it('les chapitres 21 à 25 visent une équipe d’épiques, puis de légendaires', () => {
+    const equipe = (c: number, i: number) =>
+      campaignProfile(c, i).cards?.map((card) => card.rarity[0]).join('')
+    expect(equipe(PRESTIGE_CHAPTER + 1, 1)).toBe('ERRRR')
+    expect(equipe(CHAPTER_COUNT, STAGES_PER_CHAPTER)).toBe('LLEEE')
+  })
+
+  it('des succès marquent l’entrée aux chapitres 17, 20 et 25', () => {
     const seuils = ACHIEVEMENT_DEFINITIONS.filter(
       (a) => a.criterion.type === 'CAMPAIGN_CHAPTER_REACHED',
     ).map((a) => (a.criterion as { threshold: number }).threshold)
-    expect(seuils).toEqual(expect.arrayContaining([17, CHAPTER_COUNT]))
+    expect(seuils).toEqual(expect.arrayContaining([17, PRESTIGE_CHAPTER, CHAPTER_COUNT]))
   })
 })

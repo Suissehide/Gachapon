@@ -12,9 +12,9 @@ describe('contenu de grille figé', () => {
   it('couvre tous les combats du jeu', () => {
     const count = (prefix: string) =>
       Object.keys(content).filter((key) => key.startsWith(prefix)).length
-    expect(count('campagne ')).toBe(200)
-    expect(count('errant ')).toBe(180)
-    expect(count('tour ')).toBe(80)
+    expect(count('campagne ')).toBe(250)
+    expect(count('errant ')).toBe(225)
+    expect(count('tour ')).toBe(100)
     expect(count('raid ')).toBe(4)
   })
 

@@ -18,6 +18,7 @@ import {
   towerTheme,
   WANDERER_BOARD_ID,
 } from '../../main/domain/content/monsters/encounter-boards'
+import { CHAPTER_COUNT } from '../../main/domain/content/campaign.definitions'
 import { campaignEncounter } from '../../main/domain/content/monsters/encounters'
 import { gridReferenceTeam } from '../helpers/grid-calibration'
 
@@ -38,7 +39,7 @@ describe('plateau d’un combat', () => {
   })
 
   it('les neuf niveaux d’un chapitre ont neuf plateaux différents, le boss un grand', () => {
-    for (let chapter = 2; chapter <= 20; chapter++) {
+    for (let chapter = 2; chapter <= CHAPTER_COUNT; chapter++) {
       const ids = Array.from({ length: 9 }, (_, i) => campaignBoardId(chapter, i + 1))
       expect(new Set(ids).size).toBe(9)
       expect(campaignBoard(chapter, 3)).toBe(BOARDS[ids[2] as BoardId])
@@ -48,7 +49,7 @@ describe('plateau d’un combat', () => {
 
   it('la campagne et les tours passent par toute la bibliothèque', () => {
     const campaign = new Set<string>()
-    for (let chapter = 1; chapter <= 20; chapter++) {
+    for (let chapter = 1; chapter <= CHAPTER_COUNT; chapter++) {
       for (let index = 1; index <= 10; index++) {
         campaign.add(campaignBoardId(chapter, index))
       }
@@ -70,7 +71,7 @@ describe('plateau d’un combat', () => {
     expect(campaignTheme(6)).toBe('lava')
     expect(campaignTheme(10)).toBe('sand')
     expect(campaignTheme(19)).toBe('shadow')
-    expect(new Set(Array.from({ length: 20 }, (_, i) => campaignTheme(i + 1))).size).toBe(14)
+    expect(new Set(Array.from({ length: CHAPTER_COUNT }, (_, i) => campaignTheme(i + 1))).size).toBe(18)
     expect(towerTheme('FIRE')).toBe('forge')
     expect(towerTheme('WATER')).toBe('harbor')
   })
@@ -91,12 +92,12 @@ describe('plateau d’un combat', () => {
 
   it('refuse un niveau que le jeu ne décrit pas', () => {
     expect(() => campaignBoardId(0, 1)).toThrow()
-    expect(() => campaignBoardId(21, 1)).toThrow()
+    expect(() => campaignBoardId(CHAPTER_COUNT + 1, 1)).toThrow()
     expect(() => campaignBoardId(3, 11)).toThrow()
   })
 
   it('chaque combat de campagne et de tour tient sur son plateau', () => {
-    for (let chapter = 1; chapter <= 20; chapter++) {
+    for (let chapter = 1; chapter <= CHAPTER_COUNT; chapter++) {
       for (let index = 1; index <= 10; index++) {
         const board = campaignBoard(chapter, index)
         const seated = seatUnits(campaignEncounter(chapter, index), board.deployB)

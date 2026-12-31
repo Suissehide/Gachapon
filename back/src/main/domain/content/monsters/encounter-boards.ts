@@ -111,6 +111,11 @@ const CHAPTER_THEMES: readonly BoardTheme[] = [
   'sanctuary', // 18 Sanctuaire
   'shadow', // 19 Nécropole
   'throne', // 20 Trône
+  'forge', // 21 Forge des Titans
+  'harbor', // 22 Port englouti
+  'canopy', // 23 Haute Canopée
+  'monolith', // 24 Colonnes du Monde
+  'storm', // 25 Œil du Chaos
 ]
 
 const TOWER_THEMES: Record<TowerElement, BoardTheme> = {

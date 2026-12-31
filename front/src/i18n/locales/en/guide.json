@@ -253,7 +253,7 @@
       "tip": "The element guide opens from the campaign and tower headers, and the collection can be filtered by element."
     },
     "tours": {
-      "intro": "There are four <strong>towers</strong>, one per element: Ember (fire), Prism (water), Sap (nature) and Monolith (earth). Each has 20 floors that unlock in order. You climb it from bottom to top, one ledge per floor.",
+      "intro": "There are four <strong>towers</strong>, one per element: Ember (fire), Prism (water), Sap (nature) and Monolith (earth). Each has 25 floors that unlock in order. You climb it from bottom to top, one ledge per floor.",
       "list": {
         "i1": "Each tower drops one type of equipment the campaign doesn't: Gloves (Ember), Boots (Prism), Amulet (Sap), Belt (Monolith).",
         "i2": "Your first clear of a floor gives a piece. When farming, each win gives a single lot: usually a piece, otherwise dust or energy. The higher the floor, the better the rarity of the pieces. When farming, towers pay more dust than campaign stages of the same difficulty.",

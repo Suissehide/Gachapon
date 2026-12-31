@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /** Écart de rouge entre deux chapitres (scripts/world-map/map.tsx). */
-const OWNER_STEP = 12
+const OWNER_STEP = 10
 
 /** Ne laisse opaques que les pixels des chapitres verrouillés. */
 function maskLocked({ data, width }: ImageData, open: Set<number>) {

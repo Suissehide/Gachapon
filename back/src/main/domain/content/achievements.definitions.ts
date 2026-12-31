@@ -799,6 +799,19 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     criterion: { type: 'CAMPAIGN_CHAPTER_REACHED', threshold: 20 },
     reward: { tokens: 30, dust: 800, xp: 0, cardRarity: 'EPIC' },
   },
+  {
+    key: 'chapter_reached_25',
+    nameFr: 'Œil du Chaos',
+    nameEn: 'Eye of Chaos',
+    descriptionFr: 'Atteindre le chapitre 25.',
+    descriptionEn: 'Reach chapter 25.',
+    family: 'campaign',
+    tier: 4,
+    hidden: false,
+    sortOrder: 16,
+    criterion: { type: 'CAMPAIGN_CHAPTER_REACHED', threshold: 25 },
+    reward: { tokens: 40, dust: 1000, xp: 0, cardRarity: 'EPIC' },
+  },
 
   // mastery
   {

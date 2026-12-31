@@ -13,7 +13,7 @@
 import type { Element } from '../combat/element'
 import type { FamilySlug } from './bestiary.definitions'
 
-export const CHAPTER_COUNT = 20
+export const CHAPTER_COUNT = 25
 export const STAGES_PER_CHAPTER = 10
 
 // La campagne d'ORIGINE : les 15 chapitres calibrés sur la courbe de
@@ -22,6 +22,11 @@ export const STAGES_PER_CHAPTER = 10
 // 150 premiers étages restent exprimés sur ces 15 chapitres.
 export const LEGACY_CHAPTERS = 15
 const LEGACY_STAGES = LEGACY_CHAPTERS * STAGES_PER_CHAPTER
+
+// Le chapitre qui ouvre le prestige. Les suivants (21 à 25) sont un défi en
+// plus, pour des équipes d'épiques et de légendaires : personne n'a à les
+// finir pour repartir de zéro.
+export const PRESTIGE_CHAPTER = 20
 
 // --- Courbe de RÉFÉRENCE ----------------------------------------------------
 //
@@ -130,6 +135,11 @@ export const BOSS_ELEMENT_BY_CHAPTER: readonly Element[] = [
   'EARTH', // ch.18 mobs : WATER · FIRE · NATURE
   'WATER', // ch.19 mobs : NATURE · DARK · EARTH
   'NATURE', // ch.20 mobs : FIRE · WATER · DARK
+  'WATER', // ch.21 mobs : FIRE · EARTH · NATURE
+  'EARTH', // ch.22 mobs : WATER · DARK · LIGHT
+  'DARK', // ch.23 mobs : NATURE · FIRE · WATER
+  'LIGHT', // ch.24 mobs : EARTH · DARK · FIRE
+  'FIRE', // ch.25 mobs : NATURE · LIGHT · WATER
 ]
 
 // Familles peuplant chaque chapitre (difficulté croissante), étages 1-9.
@@ -154,16 +164,22 @@ export const CHAPTER_FAMILIES: FamilySlug[][] = [
   ['slimes', 'wyverns', 'mimics'], // WATER · FIRE · NATURE
   ['wolves', 'specters', 'basilisks'], // NATURE · DARK · EARTH
   ['elementals', 'krakens', 'specters'], // FIRE · WATER · DARK
+  ['minotaurs', 'basilisks', 'mimics'], // FIRE · EARTH · NATURE
+  ['krakens', 'gnolls', 'wisps'], // WATER · DARK · LIGHT
+  ['mushrooms', 'wyverns', 'hydras'], // NATURE · FIRE · WATER
+  ['basilisks', 'specters', 'elementals'], // EARTH · DARK · FIRE
+  ['wolves', 'wisps', 'krakens'], // NATURE · LIGHT · WATER
 ]
 
 // Boss (étage 10 de chaque chapitre) : cards/monsters/bosses/BOSS-NNN.
 // BOSS-010..013 sont les boss de RAID (raid.definitions.ts) : la campagne ne
 // les prend jamais. Les chapitres 9 à 14 prennent les six images libres
 // (014..019), le 15 prend la 009. Il n'en reste plus : les chapitres de fin
-// de jeu (16 à 20) reprennent les boss des chapitres 1 à 5, les plus loin
+// de jeu (16 à 25) reprennent les boss des chapitres 1 à 10, les plus loin
 // dans la mémoire du joueur.
 export const BOSS_SPRITE_BY_CHAPTER: readonly number[] = [
-  1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 9, 1, 2, 3, 4, 5,
+  1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 18, 19, 9, 1, 2, 3, 4, 5, 6, 7, 8, 14,
+  15,
 ]
 
 // Ordre croissant des raretés — sert à interpoler les poids de farm et à

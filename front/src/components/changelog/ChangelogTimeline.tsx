@@ -41,6 +41,9 @@ export const RELEASES: ChangelogRelease[] = [
   {
     version: '6.1',
     entries: [
+      { type: 'new' },
+      { type: 'new' },
+      { type: 'new' },
       { type: 'improved' },
       { type: 'improved' },
       { type: 'improved' },

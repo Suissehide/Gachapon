@@ -33,6 +33,11 @@ export const THEMES = [
   'sanctuary',
   'shadow',
   'throne',
+  'forge',
+  'harbor',
+  'canopy',
+  'monolith',
+  'storm',
 ] as const
 type Theme = (typeof THEMES)[number]
 
@@ -58,6 +63,11 @@ export const CENTERS: [number, number][] = [
   [12, 20],
   [-1, 19],
   [-15, 20],
+  [-29, 19],
+  [-23, 32],
+  [-9, 33],
+  [6, 33],
+  [20, 34],
 ]
 
 /** Altitude de chaque décor. */
@@ -76,6 +86,10 @@ const PLATEAU: Record<Theme, number> = {
   shadow: 0.2,
   sanctuary: 0.6,
   throne: 1.4,
+  forge: 0.7,
+  harbor: -0.1,
+  canopy: 0.4,
+  monolith: 0.5,
 }
 /** Grands éléments tentés par chapitre. */
 const WOODS: Record<Theme, number> = {
@@ -93,6 +107,10 @@ const WOODS: Record<Theme, number> = {
   shadow: 30,
   sanctuary: 34,
   throne: 22,
+  forge: 24,
+  harbor: 16,
+  canopy: 60,
+  monolith: 24,
 }
 /** Décors au bassin creusé près du monument. */
 const POOLS: Theme[] = [
@@ -117,6 +135,7 @@ const OTHER: Record<number, [number, number, number]> = {
   15: [0, 2.6, 0.6],
   17: [1, 2.2, -0.75],
   19: [0, 2.3, -0.75],
+  25: [0, 2.6, 0.6],
 }
 
 /** Ce que perd de rayon un chapitre entouré d'eau. */
@@ -144,7 +163,7 @@ export const SEA = -1.05
 const FLOOR = -2.1
 const STEPS = 900
 const HALF_U = 48
-const HALF_D = 44
+const HALF_D = 56
 
 export const toXZ = (u: number, d: number) =>
   [(u + d) * Math.SQRT1_2, (u - d) * Math.SQRT1_2] as const
@@ -165,7 +184,7 @@ const curve = (a: number, b: number, c: number, d: number, t: number) =>
     (2 * a - 5 * b + 4 * c - d) * t * t +
     (3 * b - a - 3 * c + d) * t * t * t)
 
-/** Les 200 niveaux, dix par chapitre, devant leur monument. */
+/** Les 250 niveaux, dix par chapitre, devant leur monument. */
 export const NODES: [number, number][] = (() => {
   const stops = CENTERS.map(([u, d]) => [u + 0.6, d - 3.1])
   const last = stops.length - 1
@@ -617,7 +636,7 @@ export function borders(): [number, number, number][] {
   const step = 0.1
   const kept: [number, number, number][] = []
   for (let u = -42; u < 42; u += step) {
-    for (let d = -36; d < 34; d += step) {
+    for (let d = -36; d < 46; d += step) {
       const r = regionOf(u, d)
       if (
         (r.best === regionOf(u + step, d).best &&

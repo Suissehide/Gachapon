@@ -288,7 +288,7 @@ export const WANDERER_SCALES: readonly (readonly number[])[] = [
 ${rows(wanderer)}
 ]
 
-/** Tours : une ligne par tour, vingt étages. */
+/** Tours : une ligne par tour, un étage par colonne. */
 export const TOWER_SCALES: Record<TowerElement, readonly number[]> = {
 ${TOWER_ELEMENTS.map((element) => `  ${element}: [${tower[element].join(', ')}],`).join('\n')}
 }
