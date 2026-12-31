@@ -505,8 +505,8 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', maxHpPct: 26, durationMs: 6000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 6000 },
+        { type: 'SHIELD', maxHpPct: 45, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 5000 },
       ],
     },
   },

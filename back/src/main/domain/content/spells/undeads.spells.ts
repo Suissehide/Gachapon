@@ -551,7 +551,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 200,
       shape: { type: 'DEAD_ALLY' },
       effects: [
-        { type: 'REVIVE', hpPct: 35 },
+        { type: 'REVIVE', hpPct: 50 },
         { type: 'STATUS', status: 'INVINCIBLE', durationMs: 3000 },
       ],
     },

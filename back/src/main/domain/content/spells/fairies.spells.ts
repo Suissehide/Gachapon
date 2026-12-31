@@ -584,8 +584,8 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
-        { type: 'HEAL', maxHpPct: 45 },
-        { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
+        { type: 'HEAL', maxHpPct: 60 },
+        { type: 'STATUS', status: 'REGEN', pct: 4, durationMs: 5000 },
         { type: 'CLEANSE' },
       ],
     },
@@ -599,7 +599,7 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
-      effects: [{ type: 'HEAL', atkPct: 475 }, { type: 'CLEANSE' }],
+      effects: [{ type: 'HEAL', atkPct: 650 }, { type: 'CLEANSE' }],
     },
   },
   // Bruyère l'Archère — LEGENDARY RANGER NATURE

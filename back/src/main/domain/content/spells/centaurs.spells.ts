@@ -582,9 +582,9 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 6000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 6000 },
-        { type: 'ENERGY_GIVE', pct: 15 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 35, durationMs: 4000 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
+        { type: 'ENERGY_GIVE', pct: 20 },
       ],
     },
   },

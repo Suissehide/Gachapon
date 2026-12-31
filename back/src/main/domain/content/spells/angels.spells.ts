@@ -429,9 +429,9 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', defPct: 260, durationMs: 5000 },
+        { type: 'SHIELD', maxHpPct: 28, durationMs: 4000 },
         { type: 'STATUS', status: 'IMMUNITY', durationMs: 4000 },
-        { type: 'STATUS', status: 'DEF_UP', pct: 15, durationMs: 5000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 20, durationMs: 4000 },
       ],
     },
   },
