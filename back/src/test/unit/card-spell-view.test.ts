@@ -17,13 +17,12 @@ describe('cardSpellView', () => {
   })
 
   it('nomme la nature de chaque ligne, dans le même ordre', () => {
-    // HUM-037 : prêt d'entrée, toute l'équipe, ATQ, DEF, dernier souffle.
+    // HUM-037 : prêt d'entrée, toute l'équipe, dernier souffle, DEF.
     expect(cardSpellView('HUM-037', 1)?.kinds).toEqual([
       'READY',
       'SHAPE',
-      'STATUS:ATK_UP',
-      'STATUS:DEF_UP',
       'STATUS:ENDURE',
+      'STATUS:DEF_UP',
     ])
   })
 

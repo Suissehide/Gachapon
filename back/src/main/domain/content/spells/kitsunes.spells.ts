@@ -504,12 +504,11 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Kuzunoha’s Mist',
     spell: {
       id: 'kit-031',
-      cost: 120,
-      startEnergy: 120,
+      cost: 100,
+      startEnergy: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 75, durationMs: 5000 },
         { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 5000 },
       ],
     },
@@ -523,17 +522,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       cost: 100,
       startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
-      effects: [
-        { type: 'DAMAGE', atkPct: 35 },
-        { type: 'DOT', atkPct: 30, durationMs: 4000 },
-        {
-          type: 'STATUS',
-          status: 'ATK_UP',
-          pct: 40,
-          durationMs: 5000,
-          to: 'ALL_ALLIES',
-        },
-      ],
+      effects: [{ type: 'DOT', atkPct: 170, durationMs: 4000 }],
     },
   },
   // Tamaki la Diseuse — EPIC SUPPORT FIRE
@@ -546,9 +535,8 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'SHIELD', atkPct: 75, durationMs: 4000 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 3000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 3000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 5000 },
       ],
     },
   },
@@ -562,9 +550,8 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
       startEnergy: 100,
       shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'STEAL_BUFFS' },
-        { type: 'DAMAGE', atkPct: 8, hits: 9 },
         { type: 'STATUS', status: 'MARK', pct: 25, durationMs: 6000 },
+        { type: 'DAMAGE', atkPct: 20, hits: 9 },
       ],
     },
   },

@@ -41,6 +41,17 @@ const families = new Set(entries.map((e) => e.card?.family))
 const isReinforced = (e: (typeof entries)[number]): boolean =>
   e.card?.rarity === 'EPIC' || e.card?.rarity === 'LEGENDARY'
 
+/** Ce qu'un sort d'épique ou de légendaire peut faire : une seule de ces voies. */
+const DIRECTIONS: Record<string, readonly string[]> = {
+  degats: ['DAMAGE', 'DAMAGE_MAX_HP', 'DOT', 'BOMB', 'EXECUTE', 'LEAP', 'MARK', 'DEF_DOWN', 'ANTI_HEAL'],
+  volDeVie: ['DAMAGE', 'HEAL'],
+  controle: ['STUN', 'FREEZE', 'SILENCE', 'ATK_DOWN', 'SPD_DOWN', 'MARK', 'ENERGY_DRAIN', 'STEAL_BUFFS', 'PULL', 'PUSH'],
+  protection: ['SHIELD', 'DEF_UP', 'TAUNT', 'REFLECT', 'COUNTER', 'IMMUNITY', 'ENDURE', 'INVINCIBLE'],
+  soin: ['HEAL', 'REGEN', 'CLEANSE', 'REVIVE', 'INVINCIBLE'],
+  ralliement: ['ATK_UP', 'SPD_UP', 'ENERGY_GIVE'],
+  invocation: ['SUMMON', 'ATK_UP', 'ATK_DOWN'],
+}
+
 /** Les valeurs présentes plus d'une fois, avec les cartes qui les portent. */
 function duplicates(of: (e: (typeof entries)[number]) => string) {
   const seen = new Map<string, string[]>()
@@ -89,6 +100,22 @@ describe('catalogue des sorts', () => {
       (e) => isReinforced(e) && e.spell.startEnergy !== e.spell.cost,
     )
     expect(slow.map((e) => e.code)).toEqual([])
+  })
+
+  it('garde aux épiques et aux légendaires une seule direction, en 3 effets au plus', () => {
+    const scattered = entries.filter((e) => {
+      const kinds = e.spell.effects.map((x) =>
+        x.type === 'STATUS' ? x.status : x.type,
+      )
+      return (
+        isReinforced(e) &&
+        (kinds.length > 3 ||
+          !Object.values(DIRECTIONS).some((d) =>
+            kinds.every((k) => d.includes(k)),
+          ))
+      )
+    })
+    expect(scattered.map((e) => e.code)).toEqual([])
   })
 
   it('met le sort des légendaires au-dessus de la bande', () => {
