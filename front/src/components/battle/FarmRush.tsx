@@ -37,6 +37,9 @@ export type RushLoot = {
 /** Au-delà, on part sans attendre les images : la scène reste lisible. */
 const IMAGES_WAIT_MS = 700
 
+/** Le second clic d'un double-clic sur « Relancer » ne passe pas la scène. */
+const SKIP_GUARD_MS = 300
+
 /**
  * Courte scène jouée avant le résultat d'un combat multiple : tout le monde se
  * bat dans un nuage de poussière qui grossit à chaque combat, puis éclate sur
@@ -62,7 +65,7 @@ export function FarmRush({
   const slots = loots.map((loot, i) => ({ loot, key: `slot-${i + 1}` }))
 
   // Les images d'abord : la mêlée n'attend pas un téléchargement.
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(() => [...team, ...foes].every(isLoaded))
   useEffect(() => {
     const go = () => setReady(true)
     const timer = setTimeout(go, IMAGES_WAIT_MS)
@@ -73,6 +76,12 @@ export function FarmRush({
   const root = useRef<HTMLDivElement>(null)
   const done = useRef(onDone)
   done.current = onDone
+  const [openedAt] = useState(() => performance.now())
+  const skip = () => {
+    if (performance.now() - openedAt > SKIP_GUARD_MS) {
+      onDone()
+    }
+  }
   useLayoutEffect(() => {
     if (ready && root.current) {
       return playBrawl(root.current, wins, () => done.current())
@@ -130,7 +139,7 @@ export function FarmRush({
       <button
         type="button"
         aria-label={t('combat:farmResult.skipRush')}
-        onClick={onDone}
+        onClick={skip}
         className="absolute inset-0 cursor-pointer outline-none"
       />
       <ul className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1.5 bg-linear-to-t from-text/85 to-transparent px-2 pt-14 pb-6 sm:gap-3">
@@ -295,6 +304,14 @@ function Fighter({ url, height }: { url: string | null; height: number }) {
 /** Personnages sans image détourée, pour ne pas la redemander à chaque farm. */
 const missingCutouts = new Set<string>()
 
+/** Déjà chargés : une relance démarre sans image d'attente. */
+const loadedCutouts = new Set<string>()
+
+function isLoaded(url: string | null): boolean {
+  const cut = url ? cutoutUrl(url) : null
+  return !cut || loadedCutouts.has(cut) || missingCutouts.has(cut)
+}
+
 function loadFighter(url: string | null): Promise<void> {
   const cut = url ? cutoutUrl(url) : null
   if (!cut) {
@@ -302,9 +319,14 @@ function loadFighter(url: string | null): Promise<void> {
   }
   const img = new Image()
   img.src = cut
-  return img.decode().catch(() => {
-    missingCutouts.add(cut)
-  })
+  return img.decode().then(
+    () => {
+      loadedCutouts.add(cut)
+    },
+    () => {
+      missingCutouts.add(cut)
+    },
+  )
 }
 
 /** Le lot d'un combat : son icône et son nom, qui retombent du nuage. */

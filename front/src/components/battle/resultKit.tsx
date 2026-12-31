@@ -413,7 +413,9 @@ export function FarmResultPopup({
         ) : (
           <ResultPanel
             halo={!summary.stopped}
-            className="h-[min(calc(100dvh-2rem),46rem)]"
+            // Ni entrée animée ni barre de défilement : à chaque relance, la
+            // première décalait le contenu et la seconde clignotait.
+            className="h-[min(calc(100dvh-2rem),46rem)] animate-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <FarmHeader
               place={place}
