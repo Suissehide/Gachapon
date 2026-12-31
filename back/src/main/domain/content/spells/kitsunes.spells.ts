@@ -505,11 +505,12 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'kit-031',
       cost: 120,
+      startEnergy: 120,
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 55 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
-        { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 3000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 5000 },
       ],
     },
   },
@@ -520,7 +521,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'kit-032',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'DAMAGE', atkPct: 35 },
@@ -528,9 +529,9 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
         {
           type: 'STATUS',
           status: 'ATK_UP',
-          pct: 20,
-          durationMs: 4000,
-          to: 'SELF',
+          pct: 40,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
         },
       ],
     },
@@ -542,6 +543,7 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'kit-033',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', atkPct: 75, durationMs: 4000 },
@@ -557,11 +559,12 @@ export const KITSUNES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'kit-034',
       cost: 100,
-      shape: { type: 'TARGET' },
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
         { type: 'STEAL_BUFFS' },
-        { type: 'DAMAGE', atkPct: 30, hits: 3 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
+        { type: 'DAMAGE', atkPct: 8, hits: 9 },
+        { type: 'STATUS', status: 'MARK', pct: 25, durationMs: 6000 },
       ],
     },
   },

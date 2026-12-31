@@ -563,11 +563,18 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'gob-031',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'DAMAGE', atkPct: 85 },
-        { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
+        { type: 'ENERGY_GIVE', pct: 20, to: 'ALL_ALLIES' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 35,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -578,6 +585,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'gob-032',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 30 },
@@ -588,6 +596,7 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
           durationMs: 1500,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 40, durationMs: 5000 },
       ],
     },
   },
@@ -598,12 +607,19 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'gob-033',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'DAMAGE', atkPct: 120 },
         { type: 'CLEANSE', to: 'ALL_ALLIES' },
         { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 25,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -614,11 +630,13 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'gob-034',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'DAMAGE', casterHpPct: 15 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 5000 },
+        { type: 'STATUS', status: 'MARK', pct: 60, durationMs: 5000 },
       ],
     },
   },
@@ -629,12 +647,24 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'gob-035',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'DAMAGE', atkPct: 70 },
         {
           type: 'SUMMON',
-          summon: { hpPct: 30, atkPct: 40, range: 1, mobile: true },
+          summon: { hpPct: 80, atkPct: 60, range: 1, mobile: true },
+        },
+        {
+          type: 'SUMMON',
+          summon: { hpPct: 80, atkPct: 60, range: 1, mobile: true },
+        },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 50,
+          durationMs: 6000,
+          to: 'ALL_ALLIES',
         },
       ],
     },

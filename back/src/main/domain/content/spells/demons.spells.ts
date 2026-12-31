@@ -428,6 +428,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dem-027',
       cost: 120,
+      startEnergy: 120,
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'DAMAGE', defPct: 40 },
@@ -439,6 +440,13 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
           durationMs: 3000,
           to: 'SELF',
         },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 35,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -449,11 +457,19 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dem-028',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'DAMAGE_MAX_HP', pct: 8 },
         { type: 'DAMAGE', atkPct: 195 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 40,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -464,11 +480,18 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dem-029',
       cost: 110,
+      startEnergy: 110,
       shape: { type: 'SELF' },
       effects: [
         { type: 'SHIELD', casterHpPct: 6, durationMs: 4000 },
         { type: 'STATUS', status: 'COUNTER', durationMs: 4000 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 4000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 30,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -479,6 +502,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dem-030',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'DAMAGE', atkPct: 100 },
@@ -488,6 +512,13 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
           when: { if: 'TARGET_HP_BELOW', pct: 30 },
         },
         { type: 'HEAL', atkPct: 50, to: 'SELF' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 30,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -497,12 +528,19 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Lord’s Tribute',
     spell: {
       id: 'dem-031',
-      cost: 120,
-      shape: { type: 'RING', radius: 2 },
+      cost: 100,
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE_MAX_HP', pct: 6 },
-        { type: 'ENERGY_DRAIN', pct: 15 },
-        { type: 'SHIELD', casterHpPct: 8, durationMs: 4000, to: 'SELF' },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 6000 },
+        { type: 'ENERGY_DRAIN', pct: 20 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 20,
+          durationMs: 6000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -513,12 +551,19 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dem-032',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'STEAL_BUFFS' },
-        { type: 'DAMAGE', atkPct: 120 },
-        { type: 'HEAL', atkPct: 45, to: 'SELF' },
+        { type: 'STATUS', status: 'STUN', durationMs: 2000 },
+        { type: 'STATUS', status: 'MARK', pct: 40, durationMs: 6000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 25,
+          durationMs: 6000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },

@@ -533,11 +533,13 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'cen-032',
       cost: 120,
+      startEnergy: 120,
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 60 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 3000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 5000 },
         { type: 'PUSH', cells: 1 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 55, durationMs: 5000 },
       ],
     },
   },
@@ -548,12 +550,19 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'cen-033',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'DAMAGE', atkPct: 200 },
         { type: 'PUSH', cells: 2 },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 3000 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 40, durationMs: 5000 },
+        {
+          type: 'STATUS',
+          status: 'SPD_UP',
+          pct: 50,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -564,10 +573,18 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'cen-034',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'DAMAGE', atkPct: 220 },
-        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 4000 },
+        { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 5000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 30,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -578,11 +595,12 @@ export const CENTAURS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'cen-035',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', maxHpPct: 11 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 3000 },
-        { type: 'CLEANSE' },
+        { type: 'HEAL', maxHpPct: 8 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 15, durationMs: 6000 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 15, durationMs: 6000 },
       ],
     },
   },

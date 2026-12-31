@@ -511,11 +511,13 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'sir-032',
       cost: 130,
+      startEnergy: 130,
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'PULL', cells: 1 },
         { type: 'DAMAGE', atkPct: 45 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 1500 },
+        { type: 'STATUS', status: 'MARK', pct: 40, durationMs: 5000 },
       ],
     },
   },
@@ -526,11 +528,13 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'sir-033',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', casterHpPct: 6, durationMs: 4000 },
         { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
         { type: 'CLEANSE' },
+        { type: 'STATUS', status: 'DEF_UP', pct: 25, durationMs: 5000 },
       ],
     },
   },
@@ -541,11 +545,19 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'sir-034',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'DAMAGE', atkPct: 170 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 5000 },
         { type: 'STATUS', status: 'FREEZE', durationMs: 1500 },
+        {
+          type: 'STATUS',
+          status: 'SPD_UP',
+          pct: 15,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -555,11 +567,13 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Doris’s Song',
     spell: {
       id: 'sir-035',
-      cost: 120,
-      shape: { type: 'CONE', length: 4 },
+      cost: 100,
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'STATUS', status: 'SILENCE', durationMs: 1500 },
-        { type: 'HEAL', maxHpPct: 12, to: 'ALL_ALLIES' },
+        { type: 'STATUS', status: 'SILENCE', durationMs: 2500 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 15, durationMs: 5000 },
+        { type: 'HEAL', maxHpPct: 5, to: 'ALL_ALLIES' },
       ],
     },
   },

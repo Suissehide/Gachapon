@@ -497,15 +497,23 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dre-030',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'DAMAGE', atkPct: 30, hits: 2 },
-        { type: 'STATUS', status: 'DEF_DOWN', pct: 20, durationMs: 3000 },
+        { type: 'STATUS', status: 'DEF_DOWN', pct: 30, durationMs: 5000 },
         {
           type: 'STATUS',
           status: 'STUN',
           durationMs: 1000,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
+        },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 15,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
         },
       ],
     },
@@ -517,12 +525,19 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dre-031',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'DAMAGE', atkPct: 115 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
         { type: 'SHIELD', defPct: 40, durationMs: 3000, to: 'LOWEST_ALLY' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 30,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -533,10 +548,12 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dre-032',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'HEAL', casterHpPct: 6 },
-        { type: 'STATUS', status: 'IMMUNITY', durationMs: 2000 },
+        { type: 'STATUS', status: 'IMMUNITY', durationMs: 4000 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 25, durationMs: 5000 },
       ],
     },
   },
@@ -546,12 +563,12 @@ export const DRAENEI_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Velen’s Prophecy',
     spell: {
       id: 'dre-033',
-      cost: 120,
-      shape: { type: 'TARGET' },
+      cost: 100,
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 80 },
-        { type: 'BOMB', atkPct: 115, delayMs: 2000 },
-        { type: 'STATUS', status: 'MARK', pct: 15, durationMs: 3000 },
+        { type: 'BOMB', atkPct: 45, delayMs: 2000 },
+        { type: 'STATUS', status: 'MARK', pct: 25, durationMs: 6000 },
       ],
     },
   },

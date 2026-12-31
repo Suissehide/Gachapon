@@ -64,6 +64,7 @@ import { cardSpell } from '../../main/domain/content/spells/catalog'
 import type { TowerElement } from '../../main/domain/tower/tower-slots'
 import type { CardArchetype } from '../../main/types/domain/combat/archetype.types'
 import type { CardRarity } from '../../main/types/domain/gacha/gacha.types'
+import { CALIBRATION_SPELLS } from './calibration-spells'
 
 /** Les rôles du joueur de référence, dans l'ordre où son équipe grandit. */
 const REFERENCE_ROLES: readonly CardArchetype[] = [
@@ -174,7 +175,7 @@ export function gridReferenceTeam(
         id: `A${i}`,
         cell: cells[i] as GridUnit['cell'],
         code,
-        spell: cardSpell(code).spell,
+        spell: CALIBRATION_SPELLS[code] ?? cardSpell(code).spell,
       },
       DEFAULT_GRID_RULES,
     )

@@ -502,12 +502,19 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'mor-028',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'FARTHEST_ENEMY' },
       effects: [
         { type: 'PULL', cells: 2 },
         { type: 'DAMAGE', defPct: 70 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 40,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -518,11 +525,19 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'mor-029',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'DAMAGE', atkPct: 150 },
         { type: 'HEAL', atkPct: 75, to: 'SELF' },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
+        {
+          type: 'STATUS',
+          status: 'SPD_UP',
+          pct: 35,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -533,16 +548,18 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'mor-030',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'TARGET_ADJACENT' },
       effects: [
         { type: 'DAMAGE', atkPct: 55 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 4000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 5000 },
         {
           type: 'STATUS',
           status: 'FREEZE',
           durationMs: 1500,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 55, durationMs: 5000 },
       ],
     },
   },
@@ -553,11 +570,12 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'mor-031',
       cost: 200,
+      startEnergy: 200,
       shape: { type: 'DEAD_ALLY' },
       effects: [
         { type: 'REVIVE', hpPct: 40 },
-        { type: 'SHIELD', atkPct: 130, durationMs: 4000 },
-        { type: 'STATUS', status: 'ATK_UP', pct: 35, durationMs: 5000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 50, durationMs: 6000 },
+        { type: 'STATUS', status: 'INVINCIBLE', durationMs: 2000 },
       ],
     },
   },
@@ -567,14 +585,20 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Rise of Bones',
     spell: {
       id: 'mor-032',
-      cost: 120,
-      shape: { type: 'CONE', length: 3 },
+      cost: 100,
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 65 },
+        { type: 'DAMAGE', atkPct: 40 },
         {
           type: 'SUMMON',
-          summon: { hpPct: 30, atkPct: 25, range: 1, mobile: true },
+          summon: { hpPct: 60, atkPct: 40, range: 1, mobile: true },
         },
+        {
+          type: 'SUMMON',
+          summon: { hpPct: 60, atkPct: 40, range: 1, mobile: true },
+        },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 6000 },
       ],
     },
   },

@@ -426,6 +426,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'ang-026',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', defPct: 210, durationMs: 4000 },
@@ -441,6 +442,7 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'ang-027',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
         { type: 'DAMAGE', atkPct: 165 },
@@ -449,7 +451,14 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
           atkPct: 90,
           when: { if: 'TARGET_HP_BELOW', pct: 50 },
         },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 25, durationMs: 3000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 25, durationMs: 5000 },
+        {
+          type: 'STATUS',
+          status: 'SPD_UP',
+          pct: 30,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -460,10 +469,18 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'ang-028',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
         { type: 'DAMAGE', atkPct: 60 },
         { type: 'DOT', atkPct: 20, durationMs: 3000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 20,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -474,11 +491,19 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'ang-029',
       cost: 100,
-      shape: { type: 'LINE', length: 3 },
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 115 },
+        { type: 'DAMAGE', atkPct: 40 },
+        { type: 'STATUS', status: 'MARK', pct: 20, durationMs: 6000 },
         { type: 'CLEANSE', to: 'ALL_ALLIES' },
-        { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 20,
+          durationMs: 6000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -489,12 +514,18 @@ export const ANGELS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'ang-030',
       cost: 100,
-      startEnergy: 50,
-      shape: { type: 'RING', radius: 1 },
+      startEnergy: 100,
+      shape: { type: 'RING', radius: 2 },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
-        { type: 'DOT', atkPct: 25, durationMs: 3000 },
-        { type: 'HEAL', maxHpPct: 5, to: 'ALL_ALLIES' },
+        { type: 'DOT', atkPct: 25, durationMs: 4000 },
+        { type: 'SHIELD', maxHpPct: 15, durationMs: 6000, to: 'ALL_ALLIES' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 20,
+          durationMs: 6000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },

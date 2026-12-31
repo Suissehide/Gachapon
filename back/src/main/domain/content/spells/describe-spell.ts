@@ -350,6 +350,15 @@ function line(effect: Effect, shape: Shape, l: SpellLocale): string {
   return `${condition(effect.when, l)}${sep}${lowerFirst(body)}`
 }
 
+const READY = t(
+  'Prêt dès le début du combat.',
+  'Ready as soon as the fight starts.',
+)
+
+/** Un sort dont l'élan remplit la jauge part à la première occasion. */
+const isReady = (spell: Spell): boolean =>
+  spell.startEnergy !== undefined && spell.startEnergy >= spell.cost
+
 /**
  * Ce que fait un sort, phrase par phrase, tiré de sa fiche : le texte ne peut
  * pas dire autre chose que le moteur. Passer la fiche déjà mise à l'échelle
@@ -358,19 +367,22 @@ function line(effect: Effect, shape: Shape, l: SpellLocale): string {
 export function describeSpell(spell: Spell, locale: SpellLocale): string[] {
   const shape = SHAPES[spell.shape.type](spell.shape, locale)
   return [
+    ...(isReady(spell) ? [READY[locale]] : []),
     ...(shape ? [shape] : []),
     ...spell.effects.map((effect) => line(effect, spell.shape, locale)),
   ]
 }
 
 /**
- * La nature de chaque ligne de `describeSpell`, dans le même ordre : `SHAPE`
- * pour la zone, puis le type de chaque effet (`STATUS:<statut>` pour un
- * statut). L'écran s'en sert pour choisir une icône, pas pour le texte.
+ * La nature de chaque ligne de `describeSpell`, dans le même ordre : `READY`
+ * pour un sort chargé d'avance, `SHAPE` pour la zone, puis le type de chaque
+ * effet (`STATUS:<statut>` pour un statut). L'écran s'en sert pour choisir une
+ * icône, pas pour le texte.
  */
 export function describeSpellKinds(spell: Spell): string[] {
   const shape = SHAPES[spell.shape.type](spell.shape, 'fr')
   return [
+    ...(isReady(spell) ? ['READY'] : []),
     ...(shape ? ['SHAPE'] : []),
     ...spell.effects.map((e) =>
       e.type === 'STATUS' ? `STATUS:${e.status}` : e.type,

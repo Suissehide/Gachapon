@@ -2,6 +2,8 @@ import { describe, expect, it } from '@jest/globals'
 
 import { DEFAULT_GRID_RULES } from '../../main/domain/combat/grid/grid-rules'
 import {
+  BUDGET_BAND,
+  budgetTarget,
   inBudget,
   spellBudget,
 } from '../../main/domain/combat/grid/spell-budget'
@@ -31,6 +33,13 @@ const entries = Object.entries(CARD_SPELLS).map(([code, entry]) => ({
 }))
 /** Les familles déjà écrites : le catalogue se remplit famille par famille. */
 const families = new Set(entries.map((e) => e.card?.family))
+
+/**
+ * Une carte rare de tirage reste longtemps sans doublon, donc bloquée à bas
+ * niveau : son sort part d'entrée et sort de la bande des autres raretés.
+ */
+const isReinforced = (e: (typeof entries)[number]): boolean =>
+  e.card?.rarity === 'EPIC' || e.card?.rarity === 'LEGENDARY'
 
 /** Les valeurs présentes plus d'une fois, avec les cartes qui les portent. */
 function duplicates(of: (e: (typeof entries)[number]) => string) {
@@ -66,10 +75,30 @@ describe('catalogue des sorts', () => {
 
   it('tient chaque sort dans la bande de budget', () => {
     const out = entries.flatMap((e) => {
+      if (isReinforced(e)) {
+        return []
+      }
       const budget = e.card ? spellBudget(e.spell, e.card.archetype) : 0
       return e.card && inBudget(budget, e.card.archetype) ? [] : [`${e.code} : ${budget.toFixed(2)}`]
     })
     expect(out).toEqual([])
+  })
+
+  it('charge d’avance le sort des épiques et des légendaires', () => {
+    const slow = entries.filter(
+      (e) => isReinforced(e) && e.spell.startEnergy !== e.spell.cost,
+    )
+    expect(slow.map((e) => e.code)).toEqual([])
+  })
+
+  it('met le sort des légendaires au-dessus de la bande', () => {
+    const weak = entries.filter(
+      (e) =>
+        e.card?.rarity === 'LEGENDARY' &&
+        spellBudget(e.spell, e.card.archetype) <=
+          budgetTarget(e.card.archetype) * (1 + BUDGET_BAND.tolerance),
+    )
+    expect(weak.map((e) => e.code)).toEqual([])
   })
 
   it('ne répète ni signature, ni nom, ni texte', () => {

@@ -549,11 +549,13 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'fee-032',
       cost: 130,
+      startEnergy: 130,
       shape: { type: 'CONE', length: 3 },
       effects: [
         { type: 'DAMAGE', atkPct: 65 },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 3000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 3000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 5000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 15, durationMs: 5000 },
+        { type: 'STATUS', status: 'MARK', pct: 10, durationMs: 5000 },
       ],
     },
   },
@@ -564,11 +566,13 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'fee-033',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'TARGET' },
       effects: [
         { type: 'DAMAGE', atkPct: 90 },
         { type: 'STATUS', status: 'SILENCE', durationMs: 2500 },
         { type: 'DISPEL' },
+        { type: 'ENERGY_GIVE', pct: 30, to: 'ALL_ALLIES' },
       ],
     },
   },
@@ -579,11 +583,18 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'fee-034',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'LOWEST_ALLY' },
       effects: [
         { type: 'HEAL', maxHpPct: 19 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 20, durationMs: 4000 },
+        {
+          type: 'STATUS',
+          status: 'SPD_UP',
+          pct: 10,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
         { type: 'CLEANSE' },
       ],
     },
@@ -595,11 +606,13 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'fee-035',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'HEAL', atkPct: 100 },
         { type: 'CLEANSE' },
         { type: 'ENERGY_GIVE', pct: 20 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 10, durationMs: 5000 },
       ],
     },
   },
@@ -610,11 +623,12 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'fee-036',
       cost: 100,
-      shape: { type: 'LINE', length: 5 },
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 95 },
-        { type: 'DOT', casterHpPct: 2, durationMs: 4000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 20, durationMs: 3000 },
+        { type: 'DAMAGE', atkPct: 45 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 25, durationMs: 6000 },
+        { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 6000 },
       ],
     },
   },

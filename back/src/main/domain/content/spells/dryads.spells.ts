@@ -477,10 +477,11 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dry-030',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'HEAL', maxHpPct: 12 },
-        { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
+        { type: 'HEAL', maxHpPct: 7 },
+        { type: 'STATUS', status: 'REGEN', pct: 2, durationMs: 4000 },
         { type: 'CLEANSE' },
       ],
     },
@@ -492,12 +493,19 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dry-031',
       cost: 100,
-      startEnergy: 50,
+      startEnergy: 100,
       shape: { type: 'SELF' },
       effects: [
         { type: 'SHIELD', defPct: 55, durationMs: 4000 },
         { type: 'STATUS', status: 'REGEN', pct: 3, durationMs: 4000 },
         { type: 'STATUS', status: 'REFLECT', pct: 30, durationMs: 3000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 30,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -508,11 +516,19 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dry-032',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'LINE', length: 4 },
       effects: [
         { type: 'DAMAGE', atkPct: 90 },
         { type: 'DOT', casterHpPct: 3, durationMs: 4000 },
         { type: 'STATUS', status: 'ANTI_HEAL', pct: 50, durationMs: 4000 },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 20,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -523,14 +539,15 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'dry-033',
       cost: 200,
+      startEnergy: 200,
       shape: { type: 'DEAD_ALLY' },
       effects: [
         { type: 'REVIVE', hpPct: 40 },
-        { type: 'HEAL', maxHpPct: 13, to: 'ALL_ALLIES' },
+        { type: 'HEAL', maxHpPct: 10, to: 'ALL_ALLIES' },
         {
           type: 'STATUS',
           status: 'REGEN',
-          pct: 3,
+          pct: 2,
           durationMs: 4000,
           to: 'ALL_ALLIES',
         },
@@ -543,16 +560,17 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Amalia’s Garden',
     spell: {
       id: 'dry-034',
-      cost: 130,
-      shape: { type: 'CONE', length: 3 },
+      cost: 100,
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 55 },
-        { type: 'DOT', atkPct: 20, durationMs: 4000 },
+        { type: 'DOT', atkPct: 10, durationMs: 5000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 10, durationMs: 5000 },
         {
           type: 'STATUS',
           status: 'REGEN',
           pct: 2,
-          durationMs: 4000,
+          durationMs: 5000,
           to: 'ALL_ALLIES',
         },
       ],

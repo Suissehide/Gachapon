@@ -10,18 +10,19 @@ describe('cardSpellView', () => {
       nameFr: CARD_SPELLS['HUM-037']?.nameFr,
       nameEn: CARD_SPELLS['HUM-037']?.nameEn,
       cost: CARD_SPELLS['HUM-037']?.spell.cost,
-      startEnergy: 0,
+      startEnergy: 100,
     })
     expect(view?.linesFr.length).toBeGreaterThan(0)
     expect(view?.linesEn).toHaveLength(view?.linesFr.length ?? 0)
   })
 
   it('nomme la nature de chaque ligne, dans le même ordre', () => {
-    // HUM-037 : zone autour de la cible, dégâts, bonus d'ATQ, dernier souffle.
+    // HUM-037 : prêt d'entrée, toute l'équipe, ATQ, DEF, dernier souffle.
     expect(cardSpellView('HUM-037', 1)?.kinds).toEqual([
+      'READY',
       'SHAPE',
-      'DAMAGE',
       'STATUS:ATK_UP',
+      'STATUS:DEF_UP',
       'STATUS:ENDURE',
     ])
   })

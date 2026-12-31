@@ -586,6 +586,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'hum-035',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'CONE', length: 4 },
       effects: [
         { type: 'DAMAGE', atkPct: 70 },
@@ -594,6 +595,8 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
           atkPct: 45,
           when: { if: 'TARGET_HAS', status: 'DOT' },
         },
+        { type: 'DOT', atkPct: 15, durationMs: 4000 },
+        { type: 'STATUS', status: 'MARK', pct: 25, durationMs: 5000 },
       ],
     },
   },
@@ -604,6 +607,7 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'hum-036',
       cost: 100,
+      startEnergy: 100,
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'STATUS', status: 'TAUNT', durationMs: 2000 },
@@ -615,6 +619,13 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
           to: 'SELF',
         },
         { type: 'SHIELD', defPct: 45, durationMs: 3000, to: 'SELF' },
+        {
+          type: 'STATUS',
+          status: 'ATK_UP',
+          pct: 35,
+          durationMs: 5000,
+          to: 'ALL_ALLIES',
+        },
       ],
     },
   },
@@ -625,22 +636,12 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'hum-037',
       cost: 100,
-      shape: { type: 'TARGET_ADJACENT' },
+      startEnergy: 100,
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 40 },
-        {
-          type: 'STATUS',
-          status: 'ATK_UP',
-          pct: 15,
-          durationMs: 3000,
-          to: 'ALL_ALLIES',
-        },
-        {
-          type: 'STATUS',
-          status: 'ENDURE',
-          durationMs: 1500,
-          to: 'LOWEST_ALLY',
-        },
+        { type: 'STATUS', status: 'ATK_UP', pct: 30, durationMs: 6000 },
+        { type: 'STATUS', status: 'DEF_UP', pct: 30, durationMs: 6000 },
+        { type: 'STATUS', status: 'ENDURE', durationMs: 3000 },
       ],
     },
   },
@@ -651,11 +652,12 @@ export const HUMANS_SPELLS: Record<string, CardSpell> = {
     spell: {
       id: 'hum-038',
       cost: 100,
-      shape: { type: 'TARGET' },
+      startEnergy: 100,
+      shape: { type: 'ALL_ENEMIES' },
       effects: [
-        { type: 'DAMAGE', atkPct: 140 },
         { type: 'STATUS', status: 'STUN', durationMs: 1500 },
-        { type: 'ENERGY_GIVE', pct: 10, to: 'ALL_ALLIES' },
+        { type: 'STATUS', status: 'MARK', pct: 25, durationMs: 6000 },
+        { type: 'ENERGY_GIVE', pct: 15, to: 'ALL_ALLIES' },
       ],
     },
   },

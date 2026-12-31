@@ -33,9 +33,15 @@ beforeAll(() => {
 const mean = (cards: CardResult[], of: (c: CardResult) => number) =>
   cards.reduce((sum, c) => sum + of(c), 0) / cards.length
 
+/** Épiques et légendaires ont un sort renforcé exprès : hors comparaison. */
+const REINFORCED = new Set(['EPIC', 'LEGENDARY'])
+
 function groups(key: 'archetype' | 'element'): [string, number][] {
   const by = new Map<string, CardResult[]>()
   for (const card of result.cards) {
+    if (REINFORCED.has(CARD_ROSTER[card.code]?.rarity ?? '')) {
+      continue
+    }
     const group = CARD_ROSTER[card.code]?.[key] ?? '?'
     by.set(group, [...(by.get(group) ?? []), card])
   }

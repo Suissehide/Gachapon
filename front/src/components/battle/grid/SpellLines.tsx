@@ -29,6 +29,7 @@ const TONE: Record<Tone, string> = {
 }
 
 const LOOK: Record<string, [LucideIcon, Tone]> = {
+  READY: [Zap, 'buff'],
   SHAPE: [Target, 'neutral'],
   DAMAGE: [Swords, 'damage'],
   DAMAGE_MAX_HP: [Swords, 'damage'],

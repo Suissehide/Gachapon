@@ -155,7 +155,8 @@ const CASTS_PER_FIGHT = 2
 
 /**
  * Ce que vaut un sort pour une carte de cet archétype, ramené à un coût
- * standard. La même bande vaut pour toutes les raretés.
+ * standard. La même bande vaut pour toutes les raretés, sauf les épiques et
+ * les légendaires : leur sort vaut plus, exprès, pour servir à bas niveau.
  */
 export function spellBudget(spell: Spell, archetype: CardArchetype): number {
   const c: Ctx = gridBaseStats('RARE', archetype)
