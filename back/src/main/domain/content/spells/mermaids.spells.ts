@@ -526,8 +526,8 @@ export const MERMAIDS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Reef Bulwark',
     spell: {
       id: 'sir-033',
-      cost: 100,
-      startEnergy: 100,
+      cost: 140,
+      startEnergy: 140,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', casterHpPct: 28, durationMs: 5000 },

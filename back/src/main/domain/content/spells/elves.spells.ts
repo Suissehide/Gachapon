@@ -609,11 +609,11 @@ export const ELVES_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Sylvan King’s Blade',
     spell: {
       id: 'elf-035',
-      cost: 100,
-      startEnergy: 100,
+      cost: 140,
+      startEnergy: 140,
       shape: { type: 'TARGET' },
       effects: [
-        { type: 'STATUS', status: 'MARK', pct: 40, durationMs: 6000 },
+        { type: 'STATUS', status: 'MARK', pct: 40, durationMs: 4000 },
         { type: 'DAMAGE', atkPct: 555, hits: 2 },
       ],
     },

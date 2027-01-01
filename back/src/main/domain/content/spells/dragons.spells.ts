@@ -481,8 +481,8 @@ export const DRAGONS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Breath of the Ancient',
     spell: {
       id: 'dra-029',
-      cost: 100,
-      startEnergy: 100,
+      cost: 130,
+      startEnergy: 130,
       shape: { type: 'RING', radius: 2 },
       effects: [
         { type: 'STATUS', status: 'TAUNT', durationMs: 3000 },

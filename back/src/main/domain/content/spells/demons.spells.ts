@@ -427,8 +427,8 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Ember Pact',
     spell: {
       id: 'dem-027',
-      cost: 100,
-      startEnergy: 100,
+      cost: 120,
+      startEnergy: 120,
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'STATUS', status: 'TAUNT', durationMs: 3000 },
@@ -439,7 +439,7 @@ export const DEMONS_SPELLS: Record<string, CardSpell> = {
           durationMs: 6000,
           to: 'SELF',
         },
-        { type: 'SHIELD', casterHpPct: 55, durationMs: 6000, to: 'SELF' },
+        { type: 'SHIELD', casterHpPct: 55, durationMs: 3000, to: 'SELF' },
       ],
     },
   },

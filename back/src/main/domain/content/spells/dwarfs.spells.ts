@@ -541,8 +541,8 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Dvalin’s Forge',
     spell: {
       id: 'nai-030',
-      cost: 100,
-      startEnergy: 100,
+      cost: 140,
+      startEnergy: 140,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'SHIELD', defPct: 375, durationMs: 5000 },
@@ -556,13 +556,12 @@ export const DWARFS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Oath of the Mountain',
     spell: {
       id: 'nai-031',
-      cost: 120,
-      startEnergy: 120,
-      shape: { type: 'RING', radius: 2 },
+      cost: 130,
+      startEnergy: 130,
+      shape: { type: 'ALL_ALLIES' },
       effects: [
-        { type: 'STATUS', status: 'TAUNT', durationMs: 3000 },
+        { type: 'SHIELD', maxHpPct: 42, durationMs: 4000 },
         { type: 'STATUS', status: 'ENDURE', durationMs: 3000, to: 'SELF' },
-        { type: 'SHIELD', maxHpPct: 39, durationMs: 6000, to: 'ALL_ALLIES' },
       ],
     },
   },

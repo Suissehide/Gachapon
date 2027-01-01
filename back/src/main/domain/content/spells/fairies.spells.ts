@@ -548,12 +548,12 @@ export const FAIRIES_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Aubran’s Dust',
     spell: {
       id: 'fee-032',
-      cost: 100,
-      startEnergy: 100,
+      cost: 140,
+      startEnergy: 140,
       shape: { type: 'CONE', length: 3 },
       effects: [
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 35, durationMs: 6000 },
-        { type: 'STATUS', status: 'SPD_DOWN', pct: 35, durationMs: 6000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 35, durationMs: 4000 },
+        { type: 'STATUS', status: 'SPD_DOWN', pct: 35, durationMs: 4000 },
         { type: 'STATUS', status: 'MARK', pct: 30, durationMs: 6000 },
       ],
     },

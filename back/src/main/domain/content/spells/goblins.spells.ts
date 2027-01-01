@@ -593,8 +593,8 @@ export const GOBLINS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Razka’s Rally',
     spell: {
       id: 'gob-033',
-      cost: 100,
-      startEnergy: 100,
+      cost: 130,
+      startEnergy: 130,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'STATUS', status: 'SPD_UP', pct: 30, durationMs: 5000 },

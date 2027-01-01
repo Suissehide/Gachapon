@@ -517,12 +517,12 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Carmilla’s Thirst',
     spell: {
       id: 'mor-029',
-      cost: 100,
-      startEnergy: 100,
+      cost: 120,
+      startEnergy: 120,
       shape: { type: 'WEAKEST_ENEMY' },
       effects: [
-        { type: 'DAMAGE', atkPct: 715 },
-        { type: 'HEAL', atkPct: 360, to: 'SELF' },
+        { type: 'DAMAGE', atkPct: 1100 },
+        { type: 'HEAL', atkPct: 100, to: 'SELF' },
       ],
     },
   },
@@ -563,8 +563,8 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Rise of Bones',
     spell: {
       id: 'mor-032',
-      cost: 100,
-      startEnergy: 100,
+      cost: 140,
+      startEnergy: 140,
       shape: { type: 'ALL_ENEMIES' },
       effects: [
         {
@@ -575,7 +575,7 @@ export const UNDEADS_SPELLS: Record<string, CardSpell> = {
           type: 'SUMMON',
           summon: { hpPct: 80, atkPct: 60, range: 1, mobile: true },
         },
-        { type: 'STATUS', status: 'ATK_DOWN', pct: 20, durationMs: 6000 },
+        { type: 'STATUS', status: 'ATK_DOWN', pct: 35, durationMs: 3000 },
       ],
     },
   },

@@ -476,8 +476,8 @@ export const DRYADS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Elder Sap',
     spell: {
       id: 'dry-030',
-      cost: 100,
-      startEnergy: 100,
+      cost: 120,
+      startEnergy: 120,
       shape: { type: 'ALL_ALLIES' },
       effects: [
         { type: 'HEAL', maxHpPct: 30 },

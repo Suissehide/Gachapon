@@ -520,12 +520,12 @@ export const ORCS_SPELLS: Record<string, CardSpell> = {
     nameEn: 'Rok’na’s Rage',
     spell: {
       id: 'orc-030',
-      cost: 100,
-      startEnergy: 100,
+      cost: 140,
+      startEnergy: 140,
       shape: { type: 'SELF' },
       effects: [
-        { type: 'STATUS', status: 'ATK_UP', pct: 275, durationMs: 6000 },
-        { type: 'STATUS', status: 'SPD_UP', pct: 165, durationMs: 6000 },
+        { type: 'STATUS', status: 'ATK_UP', pct: 275, durationMs: 2500 },
+        { type: 'STATUS', status: 'SPD_UP', pct: 140, durationMs: 2500 },
       ],
     },
   },

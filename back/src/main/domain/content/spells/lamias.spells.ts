@@ -546,7 +546,7 @@ export const LAMIAS_SPELLS: Record<string, CardSpell> = {
       shape: { type: 'RING', radius: 1 },
       effects: [
         { type: 'STATUS', status: 'TAUNT', durationMs: 3000 },
-        { type: 'SHIELD', defPct: 740, durationMs: 5000, to: 'SELF' },
+        { type: 'SHIELD', defPct: 740, durationMs: 3000, to: 'SELF' },
       ],
     },
   },
