@@ -162,6 +162,22 @@ function shiftEnergy(
   })
 }
 
+/**
+ * Un boss résiste aux grosses baisses d'ATQ et de vitesse : il se bat presque
+ * seul, et l'affaiblir suffirait à gagner. Les sorts communs à rares restent
+ * sous ce plafond.
+ */
+function statusPct(
+  sim: Sim,
+  effect: Extract<Effect, { type: 'STATUS' }>,
+  target: Fighter,
+): number | undefined {
+  const weakens = effect.status === 'ATK_DOWN' || effect.status === 'SPD_DOWN'
+  return target.unit.boss && weakens && effect.pct !== undefined
+    ? Math.min(effect.pct, sim.rules.bossStatDownMaxPct)
+    : effect.pct
+}
+
 const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
   ENERGY_GIVE: (sim, caster, effect, target) =>
     shiftEnergy(sim, caster, target, effect.pct),
@@ -416,11 +432,12 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
   STATUS: (sim, caster, effect, target) => {
     // L'énergie gagnée avec le temps s'arrête à la pose d'un contrôle.
     settleEnergy(target, sim.now)
+    const pct = statusPct(sim, effect, target)
     const outcome = applyStatus(
       target.book,
       {
         status: effect.status,
-        pct: effect.pct ?? 0,
+        pct: pct ?? 0,
         until: sim.now + effect.durationMs,
         sourceId: caster.unit.id,
       },
@@ -436,7 +453,7 @@ const HANDLERS: { [T in Effect['type']]: Handler<T> } = {
       sourceId: caster.unit.id,
       targetId: target.unit.id,
       status: effect.status,
-      ...(effect.pct !== undefined && { pct: effect.pct }),
+      ...(pct !== undefined && { pct }),
       durationMs: effect.durationMs,
       ...(outcome !== 'APPLIED' && { resisted: outcome }),
     })

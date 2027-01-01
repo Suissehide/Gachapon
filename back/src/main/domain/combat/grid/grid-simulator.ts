@@ -223,6 +223,7 @@ const FINITE_RULES = [
   'elementDisadvantageMult',
   'spellPalierPct',
   'astralSpellPct',
+  'bossStatDownMaxPct',
 ] as const
 
 function validateRules(rules: GridRules): void {

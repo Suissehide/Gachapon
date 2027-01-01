@@ -273,6 +273,30 @@ describe('protections', () => {
   })
 })
 
+describe('résistance des boss', () => {
+  const posed = (boss: boolean) =>
+    ofType(
+      run(
+        [
+          caster('TARGET', [
+            status('ATK_DOWN', 70),
+            status('SPD_DOWN', 25),
+            status('DEF_DOWN', 70),
+          ]),
+        ],
+        [dummy('B0', 1, 0, { hp: BIG, ...(boss && { boss }) })],
+      ),
+      'STATUS',
+    )
+      .slice(0, 3)
+      .map((e) => `${e.status} ${e.pct}`)
+
+  it('plafonne à 40 % les baisses d’ATQ et de vitesse, pas celle de DEF', () => {
+    expect(posed(true)).toEqual(['ATK_DOWN 40', 'SPD_DOWN 25', 'DEF_DOWN 70'])
+    expect(posed(false)).toEqual(['ATK_DOWN 70', 'SPD_DOWN 25', 'DEF_DOWN 70'])
+  })
+})
+
 describe('nettoyage et dissipation', () => {
   it('CLEANSE retire les malus et garde les bonus', () => {
     const log = run(
